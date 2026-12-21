@@ -256,7 +256,7 @@ void far FUN_576CB(void)
     for (i = 0; i < 18; i++)
         g_954A[i] = FUN_08283("MAGIC", i + 0x21, g_998E);
     for (i = 0; i < 15; i++)
-        g_C1EA[i] = FUN_08283("MAGIC", i + 0x3C, g_998E);
+        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3C, g_998E);
     g_C25C = 0;
     for (realm = 0; realm < 5; realm++) {
         base = realm * 3;

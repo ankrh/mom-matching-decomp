@@ -652,7 +652,7 @@ void far FUN_B7D85(void)
                 rel = (wizard_records[i + 1].relations[g_BD8C] + 100) / 20;
                 FUN_0CA11(px + 0x15, py + 0x31, g_35A4[rel]);
             } else {
-                if (g_C20C[i] == g_CA2C) {
+                if (opponent_wizards[i] == g_CA2C) {
                     FUN_0C62F(0xfe);
                     FUN_0C6BD(4, colors);
                     itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
@@ -723,7 +723,7 @@ int far FUN_B8101(int a)
     FUN_224B9(FUN_B7D85, 2);
     FUN_1E9D3();
     for (i = 0; i < 4; i++) {
-        g_C20C[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
+        opponent_wizards[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                               x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, g_6C52, -1);
     }
     if (a != 0x3a) {
@@ -754,7 +754,7 @@ int far FUN_B8101(int a)
             done = 1;
         }
         for (i = 0; i < 4; i++) {
-            if (g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
+            if (opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
                 FUN_071FF();
                 target = i + 1;
                 if (a == 0x3a) {
@@ -769,7 +769,7 @@ int far FUN_B8101(int a)
                     g_CA4C = 1;
                 }
             }
-            if (-g_C20C[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
+            if (-opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
                 FUN_071FF();
                 target = i + 1;
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -778,7 +778,7 @@ int far FUN_B8101(int a)
                 FUN_224B9(FUN_B7D85, 2);
                 FUN_1E9D3();
                 for (i = 0; i < 4; i++) {
-                    g_C20C[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
+                    opponent_wizards[i] = FUN_1DCC9(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, g_6C52, -1);
                 }
                 if (a != 0x3a) {

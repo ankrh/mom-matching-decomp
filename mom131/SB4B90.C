@@ -17,9 +17,9 @@
    FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
-   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
-   g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into num_wizard_enchantments,
-   points wizard1_enchantments..wizard4_enchantments at the running sums in g_C23C and clears enchantment_list_scroll.
+   FUN_B57C8: allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
+   g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts active_enchantment_owners into num_wizard_enchantments,
+   points wizard1_enchantments..wizard4_enchantments at the running sums in active_enchantment_spells and clears enchantment_list_scroll.
    FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a g_958E/g_95C0/
    g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
    enchantment_list_scroll[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and cur_spell == 0x4C.
@@ -350,8 +350,8 @@ void far FUN_B57C8(int arg)
     FUN_07AC1();
     FUN_4A5D0();
     FUN_07AAB();
-    g_C23C = FUN_07B09(0x120);
-    g_C23A = FUN_07B09(0x90);
+    active_enchantment_spells = FUN_07B09(0x120);
+    active_enchantment_owners = FUN_07B09(0x90);
     FUN_07CC2(g_998E);
     g_CA30 = FUN_08283(spellscr_lbx, 1, g_998E);
     x = 0x32;
@@ -386,16 +386,16 @@ void far FUN_B57C8(int arg)
         num_wizard_enchantments[j] = 0;
     }
     for (j = 0; j < 0x90; j++) {
-        g_C23C[j] = -1;
+        active_enchantment_spells[j] = -1;
     }
     FUN_56155();
-    for (j = 0; j < g_C238; j++) {
-        num_wizard_enchantments[g_C23A[j]]++;
+    for (j = 0; j < num_active_enchantments; j++) {
+        num_wizard_enchantments[active_enchantment_owners[j]]++;
     }
-    wizard1_enchantments = g_C23C + num_wizard_enchantments[0];
-    wizard2_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
-    wizard3_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
-    wizard4_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
+    wizard1_enchantments = active_enchantment_spells + num_wizard_enchantments[0];
+    wizard2_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
+    wizard3_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
+    wizard4_enchantments = active_enchantment_spells + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
     for (j = 0; j < num_players - 1; j++) {
         enchantment_list_scroll[j] = 0;
     }
@@ -482,7 +482,7 @@ int far FUN_B5DC0(int spell, int player)
     g_CA52 = 0;
     cur_spell = spell;
     FUN_B57C8(spell);
-    if (g_C238 - num_wizard_enchantments[0] <= 0) {
+    if (num_active_enchantments - num_wizard_enchantments[0] <= 0) {
         strcpy(g_C7FC, no_global_spells_text);
         strcat(g_C7FC, spell != 0x4C ? disjunct_text : bind_text);
         FUN_CF636(g_C7FC);

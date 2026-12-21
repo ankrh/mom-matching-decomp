@@ -927,7 +927,7 @@ extern int g_8296;
 extern int g_829A;
 extern int g_8298;
 extern char *g_0130[];
-extern int g_347E;
+extern int alchemy_gold_to_mana;
 void far FUN_173A5(int);
 extern struct Defeat_Frame defeat_frames[];
 extern char g_2E22[];
@@ -2918,12 +2918,12 @@ extern struct Ability_List *unit_abilities;
 extern int num_abilities, abilities_scroll, first_shown_ability, unit_view_panel_control, unit_view_button_panel_control, unit_view_screen_control, unit_view_ok_control, unit_dismiss_control, ability_up_control, ability_down_control;
 extern int unit_figure_picture, unit_view_first_draw, unit_view_is_hero, unit_view_no_zoom;
 /* S54860.C */
-extern int g_C252, g_C250, g_C24E, g_C24C, g_C24A, g_C248, g_C246, g_C244, g_C242, g_C240, g_C23E;
-extern int *g_C23C;
-extern char *g_C23A;
-extern int g_C238, g_C236, g_C234, g_C232, *g_C230, *g_C22E, g_C22C, g_C22A, g_C228, g_C226, g_C224;
-extern int g_C222, g_C220, g_C21E, g_C21C, g_C21A, g_C218, g_C216, g_C214, g_C20C[], g_C20A, g_C208;
-extern int g_C1EA[];
+extern int skill_slider, research_slider, mana_slider, skill_lock_control, research_lock_control, mana_lock_control, prev_skill_slider, prev_research_slider, prev_mana_slider, magic_ok_control, alchemy_control;
+extern int *active_enchantment_spells;
+extern char *active_enchantment_owners;
+extern int num_active_enchantments, first_shown_enchantment, show_more, more_control, *enchantment_controls, *opponent_controls, num_enchantment_controls, alchemy_picture_buf, alchemy_x, alchemy_y, alchemy_amount;
+extern int alchemy_slider, alchemy_frame, alchemy_cancel_control, alchemy_ok_control, alchemy_direction_control, alchemy_panel_control, alchemy_screen_control, num_opponent_wizards, opponent_wizards[], summoning_circle_city, alchemy_ratio;
+extern int treaty_pictures[];
 /* S56D20.C */
 extern int g_C25C, g_C25A, g_C258, *g_C256, g_C254;
 /* S578B0.C */

@@ -4,53 +4,53 @@
  * FUN_54EF3 draws the magic screen, including power allocations, spells and wizard relations.
  * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
- *   and the "More..." area g_C232 (-1000 unless g_C234 is 1).
+ *   and the "More..." area more_control (-1000 unless show_more is 1).
  * FUN_56155 builds the list of active enchantment spells and their owners.
  * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
  * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
- *   loops until cancel/Esc or OK (which converts g_C224 gold<->power by g_347E), toggling direction.
- * FUN_56668 draws an animated gold/power panel: steps the frame counter g_C220, picks the reserve
- *   (f_356 or f_25C by g_347E), prints the amount scaled by g_C222 (capped at 999) as GP and PP.
+ *   loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
+ * FUN_56668 draws an animated gold/power panel: steps the frame counter alchemy_frame, picks the reserve
+ *   (f_356 or f_25C by alchemy_gold_to_mana), prints the amount scaled by alchemy_slider (capped at 999) as GP and PP.
  * FUN_569CB sets up the alchemy panel's slider, buttons and click areas.
  */
 #include "MOM.H"
-int g_C1EA[15];
-int g_C208;
-int g_C20A;
-int g_C20C[4];
-int g_C214;
-int g_C216;
-int g_C218;
-int g_C21A;
-int g_C21C;
-int g_C21E;
-int g_C220;
-int g_C222;
-int g_C224;
-int g_C226;
-int g_C228;
-int g_C22A;
-int g_C22C;
-int *g_C22E;
-int *g_C230;
-int g_C232;
-int g_C234;
-int g_C236;
-int g_C238;
-char *g_C23A;
-int *g_C23C;
-int g_C23E;
-int g_C240;
-int g_C242;
-int g_C244;
-int g_C246;
-int g_C248;
-int g_C24A;
-int g_C24C;
-int g_C24E;
-int g_C250;
-int g_C252;
-int g_347E = 1;
+int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
+int alchemy_ratio; /* gold or mana per point converted: 2, 1 with Alchemy */
+int summoning_circle_city; /* city_list index, -1 if none */
+int opponent_wizards[4]; /* -2 no wizard, -1 not contacted, else the wizard's index */
+int num_opponent_wizards;
+int alchemy_screen_control;
+int alchemy_panel_control;
+int alchemy_direction_control;
+int alchemy_ok_control;
+int alchemy_cancel_control;
+int alchemy_frame; /* 0..7 */
+int alchemy_slider; /* 3..55; the amount is (alchemy_slider - 3) / 50 of the reserve */
+int alchemy_amount; /* gold or mana given, at most 999 */
+int alchemy_y;
+int alchemy_x;
+int alchemy_picture_buf;
+int num_enchantment_controls;
+int *opponent_controls;
+int *enchantment_controls;
+int more_control;
+int show_more; /* 1 when over 18 enchantments are active */
+int first_shown_enchantment;
+int num_active_enchantments;
+char *active_enchantment_owners;
+int *active_enchantment_spells;
+int alchemy_control;
+int magic_ok_control;
+int prev_mana_slider;
+int prev_research_slider;
+int prev_skill_slider;
+int mana_lock_control;
+int research_lock_control;
+int skill_lock_control;
+int mana_slider; /* half the percent of power, 0..50 */
+int research_slider; /* half the percent of power, 0..50 */
+int skill_slider; /* half the percent of power, 0..50 */
+int alchemy_gold_to_mana = 1; /* 1 gold to mana, 0 mana to gold */
 void far FUN_54860(void)
 {
     register int i;
@@ -72,37 +72,37 @@ void far FUN_54860(void)
         help_regions[i].help_entry = 0x106;
         help_regions[i + 10].help_entry = -1;
     }
-    g_C214 = 0;
+    num_opponent_wizards = 0;
     for (i = 1; i < num_players; i++) {
-        g_C20C[g_C214] = -2;
-        help_regions[g_C214].help_entry = 0x107;
-        help_regions[g_C214 + 10].help_entry = -1;
+        opponent_wizards[num_opponent_wizards] = -2;
+        help_regions[num_opponent_wizards].help_entry = 0x107;
+        help_regions[num_opponent_wizards + 10].help_entry = -1;
         if (wizard_fortresses[i].active == 1) {
-            g_C20C[g_C214] = -1;
-            help_regions[g_C214].help_entry = 0x106;
+            opponent_wizards[num_opponent_wizards] = -1;
+            help_regions[num_opponent_wizards].help_entry = 0x106;
         }
         if (wizard_fortresses[i].active == 1 && wizard_records[g_BD8C].contacted[i] == 1) {
-            g_C20C[g_C214] = i;
-            help_regions[g_C214].help_entry = -1;
-            help_regions[g_C214 + 10].help_entry = 0x10f;
+            opponent_wizards[num_opponent_wizards] = i;
+            help_regions[num_opponent_wizards].help_entry = -1;
+            help_regions[num_opponent_wizards + 10].help_entry = 0x10f;
         }
-        g_C214++;
+        num_opponent_wizards++;
     }
     FUN_561EE();
-    g_C252 = wizard_records[0].skill_percent / 2;
-    g_C250 = wizard_records[0].research_percent / 2;
-    g_C24E = 50 - g_C252 - g_C250;
-    g_C246 = g_C252;
-    g_C244 = g_C250;
-    g_C242 = g_C24E;
+    skill_slider = wizard_records[0].skill_percent / 2;
+    research_slider = wizard_records[0].research_percent / 2;
+    mana_slider = 50 - skill_slider - research_slider;
+    prev_skill_slider = skill_slider;
+    prev_research_slider = research_slider;
+    prev_mana_slider = mana_slider;
     FUN_95E3B();
     FUN_22515();
     FUN_224B9(FUN_54EF3, 1);
-    g_C236 = 0;
+    first_shown_enchantment = 0;
     FUN_56155();
-    g_C234 = 0;
-    if (g_C238 > 18) g_C234 = 1;
-    g_C20A = FUN_452A0(g_BD8C);
+    show_more = 0;
+    if (num_active_enchantments > 18) show_more = 1;
+    summoning_circle_city = FUN_452A0(g_BD8C);
     FUN_1FC82(1);
     quit = 0;
     hk_ok = FUN_1D577("RVL");
@@ -130,38 +130,38 @@ void far FUN_54860(void)
             FUN_7B2EC();
             redraw = 1;
         }
-        if (input == g_C248) {
+        if (input == mana_lock_control) {
             FUN_071FF();
             g_947E = !g_947E;
         }
-        if (input == g_C24C) {
+        if (input == skill_lock_control) {
             FUN_071FF();
             g_9482 = !g_9482;
         }
-        if (input == g_C24A) {
+        if (input == research_lock_control) {
             FUN_071FF();
             g_9480 = !g_9480;
         }
-        if (input == g_C240 || input == hk_esc) {
+        if (input == magic_ok_control || input == hk_esc) {
             FUN_071FF();
             quit = -1;
         }
-        for (i = 0; i < g_C22C; i++) {
-            if (g_C230[i] == input && g_C23A[i + g_C236] == g_BD8C) {
+        for (i = 0; i < num_enchantment_controls; i++) {
+            if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == g_BD8C) {
                 FUN_071FF();
                 strcpy(text_buf, "Do you wish to cancel your \002");
-                FUN_08211(text_part_buf, 0, &spell_data[g_C23C[i + g_C236]]);
+                FUN_08211(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, "\001 spell.");
                 if (FUN_CF300(text_buf) == 1) {
                     spells = wizard_records[0].enchantments;
-                    spells[spell_data[g_C23C[i + g_C236]].f_20.w] = 0;
-                    if (spell_data[g_C23C[i + g_C236]].f_20.w == 7) FUN_6DA79();
-                    if (spell_data[g_C23C[i + g_C236]].f_20.w == 6) g_912A = 0;
-                    g_C236 = 0;
+                    spells[spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w] = 0;
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 7) FUN_6DA79();
+                    if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) g_912A = 0;
+                    first_shown_enchantment = 0;
                     FUN_56155();
-                    g_C234 = 0;
-                    if (g_C238 > 18) g_C234 = 1;
+                    show_more = 0;
+                    if (num_active_enchantments > 18) show_more = 1;
                 }
                 FUN_224B9(FUN_54EF3, 1);
                 FUN_1A147();
@@ -174,7 +174,7 @@ void far FUN_54860(void)
                 break;
             }
         }
-        if (input == g_C23E) {
+        if (input == alchemy_control) {
             FUN_071FF();
             FUN_56437(0x50, 0x3c);
             FUN_224B9(FUN_54EF3, 1);
@@ -196,14 +196,14 @@ void far FUN_54860(void)
             hk_dest = FUN_1D577("DESTIN");
             redraw = 1;
         }
-        for (i = 0; i < g_C214; i++) {
-            if (-g_C22E[i] == input && g_C20C[i] > 0) {
+        for (i = 0; i < num_opponent_wizards; i++) {
+            if (-opponent_controls[i] == input && opponent_wizards[i] > 0) {
                 FUN_071FF();
                 x1 = i * 0x4d + 0x1d;
                 y1 = 10;
                 x2 = x1 + 0x1e;
                 y2 = y1 + 0x1e;
-                FUN_56D20(g_C20C[i], x1, y1, x2, y2);
+                FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
                 FUN_561EE();
                 FUN_56155();
                 FUN_224B9(FUN_54EF3, 1);
@@ -217,23 +217,23 @@ void far FUN_54860(void)
                 break;
             }
         }
-        for (i = 0; i < g_C214; i++) {
-            if (g_C22E[i] == input && g_C20C[i] > 0) {
+        for (i = 0; i < num_opponent_wizards; i++) {
+            if (opponent_controls[i] == input && opponent_wizards[i] > 0) {
                 if (wizard_records[g_BD8C].casting_spell == 0xd6) {
                     FUN_CF622("You may not contact other wizards while you are banished.");
                 } else {
                     FUN_071FF();
-                    g_C3FE = g_C20C[i];
+                    g_C3FE = opponent_wizards[i];
                     g_9990 = 15;
                     quit = 2;
                 }
                 break;
             }
         }
-        if (abs(input) == g_C232) {
+        if (abs(input) == more_control) {
             FUN_071FF();
-            g_C236 += 18;
-            if (g_C236 >= g_C238) g_C236 = 0;
+            first_shown_enchantment += 18;
+            if (first_shown_enchantment >= num_active_enchantments) first_shown_enchantment = 0;
             redraw = 1;
         }
         if (quit == 0 && redraw == 0) {
@@ -288,113 +288,113 @@ void far FUN_54EF3(void)
     FUN_13913(0x123, 0xb5, g_95B0);
     FUN_13D2C(g_95B2, 0);
     FUN_13913(0xe8, 0xb5, g_95B2);
-    if (g_C246 != g_C252 && g_9482) g_C252 = g_C246;
-    if (g_C244 != g_C250 && g_9480) g_C250 = g_C244;
-    if (g_C242 != g_C24E && g_947E) g_C24E = g_C242;
-    if (g_C246 != g_C252) {
-        delta = g_C246 - g_C252;
-        if (g_9480 + g_947E == 2) g_C252 = g_C246;
+    if (prev_skill_slider != skill_slider && g_9482) skill_slider = prev_skill_slider;
+    if (prev_research_slider != research_slider && g_9480) research_slider = prev_research_slider;
+    if (prev_mana_slider != mana_slider && g_947E) mana_slider = prev_mana_slider;
+    if (prev_skill_slider != skill_slider) {
+        delta = prev_skill_slider - skill_slider;
+        if (g_9480 + g_947E == 2) skill_slider = prev_skill_slider;
         else if (g_9480 && !g_947E) {
-            if (g_C24E + delta < 0) {
-                g_C252 = g_C246 + g_C24E;
-                g_C24E = 0;
-            } else g_C24E += delta;
+            if (mana_slider + delta < 0) {
+                skill_slider = prev_skill_slider + mana_slider;
+                mana_slider = 0;
+            } else mana_slider += delta;
         } else if (g_947E && !g_9480) {
-            if (g_C250 + delta < 0) {
-                g_C252 = g_C246 + g_C250;
-                g_C250 = 0;
-            } else g_C250 += delta;
+            if (research_slider + delta < 0) {
+                skill_slider = prev_skill_slider + research_slider;
+                research_slider = 0;
+            } else research_slider += delta;
         } else {
-            g_C252 += delta % 2;
+            skill_slider += delta % 2;
             half = delta / 2;
             delta = half;
-            if (g_C250 + half < 0) {
-                delta += g_C250 + half;
-                g_C250 = 0;
-            } else g_C250 += half;
-            if (g_C24E + delta < 0) {
-                g_C250 += g_C24E + delta;
-                g_C24E = 0;
-            } else g_C24E += delta;
+            if (research_slider + half < 0) {
+                delta += research_slider + half;
+                research_slider = 0;
+            } else research_slider += half;
+            if (mana_slider + delta < 0) {
+                research_slider += mana_slider + delta;
+                mana_slider = 0;
+            } else mana_slider += delta;
         }
-    } else if (g_C244 != g_C250) {
-        delta = g_C244 - g_C250;
-        if (g_9482 + g_947E == 2) g_C250 = g_C244;
+    } else if (prev_research_slider != research_slider) {
+        delta = prev_research_slider - research_slider;
+        if (g_9482 + g_947E == 2) research_slider = prev_research_slider;
         else if (g_9482 && !g_947E) {
-            if (g_C24E + delta < 0) {
-                g_C250 = g_C244 + g_C24E;
-                g_C24E = 0;
-            } else g_C24E += delta;
+            if (mana_slider + delta < 0) {
+                research_slider = prev_research_slider + mana_slider;
+                mana_slider = 0;
+            } else mana_slider += delta;
         } else if (g_947E && !g_9482) {
-            if (g_C252 + delta < 0) {
-                g_C250 = g_C244 + g_C252;
-                g_C252 = 0;
-            } else g_C252 += delta;
+            if (skill_slider + delta < 0) {
+                research_slider = prev_research_slider + skill_slider;
+                skill_slider = 0;
+            } else skill_slider += delta;
         } else {
-            g_C250 += delta % 2;
+            research_slider += delta % 2;
             half = delta / 2;
             delta = half;
-            if (g_C252 + half < 0) {
-                delta += g_C252 + half;
-                g_C252 = 0;
-            } else g_C252 += half;
-            if (g_C24E + delta < 0) {
-                g_C252 += g_C24E + delta;
-                g_C24E = 0;
-            } else g_C24E += delta;
+            if (skill_slider + half < 0) {
+                delta += skill_slider + half;
+                skill_slider = 0;
+            } else skill_slider += half;
+            if (mana_slider + delta < 0) {
+                skill_slider += mana_slider + delta;
+                mana_slider = 0;
+            } else mana_slider += delta;
         }
-    } else if (g_C242 != g_C24E) {
-        delta = g_C242 - g_C24E;
-        if (g_9480 + g_9482 == 2) g_C24E = g_C242;
+    } else if (prev_mana_slider != mana_slider) {
+        delta = prev_mana_slider - mana_slider;
+        if (g_9480 + g_9482 == 2) mana_slider = prev_mana_slider;
         else if (g_9480 && !g_9482) {
-            if (g_C252 + delta < 0) {
-                g_C24E = g_C242 + g_C252;
-                g_C252 = 0;
-            } else g_C252 += delta;
+            if (skill_slider + delta < 0) {
+                mana_slider = prev_mana_slider + skill_slider;
+                skill_slider = 0;
+            } else skill_slider += delta;
         } else if (g_9482 && !g_9480) {
-            if (g_C250 + delta < 0) {
-                g_C24E = g_C242 + g_C250;
-                g_C250 = 0;
-            } else g_C250 += delta;
+            if (research_slider + delta < 0) {
+                mana_slider = prev_mana_slider + research_slider;
+                research_slider = 0;
+            } else research_slider += delta;
         } else {
-            g_C24E += delta % 2;
+            mana_slider += delta % 2;
             half = delta / 2;
             delta = half;
-            if (g_C250 + half < 0) {
-                delta += g_C250 + half;
-                g_C250 = 0;
-            } else g_C250 += half;
-            if (g_C252 + delta < 0) {
-                g_C250 += g_C252 + delta;
-                g_C252 = 0;
-            } else g_C252 += delta;
+            if (research_slider + half < 0) {
+                delta += research_slider + half;
+                research_slider = 0;
+            } else research_slider += half;
+            if (skill_slider + delta < 0) {
+                research_slider += skill_slider + delta;
+                skill_slider = 0;
+            } else skill_slider += delta;
         }
     }
-    g_C242 = g_C24E;
-    g_C244 = g_C250;
-    g_C246 = g_C252;
-    if (g_C242 < 0) g_C242 = 0;
-    if (g_C244 < 0) g_C244 = 0;
-    if (g_C246 < 0) g_C246 = 0;
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - g_C24E);
+    prev_mana_slider = mana_slider;
+    prev_research_slider = research_slider;
+    prev_skill_slider = skill_slider;
+    if (prev_mana_slider < 0) prev_mana_slider = 0;
+    if (prev_research_slider < 0) prev_research_slider = 0;
+    if (prev_skill_slider < 0) prev_skill_slider = 0;
+    FUN_0B250(0, 0x4f, 0x13f, 0x98 - mana_slider);
     FUN_13A01(0x1d, 0x53, g_95BE);
-    FUN_0B250(0, 0x98 - g_C24E, 0x13f, 0xa6);
+    FUN_0B250(0, 0x98 - mana_slider, 0x13f, 0xa6);
     if (g_947E) FUN_13913(0x1b, 0x51, g_95AE);
     FUN_13A01(0x20, 0x66, g_95BC);
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - g_C250);
+    FUN_0B250(0, 0x4f, 0x13f, 0x98 - research_slider);
     FUN_13A01(0x4b, 0x55, g_95BA);
-    FUN_0B250(0, 0x98 - g_C250, 0x13f, 0xa6);
+    FUN_0B250(0, 0x98 - research_slider, 0x13f, 0xa6);
     if (g_9480) FUN_13913(0x4a, 0x51, g_95AC);
     FUN_13A01(0x4f, 0x66, g_95B8);
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - g_C252);
+    FUN_0B250(0, 0x4f, 0x13f, 0x98 - skill_slider);
     FUN_13A01(0x7a, 0x53, g_95B6);
-    FUN_0B250(0, 0x98 - g_C252, 0x13f, 0xa6);
+    FUN_0B250(0, 0x98 - skill_slider, 0x13f, 0xa6);
     if (g_9482) FUN_13913(0x79, 0x51, g_95AA);
     FUN_13A01(0x7e, 0x66, g_95B4);
     FUN_0B2A7();
-    wizard_records[0].mana_percent = g_C24E * 2;
-    wizard_records[0].research_percent = g_C250 * 2;
-    wizard_records[0].skill_percent = g_C252 * 2;
+    wizard_records[0].mana_percent = mana_slider * 2;
+    wizard_records[0].research_percent = research_slider * 2;
+    wizard_records[0].skill_percent = skill_slider * 2;
     FUN_971E3(&a, &c, &b, 0);
     FUN_0C54E(2, 3, 0, 0);
     FUN_0C62F(0x13);
@@ -442,19 +442,19 @@ void far FUN_54EF3(void)
     FUN_0CC63(0x64, 0xb9, "Researching:");
     FUN_0C863(0x9c, 0xb9, &spell_data[wizard_records[g_BD8C].researching_spell]);
     FUN_0CC63(0x64, 0xc1, "Summon To:");
-    if (g_C20A == -1)
+    if (summoning_circle_city == -1)
         FUN_0CC63(0x9c, 0xc1, "None");
     else
-        FUN_0C863(0x9c, 0xc1, &city_list[g_C20A]);
+        FUN_0C863(0x9c, 0xc1, &city_list[summoning_circle_city]);
     FUN_0C62F(0);
     for (i = 0; i < 4; i++)
         FUN_13913(i * 0x4d + 0x18, 4, g_95C0);
     x = 0x44;
-    for (i = 0; i < g_C20C[4]; i++) {
+    for (i = 0; i < opponent_wizards[4]; i++) {
         y = 2;
         ((void (far *)())FUN_0DE88)(0, 3, 0, 0);
         FUN_0C701(0xe4);
-        switch (g_C20C[i]) {
+        switch (opponent_wizards[i]) {
         case -2:
             FUN_13913(i * 0x4d + 0x17, 3, g_95C2);
             break;
@@ -463,23 +463,23 @@ void far FUN_54EF3(void)
             break;
         default:
             FUN_13913(i * 0x4d + 0x18, 4, g_958E[i]);
-            e = (wizard_records[g_C20C[i]].relations[g_BD8C] + 100) / 20;
+            e = (wizard_records[opponent_wizards[i]].relations[g_BD8C] + 100) / 20;
             FUN_0CA11(i * 0x4d + 0x2d, 0x35, g_35A4[e]);
-            k = wizard_records[g_C20C[i]].treaty[g_BD8C];
+            k = wizard_records[opponent_wizards[i]].treaty[g_BD8C];
             if (k > 0) {
                 if (k > 2) k = 3;
                 k--;
-                FUN_13913(x, y, g_C1EA[wizard_records[g_BD8C].banner * 3 + k]);
+                FUN_13913(x, y, treaty_pictures[wizard_records[g_BD8C].banner * 3 + k]);
                 help_regions[i + 43].help_entry = 0x2f4;
                 y += 12;
             }
-            for (d = 0; d < g_C20C[4]; d++) {
-                if (d != i && g_C20C[d] > -1) {
-                    k = wizard_records[g_C20C[i]].treaty[g_C20C[d]];
+            for (d = 0; d < opponent_wizards[4]; d++) {
+                if (d != i && opponent_wizards[d] > -1) {
+                    k = wizard_records[opponent_wizards[i]].treaty[opponent_wizards[d]];
                     if (k > 0) {
                         if (k > 2) k = 3;
                         k--;
-                        FUN_13913(x, y, g_C1EA[wizard_records[g_C20C[d]].banner * 3 + k]);
+                        FUN_13913(x, y, treaty_pictures[wizard_records[opponent_wizards[d]].banner * 3 + k]);
                         help_regions[i + 43].help_entry = 0x2f4;
                         y += 12;
                     }
@@ -493,7 +493,7 @@ void far FUN_54EF3(void)
                 FUN_0C701(0xb6);
                 FUN_0C62F(1);
                 FUN_0C88F(i * 0x4d + 0x2d, 4,
-                    &spell_data[wizard_records[g_C20C[i]].casting_spell]);
+                    &spell_data[wizard_records[opponent_wizards[i]].casting_spell]);
             }
             goto next_column;
         }
@@ -501,46 +501,46 @@ next_column:
         x += 0x4d;
     }
     help_regions[9].help_entry = 0x10e;
-    if (g_C238 > 0) help_regions[9].help_entry = -1;
-    if (g_C238 < 10) {
-        for (i = 0; i < g_C238; i++) {
+    if (num_active_enchantments > 0) help_regions[9].help_entry = -1;
+    if (num_active_enchantments < 10) {
+        for (i = 0; i < num_active_enchantments; i++) {
             help_regions[i + 16].help_entry = -1;
-            buffer[0] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-            buffer[1] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-            buffer[2] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-            buffer[3] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-            buffer[4] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-            buffer[5] = colors[wizard_records[g_C23A[i + g_C236]].banner];
+            buffer[0] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            buffer[1] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            buffer[2] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            buffer[3] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            buffer[4] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
             FUN_0C6BD(2, buffer);
             FUN_0C54E(2, 15, 0, 0);
             FUN_0C62F(0x13);
             FUN_0C701(0xb9);
-            FUN_0C863(0xab, i * 10 + 0x50, &spell_data[g_C23C[i + g_C236]]);
-            help_regions[i + 16].help_entry = g_C23C[i + g_C236];
+            FUN_0C863(0xab, i * 10 + 0x50, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+            help_regions[i + 16].help_entry = active_enchantment_spells[i + first_shown_enchantment];
         }
     } else {
         for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
-        for (i = 0; i < g_C22C; i++) {
-            if (g_C23C[i + g_C236] > 0) {
-                buffer[0] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-                buffer[1] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-                buffer[2] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-                buffer[3] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-                buffer[4] = colors[wizard_records[g_C23A[i + g_C236]].banner];
-                buffer[5] = colors[wizard_records[g_C23A[i + g_C236]].banner];
+        for (i = 0; i < num_enchantment_controls; i++) {
+            if (active_enchantment_spells[i + first_shown_enchantment] > 0) {
+                buffer[0] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                buffer[1] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                buffer[2] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                buffer[3] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                buffer[4] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
                 FUN_0C6BD(0, buffer);
                 FUN_0C54E(0, 15, 0, 0);
                 FUN_0C62F(0x13);
                 FUN_0C701(0xb9);
                 FUN_0C863(i % 2 * 0x45 + 0xab, i / 2 * 9 + 0x51,
-                    &spell_data[g_C23C[i + g_C236]]);
-                help_regions[i + 25].help_entry = g_C23C[i + g_C236];
+                    &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+                help_regions[i + 25].help_entry = active_enchantment_spells[i + first_shown_enchantment];
             }
         }
     }
     ((void (far *)())FUN_0DE88)(0, 13, 0, 0);
     FUN_0C701(0xb9);
-    if (g_C234 == 1) FUN_0CC63(0x11e, 0xa3, "More...");
+    if (show_more == 1) FUN_0CC63(0x11e, 0xa3, "More...");
 }
 
 void far FUN_55E9C(void)
@@ -549,35 +549,35 @@ void far FUN_55E9C(void)
     register int x;
     int y;
 
-    FUN_1E2E5(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C24E, "M", -1);
-    FUN_1E2E5(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C250, "PWR" + 2, -1);
-    FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &g_C252, "S", -1);
-    g_C240 = FUN_1DB79(0x123, 0xb5, "RVL" + 3, g_95B0, "O", -1);
-    g_C23E = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, g_95B2, "A", -1);
-    g_C248 = FUN_1DCC9(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
-    g_C24A = FUN_1DCC9(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
-    g_C24C = FUN_1DCC9(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
-    for (i = 0; i < g_C214; i++) {
+    FUN_1E2E5(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
+    FUN_1E2E5(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
+    FUN_1E2E5(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
+    magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, g_95B0, "O", -1);
+    alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, g_95B2, "A", -1);
+    mana_lock_control = FUN_1DCC9(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
+    research_lock_control = FUN_1DCC9(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
+    skill_lock_control = FUN_1DCC9(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
+    for (i = 0; i < num_opponent_wizards; i++) {
         x = i * 0x4d + 0x1d;
         y = 10;
-        g_C22E[i] = FUN_1DCC9(x, y, x + 0x1e, y + 0x20, "RVL" + 3, -1);
+        opponent_controls[i] = FUN_1DCC9(x, y, x + 0x1e, y + 0x20, "RVL" + 3, -1);
     }
-    g_C22C = 0;
+    num_enchantment_controls = 0;
     x = 0xa9;
     y = 0x50;
-    if (g_C238 < 10) {
-        g_C22C = g_C238;
-        for (i = 0; i < g_C238; i++)
-            g_C230[i] = FUN_1DCC9(x, i * 10 + y, x + 0x78, i * 10 + y + 9, "RVL" + 3, -1);
+    if (num_active_enchantments < 10) {
+        num_enchantment_controls = num_active_enchantments;
+        for (i = 0; i < num_active_enchantments; i++)
+            enchantment_controls[i] = FUN_1DCC9(x, i * 10 + y, x + 0x78, i * 10 + y + 9, "RVL" + 3, -1);
     } else {
-        g_C22C = g_C238 - g_C236;
-        if (g_C22C > 18) g_C22C = 18;
-        for (i = 0; i < g_C22C; i++)
-            g_C230[i] = FUN_1DCC9(i % 2 * 0x46 + x, i / 2 * 9 + y,
+        num_enchantment_controls = num_active_enchantments - first_shown_enchantment;
+        if (num_enchantment_controls > 18) num_enchantment_controls = 18;
+        for (i = 0; i < num_enchantment_controls; i++)
+            enchantment_controls[i] = FUN_1DCC9(i % 2 * 0x46 + x, i / 2 * 9 + y,
                 i % 2 * 0x46 + x + 0x3f, i / 2 * 9 + y + 6, "RVL" + 3, -1);
     }
-    g_C232 = -1000;
-    if (g_C234 == 1) g_C232 = FUN_1DCC9(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
+    more_control = -1000;
+    if (show_more == 1) more_control = FUN_1DCC9(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
 }
 
 void far FUN_56155(void)
@@ -586,19 +586,19 @@ void far FUN_56155(void)
     int player;
     unsigned char *spells;
 
-    g_C238 = 0;
+    num_active_enchantments = 0;
     for (player = 0; player < 6; player++) {
         spells = (unsigned char *)wizard_records[player].enchantments;
         for (i = 0; i < 24; i++) {
             if ((int)spells[i] > 0) {
                 for (j = 0; j < 215; j++) {
                     if (spell_data[j].f_20.w == i && spell_data[j].type == 9) {
-                        g_C23C[g_C238] = j;
+                        active_enchantment_spells[num_active_enchantments] = j;
                         break;
                     }
                 }
-                g_C23A[g_C238] = player;
-                g_C238++;
+                active_enchantment_owners[num_active_enchantments] = player;
+                num_active_enchantments++;
             }
         }
     }
@@ -610,22 +610,22 @@ void far FUN_561EE(void)
 
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(0x1e);
-    g_C23C = FUN_07B09(0xc0);
-    g_C23A = FUN_07B09(0x60);
-    g_C230 = FUN_07B09(0x28);
-    g_C22E = FUN_07B09(0xc);
+    active_enchantment_spells = FUN_07B09(0xc0);
+    active_enchantment_owners = FUN_07B09(0x60);
+    enchantment_controls = FUN_07B09(0x28);
+    opponent_controls = FUN_07B09(0xc);
     for (i = 0; i < 0x60; i++) {
-        g_C23C[i] = 0;
-        g_C23A[i] = -1;
+        active_enchantment_spells[i] = 0;
+        active_enchantment_owners[i] = -1;
     }
     g_95CE = FUN_08266("MAGIC", 0, g_998E);
     g_95B2 = FUN_08283("MAGIC", 13, g_998E);
     g_95B0 = FUN_08283("MAGIC", 14, g_998E);
-    for (i = 0; i < g_C214; i++) {
+    for (i = 0; i < num_opponent_wizards; i++) {
         g_958E[i] = 0;
-        if (g_C20C[i] > -1)
+        if (opponent_wizards[i] > -1)
             g_958E[i] = FUN_08283("LILWIZ",
-                wizard_records[g_C20C[i]].portrait * 5 + wizard_records[g_C20C[i]].banner, g_998E);
+                wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, g_998E);
     }
     g_95C0 = FUN_08283("MAGIC", 6, g_998E);
     g_95C2 = FUN_08283("MAGIC", 0x33, g_998E);
@@ -639,7 +639,7 @@ void far FUN_561EE(void)
     g_95AC = FUN_08283("MAGIC", 16, g_998E);
     g_95AA = FUN_08283("MAGIC", 17, g_998E);
     for (i = 0; i < 15; i++)
-        g_C1EA[i] = FUN_08283("MAGIC", i + 0x3c, g_998E);
+        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3c, g_998E);
 }
 
 void far FUN_56437(int x, int y)
@@ -648,15 +648,15 @@ void far FUN_56437(int x, int y)
     register int done;
     int hk_esc;
 
-    g_C228 = x;
-    g_C226 = y;
-    g_C220 = 0;
-    g_C224 = 0;
-    g_C222 = 3;
+    alchemy_x = x;
+    alchemy_y = y;
+    alchemy_frame = 0;
+    alchemy_amount = 0;
+    alchemy_slider = 3;
     FUN_1A147();
     FUN_224B9(FUN_56668, 1);
     FUN_7B41E();
-    g_C22A = FUN_07D1E(g_998E, 0x28);
+    alchemy_picture_buf = FUN_07D1E(g_998E, 0x28);
     g_9496 = FUN_08283("MAGIC", 0x34, g_998E);
     g_948C = FUN_08283("MAGIC", 0x35, g_998E);
     g_948E = FUN_08283("MAGIC", 0x36, g_998E);
@@ -665,8 +665,8 @@ void far FUN_56437(int x, int y)
     g_9486 = FUN_08283("MAGIC", 0x39, g_998E);
     g_9494 = FUN_08283("MAGIC", 0x3a, g_998E);
     g_9484 = FUN_08283("MAGIC", 0x3b, g_998E);
-    g_C208 = 2;
-    if (wizard_records[g_BD8C].alchemy == 1) g_C208 = 1;
+    alchemy_ratio = 2;
+    if (wizard_records[g_BD8C].alchemy == 1) alchemy_ratio = 1;
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
@@ -680,24 +680,24 @@ void far FUN_56437(int x, int y)
         FUN_569CB();
         hk_esc = FUN_1DF57("\033");
         input = FUN_1FC38();
-        if (input == g_C21E || input == g_C216 || input == hk_esc) {
+        if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
             FUN_071FF();
             done = 1;
         }
-        if (input == g_C21C) {
+        if (input == alchemy_ok_control) {
             FUN_071FF();
             done = 1;
-            if (g_347E == 1) {
-                wizard_records[0].gold = wizard_records[0].gold - g_C224;
-                FUN_404EC(g_BD8C, g_C224 / g_C208);
+            if (alchemy_gold_to_mana == 1) {
+                wizard_records[0].gold = wizard_records[0].gold - alchemy_amount;
+                FUN_404EC(g_BD8C, alchemy_amount / alchemy_ratio);
             } else {
-                FUN_40478(g_BD8C, g_C224 / g_C208);
-                wizard_records[0].mana = wizard_records[0].mana - g_C224;
+                FUN_40478(g_BD8C, alchemy_amount / alchemy_ratio);
+                wizard_records[0].mana = wizard_records[0].mana - alchemy_amount;
             }
         }
-        if (input == g_C21A) {
+        if (input == alchemy_direction_control) {
             FUN_071FF();
-            g_347E = !g_347E;
+            alchemy_gold_to_mana = !alchemy_gold_to_mana;
         }
         if (!done) {
             FUN_1295D();
@@ -719,66 +719,66 @@ void far FUN_56668(void)
     buffer[0] = 0xc0;
     buffer[1] = 0xb3;
     FUN_1278A();
-    if (g_347E == 1)
-        g_C220 = (g_C220 + 1) % 8;
+    if (alchemy_gold_to_mana == 1)
+        alchemy_frame = (alchemy_frame + 1) % 8;
     else
-        g_C220 = (g_C220 + 7) % 8;
-    FUN_13913(g_C228 - 5, g_C226, g_9496);
+        alchemy_frame = (alchemy_frame + 7) % 8;
+    FUN_13913(alchemy_x - 5, alchemy_y, g_9496);
     FUN_0C6BD(1, buffer);
     FUN_0C62F(0);
     FUN_0C54E(3, 15, 0, 0);
-    if (g_347E == 1) {
+    if (alchemy_gold_to_mana == 1) {
         if (wizard_records[0].gold <= 1) {
             FUN_0C54E(4, 2, 0, 0);
-            g_C222 = 3;
+            alchemy_slider = 3;
         }
     } else {
-        FUN_13913(g_C228 + 7, g_C226 + 10, g_9484);
+        FUN_13913(alchemy_x + 7, alchemy_y + 10, g_9484);
         if (wizard_records[0].mana <= 1) {
             FUN_0C54E(4, 2, 0, 0);
-            g_C222 = 3;
+            alchemy_slider = 3;
         }
     }
     FUN_0DE88(1, 15, 0, 0);
-    if (g_347E == 1) {
+    if (alchemy_gold_to_mana == 1) {
         scale = 50;
         if ((int)(wizard_records[0].gold * 50L / scale) > 999)
             scale = (int)(wizard_records[0].gold * 50L / 999);
-        g_C224 = (int)((g_C222 - 3L) * wizard_records[0].gold / scale);
-        if (g_C224 > 999) g_C224 = 999;
-        FUN_0CA4C(g_C228 + 0x1c, g_C226 + 0x1a, g_C224);
-        FUN_0C9DC(g_C228 + 0x28, g_C226 + 0x1a, "GP");
-        FUN_0CA4C(g_C228 + 0x82, g_C226 + 0x1a, g_C224 / g_C208);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].gold / scale);
+        if (alchemy_amount > 999) alchemy_amount = 999;
+        FUN_0CA4C(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount);
+        FUN_0C9DC(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
+        FUN_0CA4C(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
     } else {
         scale = 50;
         if ((int)(wizard_records[0].mana * 50L / scale) > 999)
             scale = (int)(wizard_records[0].mana * 50L / 999);
-        g_C224 = (int)((g_C222 - 3L) * wizard_records[0].mana / scale);
-        if (g_C224 > 999) g_C224 = 999;
-        FUN_0CA4C(g_C228 + 0x1c, g_C226 + 0x1a, g_C224 / g_C208);
-        FUN_0C9DC(g_C228 + 0x28, g_C226 + 0x1a, "GP");
-        FUN_0CA4C(g_C228 + 0x82, g_C226 + 0x1a, g_C224);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].mana / scale);
+        if (alchemy_amount > 999) alchemy_amount = 999;
+        FUN_0CA4C(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
+        FUN_0C9DC(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
+        FUN_0CA4C(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount);
     }
-    FUN_0C9DC(g_C228 + 0x8e, g_C226 + 0x1a, "PP");
-    FUN_13BBB(g_9486, g_C22A);
-    if (g_347E == 0) FUN_173A5(g_C22A);
-    FUN_0B250(g_C228 + 0x32, 0, g_C228 + g_C222 + 0x32, 199);
-    FUN_1530B(g_C228 + g_C220 + 0x32, g_C226 + 0x19, g_C22A);
-    FUN_1530B(g_C228 + g_C220 + 2, g_C226 + 0x19, g_C22A);
+    FUN_0C9DC(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
+    FUN_13BBB(g_9486, alchemy_picture_buf);
+    if (alchemy_gold_to_mana == 0) FUN_173A5(alchemy_picture_buf);
+    FUN_0B250(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
+    FUN_1530B(alchemy_x + alchemy_frame + 0x32, alchemy_y + 0x19, alchemy_picture_buf);
+    FUN_1530B(alchemy_x + alchemy_frame + 2, alchemy_y + 0x19, alchemy_picture_buf);
     FUN_0B2A7();
-    FUN_13913(g_C228 + g_C222 + 0x2f, g_C226 + 0x19, g_9494);
+    FUN_13913(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, g_9494);
 }
 
 void far FUN_569CB(void)
 {
-    FUN_1E2E5(g_C228 + 0x32, g_C226 + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &g_C222, "A", -1);
-    g_C21E = FUN_1DB79(g_C228 + 0x0d, g_C226 + 0x27, "RVL" + 3, g_948C, "MAGIC" + 4, -1);
-    g_C21C = FUN_1DB79(g_C228 + 0x60, g_C226 + 0x27, "RVL" + 3, g_948E, "O", -1);
-    if (g_347E == 1)
-        g_C21A = FUN_1DB79(g_C228 + 0x42, g_C226 + 0x27, "RVL" + 3, g_948A, " ", -1);
+    FUN_1E2E5(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
+    alchemy_cancel_control = FUN_1DB79(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, g_948C, "MAGIC" + 4, -1);
+    alchemy_ok_control = FUN_1DB79(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, g_948E, "O", -1);
+    if (alchemy_gold_to_mana == 1)
+        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, g_948A, " ", -1);
     else
-        g_C21A = FUN_1DB79(g_C228 + 0x42, g_C226 + 0x27, "RVL" + 3, g_9488, " ", -1);
-    g_C218 = FUN_1DCC9(g_C228, g_C226, g_C228 + 0x9d, g_C226 + 0x41, "RVL" + 3, -1);
-    g_C216 = FUN_1DCC9(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
+        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, g_9488, " ", -1);
+    alchemy_panel_control = FUN_1DCC9(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
+    alchemy_screen_control = FUN_1DCC9(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }
 
