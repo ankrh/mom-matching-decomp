@@ -990,7 +990,7 @@ void far FUN_88174(int unit, int spell)
         strcat(g_C7FC, " has cast ");
     } else if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
         strcpy(g_C7FC,
-                  wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_02);
+                  wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].name);
         strcat(g_C7FC, " has cast ");
     } else {
         strcpy(g_C7FC, "The ");

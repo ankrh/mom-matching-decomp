@@ -61,7 +61,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         owner = unit_list[unit].owner;
         slot = unit_list[unit].hero_idx;
         for (i = 0; i < 3; i++) {
-            item = wizard_records[owner].heroes[slot].f_10[i];
+            item = wizard_records[owner].heroes[slot].items[i];
             if (item > -1) {
                 FUN_08211(list->names[n], 0, &item_list[item]);
                 list->enchantments[n] = -99L;
@@ -70,8 +70,8 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
             } else {
                 strcpy(list->names[n], g_4070);
                 list->enchantments[n] = -99L;
-                list->pictures[n] = g_97F8[wizard_records[owner].heroes[slot].f_16[i] - 78];
-                list->help_entries[n] = -(wizard_records[owner].heroes[slot].f_16[i] + 0x240);
+                list->pictures[n] = g_97F8[wizard_records[owner].heroes[slot].item_slots[i] - 78];
+                list->help_entries[n] = -(wizard_records[owner].heroes[slot].item_slots[i] + 0x240);
             }
             n++;
         }

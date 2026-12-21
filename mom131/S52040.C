@@ -159,7 +159,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         for (i = 0; i < 3; i++) {
             if (-g_C1BA[i] == input || -g_C1B4[i] == input) {
                 FUN_071FF();
-                selected = wizard_records[unit_list[g_C1E2].owner].heroes[unit_list[g_C1E2].hero_idx].f_10[i];
+                selected = wizard_records[unit_list[g_C1E2].owner].heroes[unit_list[g_C1E2].hero_idx].items[i];
                 if (selected != -1) {
                     FUN_1A147();
                     FUN_616D0(selected, g_C1E8 + 0x10, g_C1E6 + 0x74 + (i + 1) * 17);
@@ -232,7 +232,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 strcat(g_BFBC, "\x01?");
             } else {
                 strcpy(g_BFBC, "Do you wish to dismiss \x02");
-                strcat(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[g_C1E2].hero_idx].f_02);
+                strcat(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[g_C1E2].hero_idx].name);
                 strcat(g_BFBC, "\x01?");
             }
             FUN_1A147();
@@ -364,7 +364,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
             owner = unit_list[u].owner;
             FUN_13913(g_C1E8 + 9, g_C1E6 + 7, g_C79E);
             FUN_13913(g_C1E8 + 8, g_C1E6 + 6, g_979E);
-            FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].f_02);
+            FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
             FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x11, "The");
             FUN_0CC63(g_C1E8 + 0x4b, g_C1E6 + 0x11, unit_types[type].name);
         } else {

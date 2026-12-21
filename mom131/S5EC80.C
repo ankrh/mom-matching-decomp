@@ -140,7 +140,7 @@ void far FUN_5EF82(void)
                   unit_list[g_C2CA[i]].owner == g_BD8C ? 1 : 3);
         a = unit_list[g_C2CA[i]].hero_idx;
         if (a != -1)
-            strcpy(g_BFBC, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].f_02);
+            strcpy(g_BFBC, wizard_records[(int)unit_list[g_C2CA[i]].owner].heroes[a].name);
         else
             strcpy(g_BFBC, unit_types[kind].name);
         colors[0] = 0xC5;

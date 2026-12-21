@@ -196,8 +196,8 @@ void far FUN_BCA91(void)
         heroGain[i] = 0;
         cityGain[i] = 0;
         for (j = 0; j < 6; j++) {
-            if (wizard_records[i].heroes[j].f_00 > -1 &&
-                (hero_stats[i][unit_list[wizard_records[i].heroes[j].f_00].unit_type].abilities &
+            if (wizard_records[i].heroes[j].unit_idx > -1 &&
+                (hero_stats[i][unit_list[wizard_records[i].heroes[j].unit_idx].unit_type].abilities &
                  0x20000000L) > 0) {
                 heroGain[i] += 10;
             }
@@ -699,11 +699,11 @@ int far FUN_BDED6(int player)
     half = 0;
     sum = 0;
     for (j = 0; j < 6; j++) {
-        if (wizard_records[player].heroes[j].f_00 > -1 &&
-            unit_list[wizard_records[player].heroes[j].f_00].x == wizard_fortresses[player].x &&
-            unit_list[wizard_records[player].heroes[j].f_00].y == wizard_fortresses[player].y &&
-            unit_list[wizard_records[player].heroes[j].f_00].plane == wizard_fortresses[player].plane) {
-            FUN_8EAB9(wizard_records[player].heroes[j].f_00, battle_unit);
+        if (wizard_records[player].heroes[j].unit_idx > -1 &&
+            unit_list[wizard_records[player].heroes[j].unit_idx].x == wizard_fortresses[player].x &&
+            unit_list[wizard_records[player].heroes[j].unit_idx].y == wizard_fortresses[player].y &&
+            unit_list[wizard_records[player].heroes[j].unit_idx].plane == wizard_fortresses[player].plane) {
+            FUN_8EAB9(wizard_records[player].heroes[j].unit_idx, battle_unit);
             half = battle_unit->caster / 2;
             sum += half;
         }
@@ -1194,13 +1194,13 @@ void far FUN_BF11F(void)
             continue;
         }
         for (j = 0; j < 6; j++) {
-            if (wizard_records[i].heroes[j].f_00 <= -1) {
+            if (wizard_records[i].heroes[j].unit_idx <= -1) {
                 continue;
             }
             if (done[j] != 0) {
                 continue;
             }
-            hero = wizard_records[i].heroes[j].f_00;
+            hero = wizard_records[i].heroes[j].unit_idx;
             best = 0;
             FUN_96E87(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &n, list);
             done[j] = 1;

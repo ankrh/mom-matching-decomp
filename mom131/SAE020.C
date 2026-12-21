@@ -300,7 +300,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     } else if (unit < 20) {
         kind = unit_list[battle_units[unit].unit_idx].hero_idx;
         if (kind > -1) {
-            strcpy(name, wizard_records[battle_units[unit].owner].heroes[kind].f_02);
+            strcpy(name, wizard_records[battle_units[unit].owner].heroes[kind].name);
             strcat(g_C7FC, name);
             n = strlen(name);
             if (name[n - 1] == 's') {

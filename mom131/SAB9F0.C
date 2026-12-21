@@ -290,22 +290,22 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     unit_list[g_BD92 - 1].finished = 0;
     unit_list[g_BD92 - 1].moves = unit_list[g_BD92 - 1].movement;
     unit_list[g_BD92 - 1].hero_idx = c;
-    wizard_records[a].heroes[c].f_00 = g_BD92 - 1;
-    FUN_A66D0(b, wizard_records[a].heroes[c].f_16);
+    wizard_records[a].heroes[c].unit_idx = g_BD92 - 1;
+    FUN_A66D0(b, wizard_records[a].heroes[c].item_slots);
     for (i = 0; i < 3; i++)
-        wizard_records[a].heroes[c].f_10[i] = -1;
+        wizard_records[a].heroes[c].items[i] = -1;
     if (d == 1) {
         if (a == 0) {
-            FUN_08211(wizard_records[0].heroes[c].f_02, 0, &player_heroes[b]);
+            FUN_08211(wizard_records[0].heroes[c].name, 0, &player_heroes[b]);
             unit_list[g_BD92 - 1].experience = player_heroes[b].experience;
             unit_list[g_BD92 - 1].level = FUN_9761F(g_BD92 - 1);
         } else {
-            FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
+            FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
             unit_list[g_BD92 - 1].level = abs(hero_stats[a][b].level) - 1;
             unit_list[g_BD92 - 1].experience = g_1D74[unit_list[g_BD92 - 1].level];
         }
     } else {
-        FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].f_02, a * 35 + b, 1, 13);
+        FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
         if (hero_stats[a][b].level > 6)
             hero_stats[a][b].level = 6;
         unit_list[g_BD92 - 1].level = hero_stats[a][b].level;

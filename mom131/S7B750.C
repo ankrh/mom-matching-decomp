@@ -434,7 +434,7 @@ void far FUN_7C326(void)
     n = unit_list[type].hero_idx;
     kind = unit_list[type].unit_type;
     if (n != -1) {
-        strcpy(g_BFBC, wizard_records[owner].heroes[n].f_02);
+        strcpy(g_BFBC, wizard_records[owner].heroes[n].name);
     } else {
         strcpy(g_BFBC, unit_types[kind].name);
     }

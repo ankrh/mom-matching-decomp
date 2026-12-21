@@ -412,11 +412,11 @@ struct Hero_Stats {
     signed char spells[4];   /* spell_data indices, 0 none */
     char padB;
 };
-struct s_9F40 {
-    int f_00;
-    char f_02[14];
-    int f_10[3];
-    int f_16[3];
+struct Wizard_Hero {
+    int unit_idx;               /* unit_list index, -1 for an empty place */
+    char name[14];
+    int items[3];            /* item_list indices, -1 for an empty slot */
+    int item_slots[3];            /* per slot: 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc */
 };
 struct Wizard_Record {
     signed char portrait;
@@ -468,7 +468,7 @@ struct Wizard_Record {
     signed char conjurer;
     signed char charismatic;
     signed char artificer;
-    struct s_9F40 heroes[6];
+    struct Wizard_Hero heroes[6];
     char pad11E[2];
     int vault_items[4]; /* item numbers, -1 for an empty slot */
     char contacted[6]; /* per wizard: 1 once met */

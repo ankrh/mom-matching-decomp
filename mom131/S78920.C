@@ -72,7 +72,7 @@ void far FUN_78C3C(void)
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 15, 0, 0);
     FUN_0C62F(0xf0);
-    strcpy(g_BFBC, wizard_records[owner].heroes[unit_list[g_C7A8].hero_idx].f_02);
+    strcpy(g_BFBC, wizard_records[owner].heroes[unit_list[g_C7A8].hero_idx].name);
     strcat(g_BFBC, " has made a level.");
     FUN_0CC63(g_C7A6 + 48, g_C7A4 + 9, g_BFBC);
     colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;

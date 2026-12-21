@@ -22,8 +22,8 @@ void far FUN_46070(void)
             FUN_101C2(i, unit_list, 0x20, g_BD92);
             for (p = 0; p < g_BD9C; p++) {
                 for (j = 0; j < 6; j++) {
-                    if (wizard_records[p].heroes[j].f_00 != -1 && wizard_records[p].heroes[j].f_00 > i)
-                        wizard_records[p].heroes[j].f_00--;
+                    if (wizard_records[p].heroes[j].unit_idx != -1 && wizard_records[p].heroes[j].unit_idx > i)
+                        wizard_records[p].heroes[j].unit_idx--;
                 }
             }
             g_BD92--;

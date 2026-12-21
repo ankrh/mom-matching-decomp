@@ -159,7 +159,7 @@ int far FUN_982E9(int p)
 
     n = 0;
     for (i = 0; i < 6; i++) {
-        if (wizard_records[p].heroes[i].f_00 != -1) n++;
+        if (wizard_records[p].heroes[i].unit_idx != -1) n++;
     }
     return n;
 }
@@ -226,7 +226,7 @@ int far FUN_98494(int n)
     flagB = 0;
     flags = 0;
     if (unit_list[n].hero_idx > -1) {
-        slot = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10;
+        slot = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (slot[i] > -1) {
                 if ((long)(item_list[slot[i]].powers & 0x2000) > 0) flagB = 1;

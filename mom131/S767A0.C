@@ -224,7 +224,7 @@ void far FUN_76D57(void)
         owner = unit_list[type].owner;
         hero = unit_list[type].hero_idx;
         if (hero != -1) {
-            strcpy(g_BFBC, wizard_records[owner].heroes[hero].f_02);
+            strcpy(g_BFBC, wizard_records[owner].heroes[hero].name);
         } else {
             strcpy(g_BFBC, unit_types[kind].name);
         }

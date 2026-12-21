@@ -523,8 +523,8 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     modifier = FUN_84DF8(spell);
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i] > -1) {
-                modifier -= item_list[wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].f_10[i]].spell_save;
+            if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i] > -1) {
+                modifier -= item_list[wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i]].spell_save;
             }
         }
     }

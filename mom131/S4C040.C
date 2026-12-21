@@ -187,7 +187,7 @@ void far FUN_4C040(void)
         for (i = 0; i < g_C0D8; i++) {
             if (g_C0DA[i] == input) {
                 FUN_071FF();
-                g_BD8E = wizard_records[g_BD8C].heroes[i].f_00;
+                g_BD8E = wizard_records[g_BD8C].heroes[i].unit_idx;
                 g_BD86 = unit_list[g_BD8E].plane;
                 FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
                 if (g_9444 == 1)
@@ -294,7 +294,7 @@ void far FUN_4C732(void)
     unit = g_C110[g_C0BA];
     FUN_0C62F(0xF0);
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[g_BD8C].heroes[i].f_00;
+        slot = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
             FUN_13913(x1, y1, g_95F4[i]);
@@ -305,7 +305,7 @@ void far FUN_4C732(void)
             FUN_0C54E(0, 0xF, 0, 0);
             FUN_0C63A(0);
             FUN_0C662(1);
-            FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[g_BD8C].heroes[i].f_02);
+            FUN_0CA11(x1 + 0xF, y1 + 0x25, wizard_records[g_BD8C].heroes[i].name);
             help_regions[i + 6].help_entry = -1;
         } else {
             help_regions[i + 6].help_entry = 0xF3;
@@ -328,7 +328,7 @@ void far FUN_4C732(void)
         type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
-            strcpy(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[unit].hero_idx].f_02);
+            strcpy(g_BFBC, wizard_records[g_BD8C].heroes[unit_list[unit].hero_idx].name);
         } else if (unit_types[type].immunities & 0x8000) {
             race = unit_types[type].race;
             if (race >= 15)
@@ -393,11 +393,11 @@ void far FUN_4CDFE(void)
     }
     g_C0D8 = 6;
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[g_BD8C].heroes[i].f_00;
+        slot = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (slot > -1 && unit_list[slot].owner != -1) {
             FUN_4D5D0(i, &x1, &y1, &x2, &y2);
             g_C0DA[i] = FUN_1DCC9(x1, y1, x2, y2, "", -1);
-            g_C0D6[i] = wizard_records[g_BD8C].heroes[i].f_00;
+            g_C0D6[i] = wizard_records[g_BD8C].heroes[i].unit_idx;
         } else {
             g_C0DA[i] = -1000;
             g_C0D6[i] = -1;
@@ -545,7 +545,7 @@ void far FUN_4D351(void)
     g_9572 = FUN_08283("ARMYLIST", 3, g_998E);
     g_9570 = FUN_08283("ARMYLIST", 4, g_998E);
     for (i = 0; i < 6; i++) {
-        unit = wizard_records[g_BD8C].heroes[i].f_00;
+        unit = wizard_records[g_BD8C].heroes[i].unit_idx;
         if (unit > -1 && unit_list[unit].owner != -1)
             g_95F4[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, g_998E);
     }

@@ -115,11 +115,11 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     if (battle_units->figures <= 0) {
         if (unit_list[unit].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] > -1) {
-                    list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j];
+                if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
+                    list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
                     *count = *count + 1;
                 }
-                wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] = 0;
+                wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = 0;
             }
         }
         FUN_96984(unit, 0);
@@ -162,11 +162,11 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         if (battle_units->status <= 0) continue;
         if (unit_list[i].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                if (wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j] > -1) {
-                    list[count] = wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j];
+                if (wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] > -1) {
+                    list[count] = wizard_records[owner].heroes[unit_list[i].hero_idx].items[j];
                     count++;
                 }
-                wizard_records[owner].heroes[unit_list[i].hero_idx].f_10[j] = 0;
+                wizard_records[owner].heroes[unit_list[i].hero_idx].items[j] = 0;
             }
         }
         FUN_96984(i, 0);
@@ -645,11 +645,11 @@ int far FUN_A5DDF(int c, int *count, int *list)
             unit = units[i];
             if (unit_list[unit].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] > -1) {
-                        list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j];
+                    if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
+                        list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
                         *count = *count + 1;
                     }
-                    wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].f_10[j] = -1;
+                    wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = -1;
                 }
             }
             FUN_96984(units[i], 0);
@@ -734,11 +734,11 @@ void far FUN_A6061(int p)
                 if (FUN_0FFA8(100) > 15) continue;
                 if (unit_list[units[k]].hero_idx > -1) {
                     for (j = 0; j < 3; j++) {
-                        if (wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j] > -1) {
-                            list[n] = wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j];
+                        if (wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] > -1) {
+                            list[n] = wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j];
                             n++;
                         }
-                        wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].f_10[j] = 0;
+                        wizard_records[unit_list[units[k]].owner].heroes[unit_list[units[k]].hero_idx].items[j] = 0;
                     }
                 }
                 FUN_96984(units[k], 0);

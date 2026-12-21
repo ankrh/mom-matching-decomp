@@ -242,8 +242,8 @@ void far FUN_96496(int player, int *food, int *mana, int *gold)
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].heroes[i].f_00 > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x20000000L)
+        if (wizard_records[player].heroes[i].unit_idx > -1) {
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x20000000L)
                 food_total += 10;
         }
     }
@@ -343,29 +343,29 @@ void far FUN_96984(int idx, int mode)
         unit_list[idx].finished = 1;
         if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
-                if (wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] > -1)
-                    FUN_7DB64(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i]);
-                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] = -1;
+                if (wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] > -1)
+                    FUN_7DB64(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i]);
+                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] = -1;
             }
-            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_00 = -1;
+            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].unit_idx = -1;
             hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = unit_list[idx].level;
             if (unit_list[idx].owner == 0) {
                 player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
                 ((void (far *)(struct Player_Hero far *, char *, int))FUN_08211)(player_heroes + unit_list[idx].unit_type,
-                    wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_02, 0);
+                    wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
             }
         }
     } else {
         unit_list[idx].finished = 1;
         if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++)
-                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_10[i] = -1;
-            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_00 = -1;
+                wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] = -1;
+            wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].unit_idx = -1;
             if (mode != 2) {
                 if (unit_list[idx].owner == 0) {
                     player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
                     ((void (far *)(struct Player_Hero far *, char *, int))FUN_08211)(player_heroes + unit_list[idx].unit_type,
-                        wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].f_02, 0);
+                        wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
                 }
                 hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -(unit_list[idx].level + 1);
             } else {
@@ -460,11 +460,11 @@ void far FUN_96F84(int *first, int *second, int *rest, int player)
     }
     c += sum;
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].heroes[i].f_00 > -1) {
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x200000L)
-                c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 3;
-            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].f_00].unit_type].abilities & 0x400000L)
-                c += (unit_list[wizard_records[player].heroes[i].f_00].level + 1) * 9 / 2;
+        if (wizard_records[player].heroes[i].unit_idx > -1) {
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x200000L)
+                c += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 3;
+            if (hero_stats[player][unit_list[wizard_records[player].heroes[i].unit_idx].unit_type].abilities & 0x400000L)
+                c += (unit_list[wizard_records[player].heroes[i].unit_idx].level + 1) * 9 / 2;
         }
     }
     *first = a;
@@ -552,8 +552,8 @@ int far FUN_9744E(int player)
 
     total = 0;
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].heroes[i].f_00 > -1) {
-            hero = wizard_records[player].heroes[i].f_00;
+        if (wizard_records[player].heroes[i].unit_idx > -1) {
+            hero = wizard_records[player].heroes[i].unit_idx;
             if (hero_stats[player][unit_list[hero].unit_type].abilities & 8)
                 total += (unit_list[hero].level + 1) * 3;
             if (hero_stats[player][unit_list[hero].unit_type].abilities & 0x10)
@@ -572,7 +572,7 @@ int far FUN_97575(int player)
 
     slot = -1;
     for (i = 0; i < 6; i++) {
-        if (wizard_records[player].heroes[i].f_00 == -1) {
+        if (wizard_records[player].heroes[i].unit_idx == -1) {
             slot = i;
             break;
         }

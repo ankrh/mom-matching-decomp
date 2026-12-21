@@ -334,17 +334,17 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             }
             if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                 for (j = 0; j < 3; j++) {
-                    if (wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] > -1) {
+                    if (wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] > -1) {
                         if (battle_units[i].status == 6) {
-                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
+                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         } else if (*(int *)count < 18) {
-                            ((int *)list)[*(int *)count] = wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
+                            ((int *)list)[*(int *)count] = wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
                             *(int *)count = *(int *)count + 1;
                         } else {
-                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j]);
+                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         }
                     }
-                    wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j] = -1;
+                    wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] = -1;
                 }
                 if (battle_units[i].owner != player) {
                     if (battle_units[i].owner == 0) {
@@ -468,7 +468,7 @@ int far FUN_9D535(int player)
             }
         } else if (best < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
-                unit = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].f_10[j];
+                unit = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
                 if (unit > -1 && (item_list[unit].powers & 1)) {
                     best = 10;
                     result = 10;

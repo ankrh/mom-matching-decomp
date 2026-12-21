@@ -340,7 +340,7 @@ void far FUN_M46287(void)
         wizard_records[i].vault_items[2] = -1;
         wizard_records[i].vault_items[3] = -1;
         for (j = 0; j < 6; j++)
-            wizard_records[i].heroes[j].f_00 = -1;
+            wizard_records[i].heroes[j].unit_idx = -1;
     }
 }
 

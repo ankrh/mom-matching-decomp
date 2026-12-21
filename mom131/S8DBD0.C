@@ -41,8 +41,8 @@ long far FUN_8DBD0(int unit, struct Battle_Unit far *p)
     if (slot == -1) return 0;
     flags = 0;
     for (i = 0; i < 3; i++) {
-        if (wizard_records[owner].heroes[slot].f_10[i] == -1) continue;
-        n = wizard_records[owner].heroes[slot].f_10[i];
+        if (wizard_records[owner].heroes[slot].items[i] == -1) continue;
+        n = wizard_records[owner].heroes[slot].items[i];
         FUN_8E039(n, p);
         if (item_list[n].type == 7) p->abilities = p->abilities | 2;
         if (p->caster > 0) p->caster += item_list[n].spell_skill;
@@ -268,8 +268,8 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     p->picture_effect = 0;
     p->f_62 = 0;
     if (unit_list[n].hero_idx > -1) {
-        if (wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0] > -1) {
-            value = item_list[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[0]].charges;
+        if (wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[0] > -1) {
+            value = item_list[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[0]].charges;
         } else {
             value = 0;
         }
@@ -630,7 +630,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
     p->defense_bonus = p->defense_bonus + g_C89E[p->owner];
     if (unit_list[n].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
-            item = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].f_10[i];
+            item = wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[i];
             if (item > -1 && (item_list[item].powers & 0x4000L)) p->combat_spells = p->combat_spells | 0x800;
         }
     }

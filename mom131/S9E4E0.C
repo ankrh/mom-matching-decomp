@@ -442,7 +442,7 @@ int far FUN_9F12D(int unit)
     flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
     item_moves = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
-        items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].f_10;
+        items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(item_list[items[i]].powers & 0x2000) > 0) {

@@ -229,9 +229,9 @@ void far FUN_56E4C(void)
     FUN_0C54E(1, 15, 0, 0);
     count = 0;
     for (i = 0; i < 6; i++) {
-        hero = wizard_records[g_C254].heroes[i].f_00;
+        hero = wizard_records[g_C254].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1) {
-            strcpy(g_BFBC, wizard_records[g_C254].heroes[i].f_02);
+            strcpy(g_BFBC, wizard_records[g_C254].heroes[i].name);
             strcat(g_BFBC, space);
             strcat(g_BFBC, "The");
             strcat(g_BFBC, space);

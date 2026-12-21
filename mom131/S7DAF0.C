@@ -53,14 +53,14 @@ void far FUN_7DB7D(int p1, int p2, int *p3)
         count++;
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[p1].heroes[i].f_00 > -1) {
-            types[n] = wizard_records[p1].heroes[i].f_00;
+        if (wizard_records[p1].heroes[i].unit_idx > -1) {
+            types[n] = wizard_records[p1].heroes[i].unit_idx;
             n++;
             for (k = 0; k < 3; k++) {
-                if (wizard_records[p1].heroes[i].f_10[k] > -1) {
-                    list[count] = wizard_records[p1].heroes[i].f_10[k];
+                if (wizard_records[p1].heroes[i].items[k] > -1) {
+                    list[count] = wizard_records[p1].heroes[i].items[k];
                     count++;
-                    wizard_records[p1].heroes[i].f_10[k] = -1;
+                    wizard_records[p1].heroes[i].items[k] = -1;
                 }
             }
         }
@@ -93,8 +93,8 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
 
     count = *pcount;
     for (k = 0; k < 3; k++) {
-        type = unit_list[wizard_records[p1].heroes[p2].f_00].unit_type;
-        switch (wizard_records[p1].heroes[p2].f_16[k]) {
+        type = unit_list[wizard_records[p1].heroes[p2].unit_idx].unit_type;
+        switch (wizard_records[p1].heroes[p2].item_slots[k]) {
         case 1:
             bestIdx = -1;
             best = 0;
@@ -196,7 +196,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
             break;
         }
         if (bestIdx > -1) {
-            wizard_records[p1].heroes[p2].f_10[k] = list[bestIdx];
+            wizard_records[p1].heroes[p2].items[k] = list[bestIdx];
             FUN_1014C(bestIdx, (char *)list, 2, count);
             count--;
         }
@@ -216,9 +216,9 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
 
     count = *pcount;
     for (k = 0; k < 3; k++) {
-        t = unit_list[wizard_records[p1].heroes[p2].f_00].unit_type;
-        if (wizard_records[p1].heroes[p2].f_10[k] < 0) {
-            switch (wizard_records[p1].heroes[p2].f_16[k]) {
+        t = unit_list[wizard_records[p1].heroes[p2].unit_idx].unit_type;
+        if (wizard_records[p1].heroes[p2].items[k] < 0) {
+            switch (wizard_records[p1].heroes[p2].item_slots[k]) {
             case 1:
                 best = -1;
                 bestval = 0;
@@ -304,7 +304,7 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
                 break;
             }
             if (best > -1) {
-                wizard_records[p1].heroes[p2].f_10[k] = list[best];
+                wizard_records[p1].heroes[p2].items[k] = list[best];
                 FUN_1014C(best, (char *)list, 2, count);
                 count--;
             }
