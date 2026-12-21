@@ -10,6 +10,7 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_457A2: finds the first g_9CCC record matching coordinates and plane.
+   FUN_459C4: updates unit plane flags for coordinates matching the six g_9CC4 records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45B1A: returns without doing anything.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
@@ -197,7 +198,21 @@ void far FUN_45805(int p1, int * p2, int p3)
 
 void far FUN_459C4(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int status;
+    register int i, j;
+    status = FUN_4A4FB();
+    for (i = 0; i < g_BD92; i++) {
+        g_9EC2[i].f_14 = 0;
+        for (j = 0; j < 6; j++) {
+            if (g_9EC2[i].f_00 == g_9CC4[j].f_00 &&
+                g_9EC2[i].f_01 == g_9CC4[j].f_01) {
+                if (status == 1)
+                    g_9EC2[i].f_14 = 0;
+                else
+                    g_9EC2[i].f_14 = 1;
+            }
+        }
+    }
 }
 
 void far FUN_45A73(int p1)
