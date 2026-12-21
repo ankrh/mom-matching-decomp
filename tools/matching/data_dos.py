@@ -30,7 +30,11 @@ def seg_index(obj, name):
     return next((k for k, s in enumerate(obj.segs) if s and s['name'] == name), None)
 
 
-def report(exe, objs, places, symbols, gaps=20):
+def account(exe, objs, places, symbols):
+    """DGROUP accounted for: a dict of contrib (sorted (start, end, who, segment name); who is
+    an object's name, or the library and module), problems, how (files placed by each way),
+    unplaced, init_end, bss_end, named (sorted (ds offset, name)) and runs(lo, hi), the runs of
+    [lo, hi) no contribution covers, alignment pads aside."""
     found, _ = library_code(exe.d)
     lib, problems = library_data(exe.d, exe.ds, found, library_objects(), exe.segment_base)
     c0m = {p['seg']: p['start'] for p in lib if p['module'] == 'C0M.OBJ'}
@@ -109,6 +113,14 @@ def report(exe, objs, places, symbols, gaps=20):
             at = max(at, e)
         return out
 
+    return {'contrib': contrib, 'problems': problems, 'how': how, 'unplaced': unplaced,
+            'init_end': init_end, 'bss_end': bss_end, 'named': named, 'runs': runs}
+
+
+def report(exe, objs, places, symbols, gaps=20):
+    a = account(exe, objs, places, symbols)
+    contrib, problems, how, unplaced = a['contrib'], a['problems'], a['how'], a['unplaced']
+    init_end, bss_end, named, runs = a['init_end'], a['bss_end'], a['named'], a['runs']
     covered = {'library': 0, 'game': 0}
     for s, e, n, g in contrib:
         if s < init_end:

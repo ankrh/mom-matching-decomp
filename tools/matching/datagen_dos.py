@@ -1,0 +1,808 @@
+"""Gives a version's initialized data to the source files that own it (TASKS.md: DATA).
+
+    datagen_dos.py plan|try|apply [FILE...] [--version DIR] [--exe EXE]
+
+plan builds the version as `match_dos.py verify` does, maps DGROUP as data_dos.py does, and
+gives each run of initialized data that no file yet accounts for to the files that own it: the
+files whose places in the link order fall between the run's neighbours, each taking the globals
+it references, in link order. The link order is the one the files' data shows: S068C0, the
+overlay files by address, then the other resident files by address.
+
+try writes each owning C file's data (or each FILE's) in memory, compiles it and checks it
+against the executable; apply also writes the files that match, with MOM.H and symbols.json.
+Borland C++ 3.1 (-d) puts a file's initialized variables in definition order, then its string
+literals in the order it meets them, a literal that is the tail of one before it sharing that
+one's bytes. So a file's data is its variables, then a tail of strings: the strings its code
+names through a global only it names become literals there (the global goes), those its tables
+point to become literals in the tables' initializers, each table defined where the compiler
+meets its strings in the executable's order; the rest become definitions with initializers
+from the executable's bytes, typed as MOM.H declares them, and bytes no global names get one.
+Assembly files are left.
+"""
+import argparse
+import io
+import json
+import os
+import re
+import sys
+from contextlib import redirect_stdout
+
+_here = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [_here, os.path.dirname(_here)]
+from data_dos import account  # noqa: E402
+from layout_dos import LEADING, segment_spans  # noqa: E402
+from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
+                       scratch)
+
+NAME = re.compile(r'_?g_([0-9A-F]{4})$')
+
+
+# Types, as MOM.H declares them: ('int', size, signed), ('ptr', size, target text),
+# ('struct', name), ('array', element type, count or None).
+BASE_SIZE = {'char': 1, 'int': 2, 'short': 2, 'long': 4, 'unsigned': 2, 'void': 1}
+
+
+def split_top(s, sep):
+    """s split at each sep outside brackets."""
+    out, depth, cur = [], 0, ''
+    for c in s:
+        depth += c in '([{'
+        depth -= c in ')]}'
+        if c == sep and not depth:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += c
+    return out + [cur]
+
+
+def base_type(base):
+    words = base.replace('far', ' ').split()
+    if words[0] == 'struct':
+        return ('struct', words[1])
+    size = BASE_SIZE[[w for w in words if w in BASE_SIZE][-1]]
+    return ('int', size, 'unsigned' not in words)
+
+
+def declarator_type(base, decl):
+    """(name, type) of one declarator over base type text."""
+    m = re.search(r'\b([A-Za-z_]\w*)\s*((?:\[[^\]]*\])*)', decl.replace('far', '   '))
+    name, dims = m.group(1), re.findall(r'\[([^\]]*)\]', m.group(2))
+    head = decl[:m.start()]
+    far = 'far' in head or base.rstrip().endswith('far')
+    if '*' in head or '(' in decl[m.end():]:
+        t = ('ptr', 4 if far else 2, base.strip())
+    else:
+        t = base_type(base)
+    for d in reversed(dims):
+        t = ('array', t, dim(d) if d.strip() else None)
+    return name, t
+
+
+def dim(text):
+    """An array dimension's value: a constant expression of numbers."""
+    if not re.fullmatch(r'[0-9A-Fa-fxX+\-*/() ]+', text):
+        raise ValueError(f'array dimension {text!r}')
+    return int(eval(re.sub(r'\b(0[xX][0-9A-Fa-f]+|\d+)\b', lambda m: str(int(m.group(1), 0)),
+                         text).replace('/', '//')))
+
+
+def declarations(text, texts=None):
+    """{name: type} of the declarations in text (`extern` ones, or a struct's fields); texts, if
+    given, gets {name: (base type text, declarator text)}."""
+    out = {}
+    text = re.sub(r'^\s*#.*?(?<!\\)$', ' ', re.sub(r'/\*.*?\*/', ' ', text, flags=re.S),
+                  flags=re.M | re.S)
+    for stmt in split_top(text, ';'):
+        stmt = stmt.strip()
+        if stmt.startswith('extern '):
+            stmt = stmt[7:]
+        m = re.match(r'((?:(?:unsigned|signed|const|far)\s+)*(?:struct\s+\w+|char|int|long|short|'
+                     r'unsigned|void)(?:\s+(?:int|far))*)\s*(.*)$', stmt, re.S)
+        if not m or not m.group(2):
+            continue
+        for d in split_top(m.group(2), ','):
+            if d.strip():
+                n, t = declarator_type(m.group(1), d)
+                out[n] = t
+                if texts is not None:
+                    texts[n] = (m.group(1).strip(), d.strip())
+    return out
+
+
+def structs(mom_h):
+    """{struct name: [(field, type)]}."""
+    return {m.group(1): list(declarations(m.group(2)).items())
+            for m in re.finditer(r'^struct\s+(\w+)\s*\{(.*?)\};', mom_h, re.M | re.S)}
+
+
+def size_of(t, layout):
+    if t[0] == 'int':
+        return t[1]
+    if t[0] == 'ptr':
+        return t[1]
+    if t[0] == 'struct':
+        n = 0
+        for _f, ft in layout[t[1]]:
+            if word_aligned(ft, layout) and n % 2:
+                n += 1
+            n += size_of(ft, layout)
+        return n + (n % 2 if any(word_aligned(ft, layout) for _f, ft in layout[t[1]]) else 0)
+    return size_of(t[1], layout) * (t[2] or 0)
+
+
+def word_aligned(t, layout):
+    """Whether -a puts t at an even offset."""
+    while t[0] == 'array':
+        t = t[1]
+    return t[0] != 'int' or t[1] > 1 if t[0] != 'struct' else \
+        any(word_aligned(ft, layout) for _f, ft in layout[t[1]])
+
+
+def survey(version, exe):
+    """Build and map the version: (exe, objs, places, symbols, account())."""
+    got = {}
+
+    def after(e, objs, places, symbols):
+        got.update(exe=e, objs=objs, places=places, symbols=symbols,
+                   acc=account(e, objs, places, symbols))
+    with redirect_stdout(io.StringIO()):
+        check_tree(version, exe, segment_spans(exe), {}, after=after)
+    return got
+
+
+def link_order(exe, version):
+    """The source files (stems, such as S07550) in link order."""
+    bases = sorted(int(f[1:6], 16) for f in os.listdir(version)
+                   if re.fullmatch(r'S[0-9A-F]{5}\.(C|ASM)', f))
+    res = [b for b in bases if exe.resident(b)]
+    ovl = [b for b in bases if not exe.resident(b)]
+    return [f'S{b:05X}' for b in res[:1] + ovl + res[1:]]
+
+
+def references(objs):
+    """{ds offset: set of stems whose objects reference g_<offset>}."""
+    out = {}
+    for name, obj in objs.items():
+        for x in obj.exts[1:]:
+            m = NAME.fullmatch(x)
+            if m:
+                out.setdefault(int(m.group(1), 16), set()).add(name[:-4])
+    return out
+
+
+def assign(items, cands):
+    """Owners for items (ds offset, set of referencing stems), in address order, from cands (in
+    link order): nondecreasing in link order, as many items as can be owned by a file that
+    references them, then as few changes of owner as can be. [stem] per item."""
+    k, m = len(items), len(cands)
+    if not k:
+        return []
+    best = [[(-(cands[j] in items[0][1]), 0, None) for j in range(m)]]
+    for i in range(1, k):
+        row = []
+        for j in range(m):
+            gain = -(cands[j] in items[i][1])
+            opts = [(best[-1][p][0] + gain, best[-1][p][1] + (p != j), p) for p in range(j + 1)]
+            row.append(min(opts))
+        best.append(row)
+    j = min(range(m), key=lambda j: best[-1][j][:2])
+    out = []
+    for i in range(k - 1, -1, -1):
+        out.append(cands[j])
+        j = best[i][j][2]
+    return out[::-1]
+
+
+def plan(got, order):
+    """[(stem, lo, hi, [names])]: each unaccounted run of initialized data given to its owners,
+    in address order; a run no candidate references is given to None."""
+    acc, refs = got['acc'], references(got['objs'])
+    contrib = acc['contrib']
+    named = [(o, n) for o, n in acc['named'] if o < acc['init_end']]
+    rank = {s: i for i, s in enumerate(order)}
+    out = []
+    for lo, hi in acc['runs'](0, acc['init_end']):
+        before = [c[2][:-4] for c in contrib if c[1] <= lo and c[2][:-4] in rank]
+        after = [c[2][:-4] for c in contrib if c[0] >= hi and c[2][:-4] in rank]
+        a = rank[before[-1]] if before else -1
+        b = rank[after[0]] if after else len(order)
+        cands = order[max(a, 0):b + 1]
+        inside = [(o, n) for o, n in named if lo <= o < hi]
+        if not inside or inside[0][0] > lo:
+            inside.insert(0, (lo, None))
+        items = [(o, refs.get(o, set()) & set(cands)) for o, _n in inside]
+        if not any(r for _o, r in items):
+            out.append((None, lo, hi, [n for _o, n in inside if n]))
+            continue
+        owners = assign(items, cands)
+        ends = [o for o, _n in inside[1:]] + [hi]
+        for (o, n), e, w in zip(inside, ends, owners):
+            if out and out[-1][0] == w and out[-1][2] == o:
+                out[-1] = (w, out[-1][1], e, out[-1][3] + ([n] if n else []))
+            else:
+                out.append((w, o, e, [n] if n else []))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Writing a file's data
+
+
+def c_string(bs):
+    """A C string literal of bs (no NUL added)."""
+    out = ''
+    for i, b in enumerate(bs):
+        c = chr(b)
+        if c in '"\\':
+            out += '\\' + c
+        elif 32 <= b < 127 and not (c == '?' and i and bs[i - 1] == 0x3F):
+            out += c
+        else:
+            out += '\\%03o' % b
+    return '"' + out + '"'
+
+
+class Version:
+    """A version's header, names and sources, edited in memory."""
+
+    def __init__(self, version, got):
+        self.dir = version
+        self.mom_h = open(os.path.join(version, 'MOM.H'), encoding='latin1').read()
+        self.sym_path = os.path.join(version, 'symbols.json')
+        self.syms = json.load(open(self.sym_path, encoding='utf-8'))
+        self.texts = {}
+        self.types = {n: t for n, t in declarations(self.mom_h, self.texts).items()
+                      if re.fullmatch(r'g_[0-9A-F]{4}', n)}
+        self.layout = structs(self.mom_h)
+        self.got = got
+        exe = got['exe']
+        self.d = exe.d
+        self.ds = exe.ds
+        self.code = {a: n for (k, a), n in got['symbols'].items() if k == 'code'}
+        self.src = {}
+        self.drop, self.new = set(), {}
+        self.extents, self._targets = {}, None
+
+    def source(self, stem):
+        if stem not in self.src:
+            self.src[stem] = open(os.path.join(self.dir, stem + '.C'), encoding='latin1',
+                                  newline='').read()
+        return self.src[stem]
+
+    def byte(self, a, n=1, signed=False):
+        return int.from_bytes(self.d[self.ds + a:self.ds + a + n], 'little', signed=signed)
+
+    def owns(self, stem, at):
+        """Whether ds:at lies in stem's data, as write_file() lays it out."""
+        return any(lo <= at < hi for lo, hi in self.extents.get(stem, ()))
+
+    def targets(self):
+        """{ds offset: [ds offsets of the near pointers in named data pointing there]}."""
+        if self._targets is None:
+            named = sorted((a, n) for a, n in self.named().items() if n in self.types)
+            ends = [a for a, _n in named[1:]] + [0x10000]
+            self._targets = {}
+            for (a, n), e in zip(named, ends):
+                for f in pointer_fields(self, self.types[n], a, e):
+                    self._targets.setdefault(self.byte(f, 2), []).append(f)
+        return self._targets
+
+    def named(self):
+        return {int(k[3:], 0): v for k, v in self.syms.items() if k.startswith('ds:')}
+
+
+class Unwritable(Exception):
+    pass
+
+
+def item_ends(items, hi):
+    return [a for a, _n in items[1:]] + [hi]
+
+
+def literal_name(v, name, stem, refs, a):
+    """Whether global name, at ds:a, can become a string literal in stem's code: a char array
+    only stem names, and not by its address or size."""
+    t = v.types.get(name) if name else None
+    if not t or t[0] != 'array' or t[1][:2] != ('int', 1) or refs.get(a, set()) - {stem}:
+        return False
+    z = v.d.find(b'\0', v.ds + a) - v.ds
+    if any(not v.owns(stem, f) for x in range(a, z + 1) for f in v.targets().get(x, ())):
+        return False                            # another file's data points into it
+    return not re.search(r'(&\s*|sizeof\s*\(?\s*)\b' + name + r'\b', v.source(stem))
+
+
+def pointer_fields(v, t, a, end):
+    """The ds offsets of the near pointers in a global of type t at a (an array of unknown
+    length running to end)."""
+    if t[0] == 'ptr':
+        return [a] if t[1] == 2 else []
+    if t[0] == 'struct':
+        out, o = [], 0
+        for _f, ft in v.layout[t[1]]:
+            if word_aligned(ft, v.layout) and o % 2:
+                o += 1
+            out += pointer_fields(v, ft, a + o, end)
+            o += size_of(ft, v.layout)
+        return out
+    if t[0] == 'array':
+        n = size_of(t[1], v.layout)
+        count = t[2] if t[2] is not None else (end - a) // n
+        return [f for k in range(count) for f in pointer_fields(v, t[1], a + k * n, end)]
+    return []
+
+
+def pointer_tables(v, items, lo, hi):
+    """items with each table of near char pointers of unknown length ended at its first element
+    that is no pointer to data, and the pointer tables in unnamed data given names: a pointer
+    is 0, a name's address, or the start of a string, in the file's data (lo..hi) or in a
+    named char array."""
+    named = v.named()
+    arrays = sorted((a, n) for a, n in named.items() if n in v.types
+                    and v.types[n][0] == 'array' and v.types[n][1][:2] == ('int', 1))
+
+    def string_start(w):
+        return w and not v.d[v.ds + w - 1]
+
+    def pointer(w, own_only=False):
+        if own_only:
+            return lo <= w < hi and string_start(w)
+        if not w or w in named or lo <= w < hi and string_start(w):
+            return True
+        below = [a for a, _n in arrays if a <= w]
+        return bool(below) and string_start(w)
+
+    out = []
+    for a, e, n in items:
+        t = v.types.get(n) if n else None
+        if t and t[0] == 'array' and t[2] is None and t[1][:2] == ('ptr', 2):
+            k = 0
+            while a + 2 * k + 2 <= e and pointer(v.byte(a + 2 * k, 2)):
+                k += 1
+            if 0 < k and a + 2 * k < e - 1:
+                out.append((a, a + 2 * k, n))
+                a, n = a + 2 * k, None
+            else:
+                out.append((a, e, n))
+                continue
+        if n is not None:
+            out.append((a, e, n))
+            continue
+        x = a
+        while x < e:                            # unnamed: find its pointer tables
+            w = x + (x % 2)
+            k = 0
+            while w + 2 * k + 2 <= e and pointer(v.byte(w + 2 * k, 2), own_only=True):
+                k += 1
+            if k:
+                if w > x:
+                    out.append((x, w, None))
+                m = f'g_{w:04X}'
+                v.new[m] = ('char', f'*{m}[]')
+                v.types[m] = ('array', ('ptr', 2, 'char'), None)
+                v.texts[m] = v.new[m]
+                out.append((w, w + 2 * k, m))
+                x = w + 2 * k
+                continue
+            nxt = next((y for y in range(w + 2, e - 1, 2)
+                        if pointer(v.byte(y, 2), own_only=True)), e)
+            out.append((x, nxt, None))
+            x = nxt
+    return out
+
+
+def pool_start(v, items, lo, hi, block, stem, refs):
+    """Where stem's string literals start: the longest tail of its data made of strings, each
+    one a string its code names (a global only it names, which becomes a literal), one an
+    initializer points to, or one of the literals it has; a name may point into a string (a
+    merged tail). Returns (start, {ds offset of a name that becomes a literal: its name})."""
+    named = {a: n for a, _e, n in items if n}
+    targets = set()
+    for a, e, n in items:
+        t = v.types.get(n) if n else None
+        if t:
+            targets |= {v.byte(f, 2) for f in pointer_fields(v, t, a, e)}
+    have = literals(v.source(stem))
+    own = {s for s in (range(block[2], block[1]) if block else ())
+           if (s == block[2] or v.d[v.ds + s - 1] == 0)
+           and bytes(v.d[v.ds + s:v.d.find(b'\0', v.ds + s)]) in have}
+    x = hi - 1 if hi % 2 == 0 and v.d[v.ds + hi - 1] == 0 and v.d[v.ds + hi - 2] == 0 else hi
+    if x == hi - 1 and x in own:
+        x = hi
+    lits = {}
+    spans = [(a, a + size_of(v.types[n], v.layout), n) for a, e, n in items      # fixed sizes
+             if n in v.types and not (v.types[n][0] == 'array' and v.types[n][2] is None)]
+    while x > lo:
+        if v.d[v.ds + x - 1] != 0:
+            break
+        first = max(v.d.rfind(b'\0', v.ds + lo, v.ds + x - 1) + 1 - v.ds, lo)
+        s = next((s for s in range(first, x) if s in own or s in targets and s not in named
+                  or s in named and literal_name(v, named[s], stem, refs, s)), None)
+        if s is None or any(a < s < e and not literal_name(v, n, stem, refs, a)
+                            for a, e, n in spans):
+            break
+        names = {a: n for a, n in named.items() if s <= a < x}
+        if any(not literal_name(v, n, stem, refs, a) for a, n in names.items()):
+            break
+        lits.update(names)
+        x = s
+        if not v.d[v.ds + s] and s not in own:
+            break                               # "" is a string of its own only first
+    if x == hi - 1:                             # no strings: the last byte was no pad
+        x = hi
+    if block and any(block[0] <= s < x for s in own):
+        raise Unwritable(f'variables among its strings, at or below ds:0x{x - 1:04X}')
+    return x, lits
+
+
+def initializer(v, t, a, size, pool, stem):
+    """C initializer text for type t at ds:a filling size bytes."""
+    if t[0] == 'int':
+        val = v.byte(a, t[1], signed=t[2])
+        return str(val) if -256 < val < 256 else ('-' if val < 0 else '') + f'0x{abs(val):X}'
+    if t[0] == 'ptr':
+        off = v.byte(a, 2)
+        if t[1] == 4:
+            seg_reloc = v.ds + a + 2 in v.got['exe'].relocs
+            seg = v.byte(a + 2, 2)
+            if not seg_reloc:
+                return f'(void far *)0x{seg:04X}{off:04X}L' if seg or off else '0'
+            if seg * 16 == v.ds - v.got['exe'].ov.hdr:
+                return '(void far *)' + near_ref(v, off, pool, stem)
+            target = v.got['exe'].ov.hdr + seg * 16 + off
+            if target in v.code:
+                return v.code[target]
+            raise Unwritable(f'far pointer at ds:0x{a:04X} to 0x{target:X}, no routine there')
+        if not off:
+            return '0'
+        return near_ref(v, off, pool, stem, t[2])
+    if t[0] == 'struct':
+        parts, o = [], 0
+        for _f, ft in v.layout[t[1]]:
+            if word_aligned(ft, v.layout) and o % 2:
+                o += 1
+            n = size_of(ft, v.layout)
+            parts.append(initializer(v, ft, a + o, n, pool, stem))
+            o += n
+        return '{' + ', '.join(parts) + '}'
+    et = t[1]
+    n = size_of(et, v.layout)
+    count = t[2] if t[2] is not None else size // n
+    body = v.d[v.ds + a:v.ds + a + count]
+    if et[:2] == ('int', 1) and count > 1 and sum(32 <= b < 127 for b in body) * 2 >= count:
+        return c_string(body[:-1] if body[-1] == 0 else body)   # text, NULs and all
+    return '{' + ', '.join(initializer(v, et, a + k * n, n, pool, stem)
+                           for k in range(count)) + '}'
+
+
+def near_ref(v, off, pool, stem, base='char'):
+    """C text for a near pointer to ds:off: a string literal in stem's pool, a named global, or
+    a place within one."""
+    cast = f'({base} *)' if base not in ('char', 'char far') else ''
+    if pool[0] <= off < pool[1]:
+        z = v.d.find(b'\0', v.ds + off) - v.ds
+        return cast + c_string(v.d[v.ds + off:v.ds + z])
+    named = v.named()
+    if off in named and named[off] in v.types:
+        n = named[off]
+        ref = n if v.types[n][0] == 'array' else '&' + n
+        return (f'({base} *)' if cast or v.types[n][0] != 'array' else '') + ref
+    below = [a for a in named if a < off and named[a] in v.types]
+    if below:
+        a = max(below)
+        n = named[a]
+        if off - a < max(size_of(v.types[n], v.layout), 1) or v.types[n][0] == 'array':
+            ref = n if v.types[n][0] == 'array' else '&' + n
+            if v.types[n][0] == 'array' and v.types[n][1][:2] == ('int', 1) and base == 'char':
+                return f'{ref} + {off - a}'
+            return f'({base} *)((char *){ref} + {off - a})'
+    return f'({base} *)0x{off:04X}'
+
+
+def current_block(v, stem):
+    """(start, end, end of its variables) of stem's _DATA as placed now, or None."""
+    for s, e, who, seg in v.got['acc']['contrib']:
+        if who == stem + '.OBJ' and seg == '_DATA':
+            obj = v.got['objs'][who]
+            k = next(i for i, sg in enumerate(obj.segs) if sg and sg['name'] == '_DATA')
+            var_end = 0
+            for n, sg, off, _l in obj.pubs:
+                t = v.types.get(n.lstrip('_'))
+                if sg == k:
+                    var_end = max(var_end, off + (size_of(t, v.layout) if t else 1))
+            return s, e, s + var_end
+    return None
+
+
+def write_file(v, stem, runs, refs):
+    """Edit stem's source (in v) so that its _DATA holds runs (from plan()) too. Returns
+    (start, end) of its data, as the executable has it."""
+    block = current_block(v, stem)
+    named = v.named()
+    items, spans = [], [(lo, hi) for lo, hi, _n in runs]
+    for lo, hi, _names in runs:
+        if lo % 2 and not v.d[v.ds + lo]:          # the pad -a leaves after the file before
+            lo += 1
+        inside = sorted((a, n) for a, n in named.items() if lo <= a < hi)
+        if not inside or inside[0][0] > lo:
+            inside.insert(0, (lo, None))
+        ends = item_ends(inside, hi)
+        items += [(a, e, n) for (a, n), e in zip(inside, ends)]
+    spans = [(lo + (lo % 2 and not v.d[v.ds + lo]), hi) for lo, hi in spans]
+    if block:
+        spans.append(block[:2])
+    spans.sort()
+    for (s1, e1), (s2, e2) in zip(spans, spans[1:]):
+        if s2 - e1 > 1:
+            raise Unwritable(f'its data is not contiguous: a gap at ds:0x{e1:04X}..0x{s2:04X}')
+    lo, hi = spans[0][0], spans[-1][1]
+    v.extents[stem] = [(lo, hi)]
+    items = pointer_tables(v, items, lo, hi)
+    # the pool: the longest tail of string literals
+    p, lits = pool_start(v, items, lo, hi, block, stem, refs)
+    if block and block[2] > block[0] and block[2] > p:
+        raise Unwritable('its variables lie among its strings')
+    text = v.source(stem)
+    for s, m in lits.items():                   # literals where the code names them
+        z = v.d.find(b'\0', v.ds + s) - v.ds
+        text = re.sub(r'\b' + m + r'\b', lambda _x, s=s, z=z: c_string(v.d[v.ds + s:v.ds + z]),
+                      text)
+        v.drop.add(m)
+    kinds = [(a, min(e, p), n) for a, e, n in items if a < p]
+    defs = []
+    while kinds:
+        a, e, n = kinds.pop(0)
+        if n is None or n not in v.types:            # unnamed, or named only in assembly
+            n = n or f'g_{a:04X}'
+            v.new[n] = ('char', f'{n}[]')
+            v.types[n] = ('array', ('int', 1, True), None)
+            v.texts[n] = v.new[n]
+        t = v.types[n]
+        base, decl = v.texts[n]
+        size = e - a
+        if t[0] == 'array' and t[2] is None:
+            esize = size_of(t[1], v.layout)
+            count = max(size // esize, 1)
+            decl = re.sub(r'\[\s*\]', f'[{count}]', decl, count=1)
+            t = ('array', t[1], count)
+        rest = a + size_of(t, v.layout)            # bytes past its type: another global
+        if e - rest > 1 or e - rest == 1 and v.d[v.ds + rest]:
+            kinds.insert(0, (rest, e, None))
+            e = rest
+        elif rest > e:
+            raise Unwritable(f'{n}: {e - a} bytes, its type {rest - a}')
+        size = e - a
+        into = [v.byte(f, 2) for f in pointer_fields(v, t, a, e)]
+        defs.append((a, f'{base} {decl} = {initializer(v, t, a, size, (p, hi), stem)};',
+                     [x for x in into if p <= x < hi]))
+    if defs:
+        text = place_definitions(v, text, defs, p, hi)
+    v.src[stem] = text
+    return lo, hi
+
+
+ESCAPES = {'n': 10, 't': 9, 'r': 13, 'a': 7, 'b': 8, 'f': 12, 'v': 11, '0': 0}
+
+
+def literals(text):
+    """{bytes of each string literal in C text: the line it is first used on}."""
+    out = {}
+    for m in re.finditer(r'/\*.*?\*/|//[^\n]*|\'(?:[^\'\\\n]|\\.)*\'|"((?:[^"\\\n]|\\.)*)"',
+                         text, flags=re.S):
+        if not m.group(0).startswith('"'):
+            continue
+        body, bs, i = m.group(1), bytearray(), 0
+        while i < len(body):
+            c = body[i]
+            if c != '\\':
+                bs.append(ord(c))
+                i += 1
+                continue
+            o = re.match(r'[0-7]{1,3}', body[i + 1:])
+            h = re.match(r'x([0-9A-Fa-f]{1,2})', body[i + 1:])
+            if o:
+                bs.append(int(o.group(0), 8) & 0xFF)
+                i += 1 + len(o.group(0))
+            elif h:
+                bs.append(int(h.group(1), 16))
+                i += 1 + len(h.group(0))
+            else:
+                bs.append(ESCAPES.get(body[i + 1], ord(body[i + 1])))
+                i += 2
+        out.setdefault(bytes(bs), text.count('\n', 0, m.start()))
+    return out
+
+
+def place_definitions(v, text, defs, p, hi):
+    """text with defs [(ds offset, definition, [ds offsets its pointers give in the pool])]
+    inserted in address order, each where the compiler meets the strings its initializer gives
+    in the order the pool ds:p..hi has them: after the code that uses the strings before them,
+    before the code that uses its own."""
+    nl = '\r\n' if '\r\n' in text else '\n'
+    lines = text.split(nl)
+    old = [(int(m.group(1), 16), i) for i, l in enumerate(lines)
+           for m in [re.match(r'^[A-Za-z][^(=;]*\bg_([0-9A-F]{4})\b[^(;]*=', l)] if m]
+    top = max(i for i, l in enumerate(lines) if l.startswith('#include')) + 1
+    points = [top]
+    for i, l in enumerate(lines):
+        if i >= top and re.match(r'^[A-Za-z_][^;]*\(', l) and not l.rstrip().endswith(';'):
+            j = i
+            while j > top and (LEADING.search(lines[j - 1]) or lines[j - 1].startswith(' *')):
+                j -= 1
+            points.append(j)
+    points = sorted(set(points))
+    used = literals(text)
+    pool, x = [], p
+    if hi % 2 == 0 and v.d[v.ds + hi - 1] == 0 and v.d[v.ds + hi - 2] == 0:
+        hi -= 1                                 # the pad -a puts after the file's data
+    while x < hi:
+        z = v.d.find(b'\0', v.ds + x, v.ds + hi) - v.ds
+        if z < 0:
+            break
+        pool.append((x, bytes(v.d[v.ds + x:v.ds + z])))
+        x = z + 1
+    where, emitted, cursor, i, k = {}, set(), -1.0, 0, 0
+    starts = {q for q, _b in pool}
+    ptr = [d for d in defs if d[2]]
+
+    def point_after(c):
+        later = [q - 0.5 for q in points if q - 0.5 >= c]
+        if not later:
+            raise Unwritable('no place to define its data in')
+        return later[0]
+    while i < len(pool) or k < len(ptr):
+        new = list(dict.fromkeys(x for x in ptr[k][2] if x in starts and x not in emitted)) \
+            if k < len(ptr) else []
+        s, b = pool[i] if i < len(pool) else (None, None)
+        if k < len(ptr) and (not new or new[0] == s):
+            at = point_after(cursor)
+            if [q for q, _b in pool[i:i + len(new)]] != new:
+                raise Unwritable(f'the strings of the table at ds:0x{ptr[k][0]:04X} are not in '
+                                 'the order its initializer gives them')
+            for q, qb in pool[i:i + len(new)]:
+                if used.get(qb, 1 << 30) < at:
+                    raise Unwritable(f'the code uses ds:0x{q:04X} before the table that holds '
+                                     'it can be defined')
+            where[ptr[k][0]] = at
+            emitted |= set(new)
+            i += len(new)
+            cursor = at
+            k += 1
+            continue
+        if s is None or b not in used or used[b] < cursor:
+            raise Unwritable(f'the string at ds:0x{s:04X} ({b[:20]!r}) comes where neither its '
+                             'code nor a table gives it' if s is not None else
+                             'a table gives no string')
+        cursor = used[b]
+        emitted.add(s)
+        i += 1
+    at = points[0] - 0.5
+    for a, _d, _into in defs:
+        at = where.get(a, at)
+        where[a] = at
+    for a, line in old:                         # definitions it has stay in address order
+        if any(b < a and where[b] > line or b > a and where[b] < line for b, _d, _i in defs):
+            raise Unwritable(f'its definition of g_{a:04X} is out of address order with the new')
+    out, k = [], 0
+    for q in points:
+        out += lines[k:q]
+        k = q
+        here = [d for a, d, _i in defs if where[a] == q - 0.5]
+        if here:
+            out += here + ([''] if q > top else [])
+    return nl.join(out + lines[k:])
+
+
+def compiled_data(v, stem, cfg):
+    """stem's _DATA as its edited source compiles, or raises Unwritable with the errors."""
+    with scratch('_datagen') as tmp:
+        return _compiled(v, stem, cfg, tmp)
+
+
+def _compiled(v, stem, cfg, tmp):
+    os.makedirs(os.path.join(tmp, 'src'))
+    open(os.path.join(tmp, 'src', stem + '.C'), 'w', encoding='latin1', newline='').write(
+        v.source(stem))
+    open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='').write(
+        header_text(v))
+    built, err = compile_candidate(cfg, tmp, cache=False)
+    if err:
+        raise Unwritable('it does not compile: ' + err[:400])
+    return Obj(built[0][0])
+
+
+def header_text(v):
+    """MOM.H without the extern declarations of v.drop, with those of v.new."""
+    text = v.mom_h
+    for n in sorted(v.drop):
+        base, decl = v.texts[n]
+        pat = re.escape(decl)
+        text, k = re.subn(r'(^extern[^;]*?),\s*' + pat + r'(?=\s*[,;])', r'\1', text, flags=re.M)
+        if not k:
+            text, k = re.subn(r'(^extern\s+[^;]*?)\b' + pat + r'\s*,\s*', r'\1', text, flags=re.M)
+        if not k:
+            text = re.sub(r'^extern\s+' + re.escape(base) + r'\s+' + pat + r'\s*;[^\n]*\n', '',
+                          text, flags=re.M)
+    if v.new:
+        nl = '\r\n' if '\r\n' in text else '\n'
+        text = text.rstrip() + nl + nl.join(f'extern {b} {d};' for b, d in
+                                             (v.new[n] for n in sorted(v.new))) + nl
+    return text
+
+
+
+def check(v, stem, lo, hi, cfg):
+    """Problems of stem's compiled data against ds:lo..hi: [(offset, message)]."""
+    obj = compiled_data(v, stem, cfg)
+    k = next((i for i, sg in enumerate(obj.segs) if sg and sg['name'] == '_DATA'), None)
+    n = len(obj.segs[k]['data']) if k is not None else 0
+    out = data_problems(v.got['exe'], obj, lo, v.got['symbols'])
+    if n not in (hi - lo, hi - lo - 1):
+        out.append((n, f'its _DATA is {n} bytes, the executable gives it {hi - lo}'))
+    return out
+
+
+def save(v):
+    """Write v's edited sources, MOM.H and symbols.json."""
+    for stem, text in v.src.items():
+        open(os.path.join(v.dir, stem + '.C'), 'w', encoding='latin1', newline='').write(text)
+    open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
+    syms = {k: n for k, n in v.syms.items() if n not in v.drop}
+    syms.update({f'ds:0x{int(n[2:], 16):X}': n for n in v.new})
+    code = [(k, n) for k, n in syms.items() if not k.startswith('ds:')]
+    data = sorted(((k, n) for k, n in syms.items() if k.startswith('ds:')),
+                  key=lambda kn: int(kn[0][3:], 16))
+    open(v.sym_path, 'w', encoding='utf-8', newline='').write(
+        json.dumps(dict(code + data), indent=2) + '\n')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    ap.add_argument('command', choices=['plan', 'try', 'apply'])
+    ap.add_argument('files', nargs='*', help='stems, such as S3D460 (default: every owner)')
+    ap.add_argument('--version', default=os.path.join(os.path.dirname(os.path.dirname(_here)),
+                                                      'mom131'))
+    ap.add_argument('--exe')
+    a = ap.parse_args()
+    exe = a.exe or game_exe()
+    got = survey(a.version, exe)
+    runs = plan(got, link_order(got['exe'], a.version))
+    if a.command == 'plan':
+        for stem, lo, hi, names in runs:
+            print(f'ds:0x{lo:04X}..0x{hi:04X} {hi - lo:5}  {stem or "(no owner)":8} '
+                  f'{len(names)} named')
+        return 0
+    man = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
+    cfg = {'bcc': man['bcc']}
+    v = Version(a.version, got)
+    refs = references(got['objs'])
+    owners = {}
+    for stem, lo, hi, names in runs:
+        if stem:
+            owners.setdefault(stem, []).append((lo, hi, names))
+    done = 0
+    for stem in a.files or list(owners):
+        if not os.path.exists(os.path.join(a.version, stem + '.C')):
+            print(f'{stem}: not a C file, left')
+            continue
+        keep = (dict(v.src), set(v.drop), dict(v.new), dict(v.types), dict(v.texts))
+        try:
+            lo, hi = write_file(v, stem, owners.get(stem, []), refs)
+            problems = check(v, stem, lo, hi, cfg)
+        except Unwritable as e:
+            problems = [(0, str(e))]
+            lo = hi = 0
+        if problems:
+            print(f'{stem}: ' + '; '.join(f'+0x{o:X}: {m}' for o, m in problems[:3]))
+            if a.command == 'apply':
+                v.src, v.drop, v.new, v.types, v.texts = keep
+        else:
+            done += 1
+            print(f'{stem}: ds:0x{lo:04X}..0x{hi:04X} matches')
+    if a.command == 'apply':
+        save(v)
+    print(f'{done} files written' if a.command == 'apply' else f'{done} files would match')
+    return 0
+
+if __name__ == '__main__':
+    sys.exit(main())

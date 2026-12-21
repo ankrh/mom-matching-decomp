@@ -598,7 +598,10 @@ def compare(exe, obj, seg, start, end, target, symbols, tables=(), routine=True)
             continue
         bind[key], owner[base] = base, key
         known = symbols.get(base)
-        if known is not None and f['name'] not in (known, '_' + known):
+        if known is not None and f['name'].startswith('seg:') and \
+                ('_' + known) in {pub[0] for pub in obj.pubs}:
+            known = None                # its own data, which starts with a global it defines
+        elif known is not None and f['name'] not in (known, '_' + known):
             problems.append((o, f'{f["name"]} binds {fmt(base)}, which the symbols name {known}'))
         elif known is None and base[0] in ('code', 'ds') and f['name'].startswith('_'):
             want = f'FUN_{base[1]:05X}' if base[0] == 'code' else f'g_{base[1]:04X}'
