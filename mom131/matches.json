@@ -716,6 +716,7 @@
     {"file": "S46070.C", "routine": "_FUN_46509", "target": "0x46509"},
     {"file": "S46070.C", "routine": "_FUN_46755", "target": "0x46755"},
     {"file": "S46890.C", "routine": "_FUN_4716D", "target": "0x4716D"},
+    {"file": "S46890.C", "routine": "_FUN_473EA", "target": "0x473EA"},
     {"file": "S46890.C", "routine": "_FUN_47441", "target": "0x47441"},
     {"file": "S46890.C", "routine": "_FUN_47D06", "target": "0x47D06"},
     {"file": "S46890.C", "routine": "_FUN_47DBA", "target": "0x47DBA"},

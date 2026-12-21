@@ -1,5 +1,6 @@
 /*
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
+ * FUN_473EA resets g_C04E and runs four checks on the collected unit list.
  * FUN_47441 lists the f_00 of each g_999E entry whose f_02 is 1 and stores how many it found.
  * FUN_47D06 checks a list of units for a qualifying type and clears g_C04E when found.
  * FUN_47DBA checks unit types and the first unit's map tile, setting g_C04E when both qualify.
@@ -102,7 +103,15 @@ int far FUN_4716D(int p1, int *p2)
 
 void far FUN_473EA(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int count;
+    int list[9];
+
+    g_C04E = -1;
+    FUN_47441(&count, list);
+    FUN_47D06(count, list);
+    FUN_456D0(count, list);
+    FUN_47DBA(count, list);
+    FUN_47E7A(count, list);
 }
 
 void far FUN_47441(int *count, int *list)
@@ -183,7 +192,7 @@ int far FUN_47DBA(int count, int *list)
     return 0;
 }
 
-void far FUN_47E7A(void)
+int far FUN_47E7A(int count, int *list)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
