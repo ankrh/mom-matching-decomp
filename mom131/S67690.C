@@ -380,8 +380,8 @@ void far FUN_682D9(int message, int player)
             case 138: g_C3E4[pos] = 0; itoa(g_9ECA[0].f_23C[player], buf, 10); strcat(g_C3E4, buf); strcat(g_C3E4, " gold"); pos = strlen(g_C3E4); break;
             case 139: g_C3E4[pos] = 0; if (g_9ECA[0].f_18E[player] == 2) strcat(g_C3E4, "Alliance"); else if (g_9ECA[0].f_18E[player] == 1) strcat(g_C3E4, "Wizard Pact"); else strcat(g_C3E4, "treaty"); pos = strlen(g_C3E4); break;
             case 140: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_9ECA[0].f_170[player]]); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
-            case 141: g_C3E4[pos] = 0; strcat(g_C3E4, g_019C[g_9ECA[0].f_170[player]].f_00); pos = strlen(g_C3E4); break;
-            case 142: g_C3E4[pos] = 0; strcat(g_C3E4, FUN_62B9B((int)g_019C[g_9ECA[0].f_170[player]].f_00)); pos = strlen(g_C3E4); break;
+            case 141: g_C3E4[pos] = 0; strcat(g_C3E4, unit_types[g_9ECA[0].f_170[player]].name); pos = strlen(g_C3E4); break;
+            case 142: g_C3E4[pos] = 0; strcat(g_C3E4, FUN_62B9B((int)unit_types[g_9ECA[0].f_170[player]].name)); pos = strlen(g_C3E4); break;
             case 143: g_C3E4[pos] = 0; if (g_9ECA[0].f_158[player] == 2) strcat(g_C3E4, "Alliance"); else if (g_9ECA[0].f_158[player] == 1) strcat(g_C3E4, "Wizard Pact"); else strcat(g_C3E4, "treaty"); pos = strlen(g_C3E4); break;
             case 144: g_C3E4[pos] = 0; itoa(g_BD90 / 12 + 1400, buf, 10); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;
             case 145: g_C3E4[pos] = 0; FUN_08211(buf, 0, &g_912C[g_C3C8]); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;

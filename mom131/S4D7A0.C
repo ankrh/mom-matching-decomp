@@ -351,9 +351,9 @@ void far FUN_4E310(void)
     register int i;
     int value;
     for (i = 0; i < g_BD92; i++) {
-        value = g_019C[g_9EC2[i].f_05].f_02 + g_019C[g_9EC2[i].f_05].f_03;
+        value = unit_types[g_9EC2[i].f_05].melee + unit_types[g_9EC2[i].f_05].range;
         if (value == 0) value = 1;
-        if (g_019C[g_9EC2[i].f_05].f_14 > 0) value += 50;
+        if (unit_types[g_9EC2[i].f_05].transport_capacity > 0) value += 50;
         if (g_9EC2[i].f_03 == -1) value = -1;
         if (g_9EC2[i].f_03 != g_BD8C && FUN_51E69(i) == 1) value = -1;
         g_9EC2[i].f_12 = value;

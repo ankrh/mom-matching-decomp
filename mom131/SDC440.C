@@ -71,7 +71,7 @@
    calls FUN_E0C7A(type) and returns 0.
    FUN_E1708: takes the g_9108 site with the highest f_04 that no g_9CBC record stands on (else
    player p's g_9CC8 site), then of the g_9EC2 units there that pass the a/b/c/mask filters and
-   g_019C type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
+   unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
    *out the g_9CCC node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
@@ -331,7 +331,7 @@ int far FUN_DCE25(int p)
     g_D3EA = 0;
     for (i = 0; i < g_BD92; i++)
         if (g_9EC2[i].f_03 == p && g_9EC2[i].f_02 == plane
-            && (g_019C[g_9EC2[i].f_05].f_1E & 0x400))
+            && (unit_types[g_9EC2[i].f_05].abilities & 0x400))
             flag = 1;
     if (flag == 0) {
         for (i = 0; i < 30 && g_D3EA == 0; i++)
@@ -2133,11 +2133,11 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
             continue;
         if (b != 0 && g_9EC2[i].f_05 < 0x9A)
             continue;
-        if (g_019C[g_9EC2[i].f_05].f_14 != 0)
+        if (unit_types[g_9EC2[i].f_05].transport_capacity != 0)
             continue;
-        if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+        if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
             continue;
-        if (g_019C[g_9EC2[i].f_05].f_1E & 0x400)
+        if (unit_types[g_9EC2[i].f_05].abilities & 0x400)
             continue;
         if (c != 0 && g_9EC2[i].f_05 <= 0x28)
             continue;
@@ -2145,12 +2145,12 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
             continue;
         if (d != 1 && g_9EC2[i].f_05 == 0xBE)
             continue;
-        val = g_019C[g_9EC2[i].f_05].f_0C;
+        val = unit_types[g_9EC2[i].f_05].upkeep;
         plane = g_9EC2[i].f_02;
         if (d == 1) {
-            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
                 val *= 20;
-            if (g_019C[g_9EC2[i].f_05].f_18 & 8 || g_019C[g_9EC2[i].f_05].f_18 & 4)
+            if (unit_types[g_9EC2[i].f_05].movement_flags & 8 || unit_types[g_9EC2[i].f_05].movement_flags & 4)
                 val = 0;
         }
         if (val > max) {
@@ -2649,9 +2649,9 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
         if (g_9EC2[i].f_18 == 0)
             continue;
         if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain
-            && g_019C[g_9EC2[i].f_05].f_0A > max) {
+            && unit_types[g_9EC2[i].f_05].cost > max) {
             best_unit = i;
-            max = g_019C[g_9EC2[i].f_05].f_0A;
+            max = unit_types[g_9EC2[i].f_05].cost;
         }
     }
     if (best_unit != -1) {

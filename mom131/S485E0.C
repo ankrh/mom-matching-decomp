@@ -60,10 +60,10 @@ void far FUN_486FD(void)
         for (i = 0; i < g_999C - 1; i++) {
             unit1 = g_999E[i].f_00;
             unit2 = g_999E[i + 1].f_00;
-            score1 = g_019C[g_9EC2[unit1].f_05].f_02 + g_019C[g_9EC2[unit1].f_05].f_03;
-            score2 = g_019C[g_9EC2[unit2].f_05].f_02 + g_019C[g_9EC2[unit2].f_05].f_03;
-            if (g_019C[g_9EC2[unit1].f_05].f_14 > 0) score1 = 50;
-            if (g_019C[g_9EC2[unit2].f_05].f_14 > 0) score2 = 50;
+            score1 = unit_types[g_9EC2[unit1].f_05].melee + unit_types[g_9EC2[unit1].f_05].range;
+            score2 = unit_types[g_9EC2[unit2].f_05].melee + unit_types[g_9EC2[unit2].f_05].range;
+            if (unit_types[g_9EC2[unit1].f_05].transport_capacity > 0) score1 = 50;
+            if (unit_types[g_9EC2[unit2].f_05].transport_capacity > 0) score2 = 50;
             if (score1 < score2)
                 FUN_10303((char *)&g_999E[i], (char *)&g_999E[i + 1], 4);
         }
@@ -275,7 +275,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
             if (g_999E[i].f_02 == 1) {
                 unit = g_999E[i].f_00;
                 type = g_9EC2[unit].f_05;
-                if (g_019C[type].f_1E & 0x4000) {
+                if (unit_types[type].abilities & 0x4000) {
                     g_999E[i].f_02 = 0;
                     g_9EC2[unit].f_07 = 1;
                     g_9EC2[unit].f_0B = 8;

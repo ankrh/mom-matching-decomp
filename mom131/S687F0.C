@@ -207,8 +207,8 @@ int far FUN_6911D(int a, int b)
         if (g_9EC2[i].f_03 != b) continue;
         if (g_9EC2[i].f_03 == -1) continue;
         if (g_9EC2[i].f_03 == 5) continue;
-        if (g_019C[g_9EC2[i].f_05].f_1E & 0x20) continue;
-        if (g_019C[g_9EC2[i].f_05].f_16 >= 1) continue;
+        if (unit_types[g_9EC2[i].f_05].abilities & 0x20) continue;
+        if (unit_types[g_9EC2[i].f_05].construction >= 1) continue;
         for (k = 0; k < g_BD94 && !found; k++) {
             if (g_9CBC[k].f_12 != a) continue;
             if (g_9EC2[i].f_02 == g_9CBC[k].f_11 || g_9EC2[i].f_14 == 1) {

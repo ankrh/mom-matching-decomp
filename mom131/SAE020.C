@@ -310,9 +310,9 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             }
         } else {
             strcat(g_C7FC, "the ");
-            strcat(g_C7FC, g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00);
-            n = strlen(g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00);
-            if (g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00[n - 1] == 's') {
+            strcat(g_C7FC, unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name);
+            n = strlen(unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name);
+            if (unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name[n - 1] == 's') {
                 strcat(g_C7FC, "' ");
             } else {
                 strcat(g_C7FC, "'s ");

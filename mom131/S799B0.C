@@ -21,7 +21,7 @@
    g_C4FE, g_C42x, g_C5A8, g_C7AA, g_924C and g_C550, then allocates buffers with FUN_7AF70.
    FUN_7AF70: allocates the buffers g_D148, g_D146, g_D144, g_D140, g_D13E, g_C522, g_C524's 22
    rows and g_BFBC with FUN_07AD2 and FUN_07B09.
-   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's g_019C entry) whether to run
+   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
@@ -777,7 +777,7 @@ void far FUN_7AFEE(int unit)
 
     if (g_C438 == 1) {
         list[0] = g_9ECA[0].f_01;
-        list[1] = g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_00;
+        list[1] = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].name;
         list[2] = "Cancel";
         list[3] = g_5858;
         FUN_1E9D3();

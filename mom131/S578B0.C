@@ -282,7 +282,7 @@ void far FUN_58266(void)
     for (i = 0; i < 6; i++) {
         hero = g_9ECA[g_BD8C].f_76[i].f_00;
         if (hero > -1 && g_9EC2[hero].f_03 != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", g_019C[g_9EC2[hero].f_05].f_0E, g_998E);
+            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[g_9EC2[hero].f_05].building_1_or_portrait, g_998E);
     }
 }
 
@@ -514,7 +514,7 @@ int far FUN_58E29(int slot, int item)
         FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03,
                   &count, units);
         for (i = 0; i < count; i++)
-            if (units[i] != unit && g_019C[g_9EC2[units[i]].f_05].f_14 > 0)
+            if (units[i] != unit && unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0)
                 flag = 0;
     }
     if (flag == 1) {

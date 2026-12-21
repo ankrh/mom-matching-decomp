@@ -20,7 +20,7 @@
  * FUN_3964E loads BACKGRND entry 3 into g_973C.
  * FUN_39665 initializes a block after g_9D1E with size 1.
  * FUN_39679 initializes a block after g_9D1C with size 1.
- * FUN_3968D loads UNITS1 and UNITS2 entries into g_019C.
+ * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
  * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
  * FUN_39AF6 does nothing.
  * FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables.
@@ -361,9 +361,9 @@ void far FUN_38BA0(void)
     register int i;
     for (i = 0; i < g_912C[201].f_20.w; i++) {
         if (i < 35)
-            g_019C[i].f_0C = g_019C[i].f_0A / 100;
+            unit_types[i].upkeep = unit_types[i].cost / 100;
         else
-            g_019C[i].f_0C = g_019C[i].f_0A / 50;
+            unit_types[i].upkeep = unit_types[i].cost / 50;
     }
 }
 
@@ -590,9 +590,9 @@ void far FUN_3968D(void)
 {
     int i;
     for (i = 0; i < 120; i++)
-        g_019C[i].f_10 = FUN_08283("UNITS1", i, g_9D1E);
+        unit_types[i].picture = FUN_08283("UNITS1", i, g_9D1E);
     for (i = 120; i < 198; i++)
-        g_019C[i].f_10 = FUN_08283("UNITS2", i - 120, g_9D1E);
+        unit_types[i].picture = FUN_08283("UNITS2", i - 120, g_9D1E);
 }
 
 void far FUN_396EF(void)

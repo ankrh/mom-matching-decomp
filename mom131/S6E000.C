@@ -87,7 +87,7 @@ void far FUN_6E000(int loser, int winner, int city)
             FUN_4533A(i, &n, units);
             for (k = 0; k < n; k++) {
                 if (g_9EC2[units[k]].f_03 == loser) {
-                    if (g_019C[g_9EC2[units[k]].f_05].f_1E & 1) {
+                    if (unit_types[g_9EC2[units[k]].f_05].abilities & 1) {
                         FUN_96984(units[k], 1);
                     } else if (g_9EC2[units[k]].f_06 != -1) {
                         FUN_96984(units[k], 1);

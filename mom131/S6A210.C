@@ -1,5 +1,5 @@
 /*
- * FUN_6A210: fills a battle unit record from unit type g_019C[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
+ * FUN_6A210: fills a battle unit record from unit type unit_types[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
  * FUN_6A2A4: allocates buffers g_BFBC and g_C192 and a block from g_998E in g_C1E0.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
@@ -13,7 +13,7 @@
 #include "MOM.H"
 void far FUN_6A210(int type, struct Battle_Unit far *p)
 {
-    FUN_10336(p, &g_019C[type].f_02, 0x24);
+    FUN_10336(p, &unit_types[type].melee, 0x24);
     p->front_figure_damage = 0;
     p->weapon_quality = 0;
     p->melee_bonus = 0;
@@ -25,7 +25,7 @@ void far FUN_6A210(int type, struct Battle_Unit far *p)
     p->range_penalty = 0;
     p->defense_penalty = 0;
     p->resistance_penalty = 0;
-    p->poison_strength = g_019C[type].f_17;
+    p->poison_strength = unit_types[type].ability_strength;
 }
 
 void far FUN_6A2A4(void)
@@ -85,7 +85,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     unit = p3;
     if (p4 == 0) {
         type = unit;
-        count = g_019C[type].f_15;
+        count = unit_types[type].figures;
         color = g_9ECA[g_BD8C].f_16;
     } else {
         type = g_9EC2[unit].f_05;
@@ -105,7 +105,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
             if (FUN_51E69(unit) == 1)
                 FUN_1387D(g_9648, 0xE9);
             FUN_49568(unit);
-        } else if (g_019C[type].f_1E & 0x40)
+        } else if (unit_types[type].abilities & 0x40)
             FUN_1387D(g_9648, 0xE9);
         FUN_15FD4(g_9648);
         FUN_6A5E2(count, n, &x, &y);
@@ -205,13 +205,13 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     others = 0;
     if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
         ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-        if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
             FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, list);
             for (i = 0; i < count; i++) {
                 if (list[i] != unit) {
-                    if (g_019C[g_9EC2[list[i]].f_05].f_14 > 0)
+                    if (unit_types[g_9EC2[list[i]].f_05].transport_capacity > 0)
                         ok = 0;
                 }
             }
@@ -288,14 +288,14 @@ void far FUN_6ABAE(int unit)
     doit = 0;
     unused = 0;
     ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-    if (g_019C[g_9EC2[unit].f_05].f_14 > 0) ok = 0;
+    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) ok = 0;
     if (ok == 1) {
         FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, units);
         total = 0;
         for (i = 0; i < count; i++) {
-            if (units[i] != unit && g_019C[g_9EC2[units[i]].f_05].f_14 > 0) {
+            if (units[i] != unit && unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0) {
                 ok = 0;
-                total += g_019C[g_9EC2[units[i]].f_05].f_14;
+                total += unit_types[g_9EC2[units[i]].f_05].transport_capacity;
             }
         }
     }
@@ -313,7 +313,7 @@ void far FUN_6ABAE(int unit)
         if (total > 0) {
             n = 0;
             for (i = 0; i < count; i++) {
-                if (g_9EC2[units[i]].f_05 <= 0x22 || g_019C[g_9EC2[units[i]].f_05].f_14 > 0) continue;
+                if (g_9EC2[units[i]].f_05 <= 0x22 || unit_types[g_9EC2[units[i]].f_05].transport_capacity > 0) continue;
                 if (n > total && (FUN_51C9B(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || FUN_51BBC(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
                 n++;
             }
@@ -340,7 +340,7 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
     doit = 0;
     if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) {
         ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
-        if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
             self = 0;

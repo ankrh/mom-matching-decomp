@@ -322,8 +322,8 @@ int far FUN_9122D(int p)
         for (i = 0; i < g_C926; i++) {
             if (FUN_9807C(p - 20, abs(g_C910[i]), 1) <= g_C90A &&
                 (g_912C[abs(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
-                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_1E & 0x800)) &&
+                 (unit_types[g_912C[abs(g_C910[i])].f_20.w].movement_flags & 8) != 0 ||
+                 (unit_types[g_912C[abs(g_C910[i])].f_20.w].abilities & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -333,8 +333,8 @@ int far FUN_9122D(int p)
         for (i = 0; i < g_C926; i++) {
             if (g_912C[abs(g_C910[i])].f_1A <= g_C90A &&
                 (g_912C[abs(g_C910[i])].f_15 != 0 || g_C520 != 6 ||
-                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_18 & 8) != 0 ||
-                 (g_019C[g_912C[abs(g_C910[i])].f_20.w].f_1E & 0x800)) &&
+                 (unit_types[g_912C[abs(g_C910[i])].f_20.w].movement_flags & 8) != 0 ||
+                 (unit_types[g_912C[abs(g_C910[i])].f_20.w].abilities & 0x800)) &&
                 (g_C910[i] != 11 || g_C520 != 6))
                 result = 1;
         }
@@ -494,8 +494,8 @@ void far FUN_91CB6(struct s_C8FA rec, int color, int p)
                         bars = 0;
                 }
                 if (g_912C[abs(unit)].f_15 == 0 && g_C520 == 6 &&
-                    (g_019C[g_912C[abs(unit)].f_20.w].f_18 & 8) == 0 &&
-                    !(g_019C[g_912C[abs(unit)].f_20.w].f_1E & 0x800))
+                    (unit_types[g_912C[abs(unit)].f_20.w].movement_flags & 8) == 0 &&
+                    !(unit_types[g_912C[abs(unit)].f_20.w].abilities & 0x800))
                     bars = 0;
                 if (unit == 11 && g_C520 == 6)
                     bars = 0;

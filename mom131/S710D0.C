@@ -13,7 +13,7 @@
    FUN_72A63: copies the units of a list for which none of FUN_51BBC, FUN_51C9B, FUN_51E11 and
    FUN_51DB8 is 1 into out and returns their count, or 0 at once if FUN_51C3C or FUN_51DAF is 1.
    FUN_72B0D: for the stack at the square of a list's first unit, if any of its units has a
-   g_019C f_14 above 0 and f_08 above 0, sets f_0B and f_07 to 1 on every unit whose f_14 is
+   unit_types f_14 above 0 and f_08 above 0, sets f_0B and f_07 to 1 on every unit whose f_14 is
    below 1; returns 0 when no unit of the list has an owner.
  */
 #include "MOM.H"
@@ -99,8 +99,8 @@ fail:
         div = 0;
         for (i = 0; i < count; i++) {
             unit = units[i];
-            if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
-                div = div + g_019C[g_9EC2[unit].f_05].f_16;
+            if (unit_types[g_9EC2[unit].f_05].construction > 0) {
+                div = div + unit_types[g_9EC2[unit].f_05].construction;
                 last = unit;
                 if (FUN_51F04(unit) == 1) {
                     last = unit;
@@ -535,7 +535,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                 sum = 0;
                 FUN_453FB(x, y, plane, player, &n1, list1);
                 for (j = 0; j < n1; j++)
-                    sum += g_019C[g_9EC2[list1[j]].f_05].f_14;
+                    sum += unit_types[g_9EC2[list1[j]].f_05].transport_capacity;
                 if (sum > 0) {
                     FUN_453FB(ux, uy, plane, player, &n2, list2);
                     cnt = n2;
@@ -559,7 +559,7 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                     sum = 0;
                     FUN_453FB(x, y, plane, player, &n1, list1);
                     for (j = 0; j < n1; j++)
-                        sum += g_019C[g_9EC2[list1[j]].f_05].f_14;
+                        sum += unit_types[g_9EC2[list1[j]].f_05].transport_capacity;
                     if (sum > 0) {
                         cnt = n2;
                         for (j = 0; j < n2; j++) {
@@ -651,12 +651,12 @@ int far FUN_72B0D(int n, int *units)
     FUN_453FB(x, y, plane, player, &count, list);
     flag = 0;
     for (i = 0; i < count; i++) {
-        if (g_019C[g_9EC2[list[i]].f_05].f_14 > 0 && g_9EC2[list[i]].f_08 > 0)
+        if (unit_types[g_9EC2[list[i]].f_05].transport_capacity > 0 && g_9EC2[list[i]].f_08 > 0)
             flag = 1;
     }
     if (flag == 1) {
         for (i = 0; i < count; i++) {
-            if (g_019C[g_9EC2[list[i]].f_05].f_14 < 1) {
+            if (unit_types[g_9EC2[list[i]].f_05].transport_capacity < 1) {
                 g_9EC2[list[i]].f_0B = 1;
                 g_9EC2[list[i]].f_07 = 1;
             }

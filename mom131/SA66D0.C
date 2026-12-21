@@ -1,5 +1,5 @@
 /*
-   FUN_A66D0: fills three ints for record n of g_019C by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
+   FUN_A66D0: fills three ints for record n of unit_types by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
    FUN_A6741: for each city (g_9EC2) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's g_9ECA f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
    FUN_A697D: for each city (g_9EC2) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's g_9ECA f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's g_9EC2 coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
@@ -22,15 +22,15 @@
 
 void far FUN_A66D0(int n, int *out)
 {
-    if (g_019C[n].f_0F == 2) {
+    if (unit_types[n].building_2_or_slots == 2) {
         out[0] = 3;
         out[1] = 5;
         out[2] = 6;
-    } else if (g_019C[n].f_0F == 3) {
+    } else if (unit_types[n].building_2_or_slots == 3) {
         out[0] = 4;
         out[1] = 6;
         out[2] = 6;
-    } else if (g_019C[n].f_0F == 1) {
+    } else if (unit_types[n].building_2_or_slots == 1) {
         out[0] = 2;
         out[1] = 5;
         out[2] = 6;

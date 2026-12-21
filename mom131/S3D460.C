@@ -13,8 +13,8 @@
  * FUN_3EA6C: returns 0 if some i (1..0x23) with g_9CBC[b].f_1F[i] 0 or 1 has g_938C[i].f_14 or f_16 equal to a; otherwise sets g_9CBC[b].f_1F[a] to 2 and returns 1.
  * FUN_3EB10: if FUN_3EA6C(a, b) returns 1, adds c to the f_356 of g_9CBC[b]'s owner f_12 via FUN_40478 and returns 1; returns 0 otherwise.
  * FUN_3EB4F: if g_9CBC[b].f_1F[a] is 2, sets *out to -1 and returns 0; else for the first i (1..0x23) with f_1F[i] 0 or 1 and g_938C[i].f_14 or f_16 equal to a that has a zero f_1F[j] (j from i on), sets *out to j and returns 0; returns 1 if none.
- * FUN_3EC1F: returns 0 if b is g_019C[t - 100].f_0E or f_0F (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
- * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (g_019C[t - 100].f_0E/f_0F when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
+ * FUN_3EC1F: returns 0 if b is unit_types[t - 100].f_0E or f_0F (t = g_9CBC[a].f_1C, when t >= 100) or else g_938C[t].f_14 or f_16; returns 1 otherwise.
+ * FUN_3EC9C: calls FUN_3EE97(a) unless g_9CBC[a].f_1F is 0 or 1 at both indices of t = f_1C (unit_types[t - 100].f_0E/f_0F when t >= 100, else g_938C[t].f_14/f_16, only f_16 when f_14 > 100).
  * FUN_3EE97: if g_9CBC[a] is owned by g_BD8C, appends (a, -f_1C) to g_9AF2 while g_9AF0 < 20, else sets its f_1C to 2; for other owners sets f_1C to -4.
  * FUN_3EF23: returns g_938C[a].f_2C / 3, halved for a = 0x23, at least 1.
  * FUN_3EF60: returns 1 if FUN_42BB1(g_9CBC[b].f_1C, b) is at most g_9ECA[a].f_356, else 0.
@@ -253,7 +253,7 @@ void far FUN_3D97D(void)
         for (i = 0; i < g_BFEC; i++) {
             if (((int *)g_BFE8)[i] == g_9752) {
                 t = g_9EC2[((int *)g_BFEA)[i]].f_05;
-                FUN_0CC63(g_BFF0 + 0x24, 0x2B, g_019C[t].f_00);
+                FUN_0CC63(g_BFF0 + 0x24, 0x2B, unit_types[t].name);
             }
         }
         x = g_BFF0 + 5;
@@ -643,7 +643,7 @@ int far FUN_3EC1F(int a, int b)
     t = g_9CBC[a].f_1C;
     if (t >= 100) {
         t -= 100;
-        if (g_019C[t].f_0E == b || g_019C[t].f_0F == b) {
+        if (unit_types[t].building_1_or_portrait == b || unit_types[t].building_2_or_slots == b) {
             return 0;
         }
     } else {
@@ -661,8 +661,8 @@ void far FUN_3EC9C(int a)
     t = g_9CBC[a].f_1C;
     if (t >= 100) {
         t -= 100;
-        if ((g_9CBC[a].f_1F[g_019C[t].f_0E] == 1 || g_9CBC[a].f_1F[g_019C[t].f_0E] == 0) &&
-            (g_9CBC[a].f_1F[g_019C[t].f_0F] == 1 || g_9CBC[a].f_1F[g_019C[t].f_0F] == 0)) {
+        if ((g_9CBC[a].f_1F[unit_types[t].building_1_or_portrait] == 1 || g_9CBC[a].f_1F[unit_types[t].building_1_or_portrait] == 0) &&
+            (g_9CBC[a].f_1F[unit_types[t].building_2_or_slots] == 1 || g_9CBC[a].f_1F[unit_types[t].building_2_or_slots] == 0)) {
         } else {
             FUN_3EE97(a);
         }

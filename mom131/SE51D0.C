@@ -2,12 +2,12 @@
  * FUN_E51D0: runs player p's AI turn: sets g_7116 if the player has g_9ECA f_49E or f_158 3+ and no f_4B0, sets g_D48E to g_BD90 / 30 + 2 (at most 9), disbands and moves units (FUN_E875E, FUN_E8AAE, FUN_E8CD7, FUN_E8501), then for each plane points g_D3F0/g_D3EE/g_D3EC at the player's g_8890 region data and for each map region 1 to 59 groups stacks, picks targets and sends units by their region status (FUN_E7F76 to FUN_E54D2), ending each plane with FUN_E5C84 and FUN_E60B6.
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
- * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
+ * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
  * FUN_E5C84: if player a has a (&g_8FB0)[b][a] target region on plane b, takes its g_8890 target x, y (else the status 2 or 3 region nearest the player's g_9CC8 home by FUN_10A48), sends there (status 3) the player's idle (f_0B 0) units on plane b on g_9CD0 region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
- * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with g_019C f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
+ * FUN_E60B6: for player a on plane b, gives each g_9098 target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&g_8FB0)[b][a], (&g_8FAC)[b][a] for f_1E 0x20 stacks, or one with no own or allied g_9CBC site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest g_9098 target on plane b with room.
  * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's g_8890 region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
- * FUN_E7074: registers by FUN_EAB55 a free (g_9CD0 region 0) tile around (u, v) on plane `plane`, moves up to `count` units of g_9D4C stack idx (if it is not already at (u, v)) there by FUN_EA19B, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving g_019C f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by FUN_EA19B, or by FUN_EA33D if there are none, while room (9 less those units) and budget remain.
+ * FUN_E7074: registers by FUN_EAB55 a free (g_9CD0 region 0) tile around (u, v) on plane `plane`, moves up to `count` units of g_9D4C stack idx (if it is not already at (u, v)) there by FUN_EA19B, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own tile as destination and summing their f_14 as a budget) and sends the stack's units to the last of them by FUN_EA19B, or by FUN_EA33D if there are none, while room (9 less those units) and budget remain.
  * FUN_E7440: for player p, map region r and plane `plane`, clears the g_9092 target list and adds to it by FUN_E7D55 the region's targets with their g_9C94 tile value and a weight: allied (g_9ECA f_49E 3) g_9CC8 homes, neutral (owner 5) and enemy g_9CBC sites by f_14 + f_1E (tenfold for f_158 3 owners), occupied g_9EA0/g_9EA8 tiles (a third unless p's home is in the region), enemy or free g_9CCC sites by f_04, f_03 1 g_9CC0 entries, and, if p's home is on the plane, g_9CC4 entries FUN_EABBF accepts; with none found it sets p's g_8890 f_78[r] status to 6.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
@@ -17,13 +17,13 @@
  * FUN_E875E: while the player's FUN_96496 shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off g_90F2 terrain) through FUN_96984, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the g_BD9C players has f_482[20] set; otherwise, for each g_9108 entry not on the plane opposite player's g_9CC8 home that FUN_785E8 accepts, at a g_9CC4 location or at one of player's g_9CBC sites with f_43[20] set, moves the entry and the g_9EC2 units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible g_9108 entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
- * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has g_019C f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
+ * FUN_E8E27: for each g_9E90 type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no g_9CCC site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible g_9D4C entries according to their type and count.
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
- * FUN_E956F: for each g_9D4C unit whose type has g_019C f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a g_9EC2 unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
- * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has g_019C f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
- * FUN_E9BF0: walks the g_9EA0/g_9EA8 list of region `region` on plane `plane` for a tile with g_9CB4 bit 0x20 and no g_9C94 owner bits (0x3FFF) that has a g_9C94 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each g_019C f_1E 0x4000 unit of each type-0 g_9E90 stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
- * FUN_E9DF8: for each g_9D4C stack's units whose type has g_019C f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
+ * FUN_E956F: for each g_9D4C unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a g_9EC2 unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
+ * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
+ * FUN_E9BF0: walks the g_9EA0/g_9EA8 list of region `region` on plane `plane` for a tile with g_9CB4 bit 0x20 and no g_9C94 owner bits (0x3FFF) that has a g_9C94 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 g_9E90 stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
+ * FUN_E9DF8: for each g_9D4C stack's units whose type has unit_types f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a g_9D4C slot; rejects indices outside 0 to 999.
@@ -253,7 +253,7 @@ void far FUN_E54D2(int a, int b, int c)
                     v = g_9D4C[j][n];
                     if (v != -1) {
                         t = g_9EC2[v].f_05;
-                        if (g_019C[t].f_16 == 0 && (g_019C[t].f_1E & 0x420) == 0) {
+                        if (unit_types[t].construction == 0 && (unit_types[t].abilities & 0x420) == 0) {
                             FUN_EA19B(v, tx, ty, j, n);
                             if (kind == 0)
                                 val1[bestIdx] = val1[bestIdx] - 1;
@@ -295,7 +295,7 @@ int far FUN_E5C84(int a, int b)
         for (i = 0; i < g_BD92; i++) {
             if (g_9EC2[i].f_03 == a && g_9EC2[i].f_02 == b &&
                 g_9CD0[b][g_9EC2[i].f_01][g_9EC2[i].f_00] == 0 && g_9EC2[i].f_0B == 0 &&
-                (g_019C[g_9EC2[i].f_05].f_1E & 0x400) == 0 && g_019C[g_9EC2[i].f_05].f_14 == 0) {
+                (unit_types[g_9EC2[i].f_05].abilities & 0x400) == 0 && unit_types[g_9EC2[i].f_05].transport_capacity == 0) {
                 if (FUN_51BBC(i) || FUN_51C9B(i) || FUN_51F8A(i)) {
                     g_9EC2[i].f_0B = 3;
                     g_9EC2[i].f_09 = x;
@@ -342,7 +342,7 @@ void far FUN_E60B6(int a, int b)
         if (g_9EC2[k].f_0B == 3 && g_9EC2[k].f_03 == a && g_9EC2[k].f_02 == b) {
             for (i = 0; i < g_9096; i++) {
                 if (g_9EC2[k].f_09 == g_90D4[i] && g_9EC2[k].f_0A == g_90B6[i] && g_9098[i] == b)
-                    cap[i] -= g_019C[g_9EC2[i].f_05].f_14 + 1;
+                    cap[i] -= unit_types[g_9EC2[i].f_05].transport_capacity + 1;
             }
         }
     }
@@ -363,11 +363,11 @@ void far FUN_E60B6(int a, int b)
         for (u = 0; u < g_BD92; u++) {
             if (g_9EC2[u].f_00 == x && g_9EC2[u].f_01 == y && g_9EC2[u].f_02 == b) {
                 t = g_9EC2[u].f_05;
-                if (g_019C[t].f_14 > 0) {
+                if (unit_types[t].transport_capacity > 0) {
                     has = 1;
                 } else {
                     allZero = 0;
-                    if (g_019C[t].f_1E & 0x20)
+                    if (unit_types[t].abilities & 0x20)
                         flag20 = 1;
                 }
                 if (g_9EC2[u].f_0B == 3)
@@ -444,7 +444,7 @@ void far FUN_E60B6(int a, int b)
                         for (j = 0; j < count; j++) {
                             u = g_9D4C[n][j];
                             t = g_9EC2[u].f_05;
-                            if (g_019C[t].f_14 > 0)
+                            if (unit_types[t].transport_capacity > 0)
                                 FUN_EA33D(u, n, j);
                             else
                                 FUN_EA19B(u, tx, ty, n, j);
@@ -516,7 +516,7 @@ void far FUN_E60B6(int a, int b)
                     remain = cap[bestIdx];
                     for (j = 0; j < count && remain > 0; j++) {
                         u = g_9D4C[n][j];
-                        remain -= g_019C[g_9EC2[u].f_05].f_14 + 1;
+                        remain -= unit_types[g_9EC2[u].f_05].transport_capacity + 1;
                         FUN_EA19B(u, bx_, by_, n, j);
                     }
                     cap[bestIdx] = remain;
@@ -648,7 +648,7 @@ void far FUN_E6EF1(int p, int plane)
                     for (j = 0; j < count; j++) {
                         unit = g_9D4C[i][j];
                         if ((FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1) &&
-                            !(g_019C[g_9EC2[unit].f_05].f_1E & 0x400))
+                            !(unit_types[g_9EC2[unit].f_05].abilities & 0x400))
                             FUN_EA19B(unit, g_8890[plane].f_00[p * 180 + (&g_8FB0)[plane][p]],
                                 g_8890[plane].f_3C[p * 180 + (&g_8FB0)[plane][p]], i, j);
                     }
@@ -738,11 +738,11 @@ void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner
                 ux = g_9EC2[k].f_00;
                 uy = g_9EC2[k].f_01;
                 t = g_9EC2[k].f_05;
-                if (g_019C[t].f_14 > 0) {
+                if (unit_types[t].transport_capacity > 0) {
                     g_9EC2[k].f_09 = g_9EC2[k].f_00;
                     g_9EC2[k].f_0A = g_9EC2[k].f_01;
                     g_9EC2[k].f_0B = 3;
-                    budget += g_019C[t].f_14;
+                    budget += unit_types[t].transport_capacity;
                 } else if (FUN_51BBC(k) == 0 && FUN_51C9B(k) == 0) {
                     budget--;
                 }
@@ -1186,7 +1186,7 @@ void far FUN_E875E(int player)
         }
         if (bestIdx != -1) {
             needB--;
-            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FEA[g_BD96][7] / 100;
+            upkeep = unit_types[g_9EC2[bestIdx].f_05].upkeep * g_1FEA[g_BD96][7] / 100;
             if (upkeep == 0) upkeep = 1;
             needA -= upkeep;
             FUN_96984(bestIdx, 0);
@@ -1211,7 +1211,7 @@ void far FUN_E875E(int player)
             }
         }
         if (bestIdx != -1) {
-            upkeep = g_019C[g_9EC2[bestIdx].f_05].f_0C * g_1FEA[g_BD96][7] / 100;
+            upkeep = unit_types[g_9EC2[bestIdx].f_05].upkeep * g_1FEA[g_BD96][7] / 100;
             if (upkeep <= 0) upkeep = 1;
             needC -= upkeep;
             FUN_96984(bestIdx, 0);
@@ -1309,10 +1309,10 @@ void far FUN_E8E27(int plane)
             if (unit == -1)
                 continue;
             type = g_9EC2[unit].f_05;
-            if ((g_019C[type].f_1E & 0x20) || g_019C[type].f_16 > 0) {
+            if ((unit_types[type].abilities & 0x20) || unit_types[type].construction > 0) {
                 if (FUN_F05E0(g_9E9C[i], g_9E98[i], g_9E94[i], &x, &y) == 1)
                     FUN_EA19B(unit, x, y, i, k);
-            } else if (g_019C[type].f_1E & 0x400) {
+            } else if (unit_types[type].abilities & 0x400) {
                 ux = g_9EC2[unit].f_00;
                 uy = g_9EC2[unit].f_01;
                 found = 0;
@@ -1361,8 +1361,8 @@ void far FUN_E90C2(int a, int b, int max)
         if (v == -1)
             continue;
         t = g_9EC2[v].f_05;
-        if (g_019C[t].f_16 == 0 && !(g_019C[t].f_1E & 0x20) && !(g_019C[t].f_1E & 0x400) &&
-            g_019C[t].f_14 == 0) {
+        if (unit_types[t].construction == 0 && !(unit_types[t].abilities & 0x20) && !(unit_types[t].abilities & 0x400) &&
+            unit_types[t].transport_capacity == 0) {
             idx[n] = j;
             val[n] = v;
             cost[n] = FUN_98918(t) / 10;
@@ -1480,7 +1480,7 @@ void far FUN_E956F(int a)
         count = g_9E8C[i];
         for (j = 0; j < count; j++) {
             unit = g_9D4C[i][j];
-            if (!(g_019C[g_9EC2[unit].f_05].f_1E & 0x400))
+            if (!(unit_types[g_9EC2[unit].f_05].abilities & 0x400))
                 continue;
             if (unit == -1)
                 continue;
@@ -1575,7 +1575,7 @@ int far FUN_E9831(int player, int region)
             unit = g_9D4C[i][j];
             if (unit == -1)
                 continue;
-            if (!(g_019C[g_9EC2[unit].f_05].f_1E & 0x20))
+            if (!(unit_types[g_9EC2[unit].f_05].abilities & 0x20))
                 continue;
             x = g_9EC2[unit].f_00;
             y = g_9EC2[unit].f_01;
@@ -1662,7 +1662,7 @@ int far FUN_E9BF0(int region, register int plane)
             unit = g_9D4C[i][j];
             if (unit == -1)
                 continue;
-            if (g_019C[g_9EC2[unit].f_05].f_1E & 0x4000) {
+            if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000) {
                 x = g_9EC2[unit].f_00;
                 y = g_9EC2[unit].f_01;
                 if (g_9CB4[plane][y][x] & 0x20)
@@ -1701,7 +1701,7 @@ void far FUN_E9DF8(int land)
             v = g_9D4C[i][j];
             if (v == -1)
                 continue;
-            if (g_019C[g_9EC2[v].f_05].f_16 <= 0)
+            if (unit_types[g_9EC2[v].f_05].construction <= 0)
                 continue;
             x = g_9EC2[v].f_00;
             y = g_9EC2[v].f_01;
@@ -2053,7 +2053,7 @@ void far FUN_EAD51(int n, int j, register int p)
 
     FUN_CD58D();
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == n && g_019C[g_9EC2[i].f_05].f_16 == 0 &&
+        if (g_9EC2[i].f_03 == n && unit_types[g_9EC2[i].f_05].construction == 0 &&
             g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == j)
             g_9EC2[i].f_0B = 0;
     }
@@ -2077,13 +2077,13 @@ void far FUN_EAD51(int n, int j, register int p)
     }
     for (i = 0; i < g_BD92; i++) {
         type = g_9EC2[i].f_05;
-        if (!(g_019C[type].f_1E & 0x20)) {
+        if (!(unit_types[type].abilities & 0x20)) {
             p = g_9EC2[i].f_02;
             if (g_9CD0[p][g_9EC2[i].f_01][g_9EC2[i].f_00] == j) {
                 if (g_9EC2[i].f_03 == n)
-                    a += g_019C[type].f_0A;
+                    a += unit_types[type].cost;
                 else
-                    c += g_019C[type].f_0A;
+                    c += unit_types[type].cost;
             }
         }
     }

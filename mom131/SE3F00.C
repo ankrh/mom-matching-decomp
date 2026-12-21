@@ -3,7 +3,7 @@
    FUN_E3FE8 picks a new g_9CBC f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
-   FUN_E4ACD picks a new g_9CBC f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing g_019C f_14 candidates by g_BD90 / 30 against g_9094, the count of such units on its tile.
+   FUN_E4ACD picks a new g_9CBC f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against g_9094, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -80,9 +80,9 @@ int far FUN_E3FE8(int player, int unit)
     for (i = 0; i < g_BD92; i++) {
         if (g_9EC2[i].f_03 == player && g_9EC2[i].f_02 == plane
             && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == tile) {
-            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
                 noA = 0;
-            if (g_019C[g_9EC2[i].f_05].f_16 > 0)
+            if (unit_types[g_9EC2[i].f_05].construction > 0)
                 noB = 0;
         }
     }
@@ -91,9 +91,9 @@ int far FUN_E3FE8(int player, int unit)
             t16 = g_9CBC[i].f_1C;
             if (t16 >= 100) {
                 t16 = t16 - 100;
-                if (g_019C[t16].f_1E & 0x20)
+                if (unit_types[t16].abilities & 0x20)
                     noA = 0;
-                if (g_019C[t16].f_16 > 0)
+                if (unit_types[t16].construction > 0)
                     noB = 0;
             }
         }
@@ -136,7 +136,7 @@ int far FUN_E3FE8(int player, int unit)
     }
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
-            weights[i] = g_019C[targets[i] - 100].f_0A / 10;
+            weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = g_206C[g_938C[targets[i]].f_32]
@@ -152,7 +152,7 @@ int far FUN_E3FE8(int player, int unit)
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
             t12 = targets[i] - 100;
-            if (g_019C[t12].f_1E & 0x20) {
+            if (unit_types[t12].abilities & 0x20) {
                 if (noA == 1 && g_9CBC[unit].f_14 > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
@@ -160,7 +160,7 @@ int far FUN_E3FE8(int player, int unit)
                 } else {
                     weights[i] = 0;
                 }
-            } else if (g_019C[t12].f_16 > 0) {
+            } else if (unit_types[t12].construction > 0) {
                 if (noB == 1) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
@@ -168,7 +168,7 @@ int far FUN_E3FE8(int player, int unit)
                 } else {
                     weights[i] = 0;
                 }
-            } else if (g_019C[t12].f_14 > 0) {
+            } else if (unit_types[t12].transport_capacity > 0) {
                 if (g_BD90 / 40 >= g_9094 && g_9094 <= 8)
                     weights[i] = weights[i] * (g_BD90 / 40 - g_9094);
                 else
@@ -201,7 +201,7 @@ void far FUN_E475C(int unit)
         lucky = 0;
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
-            weights[i] = g_019C[targets[i] - 100].f_0A / 10;
+            weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = g_206C[g_938C[targets[i]].f_32];
@@ -209,7 +209,7 @@ void far FUN_E475C(int unit)
     }
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
-            if ((g_019C[targets[i] - 100].f_1E & 0x20) || g_019C[targets[i] - 100].f_14 != 0 || g_019C[targets[i] - 100].f_16 != 0)
+            if ((unit_types[targets[i] - 100].abilities & 0x20) || unit_types[targets[i] - 100].transport_capacity != 0 || unit_types[targets[i] - 100].construction != 0)
                 weights[i] = 0;
             else if (lucky == 0)
                 weights[i] = 0;
@@ -234,7 +234,7 @@ void far FUN_E4A28(int player, int unit)
     register int cost;
 
     if (g_9CBC[u].f_1C >= 100) {
-        if (g_019C[g_9CBC[u].f_1C - 100].f_1E & 0x20)
+        if (unit_types[g_9CBC[u].f_1C - 100].abilities & 0x20)
             cost = FUN_0FFA8(4) * FUN_3F007(u);
         else
             cost = (FUN_0FFA8(5) + 3) * FUN_3F007(u);
@@ -279,11 +279,11 @@ int far FUN_E4ACD(int unit)
     for (i = 0; i < g_BD92; i++) {
         if (g_9EC2[i].f_03 == player && g_9EC2[i].f_02 == plane
             && g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == tile) {
-            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20)
+            if (unit_types[g_9EC2[i].f_05].abilities & 0x20)
                 noA = 0;
-            if (g_019C[g_9EC2[i].f_05].f_16 > 0)
+            if (unit_types[g_9EC2[i].f_05].construction > 0)
                 noB = 0;
-            if (g_019C[g_9EC2[i].f_05].f_14 > 0)
+            if (unit_types[g_9EC2[i].f_05].transport_capacity > 0)
                 g_9094++;
         }
     }
@@ -292,9 +292,9 @@ int far FUN_E4ACD(int unit)
             t16 = g_9CBC[i].f_1C;
             if (t16 >= 100) {
                 t16 = t16 - 100;
-                if (g_019C[t16].f_1E & 0x20)
+                if (unit_types[t16].abilities & 0x20)
                     noA = 0;
-                if (g_019C[t16].f_16 > 0)
+                if (unit_types[t16].construction > 0)
                     noB = 0;
             }
         }
@@ -328,7 +328,7 @@ int far FUN_E4ACD(int unit)
     }
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
-            weights[i] = g_019C[targets[i] - 100].f_0A / 10;
+            weights[i] = unit_types[targets[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
             weights[i] = g_206C[g_938C[targets[i]].f_32]
@@ -344,7 +344,7 @@ int far FUN_E4ACD(int unit)
     for (i = 0; i < count; i++) {
         if (targets[i] >= 100) {
             t12 = targets[i] - 100;
-            if (g_019C[t12].f_1E & 0x20) {
+            if (unit_types[t12].abilities & 0x20) {
                 if (noA == 1 && g_9CBC[unit].f_14 > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
@@ -352,7 +352,7 @@ int far FUN_E4ACD(int unit)
                 } else {
                     weights[i] = 0;
                 }
-            } else if (g_019C[t12].f_16 > 0) {
+            } else if (unit_types[t12].construction > 0) {
                 if (noB == 1) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
@@ -360,7 +360,7 @@ int far FUN_E4ACD(int unit)
                 } else {
                     weights[i] = 0;
                 }
-            } else if (g_019C[t12].f_14 > 0) {
+            } else if (unit_types[t12].transport_capacity > 0) {
                 if (g_BD90 / 30 >= g_9094 && g_9094 <= 10)
                     weights[i] = weights[i] * (g_BD90 / 30 - g_9094);
                 else

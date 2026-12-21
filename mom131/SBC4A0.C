@@ -11,7 +11,7 @@
    *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
    * FUN_BD06D: from the last g_9EC2 record down, while count > limit, calls FUN_96984 on each of
-   *            the player's records of g_019C type above 0x22 without f_1E bit 0 or f_14, and on
+   *            the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on
    *            its FUN_6AEA4 list, counting them off and logging them in g_9B96 for player 0.
    * FUN_BD217: from the last g_9EC2 record down, while the player's g_9ECA f_356 < count, calls
    *            FUN_96984 on each of its records without f_1E bit 0 or f_14 and FUN_961F3 > 0 and
@@ -28,7 +28,7 @@
    *            clears the positive bytes of its g_9ECA f_482[24], sets g_9C8C for player 0, and
    *            returns count.
    * FUN_BD793: for each of the player's g_9EC2 records while its g_9ECA f_25C < count, takes
-   *            FUN_96718 less g_019C's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
+   *            FUN_96718 less unit_types's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
    *            positive, subtracts it from count, clears the record's f_18, logs it in g_9C63
    *            for player 0, and returns count.
    * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds g_9ECA[0].f_356 plus the f_60 of its
@@ -51,11 +51,11 @@
    * FUN_BE765: takes half of g_912C's f_1C for a spell off the player's g_9ECA f_22, marks it 2
    *            in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets
    *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
-   * FUN_BE9A3: takes FUN_8E668 times g_019C's f_15 from a g_9EC2 record's f_11 (clamped at 0),
+   * FUN_BE9A3: takes FUN_8E668 times unit_types's f_15 from a g_9EC2 record's f_11 (clamped at 0),
    *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
    * FUN_BEAC2: fills a new g_CA66 per g_9EC2 record (20, or 10/6 inside a g_9CBC record, whose
    *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
-   *            flag on the stack (thinned past 9 via FUN_96984) of each g_019C f_1E 0x10 record.
+   *            flag on the stack (thinned past 9 via FUN_96984) of each unit_types f_1E 0x10 record.
    * FUN_BEE1F: for each player, clears g_9ECA f_50 if f_52 is 0, and calls FUN_A34FB for f_52
    *            0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
    *            for f_482[12]/[13]/[14]).
@@ -64,8 +64,8 @@
    * FUN_BF643: from turn 100 (g_BD90), marks the g_9EC2 records in other players' g_9CBC records
    *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
    *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
-   *            with g_019C f_0A below half its g_9ECA f_48, counting them in g_C926.
-   * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean g_019C f_0A of its g_9EC2
+   *            with unit_types f_0A below half its g_9ECA f_48, counting them in g_C926.
+   * FUN_BF8B1: sets each player's (from 1) g_9ECA f_48 to the mean unit_types f_0A of its g_9EC2
    *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
    * FUN_BF11F: updates each g_9EC2 record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
    *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
@@ -308,20 +308,20 @@ void far FUN_BD06D(int player, int limit, int count)
         if (g_9EC2[i].f_03 != player) {
             continue;
         }
-        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
+        if (unit_types[g_9EC2[i].f_05].abilities & 1) {
             continue;
         }
         if (g_9EC2[i].f_05 <= 0x22) {
             continue;
         }
-        if (g_019C[g_9EC2[i].f_05].f_14 != 0) {
+        if (unit_types[g_9EC2[i].f_05].transport_capacity != 0) {
             continue;
         }
         count--;
         FUN_6AEA4(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
-                if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x22) {
+                if (!(unit_types[g_9EC2[i].f_05].abilities & 1) && g_9EC2[i].f_05 > 0x22) {
                     count--;
                 }
                 if (g_9B94 < 20 && player == 0) {
@@ -353,10 +353,10 @@ int far FUN_BD217(int player, int count)
         if (g_9EC2[i].f_03 != player) {
             continue;
         }
-        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
+        if (unit_types[g_9EC2[i].f_05].abilities & 1) {
             continue;
         }
-        if (g_019C[g_9EC2[i].f_05].f_14 != 0) {
+        if (unit_types[g_9EC2[i].f_05].transport_capacity != 0) {
             continue;
         }
         value = FUN_961F3(i);
@@ -440,7 +440,7 @@ int far FUN_BD4A9(int player, int count)
         if (g_9EC2[i].f_03 != player) {
             continue;
         }
-        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1)) {
+        if (!(unit_types[g_9EC2[i].f_05].abilities & 1)) {
             continue;
         }
         count -= FUN_96718(i) / div;
@@ -544,8 +544,8 @@ int far FUN_BD793(int player, int count)
             continue;
         }
         value = FUN_96718(i) / div;
-        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
-            value -= g_019C[g_9EC2[i].f_05].f_0C / div;
+        if (unit_types[g_9EC2[i].f_05].abilities & 1) {
+            value -= unit_types[g_9EC2[i].f_05].upkeep / div;
         }
         if (value > 0) {
             count -= value;
@@ -977,7 +977,7 @@ void far FUN_BE9A3(int unit, int amount, int flag)
 {
     int value;
 
-    value = FUN_8E668(unit) * g_019C[g_9EC2[unit].f_05].f_15;
+    value = FUN_8E668(unit) * unit_types[g_9EC2[unit].f_05].figures;
     if (flag != 0) {
         g_9EC2[unit].f_11 = g_9EC2[unit].f_11 - value / 5;
         if (g_9EC2[unit].f_11 < 0) {
@@ -1030,10 +1030,10 @@ void far FUN_BEAC2(void)
         if (g_912A != 0 && g_9EC2[i].f_03 != g_912A - 1) {
             continue;
         }
-        if (g_019C[g_9EC2[i].f_05].f_0D != 20 && (g_9EC2[i].f_17 & 0x20) == 0) {
+        if (unit_types[g_9EC2[i].f_05].race != 20 && (g_9EC2[i].f_17 & 0x20) == 0) {
             FUN_BE9A3(i, g_CA66[i], 0);
         }
-        if (!(g_019C[g_9EC2[i].f_05].f_1E & 0x10)) {
+        if (!(unit_types[g_9EC2[i].f_05].abilities & 0x10)) {
             continue;
         }
         FUN_96E87(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02, &n, list);
@@ -1057,7 +1057,7 @@ void far FUN_BEAC2(void)
             FUN_96E87(g_9EC2[i].f_00, g_9EC2[i].f_01, g_9EC2[i].f_02, &n, list);
         }
         for (k = 0; k < n; k++) {
-            if (g_019C[g_9EC2[list[k]].f_05].f_0D != 20 &&
+            if (unit_types[g_9EC2[list[k]].f_05].race != 20 &&
                 (g_9EC2[list[k]].f_17 & 0x20) == 0 && g_CA66[list[k]] != 0x42) {
                 FUN_BE9A3(list[k], 0, 1);
             }
@@ -1157,7 +1157,7 @@ void far FUN_BF11F(void)
     int k;
 
     for (i = 0; i < g_BD92; i++) {
-        if (g_9ECA[g_9EC2[i].f_03].f_482[9] > 0 && g_019C[g_9EC2[i].f_05].f_0D != 20 &&
+        if (g_9ECA[g_9EC2[i].f_03].f_482[9] > 0 && unit_types[g_9EC2[i].f_05].race != 20 &&
             (g_9EC2[i].f_17 & 0x20) == 0) {
             g_9EC2[i].f_11 = 0;
         }
@@ -1171,7 +1171,7 @@ void far FUN_BF11F(void)
             g_9EC2[i].f_17 = g_9EC2[i].f_17 | 0x80;
             g_9EC2[i].f_17 = g_9EC2[i].f_17 ^ 0x40;
         }
-        if (g_019C[g_9EC2[i].f_05].f_1E & 1) {
+        if (unit_types[g_9EC2[i].f_05].abilities & 1) {
             continue;
         }
         if (g_9EC2[i].f_17 & 0x20) {
@@ -1282,7 +1282,7 @@ int far FUN_BF643(void)
             }
             flag = 0;
             for (k = 0; k < n && flag == 0; k++) {
-                if (g_019C[g_9EC2[list[k]].f_05].f_0A <
+                if (unit_types[g_9EC2[list[k]].f_05].cost <
                     g_9ECA[g_9CBC[i].f_12].f_48 / 2) {
                     FUN_96984(list[k], 0);
                     flag = 1;
@@ -1303,10 +1303,10 @@ int far FUN_BF643(void)
     for (i = 0; i < g_BD92; i++) {
         owner = g_9EC2[i].f_03;
         type = g_9EC2[i].f_05;
-        if (owner > 0 && owner < 5 && !(g_019C[type].f_1E & 0x20) &&
-            !(g_019C[type].f_1E & 0x400) && g_019C[type].f_16 == 0 &&
-            g_019C[type].f_14 == 0 && type > 0x23 &&
-            g_019C[type].f_0A < g_9ECA[owner].f_48 / 2 && marks[i] == 0) {
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
+            !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
+            unit_types[type].transport_capacity == 0 && type > 0x23 &&
+            unit_types[type].cost < g_9ECA[owner].f_48 / 2 && marks[i] == 0) {
             FUN_96984(i, 0);
             g_C926++;
         }
@@ -1327,10 +1327,10 @@ void far FUN_BF8B1(void)
     for (i = 0; i < g_BD92; i++) {
         owner = g_9EC2[i].f_03;
         type = g_9EC2[i].f_05;
-        if (owner > 0 && owner < 5 && !(g_019C[type].f_1E & 0x20) &&
-            !(g_019C[type].f_1E & 0x400) && g_019C[type].f_16 == 0 &&
-            g_019C[type].f_14 == 0) {
-            sum[owner] += g_019C[type].f_0A;
+        if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
+            !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
+            unit_types[type].transport_capacity == 0) {
+            sum[owner] += unit_types[type].cost;
             count[owner]++;
         }
     }

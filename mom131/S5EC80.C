@@ -121,7 +121,7 @@ void far FUN_5EF82(void)
     FUN_0B2A7();
     FUN_13913(g_C2D4, g_C2C0, g_9754);
     if (g_C2C2 == 5) {
-        if (g_019C[g_9EC2[g_C2CA[0]].f_05].f_1E & 1)
+        if (unit_types[g_9EC2[g_C2CA[0]].f_05].abilities & 1)
             strcpy(g_BFBC, "Rampaging Monsters");
         else
             strcpy(g_BFBC, "Raiders");
@@ -142,7 +142,7 @@ void far FUN_5EF82(void)
         if (a != -1)
             strcpy(g_BFBC, g_9ECA[(int)g_9EC2[g_C2CA[i]].f_03].f_76[a].f_02);
         else
-            strcpy(g_BFBC, g_019C[kind].f_00);
+            strcpy(g_BFBC, unit_types[kind].name);
         colors[0] = 0xC5;
         colors[1] = -1;
         colors[2] = 0x50;

@@ -86,7 +86,7 @@ void far FUN_B6960(int a, int b)
     if (a < 0) {
         pic = 15;
     } else {
-        pic = g_019C[a].f_0D;
+        pic = unit_types[a].race;
     }
     pic = pic + 46;
     FUN_07CC2(g_998E);
@@ -142,7 +142,7 @@ void far FUN_B6AFF(void)
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(190);
     if (g_CA2C > 0) {
-        strcpy(g_C7FC, g_019C[g_912C[g_9ECA[g_CA50].f_52].f_20.w].f_00);
+        strcpy(g_C7FC, unit_types[g_912C[g_9ECA[g_CA50].f_52].f_20.w].name);
         strcat(g_C7FC, g_6C5B);
     } else if (g_CA2C == -1) {
         strcpy(g_C7FC, g_6C65);

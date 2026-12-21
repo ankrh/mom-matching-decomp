@@ -701,7 +701,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
             battle_units[i].status != 6 && g_9EC2[battle_units[i].unit_idx].f_02 != 9) {
             units[count] = i;
-            strcpy(names[count], g_019C[g_9EC2[battle_units[i].unit_idx].f_05].f_00);
+            strcpy(names[count], unit_types[g_9EC2[battle_units[i].unit_idx].f_05].name);
             count++;
         }
     }
@@ -784,7 +784,7 @@ void far FUN_AB474(int side, int c)
             (!(battle_units[i].immunities & 0x20) || battle_units[i].owner == side) &&
             g_9EC2[battle_units[i].unit_idx].f_06 == -1 && g_9EC2[battle_units[i].unit_idx].f_02 != 9) {
             units[count] = i;
-            strcpy(names[count], g_019C[g_9EC2[battle_units[i].unit_idx].f_05].f_00);
+            strcpy(names[count], unit_types[g_9EC2[battle_units[i].unit_idx].f_05].name);
             count++;
         }
     }

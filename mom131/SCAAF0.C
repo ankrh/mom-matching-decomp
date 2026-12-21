@@ -131,8 +131,8 @@ void far FUN_CAE63(int p1)
             plane = g_9CC0[i].f_02;
             area = g_9CD0[plane][g_9CC0[i].f_01][g_9CC0[i].f_00];
             if (area < 60) {
-                g_90FE[plane][area] += (g_9CC0[i].f_06 & 15) * (g_019C[g_9CC0[i].f_05].f_0A / 10);
-                g_90FE[plane][area] += (g_9CC0[i].f_08 & 15) * (g_019C[g_9CC0[i].f_07].f_0A / 10);
+                g_90FE[plane][area] += (g_9CC0[i].f_06 & 15) * (unit_types[g_9CC0[i].f_05].cost / 10);
+                g_90FE[plane][area] += (g_9CC0[i].f_08 & 15) * (unit_types[g_9CC0[i].f_07].cost / 10);
             }
         }
     }
@@ -326,7 +326,7 @@ void far FUN_CB7C7(int p)
         a0e = FUN_51C3C(unit);
         a14 = FUN_51C9B(unit);
         if (g_9EC2[unit].f_05 < 40) a10 = 1; else a10 = 0;
-        if (g_019C[g_9EC2[unit].f_05].f_1E & 0x400) a12 = 1; else a12 = 0;
+        if (unit_types[g_9EC2[unit].f_05].abilities & 0x400) a12 = 1; else a12 = 0;
         if (g_9EC2[unit].f_03 == p) {
             if (g_910C < 80) {
                 found = 0;
@@ -334,28 +334,28 @@ void far FUN_CB7C7(int p)
                     if (g_9EC2[unit].f_00 == g_9108[j].f_00 && g_9EC2[unit].f_01 == g_9108[j].f_01 &&
                         g_9EC2[unit].f_02 == g_9108[j].f_02) {
                         g_9108[j].f_07 = g_9108[j].f_07 + 1;
-                        if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+                        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 1;
-                            g_9108[j].f_06 += g_019C[g_9EC2[unit].f_05].f_14;
+                            g_9108[j].f_06 += unit_types[g_9EC2[unit].f_05].transport_capacity;
                             value = 0;
                         } else if (a14 == 0 && a0c == 0) {
                             g_9108[j].f_06 = g_9108[j].f_06 - 1;
                         }
-                        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+                        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 2;
                             value = 0;
                         }
-                        if (g_019C[g_9EC2[unit].f_05].f_1E & 0x4000)
+                        if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000)
                             g_9108[j].f_03 = g_9108[j].f_03 | 4;
-                        if (g_019C[g_9EC2[unit].f_05].f_1E & 0x20) {
+                        if (unit_types[g_9EC2[unit].f_05].abilities & 0x20) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
                             value = 0;
                         }
-                        if (p == 5 && (g_019C[g_9EC2[unit].f_05].f_1E & 1)) {
+                        if (p == 5 && (unit_types[g_9EC2[unit].f_05].abilities & 1)) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x80;
                             value = 0;
                         }
-                        if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+                        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
                             g_9108[j].f_03 = g_9108[j].f_03 | 1;
                             value = 0;
                         }
@@ -371,7 +371,7 @@ void far FUN_CB7C7(int p)
                         }
                         if (a12 == 1)
                             g_9108[j].f_03 = g_9108[j].f_03 | 0x40;
-                        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+                        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
                             value = 0;
                             g_9108[j].f_03 = g_9108[j].f_03 | 2;
                         }
@@ -393,20 +393,20 @@ void far FUN_CB7C7(int p)
                     g_9108[g_910C].f_07 = 1;
                     g_9108[g_910C].f_08 = 0;
                     g_9108[g_910C].f_08 = g_9CD0[g_9EC2[unit].f_02][g_9EC2[unit].f_01][g_9EC2[unit].f_00];
-                    if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+                    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 1;
-                        g_9108[g_910C].f_06 += g_019C[g_9EC2[unit].f_05].f_14;
+                        g_9108[g_910C].f_06 += unit_types[g_9EC2[unit].f_05].transport_capacity;
                         value = 0;
                     } else if (a14 == 0 && a0c == 0) {
                         g_9108[g_910C].f_06 = g_9108[g_910C].f_06 - 1;
                     }
-                    if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+                    if (unit_types[g_9EC2[unit].f_05].construction > 0) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 2;
                         value = 0;
                     }
-                    if (g_019C[g_9EC2[unit].f_05].f_1E & 0x4000)
+                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x4000)
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 4;
-                    if (g_019C[g_9EC2[unit].f_05].f_1E & 0x20) {
+                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x20) {
                         g_9108[g_910C].f_03 = g_9108[g_910C].f_03 | 0x80;
                         value = 0;
                     }
@@ -458,11 +458,11 @@ void far FUN_CB7C7(int p)
             for (j = 0; j < g_910A && found == 0; j++) {
                 if (g_9EC2[unit].f_00 == g_9106[j].f_00 && g_9EC2[unit].f_01 == g_9106[j].f_01 &&
                     g_9EC2[unit].f_02 == g_9106[j].f_02) {
-                    if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+                    if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
                         value = 0;
-                    if (g_019C[g_9EC2[unit].f_05].f_1E & 0x20)
+                    if (unit_types[g_9EC2[unit].f_05].abilities & 0x20)
                         value = 0;
-                    if (g_019C[g_9EC2[unit].f_05].f_16 > 0)
+                    if (unit_types[g_9EC2[unit].f_05].construction > 0)
                         value = 0;
                     g_9106[j].f_04 += value;
                     found = 1;
@@ -472,11 +472,11 @@ void far FUN_CB7C7(int p)
                 g_9106[g_910A].f_00 = g_9EC2[unit].f_00;
                 g_9106[g_910A].f_01 = g_9EC2[unit].f_01;
                 g_9106[g_910A].f_02 = g_9EC2[unit].f_02;
-                if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+                if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
                     value = 0;
-                if (g_019C[g_9EC2[unit].f_05].f_1E & 0x20)
+                if (unit_types[g_9EC2[unit].f_05].abilities & 0x20)
                     value = 0;
-                if (g_019C[g_9EC2[unit].f_05].f_16 > 0)
+                if (unit_types[g_9EC2[unit].f_05].construction > 0)
                     value = 0;
                 g_9106[g_910A].f_04 = value;
                 g_910A++;
@@ -500,7 +500,7 @@ void far FUN_CB7C7(int p)
             g_9108[j].f_03 = g_9108[j].f_03 | 8;
     g_9094 = 0;
     for (unit = 0; unit < g_BD92; unit++)
-        if (g_9EC2[unit].f_03 == p && g_019C[g_9EC2[unit].f_05].f_14 > 0)
+        if (g_9EC2[unit].f_03 == p && unit_types[g_9EC2[unit].f_05].transport_capacity > 0)
             g_9094++;
 }
 
@@ -691,14 +691,14 @@ void far FUN_CD376(int p1)
     }
     for (i = 0; i < g_BD92; i++) {
         if (g_9EC2[i].f_03 == p1) {
-            if (g_019C[g_9EC2[i].f_05].f_1E & 0x20) {
+            if (unit_types[g_9EC2[i].f_05].abilities & 0x20) {
                 v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
                 if (v != 0 && v < 60) {
                     a[v]++;
                     if (a[v] > 1) FUN_96984(i, 0);
                 }
             }
-            if (g_019C[g_9EC2[i].f_05].f_16 > 0 && g_BD90 > 200) {
+            if (unit_types[g_9EC2[i].f_05].construction > 0 && g_BD90 > 200) {
                 v = g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00];
                 if (v != 0 && v < 60) {
                     b[v]++;
@@ -714,7 +714,7 @@ void far FUN_CD52A(void)
     register int i;
     for (i = 0; i < g_BD92; i++)
         if (g_9EC2[i].f_03 != 0 && (g_9EC2[i].f_17 & 0xC0) &&
-            g_019C[g_9EC2[i].f_05].f_08 < 7)
+            unit_types[g_9EC2[i].f_05].resistance < 7)
             FUN_96984(i, 0);
 }
 

@@ -24,36 +24,37 @@ struct s_M2AD0 { char f_00[10]; int f_0A[5]; int f_14; };
 struct s_00EE {
     int f_00, f_02, f_04, f_06, f_08, f_0A;
 };
-struct s_019C {
-    char *f_00;
-    signed char f_02;
-    signed char f_03;
-    signed char f_04;
+/* A unit type: its bytes from offset 2 on are copied whole into a Battle_Unit (FUN_8EAB9). */
+struct Unit_Type {
+    char *name;
+    signed char melee;
+    signed char range;
+    signed char ranged_attack_type;   /* -1 none, 10 rock, 20s missiles, 30s magical, 100-105 Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
     char pad5;
-    signed char f_06;
-    signed char f_07;
-    signed char f_08;
-    char f_09;
-    int f_0A;
-    signed char f_0C;
-    char f_0D;
-    unsigned char f_0E;
-    unsigned char f_0F;
-    int f_10;
-    signed char f_12;
-    char f_13;
-    signed char f_14;
-    signed char f_15;
-    signed char f_16;
-    unsigned char f_17;
-    unsigned char f_18;
+    signed char to_hit;
+    signed char defense;
+    signed char resistance;
+    char movement;          /* in half moves */
+    int cost;
+    signed char upkeep;
+    char race;          /* 0-13 the races, 14 none, 15 Arcane, 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
+    unsigned char building_1_or_portrait; /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
+    unsigned char building_2_or_slots; /* second building needed (0 none); a hero's item slots, 0-3 (FUN_A66D0) */
+    int picture;           /* its UNITS1/UNITS2.LBX entry, loaded at start */
+    signed char hit_points;
+    char scouting;
+    signed char transport_capacity;
+    signed char figures;
+    signed char construction;
+    unsigned char ability_strength;
+    unsigned char movement_flags;
     char pad19;
-    int f_1A;
-    signed char f_1C;
+    int immunities;           /* Lucky and each immunity (g_3B80), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the g_1D86 adjective */
+    signed char spell_abilities;
     char pad1D;
-    int f_1E;
-    int f_20;
-    unsigned char f_22;
+    int abilities;
+    int attack_flags;
+    unsigned char sounds; /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
     char pad23;
 };
 /* A table of named flags: name, flag bit, g_97F8 index, value (FUN_5DDD5). */

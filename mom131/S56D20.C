@@ -235,7 +235,7 @@ void far FUN_56E4C(void)
             strcat(g_BFBC, space);
             strcat(g_BFBC, "The");
             strcat(g_BFBC, space);
-            strcat(g_BFBC, g_019C[g_9EC2[hero].f_05].f_00);
+            strcat(g_BFBC, unit_types[g_9EC2[hero].f_05].name);
             FUN_0CC63(g_C25A + 13, g_C258 + count * 8 + 0x8E, g_BFBC);
             count++;
         }

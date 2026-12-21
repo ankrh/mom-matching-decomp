@@ -368,63 +368,63 @@ int far FUN_B29D4(int p)
                                 strcat(g_C7FC, " cast on them");
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x63 && (g_019C[g_9EC2[v1].f_05].f_1C & 8)) {
+                            if (id == 0x63 && (unit_types[g_9EC2[v1].f_05].spell_abilities & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xa4 && (g_019C[g_9EC2[v1].f_05].f_1C & 0x20)) {
+                            if (id == 0xa4 && (unit_types[g_9EC2[v1].f_05].spell_abilities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x83 && (g_019C[g_9EC2[v1].f_05].f_1A & 8)) {
+                            if (id == 0x83 && (unit_types[g_9EC2[v1].f_05].immunities & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x45 && (g_019C[g_9EC2[v1].f_05].f_1A & 0x20)) {
+                            if (id == 0x45 && (unit_types[g_9EC2[v1].f_05].immunities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x8a && (g_019C[g_9EC2[v1].f_05].f_1E & 4)) {
+                            if (id == 0x8a && (unit_types[g_9EC2[v1].f_05].abilities & 4)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3e && (g_019C[g_9EC2[v1].f_05].f_1E & 0x40)) {
+                            if (id == 0x3e && (unit_types[g_9EC2[v1].f_05].abilities & 0x40)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0xb5 && (g_019C[g_9EC2[v1].f_05].f_1E & 0x800)) {
+                            if (id == 0xb5 && (unit_types[g_9EC2[v1].f_05].abilities & 0x800)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x3f && (g_019C[g_9EC2[v1].f_05].f_1E & 0x1000)) {
+                            if (id == 0x3f && (unit_types[g_9EC2[v1].f_05].abilities & 0x1000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, g_C7FC, 0x57, 1, 0x96);
                                 FUN_CF636(g_C7FC);
                             }
-                            if (id == 0x1f && (g_019C[g_9EC2[v1].f_05].f_1E & 0x2000)) {
+                            if (id == 0x1f && (unit_types[g_9EC2[v1].f_05].abilities & 0x2000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();

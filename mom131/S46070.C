@@ -86,7 +86,7 @@ void far FUN_46209(void)
                         k = g_9CBC[g_9644].f_1C;
                         if (k >= 100) {
                             k -= 100;
-                            strcat(g_C7FC, g_019C[k].f_00);
+                            strcat(g_C7FC, unit_types[k].name);
                         } else {
                             FUN_08211(name, 0, &g_938C[k]);
                             strcat(g_C7FC, FUN_62B9B((int)name));

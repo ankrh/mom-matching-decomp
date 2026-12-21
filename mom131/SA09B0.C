@@ -243,7 +243,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9B94; i++) {
-            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, g_019C[g_9B96[i].f_00].f_00);
+            x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[g_9B96[i].f_00].name);
             switch (g_9B96[i].f_02) {
             case 0:
                 FUN_0D400(x, g_C9D8 + g_C9DC + y, " - deserted: lack of food.");
@@ -275,7 +275,7 @@ void far FUN_A1129(int show_empty)
             if (g_9BE8[i].f_00 <= 0x22)
                 FUN_08211(g_C7FC, 0, &g_9EC6[g_9BE8[i].f_00]);
             else
-                strcpy(g_C7FC, g_019C[g_9BE8[i].f_00].f_00);
+                strcpy(g_C7FC, unit_types[g_9BE8[i].f_00].name);
             strcat(g_C7FC, " killed by ");
             FUN_08211(name, 0, &g_912C[g_9BE8[i].f_03]);
             strcat(g_C7FC, name);
@@ -338,7 +338,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9C62; i++) {
-            x2 = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, g_019C[g_9C63[i]].f_00);
+            x2 = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[g_9C63[i]].name);
             y += 7;
         }
         y += 2;

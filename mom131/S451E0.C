@@ -162,7 +162,7 @@ int far FUN_456D0(int count, int *units)
     for (i = 0; i < count && found == 0; i++) {
         unit = units[i];
         type = g_9EC2[unit].f_05;
-        if ((g_019C[type].f_1E & 0x20) && (g_9EC2[unit].f_17 & 0x20) == 0)
+        if ((unit_types[type].abilities & 0x20) && (g_9EC2[unit].f_17 & 0x20) == 0)
             found = 1;
     }
     unit = units[0];

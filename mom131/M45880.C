@@ -9,7 +9,7 @@
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the g_M8A42 picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets g_9998's f_00 to 50 and clears selected fields through f_60.
-   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by g_M020C f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
+   * FUN_M47CED: for each of 5 players and 35 g_M35D0 entries fills g_9232[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
@@ -876,7 +876,7 @@ void far FUN_M47CED(void)
                     break;
                 case 7:
                     if (!(flags & 0x80000L) && b > 0 && j != 31) {
-                        if ((flags & 0x40000L) && g_M020C[j].f_04 >= 31 && g_M020C[j].f_04 <= 38) {
+                        if ((flags & 0x40000L) && magic_exe_unit_types[j].ranged_attack_type >= 31 && magic_exe_unit_types[j].ranged_attack_type <= 38) {
                             flags = flags ^0x40000L;
                             flags = flags |0x80000L;
                         } else
@@ -911,7 +911,7 @@ void far FUN_M47CED(void)
                     }
                     break;
                 case 11:
-                    if (!(flags & 0x10000000L) && !(g_M020C[j].f_1A & 0x20)) {
+                    if (!(flags & 0x10000000L) && !(magic_exe_unit_types[j].immunities & 0x20)) {
                         flags = flags |0x10000000L;
                         a--;
                         b--;
@@ -973,13 +973,13 @@ void far FUN_BC4B9(void)
 
 void far FUN_M483A0(register int i, register int *v)
 {
-    if (g_M020C[i].f_0F == 2) {
+    if (magic_exe_unit_types[i].building_2_or_slots == 2) {
         v[0] = 3; v[1] = 5; v[2] = 6;
-    } else if (g_M020C[i].f_0F == 3) {
+    } else if (magic_exe_unit_types[i].building_2_or_slots == 3) {
         v[0] = 4; v[1] = 6;
         v[2] = 6;
     } else {
-        if (g_M020C[i].f_0F == 1) { v[0] = 2; v[1] = 5; v[2] = 6; }
+        if (magic_exe_unit_types[i].building_2_or_slots == 1) { v[0] = 2; v[1] = 5; v[2] = 6; }
         else { v[0] = 1; v[1] = 5; v[2] = 6; }
     }
 }

@@ -247,7 +247,7 @@ void far FUN_3A900(void)
     g_BFB2 = FUN_42C28(g_BFB0, g_9644);
     if (g_9CBC[g_9644].f_1C >= 100) {
         k = g_9CBC[g_9644].f_1C - 100;
-        strcpy(g_BFAE, g_019C[k].f_00);
+        strcpy(g_BFAE, unit_types[k].name);
     } else {
         FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
     }
@@ -280,7 +280,7 @@ void far FUN_3A900(void)
                 FUN_3CF93();
                 if (g_9CBC[g_9644].f_1C >= 100) {
                     k = g_9CBC[g_9644].f_1C - 100;
-                    strcpy(g_BFAE, g_019C[k].f_00);
+                    strcpy(g_BFAE, unit_types[k].name);
                 } else {
                     FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                 }
@@ -351,7 +351,7 @@ void far FUN_3A900(void)
             FUN_3CF93();
             if (g_9CBC[g_9644].f_1C >= 100) {
                 k = g_9CBC[g_9644].f_1C - 100;
-                strcpy(g_BFAE, g_019C[k].f_00);
+                strcpy(g_BFAE, unit_types[k].name);
             } else {
                 FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
             }
@@ -449,7 +449,7 @@ void far FUN_3A900(void)
                             strcat(g_BFBC, g_BFBA);
                             strcat(g_BFBC, "\001 will cease production of your \002");
                             if (g_9CBC[g_9644].f_1C >= 100) {
-                                strcat(g_BFBC, g_019C[g_9CBC[g_9644].f_1C - 100].f_00);
+                                strcat(g_BFBC, unit_types[g_9CBC[g_9644].f_1C - 100].name);
                             } else {
                                 FUN_08211(g_BFBA, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                                 strcat(g_BFBC, g_BFBA);
@@ -478,7 +478,7 @@ void far FUN_3A900(void)
                             FUN_3CF93();
                             if (g_9CBC[g_9644].f_1C >= 100) {
                                 k = g_9CBC[g_9644].f_1C - 100;
-                                strcpy(g_BFAE, g_019C[k].f_00);
+                                strcpy(g_BFAE, unit_types[k].name);
                             } else {
                                 FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                             }
@@ -530,7 +530,7 @@ void far FUN_3A900(void)
                 FUN_3CB30(g_9644);
                 if (g_9CBC[g_9644].f_1C >= 100) {
                     k = g_9CBC[g_9644].f_1C - 100;
-                    strcpy(g_BFAE, g_019C[k].f_00);
+                    strcpy(g_BFAE, unit_types[k].name);
                 } else {
                     FUN_08211(g_BFAE, 0, &g_938C[g_9CBC[g_9644].f_1C]);
                 }
@@ -734,7 +734,7 @@ void far FUN_3BE07(void)
     type = g_9CBC[g_9644].f_1C;
     if (type >= 100) {
         k = type - 100;
-        if (g_019C[k].f_14 > 0) {
+        if (unit_types[k].transport_capacity > 0) {
             FUN_13913(0xDB, 0x9D, g_979C);
         } else {
             FUN_13D2C(g_92B6, 0);

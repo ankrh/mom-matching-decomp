@@ -187,11 +187,11 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     int i;
 
     utype = g_9EC2[p3].f_05;
-    FUN_13D2C(g_019C[utype].f_10, 0);
+    FUN_13D2C(unit_types[utype].picture, 0);
     switch (p4) {
     case 0:
-        FUN_13D2C(g_019C[utype].f_10, 1);
-        FUN_13BBB(g_019C[utype].f_10, g_9648);
+        FUN_13D2C(unit_types[utype].picture, 1);
+        FUN_13BBB(unit_types[utype].picture, g_9648);
         player = g_9EC2[p3].f_03;
         if (player == 5)
             color = 5;
@@ -202,13 +202,13 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         break;
     case 1:
     default:
-        FUN_13D2C(g_019C[utype].f_10, 1);
+        FUN_13D2C(unit_types[utype].picture, 1);
         player = g_9EC2[p3].f_03;
         if (player == 5)
             color = 5;
         else
             color = g_9ECA[player].f_16;
-        FUN_13BBB(g_019C[utype].f_10, g_9648);
+        FUN_13BBB(unit_types[utype].picture, g_9648);
         for (i = 0; i < 5; i++)
             FUN_173E7(g_9648, i + 0xd6, g_00AA[color][i]);
         break;
@@ -255,7 +255,7 @@ void far FUN_49C64(int x, int y, int unit)
     int pic;
 
     type = g_9EC2[unit].f_05;
-    maxhp = FUN_8E668(unit) * g_019C[type].f_15;
+    maxhp = FUN_8E668(unit) * unit_types[type].figures;
     hp = maxhp - g_9EC2[unit].f_11;
     if (hp != maxhp && hp > 0) {
         len = hp * 10 / maxhp - 1;
@@ -395,7 +395,7 @@ int far FUN_4A0CE(void)
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 == 1) {
             if ((g_9EC2[unit].f_18 & 0x10000000L) ||
-                (g_019C[g_9EC2[unit].f_05].f_1E & 4) ||
+                (unit_types[g_9EC2[unit].f_05].abilities & 4) ||
                 FUN_51F32(unit) == 1 || check != 0)
                 result = 1;
             else {
@@ -434,7 +434,7 @@ int far FUN_4A278(void)
         if (g_999E[i].f_02 == 1) {
             if (g_9EC2[unit].f_08 < best)
                 best = g_9EC2[unit].f_08;
-            if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+            if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
                 best = g_9EC2[unit].f_08;
                 break;
             }
@@ -461,7 +461,7 @@ int far FUN_4A356(void)
         unit = g_999E[i].f_00;
         if (g_9EC2[unit].f_08 < best)
             best = g_9EC2[unit].f_08;
-        if (g_019C[g_9EC2[unit].f_05].f_14 > 0) {
+        if (unit_types[g_9EC2[unit].f_05].transport_capacity > 0) {
             best = g_9EC2[unit].f_08;
             break;
         }

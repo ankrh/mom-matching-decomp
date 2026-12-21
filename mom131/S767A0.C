@@ -4,7 +4,7 @@
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
    FUN_76D57: draws the unit info box: for unit g_C582 its g_998C figure centered, its stats,
-              owner's hero name or its g_019C type name, and damage bar; with no unit, the
+              owner's hero name or its unit_types type name, and damage bar; with no unit, the
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
    FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
               and g_C7C6, and calls FUN_13D2C(picture, 0) on some of them first.
@@ -73,7 +73,7 @@ void far FUN_767A0(void)
     if (g_C43E == 5) {
         for (i = 0; i < g_C588; i++) {
             if (battle_units[i].owner == g_C43E) {
-                if (g_019C[g_9EC2[battle_units[i].unit_idx].f_05].f_1E & 1) {
+                if (unit_types[g_9EC2[battle_units[i].unit_idx].f_05].abilities & 1) {
                     side = 1;
                     break;
                 } else {
@@ -202,7 +202,7 @@ void far FUN_76D57(void)
     if (g_C582 != -1) {
         FUN_D7E43(battle_units[g_C582].figure_pictures_idx, 2, battle_units[g_C582].owner, battle_units[g_C582].enchantment_outline, 0);
         FUN_7B90E(battle_units[g_C582].picture_effect);
-        if (g_019C[g_9EC2[battle_units[g_C582].unit_idx].f_05].f_1E & 0x40) {
+        if (unit_types[g_9EC2[battle_units[g_C582].unit_idx].f_05].abilities & 0x40) {
             FUN_15FEC(g_998C, 1);
         }
         type = battle_units[g_C582].unit_idx;
@@ -226,7 +226,7 @@ void far FUN_76D57(void)
         if (hero != -1) {
             strcpy(g_BFBC, g_9ECA[owner].f_76[hero].f_02);
         } else {
-            strcpy(g_BFBC, g_019C[kind].f_00);
+            strcpy(g_BFBC, unit_types[kind].name);
         }
         FUN_0CA11(0x70, 0xA7, g_BFBC);
         FUN_13913(0x75, 0xC2, g_C7B0);

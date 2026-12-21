@@ -5,8 +5,8 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
-   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then g_019C units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
-   FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 g_019C units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
+   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
+   FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
@@ -343,7 +343,7 @@ void far FUN_41FAE(void)
         FUN_0C662(1);
         if (((int *)g_BFF8)[i] >= 100) {
             n = ((int *)g_BFF8)[i] - 100;
-            FUN_0CC63(x + 3, y + 1, g_019C[n].f_00);
+            FUN_0CC63(x + 3, y + 1, unit_types[n].name);
         } else {
             FUN_0C863(x + 2, y + 1, &g_938C[((int *)g_BFF8)[i]]);
         }
@@ -385,10 +385,10 @@ void far FUN_422A0(int need_of, register int *count, int *list)
         }
     }
     for (i = 0x23; i < 0xc6; i++) {
-        if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
-            && (g_019C[i].f_0E == need_of || g_019C[i].f_0F == need_of)
-            && (g_9CBC[g_9644].f_1F[g_019C[i].f_0E] != -1
-                || g_9CBC[g_9644].f_1F[g_019C[i].f_0F] != -1)) {
+        if ((unit_types[i].race == race || unit_types[i].race == 14)
+            && (unit_types[i].building_1_or_portrait == need_of || unit_types[i].building_2_or_slots == need_of)
+            && (g_9CBC[g_9644].f_1F[unit_types[i].building_1_or_portrait] != -1
+                || g_9CBC[g_9644].f_1F[unit_types[i].building_2_or_slots] != -1)) {
             list[*count] = i + 100;
             *count = *count + 1;
         }
@@ -411,12 +411,12 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
             built++;
     }
     for (i = 0x23; i < 0xc6 && n < 12; i++) {
-        if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
-            && g_019C[i].f_0E != -1 && g_019C[i].f_0F != -1
-            && g_9CBC[city].f_1F[g_019C[i].f_0E] != -1
-            && g_9CBC[city].f_1F[g_019C[i].f_0E] != 2
-            && g_9CBC[city].f_1F[g_019C[i].f_0F] != -1
-            && g_9CBC[city].f_1F[g_019C[i].f_0F] != 2) {
+        if ((unit_types[i].race == race || unit_types[i].race == 14)
+            && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
+            && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != -1
+            && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != 2
+            && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != -1
+            && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != 2) {
             list[n] = i + 100;
             n = n + 1;
         }
@@ -426,14 +426,14 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
             list[i] = 0;
         n = 0;
         for (i = 0x23; i < 0xc6 && n < 12; i++) {
-            if ((g_019C[i].f_0D == race || g_019C[i].f_0D == 14)
-                && g_019C[i].f_0E != -1 && g_019C[i].f_0F != -1
-                && g_9CBC[city].f_1F[g_019C[i].f_0E] != -1
-                && g_9CBC[city].f_1F[g_019C[i].f_0E] != 2
-                && g_9CBC[city].f_1F[g_019C[i].f_0F] != -1
-                && g_9CBC[city].f_1F[g_019C[i].f_0F] != 2) {
-                if (stricmp(g_019C[i].f_00, "Spearmen") == 0
-                    || stricmp(g_019C[i].f_00, "Swordsmen") == 0)
+            if ((unit_types[i].race == race || unit_types[i].race == 14)
+                && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
+                && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != -1
+                && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != 2
+                && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != -1
+                && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != 2) {
+                if (stricmp(unit_types[i].name, "Spearmen") == 0
+                    || stricmp(unit_types[i].name, "Swordsmen") == 0)
                     continue;
                 list[n] = i + 100;
                 n = n + 1;

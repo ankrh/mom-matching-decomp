@@ -139,7 +139,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             if (g_9CBC[g_9286].f_13 != 0) {
                 if (attacker < 6 && defender < 6)
                     FUN_65F71(-40, attacker, defender, 9, g_9286, 0);
-                if (attacker == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
+                if (attacker == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
                 } else {
                     if (attacker < 6 && defender < 6)
                         FUN_6652C(attacker, defender);
@@ -150,7 +150,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                     }
                 }
             } else {
-                if (attacker == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
+                if (attacker == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
                 } else
                     flag = 1;
             }

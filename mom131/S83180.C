@@ -397,8 +397,8 @@ int far FUN_83F12(int unit, int *slot)
                 else
                     cost = FUN_9807C(0, abs(result), 1);
                 if (g_912C[abs(result)].f_15 == 0 && g_C520 == 6 &&
-                    (g_019C[g_912C[abs(result)].f_20.w].f_18 & 8) == 0 &&
-                    (g_019C[g_912C[abs(result)].f_20.w].f_1E & 0x800) == 0)
+                    (unit_types[g_912C[abs(result)].f_20.w].movement_flags & 8) == 0 &&
+                    (unit_types[g_912C[abs(result)].f_20.w].abilities & 0x800) == 0)
                     result = -1;
                 if ((g_912C[abs(result)].f_15 == 2 || abs(result) == 3) &&
                     (g_C586 == 0 || g_9284 != 1))

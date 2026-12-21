@@ -1,6 +1,6 @@
 /*
    FUN_B4B90: builds a list of labels, one per g_9EC6 entry in list[0..count-1] (its name, then
-   g_6B4A and the g_019C name), with g_6B4F after them; shows it with FUN_CF89D (at most 6 rows,
+   g_6B4A and the unit_types name), with g_6B4F after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
    FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets g_CA36 from FUN_07E1C, loads entries
    5, 3, 4 and 0x2A of file g_6B6B into g_CA26, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
@@ -88,7 +88,7 @@ int far FUN_B4B90(int count, int *list)
     for (i = 0; i < count; i++) {
         FUN_08211(buf[i], 0, &g_9EC6[list[i]]);
         strcat(buf[i], g_6B4A);
-        strcat(buf[i], g_019C[list[i]].f_00);
+        strcat(buf[i], unit_types[list[i]].name);
         labels[i] = buf[i];
     }
     strcpy(buf[i], g_6B4F);

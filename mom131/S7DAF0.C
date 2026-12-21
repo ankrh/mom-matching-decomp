@@ -102,7 +102,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                 if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
                     g_9136[list[i]].f_21 == 2) {
                     val = g_9136[list[i]].f_22;
-                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
                         g_9232[p1][type].f_06 == 0)
@@ -123,7 +123,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                     val = g_9136[list[i]].f_22;
                     if (g_9136[list[i]].f_21 == 3)
                         val += 2000;
-                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if ((g_9136[list[i]].f_29 > 0 || g_9136[list[i]].f_2A > 0) &&
                         g_9232[p1][type].f_06 == 0)
@@ -143,7 +143,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
                     g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 4 ||
                     g_9136[list[i]].f_21 == 5) {
                     val = g_9136[list[i]].f_22;
-                    if (g_9136[list[i]].f_21 == 2 && g_019C[type].f_04 != 100)
+                    if (g_9136[list[i]].f_21 == 2 && unit_types[type].ranged_attack_type != 100)
                         val = 0;
                     if (val > best) {
                         bestIdx = i;

@@ -185,11 +185,11 @@ int far FUN_623EE(int p1)
     if ((g_9CC0[idx].f_06 & 15) > 0) {
         guarded = 1;
         strcat(g_C2FC, "  Scouts have spotted ");
-        if (g_019C[g_9CC0[idx].f_05].f_15 == 1) {
-            strcat(g_C2FC, FUN_62B9B((int)g_019C[g_9CC0[idx].f_05].f_00));
+        if (unit_types[g_9CC0[idx].f_05].figures == 1) {
+            strcat(g_C2FC, FUN_62B9B((int)unit_types[g_9CC0[idx].f_05].name));
             strcat(g_C2FC, " ");
         }
-        strcat(g_C2FC, g_019C[g_9CC0[idx].f_05].f_00);
+        strcat(g_C2FC, unit_types[g_9CC0[idx].f_05].name);
         strcat(g_C2FC, " within the ");
         strcat(g_C2FC, g_4AB4[kind]);
         strcat(g_C2FC, ".  Do you wish to enter?");

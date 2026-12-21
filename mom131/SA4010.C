@@ -17,15 +17,15 @@
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    g_912C realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's g_9EC2 f_17, rerolling 8 if its type's
-   g_019C f_18 flags have 8 or 2, and 0x10 if its g_019C f_03 > 3 or f_04 is neither -1 nor 100.
+   unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
-   while its type's g_019C f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
+   while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else FUN_E1330), then FUN_A4DEF.
    FUN_A5052: picks a g_9CCC node for spell 0xBA (FUN_50200 for player 0, re-asking with message
    0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.
    FUN_A52C7: picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0;
    else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
    FUN_A5602: picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if
-   seen, and clears f_11 of each unit there whose g_019C f_0D is not 20 and f_17 lacks 0x20.
+   seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
    FUN_A57CE: picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21
    at the g_9CC8 spot; else FUN_E0F89), moves p's g_9CC8 spot (and g_9ECA f_2E..f_32 if equal) there.
    FUN_A5B60: picks a city for spell 0x1A (FUN_50200 for player 0, else FUN_E0F89), runs FUN_A5DDF on
@@ -306,9 +306,9 @@ void far FUN_A4DEF(int unit)
     t = g_9EC2[unit].f_05;
     while (r == -1) {
         r = FUN_0FFA8(3) - 1;
-        if (r == 0 && ((g_019C[t].f_18 & 8) || (g_019C[t].f_18 & 2))) r = -1;
-        if (r == 1 && (g_019C[t].f_03 > 3 ||
-                       (g_019C[t].f_04 != -1 && g_019C[t].f_04 != 100))) r = -1;
+        if (r == 0 && ((unit_types[t].movement_flags & 8) || (unit_types[t].movement_flags & 2))) r = -1;
+        if (r == 1 && (unit_types[t].range > 3 ||
+                       (unit_types[t].ranged_attack_type != -1 && unit_types[t].ranged_attack_type != 100))) r = -1;
     }
     switch (r) {
     case 0: g_9EC2[unit].f_17 = g_9EC2[unit].f_17 | 8; break;
@@ -338,7 +338,7 @@ int far FUN_A4EEE(int p)
         again = 1;
         r = FUN_50200(0, &unit, &a, &b, &c, &d, "Chaos Channels");
         if (r == 1) {
-            if (g_019C[g_9EC2[unit].f_05].f_1E & 1) goto retry;
+            if (unit_types[g_9EC2[unit].f_05].abilities & 1) goto retry;
             if (g_9EC2[unit].f_17 & 0x3C) goto retry;
         }
     } else {
@@ -513,7 +513,7 @@ int far FUN_A5602(int p)
         }
         for (i = 0; i < g_BD92; i++) {
             if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == plane &&
-                g_019C[g_9EC2[i].f_05].f_0D != 20 && (g_9EC2[i].f_17 & 0x20) == 0)
+                unit_types[g_9EC2[i].f_05].race != 20 && (g_9EC2[i].f_17 & 0x20) == 0)
                 g_9EC2[i].f_11 = 0;
         }
     }

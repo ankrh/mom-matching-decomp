@@ -3,16 +3,16 @@
    FUN_95E3B: totals each player's f_26 income from the g_9CCC sites (halved or doubled by the
    g_9998 conditions and owner bonuses), scales it by g_1FEA[g_BD96] percent, adds g_9CBC
    f_62 and f_28, clamping at 0.
-   FUN_961F3: battle unit idx's g_019C f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
+   FUN_961F3: battle unit idx's unit_types f_0C (gated by f_1E, g_9232 flags, f_17), scaled by g_BD96.
    FUN_9632E: player's FUN_961F3 total over its g_BD92 battle units less FUN_9744E's bonus, at least 0.
-   FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without g_019C f_1E bit 0 or f_17 0x20.
+   FUN_96380: counts owner's g_BD92 battle units of type > 0x22 without unit_types f_1E bit 0 or f_17 0x20.
    FUN_963F8: the same count for every owner up to g_BD9C at once, into counts[0..5] (zeroed first).
    FUN_96496: player's net food, mana and gold: FUN_971E3's gold less FUN_966A2, city f_60-f_61
    (+10 per g_9232 f_02 0x20000000 hero, + half the mana) less FUN_9632E, f_64-f_14 less
    FUN_96380, the costs scaled by g_1FEA[g_BD96][7]% if player != 0; 0, 0, -200 for g_912A - 1.
    FUN_966A2: player's total of FUN_96718 over its battle units, FUN_9687A over the cities and
    FUN_968CA, halved if g_9ECA f_6C > 0.
-   FUN_96718: battle unit idx's g_019C f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
+   FUN_96718: battle unit idx's unit_types f_0C if f_1E bit 0 (x1.5 if f_17 0x20, again if type 0x22),
    cut to 3/4 (rounded up) if its owner's g_9ECA f_73 > 0, plus g_1F18[n] for each f_18 bit n.
    FUN_9687A: sums g_1F58[i] over the first 26 g_9CBC[city] f_43 entries that equal value + 1.
    FUN_968CA: sums g_1F8C[i] over the first 24 g_9ECA[player] f_482 entries that are nonzero.
@@ -145,11 +145,11 @@ int far FUN_961F3(int idx)
 
     owner = g_9EC2[idx].f_03;
     value = 0;
-    if (!(g_019C[g_9EC2[idx].f_05].f_1E & 1)) {
+    if (!(unit_types[g_9EC2[idx].f_05].abilities & 1)) {
         if (g_9EC2[idx].f_05 > 0x22) {
-            value += g_019C[g_9EC2[idx].f_05].f_0C;
+            value += unit_types[g_9EC2[idx].f_05].upkeep;
         } else if (!(g_9232[owner][g_9EC2[idx].f_05].f_02 & 0x20000000L) && g_9EC2[idx].f_05 != 0x22) {
-            value += g_019C[g_9EC2[idx].f_05].f_0C;
+            value += unit_types[g_9EC2[idx].f_05].upkeep;
         }
     }
     if (g_9EC2[idx].f_17 & 0x20)
@@ -186,7 +186,7 @@ int far FUN_96380(int owner)
 
     count = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (g_9EC2[i].f_03 == owner && !(g_019C[g_9EC2[i].f_05].f_1E & 1) &&
+        if (g_9EC2[i].f_03 == owner && !(unit_types[g_9EC2[i].f_05].abilities & 1) &&
             g_9EC2[i].f_05 > 0x22 && (g_9EC2[i].f_17 & 0x20) == 0)
             count++;
     }
@@ -199,7 +199,7 @@ void far FUN_963F8(int *counts)
     for (i = 0; i < 6; i++)
         counts[i] = 0;
     for (i = 0; i < g_BD92; i++) {
-        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x22 &&
+        if (!(unit_types[g_9EC2[i].f_05].abilities & 1) && g_9EC2[i].f_05 > 0x22 &&
             g_9EC2[i].f_03 <= g_BD9C && (g_9EC2[i].f_17 & 0x20) == 0)
             counts[g_9EC2[i].f_03]++;
     }
@@ -278,14 +278,14 @@ int far FUN_96718(int idx)
 
     value = 0;
     flags = g_9EC2[idx].f_18;
-    if (g_019C[g_9EC2[idx].f_05].f_1E & 1) {
+    if (unit_types[g_9EC2[idx].f_05].abilities & 1) {
         if (g_9EC2[idx].f_17 & 0x20)
-            value += g_019C[g_9EC2[idx].f_05].f_0C * 3 / 2;
+            value += unit_types[g_9EC2[idx].f_05].upkeep * 3 / 2;
         else
-            value += g_019C[g_9EC2[idx].f_05].f_0C;
+            value += unit_types[g_9EC2[idx].f_05].upkeep;
     }
     if (g_9EC2[idx].f_05 == 0x22)
-        value += g_019C[g_9EC2[idx].f_05].f_0C;
+        value += unit_types[g_9EC2[idx].f_05].upkeep;
     if (g_9EC2[idx].f_03 < g_BD9C && g_9ECA[g_9EC2[idx].f_03].f_73 > 0)
         value = (value * 3 + 3) / 4;
     for (i = 0; i < 32; i++) {

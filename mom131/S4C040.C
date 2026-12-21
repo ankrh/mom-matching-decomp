@@ -329,16 +329,16 @@ void far FUN_4C732(void)
         n = g_9EC2[unit].f_06;
         if (n != -1) {
             strcpy(g_BFBC, g_9ECA[g_BD8C].f_76[g_9EC2[unit].f_06].f_02);
-        } else if (g_019C[type].f_1A & 0x8000) {
-            race = g_019C[type].f_0D;
+        } else if (unit_types[type].immunities & 0x8000) {
+            race = unit_types[type].race;
             if (race >= 15)
                 strcpy(g_BFBC, g_1EE4[race - 21]);
             else
                 strcpy(g_BFBC, g_1D86[race].f_00);
             strcat(g_BFBC, " ");
-            strcat(g_BFBC, g_019C[type].f_00);
+            strcat(g_BFBC, unit_types[type].name);
         } else {
-            strcpy(g_BFBC, g_019C[type].f_00);
+            strcpy(g_BFBC, unit_types[type].name);
         }
         FUN_0C62F(0xE7);
         c2[0] = 0xEC;
@@ -547,7 +547,7 @@ void far FUN_4D351(void)
     for (i = 0; i < 6; i++) {
         unit = g_9ECA[g_BD8C].f_76[i].f_00;
         if (unit > -1 && g_9EC2[unit].f_03 != -1)
-            g_95F4[i] = FUN_08283("PORTRAIT", g_019C[g_9EC2[unit].f_05].f_0E, g_998E);
+            g_95F4[i] = FUN_08283("PORTRAIT", unit_types[g_9EC2[unit].f_05].building_1_or_portrait, g_998E);
     }
     g_C086 = FUN_07E1C(g_998E, 0x99);
 }

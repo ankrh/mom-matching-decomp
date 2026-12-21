@@ -187,7 +187,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         FUN_3A631();
         return 0;
     }
-    g_C9EE = g_019C[unit].f_0A + g_9EC2[g_BD92 - 1].f_0C * g_019C[unit].f_0A / 4;
+    g_C9EE = unit_types[unit].cost + g_9EC2[g_BD92 - 1].f_0C * unit_types[unit].cost / 4;
     if (g_9ECA[0].f_356 < g_C9EE && p3 == 0) {
         if (g_9EC2[g_BD92 - 1].f_0C < 4) {
             g_9EC2[g_BD92 - 1].f_0C = g_9EC2[g_BD92 - 1].f_0C + 1;
@@ -369,7 +369,7 @@ int far FUN_A2A35(int p1, int p2, int p3)
 {
     int amount, result;
     register int player = p1, cost;
-    cost = g_019C[p3].f_0A;
+    cost = unit_types[p3].cost;
     if (g_9ECA[player].f_74 > 0) cost /= 2;
     amount = (long)g_9ECA[player].f_356 * 90 / 100;
     if (amount >= cost) {

@@ -316,7 +316,7 @@ void far FUN_4B622(void)
         bld = g_9CBC[city].f_1C;
         if (bld >= 100) {
             n = bld - 100;
-            strcpy(g_BFBC, g_019C[n].f_00);
+            strcpy(g_BFBC, unit_types[n].name);
         } else {
             FUN_08211(g_BFBC, 0, &g_938C[bld]);
         }

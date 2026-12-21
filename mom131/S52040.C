@@ -53,7 +53,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (g_9EC2[unit].f_05 > 0x22)
         FUN_6A2D5(unit, 0);
     else
-        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[unit].f_05].f_0E, g_998E);
+        g_C79E = FUN_08283("PORTRAIT", unit_types[g_9EC2[unit].f_05].building_1_or_portrait, g_998E);
     g_C176 = 1;
     FUN_5219F(x, y, a, b, c, d, mode, unit);
     FUN_07CF0(g_998E);
@@ -72,7 +72,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (g_9EC2[i].f_05 > 0x22)
         FUN_6A2D5(i, 0);
     else
-        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[i].f_05].f_0E, g_998E);
+        g_C79E = FUN_08283("PORTRAIT", unit_types[g_9EC2[i].f_05].building_1_or_portrait, g_998E);
     FUN_5219F(x, y, a, b, c, d, mode, i);
     FUN_07CF0(g_998E);
     FUN_3A631();
@@ -173,7 +173,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_9EC2[g_C1E2].f_05 > 0x22)
                         FUN_6A2D5(g_C1E2, 0);
                     else
-                        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
+                        g_C79E = FUN_08283("PORTRAIT", unit_types[g_9EC2[g_C1E2].f_05].building_1_or_portrait, g_998E);
                     FUN_5C1E0(g_C1E2, g_C192, &g_C190);
                     if (g_C18C >= g_C190)
                         g_C18C -= 8;
@@ -207,7 +207,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (g_9EC2[g_C1E2].f_05 > 0x22)
                         FUN_6A2D5(g_C1E2, 0);
                     else
-                        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[g_C1E2].f_05].f_0E, g_998E);
+                        g_C79E = FUN_08283("PORTRAIT", unit_types[g_9EC2[g_C1E2].f_05].building_1_or_portrait, g_998E);
                     FUN_8EAB9(g_C1E2, battle_unit);
                     FUN_5C1E0(g_C1E2, g_C192, &g_C190);
                     if (g_C18C >= g_C190)
@@ -228,7 +228,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             FUN_071FF();
             if (g_9EC2[g_C1E2].f_06 == -1) {
                 strcpy(g_BFBC, "Do you wish to disband the unit of \x02");
-                strcat(g_BFBC, g_019C[g_9EC2[g_C1E2].f_05].f_00);
+                strcat(g_BFBC, unit_types[g_9EC2[g_C1E2].f_05].name);
                 strcat(g_BFBC, "\x01?");
             } else {
                 strcpy(g_BFBC, "Do you wish to dismiss \x02");
@@ -343,7 +343,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
         itoa(cost, g_C7FC, 10);
         if (kind == 1) {
             strcat(g_C7FC, "(");
-            itoa(g_019C[type].f_0A, buf, 10);
+            itoa(unit_types[type].cost, buf, 10);
             strcat(g_C7FC, buf);
             strcat(g_C7FC, ")");
         }
@@ -366,7 +366,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
             FUN_13913(g_C1E8 + 8, g_C1E6 + 6, g_979E);
             FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 6, g_9ECA[owner].f_76[g_9EC2[u].f_06].f_02);
             FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x11, "The");
-            FUN_0CC63(g_C1E8 + 0x4b, g_C1E6 + 0x11, g_019C[type].f_00);
+            FUN_0CC63(g_C1E8 + 0x4b, g_C1E6 + 0x11, unit_types[type].name);
         } else {
             if (battle_unit->transport_capacity > 0 || (m == 1 &&
                 FUN_ED6A5(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02) == 1))
@@ -386,14 +386,14 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
                     FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1D86[race].f_00);
                     w = FUN_0E26A(g_1D86[race].f_00);
                 }
-                FUN_0CC63(xoff + g_C1E8 + w + 0x38, g_C1E6 + 0xb, g_019C[t].f_00);
+                FUN_0CC63(xoff + g_C1E8 + w + 0x38, g_C1E6 + 0xb, unit_types[t].name);
             } else {
                 w = type;
                 if (m != 0) {}
                 off = 0;
                 if (m == 0)
                     off = -4;
-                FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0xb, g_019C[w].f_00);
+                FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0xb, unit_types[w].name);
             }
         }
         colors[0] = 0xc5;
@@ -532,7 +532,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
                 FUN_08211(buf, 0, &g_938C[list[i]]);
                 strcat(g_C7FC, buf);
             } else
-                strcat(g_C7FC, g_019C[list[i] - 100].f_00);
+                strcat(g_C7FC, unit_types[list[i] - 100].name);
         }
         if (count > 0)
             strcat(g_C7FC, ".");
@@ -560,13 +560,13 @@ void far FUN_538A9(int x, int y, int unit)
         base = FUN_961F3(i);
         extra = FUN_96718(i);
         bonus = 0;
-        if (!(g_019C[g_9EC2[i].f_05].f_1E & 1) && g_9EC2[i].f_05 > 0x23)
+        if (!(unit_types[g_9EC2[i].f_05].abilities & 1) && g_9EC2[i].f_05 > 0x23)
             bonus = 1;
         if (g_9EC2[i].f_17 & 0x20)
             bonus = 0;
     } else {
         i = abs(i);
-        base = g_019C[i].f_0C;
+        base = unit_types[i].upkeep;
         extra = 0;
         bonus = 1;
     }
@@ -951,7 +951,7 @@ void far FUN_5458B(int unit, int count)
     if (g_9EC2[i].f_06 != -1) {
         g_C178 = 1;
         g_C18C = 4;
-        g_C79E = FUN_08283("PORTRAIT", g_019C[g_9EC2[i].f_05].f_0E, g_998E);
+        g_C79E = FUN_08283("PORTRAIT", unit_types[g_9EC2[i].f_05].building_1_or_portrait, g_998E);
     }
     if (g_C178 == 1 && g_C190 > 4)
         g_C18E = 1;

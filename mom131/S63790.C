@@ -17,7 +17,7 @@
  * FUN_64FAD: draws two diplomacy images selected by the current wizard's relation value.
  * FUN_65006: loads and draws a wizard-specific diplomacy image over five frames.
  * FUN_650AD: returns without doing anything.
- * FUN_650B2: sums g_019C's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's g_9CC8 entry into *p3 and *p4; returns 0 if either wizard is 5.
+ * FUN_650B2: sums unit_types's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's g_9CC8 entry into *p3 and *p4; returns 0 if either wizard is 5.
  */
 #include "MOM.H"
 int g_C308;
@@ -716,9 +716,9 @@ int far FUN_650B2(int p1, int p2, long * p3, long * p4)
         if (g_9EC2[i].f_02 != plane) continue;
         if (g_9CD0[g_9EC2[i].f_02][g_9EC2[i].f_01][g_9EC2[i].f_00] == terrain) {
             if (g_9EC2[i].f_03 == p1)
-                *p3 = *p3 + g_019C[g_9EC2[i].f_05].f_0A;
+                *p3 = *p3 + unit_types[g_9EC2[i].f_05].cost;
             else
-                *p4 = *p4 + g_019C[g_9EC2[i].f_05].f_0A;
+                *p4 = *p4 + unit_types[g_9EC2[i].f_05].cost;
         }
     }
     return 1;

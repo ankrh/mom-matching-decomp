@@ -9,7 +9,7 @@
    with f_12 == 0 to g_9B44, then the g_9EC2 records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
    FUN_AC22E: clears f_11 of each g_9EC2 record FUN_4533A lists for an entry, unless its f_05's
-   g_019C record has f_0D == 20 or its f_17 has bit 0x20 set.
+   unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last g_9EC2 record (made by FUN_97B30) as slot c of g_9ECA[a], links
    it there, and fills its name, f_0C and f_0E from g_9EC6[b] or g_9232[a][b]; returns 1.
    FUN_AC5A0: picks one of the g_9232[a] entries 0..33 with f_00 negative but not -20 (the last
@@ -36,7 +36,7 @@
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of g_912C[FUN_B2010(i)] + f_5C * 100).
    FUN_AD83C: picks a g_9EC2 record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
-   f_05 is under 0x23, its g_019C f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
+   f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to g_912C[173]'s and clears f_0E and f_0C.
    FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
@@ -276,7 +276,7 @@ void far FUN_AC22E(int arg)
 
     FUN_4533A(arg, &count, items);
     for (j = 0; j < count; j++) {
-        if (g_019C[g_9EC2[items[j]].f_05].f_0D != 20
+        if (unit_types[g_9EC2[items[j]].f_05].race != 20
             && (g_9EC2[items[j]].f_17 & 0x20) == 0)
             g_9EC2[items[j]].f_11 = 0;
     }
@@ -819,7 +819,7 @@ int far FUN_AD83C(register int a)
                 FUN_B16B3();
                 FUN_08C3F("message", 0, g_C7FC, 0x3E, 1, 0x96);
                 FUN_CF636(g_C7FC);
-            } else if (g_019C[g_9EC2[u].f_05].f_1E & 1) {
+            } else if (unit_types[g_9EC2[u].f_05].abilities & 1) {
                 FUN_B16B3();
                 FUN_08C3F("message", 0, g_C7FC, 0x3F, 1, 0x96);
                 FUN_CF636(g_C7FC);

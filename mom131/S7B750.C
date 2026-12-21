@@ -11,7 +11,7 @@
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its g_9EC2 type equals the f_20 word of g_912C record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
-   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9ECA f_76 slot) or of its g_019C kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (g_9ECA f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the g_924C icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one g_924C icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -436,7 +436,7 @@ void far FUN_7C326(void)
     if (n != -1) {
         strcpy(g_BFBC, g_9ECA[owner].f_76[n].f_02);
     } else {
-        strcpy(g_BFBC, g_019C[kind].f_00);
+        strcpy(g_BFBC, unit_types[kind].name);
     }
     FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, g_BFBC);
     n = FUN_7C1EE(g_C58A);

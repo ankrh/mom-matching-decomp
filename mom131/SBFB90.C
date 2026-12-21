@@ -14,9 +14,9 @@
    FUN_C0985: returns 0 if g_9CBC record i has f_14 zero or f_12 (owner) 5; else sums 2 if byte 0x2F is 0 or 1, 3 if byte 0x30 is, 5 if byte 0x33 is and 8 if byte 0x34 is, and returns the sum.
    FUN_C0A7B: returns 0 if g_9998 f_60 is 2, or g_9CBC record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's g_9ECA f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's g_9ECA f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's g_9CC8 location, adds FUN_ECF38 over the FUN_C008C tiles, adjusts by the scaled sum per g_9998 f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
    FUN_C0EF0: returns 0 if g_9CBC record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus g_1D86[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if g_9998 f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after FUN_C22BC and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (g_BD96 + 1)) or scales it by g_1FEA[g_BD96][0] percent for owners other than 0, floors it at 0 and returns it.
-   FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of g_019C[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or g_019C f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
-   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if g_019C[k] f_18 is 8, 4 or 2) and returns 0.
-   FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the g_019C filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9ECA f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
+   FUN_C1257: after FUN_0AD61, returns for g_9CBC record i the f_2C of g_938C[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the FUN_C008C tiles, floored at 50%.
+   FUN_C143B: returns 0 unless player's g_9CC8 f_03 is set and a g_9CBC city stands at its f_00/f_01; counts the g_9EC2 units (of g_BD92, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which FUN_ED6A5 is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
+   FUN_C173B: notes on which planes the player has units, cities or a g_9CC4 entry, rolls a tier (1-3) from FUN_9744E plus d100, then makes up to 20 tries (while g_BD90 >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares g_BD90/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's g_9ECA f_356 or FUN_CAAF0 rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
    FUN_C1A08: stores in g_9426/g_9421/g_941C the x, y and plane of up to five tiles (planes 0 then 1, row by row) with g_9CB4 bit 0x40, and their count in g_942C.
    FUN_C1A99: after FUN_0AD61, takes g_9CBC record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
    FUN_C1C0B: after FUN_0AD61, for each g_9CBC record i with f_14 zero, sums FUN_BFEDE(i), g_1D86[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per FUN_C008C tile 5 or 10 by the low nibble of g_9CB8 (it reads tile i, not k); scales that by g_1FEA[g_BD96][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
@@ -587,21 +587,21 @@ int far FUN_C1257(int i)
     if (t < 100) {
         v = g_938C[t].f_2C;
     } else {
-        v = g_019C[t - 100].f_0A;
+        v = unit_types[t - 100].cost;
         p = g_9CBC[i].f_11;
         n = FUN_C008C(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, xs, ys);
         pct = 100;
         ok = 1;
-        if (g_019C[t - 100].f_1E & 0x4000) {
+        if (unit_types[t - 100].abilities & 0x4000) {
             ok = 0;
         }
-        if (g_019C[t - 100].f_14 != 0) {
+        if (unit_types[t - 100].transport_capacity != 0) {
             ok = 0;
         }
-        if (g_019C[t - 100].f_1C & 2) {
+        if (unit_types[t - 100].spell_abilities & 2) {
             ok = 0;
         }
-        if (g_019C[t - 100].f_1C & 4) {
+        if (unit_types[t - 100].spell_abilities & 4) {
             ok = 0;
         }
         if (g_9CBC[i].f_1F[0x22] == 1 || g_9CBC[i].f_1F[0x22] == 0) {
@@ -691,7 +691,7 @@ int far FUN_C143B(int player, int k, int *px, int *py, int *pp)
         return 1;
     }
     flag = 0;
-    if (g_019C[k].f_18 == 8 || g_019C[k].f_18 == 4 || g_019C[k].f_18 == 2) {
+    if (unit_types[k].movement_flags == 8 || unit_types[k].movement_flags == 4 || unit_types[k].movement_flags == 2) {
         flag = 1;
     }
     for (i = -1; i <= 1; i++) {
@@ -763,13 +763,13 @@ retry:
         return 0;
     }
     spell = FUN_0FFA8(198) - 1;
-    if (g_019C[spell].f_1E & 1) {
+    if (unit_types[spell].abilities & 1) {
         goto retry;
     }
-    if (g_019C[spell].f_1E & 0x20) {
+    if (unit_types[spell].abilities & 0x20) {
         goto retry;
     }
-    if (g_019C[spell].f_18 == 2) {
+    if (unit_types[spell].movement_flags == 2) {
         goto retry;
     }
     if (spell < 35) {
@@ -778,11 +778,11 @@ retry:
     if (spell == 131) {
         goto retry;
     }
-    if (g_019C[spell].f_0D == 3 && g_019C[spell].f_16 > 0) {
+    if (unit_types[spell].race == 3 && unit_types[spell].construction > 0) {
         goto retry;
     }
-    if (g_019C[spell].f_0D == 1 || g_019C[spell].f_0D == 2 || g_019C[spell].f_0D == 3
-        || g_019C[spell].f_0D == 4 || g_019C[spell].f_0D == 13) {
+    if (unit_types[spell].race == 1 || unit_types[spell].race == 2 || unit_types[spell].race == 3
+        || unit_types[spell].race == 4 || unit_types[spell].race == 13) {
         if (myrror == 0) {
             goto retry;
         }
@@ -794,7 +794,7 @@ retry:
     if (g_BD90 / 2 < cost) {
         goto retry;
     }
-    cost = g_019C[spell].f_0A * (tier + 3) / 2;
+    cost = unit_types[spell].cost * (tier + 3) / 2;
     roll = FUN_0FFA8(100) + base;
     if (roll > 90) {
         ok = 3;

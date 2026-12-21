@@ -43,8 +43,8 @@ int far FUN_4F4F0(void)
     g_C12A = unit;
     for (i = 0; i < g_999C; i++) {
         unit = g_999E[i].f_00;
-        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
-            g_C128 = g_C128 + g_019C[g_9EC2[unit].f_05].f_16;
+        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
+            g_C128 = g_C128 + unit_types[g_9EC2[unit].f_05].construction;
             g_C12A = unit;
             if (FUN_51F04(unit) == 1) {
                 g_C128++;
@@ -310,7 +310,7 @@ void far FUN_4FEDE(int *count, int *units)
         unit = g_999E[i].f_00;
         if (g_999E[i].f_02 != 0 &&
             g_9EC2[unit].f_08 > 0 && g_9EC2[unit].f_07 == 0 &&
-            g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+            unit_types[g_9EC2[unit].f_05].construction > 0) {
             units[n] = unit;
             n++;
         }
@@ -335,7 +335,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
         g_9EC2[unit].f_0B = 3;
         g_9EC2[unit].f_09 = x;
         g_9EC2[unit].f_0A = y;
-        if (g_019C[g_9EC2[unit].f_05].f_16 > 0) {
+        if (unit_types[g_9EC2[unit].f_05].construction > 0) {
             g_9EC2[unit].f_1C = FUN_ED393(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_BD86);
             if (g_C128 > 0)
                 g_9EC2[unit].f_1C = g_9EC2[unit].f_1C / g_C128;

@@ -118,7 +118,7 @@ int far FUN_5F7A0(void)
             else {
                 FUN_4533A(target, &count, units);
                 for (i = 0; i < count && event == 8; i++) {
-                    if (g_019C[g_9EC2[units[i]].f_05].f_0D >= 15) strong++;
+                    if (unit_types[g_9EC2[units[i]].f_05].race >= 15) strong++;
                     else weak++;
                     if (g_9EC2[units[i]].f_06 > -1) event = -1;
                 }
@@ -378,7 +378,7 @@ void far FUN_600E7(void)
         else g_C2E8 = 4;
         FUN_4533A(g_C2E4, &count, units);
         for (i = 0; i < count; i++) {
-            if (g_019C[g_9EC2[units[i]].f_05].f_0D >= 15)
+            if (unit_types[g_9EC2[units[i]].f_05].race >= 15)
                 FUN_45A73(units[i]);
             else g_9EC2[units[i]].f_03 = 5;
         }

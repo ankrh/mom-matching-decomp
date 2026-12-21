@@ -15,9 +15,9 @@
    clear, returning their count; else 0.
    FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
-   FUN_9EC30: returns FUN_08283 of the g_019C f_22 / 16 of a battle_units record's g_9EC2 type
+   FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's g_9EC2 type
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
-   FUN_9ECB2: returns FUN_08283 of the g_019C f_22 & 0xF of a battle_units record's g_9EC2 type
+   FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's g_9EC2 type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (g_912C field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
@@ -32,13 +32,13 @@
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
    FUN_9F0B2: returns 1 if a battle_units record's g_9EC2 field 0x05 is 0xA9 or equals f_20 of
    g_912C records 90, 30, 60, 45 or 66, else 0.
-   FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its g_019C type's f_09
+   FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
    plus its g_9136 items' f_27, x3/2 or /2 by g_9ECA f_482[4] balance if f_14 > 0, at least
    6 with flag 0x20000, at least 4 with g_9EC2 f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city g_9286's capture by the units' owner: the old owner loses the city's
    f_13 from g_9ECA f_24 and FUN_9DF98 from f_356; unless g_C974 (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
-   via FUN_40478; loads battle_units with owner 5's units if g_019C f_1E bit 1, then sets g_C97C-g_C97E.
+   via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
    field 0x34 0 or 3 has g_9EC2 f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
    FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
@@ -295,7 +295,7 @@ int far FUN_9EC30(int unit)
 {
     int result;
 
-    result = g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_22 / 16;
+    result = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].sounds / 16;
     if (result == 0) {
         result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else if (result == 13) {
@@ -309,7 +309,7 @@ int far FUN_9ECB2(int unit)
 {
     int result;
 
-    result = g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_22 & 0xF;
+    result = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].sounds & 0xF;
     if (result == 8) {
         result = FUN_08283("soundfx", 0x6A, g_9D20);
     } else {
@@ -452,9 +452,9 @@ int far FUN_9F12D(int unit)
             }
         }
     }
-    moves = g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_09;
+    moves = unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].movement;
     moves += item_moves;
-    if (g_019C[g_9EC2[battle_units[unit].unit_idx].f_05].f_14 > 0) {
+    if (unit_types[g_9EC2[battle_units[unit].unit_idx].f_05].transport_capacity > 0) {
         balance = 0;
         for (i = 0; i < g_BD9C; i++) {
             if (g_9ECA[i].f_482[4] > 0) {
@@ -571,7 +571,7 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     battle_units = (struct Battle_Unit far *)FUN_07F20(FUN_07D1E(g_998E, 0x3F));
-    if (g_9EC2[units[0]].f_03 == 5 && (g_019C[g_9EC2[units[0]].f_05].f_1E & 1)) {
+    if (g_9EC2[units[0]].f_03 == 5 && (unit_types[g_9EC2[units[0]].f_05].abilities & 1)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;
             battle_units[i].status = 0;

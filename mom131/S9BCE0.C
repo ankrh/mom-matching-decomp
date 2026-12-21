@@ -15,7 +15,7 @@
    FUN_9DF98: for a g_9CBC record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the g_BD94 records of the same f_12, of g_9ECA[f_12].f_356.
    FUN_9E087: returns 0x29A on a 1 in 2 roll, no free g_9CC0 record or FUN_451E0 giving g_9286;
-   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by g_019C f_0A).
+   else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).
  */
 #include "MOM.H"
 int g_C972;
@@ -151,8 +151,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             g_9EC2[battle_units[i].unit_idx].f_00 = g_C480;
             g_9EC2[battle_units[i].unit_idx].f_01 = g_C47E;
             g_9EC2[battle_units[i].unit_idx].f_02 = g_C47C;
-            battle_units[i].figures = g_019C[0xAE].f_15;
-            battle_units[i].max_figures = g_019C[0xAE].f_15;
+            battle_units[i].figures = unit_types[0xAE].figures;
+            battle_units[i].max_figures = unit_types[0xAE].figures;
             battle_units[i].front_figure_damage = 0;
             battle_units[i].status = 0;
             alive++;
@@ -318,7 +318,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
              (g_9284 != 1 || (battle_units[i].abilities & 1)))) {
             if (battle_units[i].owner != player) {
                 exp += 2;
-                if (g_019C[g_9EC2[battle_units[i].unit_idx].f_05].f_0A >= 600) {
+                if (unit_types[g_9EC2[battle_units[i].unit_idx].f_05].cost >= 600) {
                     fame = 1;
                 }
             }
@@ -777,7 +777,7 @@ int far FUN_9E087(void)
                     found = 1;
                 } else if (found == 1) {
                     found = 2;
-                    if (g_019C[race].f_0A < g_019C[race1].f_0A) {
+                    if (unit_types[race].cost < unit_types[race1].cost) {
                         race2 = race;
                         count2 = 1;
                     } else {
@@ -786,12 +786,12 @@ int far FUN_9E087(void)
                         race1 = race;
                         count1 = 1;
                     }
-                } else if (g_019C[race].f_0A > g_019C[race1].f_0A) {
+                } else if (unit_types[race].cost > unit_types[race1].cost) {
                     race2 = race1;
                     count2 = count1;
                     race1 = race;
                     count1 = 1;
-                } else if (g_019C[race].f_0A > g_019C[race2].f_0A) {
+                } else if (unit_types[race].cost > unit_types[race2].cost) {
                     race2 = race;
                     count2 = 1;
                 }

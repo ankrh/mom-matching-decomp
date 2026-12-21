@@ -5,7 +5,7 @@
    FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
    FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
-   FUN_M3A177 selects a random g_M020C record of the given kind and threshold, relaxing the threshold after repeated attempts.
+   FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
    * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
    * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
    * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
@@ -21,7 +21,7 @@
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
    FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
    * FUN_C5229 selects a random city name, retrying names already in use.
-   FUN_M3D872(plane): gives each g_9CD0 region a random race (by plane), then places 15 neutral cities in g_9CBC at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from g_M020C via FUN_M3FA85, and a name via FUN_C5229.
+   FUN_M3D872(plane): gives each g_9CD0 region a random race (by plane), then places 15 neutral cities in g_9CBC at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via FUN_M3FA85, and a name via FUN_C5229.
    * FUN_M3EE54 builds two block grids for a map plane.
    FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
    FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
@@ -32,7 +32,7 @@
    * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
    FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of g_9CDC the nonzero g_9CD0 region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both g_9CDC planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
-   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two g_M020C units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
+   FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up g_9CC0 record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by g_BD96, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by g_BD96 and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both g_9CDC planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
@@ -46,7 +46,7 @@
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
@@ -1153,9 +1153,9 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         bestval = 0;
         best = -1;
         for (i = 150; i < 198; i++) {
-            if (g_M020C[i].f_0D == type && g_M020C[i].f_14 == 0
-                && g_M020C[i].f_0A > bestval && g_M020C[i].f_0A < limit) {
-                bestval = g_M020C[i].f_0A;
+            if (magic_exe_unit_types[i].race == type && magic_exe_unit_types[i].transport_capacity == 0
+                && magic_exe_unit_types[i].cost > bestval && magic_exe_unit_types[i].cost < limit) {
+                bestval = magic_exe_unit_types[i].cost;
                 best = i;
             }
         }
@@ -1163,12 +1163,12 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
     } while (best == -1 && tries < 200);
     if (tries < 200) {
         g_9CC0[idx].f_05 = best;
-        g_9CC0[idx].f_06 = budget / g_M020C[g_9CC0[idx].f_05].f_0A;
+        g_9CC0[idx].f_06 = budget / magic_exe_unit_types[g_9CC0[idx].f_05].cost;
         if (g_9CC0[idx].f_06 > 1 && FUN_0FFA8(2) == 1)
             g_9CC0[idx].f_06 = g_9CC0[idx].f_06 - 1;
         if (g_9CC0[idx].f_06 > 8)
             g_9CC0[idx].f_06 = 8;
-        budget -= g_M020C[g_9CC0[idx].f_05].f_0A * g_9CC0[idx].f_06;
+        budget -= magic_exe_unit_types[g_9CC0[idx].f_05].cost * g_9CC0[idx].f_06;
     }
     tries = 0;
     if (g_9CC0[idx].f_06 != 9 && g_9CC0[idx].f_06 != 0) {
@@ -1177,10 +1177,10 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
             bestval = 0;
             best = -1;
             for (i = 150; i < 198; i++) {
-                if (g_M020C[i].f_0D == type && g_M020C[i].f_14 == 0
-                    && g_M020C[i].f_0A > bestval && g_M020C[i].f_0A < limit
+                if (magic_exe_unit_types[i].race == type && magic_exe_unit_types[i].transport_capacity == 0
+                    && magic_exe_unit_types[i].cost > bestval && magic_exe_unit_types[i].cost < limit
                     && g_9CC0[idx].f_05 != i) {
-                    bestval = g_M020C[i].f_0A;
+                    bestval = magic_exe_unit_types[i].cost;
                     best = i;
                 }
             }
@@ -1188,7 +1188,7 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         } while (best == -1 && tries < 200);
         if (tries < 200) {
             g_9CC0[idx].f_07 = best;
-            g_9CC0[idx].f_08 = budget / g_M020C[g_9CC0[idx].f_07].f_0A;
+            g_9CC0[idx].f_08 = budget / magic_exe_unit_types[g_9CC0[idx].f_07].cost;
             if (g_9CC0[idx].f_06 + g_9CC0[idx].f_08 > 9)
                 g_9CC0[idx].f_08 = 9 - g_9CC0[idx].f_06;
         }
@@ -1197,8 +1197,8 @@ void far FUN_M396D7(int idx, int plane, int x, int y, int unused, int kind, int 
         g_9CC0[idx].f_06 = 0;
     if (g_9CC0[idx].f_07 == 0)
         g_9CC0[idx].f_08 = 0;
-    left = g_M020C[g_9CC0[idx].f_05].f_0A * g_9CC0[idx].f_06
-         + g_M020C[g_9CC0[idx].f_07].f_0A * g_9CC0[idx].f_08 / 2;
+    left = magic_exe_unit_types[g_9CC0[idx].f_05].cost * g_9CC0[idx].f_06
+         + magic_exe_unit_types[g_9CC0[idx].f_07].cost * g_9CC0[idx].f_08 / 2;
     if (g_BD96 != 4)
         left = ((long)left << 2) / (g_BD96 + 1);
     if (plane == 0)
@@ -1295,9 +1295,9 @@ int far FUN_M3A177(int kind, int limit)
     threshold = limit;
     for (i = 0; i < 500; i++) {
         candidate = FUN_0FFA8(197);
-        if (g_M020C[candidate].f_0D == kind &&
-            g_M020C[candidate].f_0C <= threshold &&
-            g_M020C[candidate].f_02 != 0)
+        if (magic_exe_unit_types[candidate].race == kind &&
+            magic_exe_unit_types[candidate].upkeep <= threshold &&
+            magic_exe_unit_types[candidate].melee != 0)
             return candidate;
         if (i > 50 && i % 10 == 0 && threshold > 0)
             threshold--;
@@ -2356,24 +2356,24 @@ int far FUN_M3D872(int plane)
         }
         unit1 = 0;
         for (i = 40; i < 154; i++) {
-            if (g_M020C[i].f_0D == (int)g_9CBC[g_BD94].f_0E &&
-                (g_M020C[i].f_0E == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 1 ||
-                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 0) &&
-                (g_M020C[i].f_0F == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 1 ||
-                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 0) &&
-                (g_M020C[i].f_1E & 0x20) == 0 && g_M020C[i].f_16 == 0 && g_M020C[i].f_14 == 0 &&
-                (g_M020C[i].f_04 == -1 || g_M020C[i].f_04 >= 100))
+            if (magic_exe_unit_types[i].race == (int)g_9CBC[g_BD94].f_0E &&
+                (magic_exe_unit_types[i].building_1_or_portrait == 0 || g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
+                 g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
+                (magic_exe_unit_types[i].building_2_or_slots == 0 || g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
+                 g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
+                (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
+                (magic_exe_unit_types[i].ranged_attack_type == -1 || magic_exe_unit_types[i].ranged_attack_type >= 100))
                 unit1 = i;
         }
         unit2 = 0;
         for (i = 40; i < 154; i++) {
-            if (g_M020C[i].f_0D == (int)g_9CBC[g_BD94].f_0E &&
-                (g_M020C[i].f_0E == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 1 ||
-                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0E] == 0) &&
-                (g_M020C[i].f_0F == 0 || g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 1 ||
-                 g_9CBC[g_BD94].f_1F[g_M020C[i].f_0F] == 0) &&
-                (g_M020C[i].f_1E & 0x20) == 0 && g_M020C[i].f_16 == 0 && g_M020C[i].f_14 == 0 &&
-                g_M020C[i].f_04 > 0 && g_M020C[i].f_04 < 100)
+            if (magic_exe_unit_types[i].race == (int)g_9CBC[g_BD94].f_0E &&
+                (magic_exe_unit_types[i].building_1_or_portrait == 0 || g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_1_or_portrait] == 1 ||
+                 g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_1_or_portrait] == 0) &&
+                (magic_exe_unit_types[i].building_2_or_slots == 0 || g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_2_or_slots] == 1 ||
+                 g_9CBC[g_BD94].f_1F[magic_exe_unit_types[i].building_2_or_slots] == 0) &&
+                (magic_exe_unit_types[i].abilities & 0x20) == 0 && magic_exe_unit_types[i].construction == 0 && magic_exe_unit_types[i].transport_capacity == 0 &&
+                magic_exe_unit_types[i].ranged_attack_type > 0 && magic_exe_unit_types[i].ranged_attack_type < 100)
                 unit2 = i;
         }
         for (i = 0; i < g_9CBC[g_BD94].f_14 / 4 && i < 9; i++)
@@ -2769,12 +2769,12 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     g_9EC2[g_BD92].f_01 = y;
     g_9EC2[g_BD92].f_02 = plane;
     g_9EC2[g_BD92].f_03 = owner;
-    g_9EC2[g_BD92].f_04 = g_M020C[type].f_09;
+    g_9EC2[g_BD92].f_04 = magic_exe_unit_types[type].movement;
     g_9EC2[g_BD92].f_05 = type;
     g_9EC2[g_BD92].f_06 = -1;
     g_9EC2[g_BD92].f_07 = 0;
-    g_9EC2[g_BD92].f_08 = g_M020C[type].f_09;
-    g_9EC2[g_BD92].f_16 = g_M020C[type].f_13;
+    g_9EC2[g_BD92].f_08 = magic_exe_unit_types[type].movement;
+    g_9EC2[g_BD92].f_16 = magic_exe_unit_types[type].scouting;
     g_9EC2[g_BD92].f_09 = 0;
     g_9EC2[g_BD92].f_0A = 0;
     g_9EC2[g_BD92].f_0B = 0;

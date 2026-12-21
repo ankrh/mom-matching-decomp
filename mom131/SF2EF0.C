@@ -1,5 +1,5 @@
 /*
- * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest g_019C[f_05].f_0A.
+ * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
  * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
  * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each g_9EC2 entry at its place.
@@ -32,8 +32,8 @@ void far FUN_F2EF0(void)
         for (j = 0; j < g_BD92; j++) {
             if (g_9EC2[j].f_02 == plane && g_9EC2[j].f_00 == x && g_9EC2[j].f_01 == y) {
                 count++;
-                if (g_019C[g_9EC2[j].f_05].f_0A < best) {
-                    best = g_019C[g_9EC2[j].f_05].f_0A;
+                if (unit_types[g_9EC2[j].f_05].cost < best) {
+                    best = unit_types[g_9EC2[j].f_05].cost;
                     bestIdx = j;
                 }
             }
@@ -55,7 +55,7 @@ int far FUN_F3092(void)
     register int i;
     count = 0;
     for (i = 0; i < 102; i++)
-        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_05 != 0 && g_019C[g_9CC0[i].f_05].f_0D != 19) count++;
+        if (g_9CC0[i].f_03 == 1 && g_9CC0[i].f_05 != 0 && unit_types[g_9CC0[i].f_05].race != 19) count++;
     if (count == 0) return 0;
     g_B6FA += FUN_0FFA8(g_BD96 + 1);
     if (50 - g_BD96 * 5 > g_B6FA) return 0;
@@ -66,7 +66,7 @@ int far FUN_F3092(void)
     do {
         while (chosen == -1 && attempts < 1000) {
             candidate = FUN_0FFA8(102) - 1;
-            if (g_9CC0[candidate].f_03 == 1 && g_9CC0[candidate].f_05 != 0 && g_019C[g_9CC0[candidate].f_05].f_0D != 19) {
+            if (g_9CC0[candidate].f_03 == 1 && g_9CC0[candidate].f_05 != 0 && unit_types[g_9CC0[candidate].f_05].race != 19) {
                 for (i = 0; i < g_BD94 && chosen == -1; i++) {
                     if (g_9CBC[i].f_12 != 5 && g_9CBC[i].f_11 == g_9CC0[candidate].f_02 &&
                         g_9CD0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == g_9CD0[g_9CC0[candidate].f_02][g_9CC0[candidate].f_01][g_9CC0[candidate].f_00]) chosen = candidate;
@@ -86,7 +86,7 @@ int far FUN_F3092(void)
             if (g_9CD0[g_9CC8[i].f_02][g_9CC8[i].f_01][g_9CC8[i].f_00] == region) nearby = 1;
     kind = -1;
     if (g_9CC0[chosen].f_06 > 0) {
-        kind = g_019C[g_9CC0[chosen].f_05].f_0D;
+        kind = unit_types[g_9CC0[chosen].f_05].race;
         if (kind < 15) kind = 20;
     }
     if (kind == -1) return 0;
@@ -141,7 +141,7 @@ int far FUN_F34EA(void)
         spawned = 0;
         for (j = 0; j < strength; j++) {
             unit = g_9EC2[units[FUN_0FFA8(count) - 1]].f_05;
-            if (unit > 40 && g_019C[unit].f_14 == 0 && !(g_019C[unit].f_1E & 0x20)) {
+            if (unit > 40 && unit_types[unit].transport_capacity == 0 && !(unit_types[unit].abilities & 0x20)) {
                 FUN_97B30(unit, 5, tx, ty, plane, owner);
                 spawned++;
             }
