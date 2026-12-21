@@ -1,4 +1,5 @@
 /*
+ * FUN_5B320: founds an outpost (new g_9CBC record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
@@ -8,13 +9,64 @@
  * FUN_5C048: updates each record's visibility for the given player.
  */
 #include "MOM.H"
-void far FUN_5B320(void)
+int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
 {
-    "MUSIC";
-    "No more outposts may be built.";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result, music;
+    int city, i;
+
+    result = FUN_5BEBE(x, y, plane);
+    if (result == 0) {
+        if (FUN_3E165() == 1) {
+            FUN_96984(unit, 1);
+            city = g_BD94 - 1;
+            g_9644 = city;
+            g_9CBC[city].f_18 = 3;
+            g_9CBC[city].f_0F = x;
+            g_9CBC[city].f_10 = y;
+            g_9CBC[city].f_11 = plane;
+            g_9CBC[city].f_12 = owner;
+            g_9CBC[city].f_0E = race;
+            if (owner == g_BD8C) {
+                FUN_24A57();
+                if (g_BDA2 == 1) {
+                    music = FUN_08266("MUSIC", 0x6b, g_9390);
+                    FUN_2467B(music);
+                }
+                FUN_5B593(1, -1, -1);
+                FUN_5BCC9(g_9644, owner);
+                FUN_45064();
+                FUN_45B1F(x, y, plane, 2);
+            } else {
+                FUN_C5229(g_9CBC[city].f_0E, &g_9CBC[city]);
+            }
+            for (i = 0; i < g_BD9C; i++) {
+                if (g_9ECA[i].f_482[23] > 0) {
+                    if (i == g_BD8C)
+                        FUN_45B1F(x, y, plane, 1);
+                    else
+                        FUN_103D1(i, &g_9CBC[city].f_1A);
+                }
+            }
+            g_9CBC[city].f_0F = x;
+            g_9CBC[city].f_10 = y;
+            g_9CBC[city].f_11 = plane;
+            g_9CBC[city].f_12 = owner;
+            g_9CBC[city].f_0E = race;
+            FUN_BFDD7();
+            FUN_95BA0(city);
+            FUN_BFB90(x, y, plane);
+            FUN_C2D99();
+            FUN_C56FA();
+            result = 1;
+        } else {
+            if (owner == g_BD8C)
+                FUN_CF636("No more outposts may be built.");
+            result = 0;
+        }
+    } else {
+        result = 0;
+    }
+    return result;
 }
 
 void far FUN_5B593(int p1, int p2, int p3)
