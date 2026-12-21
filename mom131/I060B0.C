@@ -10,6 +10,7 @@
  * FUN_I084D9: collects eligible item powers into groups and returns their count.
  * FUN_I08BCC: loads an item record and copies it into an available slot.
  * FUN_I08C29: copies an item into the first available slot and returns its index.
+ * FUN_I08C8D: selects an unused random item within power and cost limits.
  */
 #include "MOM.H"
 void far FUN_I060BB(void)
@@ -411,9 +412,23 @@ int far FUN_I08C29(int n)
     return result;
 }
 
-void far FUN_I08C8D(void)
+int far FUN_I08C8D(int unused, int *limits, int cost)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int maximum;
+    struct s_I1D3E record;
+    register int item = -1;
+    register int i;
+    if (cost == 0) maximum = 20000;
+    else maximum = cost;
+    while (item == -1) {
+        item = FUN_0FFA8(250) - 1;
+        FUN_08C3F("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
+        if (g_I1D4E[item] == 1) item = -1;
+        for (i = 0; i < 5; i++)
+            if (record.f_32[i] > limits[i]) item = -1;
+        if (record.f_22 > maximum) item = -1;
+    }
+    return item;
 }
 
 void far FUN_I08D1D(void)
