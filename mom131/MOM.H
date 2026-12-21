@@ -26,6 +26,7 @@ void far FUN_I06594(void);
 extern int g_I028A;
 void far FUN_I0676A(void);
 extern char g_I028C[], g_I0290[];
+extern char g_I02CA[];
 extern char g_I02B6[];
 char far FUN_I08875(void);
 void far FUN_I08BCC(int);
