@@ -3350,6 +3350,7 @@ extern int g_M3334[], g_M333E[];
 extern char far *g_9CD8, far *g_9CD4;
 extern unsigned char (far *g_9CD0)[40][60];
 extern struct s_9CCC far *g_9CCC;
+int far FUN_M3FEBC(int, int, int);
 extern struct s_9CC8 far *g_9CC8;
 extern struct s_9CC4 far *g_9CC4;
 extern struct s_9CC0 far *g_9CC0;
