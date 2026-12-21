@@ -3379,6 +3379,8 @@ int far FUN_M40378(int, int, int);
 int far FUN_M3F9DF(int, int, int);
 extern int g_M3350[], g_M335A[];
 extern int g_M3334[], g_M333E[];
+extern int g_M3384[][4];
+void far FUN_M3C03F(int plane);
 extern char far *g_9CD8, far *g_9CD4;
 extern unsigned char (far *g_9CD0)[40][60];
 extern struct s_9CCC far *g_9CCC;

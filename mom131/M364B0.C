@@ -43,7 +43,8 @@
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
    FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills g_9EC2 record g_BD92 for a new unit of g_M020C type at (x, y, plane) for owner (f_17 set from g_9ECA f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) g_9CBC slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances g_BD92.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
-   FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6. */
+   FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
+   FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3384 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -1274,33 +1275,435 @@ void far FUN_M3BB93(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M3C03F(void)
+void far FUN_M3C03F(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int mask;
+    int tile;
+    register int x;
+    register int y;
+
+    for (y = 0; y < 40; y++) {
+        for (x = 0; x < 60; x++) {
+            tile = g_9CDC[plane][y][x];
+            if (FUN_M3FFA6(x, y, plane) == 1)
+                tile = 1000;
+            if (tile == 1000) {
+                mask = 0;
+                if (FUN_D3F24(x, y - 1, plane) == 1 || FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
+                if (FUN_D3F24(x + 1, y, plane) == 1 || FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
+                if (FUN_D3F24(x, y + 1, plane) == 1 || FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
+                if (FUN_D3F24(x - 1, y, plane) == 1 || FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
+                g_9CDC[plane][y][x] = g_M3384[mask][FUN_0FFA8(4)];
+            }
+            mask = 0;
+            if (FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
+            if (FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
+            if (FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
+            if (FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
+            if (tile == 0x12) {
+                switch (mask) {
+                case 0:
+                    g_9CDC[plane][y][x] = 0x134;
+                    break;
+                case 1:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    break;
+                case 2:
+                    g_9CDC[plane][y][x] = 0xC7;
+                    break;
+                case 3:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    x--;
+                    y--;
+                    break;
+                case 4:
+                    g_9CDC[plane][y][x] = 0xC8;
+                    break;
+                case 5:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    x--;
+                    y--;
+                    break;
+                case 6:
+                    g_9CDC[plane][y][x] = 0xC8;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    x--;
+                    y--;
+                    break;
+                case 7:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    x--;
+                    y--;
+                    break;
+                case 8:
+                    g_9CDC[plane][y][x] = 0xC5;
+                    break;
+                case 9:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y][x - 1] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                case 10:
+                    g_9CDC[plane][y][x] = 0xC5;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    x--;
+                    y--;
+                    break;
+                case 11:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    g_9CDC[plane][y][x - 1] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                case 12:
+                    g_9CDC[plane][y][x] = 0xC5;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                case 13:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y][x - 1] = 0xA2;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                case 14:
+                    g_9CDC[plane][y][x] = 0xC5;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                case 15:
+                    g_9CDC[plane][y][x] = 0xC6;
+                    g_9CDC[plane][y][x - 1] = 0xA2;
+                    g_9CDC[plane][y + 1][x] = 0xA2;
+                    g_9CDC[plane][y][x + 1] = 0xA2;
+                    x -= 2;
+                    y--;
+                    break;
+                }
+            } else if (tile < 0x1F) {
+                switch (tile) {
+                case 3:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0xDA;
+                    break;
+                case 4:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0xD9;
+                    break;
+                case 5:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0xDB;
+                    break;
+                case 10:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0xE7;
+                    break;
+                case 11:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0xDC;
+                    break;
+                case 12:
+                    if (mask == 8) g_9CDC[plane][y][x] = 0xDE;
+                    break;
+                case 16:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0xE5;
+                    break;
+                case 17:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0xE8;
+                    break;
+                case 19:
+                    if (mask == 8) g_9CDC[plane][y][x] = 0xE0;
+                    break;
+                case 20:
+                    if (mask == 8) g_9CDC[plane][y][x] = 0xDD;
+                    break;
+                case 21:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0xE6;
+                    break;
+                case 22:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0xE4;
+                    break;
+                case 23:
+                    if (mask == 8) g_9CDC[plane][y][x] = 0xDF;
+                    break;
+                case 28:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0xE3;
+                    break;
+                case 29:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0xE1;
+                    break;
+                case 30:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0xE2;
+                    break;
+                }
+            } else if (tile >= 0x22 && tile <= 0x32) {
+                switch (tile) {
+                case 0x22:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1E9;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1D9;
+                    if (mask == 9) g_9CDC[plane][y][x] = 0xC9;
+                    break;
+                case 0x23:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1EA;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1DA;
+                    if (mask == 9) g_9CDC[plane][y][x] = 0xCA;
+                    break;
+                case 0x24:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1EB;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1DB;
+                    if (mask == 9) g_9CDC[plane][y][x] = 0xCB;
+                    break;
+                case 0x25:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1EC;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1DC;
+                    if (mask == 9) g_9CDC[plane][y][x] = 0xCC;
+                    break;
+                case 0x26:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1ED;
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1DD;
+                    if (mask == 6) g_9CDC[plane][y][x] = 0xCD;
+                    break;
+                case 0x27:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1EE;
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1DE;
+                    if (mask == 6) g_9CDC[plane][y][x] = 0xCE;
+                    break;
+                case 0x28:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1EF;
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1DF;
+                    if (mask == 6) g_9CDC[plane][y][x] = 0xCF;
+                    break;
+                case 0x29:
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1F0;
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1E0;
+                    if (mask == 6) g_9CDC[plane][y][x] = 0xD0;
+                    break;
+                case 0x2A:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1E1;
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1F1;
+                    if (mask == 3) g_9CDC[plane][y][x] = 0xD1;
+                    break;
+                case 0x2B:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1E2;
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1F2;
+                    if (mask == 3) g_9CDC[plane][y][x] = 0xD2;
+                    break;
+                case 0x2C:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1E3;
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1F3;
+                    if (mask == 3) g_9CDC[plane][y][x] = 0xD3;
+                    break;
+                case 0x2D:
+                    if (mask == 1) g_9CDC[plane][y][x] = 0x1E4;
+                    if (mask == 2) g_9CDC[plane][y][x] = 0x1F4;
+                    if (mask == 3) g_9CDC[plane][y][x] = 0xD4;
+                    break;
+                case 0x2E:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1E5;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1F5;
+                    if (mask == 12) g_9CDC[plane][y][x] = 0xD5;
+                    break;
+                case 0x2F:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1E6;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1F6;
+                    if (mask == 12) g_9CDC[plane][y][x] = 0xD6;
+                    break;
+                case 0x30:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1E7;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1F7;
+                    if (mask == 12) g_9CDC[plane][y][x] = 0xD7;
+                    break;
+                case 0x31:
+                    if (mask == 4) g_9CDC[plane][y][x] = 0x1E8;
+                    if (mask == 8) g_9CDC[plane][y][x] = 0x1F8;
+                    if (mask == 12) g_9CDC[plane][y][x] = 0xD8;
+                    break;
+                }
+            } else {
+                if (tile >= 0x32 && tile <= 0x41) {
+                    if (mask == 1) {
+                        g_9CDC[plane][y][x] = tile + 0x1E7;
+                    } else if (mask == 4) {
+                        g_9CDC[plane][y][x] = tile + 0x1F7;
+                    } else if (mask == 5) {
+                        g_9CDC[plane][y][x] = tile + 0x1E7;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                    }
+                }
+                if (tile >= 0x42 && tile <= 0x51) {
+                    if (mask == 2) {
+                        g_9CDC[plane][y][x] = tile + 0x207;
+                    } else if (mask == 8) {
+                        g_9CDC[plane][y][x] = tile + 0x1F7;
+                    } else if (mask == 10) {
+                        g_9CDC[plane][y][x] = tile + 0x1F7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                    }
+                }
+                if (tile == 0x52 || tile == 0x56 || tile == 0x5A || tile == 0x5E) {
+                    switch (mask) {
+                    case 2:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        break;
+                    case 4:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        break;
+                    case 8:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        break;
+                    case 6:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 10:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 12:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 14:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    }
+                }
+                if (tile == 0x53 || tile == 0x57 || tile == 0x5B || tile == 0x5F) {
+                    switch (mask) {
+                    case 1:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        break;
+                    case 4:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        break;
+                    case 8:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        break;
+                    case 5:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 9:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y][x - 1] = 0xA2;
+                        x -= 2;
+                        y--;
+                        break;
+                    case 12:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 13:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y][x - 1] = 0xA2;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x -= 2;
+                        y--;
+                        break;
+                    }
+                }
+                if (tile == 0x54 || tile == 0x58 || tile == 0x5C || tile == 0x60) {
+                    switch (mask) {
+                    case 1:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        break;
+                    case 2:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        break;
+                    case 8:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        break;
+                    case 3:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 9:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y][x - 1] = 0xA2;
+                        x -= 2;
+                        y--;
+                        break;
+                    case 10:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 11:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        g_9CDC[plane][y][x - 1] = 0xA2;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x -= 2;
+                        y--;
+                        break;
+                    }
+                }
+                if (tile == 0x55 || tile == 0x59 || tile == 0x5D || tile == 0x61) {
+                    switch (mask) {
+                    case 1:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        break;
+                    case 2:
+                        g_9CDC[plane][y][x] = tile + 0x172;
+                        break;
+                    case 4:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        break;
+                    case 3:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 5:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 6:
+                        g_9CDC[plane][y][x] = tile + 0x1B7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    case 7:
+                        g_9CDC[plane][y][x] = tile + 0x1A7;
+                        g_9CDC[plane][y][x + 1] = 0xA2;
+                        g_9CDC[plane][y + 1][x] = 0xA2;
+                        x--;
+                        y--;
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 void far FUN_M3D872(void)
