@@ -340,7 +340,7 @@ void far FUN_6823F(void)
     FUN_1278A();
     FUN_1295D();
     FUN_64AC1();
-    FUN_13913(95, 1, g_9918);
+    FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
     FUN_0C54E(4, 4);
     FUN_0C62F(0);

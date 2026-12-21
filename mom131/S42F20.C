@@ -2,7 +2,7 @@
  * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
  *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
  * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via FUN_448C7 (or
- *   next_turn_control via FUN_1DCC9 if all_units_moved is 1), FUN_1E187 at map_view_x/map_view_y == g_974C/g_974A,
+ *   next_turn_control via FUN_1DCC9 if all_units_moved is 1), FUN_1E187 at map_view_x/map_view_y == map_view_target_x/map_view_target_y,
  *   FUN_446DA and FUN_443D1.
  * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
  *   by special_action), else sets them to -1000 and, if all_units_moved is 0, sets wait_control again from FUN_1DB79.
@@ -13,7 +13,7 @@
  * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets group_unit_controls[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &map_view_x, &map_view_y, map_plane,
- *   g_974C, g_974A and human_player.
+ *   map_view_target_x, map_view_target_y and human_player.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on map_view_x, map_view_y, map_plane and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
  * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
@@ -522,16 +522,16 @@ void far FUN_42F20(void)
             FUN_449C0(3);
             redraw = 1;
         }
-        if (input == g_9740 && num_cur_group_units != 0) {
+        if (input == map_grid_control && num_cur_group_units != 0) {
             count = FUN_4A278();
             if (count < 1) {
-                FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + g_9750) % 60,
-                    (map_view_y + g_974E) % 40);
+                FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
+                    (map_view_y + map_grid_row) % 40);
                 unit = cur_group_units[0].unit;
                 FUN_4AC99(unit);
                 if (num_path_steps < 1) {
-                    FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + g_9750) % 60,
-                        (map_view_y + g_974E) % 40);
+                    FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % 60,
+                        (map_view_y + map_grid_row) % 40);
                 }
                 FUN_44F1A();
                 FUN_D24E0();
@@ -555,7 +555,7 @@ void far FUN_42F20(void)
                                 found = 1;
                             }
                         }
-                        if (found == 1 && g_9750 == dx && dy - map_view_y == g_974E) {
+                        if (found == 1 && map_grid_col == dx && dy - map_view_y == map_grid_row) {
                             FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
                             g_C064 = 0;
                             path_shown = 0;
@@ -565,8 +565,8 @@ void far FUN_42F20(void)
             } else {
                 g_C088 = 1;
                 if (all_units_moved == 0) {
-                    x = (map_view_x + g_9750) % 60;
-                    y = map_view_y + g_974E;
+                    x = (map_view_x + map_grid_col) % 60;
+                    y = map_view_y + map_grid_row;
                     if (FUN_49009(x, y, map_plane) == 0) {
                         if (FUN_4A0CE() == 0) {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
@@ -587,8 +587,8 @@ void far FUN_42F20(void)
                 }
             }
         }
-        if (-g_9740 == input) {
-            val = map_view_squares[g_974E][g_9750];
+        if (-map_grid_control == input) {
+            val = map_view_squares[map_grid_row][map_grid_col];
             if (val != -1) {
                 FUN_0722B();
                 val = abs(val);
@@ -612,8 +612,8 @@ void far FUN_42F20(void)
                         FUN_44F1A();
                         FUN_D24E0();
                     } else {
-                        x = g_9750 * 20;
-                        y = g_974E * 18 + 20;
+                        x = map_grid_col * 20;
+                        y = map_grid_row * 18 + 20;
                         FUN_1A147();
                         FUN_5EC80(val, 0, x, y);
                         FUN_224B9(FUN_44927, 1);
@@ -631,12 +631,12 @@ void far FUN_42F20(void)
                     if (city_list[cur_city].owner == human_player) {
                         if (city_list[cur_city].size == 0) {
                             screen_transition = 4;
-                            transition_zoom_x = g_9750 * 20;
-                            transition_zoom_y = g_974E * 18 + 20;
+                            transition_zoom_x = map_grid_col * 20;
+                            transition_zoom_y = map_grid_row * 18 + 20;
                             transition_zoom_steps = 8;
                             FUN_1A147();
-                            x = g_9750 * 20;
-                            y = g_974E * 18 + 20;
+                            x = map_grid_col * 20;
+                            y = map_grid_row * 18 + 20;
                             FUN_5B593(0, x, y);
                             FUN_224B9(FUN_44927, 1);
                             FUN_4A5E7();
@@ -649,8 +649,8 @@ void far FUN_42F20(void)
                             g_C088 = 1;
                         } else {
                             screen_transition = 4;
-                            transition_zoom_x = g_9750 * 20;
-                            transition_zoom_y = g_974E * 18 + 20;
+                            transition_zoom_x = map_grid_col * 20;
+                            transition_zoom_y = map_grid_row * 18 + 20;
                             transition_zoom_steps = 8;
                             g_9990 = 0;
                             done = 1;
@@ -671,19 +671,19 @@ void far FUN_42F20(void)
                 } else {
                 }
             } else {
-                g_974C += g_9750 - 6;
-                g_974A += g_974E - 5;
+                map_view_target_x += map_grid_col - 6;
+                map_view_target_y += map_grid_row - 5;
                 FUN_4D970();
             }
         }
         if (abs(input) == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&x, &y, (map_view_x + 6) % 60, map_view_y + 5, 0x3A, 0x1E);
-            g_974C = g_9744 + x;
-            g_974A = g_9742 + y;
-            map_view_x = g_974C;
-            map_view_y = g_974A;
-            FUN_4E4C0(&map_view_x, &map_view_y, g_974C, g_974A, map_plane);
+            map_view_target_x = minimap_grid_col + x;
+            map_view_target_y = minimap_grid_row + y;
+            map_view_x = map_view_target_x;
+            map_view_y = map_view_target_y;
+            FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
             FUN_D24E0();
@@ -730,7 +730,7 @@ void far FUN_44287(void)
     g_C04A = -1000;
     g_C048 = -1000;
     g_C046 = -1000;
-    g_9740 = -1000;
+    map_grid_control = -1000;
     minimap_control = -1000;
     next_turn_control = -1000;
     special_action_control = -1000;
@@ -752,11 +752,11 @@ void far FUN_44287(void)
     } else if (all_units_moved == 1) {
         next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, next_turn_hotkey, -1);
     }
-    if (map_view_x == g_974C && map_view_y == g_974A) {
-        g_9740 = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &g_9750, &g_974E, -1);
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
+        map_grid_control = FUN_1E187(0, 0x14, 0x14, 0x12, 0xC, 0xA, &map_grid_col, &map_grid_row, -1);
     }
-    if (map_view_x == g_974C && map_view_y == g_974A) {
-        minimap_control = FUN_1E187(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &g_9744, &g_9742, -1);
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y) {
+        minimap_control = FUN_1E187(0xFB, 0x15, 1, 1, 0x3A, 0x1E, &minimap_grid_col, &minimap_grid_row, -1);
     }
     FUN_446DA();
     FUN_443D1();
@@ -891,7 +891,7 @@ void far FUN_44927(void)
 {
     FUN_0B2A7();
     FUN_1278A();
-    FUN_4948F(&map_view_x, &map_view_y, map_plane, g_974C, g_974A, human_player);
+    FUN_4948F(&map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
 }
 
 void far FUN_44956(void)

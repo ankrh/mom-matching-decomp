@@ -2619,12 +2619,12 @@ extern int g_9972, g_9970, g_996E, g_996C, g_996A, g_9968, g_9966, g_9964, g_996
 extern char g_9960[];
 extern int g_995E, g_995C, g_995A, g_9958, g_9956, g_9954, g_9952, g_9950, g_994E, g_994C, g_994A;
 extern int g_9948, g_9946, g_9944, g_9942, g_9940, g_993E, g_993C, g_993A, g_9938, g_9936, g_9924[];
-extern int g_9922, g_9920, g_991E, g_991C, g_991A, g_9918, g_98D6[], g_97F8[], g_97DA[], g_97BC[];
-extern int g_97BA, g_97B8, g_97B6, g_97B4, g_97A4[], g_97A2, g_97A0, g_979E, g_979C, g_979A;
+extern int main_screen_background_picture, g_9920, treasure_box_yes_no_picture, treasure_box_bottom_picture, treasure_box_top_picture, portrait_frame_picture, special2_pictures[], ability_icon_pictures[], stat_icon_pictures[], bonus_stat_icon_pictures[];
+extern int build_view_background_picture, unit_view_background_picture, ability_up_arrow_picture, ability_down_arrow_picture, ability_frame_pictures[], gold_deficit_one_picture, maintenance_gold_picture, hero_portrait_frame_picture, unit_water_backdrop, mood_portrait_picture;
 extern char g_9794[];
-extern int g_9792, g_976E[], g_976C, g_976A, g_9768, g_9766, g_9764, g_9762, g_9760, g_975E, g_975C;
-extern int g_975A, g_9758, g_9756, g_9754, g_9752, g_9750, g_974E, g_974C, g_974A, g_9748, g_9746;
-extern int g_9744, g_9742, g_9740, minimap_control, combat_panel_picture, map_view_squares[][12];
+extern int merging_picture, g_976E[], item_popup_background_picture, row_marker_picture, g_9768, g_9766, g_9764, g_9762, g_9760, g_975E, city_spells_up_arrow_picture;
+extern int city_spells_down_arrow_picture, building_backdrop_picture, group_list_top_picture, group_list_bottom_picture, hovered_city_control, map_grid_col, map_grid_row, map_view_target_x, map_view_target_y, map_view_pixel_x, map_view_pixel_y;
+extern int minimap_grid_col, minimap_grid_row, map_grid_control, minimap_control, combat_panel_picture, map_view_squares[][12];
 extern char g_964A[];
 /* S3A900.C */
 extern char g_BFB8[];

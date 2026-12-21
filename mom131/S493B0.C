@@ -43,7 +43,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     FUN_D24E0();
     FUN_4DB8C(0x3a, 0x1e);
     FUN_4D7A0(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
-    FUN_13913(0, 0, g_9922);
+    FUN_13913(0, 0, main_screen_background_picture);
     FUN_4DB9D(0xfb, 0x15, 0x3a, 0x1e);
     help_regions[11].help_entry = -1;
     help_regions[15].help_entry = -1;

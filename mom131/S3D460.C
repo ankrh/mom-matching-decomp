@@ -1,6 +1,6 @@
 /*
  * FUN_3D460: runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via FUN_453FB (dropping entries FUN_51E69 rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via FUN_0D0F5/FUN_0D1F0 on hotkey "X", clears via FUN_3EA00 a clicked list name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on city_spells_up_control/city_spells_down_control and otherwise redraws via FUN_3D97D; finally sets screen_transition to 3.
- * FUN_3D97D: sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of g_9752, 5.. from FUN_40560 of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the city_view_units entries of g_9752 via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
+ * FUN_3D97D: sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from FUN_40560 of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, FUN_08211 text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control via FUN_49959 when FUN_6D9A2(f_0F, f_10, f_11) is 1 (else "No Report"), the FUN_3FDDD list, FUN_C60EB and FUN_3DDE0 labels.
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via FUN_0C88F, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
  * FUN_3E165: resets city_list[city_count] to defaults and increments city_count, returning 1; returns 0 if city_count is already 99.
@@ -27,7 +27,7 @@
  * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of city_list[a] is positive, val being that byte - 1 (10 where stricmp(city_spell_names[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
  * FUN_3FDA8: calls FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells), clears first_shown_city_spell and sets city_spells_scroll to whether num_city_spells exceeds 6.
  * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
- * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with g_975C/g_975A) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one FUN_1DCC9 row area per name in city_spell_controls[i].
+ * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one FUN_1DCC9 row area per name in city_spell_controls[i].
  * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = FUN_C22BC(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
  * FUN_401DF: clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14 FUN_1DCC9 area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
  * FUN_40375: stores the box of cell a in a 5-wide grid from (city_unit_grid_left, city_unit_grid_top), cells 20 by 17 apart: *x1, *y1 its corner and *x2 = *x1 + 17, *y2 = *y1 + 15.
@@ -94,7 +94,7 @@ void far FUN_3D460(void)
     city_view_background_picture = FUN_08266("RELOAD", 0x1A, screen_space);
     FUN_3FDA8();
     FUN_95BA0(cur_city);
-    g_9752 = -1;
+    hovered_city_control = -1;
     num_city_view_areas = 0;
     FUN_1E9D3();
     FUN_1FC82(1);
@@ -113,7 +113,7 @@ void far FUN_3D460(void)
         cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
         key = FUN_1DF57("X");
         input = FUN_1FC38();
-        g_9752 = FUN_1BDB9();
+        hovered_city_control = FUN_1BDB9();
         if (input == key) {
             FUN_0D0F5(0, 0, cur_city, "city");
             FUN_0D0F5(0, 1, city_list[cur_city].x, "X");
@@ -210,7 +210,7 @@ void far FUN_3D97D(void)
     help_regions[2].help_entry = 0x12D;
     help_regions[3].help_entry = 0x1F5;
     for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] == g_9752) {
+        if (((int *)city_view_area_controls)[i] == hovered_city_control) {
             if (city_view_areas[i].building >= 100) {
                 help_regions[3].help_entry = city_view_areas[i].building + 0x289;
             } else {
@@ -251,7 +251,7 @@ void far FUN_3D97D(void)
     FUN_0C662(1);
     if (FUN_6D9A2(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane) == 1) {
         for (i = 0; i < num_city_view_units; i++) {
-            if (((int *)city_view_unit_controls)[i] == g_9752) {
+            if (((int *)city_view_unit_controls)[i] == hovered_city_control) {
                 t = unit_list[((int *)city_view_units)[i]].unit_type;
                 FUN_0CC63(city_view_x + 0x24, 0x2B, unit_types[t].name);
             }
@@ -268,7 +268,7 @@ void far FUN_3D97D(void)
     }
     FUN_3FDDD(city_view_x + 0x8B, city_view_y + 0x33);
     FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
-    FUN_3DDE0(g_9752, city_view_x, city_list[cur_city].owner);
+    FUN_3DDE0(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
 void far FUN_3DD5A(void)
 {
@@ -809,7 +809,7 @@ void far FUN_3F079(int a, int x, int y)
             if (city_list[a].gold >= city_list[a].maintenance) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, g_97A2);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, gold_deficit_one_picture);
             }
             city_resource_controls[4] = FUN_1DCC9(k, y + i * 8, 0x84, y + i * 8 + 7, "", -1);
             break;
@@ -888,7 +888,7 @@ void far FUN_3F5E1(int a, int x, int y)
             if (city_list[a].gold >= city_list[a].maintenance) {
                 FUN_3FA07(&pos, y + i * 8, vals[i], v, resource_ten_pictures[i], resource_one_pictures[i]);
             } else {
-                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, g_97A2);
+                FUN_3FA07(&pos, y + i * 8, vals[i], v, gold_deficit_ten_picture, gold_deficit_one_picture);
             }
             break;
         default:
@@ -1096,8 +1096,8 @@ void far FUN_3FEF6(int a, int b)
     city_spells_up_control = -1000;
     city_spells_down_control = -1000;
     if (city_spells_scroll == 1) {
-        city_spells_up_control = FUN_1DB79(a + 0x3E, b - 1, "", g_975C, "", -1);
-        city_spells_down_control = FUN_1DB79(a + 0x3E, b + 0x22, "", g_975A, "", -1);
+        city_spells_up_control = FUN_1DB79(a + 0x3E, b - 1, "", city_spells_up_arrow_picture, "", -1);
+        city_spells_down_control = FUN_1DB79(a + 0x3E, b + 0x22, "", city_spells_down_arrow_picture, "", -1);
     }
     num_shown_city_spells = 0;
     num_shown_city_spells = num_city_spells - first_shown_city_spell;

@@ -97,17 +97,17 @@ struct Unit_Type {
     unsigned char sounds; /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
     char pad23;
 };
-/* A table of named flags: name, flag bit, g_97F8 index, value (FUN_5DDD5). */
+/* A table of named flags: name, flag bit, ability_icon_pictures index, value (FUN_5DDD5). */
 struct Unit_Ability {
     char *name;
     int flag;           /* the ability's bit in the unit type's word its table is tested against */
-    unsigned char picture; /* index into g_97F8, the SPECIAL.LBX pictures */
+    unsigned char picture; /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     char pad5;
     int help_entry;           /* HELP.LBX entry */
 };
 struct Hero_Ability {
     long flag;           /* the ability's bit in hero_stats abilities */
-    unsigned char picture;  /* index into g_97F8, the SPECIAL.LBX pictures */
+    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     char pad5;
     int help_entry;            /* HELP.LBX entry */
 };
@@ -115,7 +115,7 @@ struct Hero_Ability {
 struct Ranged_Attack_Ability {
     char *name;
     signed char ranged_attack_type;       /* 100-105: Thrown, Fire Breath, Lightning, Stoning, Doom, Death Gaze */
-    unsigned char picture;     /* index into g_97F8, the SPECIAL.LBX pictures */
+    unsigned char picture;     /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;               /* HELP.LBX entry */
 };
 /* A unit enchantment or curse the unit view lists: its spell's name, flag bit, picture, help entry. */
@@ -123,17 +123,17 @@ struct Ranged_Attack_Ability {
 struct Chaos_Channel_Ability {
     char *name;
     unsigned char flag;    /* the effect's bit in unit_list mutations (4, 8 or 0x10) */
-    unsigned char picture;    /* index into g_97F8, the SPECIAL.LBX pictures */
+    unsigned char picture;    /* index into ability_icon_pictures, the SPECIAL.LBX pictures */
     int help_entry;              /* HELP.LBX entry */
 };
 struct Unit_Spell {
     char *name;
     long flag;           /* the spell's bit in unit_list enchantments, or the battle unit's combat_spells or item_enchantments */
-    unsigned char picture;  /* index into g_97F8, the SPECIAL.LBX pictures; 69 more in the item enchantments' table */
+    unsigned char picture;  /* index into ability_icon_pictures, the SPECIAL.LBX pictures; 69 more in the item enchantments' table */
     char pad7;
     int help_entry;            /* HELP.LBX entry */
 };
-/* The list FUN_5DDD5 fills: names, then per entry a long, a g_97F8 word and a value. */
+/* The list FUN_5DDD5 fills: names, then per entry a long, a ability_icon_pictures word and a value. */
 struct Ability_List {
     char names[40][30];
     long enchantments[40];   /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */

@@ -529,13 +529,13 @@ void far FUN_63138(void)
         h = 75;
     h += g_CB50 + 6;
     FUN_0B250(0, 0, 0x13F, h);
-    FUN_13A01(g_CB52, g_CB50, g_991A);
+    FUN_13A01(g_CB52, g_CB50, treasure_box_top_picture);
     FUN_0B2A7();
     FUN_13913(g_CB52 + 7, g_CB50 + 7, notice_picture1);
     if (treasure_box_has_buttons == 0)
-        FUN_13913(g_CB52, h, g_991C);
+        FUN_13913(g_CB52, h, treasure_box_bottom_picture);
     else
-        FUN_13913(g_CB52, h, g_991E);
+        FUN_13913(g_CB52, h, treasure_box_yes_no_picture);
     FUN_0C6BD(4, g_6F78);
     FUN_0DE88(4, 15, 15);
     FUN_0C63A(2);

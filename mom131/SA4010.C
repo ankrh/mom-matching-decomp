@@ -694,13 +694,13 @@ void far FUN_A6061(int p)
     FUN_4A5D0();
     battle_units = (struct Battle_Unit far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
     spell_animation = FUN_08283("Specfx", 0x17, screen_space);
-    g_9918 = FUN_08283("BACKGRND", 0x12, screen_space);
+    portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);
     FUN_B1D29(0x1A);
     if (spell_sound != -1) FUN_2467B(spell_sound);
     FUN_1278A();
     FUN_D24E0();
     FUN_44927();
-    FUN_13913(0x3A, 0x21, g_9918);
+    FUN_13913(0x3A, 0x21, portrait_frame_picture);
     FUN_13913(0x44, 0x29, spell_animation);
     FUN_0C62F(0);
     FUN_0C5D5(5, 0, 0, 0);
@@ -716,7 +716,7 @@ void far FUN_A6061(int p)
             FUN_1278A();
             FUN_D24E0();
             FUN_44927();
-            FUN_13913(0x3A, 0x21, g_9918);
+            FUN_13913(0x3A, 0x21, portrait_frame_picture);
             FUN_13913(0x44, 0x29, spell_animation);
             FUN_0C62F(0);
             FUN_0C5D5(5, 0, 0, 0);

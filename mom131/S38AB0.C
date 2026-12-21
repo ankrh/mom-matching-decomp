@@ -230,52 +230,52 @@ char g_964A[2];
 int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 + magic_nodes index, -1 none */
 int combat_panel_picture;
 int minimap_control;
-int g_9740;
-int g_9742;
-int g_9744;
-int g_9746;
-int g_9748;
-int g_974A;
-int g_974C;
-int g_974E;
-int g_9750;
-int g_9752;
-int g_9754;
-int g_9756;
-int g_9758;
-int g_975A;
-int g_975C;
+int map_grid_control; /* the 12 x 10 grid of map view squares; -1000 while the view scrolls */
+int minimap_grid_row; /* minimap row under the mouse, in squares below minimap_y */
+int minimap_grid_col; /* minimap column under the mouse, in squares right of minimap_x */
+int map_view_pixel_y; /* pixels: map square row times 18 */
+int map_view_pixel_x; /* pixels: map square column times 20 */
+int map_view_target_y; /* map square of the top row the map view scrolls to */
+int map_view_target_x; /* map square of the left column the map view scrolls to */
+int map_grid_row; /* 0 .. 9 */
+int map_grid_col; /* 0 .. 11 */
+int hovered_city_control; /* control_table entry under the mouse; -1 none */
+int group_list_bottom_picture;
+int group_list_top_picture;
+int building_backdrop_picture;
+int city_spells_down_arrow_picture;
+int city_spells_up_arrow_picture;
 int g_975E;
 int g_9760;
 int g_9762;
 int g_9764;
 int g_9766;
 int g_9768;
-int g_976A;
-int g_976C;
+int row_marker_picture;
+int item_popup_background_picture;
 int g_976E[18];
-int g_9792;
+int merging_picture; /* ITEMISC.LBX 18, loaded as g_976E[18] */
 char g_9794[6];
-int g_979A;
-int g_979C;
-int g_979E;
-int g_97A0;
-int g_97A2;
-int g_97A4[8];
-int g_97B4;
-int g_97B6;
-int g_97B8;
-int g_97BA;
-int g_97BC[15];
-int g_97DA[15];
-int g_97F8[111];
-int g_98D6[33];
-int g_9918;
-int g_991A;
-int g_991C;
-int g_991E;
+int mood_portrait_picture;
+int unit_water_backdrop;
+int hero_portrait_frame_picture;
+int maintenance_gold_picture;
+int gold_deficit_one_picture;
+int ability_frame_pictures[8];
+int ability_down_arrow_picture;
+int ability_up_arrow_picture;
+int unit_view_background_picture;
+int build_view_background_picture;
+int bonus_stat_icon_pictures[15]; /* gold, for points from bonuses; by icon as stat_icon_pictures */
+int stat_icon_pictures[15]; /* by icon: 9 armor, 10 hits, 11 .. 13 movement, 14 resist, the others by weapon or ranged type */
+int ability_icon_pictures[111]; /* SPECIAL.LBX; indices 111 and up reach special2_pictures */
+int special2_pictures[33]; /* SPECIAL2.LBX 0 .. 33 */
+int portrait_frame_picture;
+int treasure_box_top_picture;
+int treasure_box_bottom_picture;
+int treasure_box_yes_no_picture;
 int g_9920;
-int g_9922;
+int main_screen_background_picture;
 int g_9924[9];
 int g_9936;
 int g_9938;
@@ -427,7 +427,7 @@ void far FUN_38F16(void)
 void far FUN_38F1B(void)
 {
     register int i;
-    g_9922 = LBX_LOAD("MAIN", 0);
+    main_screen_background_picture = LBX_LOAD("MAIN", 0);
     g_9972 = LBX_LOAD("MAIN", 1);
     g_996A = LBX_LOAD("MAIN", 2);
     g_9974 = LBX_LOAD("MAIN", 3);
@@ -487,13 +487,13 @@ void far FUN_392B5(void)
     g_9942 = FUN_08283("BACKGRND", 7, picture_space);
     g_9944 = FUN_08283("BACKGRND", 8, picture_space);
     g_9940 = FUN_08283("BACKGRND", 9, picture_space);
-    g_9758 = FUN_08283("BACKGRND", 10, picture_space);
+    building_backdrop_picture = FUN_08283("BACKGRND", 10, picture_space);
     g_993C = FUN_08283("BACKGRND", 11, picture_space);
     g_993A = FUN_08283("BACKGRND", 12, picture_space);
     g_9938 = FUN_08283("BACKGRND", 13, picture_space);
     g_993E = FUN_08283("BACKGRND", 14, picture_space);
-    g_975C = FUN_08283("BACKGRND", 15, picture_space);
-    g_975A = FUN_08283("BACKGRND", 16, picture_space);
+    city_spells_up_arrow_picture = FUN_08283("BACKGRND", 15, picture_space);
+    city_spells_down_arrow_picture = FUN_08283("BACKGRND", 16, picture_space);
     blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
     for (i = 0; i < 14; i++)
         worker_pictures[i] = FUN_08283("BACKGRND", i + 45, picture_space);
@@ -513,9 +513,9 @@ void far FUN_392B5(void)
         outpost_full_house_pictures[i] = FUN_08283("BACKGRND", i + 34, picture_space);
     for (i = 0; i < 3; i++)
         outpost_empty_house_pictures[i] = FUN_08283("BACKGRND", i + 37, picture_space);
-    g_991A = FUN_08283("BACKGRND", 25, picture_space);
-    g_991E = FUN_08283("BACKGRND", 26, picture_space);
-    g_991C = FUN_08283("BACKGRND", 27, picture_space);
+    treasure_box_top_picture = FUN_08283("BACKGRND", 25, picture_space);
+    treasure_box_yes_no_picture = FUN_08283("BACKGRND", 26, picture_space);
+    treasure_box_bottom_picture = FUN_08283("BACKGRND", 27, picture_space);
     shared_square_picture = FUN_08283("BACKGRND", 0, picture_space);
 }
 
@@ -717,7 +717,7 @@ void far FUN_39AFB(void)
     building_pictures[37] = FUN_08283("CITYSCAP", 0x2A, picture_space);
     building_pictures[38] = FUN_08283("CITYSCAP", 0x2B, picture_space);
     building_pictures[39] = FUN_08283("CITYSCAP", 0x2C, picture_space);
-    g_979C = FUN_08283("UNITVIEW", 0x22, picture_space);
+    unit_water_backdrop = FUN_08283("UNITVIEW", 0x22, picture_space);
     unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, picture_space);
     building_pictures[35] = FUN_08283("CITYSCAP", 0x68, picture_space);
     for (i = 0; i < 4; i++)
@@ -725,7 +725,7 @@ void far FUN_39AFB(void)
     g_CA80 = FUN_08283("CITYSCAP", 0x6D, picture_space);
     g_CA7E = FUN_08283("CITYSCAP", 0x6E, picture_space);
     city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, picture_space);
-    g_97A2 = FUN_08283("BACKGRND", 0x49, picture_space);
+    gold_deficit_one_picture = FUN_08283("BACKGRND", 0x49, picture_space);
 }
 
 void far FUN_3A11B(void)
@@ -736,30 +736,30 @@ void far FUN_3A120(void)
 {
     register int i;
     for (i = 0; i < 111; i++)
-        g_97F8[i] = FUN_08283("SPECIAL", i, picture_space);
+        ability_icon_pictures[i] = FUN_08283("SPECIAL", i, picture_space);
     for (i = 0; i < 34; i++)
-        g_98D6[i] = FUN_08283("SPECIAL2", i, picture_space);
-    g_97BA = FUN_08283("UNITVIEW", 0, picture_space);
-    g_97B8 = FUN_08283("UNITVIEW", 1, picture_space);
+        special2_pictures[i] = FUN_08283("SPECIAL2", i, picture_space);
+    build_view_background_picture = FUN_08283("UNITVIEW", 0, picture_space);
+    unit_view_background_picture = FUN_08283("UNITVIEW", 1, picture_space);
     unit_view_button_panel_picture = FUN_08283("UNITVIEW", 2, picture_space);
-    g_97B6 = FUN_08283("UNITVIEW", 3, picture_space);
-    g_97B4 = FUN_08283("UNITVIEW", 4, picture_space);
+    ability_up_arrow_picture = FUN_08283("UNITVIEW", 3, picture_space);
+    ability_down_arrow_picture = FUN_08283("UNITVIEW", 4, picture_space);
     for (i = 0; i < 8; i++)
-        g_97A4[i] = FUN_08283("UNITVIEW", i + 5, picture_space);
+        ability_frame_pictures[i] = FUN_08283("UNITVIEW", i + 5, picture_space);
     for (i = 0; i < 15; i++)
-        g_97DA[i] = FUN_08283("UNITVIEW", i + 13, picture_space);
+        stat_icon_pictures[i] = FUN_08283("UNITVIEW", i + 13, picture_space);
     for (i = 0; i < 15; i++)
-        g_97BC[i] = FUN_08283("UNITVIEW", i + 35, picture_space);
-    g_9756 = FUN_08283("UNITVIEW", 28, picture_space);
-    g_9754 = FUN_08283("UNITVIEW", 29, picture_space);
+        bonus_stat_icon_pictures[i] = FUN_08283("UNITVIEW", i + 35, picture_space);
+    group_list_top_picture = FUN_08283("UNITVIEW", 28, picture_space);
+    group_list_bottom_picture = FUN_08283("UNITVIEW", 29, picture_space);
     g_9548 = FUN_08283("UNITVIEW", 30, picture_space);
     blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
-    g_97A2 = FUN_08283("BACKGRND", 73, picture_space);
-    g_97A0 = FUN_08283("BACKGRND", 42, picture_space);
+    gold_deficit_one_picture = FUN_08283("BACKGRND", 73, picture_space);
+    maintenance_gold_picture = FUN_08283("BACKGRND", 42, picture_space);
     build_building_row_picture = FUN_08283("UNITVIEW", 31, picture_space);
     build_unit_row_picture = FUN_08283("UNITVIEW", 32, picture_space);
-    g_979E = FUN_08283("UNITVIEW", 33, picture_space);
-    g_979C = FUN_08283("UNITVIEW", 34, picture_space);
+    hero_portrait_frame_picture = FUN_08283("UNITVIEW", 33, picture_space);
+    unit_water_backdrop = FUN_08283("UNITVIEW", 34, picture_space);
     unit_land_backdrop = FUN_08283("CITYSCAP", 103, picture_space);
     for (i = 0; i < 5; i++)
         resource_one_pictures[i] = FUN_08283("BACKGRND", i + 40, picture_space);
@@ -785,8 +785,8 @@ void far FUN_3A3D2(void)
     item_slot_pictures[4] = FUN_08283("ITEMISC", 22, picture_space);
     item_slot_pictures[5] = FUN_08283("ITEMISC", 24, picture_space);
     item_slot_pictures[6] = FUN_08283("ITEMISC", 23, picture_space);
-    g_976C = FUN_08283("ITEMISC", 25, picture_space);
-    g_976A = FUN_08283("ITEMISC", 26, picture_space);
+    item_popup_background_picture = FUN_08283("ITEMISC", 25, picture_space);
+    row_marker_picture = FUN_08283("ITEMISC", 26, picture_space);
     g_975E = FUN_08283("ITEMISC", 27, picture_space);
     g_9760 = FUN_08283("ITEMISC", 28, picture_space);
     g_9762 = FUN_08283("ITEMISC", 29, picture_space);

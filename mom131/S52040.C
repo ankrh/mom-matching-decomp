@@ -8,7 +8,7 @@
  * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
  * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
- * FUN_53E75: draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's g_97A4 frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
+ * FUN_53E75: draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
  * FUN_54033: creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in item_picture_controls/item_name_controls for -99 entries, else in ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in shown_ability_enchantments.
  * FUN_541D9: initializes and fills help_regions entries from the current page of the list.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
@@ -110,7 +110,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     flag = 1;
     if (mode == 2)
         flag = 0;
-    FUN_138DC(g_97B8);
+    FUN_138DC(unit_view_background_picture);
     FUN_0F818();
     FUN_0F3BB(0xf4, 0xff);
     FUN_0F29D();
@@ -282,10 +282,10 @@ void far FUN_529D6()
         FUN_13913(unit_view_x + 0xde, unit_view_y + 0x8f, blank_button_picture);
     }
     if (abilities_scroll == 1) {
-        FUN_13D2C(g_97B6, 0);
-        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0x69, g_97B6);
-        FUN_13D2C(g_97B4, 0);
-        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0xa8, g_97B4);
+        FUN_13D2C(ability_up_arrow_picture, 0);
+        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0x69, ability_up_arrow_picture);
+        FUN_13D2C(ability_down_arrow_picture, 0);
+        FUN_13913(unit_view_x + 0xcc, unit_view_y + 0xa8, ability_down_arrow_picture);
     }
 }
 
@@ -308,9 +308,9 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     if (unit_view_first_draw == 1)
         FUN_0B9E0(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
     if (m == 0)
-        FUN_13913(unit_view_x, unit_view_y, g_97BA);
+        FUN_13913(unit_view_x, unit_view_y, build_view_background_picture);
     else {
-        FUN_13913(unit_view_x, unit_view_y, g_97B8);
+        FUN_13913(unit_view_x, unit_view_y, unit_view_background_picture);
         if (m != 2)
             FUN_13913(unit_view_x + 0xd5, unit_view_y + 0x85, unit_view_button_panel_picture);
     }
@@ -363,14 +363,14 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         if (m != 0 && unit_list[u].hero_idx != -1) {
             owner = unit_list[u].owner;
             FUN_13913(unit_view_x + 9, unit_view_y + 7, hero_portrait_pic);
-            FUN_13913(unit_view_x + 8, unit_view_y + 6, g_979E);
+            FUN_13913(unit_view_x + 8, unit_view_y + 6, hero_portrait_frame_picture);
             FUN_0CC63(unit_view_x + 0x33, unit_view_y + 6, wizard_records[owner].heroes[unit_list[u].hero_idx].name);
             FUN_0CC63(unit_view_x + 0x33, unit_view_y + 0x11, "The");
             FUN_0CC63(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
         } else {
             if (battle_unit->transport_capacity > 0 || (m == 1 &&
                 FUN_ED6A5(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
-                FUN_13913(xoff + unit_view_x + 6, unit_view_y + 0x12, g_979C);
+                FUN_13913(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
             else {
                 FUN_13D2C(unit_land_backdrop, 0);
                 FUN_13913(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
@@ -408,7 +408,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_53E02((signed char)battle_unit->movement_flags, &w);
         t = 0;
         for (i = 0; i < battle_unit->moves / 2; i++) {
-            FUN_13913(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, g_97DA[w]);
+            FUN_13913(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, stat_icon_pictures[w]);
             t += 8;
         }
         if (m != 0) {
@@ -504,7 +504,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         else {
             n = abs(building_data[u2].maintenance);
             for (i = 0; i < n; i++)
-                FUN_13913(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, g_97A0);
+                FUN_13913(xoff + unit_view_x + i * 9 + 0x59, unit_view_y + 0x31, maintenance_gold_picture);
         }
         FUN_422A0(u2, &count, list);
         colors[0] = 0xc5;
@@ -606,9 +606,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
         rest = total - width;
         for (i = 0; i < width; i++) {
             if (i >= lost)
-                FUN_13913(x, y, g_97BC[icon]);
+                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, g_97DA[icon]);
+                FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
                 FUN_0B89D(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -619,9 +619,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
         y = y0 + 2;
         for (i = 0; i < rest; i++) {
             if (i + width >= lost)
-                FUN_13913(x, y, g_97BC[icon]);
+                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, g_97DA[icon]);
+                FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i + width >= bonus)
                 FUN_0B89D(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -631,9 +631,9 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
     } else {
         for (i = 0; i < total; i++) {
             if (i >= lost)
-                FUN_13913(x, y, g_97BC[icon]);
+                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, g_97DA[icon]);
+                FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
                 FUN_0B89D(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -665,9 +665,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         if (marked < rest) {
             for (i = 0; i < width; i++) {
                 if (i >= lost)
-                    FUN_13913(x, y, g_97BC[icon]);
+                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, g_97DA[icon]);
+                    FUN_13913(x, y, stat_icon_pictures[icon]);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
@@ -677,9 +677,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             thr = rest - marked;
             for (i = 0; i < rest; i++) {
                 if (i >= lost - width)
-                    FUN_13913(x, y, g_97BC[icon]);
+                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, g_97DA[icon]);
+                    FUN_13913(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
                     FUN_0B89D(x, y, x + 8, y + 7, 3);
                 x += 10;
@@ -689,9 +689,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         } else {
             for (i = 0; i < rest; i++) {
                 if (i >= lost - width)
-                    FUN_13913(x, y, g_97BC[icon]);
+                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, g_97DA[icon]);
+                    FUN_13913(x, y, stat_icon_pictures[icon]);
                 FUN_0B89D(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
@@ -702,9 +702,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             thr = w - (marked - rest);
             for (i = 0; i < w; i++) {
                 if (i >= lost)
-                    FUN_13913(x, y, g_97BC[icon]);
+                    FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
                 else
-                    FUN_13913(x, y, g_97DA[icon]);
+                    FUN_13913(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
                     FUN_0B89D(x, y, x + 8, y + 7, 3);
                 x += 10;
@@ -716,9 +716,9 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
         thr = total - marked;
         for (i = 0; i < total; i++) {
             if (i >= lost)
-                FUN_13913(x, y, g_97BC[icon]);
+                FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
             else
-                FUN_13913(x, y, g_97DA[icon]);
+                FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= thr)
                 FUN_0B89D(x, y, x + 8, y + 7, 3);
             x += 10;
@@ -774,9 +774,9 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
                 py = y;
         }
         if (list->pictures[i + s] != -1) {
-            FUN_13913(px - 1, py - 1, g_97A4[i]);
+            FUN_13913(px - 1, py - 1, ability_frame_pictures[i]);
             if (list->enchantments[i + s] == -99L) {
-                FUN_13913(px, py, g_97F8[3]);
+                FUN_13913(px, py, ability_icon_pictures[3]);
                 if (list->help_entries[i + s] > 0) {
                     FUN_61AD4(list->help_entries[i + s], p6);
                     FUN_1530B(px - 2, py - 2, p6);
@@ -862,8 +862,8 @@ void far FUN_54314(register int x, register int y)
     ability_up_control = -1000;
     ability_down_control = -1000;
     if (abilities_scroll == 1) {
-        ability_up_control = FUN_1DB79(x, y, "", g_97B6, "U", -1);
-        ability_down_control = FUN_1DB79(x, y + 0x3f, "", g_97B4, "D", -1);
+        ability_up_control = FUN_1DB79(x, y, "", ability_up_arrow_picture, "U", -1);
+        ability_down_control = FUN_1DB79(x, y + 0x3f, "", ability_down_arrow_picture, "D", -1);
     }
 }
 

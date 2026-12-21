@@ -101,7 +101,7 @@ void far FUN_418B0(void)
     FUN_1E9D3();
     FUN_1278A();
     FUN_127E3();
-    FUN_138DC(g_97BA);
+    FUN_138DC(build_view_background_picture);
     FUN_0F818();
     FUN_0F3DE(0, 0xff);
     FUN_0F3BB(0, 0xff);

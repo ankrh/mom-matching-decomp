@@ -136,10 +136,10 @@ void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
         if (y > 0) *p2 = y;
         else *p2 = 0;
         if (*p2 + 10 >= 40) *p2 = 30;
-        g_974C = *p1;
-        g_974A = *p2;
-        g_9748 = g_974C * 20;
-        g_9746 = g_974A * 18;
+        map_view_target_x = *p1;
+        map_view_target_y = *p2;
+        map_view_pixel_x = map_view_target_x * 20;
+        map_view_pixel_y = map_view_target_y * 18;
     } else {
         FUN_48ACF(p1, p2, p3, p4, 12, 10);
     }
@@ -174,10 +174,10 @@ int far FUN_48ACF(int * a, int * b, int p3, int p4, int p5, int p6)
         changed = 1;
     }
     if (changed == 1) {
-        g_974C = *p1;
-        g_974A = *p2;
-        g_9748 = g_974C * 20;
-        g_9746 = g_974A * 18;
+        map_view_target_x = *p1;
+        map_view_target_y = *p2;
+        map_view_pixel_x = map_view_target_x * 20;
+        map_view_pixel_y = map_view_target_y * 18;
     }
     return changed;
 }

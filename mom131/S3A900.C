@@ -2,10 +2,10 @@
  * FUN_3A900: runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
  * FUN_3BAEF: fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.
- * FUN_3C421: clears the input areas, resets g_9740/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
+ * FUN_3C421: clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.
  * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in city_view_area_controls.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
- * FUN_3C62E: draws the buttons g_9942 (g_993E when city_buy_disabled), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
+ * FUN_3C62E: draws the buttons g_9942 (g_993E when city_buy_disabled), g_9944 and g_9940 along row 0xBC, and the scroll arrows city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is 1 (FUN_13D2C, FUN_13913).
  * FUN_3C6F1: displays a city's completed construction message and illustration.
  * FUN_3C94E: generates and edits a city name, retaining the generated name if the edit is empty.
  * FUN_3CADB: draws the background and title for naming the starting city.
@@ -253,7 +253,7 @@ void far FUN_3A900(void)
     }
     num_city_view_areas = 0;
     FUN_3CF93();
-    g_9752 = -1;
+    hovered_city_control = -1;
     FUN_3CC78();
     FUN_95BA0(cur_city);
     production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
@@ -262,13 +262,13 @@ void far FUN_3A900(void)
     FUN_1FC82(2);
     redraw = 0;
     done = 0;
-    g_9752 = -1;
+    hovered_city_control = -1;
     while (done == 0) {
         FUN_07246();
         FUN_3C421();
         esc = FUN_1DF57("X");
         input = FUN_1FC38();
-        g_9752 = FUN_1BDB9();
+        hovered_city_control = FUN_1BDB9();
         for (i = 0; i < 7; i++) {
             if (city_resource_controls[i] == input) {
                 FUN_4065A(i);
@@ -286,7 +286,7 @@ void far FUN_3A900(void)
                 }
                 FUN_3CC78();
                 FUN_3FDA8();
-                g_9752 = -1;
+                hovered_city_control = -1;
                 redraw = 1;
                 FUN_1E9D3();
                 num_city_view_areas = 0;
@@ -362,8 +362,8 @@ void far FUN_3A900(void)
         if (input == city_ok_control || input == city_escape_control) {
             num_cur_group_units = 0;
             FUN_071FF();
-            g_974C = map_view_x;
-            g_974A = map_view_y;
+            map_view_target_x = map_view_x;
+            map_view_target_y = map_view_y;
             FUN_22515();
             FUN_1A147();
             if (empty == 1) {
@@ -512,8 +512,8 @@ void far FUN_3A900(void)
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
                 FUN_071FF();
-                g_974C = map_view_x;
-                g_974A = map_view_y;
+                map_view_target_x = map_view_x;
+                map_view_target_y = map_view_y;
                 done = 1;
                 g_9990 = 5;
                 if (all_units_moved == 1)
@@ -618,7 +618,7 @@ void far FUN_3BAEF(void)
     }
     help_regions[9].help_entry = 0x12F;
     for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] == g_9752) {
+        if (((int *)city_view_area_controls)[i] == hovered_city_control) {
             if (city_view_areas[i].building >= 100)
                 help_regions[9].help_entry = city_view_areas[i].building + 0x289;
             else
@@ -631,7 +631,7 @@ void far FUN_3BAEF(void)
     FUN_1278A();
     FUN_D24E0();
     FUN_4DB8C(0x3A, 0x1E);
-    FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, g_974C, g_974A, human_player);
+    FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_3D00C();
     FUN_0B2A7();
     FUN_13913(0, 0, g_9936);
@@ -642,7 +642,7 @@ void far FUN_3BAEF(void)
     } else {
     }
     FUN_C60EB(cur_city, 4, 0x65, city_screen_new_building, city_screen_new_building);
-    FUN_3DDE0(g_9752, 1, city_list[cur_city].owner);
+    FUN_3DDE0(hovered_city_control, 1, city_list[cur_city].owner);
     if (city_list[cur_city].producing == 1 || city_list[cur_city].producing == 2) {
         FUN_13913(0x104, 0x95, g_9938);
         FUN_0C57B(0, 0, 0, 0);
@@ -735,7 +735,7 @@ void far FUN_3BE07(void)
     if (type >= 100) {
         k = type - 100;
         if (unit_types[k].transport_capacity > 0) {
-            FUN_13913(0xDB, 0x9D, g_979C);
+            FUN_13913(0xDB, 0x9D, unit_water_backdrop);
         } else {
             FUN_13D2C(unit_land_backdrop, 0);
             FUN_13913(0xDA, 0x90, unit_land_backdrop);
@@ -787,7 +787,7 @@ void far FUN_3C421(void)
 
     FUN_1E9D3();
     num_city_view_area_controls = 0;
-    g_9740 = -1000;
+    map_grid_control = -1000;
     minimap_control = -1000;
     g_BF94 = 0;
     for (i = 0; i < 9; i++)
@@ -846,10 +846,10 @@ void far FUN_3C62E(void)
     FUN_13D2C(g_9940, 0);
     FUN_13913(0x11E, 0xBC, g_9940);
     if (city_spells_scroll == 1) {
-        FUN_13D2C(g_975C, 0);
-        FUN_13913(0xC9, 0x32, g_975C);
-        FUN_13D2C(g_975A, 0);
-        FUN_13913(0xC9, 0x55, g_975A);
+        FUN_13D2C(city_spells_up_arrow_picture, 0);
+        FUN_13913(0xC9, 0x32, city_spells_up_arrow_picture);
+        FUN_13D2C(city_spells_down_arrow_picture, 0);
+        FUN_13913(0xC9, 0x55, city_spells_down_arrow_picture);
     }
 }
 
@@ -896,9 +896,9 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     y = y + ((43 - y2) / 2 - y1);
     FUN_127E3();
     if (completed_building == 35)
-        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, city_walls_build_picture, x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
-        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[p4], x, y, 0, 0);
     FUN_45064();
     FUN_C60E0();
     city_screen_new_building = p4;

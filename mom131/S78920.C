@@ -79,18 +79,18 @@ void far FUN_78C3C(void)
     FUN_0C6BD(2, colors);
     FUN_0C54E(2, 15, 0, 0);
     FUN_0C62F(0xf0);
-    FUN_13913(level_up_x + 47, level_up_y + 25, g_976A);
+    FUN_13913(level_up_x + 47, level_up_y + 25, row_marker_picture);
     FUN_0CC63(level_up_x + 55, level_up_y + 24, "+1 Hit Points");
-    FUN_13913(level_up_x + 47, level_up_y + 35, g_976A);
+    FUN_13913(level_up_x + 47, level_up_y + 35, row_marker_picture);
     FUN_0CC63(level_up_x + 55, level_up_y + 34, "+1 Resistance");
-    FUN_13913(level_up_x + 139, level_up_y + 25, g_976A);
+    FUN_13913(level_up_x + 139, level_up_y + 25, row_marker_picture);
     FUN_0CC63(level_up_x + 147, level_up_y + 24, "+1 Attack");
     defense = -1;
     switch (unit_list[level_up_unit].level) {
     case 1: case 3: case 5: case 7: defense = 1; break;
     }
     if (defense != -1) {
-        FUN_13913(level_up_x + 139, level_up_y + 35, g_976A);
+        FUN_13913(level_up_x + 139, level_up_y + 35, row_marker_picture);
         itoa(defense, text, 10);
         strcpy(text_buf, "+");
         strcat(text_buf, text);
@@ -122,7 +122,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
     owner = unit_list[unit].owner;
     strcpy(list->names[n], hero_level_names[unit_list[unit].level]);
     list->enchantments[n] = -1L;
-    list->pictures[n] = g_97F8[102 + unit_list[unit].level];
+    list->pictures[n] = ability_icon_pictures[102 + unit_list[unit].level];
     list->help_entries[n] = 0x215 + unit_list[unit].level;
     n++;
     if (unit_list[unit].level == 2 || unit_list[unit].level == 5 || unit_list[unit].level == 8) {
@@ -132,7 +132,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
         strcat(list->names[n], text);
         strcat(list->names[n], " To Hit");
         list->enchantments[n] = -1L;
-        list->pictures[n] = g_97F8[125];
+        list->pictures[n] = ability_icon_pictures[125];
         list->help_entries[n] = 0x21f;
         n++;
     }
@@ -262,7 +262,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
                     strcat(list->names[n], text);
                 }
                 list->enchantments[n] = -1L;
-                list->pictures[n] = g_97F8[hero_abilities[i].picture];
+                list->pictures[n] = ability_icon_pictures[hero_abilities[i].picture];
                 list->help_entries[n] = hero_abilities[i].help_entry;
                 n++;
             }
@@ -287,7 +287,7 @@ void far FUN_78FA1(int unit, struct Ability_List *list, int *count)
         }
         strcat(list->names[n], " mp");
         list->enchantments[n] = -1L;
-        list->pictures[n] = g_97F8[55];
+        list->pictures[n] = ability_icon_pictures[55];
         list->help_entries[n] = 0x22b;
         n++;
     }

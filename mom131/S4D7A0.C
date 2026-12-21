@@ -1,6 +1,6 @@
 /*
- * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting g_9748/g_9746, refreshes the unit grid when it moved, then redraws the map view.
- * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets map_view_x.
+ * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting map_view_pixel_x/map_view_pixel_y, refreshes the unit grid when it moved, then redraws the map view.
+ * FUN_4D970 clamps map_view_target_y, wraps map_view_target_x, and conditionally sets map_view_x.
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
  * FUN_4D9D7 sets group_blink_frame to -1.
  * FUN_4D9E2 sets group_blink_frame to -2.
@@ -47,38 +47,38 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
             wrap = 1;
         }
         if (dir == 0) {
-            g_9748 -= 20;
+            map_view_pixel_x -= 20;
             x--;
             if (x < 0) {
                 x = 59;
-                g_9748 = x * 20;
+                map_view_pixel_x = x * 20;
             }
             if (wrap == 0 && x < tx) {
                 x = tx;
-                g_9748 = x * 20;
+                map_view_pixel_x = x * 20;
             }
         } else {
-            g_9748 += 20;
+            map_view_pixel_x += 20;
             x++;
             if (x == 60) {
                 x = 0;
-                g_9748 = 0;
+                map_view_pixel_x = 0;
             }
             if (wrap == 0 && x > tx) {
                 x = tx;
-                g_9748 = x * 20;
+                map_view_pixel_x = x * 20;
             }
         }
     }
     if (ty != y) {
         moved = 1;
         if (ty < y) {
-            g_9746 -= 18;
+            map_view_pixel_y -= 18;
             y--;
             if (y < ty)
                 y = ty;
         } else {
-            g_9746 += 18;
+            map_view_pixel_y += 18;
             y++;
             if (y > ty)
                 y = ty;
@@ -106,15 +106,15 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
 
 void far FUN_4D970(void)
 {
-    if (g_974A + 10 >= 40)
-        g_974A = 30;
-    if (g_974C >= 60)
-        g_974C = g_974C - 60;
-    if (g_974C < 0)
-        g_974C = g_974C + 60;
-    if (g_974A < 0)
-        g_974A = 0;
-    if (map_view_x == 0 && g_974C > 49)
+    if (map_view_target_y + 10 >= 40)
+        map_view_target_y = 30;
+    if (map_view_target_x >= 60)
+        map_view_target_x = map_view_target_x - 60;
+    if (map_view_target_x < 0)
+        map_view_target_x = map_view_target_x + 60;
+    if (map_view_target_y < 0)
+        map_view_target_y = 0;
+    if (map_view_x == 0 && map_view_target_x > 49)
         map_view_x = 60;
 }
 

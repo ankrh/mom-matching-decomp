@@ -1,6 +1,6 @@
 /*
- * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to g_974C/g_974A (and *20/*18 to g_9748/g_9746), then redraws via FUN_4E310, FUN_4E3F2 and FUN_4DCE7.
- * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to g_974C/g_974A and g_9748/g_9746, then the same redraw.
+ * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to map_view_target_x/map_view_target_y (and *20/*18 to map_view_pixel_x/map_view_pixel_y), then redraws via FUN_4E310, FUN_4E3F2 and FUN_4DCE7.
+ * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to map_view_target_x/map_view_target_y and map_view_pixel_x/map_view_pixel_y, then the same redraw.
  * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  * FUN_4E66F: draws the map cells in a rectangle, wrapping x and filling cells with no tile.
  * FUN_4E759: for each city_list record on plane p7 whose square is explored in square_explored and lies in the p3 x p4 view at (p5, p6), draws picture walled_city_picture or unwalled_city_picture (by f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise from banner_city_colors by wizard_records[type].f_16.
@@ -33,10 +33,10 @@ void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
         *py = 0;
     if (*py + 10 >= 40)
         *py = 30;
-    g_974C = *px;
-    g_974A = *py;
-    g_9748 = g_974C * 20;
-    g_9746 = g_974A * 18;
+    map_view_target_x = *px;
+    map_view_target_y = *py;
+    map_view_pixel_x = map_view_target_x * 20;
+    map_view_pixel_y = map_view_target_y * 18;
     FUN_4E310();
     FUN_4E3F2();
     FUN_4DCE7(*px, *py, plane);
@@ -60,10 +60,10 @@ void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
         *py = 0;
     if (*py + 5 >= 40)
         *py = 35;
-    g_974C = *px;
-    g_974A = *py;
-    g_9748 = g_974C * 20;
-    g_9746 = g_974A * 18;
+    map_view_target_x = *px;
+    map_view_target_y = *py;
+    map_view_pixel_x = map_view_target_x * 20;
+    map_view_pixel_y = map_view_target_y * 18;
     FUN_4E310();
     FUN_4E3F2();
     FUN_4DCE7(*px, *py, plane);

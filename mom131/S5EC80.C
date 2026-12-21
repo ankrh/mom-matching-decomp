@@ -21,7 +21,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     int click, other, flag, result, saved, key;
     register int i, done;
     FUN_3A663();
-    FUN_138DC(g_9756);
+    FUN_138DC(group_list_top_picture);
     FUN_0F818();
     FUN_1278A();
     FUN_127E3();
@@ -117,9 +117,9 @@ void far FUN_5EF82(void)
     FUN_1278A();
     FUN_D1503();
     FUN_0B250(0, 0, 319, group_list_bottom);
-    FUN_13A01(group_list_left, group_list_top, g_9756);
+    FUN_13A01(group_list_left, group_list_top, group_list_top_picture);
     FUN_0B2A7();
-    FUN_13913(group_list_left, group_list_bottom, g_9754);
+    FUN_13913(group_list_left, group_list_bottom, group_list_bottom_picture);
     if (group_list_owner == 5) {
         if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & 1)
             strcpy(text_buf, "Rampaging Monsters");
@@ -181,25 +181,25 @@ void far FUN_5EF82(void)
                 case 0:
                     help_regions[i * 5 + j].help_entry = 383;
                     FUN_544B9(battle_unit->weapon_quality, &a);
-                    image = g_97DA[a];
+                    image = stat_icon_pictures[a];
                     break;
                 case 1:
                     help_regions[i * 5 + j].help_entry = 387;
                     FUN_544FB(battle_unit->ranged_attack_type, &a);
-                    image = g_97DA[a];
+                    image = stat_icon_pictures[a];
                     break;
                 case 2:
                     help_regions[i * 5 + j].help_entry = 393;
-                    image = g_97DA[9];
+                    image = stat_icon_pictures[9];
                     break;
                 case 3:
                     help_regions[i * 5 + j].help_entry = 395;
-                    image = g_97DA[10];
+                    image = stat_icon_pictures[10];
                     break;
                 case 4:
                     help_regions[i * 5 + j].help_entry = 382;
                     FUN_53E02((signed char)battle_unit->movement_flags, &a);
-                    image = g_97DA[a];
+                    image = stat_icon_pictures[a];
                     break;
                 }
                 FUN_13913(px + 1, py - 2, image);

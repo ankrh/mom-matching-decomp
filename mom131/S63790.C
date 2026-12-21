@@ -117,7 +117,7 @@ void far FUN_6395A(void)
     FUN_1278A();
     FUN_1295D();
     if (diplomacy_mode != 1) FUN_64AC1();
-    FUN_13913(95, 1, g_9918);
+    FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
     switch (diplomacy_mode) {
     case 0:
@@ -157,7 +157,7 @@ void far FUN_63A7D(void)
     FUN_1278A();
     FUN_1295D();
     FUN_64AC1();
-    FUN_13913(95, 1, g_9918);
+    FUN_13913(95, 1, portrait_frame_picture);
     FUN_64FAD();
     FUN_0C54E(4, 4);
     FUN_0C62F(0);
@@ -443,7 +443,7 @@ void far FUN_6462E(void)
     FUN_1295D();
     FUN_64AC1();
     FUN_64FAD();
-    FUN_13913(95, 1, g_9918);
+    FUN_13913(95, 1, portrait_frame_picture);
     FUN_0C54E(4, 4);
     FUN_0C62F(0);
     FUN_0C701(187);
@@ -560,11 +560,11 @@ void far FUN_64AC1(void)
         case 0: FUN_13D2C(portrait_appear_image, 0); break;
         case 1: FUN_13D2C(portrait_appear_image, 0); break;
         case 2: FUN_13D2C(portrait_appear_image, 0); break;
-        case 3: FUN_13D2C(g_979A, 0); break;
-        case 4: FUN_13D2C(g_979A, 1); break;
+        case 3: FUN_13D2C(mood_portrait_picture, 0); break;
+        case 4: FUN_13D2C(mood_portrait_picture, 1); break;
         case 5: FUN_13D2C(portrait_appear_image, 0); break;
         case 6: FUN_13D2C(portrait_appear_image, 0); break;
-        case 7: FUN_13D2C(g_979A, 2); break;
+        case 7: FUN_13D2C(mood_portrait_picture, 2); break;
         }
     }
     frame = FUN_13DA9(portrait_appear_image);
@@ -576,8 +576,8 @@ void far FUN_64AC1(void)
             FUN_13D2C(portrait_appear_image, 0);
             for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
-            FUN_13D2C(g_979A, 0);
-            FUN_13913(x, y, g_979A);
+            FUN_13D2C(mood_portrait_picture, 0);
+            FUN_13913(x, y, mood_portrait_picture);
             portrait_mood = 3;
         }
         break;
@@ -587,25 +587,25 @@ void far FUN_64AC1(void)
             for (i = 0; i <= frame; i++) FUN_13913(x, y, portrait_appear_image);
         } else {
             portrait_mood = 4;
-            FUN_13D2C(g_979A, 0);
-            FUN_13913(x, y, g_979A);
-            FUN_13913(x, y, g_979A);
+            FUN_13D2C(mood_portrait_picture, 0);
+            FUN_13913(x, y, mood_portrait_picture);
+            FUN_13913(x, y, mood_portrait_picture);
         }
         break;
     case 3:
-        FUN_13D2C(g_979A, 0);
-        FUN_13913(x, y, g_979A);
+        FUN_13D2C(mood_portrait_picture, 0);
+        FUN_13913(x, y, mood_portrait_picture);
         break;
     case 4:
-        FUN_13D2C(g_979A, 0);
-        FUN_13913(x, y, g_979A);
-        FUN_13913(x, y, g_979A);
+        FUN_13D2C(mood_portrait_picture, 0);
+        FUN_13913(x, y, mood_portrait_picture);
+        FUN_13913(x, y, mood_portrait_picture);
         break;
     case 7:
-        FUN_13D2C(g_979A, 0);
-        FUN_13913(x, y, g_979A);
-        FUN_13913(x, y, g_979A);
-        FUN_13913(x, y, g_979A);
+        FUN_13D2C(mood_portrait_picture, 0);
+        FUN_13913(x, y, mood_portrait_picture);
+        FUN_13913(x, y, mood_portrait_picture);
+        FUN_13913(x, y, mood_portrait_picture);
         break;
     case 5: break;
     }
@@ -660,8 +660,8 @@ void far FUN_64E3C(void)
     ally_list = FUN_07B09(20);
     left_relation_images = FUN_07B09(22);
     right_relation_images = FUN_07B09(22);
-    g_979A = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
-    g_9918 = FUN_08283("BACKGRND", 18, screen_space);
+    mood_portrait_picture = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
+    portrait_frame_picture = FUN_08283("BACKGRND", 18, screen_space);
     portrait_appear_image = FUN_08283("DIPLOMAC", mood, screen_space);
     for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
@@ -681,14 +681,14 @@ void far FUN_65006(void)
     register int i;
     mood = wizard_records[diplomacy_wizard].portrait + 38;
     image = FUN_08266("DIPLOMAC", mood, screen_space);
-    g_9918 = FUN_08283("BACKGRND", 18, screen_space);
+    portrait_frame_picture = FUN_08283("BACKGRND", 18, screen_space);
     FUN_07246();
     FUN_0726C(6);
     for (i = 0; i < 5; i++) {
         FUN_07246();
         FUN_1278A();
         FUN_13913(107, 13, image);
-        FUN_13913(95, 1, g_9918);
+        FUN_13913(95, 1, portrait_frame_picture);
         FUN_06DC3();
         FUN_0726C(3);
     }

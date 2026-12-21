@@ -98,20 +98,20 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_224B9(FUN_50B84, 1);
             FUN_50F0A();
         }
-        if (input == g_9740) {
+        if (input == map_grid_control) {
             ok = 0;
             if (spell_target_kind == 7) {
-                id = FUN_457A2((map_view_x + g_9750) % 60, (map_view_y + g_974E) % 40, map_plane);
+                id = FUN_457A2((map_view_x + map_grid_col) % 60, (map_view_y + map_grid_row) % 40, map_plane);
                 if (id != -1)
                     id += 1100;
             } else {
-                id = map_view_squares[g_974E][g_9750];
+                id = map_view_squares[map_grid_row][map_grid_col];
             }
             if (id != -1) {
                 FUN_071FF();
                 id = abs(id);
                 if (spell_target_kind == 4) {
-                    done = FUN_50E5B(g_9750, g_974E);
+                    done = FUN_50E5B(map_grid_col, map_grid_row);
                 } else {
                     if (id < 1000) {
                         if (unit_list[id].owner == human_player) {
@@ -158,15 +158,15 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         ok = 1;
                     }
                     if (ok == 1) {
-                        spell_target_col = g_9750;
-                        spell_target_row = g_974E;
+                        spell_target_col = map_grid_col;
+                        spell_target_row = map_grid_row;
                         if (spell_target_col == 0) spell_target_col++;
                         if (spell_target_col == 11) spell_target_col--;
                         if (spell_target_row == 0) spell_target_row++;
                         if (spell_target_row == 9) spell_target_row--;
                         switch (spell_target_kind) {
                         case 4:
-                            FUN_50E5B(g_9750, g_974E);
+                            FUN_50E5B(map_grid_col, map_grid_row);
                             done = 1;
                             break;
                         case 5:
@@ -178,8 +178,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             done = 1;
                             break;
                         case 0:
-                            sx = g_9750 * 20;
-                            sy = g_974E * 18 + 20;
+                            sx = map_grid_col * 20;
+                            sy = map_grid_row * 18 + 20;
                             spell_target = FUN_5EC80(id, 1, sx, sy);
                             if (spell_target != -1) {
                                 done = 1;
@@ -202,8 +202,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             done = 1;
                             break;
                         case 2:
-                            sx = g_9750 * 20;
-                            sy = g_974E * 18 + 20;
+                            sx = map_grid_col * 20;
+                            sy = map_grid_row * 18 + 20;
                             spell_target = FUN_5EC80(id, 1, sx, sy);
                             if (spell_target != -1) {
                                 done = 1;
@@ -233,31 +233,31 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     }
                 }
             } else if (spell_target_kind == 4) {
-                done = FUN_50E5B(g_9750, g_974E);
+                done = FUN_50E5B(map_grid_col, map_grid_row);
             }
         }
         if (abs(input) == minimap_control) {
             FUN_071FF();
             FUN_4E61C(&sx, &sy, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
-            g_974C = g_9744 + sx;
-            g_974A = g_9742 + sy;
+            map_view_target_x = minimap_grid_col + sx;
+            map_view_target_y = minimap_grid_row + sy;
             FUN_4D970();
-            FUN_4E4C0(&map_view_x, &map_view_y, g_974C, g_974A, map_plane);
+            FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_50F0A();
             FUN_D24E0();
             redraw = 1;
         }
-        if (input == -g_9740) {
-            id = map_view_squares[g_974E][g_9750];
+        if (input == -map_grid_control) {
+            id = map_view_squares[map_grid_row][map_grid_col];
             if (id != -1) {
                 FUN_071FF();
                 id = abs(id);
                 if (id < 1000) {
                     if (unit_list[id].owner == human_player) {
                         if (spell_target_kind == 0 || spell_target_kind == 1) {
-                            sx = g_9750 * 20;
-                            sy = g_974E * 18 + 20;
+                            sx = map_grid_col * 20;
+                            sy = map_grid_row * 18 + 20;
                             FUN_1A147();
                             FUN_5EC80(id, 0, sx, sy);
                             FUN_224B9(FUN_50B84, 1);
@@ -272,8 +272,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         }
                     } else {
                         if (spell_target_kind == 2 || spell_target_kind == 3) {
-                            sx = g_9750 * 20;
-                            sy = g_974E * 18 + 20;
+                            sx = map_grid_col * 20;
+                            sy = map_grid_row * 18 + 20;
                             FUN_1A147();
                             FUN_5EC80(id, 0, sx, sy);
                             FUN_224B9(FUN_50B84, 1);
@@ -326,8 +326,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     }
                 }
             } else {
-                g_974C += g_9750 - 6;
-                g_974A += g_974E - 5;
+                map_view_target_x += map_grid_col - 6;
+                map_view_target_y += map_grid_row - 5;
                 FUN_4D970();
             }
         }
@@ -354,17 +354,17 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
 
 void far FUN_50AB2(void)
 {
-    g_9740 = -1000;
+    map_grid_control = -1000;
     minimap_control = -1000;
     g_C04C = -1000;
     g_C04A = -1000;
     g_C048 = -1000;
     g_C046 = -1000;
     FUN_446DA();
-    if (map_view_x == g_974C && map_view_y == g_974A)
-        g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
-    if (map_view_x == g_974C && map_view_y == g_974A)
-        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
+        map_grid_control = FUN_1E187(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
+    if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
+        minimap_control = FUN_1E187(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
     spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
@@ -373,8 +373,8 @@ void far FUN_50B84(void)
     FUN_0B2A7();
     FUN_1278A();
     FUN_D24E0();
-    FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, g_974C, g_974A, human_player);
-    FUN_13913(0, 0, g_9922);
+    FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    FUN_13913(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_4AB9F();
     FUN_447D4();

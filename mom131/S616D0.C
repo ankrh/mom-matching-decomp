@@ -69,7 +69,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     char values[5][40];
     int i;
 
-    FUN_13BBB(g_976C, p2);
+    FUN_13BBB(item_popup_background_picture, p2);
     FUN_61AD4(p1, p3);
     FUN_15438(9, 6, p2, p3);
     FUN_0C54E(4, 4, 0, 0);
@@ -78,7 +78,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     FUN_0C62F(0x2F);
     FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
     FUN_5E5CF(p1, names, values, &count);
-    FUN_13BBB(g_976A, p3);
+    FUN_13BBB(row_marker_picture, p3);
     colors[0] = 0x2E;
     colors[1] = 0xB1;
     if (count == 5) {

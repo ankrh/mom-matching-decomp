@@ -39,8 +39,8 @@ int far FUN_77930(int owner)
     }
     map_view_x = x;
     map_view_y = y;
-    g_974C = map_view_x;
-    g_974A = map_view_y;
+    map_view_target_x = map_view_x;
+    map_view_target_y = map_view_y;
     map_plane = plane;
 }
 

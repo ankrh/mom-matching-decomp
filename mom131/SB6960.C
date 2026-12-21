@@ -419,7 +419,7 @@ void far FUN_B753F(int a, int b)
 
     unit = a;
     casting_wizard_mood_picture = FUN_08283(moodwiz_lbx, wizard_records[b].portrait, screen_space);
-    g_9918 = FUN_08283(backgrnd_lbx, 18, screen_space);
+    portrait_frame_picture = FUN_08283(backgrnd_lbx, 18, screen_space);
     if (unit == 199) {
         pic = 23;
     } else if (unit == 75) {
@@ -479,12 +479,12 @@ void far FUN_B76DE(void)
             FUN_13BBB(background_picture, work_picture_buf2);
             FUN_155A0(0, 0, work_picture_buf2, work_picture_buf1);
             FUN_152D2(x + 12, y + 12, work_picture_buf2);
-            FUN_13913(x, y, g_9918);
+            FUN_13913(x, y, portrait_frame_picture);
         } else if (g_CA12 < 20) {
             FUN_13913(x + 12, y + 12, background_picture);
             FUN_13D92(casting_wizard_mood_picture);
             FUN_13913(x + 12, y + 12, casting_wizard_mood_picture);
-            FUN_13913(x, y, g_9918);
+            FUN_13913(x, y, portrait_frame_picture);
         } else if (g_CA12 < 34) {
             FUN_13913(x + 10, y + 8, spell_animation);
             FUN_13BBB(g_CA28, work_picture_buf1);
@@ -492,9 +492,9 @@ void far FUN_B76DE(void)
             FUN_13BBB(casting_wizard_mood_picture, work_picture_buf2);
             FUN_155A0(0, 0, work_picture_buf2, work_picture_buf1);
             FUN_152D2(x + 12, y + 12, work_picture_buf2);
-            FUN_13913(x, y, g_9918);
+            FUN_13913(x, y, portrait_frame_picture);
         } else {
-            FUN_13913(x, y, g_9918);
+            FUN_13913(x, y, portrait_frame_picture);
             FUN_13913(x + 10, y + 8, spell_animation);
             FUN_0C88F(x + 62, y + 133, &spell_data[cur_spell]);
         }
@@ -506,7 +506,7 @@ void far FUN_B76DE(void)
             strcat(message_buffer, has_cast_text);
         }
         FUN_0CA11(x + 62, y + 133, message_buffer);
-        FUN_13913(x, y, g_9918);
+        FUN_13913(x, y, portrait_frame_picture);
         FUN_13913(x + 10, y + 8, spell_animation);
         FUN_0C88F(x + 62, y + 153, &spell_data[cur_spell]);
     }
