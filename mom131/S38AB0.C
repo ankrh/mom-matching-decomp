@@ -23,6 +23,7 @@
  * FUN_39AF6 does nothing.
  * FUN_3A11B does nothing.
  * FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals.
+ * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -348,7 +349,12 @@ void far FUN_3A5A6(void)
 
 void far FUN_3A631(void)
 {
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_39665();
+    FUN_3968D();
+    FUN_3A3D2();
+    FUN_39AFB();
+    FUN_392B5();
+    FUN_3A5A6();
 }
 
 void far FUN_3A64E(void)
