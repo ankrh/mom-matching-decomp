@@ -11,6 +11,7 @@
    FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets g_9108[n].f_04 to -1.
    FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at g_9108[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets g_9108[n].f_04 to -1.
    FUN_EEC69: returns 0 if the first unit at (x, y) on g_9108[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets g_9108[n].f_04 to -1.
+   FUN_EEE4F: if FUN_F0909 allows it, gives units at g_9108[n]'s x, y, plane whose type has f_16 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a g_9CBC city is there and g_9108[n].f_07 < 3, then sets g_9108[n].f_04 to -1.
    FUN_EF794: returns the nearest distance to a unit with f_03 zero on the given plane, capped at 100.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
@@ -317,10 +318,24 @@ int far FUN_EEC69(int stack, int x, int y, int player)
     g_9108[stack].f_04 = -1;
 }
 
-void far FUN_EEE4F(void)
+int far FUN_EEE4F(register int n, int a, int b)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int x, y, p;
+    register int i;
+
+    x = g_9108[n].f_00;
+    y = g_9108[n].f_01;
+    p = g_9108[n].f_02;
+    if (FUN_F0909(n, x, y, p) == 0) return 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p &&
+            g_019C[g_9EC2[i].f_05].f_16 > 0) {
+            g_9EC2[i].f_0B = 3;
+            g_9EC2[i].f_09 = a;
+            g_9EC2[i].f_0A = b;
+        }
+    }
+    g_9108[n].f_04 = -1;
 }
 
 void far FUN_EEF72(void)
