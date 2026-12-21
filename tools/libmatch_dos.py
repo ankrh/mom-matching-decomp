@@ -8,8 +8,10 @@ Each module of C0M.OBJ and the medium-model libraries (CM.LIB, MATHM.LIB, EMU.LI
 OVERLAY.LIB, GRAPHICS.LIB) is split out of its library, and each of its code segments is looked
 for in the executable byte for byte, except the fields its fixups leave to the linker (and the
 opcode of a far call, which TLINK may turn into `nop; push cs; call near`). A segment is found
-when its bytes occur at exactly one place; segments with fewer than MIN_ANCHOR bytes free of
-fixups in a row are too short to place and are not looked for. An inventory routine is a library
+when its bytes occur at exactly one place. A segment with fewer than MIN_ANCHOR bytes free of
+fixups in a row is too short to place by its bytes alone; it is found where it starts right
+after a found library segment and is the only short segment whose bytes fit there, since the
+linker puts a library's modules next to each other. An inventory routine is a library
 routine when it starts inside a found segment. --json writes, for each library routine, its
 library, module and public name, if it has one.
 
@@ -106,7 +108,7 @@ def run(exe, borland=None):
         bad = file_problems(borland, LIBRARY_FILES)
         if bad:
             raise SystemExit('Borland C++ 3.1 is not the expected install:\n' + '\n'.join(bad))
-    found, report = [], {}
+    found, report, short = [], {}, []
     for lib in LIBS:
         path = os.path.join(borland, 'LIB', lib)
         r = report.setdefault(lib, {'modules': 0, 'found': 0, 'ambiguous': 0, 'short': 0,
@@ -127,6 +129,7 @@ def run(exe, borland=None):
                 at = find(exe, data, free)
                 if at is None:
                     r['short'] += 1
+                    short.append((lib, name, obj, s, data, free))
                 elif len(at) > 1:
                     r['ambiguous'] += 1
                 elif at:
@@ -136,6 +139,19 @@ def run(exe, borland=None):
                     found.append({'lib': lib, 'module': name, 'seg': s, 'start': at[0],
                                   'end': at[0] + len(data), 'publics': pubs})
             r['found'] += hit
+    starts = {f['start'] for f in found}
+    for at in sorted({f['end'] for f in found} - starts):      # short segments after found ones
+        fits = [x for x in short if at + len(x[4]) <= len(exe) and
+                all(not fr or exe[at + i] == b for i, (b, fr) in enumerate(zip(x[4], x[5])))]
+        if len(fits) == 1:
+            lib, name, obj, s, data, _free = fits[0]
+            r = report[lib]
+            r['short'] -= 1
+            r['found'] += 1
+            r['bytes'] += len(data)
+            pubs = {o: n for n, s2, o, _l in obj.pubs if s2 == s}
+            found.append({'lib': lib, 'module': name, 'seg': s, 'start': at,
+                          'end': at + len(data), 'publics': pubs})
     return found, report
 
 
