@@ -3117,7 +3117,7 @@ extern int attacker_floating_island, defender_floating_island;
 /* SDBC80.C */
 extern int *combat_path_reverse_cells;
 /* SDC440.C */
-extern int g_D3EA, g_D386[50];
+extern int ai_needs_melder, ai_spell_weights[50];
 /* SE51D0.C */
 extern char g_D492[];
 extern int g_D490, ai_target_group_size, ai_units_to_target, ai_units_at_target, ai_strongest_units[], ai_water_crosser_units[], ai_strongest_slots[], ai_water_crosser_slots[], ai_strongest_groups[];

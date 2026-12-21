@@ -7,22 +7,22 @@
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
    wizard FUN_06F96 picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by g_9120 kinds and spells
    p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
-   FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in g_D386, mostly by squared cost/10,
+   FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in ai_spell_weights, mostly by squared cost/10,
    damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DDCC8: lists in ai_known_spells the unit types player p has with f_236 == 2, skipping a fixed set of
    f_13 kinds, and marks each listed kind in g_9120 (count in g_911E).
-   FUN_DE6E2: gives fixed weights in g_D386 to 40 unit types player p has (f_236 == 2), some only
+   FUN_DE6E2: gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only
    while certain flags are clear, damps them when other players have certain settings, and returns
    the type FUN_06F96 picks (0 if none).
-   FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in g_D386 by cost/10, damped when other
+   FUN_DECC8: weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DEE53: weighs 20 unit types player p has (f_236 == 2) in g_D386 by cost/10 (0x87 by cost/20
+   FUN_DEE53: weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20
    and only if FUN_E37D5(p)), most only while a flag f_482[0..23] is clear, damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in g_D386 by cost/2..10 (two also need
+   FUN_DF35C: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need
    f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless FUN_E12F1(p), damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in g_D386, each only when its target
+   FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
    search (FUN_DFD6C .. FUN_E0B51) finds one, damps them when other players have certain settings,
    and returns the type FUN_06F96 picks (0 if none).
    FUN_DFC46: returns 1 if any of the first num_players players has wizard_records[i].f_482[1] set, else 0.
@@ -120,8 +120,8 @@
    FUN_E00BD: finds the city_list record at player's wizard_fortresses x, y, plane (home), stores in *out player's
    other record with g_9124[i] above home's and highest, and returns 1; returns 0 if there is none. */
 #include "MOM.H"
-int g_D386[50];
-int g_D3EA;
+int ai_spell_weights[50]; /* chance weight of each candidate spell, by its slot in the picking routine */
+int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With Node unit there, else 0 */
 
 int far FUN_DC440(int p)
 {
@@ -328,16 +328,16 @@ int far FUN_DCE25(int p)
     if (wizard_records[p].ai_mode == 3)
         w[1] += 30;
     flag = 0;
-    g_D3EA = 0;
+    ai_needs_melder = 0;
     for (i = 0; i < g_BD92; i++)
         if (unit_list[i].owner == p && unit_list[i].plane == plane
             && (unit_types[unit_list[i].unit_type].abilities & 0x400))
             flag = 1;
     if (flag == 0) {
-        for (i = 0; i < 30 && g_D3EA == 0; i++)
+        for (i = 0; i < 30 && ai_needs_melder == 0; i++)
             if (magic_nodes[i].plane == plane && magic_nodes[i].owner != p)
-                g_D3EA = 1;
-        if (g_D3EA == 1)
+                ai_needs_melder = 1;
+        if (ai_needs_melder == 1)
             w[1] += 30;
     }
     sum1 = 0;
@@ -590,130 +590,130 @@ int far FUN_DDDD5(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x06] == 2)
-        g_D386[1] = spell_data[0x06].cost / 10;
+        ai_spell_weights[1] = spell_data[0x06].cost / 10;
     if (has[0x09] == 2)
-        g_D386[2] = spell_data[0x09].cost / 10;
+        ai_spell_weights[2] = spell_data[0x09].cost / 10;
     if (has[0x0E] == 2)
-        g_D386[3] = spell_data[0x0E].cost / 10;
+        ai_spell_weights[3] = spell_data[0x0E].cost / 10;
     if (has[0x14] == 2)
-        g_D386[4] = spell_data[0x14].cost / 10;
+        ai_spell_weights[4] = spell_data[0x14].cost / 10;
     if (has[0x17] == 2)
-        g_D386[5] = spell_data[0x17].cost / 10;
+        ai_spell_weights[5] = spell_data[0x17].cost / 10;
     if (has[0x1B] == 2)
-        g_D386[6] = spell_data[0x1B].cost / 10;
+        ai_spell_weights[6] = spell_data[0x1B].cost / 10;
     if (has[0x20] == 2)
-        g_D386[7] = spell_data[0x20].cost / 10;
+        ai_spell_weights[7] = spell_data[0x20].cost / 10;
     if (has[0x24] == 2)
-        g_D386[8] = spell_data[0x24].cost / 10;
+        ai_spell_weights[8] = spell_data[0x24].cost / 10;
     if (has[0x27] == 2)
-        g_D386[9] = spell_data[0x27].cost / 10;
+        ai_spell_weights[9] = spell_data[0x27].cost / 10;
     if (has[0x2B] == 2 && ai_num_transports < 10 && g_BD90 / 60 > ai_num_transports)
-        g_D386[10] = spell_data[0x2B].cost / 5;
+        ai_spell_weights[10] = spell_data[0x2B].cost / 5;
     if (has[0x41] == 2)
-        g_D386[11] = spell_data[0x41].cost / 10;
+        ai_spell_weights[11] = spell_data[0x41].cost / 10;
     if (has[0x47] == 2)
-        g_D386[12] = spell_data[0x47].cost / 10;
+        ai_spell_weights[12] = spell_data[0x47].cost / 10;
     if (has[0x4E] == 2)
-        g_D386[13] = spell_data[0x4E].cost / 10;
+        ai_spell_weights[13] = spell_data[0x4E].cost / 10;
     if (has[0x54] == 2)
-        g_D386[14] = spell_data[0x54].cost / 10;
+        ai_spell_weights[14] = spell_data[0x54].cost / 10;
     if (has[0x5F] == 2)
-        g_D386[15] = spell_data[0x5F].cost / 10;
+        ai_spell_weights[15] = spell_data[0x5F].cost / 10;
     if (has[0x61] == 2)
-        g_D386[16] = spell_data[0x61].cost / 10;
+        ai_spell_weights[16] = spell_data[0x61].cost / 10;
     if (has[0x67] == 2)
-        g_D386[17] = spell_data[0x67].cost / 10;
+        ai_spell_weights[17] = spell_data[0x67].cost / 10;
     if (has[0x5C] == 2)
-        g_D386[18] = spell_data[0x5C].cost / 10;
+        ai_spell_weights[18] = spell_data[0x5C].cost / 10;
     if (has[0x64] == 2)
-        g_D386[19] = spell_data[0x64].cost / 10;
+        ai_spell_weights[19] = spell_data[0x64].cost / 10;
     if (has[0x6A] == 2)
-        g_D386[20] = spell_data[0x6A].cost / 10;
+        ai_spell_weights[20] = spell_data[0x6A].cost / 10;
     if (has[0x6F] == 2)
-        g_D386[21] = spell_data[0x6F].cost / 10;
+        ai_spell_weights[21] = spell_data[0x6F].cost / 10;
     if (has[0x76] == 2)
-        g_D386[22] = spell_data[0x76].cost / 10;
+        ai_spell_weights[22] = spell_data[0x76].cost / 10;
     if (has[0x88] == 2)
-        g_D386[23] = spell_data[0x88].cost / 10;
+        ai_spell_weights[23] = spell_data[0x88].cost / 10;
     if (has[0x93] == 2)
-        g_D386[24] = spell_data[0x93].cost / 10;
+        ai_spell_weights[24] = spell_data[0x93].cost / 10;
     if (has[0x9F] == 2)
-        g_D386[25] = spell_data[0x9F].cost / 10;
-    g_D386[26] = 0;
+        ai_spell_weights[25] = spell_data[0x9F].cost / 10;
+    ai_spell_weights[26] = 0;
     if (has[0xA1] == 2)
-        g_D386[27] = spell_data[0xA1].cost / 10;
+        ai_spell_weights[27] = spell_data[0xA1].cost / 10;
     if (has[0xA6] == 2)
-        g_D386[28] = spell_data[0xA6].cost / 10;
+        ai_spell_weights[28] = spell_data[0xA6].cost / 10;
     if (has[0xB0] == 2)
-        g_D386[29] = spell_data[0xB0].cost / 10;
+        ai_spell_weights[29] = spell_data[0xB0].cost / 10;
     if (has[0xB8] == 2)
-        g_D386[31] = spell_data[0xB8].cost / 10;
+        ai_spell_weights[31] = spell_data[0xB8].cost / 10;
     if (has[0xB4] == 2)
-        g_D386[32] = spell_data[0xB4].cost / 10;
+        ai_spell_weights[32] = spell_data[0xB4].cost / 10;
     if (has[0xC1] == 2)
-        g_D386[33] = spell_data[0xC1].cost / 10;
+        ai_spell_weights[33] = spell_data[0xC1].cost / 10;
     if (has[0xC8] == 2)
-        g_D386[34] = spell_data[0xC8].cost / 10;
-    g_D386[1] *= g_D386[1];
-    g_D386[2] *= g_D386[2];
-    g_D386[3] *= g_D386[3];
-    g_D386[4] *= g_D386[4];
-    g_D386[5] *= g_D386[5];
-    g_D386[6] *= g_D386[6];
-    g_D386[7] *= g_D386[7];
-    g_D386[8] *= g_D386[8];
-    g_D386[9] *= g_D386[9];
-    g_D386[10] *= g_D386[10];
-    g_D386[12] *= g_D386[12];
-    g_D386[13] *= g_D386[13];
-    g_D386[14] *= g_D386[14];
-    g_D386[15] *= g_D386[15];
-    g_D386[16] *= g_D386[16];
-    g_D386[17] *= g_D386[17];
-    g_D386[18] *= g_D386[18];
-    g_D386[19] *= g_D386[19];
-    g_D386[20] *= g_D386[20];
-    g_D386[21] *= g_D386[21];
-    g_D386[22] *= g_D386[22];
-    g_D386[23] *= g_D386[23];
-    g_D386[24] *= g_D386[24];
-    g_D386[25] *= g_D386[25];
-    g_D386[26] *= g_D386[26];
-    g_D386[27] *= g_D386[27];
-    g_D386[28] *= g_D386[28];
-    g_D386[29] *= g_D386[29];
-    g_D386[31] *= g_D386[31];
-    g_D386[32] *= g_D386[32];
-    g_D386[33] *= g_D386[33];
-    g_D386[34] *= g_D386[34];
+        ai_spell_weights[34] = spell_data[0xC8].cost / 10;
+    ai_spell_weights[1] *= ai_spell_weights[1];
+    ai_spell_weights[2] *= ai_spell_weights[2];
+    ai_spell_weights[3] *= ai_spell_weights[3];
+    ai_spell_weights[4] *= ai_spell_weights[4];
+    ai_spell_weights[5] *= ai_spell_weights[5];
+    ai_spell_weights[6] *= ai_spell_weights[6];
+    ai_spell_weights[7] *= ai_spell_weights[7];
+    ai_spell_weights[8] *= ai_spell_weights[8];
+    ai_spell_weights[9] *= ai_spell_weights[9];
+    ai_spell_weights[10] *= ai_spell_weights[10];
+    ai_spell_weights[12] *= ai_spell_weights[12];
+    ai_spell_weights[13] *= ai_spell_weights[13];
+    ai_spell_weights[14] *= ai_spell_weights[14];
+    ai_spell_weights[15] *= ai_spell_weights[15];
+    ai_spell_weights[16] *= ai_spell_weights[16];
+    ai_spell_weights[17] *= ai_spell_weights[17];
+    ai_spell_weights[18] *= ai_spell_weights[18];
+    ai_spell_weights[19] *= ai_spell_weights[19];
+    ai_spell_weights[20] *= ai_spell_weights[20];
+    ai_spell_weights[21] *= ai_spell_weights[21];
+    ai_spell_weights[22] *= ai_spell_weights[22];
+    ai_spell_weights[23] *= ai_spell_weights[23];
+    ai_spell_weights[24] *= ai_spell_weights[24];
+    ai_spell_weights[25] *= ai_spell_weights[25];
+    ai_spell_weights[26] *= ai_spell_weights[26];
+    ai_spell_weights[27] *= ai_spell_weights[27];
+    ai_spell_weights[28] *= ai_spell_weights[28];
+    ai_spell_weights[29] *= ai_spell_weights[29];
+    ai_spell_weights[31] *= ai_spell_weights[31];
+    ai_spell_weights[32] *= ai_spell_weights[32];
+    ai_spell_weights[33] *= ai_spell_weights[33];
+    ai_spell_weights[34] *= ai_spell_weights[34];
     if (has[0x85] == 2 && FUN_982E9(p) < 6 && FUN_9831B(p) > 0)
-        g_D386[35] = 100;
-    g_D386[36] = 0;
-    g_D386[37] = 0;
+        ai_spell_weights[35] = 100;
+    ai_spell_weights[36] = 0;
+    ai_spell_weights[37] = 0;
     if (has[0x81] == 2) {
-        if (g_D3EA == 1)
-            g_D386[36] = 200;
+        if (ai_needs_melder == 1)
+            ai_spell_weights[36] = 200;
         else
-            g_D386[36] = 0;
+            ai_spell_weights[36] = 0;
     } else if (has[0xC9] == 2) {
-        if (g_D3EA == 1)
-            g_D386[37] = 100;
+        if (ai_needs_melder == 1)
+            ai_spell_weights[37] = 100;
         else
-            g_D386[37] = 0;
+            ai_spell_weights[37] = 0;
     }
     if (has[0xCF] == 2) {
         if (wizard_records[p].artificer != 0)
-            g_D386[38] = 30;
+            ai_spell_weights[38] = 30;
         else
-            g_D386[38] = 20;
+            ai_spell_weights[38] = 20;
     }
     if (has[0xD3] == 2) {
         if (wizard_records[p].artificer != 0)
-            g_D386[39] = 40;
+            ai_spell_weights[39] = 40;
         else
-            g_D386[39] = 30;
+            ai_spell_weights[39] = 30;
     }
     found = 0;
     for (i = 0; i < g_BD92; i++)
@@ -721,51 +721,51 @@ int far FUN_DDDD5(int p)
             found = 1;
     if (FUN_982E9(p) < 6) {
         if (has[0x8E] == 2 && found == 1)
-            g_D386[40] = 500;
+            ai_spell_weights[40] = 500;
         else if (has[0xD4] == 2)
-            g_D386[41] = 400;
+            ai_spell_weights[41] = 400;
         else if (has[0xD0] == 2)
-            g_D386[42] = 200;
+            ai_spell_weights[42] = 200;
     }
     if (has[0x11] == 2)
-        g_D386[43] = spell_data[0x11].cost / 5;
+        ai_spell_weights[43] = spell_data[0x11].cost / 5;
     if (FUN_DFC46() == 1) {
-        g_D386[23] = g_D386[23] * 2 / 3;
-        g_D386[24] = g_D386[24] * 2 / 3;
-        g_D386[25] = g_D386[25] * 2 / 3;
-        g_D386[26] = g_D386[26] * 2 / 3;
-        g_D386[35] = g_D386[35] * 2 / 3;
-        g_D386[36] = g_D386[36] * 2 / 3;
-        g_D386[40] = g_D386[40] * 2 / 3;
+        ai_spell_weights[23] = ai_spell_weights[23] * 2 / 3;
+        ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
+        ai_spell_weights[25] = ai_spell_weights[25] * 2 / 3;
+        ai_spell_weights[26] = ai_spell_weights[26] * 2 / 3;
+        ai_spell_weights[35] = ai_spell_weights[35] * 2 / 3;
+        ai_spell_weights[36] = ai_spell_weights[36] * 2 / 3;
+        ai_spell_weights[40] = ai_spell_weights[40] * 2 / 3;
     }
     if (FUN_DFCE5() == 1) {
-        g_D386[1] = g_D386[1] * 2 / 3;
-        g_D386[2] = g_D386[2] * 2 / 3;
-        g_D386[3] = g_D386[3] * 2 / 3;
-        g_D386[4] = g_D386[4] * 2 / 3;
-        g_D386[5] = g_D386[5] * 2 / 3;
-        g_D386[6] = g_D386[6] * 2 / 3;
-        g_D386[7] = g_D386[7] * 2 / 3;
-        g_D386[8] = g_D386[8] * 2 / 3;
-        g_D386[9] = g_D386[9] * 2 / 3;
-        g_D386[10] = g_D386[10] * 2 / 3;
-        g_D386[43] = g_D386[43] * 2 / 3;
+        ai_spell_weights[1] = ai_spell_weights[1] * 2 / 3;
+        ai_spell_weights[2] = ai_spell_weights[2] * 2 / 3;
+        ai_spell_weights[3] = ai_spell_weights[3] * 2 / 3;
+        ai_spell_weights[4] = ai_spell_weights[4] * 2 / 3;
+        ai_spell_weights[5] = ai_spell_weights[5] * 2 / 3;
+        ai_spell_weights[6] = ai_spell_weights[6] * 2 / 3;
+        ai_spell_weights[7] = ai_spell_weights[7] * 2 / 3;
+        ai_spell_weights[8] = ai_spell_weights[8] * 2 / 3;
+        ai_spell_weights[9] = ai_spell_weights[9] * 2 / 3;
+        ai_spell_weights[10] = ai_spell_weights[10] * 2 / 3;
+        ai_spell_weights[43] = ai_spell_weights[43] * 2 / 3;
     }
     if (FUN_DFCAA() == 1)
         for (i = 27; i <= 34; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
     if (FUN_DFC6F() == 1)
         for (i = 14; i <= 22; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x06;
     case 2: return 0x09;
@@ -820,132 +820,132 @@ int far FUN_DE6E2(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x02] == 2)
-        g_D386[1] = 5;
+        ai_spell_weights[1] = 5;
     if (has[0x07] == 2)
-        g_D386[2] = 15;
+        ai_spell_weights[2] = 15;
     if (has[0x15] == 2)
-        g_D386[3] = 5;
+        ai_spell_weights[3] = 5;
     if (has[0x18] == 2)
-        g_D386[4] = 30;
+        ai_spell_weights[4] = 30;
     if (has[0x1F] == 2)
-        g_D386[5] = 10;
+        ai_spell_weights[5] = 10;
     if (has[0x29] == 2)
-        g_D386[6] = 5;
+        ai_spell_weights[6] = 5;
     if (has[0x33] == 2)
-        g_D386[7] = 0;
+        ai_spell_weights[7] = 0;
     if (has[0x45] == 2)
-        g_D386[9] = 20;
+        ai_spell_weights[9] = 20;
     if (has[0x5E] == 2)
-        g_D386[10] = 30;
+        ai_spell_weights[10] = 30;
     if (has[0x56] == 2)
-        g_D386[11] = 15;
+        ai_spell_weights[11] = 15;
     if (has[0x63] == 2)
-        g_D386[12] = 10;
+        ai_spell_weights[12] = 10;
     if (has[0x7C] == 2)
-        g_D386[13] = 10;
+        ai_spell_weights[13] = 10;
     if (has[0x79] == 2)
-        g_D386[14] = 5;
+        ai_spell_weights[14] = 5;
     if (has[0x7E] == 2)
-        g_D386[15] = 10;
+        ai_spell_weights[15] = 10;
     if (has[0x82] == 2)
-        g_D386[16] = 10;
+        ai_spell_weights[16] = 10;
     if (has[0x83] == 2)
-        g_D386[17] = 5;
+        ai_spell_weights[17] = 5;
     if (has[0x8F] == 2)
-        g_D386[18] = 20;
+        ai_spell_weights[18] = 20;
     if (has[0x8D] == 2)
-        g_D386[19] = 30;
+        ai_spell_weights[19] = 30;
     if (has[0x90] == 2)
-        g_D386[20] = 5;
+        ai_spell_weights[20] = 5;
     if (has[0xA4] == 2)
-        g_D386[21] = 10;
+        ai_spell_weights[21] = 10;
     if (has[0xB5] == 2)
-        g_D386[23] = 5;
+        ai_spell_weights[23] = 5;
     if (has[0x08] == 2)
-        g_D386[24] = 30;
+        ai_spell_weights[24] = 30;
     if (has[0x10] == 2)
-        g_D386[25] = 5;
+        ai_spell_weights[25] = 5;
     if (has[0x21] == 2)
-        g_D386[26] = 0;
+        ai_spell_weights[26] = 0;
     if (has[0x38] == 2)
-        g_D386[27] = 25;
+        ai_spell_weights[27] = 25;
     if (has[0x3F] == 2)
-        g_D386[28] = 50;
+        ai_spell_weights[28] = 50;
     if (has[0x7B] == 2)
-        g_D386[29] = 10;
+        ai_spell_weights[29] = 10;
     if (has[0x84] == 2 && wizard_records[0].enchantments[20] == 0 && wizard_records[1].enchantments[20] == 0
         && wizard_records[2].enchantments[20] == 0 && wizard_records[3].enchantments[20] == 0)
-        g_D386[30] = 20;
+        ai_spell_weights[30] = 20;
     if (has[0x8A] == 2)
-        g_D386[31] = 5;
+        ai_spell_weights[31] = 5;
     if (has[0x13] == 2)
-        g_D386[32] = 5;
+        ai_spell_weights[32] = 5;
     if (has[0x37] == 2)
-        g_D386[33] = 10;
+        ai_spell_weights[33] = 10;
     if (has[0x36] == 2)
-        g_D386[34] = 10;
+        ai_spell_weights[34] = 10;
     if (has[0x3E] == 2)
-        g_D386[35] = 40;
+        ai_spell_weights[35] = 40;
     if (has[0x5D] == 2 && wizard_records[p].enchantments[11] == 0)
-        g_D386[36] = 25;
+        ai_spell_weights[36] = 25;
     if (has[0xAD] == 2 && wizard_records[p].enchantments[2] == 0)
-        g_D386[37] = 25;
+        ai_spell_weights[37] = 25;
     if (has[0xAF] == 2)
-        g_D386[38] = 25;
+        ai_spell_weights[38] = 25;
     if (has[0x2C] == 2)
-        g_D386[39] = 10;
+        ai_spell_weights[39] = 10;
     if (has[0x04] == 2)
-        g_D386[40] = 10;
+        ai_spell_weights[40] = 10;
     if (FUN_DFC46() == 1) {
         for (i = 13; i <= 20; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
-        g_D386[29] = g_D386[29] * 2 / 3;
-        g_D386[30] = g_D386[30] * 2 / 3;
-        g_D386[31] = g_D386[31] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
+        ai_spell_weights[29] = ai_spell_weights[29] * 2 / 3;
+        ai_spell_weights[30] = ai_spell_weights[30] * 2 / 3;
+        ai_spell_weights[31] = ai_spell_weights[31] * 2 / 3;
     }
     if (FUN_DFCE5() == 1) {
         for (i = 1; i <= 5; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
-        g_D386[24] = g_D386[24] * 2 / 3;
-        g_D386[25] = g_D386[25] * 2 / 3;
-        g_D386[26] = g_D386[26] * 2 / 3;
-        g_D386[32] = g_D386[32] * 2 / 3;
-        g_D386[40] = g_D386[40] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
+        ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
+        ai_spell_weights[25] = ai_spell_weights[25] * 2 / 3;
+        ai_spell_weights[26] = ai_spell_weights[26] * 2 / 3;
+        ai_spell_weights[32] = ai_spell_weights[32] * 2 / 3;
+        ai_spell_weights[40] = ai_spell_weights[40] / 2;
     }
     if (FUN_DFCAA() == 1) {
         for (i = 21; i <= 23; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
         i = 37;
-        if (g_D386[i] < 20)
-            g_D386[i] = 0;
+        if (ai_spell_weights[i] < 20)
+            ai_spell_weights[i] = 0;
         else
-            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         i = 38;
-        if (g_D386[i] < 20)
-            g_D386[i] = 0;
+        if (ai_spell_weights[i] < 20)
+            ai_spell_weights[i] = 0;
         else
-            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
     if (FUN_DFC6F() == 1) {
         for (i = 10; i <= 12; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
         i = 36;
-        if (g_D386[i] < 20)
-            g_D386[i] = 0;
+        if (ai_spell_weights[i] < 20)
+            ai_spell_weights[i] = 0;
         else
-            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x02;
     case 2: return 0x07;
@@ -997,29 +997,29 @@ int far FUN_DECC8(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x28] == 2)
-        g_D386[1] = spell_data[0x28].cost / 10;
+        ai_spell_weights[1] = spell_data[0x28].cost / 10;
     if (has[0x9C] == 2)
-        g_D386[2] = spell_data[0x9C].cost / 10;
+        ai_spell_weights[2] = spell_data[0x9C].cost / 10;
     if (has[0x9D] == 2)
-        g_D386[3] = spell_data[0x9D].cost / 10;
+        ai_spell_weights[3] = spell_data[0x9D].cost / 10;
     if (has[0xC6] == 2)
-        g_D386[4] = spell_data[0xC6].cost / 10;
+        ai_spell_weights[4] = spell_data[0xC6].cost / 10;
     if (FUN_DFC46() == 1)
         for (i = 2; i <= 3; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCE5() == 1)
         for (i = 1; i <= 1; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCAA() == 1)
         for (i = 4; i <= 4; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x28;
     case 2: return 0x9C;
@@ -1036,68 +1036,68 @@ int far FUN_DEE53(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x26] == 2 && wizard_records[p].enchantments[9] == 0)
-        g_D386[1] = spell_data[0x26].cost / 10;
+        ai_spell_weights[1] = spell_data[0x26].cost / 10;
     if (has[0x39] == 2 && wizard_records[p].enchantments[4] == 0)
-        g_D386[2] = spell_data[0x39].cost / 10;
+        ai_spell_weights[2] = spell_data[0x39].cost / 10;
     if (has[0x3B] == 2 && wizard_records[p].enchantments[3] == 0)
-        g_D386[3] = spell_data[0x3B].cost / 10;
+        ai_spell_weights[3] = spell_data[0x3B].cost / 10;
     if (has[0x4B] == 2)
-        g_D386[4] = spell_data[0x4B].cost / 10;
+        ai_spell_weights[4] = spell_data[0x4B].cost / 10;
     if (has[0x4F] == 2 && wizard_records[p].enchantments[5] == 0)
-        g_D386[5] = spell_data[0x4F].cost / 10;
+        ai_spell_weights[5] = spell_data[0x4F].cost / 10;
     if (has[0x4C] == 2)
-        g_D386[6] = spell_data[0x4C].cost / 10;
+        ai_spell_weights[6] = spell_data[0x4C].cost / 10;
     if (has[0x72] == 2 && wizard_records[p].enchantments[12] == 0)
-        g_D386[7] = spell_data[0x72].cost / 10;
+        ai_spell_weights[7] = spell_data[0x72].cost / 10;
     if (has[0x74] == 2 && wizard_records[p].enchantments[10] == 0)
-        g_D386[8] = spell_data[0x74].cost / 10;
+        ai_spell_weights[8] = spell_data[0x74].cost / 10;
     if (has[0x75] == 2 && wizard_records[p].enchantments[11] == 0)
-        g_D386[9] = spell_data[0x75].cost / 10;
+        ai_spell_weights[9] = spell_data[0x75].cost / 10;
     if (has[0x71] == 2 && wizard_records[p].enchantments[13] == 0)
-        g_D386[10] = spell_data[0x71].cost / 10;
+        ai_spell_weights[10] = spell_data[0x71].cost / 10;
     if (has[0x78] == 2 && wizard_records[p].enchantments[14] == 0)
-        g_D386[11] = spell_data[0x78].cost / 10;
+        ai_spell_weights[11] = spell_data[0x78].cost / 10;
     if (has[0x7F] == 2 && wizard_records[p].enchantments[18] == 0)
-        g_D386[12] = spell_data[0x7F].cost / 10;
+        ai_spell_weights[12] = spell_data[0x7F].cost / 10;
     if (has[0x87] == 2 && wizard_records[p].enchantments[20] == 0 && FUN_E37D5(p))
-        g_D386[13] = spell_data[0x87].cost / 20;
+        ai_spell_weights[13] = spell_data[0x87].cost / 20;
     if (has[0x9A] == 2 && wizard_records[p].enchantments[19] == 0)
-        g_D386[14] = spell_data[0x9A].cost / 10;
+        ai_spell_weights[14] = spell_data[0x9A].cost / 10;
     if (has[0xA0] == 2 && wizard_records[p].enchantments[21] == 0)
-        g_D386[15] = spell_data[0xA0].cost / 10;
+        ai_spell_weights[15] = spell_data[0xA0].cost / 10;
     if (has[0x9E] == 2 && wizard_records[p].enchantments[17] == 0)
-        g_D386[16] = spell_data[0x9E].cost / 10;
+        ai_spell_weights[16] = spell_data[0x9E].cost / 10;
     if (has[0xC5] == 2 && wizard_records[p].enchantments[0] == 0)
-        g_D386[17] = spell_data[0xC5].cost / 10;
+        ai_spell_weights[17] = spell_data[0xC5].cost / 10;
     if (has[0xC7] == 2)
-        g_D386[18] = spell_data[0xC7].cost / 10;
+        ai_spell_weights[18] = spell_data[0xC7].cost / 10;
     if (has[0xBC] == 2 && wizard_records[p].enchantments[2] == 0)
-        g_D386[19] = spell_data[0xBC].cost / 10;
+        ai_spell_weights[19] = spell_data[0xBC].cost / 10;
     if (has[0xD1] == 2 && wizard_records[p].enchantments[23] == 0)
-        g_D386[20] = spell_data[0xD1].cost / 10;
+        ai_spell_weights[20] = spell_data[0xD1].cost / 10;
     if (FUN_DFC46() == 1)
         for (i = 12; i <= 16; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCE5() == 1)
         for (i = 1; i <= 1; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCAA() == 1)
         for (i = 17; i <= 19; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
     if (FUN_DFC6F() == 1)
         for (i = 7; i <= 11; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x26;
     case 2: return 0x39;
@@ -1130,75 +1130,75 @@ int far FUN_DF35C(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x19] == 2)
-        g_D386[1] = spell_data[0x19].cost / 10;
+        ai_spell_weights[1] = spell_data[0x19].cost / 10;
     if (has[0x1A] == 2)
-        g_D386[2] = spell_data[0x1A].cost / 10;
+        ai_spell_weights[2] = spell_data[0x1A].cost / 10;
     if (has[0x3A] == 2)
-        g_D386[3] = spell_data[0x3A].cost / 2;
+        ai_spell_weights[3] = spell_data[0x3A].cost / 2;
     if (has[0x44] == 2)
-        g_D386[4] = spell_data[0x44].cost / 5;
+        ai_spell_weights[4] = spell_data[0x44].cost / 5;
     if (has[0x50] == 2 && wizard_records[p].mana >= 3000)
-        g_D386[5] = spell_data[0x50].cost / 10;
+        ai_spell_weights[5] = spell_data[0x50].cost / 10;
     if (has[0x55] == 2)
-        g_D386[6] = spell_data[0x55].cost / 5;
+        ai_spell_weights[6] = spell_data[0x55].cost / 5;
     if (has[0x6B] == 2)
-        g_D386[7] = spell_data[0x6B].cost / 10;
+        ai_spell_weights[7] = spell_data[0x6B].cost / 10;
     if (has[0x62] == 2 && wizard_records[p].enchantments[14] == 0)
-        g_D386[8] = spell_data[0x62].cost / 10;
+        ai_spell_weights[8] = spell_data[0x62].cost / 10;
     if (has[0x6E] == 2)
-        g_D386[10] = spell_data[0x6E].cost / 3;
+        ai_spell_weights[10] = spell_data[0x6E].cost / 3;
     if (has[0x77] == 2)
-        g_D386[11] = spell_data[0x77].cost / 2;
+        ai_spell_weights[11] = spell_data[0x77].cost / 2;
     if (has[0xBD] == 2)
-        g_D386[12] = spell_data[0xBD].cost / 5;
+        ai_spell_weights[12] = spell_data[0xBD].cost / 5;
     if (has[0xBA] == 2)
-        g_D386[13] = spell_data[0xBA].cost / 3;
+        ai_spell_weights[13] = spell_data[0xBA].cost / 3;
     if (has[0xBB] == 2)
-        g_D386[14] = spell_data[0xBB].cost / 10;
+        ai_spell_weights[14] = spell_data[0xBB].cost / 10;
     if (has[0xAB] == 2)
-        g_D386[15] = spell_data[0xAB].cost / 5;
+        ai_spell_weights[15] = spell_data[0xAB].cost / 5;
     if (has[0xB7] == 2)
-        g_D386[16] = spell_data[0xB7].cost / 5;
+        ai_spell_weights[16] = spell_data[0xB7].cost / 5;
     if (has[0xB1] == 2)
-        g_D386[17] = spell_data[0xB1].cost / 10;
+        ai_spell_weights[17] = spell_data[0xB1].cost / 10;
     if (has[0xC4] == 2)
-        g_D386[18] = spell_data[0xC4].cost / 2;
+        ai_spell_weights[18] = spell_data[0xC4].cost / 2;
     if (has[0xBE] == 2)
-        g_D386[19] = spell_data[0xBE].cost / 5;
+        ai_spell_weights[19] = spell_data[0xBE].cost / 5;
     if (has[0xBF] == 2)
-        g_D386[20] = spell_data[0xBF].cost / 5;
+        ai_spell_weights[20] = spell_data[0xBF].cost / 5;
     if (FUN_E12F1(p) == 0) {
-        g_D386[16] = 0;
-        g_D386[19] = 0;
-        g_D386[18] = 0;
-        g_D386[12] = 0;
-        g_D386[2] = 0;
-        g_D386[10] = 0;
-        g_D386[6] = 0;
-        g_D386[8] = 0;
-        g_D386[11] = 0;
-        g_D386[13] = 0;
+        ai_spell_weights[16] = 0;
+        ai_spell_weights[19] = 0;
+        ai_spell_weights[18] = 0;
+        ai_spell_weights[12] = 0;
+        ai_spell_weights[2] = 0;
+        ai_spell_weights[10] = 0;
+        ai_spell_weights[6] = 0;
+        ai_spell_weights[8] = 0;
+        ai_spell_weights[11] = 0;
+        ai_spell_weights[13] = 0;
     }
     if (FUN_DFCE5() == 1)
         for (i = 1; i <= 2; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCAA() == 1)
         for (i = 12; i <= 20; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
     if (FUN_DFC6F() == 1)
         for (i = 7; i <= 11; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x19;
     case 2: return 0x1A;
@@ -1235,75 +1235,75 @@ int far FUN_DF758(int p)
 
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
-        g_D386[i] = 0;
+        ai_spell_weights[i] = 0;
     if (has[0x03] == 2 && FUN_DFD6C(p, &idx) == 1)
-        g_D386[1] = g_BD90 / 6;
+        ai_spell_weights[1] = g_BD90 / 6;
     if (has[0x12] == 2 && FUN_DFDED(p, &x, &y, &plane) == 1)
-        g_D386[2] = 200;
+        ai_spell_weights[2] = 200;
     if (has[0x0F] == 2 && FUN_DFF6C(p, &x, &y, &plane) == 1)
-        g_D386[3] = 50;
+        ai_spell_weights[3] = 50;
     if (has[0x1C] == 2 && FUN_E00BD(p, &idx) == 1)
-        g_D386[5] = g_BD90 / 15;
+        ai_spell_weights[5] = g_BD90 / 15;
     if (has[0x25] == 2 && FUN_E0279(p, &idx) == 1)
-        g_D386[6] = g_BD90 / 15;
+        ai_spell_weights[6] = g_BD90 / 15;
     if (has[0x1D] == 2 && FUN_E02FA(p, &idx) == 1)
-        g_D386[7] = 300;
+        ai_spell_weights[7] = 300;
     if (has[0x4D] == 2 && FUN_E01B9(p, &idx) == 1)
-        g_D386[8] = 100;
+        ai_spell_weights[8] = 100;
     if (has[0x57] == 2 && FUN_E037B(p, &idx) == 1)
-        g_D386[9] = g_BD90 / 20;
+        ai_spell_weights[9] = g_BD90 / 20;
     if (has[0x8B] == 2 && FUN_E047D(p, &idx) == 1)
-        g_D386[10] = g_BD90 / 25;
+        ai_spell_weights[10] = g_BD90 / 25;
     if (has[0x94] == 2 && FUN_E057F(p, &idx) == 1)
-        g_D386[11] = g_BD90 / 10;
+        ai_spell_weights[11] = g_BD90 / 10;
     if (has[0x98] == 2 && FUN_E0600(p, &idx) == 1)
-        g_D386[12] = 300;
+        ai_spell_weights[12] = 300;
     if (has[0x91] == 2 && FUN_E0681(p, &idx) == 1)
-        g_D386[13] = 300;
+        ai_spell_weights[13] = 300;
     if (has[0x99] == 2 && FUN_E0702(p, &idx) == 1)
-        g_D386[14] = 0;
+        ai_spell_weights[14] = 0;
     if (has[0xA3] == 2 && FUN_E0783(p, &idx) == 1)
-        g_D386[15] = 100;
+        ai_spell_weights[15] = 100;
     if (has[0xB9] == 2 && FUN_E082C(p, &idx) == 1)
-        g_D386[16] = g_BD90 / 20;
+        ai_spell_weights[16] = g_BD90 / 20;
     if (has[0x48] == 2 && FUN_E08AD(p, &idx, &kind) == 1)
-        g_D386[17] = 100;
+        ai_spell_weights[17] = 100;
     if (has[0x9B] == 2 && FUN_E0B51(p, &idx) == 1)
-        g_D386[18] = 100;
+        ai_spell_weights[18] = 100;
     if (has[0xB2] == 2 && FUN_E03FC(p, &idx) == 1)
-        g_D386[19] = g_BD90 / 20;
+        ai_spell_weights[19] = g_BD90 / 20;
     if (has[0x92] == 2 && FUN_E04FE(p, &idx) == 1)
-        g_D386[20] = 50;
+        ai_spell_weights[20] = 50;
     if (FUN_DFC46() == 1) {
         for (i = 10; i <= 14; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
-        g_D386[18] = g_D386[18] * 2 / 3;
-        g_D386[20] = g_D386[20] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
+        ai_spell_weights[18] = ai_spell_weights[18] * 2 / 3;
+        ai_spell_weights[20] = ai_spell_weights[20] * 2 / 3;
     }
     if (FUN_DFCE5() == 1)
         for (i = 1; i <= 7; i++)
-            g_D386[i] = g_D386[i] * 2 / 3;
+            ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
     if (FUN_DFCAA() == 1) {
         for (i = 15; i <= 16; i++) {
-            if (g_D386[i] < 20)
-                g_D386[i] = 0;
+            if (ai_spell_weights[i] < 20)
+                ai_spell_weights[i] = 0;
             else
-                g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+                ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
         i = 19;
-        if (g_D386[i] < 20)
-            g_D386[i] = 0;
+        if (ai_spell_weights[i] < 20)
+            ai_spell_weights[i] = 0;
         else
-            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
     if (FUN_DFC6F() == 1) {
         i = 9;
-        if (g_D386[i] < 20)
-            g_D386[i] = 0;
+        if (ai_spell_weights[i] < 20)
+            ai_spell_weights[i] = 0;
         else
-            g_D386[i] = g_D386[i] < 50 ? g_D386[i] / 3 : g_D386[i] / 2;
+            ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    r = FUN_06F96(g_D386, 50);
+    r = FUN_06F96(ai_spell_weights, 50);
     switch (r) {
     case 1: return 0x03;
     case 2: return 0x12;
