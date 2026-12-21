@@ -2,6 +2,7 @@
  * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the g_9EC2 entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest g_019C[f_05].f_0A.
  * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
  * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
+ * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each g_9EC2 entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  */
 #include "MOM.H"
@@ -150,12 +151,75 @@ int far FUN_F34EA(void)
 
 void far FUN_F3877(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int k, x, y, region, plane, count, city, score, chosen, i, best, score2, n, ex, ey;
+    int units[18];
+    register int j;
+
+    FUN_0AD61();
+    FUN_F4477(5);
+    for (i = 0; i < g_910C; i++) {
+        x = g_9108[i].f_00;
+        y = g_9108[i].f_01;
+        plane = g_9108[i].f_02;
+        region = g_9CD0[plane][y][x];
+        city = -1;
+        for (j = 0; j < g_BD94 && city == -1; j++) {
+            if (g_9CBC[j].f_12 != 5 && g_9CBC[j].f_11 == plane &&
+                FUN_02CC8(x - g_9CBC[j].f_0F) < 2 && FUN_02CC8(y - g_9CBC[j].f_10) < 2) city = j;
+        }
+        if (city > -1 && g_9108[i].f_09 == 3) {
+            FUN_96E87(x, y, plane, &n, units);
+            ex = g_9EC2[units[0]].f_09;
+            ey = g_9EC2[units[0]].f_0A;
+            best = -1;
+            for (j = 0; j < g_BD94 && best == -1; j++) {
+                if (g_9CBC[j].f_0F == ex && g_9CBC[j].f_10 == ey && g_9CBC[j].f_11 == plane) best = j;
+            }
+            if (best != city) {
+                FUN_96E87(g_9CBC[city].f_0F, g_9CBC[city].f_10, g_9CBC[city].f_11, &n, units);
+                score = 10 - n - FUN_10A48(g_9CBC[city].f_0F, g_9CBC[city].f_10, x, y, 60);
+                if (g_BD96 > 2 && g_9CBC[city].f_12 == 0) score += 5;
+                if (g_BD96 > 3 && g_9CBC[city].f_12 == 0) score += 5;
+                FUN_96E87(ex, ey, plane, &n, units);
+                score2 = 10 - n - FUN_10A48(ex, ey, x, y, 60);
+                if (g_BD96 > 2 && g_9CBC[best].f_12 == 0) score2 += 5;
+                if (g_BD96 > 3 && g_9CBC[best].f_12 == 0) score2 += 5;
+                if (score > score2) {
+                    FUN_EEC69(i, g_9CBC[city].f_0F, g_9CBC[city].f_10, 5);
+                    g_9108[i].f_09 = 3;
+                }
+            }
+        }
+        if (g_9108[i].f_09 == 3) continue;
+        score = -1000;
+        best = -1;
+        count = 0;
+        for (k = 0; k < g_BD94; k++) {
+            if (g_9CBC[k].f_12 == 5) continue;
+            if (count >= 30) continue;
+            if (g_9CBC[k].f_11 != plane) continue;
+            if ((g_9108[i].f_03 & 8) ||
+                g_9CD0[g_9CBC[k].f_11][g_9CBC[k].f_10][g_9CBC[k].f_0F] == region) {
+                FUN_96E87(g_9CBC[k].f_0F, g_9CBC[k].f_10, g_9CBC[k].f_11, &n, units);
+                score2 = 10 - n - FUN_10A48(g_9CBC[k].f_0F, g_9CBC[k].f_10, x, y, 60);
+                if (g_BD96 > 2 && g_9CBC[k].f_12 == 0) score2 += 5;
+                if (g_BD96 > 3 && g_9CBC[k].f_12 == 0) score2 += 5;
+                if (score2 > score) {
+                    best = k;
+                    score = score2;
+                }
+                count++;
+            }
+        }
+        if (count > 0) {
+            chosen = best;
+            FUN_EEC69(i, g_9CBC[best].f_0F, g_9CBC[best].f_10, 5);
+        } else {
+            for (j = 0; j < g_BD92; j++) {
+                if (g_9EC2[j].f_00 == x && g_9EC2[j].f_01 == y && g_9EC2[j].f_02 == plane) FUN_96984(j, 0);
+            }
+        }
+    }
 }
 
 void far FUN_F3E70(void)
@@ -194,7 +258,7 @@ void far FUN_F419C(int p1)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_F4477(void)
+void far FUN_F4477(int p1)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
