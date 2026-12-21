@@ -3349,6 +3349,7 @@ extern char far *g_9CE0[];
 extern unsigned (far *g_9CDC)[40][60];
 int far FUN_M3FF5B(int x, int y, int plane);
 int far FUN_M3FFA6(int x, int y, int plane);
+int far FUN_M4000F(int x, int y, int plane);
 int far FUN_M3F9DF(int, int, int);
 extern int g_M3350[], g_M335A[];
 extern int g_M3334[], g_M333E[];
