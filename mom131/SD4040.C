@@ -5,27 +5,27 @@
  * FUN_D4766: paths from (x1, y1) to (x2, y2) on the 60 x 40 map, directly with FUN_D4A96 inside one 5 x 5 block, else block by block along a 12 x 8 block route (FUN_10C2A if mode is 1, else FUN_D4D44 on grid), writing each step's cost from map to costs until moves + 6 run out, and returns the steps written (0 if unreachable).
  * FUN_D4A96: paths from (x1, y1) to (x2, y2) on the 60 x 40 map through a 15 x 15 window around the start (wrapping east-west, rows off the poles 0xFF) with FUN_D4040, and returns the path's length.
  * FUN_D4D44: paths from (x1, y1) to (x2, y2) on a 12 x 8 grid whose cells' bits 1/4/8/2 open the moves north/south/west/east (west and east wrapping within the row), opening the goal's moves from its bits 0x10-0x80 for the search, writes the path to outx/outy from the start and returns its length (1 if already there, 0 if unreachable).
- * FUN_D538F: lists in xs/ys the passable map cells (not 0xFF) on the edge of 5 x 5 block (bx, by) facing the next block (nx, ny) (west/east by nx, west across the wrap from block 0 to 11, else south or north), in the order g_704C gives, and returns how many.
+ * FUN_D538F: lists in xs/ys the passable map cells (not 0xFF) on the edge of 5 x 5 block (bx, by) facing the next block (nx, ny) (west/east by nx, west across the wrap from block 0 to 11, else south or north), in the order edge_square_order gives, and returns how many.
  */
 #include "MOM.H"
-int g_CC2E[100];
-unsigned char g_CCF6[226];
-int g_CDD8[225];
-int g_704C[5] = {2, 1, 3, 0, 4};
+int reverse_path_cells[100]; /* the path's cells from the goal back toward the start */
+unsigned char path_cell_costs[226]; /* per cell: cheapest cost from the start, 0xFF unreached */
+int path_prev_cells[225]; /* per cell: the cell it is reached from, itself if none */
+int edge_square_order[5] = {2, 1, 3, 0, 4}; /* squares along a 5-square block edge, middle first */
 /* relaxes cell against its cnt neighbours at the offsets dirs, then moves to the next cell */
 #define RELAX(dirs, cnt) \
     cc = cost[cell]; \
     if (cc != 0xFF) { \
-        prev = g_CDD8[cell]; \
+        prev = path_prev_cells[cell]; \
         for (k = 0; k < cnt; k++) { \
             cand = cell + dirs[k]; \
-            nc = g_CCF6[cand]; \
+            nc = path_cell_costs[cand]; \
             if (nc != 0xFF) { \
                 sum = nc + cc; \
-                if (g_CCF6[cell] > sum) { \
-                    g_CDD8[cell] = cand; \
-                    g_CCF6[cell] = sum; \
-                    if (g_CDD8[cell] != prev) changed = 1; \
+                if (path_cell_costs[cell] > sum) { \
+                    path_prev_cells[cell] = cand; \
+                    path_cell_costs[cell] = sum; \
+                    if (path_prev_cells[cell] != prev) changed = 1; \
                 } \
             } \
         } \
@@ -104,9 +104,9 @@ int far FUN_D4040(int x1, int y1, int x2, int y2, int w, int h,
     if (cost[y2 * w + x2] == 0xFF) return 0;
     if (cost[y1 * w + x1] == 0xFF) return 0;
     total = w * h;
-    for (i = 0; i < total; i++) g_CDD8[i] = i;
-    for (i = 0; i < total; i++) g_CCF6[i] = 0xFF;
-    g_CCF6[x1 + y1 * w] = 0;
+    for (i = 0; i < total; i++) path_prev_cells[i] = i;
+    for (i = 0; i < total; i++) path_cell_costs[i] = 0xFF;
+    path_cell_costs[x1 + y1 * w] = 0;
     changed = 1;
     while (changed == 1) {
         changed = 0;
@@ -133,15 +133,15 @@ int far FUN_D4040(int x1, int y1, int x2, int y2, int w, int h,
     }
     n = 0;
     cell = x2 + y2 * w;
-    while (g_CDD8[cell] != cell) {
-        g_CC2E[n] = cell;
-        cell = g_CDD8[cell];
+    while (path_prev_cells[cell] != cell) {
+        reverse_path_cells[n] = cell;
+        cell = path_prev_cells[cell];
         n++;
     }
     if (x1 + y1 * w != cell) return 0;
     for (i = 0; i < n; i++) {
-        outx[i] = g_CC2E[n - 1 - i] % w;
-        outy[i] = g_CC2E[n - 1 - i] / w;
+        outx[i] = reverse_path_cells[n - 1 - i] % w;
+        outy[i] = reverse_path_cells[n - 1 - i] / w;
     }
     return n;
 }
@@ -343,9 +343,9 @@ int far FUN_D4D44(int x1, int y1, int x2, int y2, char *outx, char *outy,
     register int cell;
 
     n = 0;
-    prevp = g_CDD8;
-    costp = g_CCF6;
-    path = g_CC2E;
+    prevp = path_prev_cells;
+    costp = path_cell_costs;
+    path = reverse_path_cells;
     if (x1 == x2 && y1 == y2) {
         *outx = x1;
         *outy = y1;
@@ -431,33 +431,33 @@ int far FUN_D538F(int bx, int by, int nx, int ny, int *xs, int *ys,
     if (ny == by) {
         if (nx < bx || (bx == 0 && nx == 11)) {
             for (i = 0; i < 5; i++) {
-                if (*(map + (g_704C[i] + y) * 60 + x) != 0xFF) {
+                if (*(map + (edge_square_order[i] + y) * 60 + x) != 0xFF) {
                     xs[n] = x;
-                    ys[n] = y + g_704C[i];
+                    ys[n] = y + edge_square_order[i];
                     n++;
                 }
             }
         } else {
             for (i = 0; i < 5; i++) {
-                if (*(map + (g_704C[i] + y) * 60 + x + 4) != 0xFF) {
+                if (*(map + (edge_square_order[i] + y) * 60 + x + 4) != 0xFF) {
                     xs[n] = x + 4;
-                    ys[n] = g_704C[i] + y;
+                    ys[n] = edge_square_order[i] + y;
                     n++;
                 }
             }
         }
     } else if (ny > by) {
         for (j = 0; j < 5; j++) {
-            if (*(map + (y + 4) * 60 + g_704C[j] + x) != 0xFF) {
-                xs[n] = g_704C[j] + x;
+            if (*(map + (y + 4) * 60 + edge_square_order[j] + x) != 0xFF) {
+                xs[n] = edge_square_order[j] + x;
                 ys[n] = y + 4;
                 n++;
             }
         }
     } else {
         for (j = 0; j < 5; j++) {
-            if (*(map + y * 60 + g_704C[j] + x) != 0xFF) {
-                xs[n] = g_704C[j] + x;
+            if (*(map + y * 60 + edge_square_order[j] + x) != 0xFF) {
+                xs[n] = edge_square_order[j] + x;
                 ys[n] = y;
                 n++;
             }

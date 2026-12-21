@@ -1073,7 +1073,7 @@ extern unsigned char g_7010;
 extern unsigned char g_7011[][5];
 extern signed char g_7034[];
 extern long g_7048;
-extern int g_704C[];
+extern int edge_square_order[];
 extern int g_6F96;
 extern int g_6F98;
 extern int g_6F9A;
@@ -3090,9 +3090,9 @@ extern int road_s_picture, road_se_picture, road_e_picture, road_ne_picture, roa
 extern int enchanted_road_e_picture, enchanted_road_ne_picture, enchanted_road_n_picture, unit_banner_pictures[], warped_node_buf, g_CB8E, node_aura_pictures[], terrain_special_pictures[], g_CB6C, corruption_picture;
 extern int g_CB68, wild_game_picture, nightshade_picture, wild_game_overlay_picture, scratch_picture, warped_node_picture, redraw_all_squares, saved_map_redraw_countdown, saved_map_x, saved_map_y;
 /* SD4040.C */
-extern int g_CDD8[];
-extern unsigned char g_CCF6[];
-extern int g_CC2E[];
+extern int path_prev_cells[];
+extern unsigned char path_cell_costs[];
+extern int reverse_path_cells[];
 /* SD5A00.C */
 extern unsigned char g_D280[];
 extern int g_D27E, g_D27C, g_D18C[][8], g_D18A, g_D188, g_D160[], g_D15E;
