@@ -16,6 +16,7 @@
  * FUN_395EF loads the SPELLDAT.LBX records into g_912C.
  * FUN_3961C loads the BUILDDAT.LBX records into g_938C.
  * FUN_39649 does nothing.
+ * FUN_3964E loads BACKGRND entry 3 into g_973C.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -255,7 +256,7 @@ void far FUN_39649(void)
 
 void far FUN_3964E(void)
 {
-    __emit__(PAD16, 0, 0);
+    g_973C = LBX_LOAD("BACKGRND", 3);
 }
 
 void far FUN_39665(void)
