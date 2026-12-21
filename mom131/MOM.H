@@ -1255,6 +1255,7 @@ extern int g_C3FE;
 extern int g_C3E8;
 int far FUN_67690(void);
 void far FUN_65C47(void);
+int far FUN_63790(void);
 void far FUN_64C83(void);
 void far FUN_63B23(void);
 void far FUN_6395A(void);

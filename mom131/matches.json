@@ -964,6 +964,7 @@
     {"file": "S61F20.C", "routine": "_FUN_63138", "target": "0x63138"},
     {"file": "S61F20.C", "routine": "_FUN_6334B", "target": "0x6334B"},
     {"file": "S61F20.C", "routine": "_FUN_635C8", "target": "0x635C8"},
+    {"file": "S63790.C", "routine": "_FUN_63790", "target": "0x63790"},
     {"file": "S63790.C", "routine": "_FUN_6395A", "target": "0x6395A"},
     {"file": "S63790.C", "routine": "_FUN_639F9", "target": "0x639F9"},
     {"file": "S63790.C", "routine": "_FUN_63A7D", "target": "0x63A7D"},

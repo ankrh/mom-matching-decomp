@@ -1,4 +1,5 @@
 /*
+ * FUN_63790: runs the diplomacy session with the wizard g_C3FE: returns 0 at once for messages 54 and 1; otherwise opens the screen, shows the pending message or the main menu until done, then restores the game screen.
  * FUN_6395A: draws the diplomacy screen and displays the current message for modes 0 through 2.
  * FUN_639F9: appends a unit's name and " spell", or an amount and " gold", to the text at g_C3E4.
  * FUN_63A7D: draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.
@@ -18,10 +19,80 @@
  * FUN_650AD: returns without doing anything.
  */
 #include "MOM.H"
-void far FUN_63790(void)
+int far FUN_63790(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int key;
+    register int done, input;
+    FUN_65C47();
+    g_C3D4 = -1;
+    g_C3DE = -1;
+    g_C3E0 = 0;
+    FUN_0F818();
+    done = 0;
+    FUN_224B9(37, 672, 3);
+    FUN_1FC82(1);
+    FUN_1E9D3();
+    g_C3EE = 6;
+    g_C3EC = g_9ECA[0].f_16A[g_C3FE];
+    g_9C8E = 0;
+    if (g_C3EC == 54 || g_C3EC == 1) return 0;
+    if (g_C3EC == 0) {
+        g_C3EE = 0;
+        FUN_65490();
+    }
+    FUN_64C83();
+    g_C3EA = -1;
+    if ((g_C3EC >= 45 && g_C3EC <= 49) || g_C3EC == 2 || g_C3EC == 47) {
+        g_C3E8 = g_C3EC;
+        g_C3EC = 42;
+        g_C3EE = 2;
+        g_C3E6 = g_9ECA[0].f_22A[g_C3FE];
+    }
+    key = -1000;
+    while (done == 0) {
+        FUN_07246();
+        input = FUN_1FC38();
+        switch (g_C3EE) {
+        case 6:
+            FUN_6423A(g_C3EC, 3);
+            done = 1;
+            break;
+        case 0:
+            if (input == -1) done = 1;
+            if (input == key) {
+                FUN_63B23();
+                done = 1;
+            }
+            break;
+        case 1:
+            if (input == -1 || input == key) done = 1;
+            break;
+        }
+        FUN_1E9D3();
+        key = -1000;
+        switch (g_C3EE) {
+        case 0:
+        case 1:
+        case 2:
+            key = FUN_1DCC9(0, 0, 319, 199, g_4CB6, -1);
+            break;
+        }
+        if (done == 0) {
+            FUN_6395A();
+            FUN_06DC3();
+            FUN_0726C(3);
+        }
+    }
+    FUN_24A57();
+    FUN_22515();
+    FUN_1E9D3();
+    g_9990 = 6;
+    FUN_06E38();
+    g_9C8E = 2;
+    FUN_DBAA0();
+    FUN_9545B(1);
+    FUN_3A631();
+    FUN_45064();
 }
 
 void far FUN_6395A(void)
