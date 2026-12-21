@@ -21,6 +21,7 @@
    FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
    FUN_15F44: reads a word from a picture header or from its associated file.
    FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
+   FUN_16368: finds the bounding rectangle of nonzero picture pixels.
  */
 #include "MOM.H"
 void far FUN_1312F(int p1, int p2)
@@ -465,6 +466,30 @@ void far FUN_16217(void)
 
 void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int height, width, max_y, max_x, size, x, y, pos;
+    char far *pixels;
+
+    width = FUN_07A3D(p1, 0);
+    height = FUN_07A3D(p1, 2);
+    size = height * width;
+    pixels = (char far *)FUN_07F20(p1);
+    *p2 = 1000;
+    *p3 = 1000;
+    max_x = 0;
+    max_y = 0;
+    pos = 16;
+    for (x = 0; x < width; x++) {
+        for (y = 0; y < height; y++) {
+            if (pixels[pos] != 0) {
+                if (*p2 > x) *p2 = x;
+                if (*p3 > y) *p3 = y;
+                if (max_x < x) max_x = x;
+                if (max_y < y) max_y = y;
+            }
+            pos++;
+        }
+    }
+    *p5 = max_y - *p3 + 1;
+    *p4 = max_x - *p2 + 1;
 }
 
