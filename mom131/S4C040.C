@@ -5,6 +5,7 @@
  * FUN_4CFC9 maps an item index to a rectangle using row lengths and grid origins.
  * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
  * FUN_4D0E7 searches successive groups for a record index and returns its position.
+ * FUN_4D14B counts the current player's units and collects their distinct positions into groups.
  * FUN_4D256 groups matching records into an index list and counts them per row.
  * FUN_4D327 sets g_C0C6 to g_C0C8 plus six, capped at six and g_C0C4.
  * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets g_C086.
@@ -436,8 +437,29 @@ int far FUN_4D0E7(int value)
 
 void far FUN_4D14B(void)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0);
+    register int j, found, i;
+    g_C0CA = 0;
+    g_C0C4 = 0;
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == g_BD8C) {
+            g_C0CA++;
+            found = -1;
+            for (j = 0; j < g_C0C4; j++) {
+                if (g_9EC2[i].f_00 == g_C118[j] &&
+                    g_9EC2[i].f_01 == g_C116[j] &&
+                    (g_9EC2[i].f_02 == g_C112[j] || g_9EC2[i].f_14 == 1)) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found == -1) {
+                g_C118[g_C0C4] = g_9EC2[i].f_00;
+                g_C116[g_C0C4] = g_9EC2[i].f_01;
+                g_C112[g_C0C4] = g_9EC2[i].f_02;
+                g_C0C4++;
+            }
+        }
+    }
 }
 
 void far FUN_4D256(void)
