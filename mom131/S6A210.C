@@ -1,7 +1,7 @@
 /*
  * FUN_6A210: fills a battle unit record from unit type unit_types[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
- * FUN_6A2A4: allocates buffers text_buf and unit_abilities and a block from g_998E in g_C1E0.
- * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into g_C17C.
+ * FUN_6A2A4: allocates buffers text_buf and unit_abilities and a block from g_998E in unit_item_picture_buf.
+ * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into unit_figure_picture.
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
  * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
  * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
@@ -32,7 +32,7 @@ void far FUN_6A2A4(void)
 {
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5F0);
-    g_C1E0 = FUN_07E1C(g_998E, 30);
+    unit_item_picture_buf = FUN_07E1C(g_998E, 30);
 }
 
 void far FUN_6A2D5(int p1, int p2)
@@ -52,7 +52,7 @@ void far FUN_6A2D5(int p1, int p2)
     strcat(name, number);
     strcat(name, ".LBX");
     item = (index % 15) * 8 + 2;
-    g_C17C = FUN_08283(name, item, g_998E);
+    unit_figure_picture = FUN_08283(name, item, g_998E);
 }
 
 void far FUN_6A390(int unit, char **names, int *count)
@@ -97,8 +97,8 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     }
     unused = count - 1;
     for (n = 0; n < count; n++) {
-        FUN_13D2C(g_C17C, 2);
-        FUN_13BBB(g_C17C, g_9648);
+        FUN_13D2C(unit_figure_picture, 2);
+        FUN_13BBB(unit_figure_picture, g_9648);
         for (i = 0; i < 5; i++)
             FUN_173E7(g_9648, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {

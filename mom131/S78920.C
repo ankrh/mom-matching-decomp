@@ -26,26 +26,26 @@ int far FUN_78920(int p1)
     if (event_music == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);
-    g_C190 = 0;
-    FUN_78FA1(p1, unit_abilities, &g_C190);
-    if (g_C190 > 8) g_C190 = 8;
+    num_abilities = 0;
+    FUN_78FA1(p1, unit_abilities, &num_abilities);
+    if (num_abilities > 8) num_abilities = 8;
     FUN_1A147(); FUN_7B504();
     done = 0;
     while (!done) {
         FUN_07246(); FUN_1E9D3();
         x = g_C7A6 + 13; y = g_C7A4 + 48;
-        for (i = 0; i < g_C190; i++) {
-            g_C1D0[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
+        for (i = 0; i < num_abilities; i++) {
+            ability_picture_controls[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
             help_regions[i].help_entry = unit_abilities->help_entries[i];
-            g_C1C0[i] = FUN_1DCC9(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
+            ability_name_controls[i] = FUN_1DCC9(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
             x = g_C7A6 + 13;
             if (i != 0) { if (i % 2 == 1) y += 17; else x += 115; } else x += 115;
         }
-        bottom = g_C7A4 + ((g_C190 + 1) / 2) * 17 + 49;
+        bottom = g_C7A4 + ((num_abilities + 1) / 2) * 17 + 49;
         cancel = FUN_1DCC9(0, 0, 319, 199, "\033", -1);
         input = FUN_1FC38();
-        for (i = 0; i < g_C190; i++) {
-            if (g_C1D0[i] == input || g_C1C0[i] == input) { done = -1; break; }
+        for (i = 0; i < num_abilities; i++) {
+            if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }
         if (input == cancel) done = -1;
         if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); FUN_0726C(1); }
@@ -63,7 +63,7 @@ void far FUN_78C3C(void)
     owner = unit_list[g_C7A8].owner;
     level = unit_list[g_C7A8].level;
     FUN_1278A();
-    bottom = g_C7A4 + ((g_C190 + 1) / 2) * 17 + 49;
+    bottom = g_C7A4 + ((num_abilities + 1) / 2) * 17 + 49;
     FUN_0B250(g_C7A6, g_C7A4, g_C7A6 + 250, bottom);
     FUN_13A01(g_C7A6, g_C7A4, g_C7A2);
     FUN_13913(g_C7A6, bottom, g_C7A0);
@@ -99,7 +99,7 @@ void far FUN_78C3C(void)
     }
     y = g_C7A4 + 48;
     x = g_C7A6 + 13;
-    for (i = 0; i < g_C190; i++) {
+    for (i = 0; i < num_abilities; i++) {
         FUN_13913(x, y, unit_abilities->pictures[i]);
         FUN_0CC63(x + 19, y + 5, unit_abilities->names[i]);
         x = g_C7A6 + 13;

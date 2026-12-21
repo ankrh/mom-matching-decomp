@@ -2912,11 +2912,11 @@ extern void *g_C148;
 extern char g_C146[];
 extern int g_C144, g_C142, g_C140, g_C13E;
 /* S52040.C */
-extern int g_C1E8, g_C1E6, g_C1E4, g_C1E2, g_C1E0, g_C1D0[], g_C1C0[], g_C1BA[], g_C1B4[];
-extern long g_C194[];
+extern int unit_view_x, unit_view_y, unit_view_mode, unit_view_unit, unit_item_picture_buf, ability_picture_controls[], ability_name_controls[], item_picture_controls[], item_name_controls[];
+extern long shown_ability_enchantments[];
 extern struct Ability_List *unit_abilities;
-extern int g_C190, g_C18E, g_C18C, g_C18A, g_C188, g_C186, g_C184, g_C182, g_C180, g_C17E;
-extern int g_C17C, g_C17A, g_C178, g_C176;
+extern int num_abilities, abilities_scroll, first_shown_ability, unit_view_panel_control, unit_view_button_panel_control, unit_view_screen_control, unit_view_ok_control, unit_dismiss_control, ability_up_control, ability_down_control;
+extern int unit_figure_picture, unit_view_first_draw, unit_view_is_hero, unit_view_no_zoom;
 /* S54860.C */
 extern int g_C252, g_C250, g_C24E, g_C24C, g_C24A, g_C248, g_C246, g_C244, g_C242, g_C240, g_C23E;
 extern int *g_C23C;

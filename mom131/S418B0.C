@@ -80,18 +80,18 @@ void far FUN_418B0(void)
         }
     }
     value = ((int *)build_choices)[build_choice_idx];
-    g_C190 = 0;
+    num_abilities = 0;
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         n = ((int *)build_choices)[build_choice_idx] - 100;
         FUN_6A210(n, battle_unit);
-        FUN_5DDD5(n, build_abilities, &g_C190);
+        FUN_5DDD5(n, build_abilities, &num_abilities);
     } else {
         FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
     }
-    g_C18C = 0;
-    g_C18E = 0;
-    if (g_C190 > 9)
-        g_C18E = 1;
+    first_shown_ability = 0;
+    abilities_scroll = 0;
+    if (num_abilities > 9)
+        abilities_scroll = 1;
     FUN_22515();
     FUN_224B9(FUN_41F9F, 1);
     FUN_41D9F();
@@ -233,12 +233,12 @@ void far FUN_41DEC(void)
     }
     FUN_54375();
     if (((int *)build_choices)[build_choice_idx] >= 100) {
-        FUN_54033(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, g_C190, g_C18C);
+        FUN_54033(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
-        for (i = 0; i < g_C190; i++)
+        for (i = 0; i < num_abilities; i++)
             help_regions[i + 38].help_entry = build_abilities->help_entries[i];
     }
     FUN_0DE88(4, 4, 0, 0);
@@ -286,8 +286,8 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = 0x1f0;
         n = value - 100;
         FUN_6A210(n, battle_unit);
-        FUN_5DDD5(n, build_abilities, &g_C190);
-        FUN_54626(g_C190);
+        FUN_5DDD5(n, build_abilities, &num_abilities);
+        FUN_54626(num_abilities);
     } else {
         help_regions[28].help_entry = 0x17a;
         help_regions[29].help_entry = 0x17b;
@@ -305,7 +305,7 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = -1;
         FUN_54626(0);
     }
-    FUN_52AB9(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, g_C190, build_item_picture_buf);
+    FUN_52AB9(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, num_abilities, build_item_picture_buf);
     m = 0;
     k = 0;
     for (i = 0; i < num_build_choices; i++) {
