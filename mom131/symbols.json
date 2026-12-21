@@ -4046,6 +4046,7 @@
   "g_M52C0": {"MAGIC.EXE": "ds:0x52C0"},
   "g_M52C2": {"MAGIC.EXE": "ds:0x52C2"},
   "g_M52C4": {"MAGIC.EXE": "ds:0x52C4"},
+  "g_M52C6": {"MAGIC.EXE": "ds:0x52C6"},
   "g_M52E4": {"MAGIC.EXE": "ds:0x52E4"},
   "g_M52E8": {"MAGIC.EXE": "ds:0x52E8"},
   "g_M52EA": {"MAGIC.EXE": "ds:0x52EA"},

@@ -2009,6 +2009,7 @@ extern int g_M8EA2;
 extern int g_M8EAC;
 extern int g_M8EAE;
 extern int g_M52C2;
+extern int g_M52C6[];
 extern int g_M52E4;
 extern int g_M52E8;
 extern int g_M52EA;
