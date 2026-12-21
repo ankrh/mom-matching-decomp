@@ -334,7 +334,7 @@ void far FUN_4C732(void)
             if (race >= 15)
                 strcpy(g_BFBC, g_1EE4[race - 21]);
             else
-                strcpy(g_BFBC, g_1D86[race].f_00);
+                strcpy(g_BFBC, race_types[race].name);
             strcat(g_BFBC, " ");
             strcat(g_BFBC, unit_types[type].name);
         } else {

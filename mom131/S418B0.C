@@ -10,7 +10,7 @@
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
-   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D86 forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
+   FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its race_types forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
 void *g_BFF2;
@@ -360,8 +360,8 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     for (i = 0; i < 0x24; i++) {
         found = 0;
         if (building_data[i].building_1_or_terrain == need_of || building_data[i].building_2 == need_of) {
-            for (k = 0; k < g_1D86[race].f_02; k++) {
-                if (g_1D86[race].f_04[k] == i) {
+            for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
+                if (race_types[race].forbidden_buildings[k] == i) {
                     found = 1;
                     break;
                 }
@@ -446,8 +446,8 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
     for (i = 1; i < 0x24 && n < 20; i++) {
         found = 0;
         if (city_list[city].buildings[i] == -1 || city_list[city].buildings[i] == 2) {
-            for (k = 0; k < g_1D86[race].f_02; k++) {
-                if (g_1D86[race].f_04[k] == i) {
+            for (k = 0; k < race_types[race].num_forbidden_buildings; k++) {
+                if (race_types[race].forbidden_buildings[k] == i) {
                     found = 1;
                     break;
                 }
@@ -567,8 +567,8 @@ int far FUN_42CB8(int p1, int p2)
     result = -1;
     if (city_list[g_9644].buildings[building_data[building].building_1_or_terrain] != 1
         || city_list[g_9644].buildings[building_data[building].building_2] != 1) {
-        for (j = 0; j < g_1D86[race].f_02; j++)
-            allowed[g_1D86[race].f_04[j]] = 0;
+        for (j = 0; j < race_types[race].num_forbidden_buildings; j++)
+            allowed[race_types[race].forbidden_buildings[j]] = 0;
         for (i = 0; i < 50; i++) {
             for (j = 0; j < 36; j++) {
                 if (building_data[j].building_1_or_terrain > 100) {

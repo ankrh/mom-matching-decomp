@@ -2115,7 +2115,7 @@
   "g_0170": {"WIZARDS.EXE": "ds:0x170"},
   "unit_types": {"WIZARDS.EXE": "ds:0x19C"},
   "g_1D74": {"WIZARDS.EXE": "ds:0x1D74"},
-  "g_1D86": {"WIZARDS.EXE": "ds:0x1D86"},
+  "race_types": {"WIZARDS.EXE": "ds:0x1D86"},
   "g_1ED6": {"WIZARDS.EXE": "ds:0x1ED6"},
   "g_1EDA": {"WIZARDS.EXE": "ds:0x1EDA"},
   "g_1EE0": {"WIZARDS.EXE": "ds:0x1EE0"},

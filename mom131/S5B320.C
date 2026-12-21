@@ -205,7 +205,7 @@ void far FUN_5B9BC(void)
     x = 30;
     y = 50;
     FUN_0B2A7();
-    help_regions[0].help_entry = g_1D86[city_list[g_9644].race].f_16 + 0x1f8;
+    help_regions[0].help_entry = race_types[city_list[g_9644].race].house_type + 0x1f8;
     FUN_1278A();
     FUN_13913(x, y, g_953E);
     FUN_CA3D8(g_9644, x + 185, y + 30);
@@ -216,7 +216,7 @@ void far FUN_5B9BC(void)
         FUN_5BC64(i, &x1, &y1, &x2, &y2);
         FUN_49959(x1, y1, g_C2AC[i], 1);
     }
-    race = g_1D86[city_list[g_9644].race].f_16;
+    race = race_types[city_list[g_9644].race].house_type;
     count = FUN_BFEC5(g_9644);
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
@@ -240,7 +240,7 @@ void far FUN_5B9BC(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(19);
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0CC63(x + 6, y + 23, g_1D86[city_list[g_9644].race].f_00);
+    FUN_0CC63(x + 6, y + 23, race_types[city_list[g_9644].race].name);
 }
 
 void far FUN_5BC07(void)

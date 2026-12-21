@@ -383,8 +383,8 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                     FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1EE4[race - 21]);
                     w = FUN_0E26A(g_1EE4[race - 21]);
                 } else {
-                    FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1D86[race].f_00);
-                    w = FUN_0E26A(g_1D86[race].f_00);
+                    FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, race_types[race].name);
+                    w = FUN_0E26A(race_types[race].name);
                 }
                 FUN_0CC63(xoff + g_C1E8 + w + 0x38, g_C1E6 + 0xb, unit_types[t].name);
             } else {

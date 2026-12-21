@@ -678,7 +678,7 @@ void far FUN_3BE07(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0x13);
     FUN_0C54E(1, 0xF, 0, 0);
-    strcpy(g_BFBC, g_1D86[city_list[g_9644].race].f_00);
+    strcpy(g_BFBC, race_types[city_list[g_9644].race].name);
     if (g_9998->f_24 == 2 && g_9998->f_28 == g_9644) {
         g_BC06 = 0x300;
         strcat(g_BFBC, " (Plague)");
@@ -1011,8 +1011,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         frames = FUN_13DBE(g_92B8[36]);
         break;
     case 2:
-        frame0 = FUN_13DA9(g_92B8[g_1D86[city_list[p1].race].f_16 + 37]);
-        frames = FUN_13DBE(g_92B8[g_1D86[city_list[p1].race].f_16 + 37]);
+        frame0 = FUN_13DA9(g_92B8[race_types[city_list[p1].race].house_type + 37]);
+        frames = FUN_13DBE(g_92B8[race_types[city_list[p1].race].house_type + 37]);
         break;
     case 35:
         frame0 = FUN_13DA9(g_9D18);
@@ -1034,8 +1034,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
             FUN_13BBB(g_92B8[36], image);
             break;
         case 2:
-            FUN_13D2C(g_92B8[g_1D86[city_list[p1].race].f_16 + 37], i);
-            FUN_13BBB(g_92B8[g_1D86[city_list[p1].race].f_16 + 37], image);
+            FUN_13D2C(g_92B8[race_types[city_list[p1].race].house_type + 37], i);
+            FUN_13BBB(g_92B8[race_types[city_list[p1].race].house_type + 37], image);
             break;
         case 35:
             FUN_13D2C(g_9D18, i);
@@ -1064,8 +1064,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         FUN_13BBB(g_92B8[36], image);
         break;
     case 2:
-        FUN_13D2C(g_92B8[g_1D86[city_list[p1].race].f_16 + 37], frame0);
-        FUN_13BBB(g_92B8[g_1D86[city_list[p1].race].f_16 + 37], image);
+        FUN_13D2C(g_92B8[race_types[city_list[p1].race].house_type + 37], frame0);
+        FUN_13BBB(g_92B8[race_types[city_list[p1].race].house_type + 37], image);
         break;
     case 35:
         FUN_13D2C(g_9D18, frame0);

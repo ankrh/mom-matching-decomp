@@ -51,7 +51,7 @@ struct Unit_Type {
     unsigned char ability_strength;
     unsigned char movement_flags;
     char pad19;
-    int immunities;           /* Lucky and each immunity (g_3B80), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the g_1D86 adjective */
+    int immunities;           /* Lucky and each immunity (g_3B80), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
     signed char spell_abilities;
     char pad1D;
     int abilities;
@@ -277,13 +277,13 @@ struct s_9BE8 {
     char f_02;
     unsigned char f_03;
 };
-struct s_1D86 {
-    char *f_00;
-    int f_02;
-    int f_04[7];
-    int f_12;
-    int f_14;
-    int f_16;
+struct Race_Type {
+    char *name;
+    int num_forbidden_buildings;
+    int forbidden_buildings[7];                /* building_data indices */
+    int outpost_growth;                   /* percent added to an outpost's chance to grow */
+    int population_growth;                   /* added to a city's growth points, -2 .. +2 */
+    int house_type;                   /* 0 normal houses, 1 tree houses, 2 mud huts */
 };
 struct City_Data {
     char pad0[0x0E];

@@ -93,7 +93,7 @@ void far FUN_D89F0(int x, int y, int plane)
                     found = 1;
                 }
             }
-            b = g_1D86[city_list[i].race].f_16;
+            b = race_types[city_list[i].race].house_type;
             if (b == 1)
                 b = 2;
             else if (b == 2)

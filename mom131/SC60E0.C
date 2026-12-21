@@ -27,7 +27,7 @@
    *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
    *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
-   *            g_9324 picture of its g_1D86 kind, between FUN_0B250 and FUN_0B2A7.
+   *            g_9324 picture of its race_types kind, between FUN_0B250 and FUN_0B2A7.
    * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
@@ -753,7 +753,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
     register int sy;
 
     g_92B4 = 0;
-    plane = g_1D86[city_list[player].race].f_16;
+    plane = race_types[city_list[player].race].house_type;
     for (row = 1; row < 15; row++) {
         for (col = 0; col < 23; col++) {
             sy = (row - 1) * 5;
@@ -1096,7 +1096,7 @@ void far FUN_C8765(int player, int extra)
     }
 
     if (FUN_ED62B(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
-        || g_1D86[city_list[player].race].f_16 == 1) {
+        || race_types[city_list[player].race].house_type == 1) {
         count1 = FUN_0FFA8(20) + 80;
     } else {
         count1 = FUN_0FFA8(8) + FUN_0FFA8(8) + 5;
@@ -1386,7 +1386,7 @@ void far FUN_CA4E5(int player, int x, int y)
         FUN_13D2C(g_9360, 0);
         for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9360);
     }
-    k = g_1D86[city_list[player].race].f_16;
+    k = race_types[city_list[player].race].house_type;
     FUN_13D2C(g_9324[k][1], 0);
     FUN_13A01(x + 0x1E, y + 0x1E, g_9324[k][1]);
     FUN_0B2A7();

@@ -697,7 +697,7 @@ extern struct Unit_Type magic_exe_unit_types[];
 extern int g_M1DE4[];
 extern struct s_M1DF6 g_M1DF6[];
 extern int g_1D74[];
-extern struct s_1D86 g_1D86[];
+extern struct Race_Type race_types[];
 extern char *g_1EE4[];
 extern int g_1F18[];
 extern int g_1F58[];
