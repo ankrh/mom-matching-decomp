@@ -1,6 +1,7 @@
 /*
  * FUN_4E4C0: wraps x to 0..59, sets *px/*py to the view origin around (x, y) (x - 6 wrapped, y - 5 clamped to 0..30), copies it to g_974C/g_974A (and *20/*18 to g_9748/g_9746), then redraws via FUN_4E310, FUN_4E3F2 and FUN_4DCE7.
  * FUN_4E57D: like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2 (clamped to 0..35), copied to g_974C/g_974A and g_9748/g_9746, then the same redraw.
+ * FUN_4E61C: sets the origin around (x, y) using half the supplied width and height, wrapping nonpositive x origins.
  */
 #include "MOM.H"
 void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
@@ -61,9 +62,19 @@ void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
     FUN_4DCE7(*px, *py, plane);
 }
 
-void far FUN_4E61C(int * p1, int * p2, int p3, int p4, int p5, int p6)
+void far FUN_4E61C(int *px, int *py, int x, int y, int width, int height)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int tx;
+    int ty;
+
+    ty = y;
+    tx = x - width / 2;
+    if (tx > 0)
+        *px = tx;
+    else
+        *px = (tx + 60) % 60;
+    ty = y - height / 2;
+    *py = ty;
 }
 
 void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
