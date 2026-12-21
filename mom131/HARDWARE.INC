@@ -2,6 +2,7 @@
 ; function numbers, and the video memory's segment. Each has one name here, which every file that
 ; needs it includes (INCLUDE HARDWARE.INC).
 
+; BIOS keyboard functions (INT_KEYBOARD, number in AH)
 ; DOS IOCTL subfunctions (INT_DOS, AH = DOS_IOCTL, number in AL)
 DOS_IOCTL_GET_INFO EQU 00h      ; get device information of handle BX: DX
 DOS_IOCTL_OUT_STATUS EQU 07h    ; get output status of handle BX: AL = FFh ready, 0 not ready
@@ -68,6 +69,7 @@ VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels
 VGA_ROW_PARAS   EQU VGA_ROW_BYTES / 16 ; paragraphs per screen row (5): row y starts at segment
                                 ; page + y * VGA_ROW_PARAS
 VGA_SCREEN_ROWS EQU 200         ; pixel rows of the 320x200 screen
+VGA_SCREEN_COLUMNS EQU 320      ; pixel columns of the 320x200 screen
 VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plane (16000)
 VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
                                 ; at VGA_SEGMENT + n * VGA_PAGE_PARAS, at CRTC address n * 4000h
@@ -140,3 +142,73 @@ EMS_FRAME_PAGES EQU 4           ; 16K physical pages in the page frame, numbered
 EMS_PAGE_SIZE   EQU 4000h       ; bytes of a logical or physical page (16K)
 GC_BM_CPU       EQU 0FFh        ; bit mask: every bit from the CPU, the BIOS default
 KEYBOARD_READ   EQU 00h         ; wait for a keystroke and take it from the buffer: AH = scan code,
+KEYBOARD_READ_EXT EQU 10h       ; KEYBOARD_READ for the enhanced (101-key) keyboard: also F11, F12
+KEYBOARD_PEEK_EXT EQU 11h       ; enhanced keyboard: is a keystroke waiting? ZF clear and AX = the
+KEY_GREY_ASCII  EQU 0E0h        ; AL of the grey cursor keys, apart from the keypad's
+KEY_ESC         EQU 011Bh       ; Esc
+KEY_BACKSPACE   EQU 0E08h       ; Backspace
+KEY_TAB         EQU 0F09h       ; Tab
+KEY_ENTER       EQU 1C0Dh       ; Enter
+KEY_KEYPAD_ENTER EQU 0E00Dh     ; the keypad's Enter
+KEY_SHIFT_8     EQU 092Ah       ; '*' on the main keyboard's 8 key
+KEY_CTRL_S      EQU 1F13h       ; Ctrl+S
+KEY_F1          EQU 3B00h       ; F1; F2 to F10 follow, scan codes 3Ch to 44h
+KEY_F2          EQU 3C00h
+KEY_F3          EQU 3D00h
+KEY_F4          EQU 3E00h
+KEY_F5          EQU 3F00h
+KEY_F6          EQU 4000h
+KEY_F7          EQU 4100h
+KEY_F8          EQU 4200h
+KEY_F9          EQU 4300h
+KEY_F10         EQU 4400h
+KEY_F11         EQU 8500h       ; F11 (enhanced keyboard)
+KEY_F12         EQU 8600h       ; F12 (enhanced keyboard)
+KEY_GREY_HOME   EQU 47E0h       ; the grey keys between the main keys and the keypad
+KEY_GREY_UP     EQU 48E0h
+KEY_GREY_PGUP   EQU 49E0h
+KEY_GREY_LEFT   EQU 4BE0h
+KEY_GREY_RIGHT  EQU 4DE0h
+KEY_GREY_END    EQU 4FE0h
+KEY_GREY_DOWN   EQU 50E0h
+KEY_GREY_PGDN   EQU 51E0h
+KEY_GREY_INS    EQU 52E0h
+KEY_GREY_DEL    EQU 53E0h
+KEY_CTRL_LEFT   EQU 7300h       ; Ctrl with a keypad cursor key (Num Lock off)
+KEY_CTRL_RIGHT  EQU 7400h
+KEY_CTRL_END    EQU 7500h
+KEY_CTRL_PGDN   EQU 7600h
+KEY_CTRL_HOME   EQU 7700h
+KEY_CTRL_PGUP   EQU 8400h
+KEY_CTRL_UP     EQU 8D00h
+KEY_CTRL_DOWN   EQU 9100h
+KEY_CTRL_GREY_LEFT EQU 73E0h    ; Ctrl with a grey arrow key
+KEY_CTRL_GREY_RIGHT EQU 74E0h
+KEY_CTRL_GREY_UP EQU 8DE0h
+KEY_CTRL_GREY_DOWN EQU 91E0h
+SCAN_HOME       EQU 47h         ; 7, Home
+SCAN_UP         EQU 48h         ; 8, Up
+SCAN_PGUP       EQU 49h         ; 9, PgUp
+SCAN_KEYPAD_MINUS EQU 4Ah       ; -
+SCAN_LEFT       EQU 4Bh         ; 4, Left
+SCAN_KEYPAD_5   EQU 4Ch         ; 5
+SCAN_RIGHT      EQU 4Dh         ; 6, Right
+SCAN_KEYPAD_PLUS EQU 4Eh        ; +
+SCAN_END        EQU 4Fh         ; 1, End
+SCAN_DOWN       EQU 50h         ; 2, Down
+SCAN_PGDN       EQU 51h         ; 3, PgDn
+MOUSE_RESET     EQU 00h         ; reset the driver: AX = FFFFh if one is installed, else 0
+MOUSE_GET_STATE EQU 03h         ; BX = buttons down (MOUSE_BUTTON_*), CX = x, DX = y
+MOUSE_SET_POSITION EQU 04h      ; move the pointer to x CX, y DX
+MOUSE_SET_X_RANGE EQU 07h       ; keep the pointer's x within CX to DX
+MOUSE_SET_Y_RANGE EQU 08h       ; keep the pointer's y within CX to DX
+MOUSE_SET_HANDLER EQU 0Ch       ; have the driver far call ES:DX on the events of mask CX
+MOUSE_SWAP_HANDLER EQU 14h      ; MOUSE_SET_HANDLER, returning the old handler in ES:DX, its mask in CX
+MOUSE_SOFT_RESET EQU 21h        ; reset the driver's state, its handler too, but not the hardware
+MOUSE_BUTTON_LEFT EQU 01h       ; buttons (BX): left button down
+MOUSE_BUTTON_RIGHT EQU 02h      ; buttons (BX): right button down
+MOUSE_EV_MOVE   EQU 01h         ; handler event mask: the pointer moved
+MOUSE_EV_LEFT_DOWN EQU 02h      ; handler event mask: left button pressed
+MOUSE_EV_RIGHT_DOWN EQU 08h     ; handler event mask: right button pressed
+MOUSE_EV_MIDDLE_DOWN EQU 20h    ; handler event mask: middle button pressed
+MOUSE_X_SCALE   EQU 2           ; in the 320-pixel modes the driver counts x in half pixels, 0-639
