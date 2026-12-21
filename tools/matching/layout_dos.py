@@ -10,8 +10,8 @@ Each FILE (default: every S*.C of the version) is laid out in place; a matched r
 compiled length is not its length in the executable is reported, and the routines after it are
 left where they fall. An inventory entry inside a matched routine's compiled extent is taken to be
 part of it and gets no placeholder, as does one shorter than the shortest routine BCC compiles,
-which is left to the routine before it; a routine the file defines counts even where the
-inventory does not list it.
+which is left to the routine before it; a matched routine counts even where the inventory does
+not list it, and a placeholder where it does not (an entry an earlier inventory found) is removed.
 """
 import argparse
 import json
@@ -90,6 +90,10 @@ def lay_out(text, mom_h, name, start, end, entries, matched, bcc):
         if n not in matched and [l.strip() for l in lines[i + 1:j + 1]] == ['{', '}'] \
                 and types(lines[i]) != types(signature(n, mom_h)):
             lines[i] = signature(n, mom_h)
+    for n, at, i, j in reversed(definitions(lines)):   # placeholders the inventory dropped
+        if n not in matched and at not in entries and \
+                all(FILL.match(l) for l in lines[i + 2:j]) and lines[i + 1].strip() == '{':
+            del lines[i:j + 1 + (j + 1 < len(lines) and not lines[j + 1].strip())]
     have = definitions(lines)
     sizes = build('\n'.join(lines), mom_h, name, bcc)
     problems = []

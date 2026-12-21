@@ -97,10 +97,6 @@ int far FUN_09476(int handle, long position, int mode)
 
 void far FUN_0948C(int p1)
 {
-}
-
-void far FUN_09491(void)
-{
-    __emit__(0, 0, 0);
+    __emit__(0, 0, 0, 0, 0, 0, 0, 0);
 }
 
