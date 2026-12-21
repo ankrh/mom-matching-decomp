@@ -12,6 +12,7 @@
    FUN_071FA: returns without doing anything.
    FUN_071FF: plays sound g_9414 when g_BD9E is 1.
    FUN_07215: plays sound g_941A when g_BD9E is 1.
+   FUN_0722B: plays sound g_9414 when g_BD9E is 1.
  */
 #include "MOM.H"
 void far FUN_068C7(void)
@@ -289,7 +290,8 @@ void far FUN_07215(void)
 
 void far FUN_0722B(void)
 {
-    __emit__(PAD16, 0);
+    if (g_BD9E == 1)
+        FUN_2467B(g_9414);
 }
 
 void far FUN_07241(void)
