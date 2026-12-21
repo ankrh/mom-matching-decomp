@@ -22,7 +22,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     int list[9];
     register int i;
     register int chosen;
-    g_9446 = 1;
+    group_newly_selected = 1;
     FUN_48876(p1, p4, p5, p6);
     if (num_cur_group_units == 0) return 0;
     FUN_486FD();

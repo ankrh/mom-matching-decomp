@@ -1,7 +1,7 @@
 /*
  * FUN_F2710: picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
- *            g_939A, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).
- * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with g_939A, steps the animation
+ *            combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).
+ * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with combat_tile_pictures, steps the animation
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
  *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
@@ -35,7 +35,7 @@ int far FUN_F2710(int kind, int alt)
         strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
     handle = FUN_07D1E(emm_page_frame, 1);
     for (i = 0; i < 0x30; i++)
-        g_939A[i] = FUN_08283(name, i, emm_page_frame);
+        combat_tile_pictures[i] = FUN_08283(name, i, emm_page_frame);
     for (i = 0; i < 5; i++)
         terrain_decoration_pictures[i] = FUN_08283(name, i + 0x30, emm_page_frame);
     for (i = 0; i < 5; i++)
@@ -69,7 +69,7 @@ void far FUN_F2840(void)
             if (tile >= 0x38)
                 tile = (col + row) & 3;
             if (tile < 0x30)
-                FUN_13A01(x, y, g_939A[tile]);
+                FUN_13A01(x, y, combat_tile_pictures[tile]);
         }
     }
     g_7076 = (g_7076 + 1) % 5;

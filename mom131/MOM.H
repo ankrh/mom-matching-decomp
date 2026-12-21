@@ -2765,16 +2765,16 @@ extern int g_948E, g_948C, g_948A, g_9488, g_9486, g_9484, g_9482, g_9480, g_947
 extern char g_9472[];
 extern int g_9470, g_946E, g_946C, g_946A, g_9468;
 extern char g_9462[];
-extern int g_9460, g_9454[], g_9452;
+extern int spell_book_screen_picture, realm_bar_segment_pictures[], spell_book_page_picture;
 extern char g_944E[];
 /* M05A00.C */
 extern char g_M5C6E[];
 /* S38AB0.C */
-extern int g_944C, g_944A, g_9448, g_9446, g_9444, g_9442, g_943A[], g_942E[], g_942C;
+extern int g_944C, g_944A, g_9448, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], g_942C;
 extern char g_9426[], g_9421[], g_941C[];
 extern int g_941A;
 extern char g_9416[];
-extern int g_9414;
+extern int button_click_sound;
 /* I060B0.C */
 extern char g_I236C[];
 extern int g_I236A;
@@ -2805,7 +2805,7 @@ extern char shown_item_attributes[];
 extern int shown_item_picture;
 extern char shown_item_name[];
 /* S38AB0.C */
-extern int g_939A[];
+extern int combat_tile_pictures[];
 /* M05A00.C */
 extern char g_M5BBA[];
 /* S38AB0.C */
@@ -2830,9 +2830,9 @@ extern int load_control;
 extern struct Ai_Landmass_Plan ai_landmass_plans[];
 /* S38AB0.C */
 extern struct Building_Type far *building_data;
-extern int g_938A, g_9388, g_9386, g_9384, g_9382, g_9380, g_937E, g_937C, g_937A, g_9378, g_9376;
-extern int g_9374, g_9372, g_9370, g_936E, g_936C, g_936A, g_9368, g_9366, g_9364, g_9362, g_9360;
-extern int g_935E, g_935C, g_935A, g_9358, g_9356, g_9354, natures_eye_picture, inspirations_picture, prosperity_picture, consecration_picture, wall_of_fire_picture;
+extern int myrror_city_backdrop_picture, myrror_city_hills_picture, myrror_city_mountain_picture, myrror_city_plains_picture, myrror_heavenly_light_picture, myrror_cloud_of_shadow_picture, myrror_chaos_rift_picture, arcanus_city_plains_picture, myrror_city_ocean_picture, myrror_city_river_picture, arcanus_city_backdrop_picture;
+extern int small_flying_fortress_picture, small_gaias_blessing_picture, g_9370, small_cursed_lands_picture, arcanus_city_river_picture, arcanus_city_ocean_picture, arcanus_city_hills_picture, arcanus_city_mountain_picture, arcanus_cloud_of_shadow_picture, arcanus_heavenly_light_picture, arcanus_chaos_rift_picture;
+extern int small_famine_picture, death_ward_picture, chaos_ward_picture, nature_ward_picture, life_ward_picture, sorcery_ward_picture, natures_eye_picture, inspirations_picture, prosperity_picture, consecration_picture, wall_of_fire_picture;
 extern char g_9348[];
 extern int wall_of_darkness_picture, city_ground_picture;
 extern char g_9342[];

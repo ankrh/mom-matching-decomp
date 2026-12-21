@@ -38,8 +38,8 @@ void far FUN_932C0(register int mode)
     FUN_15BC0("book", 1);
     FUN_07CC2(g_998E);
     color = FUN_07E1C(g_998E, 0x708);
-    g_9454[9] = FUN_08283("scroll", 7, g_998E);
-    g_9454[8] = FUN_08283("scroll", 8, g_998E);
+    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, g_998E);
+    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, g_998E);
     for (i = 0; i < 4; i++) {
         FUN_1278A();
         FUN_1295D();
@@ -50,7 +50,7 @@ void far FUN_932C0(register int mode)
         FUN_94AA1(page, color, 1);
         FUN_1530B(0x19, -20, color);
         if (page != 0 && spell_book_mode > 1)
-            FUN_13913(0xF, 9, g_9454[9]);
+            FUN_13913(0xF, 9, realm_bar_segment_pictures[9]);
         if (mode == 1)
             page = cur_spell_book_page + 3;
         else if (mode == 0)
@@ -60,7 +60,7 @@ void far FUN_932C0(register int mode)
         FUN_94AA1(page, color, 0);
         FUN_1530B(0xAD, -20, color);
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
-            FUN_13913(0x121, 9, g_9454[8]);
+            FUN_13913(0x121, 9, realm_bar_segment_pictures[8]);
         if (mode == 0)
             FUN_15F2C(3 - i);
         FUN_15C35();
@@ -139,14 +139,14 @@ void far FUN_93854(void)
     FUN_0F4D3(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
     FUN_07CC2(g_998E);
     color = FUN_07E1C(g_998E, 0x708);
-    g_9454[9] = FUN_08283("scroll", 7, g_998E);
-    g_9454[8] = FUN_08283("scroll", 8, g_998E);
+    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, g_998E);
+    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, g_998E);
     FUN_1295D();
     if (spell_book_mode > 1) {
         if (cur_spell_book_page != 0)
-            FUN_13913(0xF, 9, g_9454[9]);
+            FUN_13913(0xF, 9, realm_bar_segment_pictures[9]);
         if (cur_spell_book_page != num_spell_book_pages && num_spell_book_pages - 2 > cur_spell_book_page)
-            FUN_13913(0x121, 9, g_9454[8]);
+            FUN_13913(0x121, 9, realm_bar_segment_pictures[8]);
     }
     FUN_94AA1(cur_spell_book_page, color, 1);
     FUN_1530B(0x19, -20, color);
@@ -244,9 +244,9 @@ int far FUN_93B00(int spell, int mode)
         FUN_0F31B(10, 11);
         FUN_0F31B(0, 0);
         FUN_90E8B(2, 4);
-        g_9460 = FUN_08266("Scroll", 6, g_998E);
+        spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
         FUN_1278A();
-        FUN_13913(0, 0, g_9460);
+        FUN_13913(0, 0, spell_book_screen_picture);
         FUN_1291A();
         FUN_12778();
         found = 0;
@@ -475,9 +475,9 @@ void far FUN_946DC(void)
     FUN_90E8B(2, 4);
     cur_spell_book_page = g_9448;
     spell_book_mode = 2;
-    g_9460 = FUN_08266("Scroll", 6, g_998E);
+    spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
     FUN_1278A();
-    FUN_13913(0, 0, g_9460);
+    FUN_13913(0, 0, spell_book_screen_picture);
     FUN_1291A();
     FUN_12778();
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
@@ -681,9 +681,9 @@ int far FUN_95103(void)
             done++;
     if (done == 0)
         return 0;
-    g_9460 = FUN_08266("Scroll", 6, g_998E);
+    spell_book_screen_picture = FUN_08266("Scroll", 6, g_998E);
     FUN_1278A();
-    FUN_13913(0, 0, g_9460);
+    FUN_13913(0, 0, spell_book_screen_picture);
     FUN_1291A();
     FUN_90E8B(2, 4);
     FUN_181FC(1, &standard_mouse_regions[0]);

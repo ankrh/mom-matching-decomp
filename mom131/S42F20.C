@@ -2,10 +2,10 @@
  * FUN_42F20: the overland map's input loop: until done, re-creates the controls and hotkeys and
  *   handles the key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
  * FUN_44287: sets its controls and group_unit_controls[0..8] to -1000, re-creates them via FUN_448C7 (or
- *   next_turn_control via FUN_1DCC9 if g_9444 is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
+ *   next_turn_control via FUN_1DCC9 if all_units_moved is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
  *   FUN_446DA and FUN_443D1.
  * FUN_443D1: sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0 (special_action_control's
- *   by special_action), else sets them to -1000 and, if g_9444 is 0, sets wait_control again from FUN_1DB79.
+ *   by special_action), else sets them to -1000 and, if all_units_moved is 0, sets wait_control again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
  *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by special_action), else to -1.
  * FUN_446DA: sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4.
@@ -16,7 +16,7 @@
  *   g_974C, g_974A and g_BD8C.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
- * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and g_9444 == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
+ * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and all_units_moved == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
  *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
@@ -346,7 +346,7 @@ void far FUN_42F20(void)
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 1, 0, 0);
             FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_44956();
-            if (g_9444 == 1) {
+            if (all_units_moved == 1) {
                 FUN_4E310();
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
                 redraw = 1;
@@ -366,7 +366,7 @@ void far FUN_42F20(void)
                 FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 8, 0, 0);
                 FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                 FUN_44956();
-                if (g_9444 == 1) {
+                if (all_units_moved == 1) {
                     redraw = 1;
                 }
                 break;
@@ -392,7 +392,7 @@ void far FUN_42F20(void)
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 4, 0, 0);
             FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_44956();
-            if (g_9444 == 1) {
+            if (all_units_moved == 1) {
                 redraw = 1;
                 FUN_4E310();
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -404,7 +404,7 @@ void far FUN_42F20(void)
             FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 5, 0, 0);
             FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
             FUN_44956();
-            if (g_9444 == 1) {
+            if (all_units_moved == 1) {
                 FUN_4E310();
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
                 redraw = 1;
@@ -454,7 +454,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == next_turn_control || (g_912A > 0 && g_BD8C + 1 != g_912A) ||
-            (g_9444 == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
+            (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
             FUN_071FF();
             FUN_96496(g_BD8C, &b38, &b36, &b3A);
             redraw = 1;
@@ -564,7 +564,7 @@ void far FUN_42F20(void)
                 }
             } else {
                 g_C088 = 1;
-                if (g_9444 == 0) {
+                if (all_units_moved == 0) {
                     x = (g_BD8A + g_9750) % 60;
                     y = g_BD88 + g_974E;
                     if (FUN_49009(x, y, g_BD86) == 0) {
@@ -601,11 +601,11 @@ void far FUN_42F20(void)
                         g_BD84 = unit_list[unit].x;
                         g_BD82 = unit_list[unit].y;
                         FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, wx, wy);
-                        if (g_9444 == 1) {
-                            g_9444 = 0;
+                        if (all_units_moved == 1) {
+                            all_units_moved = 0;
                         }
                         FUN_4D9ED();
-                        g_9442 = 0;
+                        group_blink_frame = 0;
                         FUN_4E310();
                         FUN_4E3F2();
                         FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
@@ -749,7 +749,7 @@ void far FUN_44287(void)
     }
     if (num_cur_group_units > 0) {
         FUN_448C7();
-    } else if (g_9444 == 1) {
+    } else if (all_units_moved == 1) {
         next_turn_control = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
     }
     if (g_BD8A == g_974C && g_BD88 == g_974A) {
@@ -788,7 +788,7 @@ void far FUN_443D1(void)
         patrol_control = -1000;
         wait_control = -1000;
         special_action_control = -1000;
-        if (g_9444 == 0) {
+        if (all_units_moved == 0) {
             wait_control = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
         }
     }
@@ -928,7 +928,7 @@ void far FUN_449C0(int dir)
     if (count <= 0) {
         return;
     }
-    if (g_9444 != 0) {
+    if (all_units_moved != 0) {
         return;
     }
     switch (dir) {

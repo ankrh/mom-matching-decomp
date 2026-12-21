@@ -4,7 +4,7 @@
  * FUN_4A5FE: at screen position (58, 30) calls FUN_4DB8C, gets a map position from FUN_4E61C
  *   for (g_BD8A + 6) % 60, g_BD88 + 5, and draws it with FUN_D37D3 on plane g_BD86 with minimap_picture.
  * FUN_4A662: draws gold, food, mana and active global effects, and sets their help regions.
- * FUN_4AB36: sets a help region and draws graphics when g_9444 is 1.
+ * FUN_4AB36: sets a help region and draws graphics when all_units_moved is 1.
  * FUN_4AB89: sets shortage_flash to -1.
  * FUN_4AB94: sets shortage_flash to 0.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by special_action.
@@ -106,7 +106,7 @@ void far FUN_4A662(void)
 void far FUN_4AB36(void)
 {
     help_regions[11].help_entry = -1;
-    if (g_9444 == 1) {
+    if (all_units_moved == 1) {
         help_regions[11].help_entry = 0xe5;
         FUN_13913(0xf0, 0xad, g_952C);
         FUN_4D9E2();

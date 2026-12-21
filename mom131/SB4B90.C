@@ -10,7 +10,7 @@
    FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3)
    and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
    FUN_B518E: loads the same g_998E/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
-   from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with g_9454[i], then
+   from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with realm_bar_segment_pictures[i], then
    calls FUN_0F4C8.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
    and wizard_records[0].f_4E reduced by FUN_98189 only when g_CA28 is over 0x13.
@@ -223,7 +223,7 @@ void far FUN_B518E(void)
     work_picture_buf1 = FUN_07E1C(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = FUN_07E1C(g_998E, 4);
-        FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
+        FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     FUN_0F4C8();
 }

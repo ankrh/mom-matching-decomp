@@ -43,8 +43,8 @@ void far FUN_389F2(void)
     value = 1000L;
     if (!FUN_1130D())
         FUN_0FF48(value);
-    g_9444 = 0;
-    g_9446 = 1;
+    all_units_moved = 0;
+    group_newly_selected = 1;
     FUN_4D9ED();
     g_BD86 = 0;
     for (i = 0; i < city_count; i++)

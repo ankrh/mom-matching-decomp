@@ -142,8 +142,8 @@ void far FUN_4C040(void)
                 cur_unit = army_list_units[i];
                 g_BD86 = unit_list[cur_unit].plane;
                 FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
-                if (g_9444 == 1)
-                    g_9444 = 0;
+                if (all_units_moved == 1)
+                    all_units_moved = 0;
                 g_BD84 = unit_list[cur_unit].x;
                 g_BD82 = unit_list[cur_unit].y;
                 done = 1;
@@ -190,8 +190,8 @@ void far FUN_4C040(void)
                 cur_unit = wizard_records[g_BD8C].heroes[i].unit_idx;
                 g_BD86 = unit_list[cur_unit].plane;
                 FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[cur_unit].x, unit_list[cur_unit].y);
-                if (g_9444 == 1)
-                    g_9444 = 0;
+                if (all_units_moved == 1)
+                    all_units_moved = 0;
                 done = 1;
                 g_9990 = 5;
                 break;

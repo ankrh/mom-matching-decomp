@@ -107,7 +107,7 @@ void far FUN_450AA(int i)
     FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
     FUN_4E310();
     FUN_4E3F2();
-    g_9444 = 0;
+    all_units_moved = 0;
     FUN_4D9ED();
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
 }
@@ -118,7 +118,7 @@ void far FUN_45130(void)
     FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, wizard_records[g_BD8C].summoning_circle_plane, wizard_records[g_BD8C].summoning_circle_x, wizard_records[g_BD8C].summoning_circle_y);
     FUN_4E310();
     FUN_4E3F2();
-    g_9444 = 0;
+    all_units_moved = 0;
     FUN_4D9ED();
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
 }

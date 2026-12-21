@@ -516,8 +516,8 @@ void far FUN_3A900(void)
                 g_974A = g_BD88;
                 done = 1;
                 g_9990 = 5;
-                if (g_9444 == 1)
-                    g_9444 = 0;
+                if (all_units_moved == 1)
+                    all_units_moved = 0;
                 break;
             }
         }

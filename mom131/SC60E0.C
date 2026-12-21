@@ -787,7 +787,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
             if (v >= 3 && v <= 0x22) {
                 FUN_CA247(sx, sy, v, building_data[v].shape);
                 if (city_list[player].buildings[v] == 2) {
-                    pic = g_943A[building_data[v].shape];
+                    pic = sold_building_pictures[building_data[v].shape];
                     FUN_13D2C(pic, city_view_frame);
                     FUN_15FD4(g_998C);
                     FUN_13BBB(pic, g_998C);
@@ -1199,11 +1199,11 @@ void far FUN_C8765(int player, int extra)
 
 void far FUN_C9B02(int player, int x, int y)
 {
-    if (city_list[player].city_spells[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, g_935C);
-    if (city_list[player].city_spells[0x4E - 0x43] != 0) FUN_13913(x + 0x1D, y + 0x53, g_935A);
-    if (city_list[player].city_spells[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, g_9358);
-    if (city_list[player].city_spells[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, g_9356);
-    if (city_list[player].city_spells[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, g_9354);
+    if (city_list[player].city_spells[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, death_ward_picture);
+    if (city_list[player].city_spells[0x4E - 0x43] != 0) FUN_13913(x + 0x1D, y + 0x53, chaos_ward_picture);
+    if (city_list[player].city_spells[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, nature_ward_picture);
+    if (city_list[player].city_spells[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, life_ward_picture);
+    if (city_list[player].city_spells[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, sorcery_ward_picture);
     if (city_list[player].city_spells[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, natures_eye_picture);
     if (city_list[player].city_spells[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, inspirations_picture);
     if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, prosperity_picture);
@@ -1225,11 +1225,11 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
     int i;
 
     if (city_list[player].plane == 0) {
-        FUN_13D2C(g_9376, city_ground_frame);
-        FUN_13913(x, y, g_9376);
+        FUN_13D2C(arcanus_city_backdrop_picture, city_ground_frame);
+        FUN_13913(x, y, arcanus_city_backdrop_picture);
     } else {
-        FUN_13D2C(g_938A, city_ground_frame);
-        FUN_13913(x, y, g_938A);
+        FUN_13D2C(myrror_city_backdrop_picture, city_ground_frame);
+        FUN_13913(x, y, myrror_city_backdrop_picture);
     }
     if (FUN_ECC94(wx - 1, wy - 1, plane) == 1 || FUN_ECC94(wx - 1, wy, plane) == 1
         || FUN_ECC94(wx - 1, wy + 1, plane) == 1 || FUN_ECC94(wx, wy - 1, plane) == 1
@@ -1237,11 +1237,11 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || FUN_ECC94(wx + 1, wy - 1, plane) == 1 || FUN_ECC94(wx + 1, wy, plane) == 1
         || FUN_ECC94(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
-            FUN_13D2C(g_936C, 0);
-            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_936C);
+            FUN_13D2C(arcanus_city_river_picture, 0);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_river_picture);
         } else {
-            FUN_13D2C(g_9378, 0);
-            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_9378);
+            FUN_13D2C(myrror_city_river_picture, 0);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, myrror_city_river_picture);
         }
     } else if (FUN_EDDC7(wx - 1, wy - 1, plane) == 1 || FUN_EDDC7(wx - 1, wy, plane) == 1
         || FUN_EDDC7(wx - 1, wy + 1, plane) == 1 || FUN_EDDC7(wx, wy - 1, plane) == 1
@@ -1249,44 +1249,44 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         || FUN_EDDC7(wx + 1, wy - 1, plane) == 1 || FUN_EDDC7(wx + 1, wy, plane) == 1
         || FUN_EDDC7(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
-            FUN_13D92(g_936A);
-            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_936A);
+            FUN_13D92(arcanus_city_ocean_picture);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_ocean_picture);
         } else {
-            ((void (far *)(int, int))FUN_13D92)(g_937A, 0);
-            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, g_937A);
+            ((void (far *)(int, int))FUN_13D92)(myrror_city_ocean_picture, 0);
+            for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, myrror_city_ocean_picture);
         }
     }
     if (city_list[player].city_spells[0x4B - 0x43] == 0) {
         if (city_list[player].city_spells[0x49 - 0x43] != 0) {
-            if (city_list[player].plane == 0) FUN_13913(x, y, g_9364);
-            else FUN_13913(x, y, g_9380);
+            if (city_list[player].plane == 0) FUN_13913(x, y, arcanus_cloud_of_shadow_picture);
+            else FUN_13913(x, y, myrror_cloud_of_shadow_picture);
         } else if (city_list[player].city_spells[0x58 - 0x43] != 0) {
-            if (city_list[player].plane == 0) FUN_13913(x, y, g_9362);
-            else FUN_13913(x, y, g_9382);
+            if (city_list[player].plane == 0) FUN_13913(x, y, arcanus_heavenly_light_picture);
+            else FUN_13913(x, y, myrror_heavenly_light_picture);
         } else if (city_list[player].city_spells[0x44 - 0x43] != 0) {
-            if (city_list[player].plane == 0) FUN_13913(x, y, g_9360);
-            else FUN_13913(x, y, g_937E);
+            if (city_list[player].plane == 0) FUN_13913(x, y, arcanus_chaos_rift_picture);
+            else FUN_13913(x, y, myrror_chaos_rift_picture);
         } else if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
             || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
-                FUN_13D92(g_9366);
-                FUN_13913(x, y, g_9366);
+                FUN_13D92(arcanus_city_mountain_picture);
+                FUN_13913(x, y, arcanus_city_mountain_picture);
             } else {
-                FUN_13D92(g_9386);
-                FUN_13913(x, y, g_9386);
+                FUN_13D92(myrror_city_mountain_picture);
+                FUN_13913(x, y, myrror_city_mountain_picture);
             }
         } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
             || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
-                FUN_13D92(g_9368);
-                FUN_13913(x, y, g_9368);
+                FUN_13D92(arcanus_city_hills_picture);
+                FUN_13913(x, y, arcanus_city_hills_picture);
             } else {
-                FUN_13D92(g_9388);
-                FUN_13913(x, y, g_9388);
+                FUN_13D92(myrror_city_hills_picture);
+                FUN_13913(x, y, myrror_city_hills_picture);
             }
         } else {
-            if (city_list[player].plane == 0) FUN_13913(x, y, g_937C);
-            else FUN_13913(x, y, g_9384);
+            if (city_list[player].plane == 0) FUN_13913(x, y, arcanus_city_plains_picture);
+            else FUN_13913(x, y, myrror_city_plains_picture);
         }
     }
 }
@@ -1347,45 +1347,45 @@ void far FUN_CA4E5(int player, int x, int y)
     plane = city_list[player].plane;
     FUN_0B250(x, y, x + 0x47, y + 0x41);
     if (city_list[player].city_spells[0x54 - 0x43] != 0) {
-        FUN_13D2C(g_9372, 0);
-        FUN_13A01(x - 0x41, y, g_9372);
+        FUN_13D2C(small_gaias_blessing_picture, 0);
+        FUN_13A01(x - 0x41, y, small_gaias_blessing_picture);
     } else if (city_list[player].city_spells[0x4B - 0x43] != 0) {
-        FUN_13D2C(g_9374, 0);
-        FUN_13A01(x - 0x41, y, g_9374);
+        FUN_13D2C(small_flying_fortress_picture, 0);
+        FUN_13A01(x - 0x41, y, small_flying_fortress_picture);
     } else {
-        FUN_13D2C(g_9376, 0);
-        FUN_13A01(x - 0x41, y, g_9376);
+        FUN_13D2C(arcanus_city_backdrop_picture, 0);
+        FUN_13A01(x - 0x41, y, arcanus_city_backdrop_picture);
     }
     if (city_list[player].city_spells[0x4A - 0x43] != 0) {
-        FUN_13D2C(g_935E, 0);
-        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_935E, 0);
+        FUN_13D2C(small_famine_picture, 0);
+        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, small_famine_picture, 0);
     }
     if (city_list[player].city_spells[0x47 - 0x43] != 0) {
-        FUN_13D2C(g_936E, 0);
-        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_936E, 0);
+        FUN_13D2C(small_cursed_lands_picture, 0);
+        ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, small_cursed_lands_picture, 0);
     }
     if (city_list[player].city_spells[0x4B - 0x43] == 0) {
         if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
             || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
-            FUN_13D2C(g_9366, 0);
-            FUN_13A01(x - 0x41, y, g_9366);
+            FUN_13D2C(arcanus_city_mountain_picture, 0);
+            FUN_13A01(x - 0x41, y, arcanus_city_mountain_picture);
         } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
             || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
-            FUN_13D2C(g_9366, 0);
-            FUN_13A01(x - 0x41, y, g_9368);
+            FUN_13D2C(arcanus_city_mountain_picture, 0);
+            FUN_13A01(x - 0x41, y, arcanus_city_hills_picture);
         }
     }
     if (city_list[player].city_spells[0x49 - 0x43] != 0) {
-        FUN_13D2C(g_9364, 0);
-        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9364);
+        FUN_13D2C(arcanus_cloud_of_shadow_picture, 0);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_cloud_of_shadow_picture);
     }
     if (city_list[player].city_spells[0x58 - 0x43] != 0) {
-        FUN_13D2C(g_9362, 0);
-        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9362);
+        FUN_13D2C(arcanus_heavenly_light_picture, 0);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_heavenly_light_picture);
     }
     if (city_list[player].city_spells[0x44 - 0x43] != 0) {
-        FUN_13D2C(g_9360, 0);
-        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, g_9360);
+        FUN_13D2C(arcanus_chaos_rift_picture, 0);
+        for (i = 0; i <= city_view_frame; i++) FUN_13A01(x - 0x41, y, arcanus_chaos_rift_picture);
     }
     k = race_types[city_list[player].race].house_type;
     FUN_13D2C(city_house_pictures[k][1], 0);

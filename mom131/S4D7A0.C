@@ -2,10 +2,10 @@
  * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting g_9748/g_9746, refreshes the unit grid when it moved, then redraws the map view.
  * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets g_BD8A.
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
- * FUN_4D9D7 sets g_9442 to -1.
- * FUN_4D9E2 sets g_9442 to -2.
- * FUN_4D9ED clears g_9442 when g_9444 is zero and num_cur_group_units is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4D9D7 sets group_blink_frame to -1.
+ * FUN_4D9E2 sets group_blink_frame to -2.
+ * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls FUN_D24E0.
+ * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in minimap_width and minimap_height.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
@@ -126,18 +126,18 @@ int far FUN_4D9C7(int p1)
 
 void far FUN_4D9D7(void)
 {
-    g_9442 = -1;
+    group_blink_frame = -1;
 }
 
 void far FUN_4D9E2(void)
 {
-    g_9442 = -2;
+    group_blink_frame = -2;
 }
 
 void far FUN_4D9ED(void)
 {
-    if (g_9444 == 0 && num_cur_group_units > 0)
-        g_9442 = 0;
+    if (all_units_moved == 0 && num_cur_group_units > 0)
+        group_blink_frame = 0;
     FUN_D24E0();
 }
 
@@ -149,7 +149,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
     int u;
     int i;
 
-    if (g_9442 == -2)
+    if (group_blink_frame == -2)
         return;
     if (unit_list[cur_group_units[0].unit].owner == -1)
         return;
@@ -159,11 +159,11 @@ void far FUN_4DA0B(int p1, int p2, int plane)
     x = unit_list[u].x;
     y = unit_list[u].y;
     r = FUN_50C2C(p1, p2, &x, &y);
-    if (g_9442 != -1)
-        g_9442 = (g_9442 + 1) % 8;
-    if (g_9442 != -1 && g_9442 <= 3)
+    if (group_blink_frame != -1)
+        group_blink_frame = (group_blink_frame + 1) % 8;
+    if (group_blink_frame != -1 && group_blink_frame <= 3)
         return;
-    if ((g_9442 != -1 || g_964C[y - p2][x] != -1) && g_9442 == -1)
+    if ((group_blink_frame != -1 || g_964C[y - p2][x] != -1) && group_blink_frame == -1)
         return;
     if (r == 1) {
         k = 0;
@@ -242,7 +242,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
                     g_964C[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority > 0) {
                 g_964C[y - p2][x - p1] = i;
-            } else if (unit_list[i].draw_priority == 0 && g_9442 == -1) {
+            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
                 g_964C[y - p2][x - p1] = i;
             }
         } else {
@@ -257,7 +257,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
                     g_964C[y - p2][x - p1] = i;
             } else if (unit_list[i].draw_priority > 0) {
                 g_964C[y - p2][x - p1] = i;
-            } else if (unit_list[i].draw_priority == 0 && g_9442 == -1) {
+            } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
                 g_964C[y - p2][x - p1] = i;
             }
         }

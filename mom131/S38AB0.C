@@ -84,41 +84,41 @@ int consecration_picture;
 int prosperity_picture;
 int inspirations_picture;
 int natures_eye_picture;
-int g_9354;
-int g_9356;
-int g_9358;
-int g_935A;
-int g_935C;
-int g_935E;
-int g_9360;
-int g_9362;
-int g_9364;
-int g_9366;
-int g_9368;
-int g_936A;
-int g_936C;
-int g_936E;
+int sorcery_ward_picture;
+int life_ward_picture;
+int nature_ward_picture;
+int chaos_ward_picture;
+int death_ward_picture;
+int small_famine_picture;
+int arcanus_chaos_rift_picture;
+int arcanus_heavenly_light_picture;
+int arcanus_cloud_of_shadow_picture;
+int arcanus_city_mountain_picture;
+int arcanus_city_hills_picture;
+int arcanus_city_ocean_picture;
+int arcanus_city_river_picture;
+int small_cursed_lands_picture;
 int g_9370;
-int g_9372;
-int g_9374;
-int g_9376;
-int g_9378;
-int g_937A;
-int g_937C;
-int g_937E;
-int g_9380;
-int g_9382;
-int g_9384;
-int g_9386;
-int g_9388;
-int g_938A;
+int small_gaias_blessing_picture;
+int small_flying_fortress_picture;
+int arcanus_city_backdrop_picture; /* frame city_ground_frame in the city view, 0 in the small view */
+int myrror_city_river_picture;
+int myrror_city_ocean_picture;
+int arcanus_city_plains_picture; /* with no Mountain or Hills beside the city */
+int myrror_chaos_rift_picture;
+int myrror_cloud_of_shadow_picture;
+int myrror_heavenly_light_picture;
+int myrror_city_plains_picture; /* with no Mountain or Hills beside the city */
+int myrror_city_mountain_picture;
+int myrror_city_hills_picture;
+int myrror_city_backdrop_picture; /* frame city_ground_frame */
 struct Building_Type far *building_data;
 int g_9390;
 char far *g_9392;
 char far *g_9396;
-int g_939A[55];
+int combat_tile_pictures[55]; /* by combat_map tile, 0 .. 0x2F loaded */
 int g_9408[6];
-int g_9414;
+int button_click_sound;
 char g_9416[4];
 int g_941A;
 char g_941C[5];
@@ -126,17 +126,17 @@ char g_9421[5];
 char g_9426[6];
 int g_942C;
 int g_942E[6];
-int g_943A[4];
-int g_9442;
-int g_9444;
-int g_9446;
+int sold_building_pictures[4]; /* by building_data shape */
+int group_blink_frame; /* 0 .. 7, the active group drawn at 4 .. 7; -1 drawn steadily, -2 not drawn */
+int all_units_moved; /* 1 when the player has no unit left to move */
+int group_newly_selected; /* 1 until a click on a unit of the newly selected group deselects the others */
 int g_9448;
 int g_944A;
 int g_944C;
 char g_944E[4];
-int g_9452;
-int g_9454[6];
-int g_9460;
+int spell_book_page_picture;
+int realm_bar_segment_pictures[6]; /* by realm; [8] .. [11], past its end, the page arrows */
+int spell_book_screen_picture;
 char g_9462[6];
 int g_9468;
 int g_946A;
@@ -546,7 +546,7 @@ void far FUN_395B8(void)
 void far FUN_395BD(void)
 {
     g_941A = LBX_LOAD("SOUNDFX", 0);
-    g_9414 = LBX_LOAD("SOUNDFX", 2);
+    button_click_sound = LBX_LOAD("SOUNDFX", 2);
 }
 
 void far FUN_395E5(void)
@@ -657,34 +657,34 @@ void far FUN_39AFB(void)
 {
     int i, j;
 
-    g_9376 = FUN_08283("CITYSCAP", 0, picture_space);
-    g_9374 = FUN_08283("CITYSCAP", 0x57, picture_space);
-    g_9372 = FUN_08283("CITYSCAP", 0x5A, picture_space);
+    arcanus_city_backdrop_picture = FUN_08283("CITYSCAP", 0, picture_space);
+    small_flying_fortress_picture = FUN_08283("CITYSCAP", 0x57, picture_space);
+    small_gaias_blessing_picture = FUN_08283("CITYSCAP", 0x5A, picture_space);
     g_9370 = FUN_08283("CITYSCAP", 0x59, picture_space);
-    g_936E = FUN_08283("CITYSCAP", 0x56, picture_space);
-    g_936C = FUN_08283("CITYSCAP", 3, picture_space);
-    g_936A = FUN_08283("CITYSCAP", 4, picture_space);
-    g_9368 = FUN_08283("CITYSCAP", 1, picture_space);
-    g_9366 = FUN_08283("CITYSCAP", 2, picture_space);
-    g_9364 = FUN_08283("CITYSCAP", 0x5B, picture_space);
-    g_9362 = FUN_08283("CITYSCAP", 0x5D, picture_space);
-    g_9360 = FUN_08283("CITYSCAP", 0x5C, picture_space);
-    g_935E = FUN_08283("CITYSCAP", 0x58, picture_space);
-    g_937C = FUN_08283("CITYSCAP", 7, picture_space);
-    g_938A = FUN_08283("CITYSCAP", 8, picture_space);
-    g_9388 = FUN_08283("CITYSCAP", 9, picture_space);
-    g_9386 = FUN_08283("CITYSCAP", 0xA, picture_space);
-    g_9384 = FUN_08283("CITYSCAP", 0xB, picture_space);
-    g_9382 = FUN_08283("CITYSCAP", 0x71, picture_space);
-    g_9380 = FUN_08283("CITYSCAP", 0x6F, picture_space);
-    g_937E = FUN_08283("CITYSCAP", 0x70, picture_space);
-    g_9378 = FUN_08283("CITYSCAP", 0x73, picture_space);
-    g_937A = FUN_08283("CITYSCAP", 0x74, picture_space);
-    g_935C = FUN_08283("CITYSCAP", 0x5E, picture_space);
-    g_935A = FUN_08283("CITYSCAP", 0x5F, picture_space);
-    g_9358 = FUN_08283("CITYSCAP", 0x62, picture_space);
-    g_9356 = FUN_08283("CITYSCAP", 0x60, picture_space);
-    g_9354 = FUN_08283("CITYSCAP", 0x61, picture_space);
+    small_cursed_lands_picture = FUN_08283("CITYSCAP", 0x56, picture_space);
+    arcanus_city_river_picture = FUN_08283("CITYSCAP", 3, picture_space);
+    arcanus_city_ocean_picture = FUN_08283("CITYSCAP", 4, picture_space);
+    arcanus_city_hills_picture = FUN_08283("CITYSCAP", 1, picture_space);
+    arcanus_city_mountain_picture = FUN_08283("CITYSCAP", 2, picture_space);
+    arcanus_cloud_of_shadow_picture = FUN_08283("CITYSCAP", 0x5B, picture_space);
+    arcanus_heavenly_light_picture = FUN_08283("CITYSCAP", 0x5D, picture_space);
+    arcanus_chaos_rift_picture = FUN_08283("CITYSCAP", 0x5C, picture_space);
+    small_famine_picture = FUN_08283("CITYSCAP", 0x58, picture_space);
+    arcanus_city_plains_picture = FUN_08283("CITYSCAP", 7, picture_space);
+    myrror_city_backdrop_picture = FUN_08283("CITYSCAP", 8, picture_space);
+    myrror_city_hills_picture = FUN_08283("CITYSCAP", 9, picture_space);
+    myrror_city_mountain_picture = FUN_08283("CITYSCAP", 0xA, picture_space);
+    myrror_city_plains_picture = FUN_08283("CITYSCAP", 0xB, picture_space);
+    myrror_heavenly_light_picture = FUN_08283("CITYSCAP", 0x71, picture_space);
+    myrror_cloud_of_shadow_picture = FUN_08283("CITYSCAP", 0x6F, picture_space);
+    myrror_chaos_rift_picture = FUN_08283("CITYSCAP", 0x70, picture_space);
+    myrror_city_river_picture = FUN_08283("CITYSCAP", 0x73, picture_space);
+    myrror_city_ocean_picture = FUN_08283("CITYSCAP", 0x74, picture_space);
+    death_ward_picture = FUN_08283("CITYSCAP", 0x5E, picture_space);
+    chaos_ward_picture = FUN_08283("CITYSCAP", 0x5F, picture_space);
+    nature_ward_picture = FUN_08283("CITYSCAP", 0x62, picture_space);
+    life_ward_picture = FUN_08283("CITYSCAP", 0x60, picture_space);
+    sorcery_ward_picture = FUN_08283("CITYSCAP", 0x61, picture_space);
     natures_eye_picture = FUN_08283("CITYSCAP", 0x63, picture_space);
     inspirations_picture = FUN_08283("CITYSCAP", 0x64, picture_space);
     prosperity_picture = FUN_08283("CITYSCAP", 0x65, picture_space);
@@ -721,7 +721,7 @@ void far FUN_39AFB(void)
     unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, picture_space);
     building_pictures[35] = FUN_08283("CITYSCAP", 0x68, picture_space);
     for (i = 0; i < 4; i++)
-        g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, picture_space);
+        sold_building_pictures[i] = FUN_08283("CITYSCAP", i + 0x69, picture_space);
     g_CA80 = FUN_08283("CITYSCAP", 0x6D, picture_space);
     g_CA7E = FUN_08283("CITYSCAP", 0x6E, picture_space);
     city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, picture_space);
@@ -802,8 +802,8 @@ void far FUN_3A5A6(void)
     g_946A = FUN_08283("special2", 35, picture_space);
     g_9468 = FUN_08283("special2", 36, picture_space);
     for (i = 0; i <= 5; i++)
-        g_9454[i] = FUN_08283("special2", i + 37, picture_space);
-    g_9452 = FUN_08283("special2", 43, picture_space);
+        realm_bar_segment_pictures[i] = FUN_08283("special2", i + 37, picture_space);
+    spell_book_page_picture = FUN_08283("special2", 43, picture_space);
 }
 
 void far FUN_3A631(void)

@@ -312,7 +312,7 @@ int far FUN_83F12(int unit, int *slot)
     work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-        FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
+        FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
     cur_spell_book_page = g_944C;
@@ -360,7 +360,7 @@ int far FUN_83F12(int unit, int *slot)
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-                FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
+                FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         if (input == prev && cur_spell_book_page > 1) {
@@ -372,7 +372,7 @@ int far FUN_83F12(int unit, int *slot)
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(g_998E, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(g_998E, 4);
-                FUN_13BBB(g_9454[i], realm_bar_pictures[i]);
+                FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         for (i = 0; i < 12; i++) {

@@ -11,9 +11,9 @@
    FUN_07159: adds random values to nonzero long entries and returns the index of the largest entry.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
-   FUN_071FF: plays sound g_9414 when sound_effects is 1.
+   FUN_071FF: plays sound button_click_sound when sound_effects is 1.
    FUN_07215: plays sound g_941A when sound_effects is 1.
-   FUN_0722B: plays sound g_9414 when sound_effects is 1.
+   FUN_0722B: plays sound button_click_sound when sound_effects is 1.
    FUN_07241: returns without doing anything.
  */
 #include <dos.h>
@@ -482,7 +482,7 @@ void far FUN_071FA(void)
 void far FUN_071FF(void)
 {
     if (sound_effects == 1)
-        FUN_2467B(g_9414);
+        FUN_2467B(button_click_sound);
 }
 
 void far FUN_07215(void)
@@ -494,7 +494,7 @@ void far FUN_07215(void)
 void far FUN_0722B(void)
 {
     if (sound_effects == 1)
-        FUN_2467B(g_9414);
+        FUN_2467B(button_click_sound);
 }
 
 void far FUN_07241(void)

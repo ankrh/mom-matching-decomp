@@ -561,7 +561,7 @@ void far FUN_7A80A(int owner)
         }
         done = 1;
     }
-    if (g_9444 == 0) {
+    if (all_units_moved == 0) {
         if (battle_units[g_C582].moves > 0 && battle_units[g_C582].owner == g_C436) {
             g_C406 = 0;
         }

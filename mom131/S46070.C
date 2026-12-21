@@ -117,7 +117,7 @@ void far FUN_46209(void)
     FUN_45798();
     if (wizard_records[g_BD8C].casting_cost_left <= 0 && wizard_records[g_BD8C].casting_spell > 0)
         FUN_B29D4(g_BD8C);
-    g_9444 = 0;
+    all_units_moved = 0;
     FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
     FUN_4D9ED();
 }
