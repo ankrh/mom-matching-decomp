@@ -16,7 +16,16 @@ struct Hero_Template {
     int spell_3;
     int spell_4;
 };
-struct s_I1C06 { char f_00[18]; int f_12; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
+struct Item_Power_Record {                /* an ITEMPOW.LBX record */
+    char name[18];
+    int item_types;                   /* bit n set: allowed on item type n (Sword .. Plate Mail) */
+    int cost;                   /* mana; doubled for a Misc item's bonus */
+    signed char group;           /* powers sharing it exclude each other, 9 excepted; a bonus's names it ("of Strength") */
+    char f_17;
+    signed char spell_books;           /* spell books the power needs */
+    char f_19;
+    long power_bit;                  /* the power's bit in an item's powers */
+};
 struct s_I1D3E { char f_00[30]; int f_1E; signed char f_20, f_21; int f_22; signed char f_24, f_25, f_26, f_27, f_28, f_29, f_2A; unsigned char f_2B; signed char f_2C; char f_2D; long f_2E; signed char f_32[5], f_37; };
 struct s_I1D52 { char f_00[24]; signed char f_18; char f_19; int f_1A; char f_1C[8]; };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */

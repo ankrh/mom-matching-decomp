@@ -2798,7 +2798,7 @@ extern int g_I1D3C, g_I1D3A, g_I1D38, g_I1D32[], g_I1D2A[], g_I1D28, g_I1D26, g_
 extern int g_I1D20, g_I1D1E, g_I1D1C, g_I1D08[], g_I1D06, g_I1D04, g_I1D02, g_I1D00, g_I1CFE;
 extern int g_I1CFC, g_I1C76[], g_I1C74, g_I1C72, g_I1C70, g_I1C6E, g_I1C6C;
 extern char g_I1C08[];
-extern struct s_I1C06 *g_I1C06;
+extern struct Item_Power_Record *item_power_records;
 extern int *g_I1C04, *g_I1C02, *g_I1C00, *g_I1BFE, *g_I1BFC, g_I1BFA, g_I1BF2[], g_I1BF0, g_I1BEE;
 extern long g_I1BEA;
 extern char g_I1BDC[];

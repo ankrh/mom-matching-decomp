@@ -4319,7 +4319,7 @@
   "g_I1C00": {"ITEMMAKE.EXE": "ds:0x1C00"},
   "g_I1C02": {"ITEMMAKE.EXE": "ds:0x1C02"},
   "g_I1C04": {"ITEMMAKE.EXE": "ds:0x1C04"},
-  "g_I1C06": {"ITEMMAKE.EXE": "ds:0x1C06"},
+  "item_power_records": {"ITEMMAKE.EXE": "ds:0x1C06"},
   "g_I1C08": {"ITEMMAKE.EXE": "ds:0x1C08"},
   "g_I1C6C": {"ITEMMAKE.EXE": "ds:0x1C6C"},
   "g_I1C6E": {"ITEMMAKE.EXE": "ds:0x1C6E"},
