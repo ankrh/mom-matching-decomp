@@ -43,7 +43,8 @@
    FUN_M33830 draws the picks screen: works out the picks left (g_M8E94), applies a clicked realm's book count, draws the realm book rows, marks which of the 18 special abilities can be chosen and draws them (clearing ones no longer allowed), and shows the picks left, the wizard name and FUN_M32DAA's list.
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (g_M8D50) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in g_M8EA4, flashes the chosen race name four times and returns 7.
-   FUN_M34B4A sets up the spell-pick grid for realm g_M8E9C: clears 30 help entries, then for each of the g_M2C2C/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in g_M8E0C and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries. */
+   FUN_M34B4A sets up the spell-pick grid for realm g_M8E9C: clears 30 help entries, then for each of the g_M2C2C/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of FUN_1DCC9 fields in g_M8E0C and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
+   FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting g_M8D50 when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -1678,16 +1679,68 @@ void far FUN_M34B4A(void)
     FUN_1A130(g_BB7A, 30);
 }
 
-char g_M2FC8[0x0A] = {
-    0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0xbb, 0xbb, 0xbb,
-    0xbb, 0xbb
-};
-
 void far FUN_M34E2B(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    char hi[5] = { 0x1f, 0x1f, 0x1f, 0x1f, 0x1f };
+    char lo[5] = { 0xbb, 0xbb, 0xbb, 0xbb, 0xbb };
+    char text[10];
+    register int i, x;
+
+    g_M52C4 = FUN_1A2DA();
+    FUN_13913(0, 0, g_M52B8);
+    FUN_13913(0xB5, 0x12, g_M8E68);
+    FUN_13913(0xC4, 0xB4, g_M8E50);
+    FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    FUN_0DE88(4, 15);
+    FUN_0C6BD(4, hi);
+    FUN_0CA11(0x4E, 0x78, g_9ECA[0].f_01);
+    FUN_0CA11(0x4D, 0x78, g_9ECA[0].f_01);
+    FUN_0C6BD(4, lo);
+    FUN_0CA11(0x4D, 0x77, g_9ECA[0].f_01);
+    x = 0x24;
+    for (i = 0; i < g_9ECA[0].f_5A[3]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i]]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[4]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 9]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[2]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 12]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[0]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 6]);
+        x += 8;
+    }
+    for (i = 0; i < g_9ECA[0].f_5A[1]; i++) {
+        FUN_13913(x, 0x87, g_M8DE6[g_M8D52[i] + 3]);
+        x += 8;
+    }
+    if (g_M8EAA != 0) {
+        if (g_M52C4 == g_M8E92)
+            FUN_13913(0xFD, 0xB7, g_M5CB0);
+        else
+            FUN_13913(0xFC, 0xB6, g_M5CB0);
+    } else {
+        FUN_13913(0xFC, 0xB6, g_M8EAC);
+        if (g_M52C4 == g_M8E92)
+            g_M8D50 = 1;
+    }
+    itoa(g_M8E94, text, 10);
+    strcat(text, " picks");
+    if (g_M8E94 == 0)
+        g_M8EAA = 1;
+    else
+        g_M8EAA = 0;
+    FUN_0DE88(3, 15);
+    FUN_0C6BD(3, lo);
+    FUN_0CA11(0xDE, 0xBA, text);
+    FUN_0C6BD(3, hi);
+    FUN_0CA11(0xDD, 0xB9, text);
+    FUN_M32DAA();
+    FUN_M350DF();
 }
 
 void far FUN_M350DF(void)
