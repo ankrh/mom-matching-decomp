@@ -1,17 +1,128 @@
 /*
+ * FUN_67690: runs the diplomacy screen with player g_C3FE for its pending message g_9ECA f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
  * FUN_67A20: unless g_9ECA[g_BD8C].f_52 is 0xD6 (returns 0), for each active pair i/j (g_9CC8 f_03 1) with f_128 1, on a 1-in-(15-2*g_BD96) roll scores f_1A0+f_152+g_1FC8 bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
  * FUN_67DB6: shows the diplomacy message g_C3EC for player g_C3FE with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.
  * FUN_6823F: prepares the display and draws g_C3E4 at (38, 140), adjusting text spacing if its height exceeds 39.
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
  */
 #include "MOM.H"
-void far FUN_67690(void)
+int far FUN_67690(void)
 {
-    "";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int field;
+    int ok;
+    register int input;
+    register int done;
+
+    FUN_65C47();
+    g_C3D4 = -1;
+    g_C3DE = -1;
+    g_C3E0 = 0;
+    FUN_0F818();
+    done = 0;
+    FUN_224B9(37, 672, 3);
+    FUN_1FC82(1);
+    FUN_1E9D3();
+    g_C3EE = 6;
+    g_C3EC = g_9ECA[0].f_16A[g_C3FE];
+    g_9C8E = 0;
+    if (g_C3EC == 54 || g_C3EC == 1)
+        return 0;
+    if (g_C3EC == 0) {
+        g_C3EE = 0;
+        FUN_65490();
+    }
+    FUN_64C83();
+    g_C3EA = -1;
+    if ((g_C3EC >= 45 && g_C3EC <= 50) || g_C3EC == 2 || g_C3EC == 47) {
+        g_C3E8 = g_C3EC;
+        g_C3EC = 42;
+        g_C3EE = 2;
+        g_C3E6 = g_9ECA[0].f_22A[g_C3FE];
+    }
+    field = -1000;
+    while (!done) {
+        FUN_07246();
+        input = FUN_1FC38();
+        switch (g_C3EE) {
+        case 2:
+            if (input == -1 || input == field) {
+                ok = FUN_6593A();
+                if (ok) {
+                    g_C3EC = g_C3E8;
+                    g_C3EA = -1;
+                    input = FUN_67DB6();
+                    if (input == 0) {
+                        if (g_C3EC == 45)
+                            FUN_65D6B(0, g_C3FE, 1);
+                        if (g_C3EC == 46)
+                            FUN_65D6B(0, g_C3FE, 2);
+                        if (g_C3EC == 49) {
+                            FUN_65DE2(0, g_C3FE);
+                            if (g_9ECA[0].f_152[g_C3FE] < 80)
+                                g_9ECA[0].f_152[g_C3FE] += 20;
+                            g_9ECA[g_C3FE].f_152[0] = g_9ECA[0].f_152[g_C3FE];
+                            FUN_65F28(0, g_C3FE);
+                            FUN_65F28(0, g_C3FE);
+                        }
+                        if (g_C3EC == 47)
+                            FUN_6652C(0, g_C3E6);
+                        if (g_C3EC == 45 || g_C3EC == 46 || g_C3EC == 49) {
+                            FUN_40478(g_BD8C, g_9ECA[0].f_21E[g_C3FE]);
+                            if (g_9ECA[0].f_1BE[g_C3FE] != 0)
+                                FUN_65CBF(0, g_9ECA[0].f_1BE[g_C3FE]);
+                        }
+                    } else {
+                        if (g_C3EC == 47)
+                            FUN_66736(g_C3FE, 0);
+                    }
+                    if (input > -1 && g_C3EC == 48)
+                        FUN_65CBF(0, g_9ECA[0].f_1D0[g_C3FE][input]);
+                }
+                FUN_65F28(0, g_C3FE);
+                if (g_C3EC == 45 || g_C3EC == 46)
+                    g_9ECA[0].f_12E[g_C3FE] -= FUN_0FFA8(30) + 20;
+                if (g_C3EC == 49)
+                    g_9ECA[0].f_13A[g_C3FE] -= FUN_0FFA8(50) + 50;
+                if (g_C3EC == 48)
+                    g_9ECA[0].f_146[g_C3FE] -= FUN_0FFA8(30) + 20;
+                done = 1;
+            }
+            break;
+        case 6:
+            FUN_6423A(g_C3EC, 3);
+            done = 1;
+            break;
+        case 0:
+            if (input == -1)
+                done = 1;
+            if (input == field) {
+                FUN_63B23();
+                done = 1;
+            }
+            break;
+        }
+        FUN_1E9D3();
+        field = -1000;
+        switch (g_C3EE) {
+        case 0:
+        case 1:
+        case 2:
+            field = FUN_1DCC9(0, 0, 319, 199, "", -1);
+            break;
+        }
+        if (!done) {
+            FUN_6395A();
+            FUN_06DC3();
+            FUN_0726C(3);
+        }
+    }
+    FUN_24A57();
+    FUN_22515();
+    FUN_1E9D3();
+    g_9990 = 6;
+    FUN_DBAA0();
+    FUN_3A631();
+    FUN_45064();
 }
 
 int far FUN_67A20(void)
