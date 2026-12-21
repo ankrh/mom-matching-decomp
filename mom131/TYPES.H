@@ -664,18 +664,22 @@ struct Combat_Draw_Entry {
     int hit_severity;     /* g_CFBC index, 0 none */
     long sort_key;    /* draw order, from the tile and in-tile position */
 };
-struct s_E8AC {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
-    int f_0A;
-    int f_0C;
-    int f_0E;
-    int f_10;
-    int f_12;
-    int f_14;
+/* A control of the current screen: a clickable or keyable area, edges included. f_16 to f_22
+   hold what the control's type needs. */
+struct Control {
+    int x1;
+    int y1;
+    int x2;
+    int y2;
+    int type;   /* 0 button, 1 toggle, 2 latching button, 3 and 9 sets *f_1A to f_18, 4 text entry,
+                   5 picture, 6 slider, 7 click area, 8 key string, 10 list entry, 11 text field,
+                   12 grid */
+    int help_entry;   /* record of HELP.LBX entry 2 to show; -1 for none */
+    int font;
+    int color_set;
+    int highlight_mode;   /* list entries: FUN_0B89D's mode for the selected entry's box */
+    int enabled;   /* list entries: nonzero if it can be selected; other types always can */
+    int color_set_2;   /* list entries: the colour set of one that cannot be selected */
     int f_16;
     int f_18;
     int f_1A;
@@ -683,7 +687,7 @@ struct s_E8AC {
     int *f_1E;
     int f_20;
     char *f_22;
-    char f_24;
+    char hotkey;   /* upper-cased key that picks it; 0 for none */
     char pad25[0x26 - 0x25];
 };
 struct s_E5FC {

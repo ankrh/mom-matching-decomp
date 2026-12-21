@@ -3159,7 +3159,7 @@ extern int g_E85E, g_E85C;
 extern int g_E870;
 extern char g_E860[];
 /* S19060.C */
-extern struct s_E8AC far *g_E8AC;
+extern struct Control far *control_table;
 extern long g_E8A8, g_E8A4;
 extern int g_E8A2, g_E8A0, g_E89E, g_E89C, g_E89A, g_E898;
 extern char g_E87A[];

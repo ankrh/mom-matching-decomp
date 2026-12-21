@@ -3953,7 +3953,7 @@
   "g_E8A2": {"WIZARDS.EXE": "ds:0xE8A2", "MAGIC.EXE": "ds:0xA898", "ITEMMAKE.EXE": "ds:0x5DF0"},
   "g_E8A4": {"WIZARDS.EXE": "ds:0xE8A4", "MAGIC.EXE": "ds:0xA89A", "ITEMMAKE.EXE": "ds:0x5DF2"},
   "g_E8A8": {"WIZARDS.EXE": "ds:0xE8A8", "MAGIC.EXE": "ds:0xA89E", "ITEMMAKE.EXE": "ds:0x5DF6"},
-  "g_E8AC": {"WIZARDS.EXE": "ds:0xE8AC", "MAGIC.EXE": "ds:0xA8A2", "ITEMMAKE.EXE": "ds:0x5DFA"},
+  "control_table": {"WIZARDS.EXE": "ds:0xE8AC", "MAGIC.EXE": "ds:0xA8A2", "ITEMMAKE.EXE": "ds:0x5DFA"},
   "g_E8B0": {"WIZARDS.EXE": "ds:0xE8B0", "MAGIC.EXE": "ds:0xA8A6", "ITEMMAKE.EXE": "ds:0x5DFE"},
   "g_E8B2": {"WIZARDS.EXE": "ds:0xE8B2", "MAGIC.EXE": "ds:0xA8A8", "ITEMMAKE.EXE": "ds:0x5E00"},
   "g_E8BE": {"WIZARDS.EXE": "ds:0xE8BE", "MAGIC.EXE": "ds:0xA8B4", "ITEMMAKE.EXE": "ds:0x5E0C"},
