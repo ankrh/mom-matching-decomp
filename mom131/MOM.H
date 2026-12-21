@@ -3296,7 +3296,7 @@ void far FUN_B1427(int, int *);
 int far FUN_0702B(long *, int);
 int far FUN_070F5(unsigned *, int, int);
 int far FUN_07159(long *, int, int);
-void far FUN_CB353(int);
+int far FUN_CB353(int);
 int far FUN_CB742(int, int);
 int far FUN_DC440(int);
 void far FUN_DCD26(int);

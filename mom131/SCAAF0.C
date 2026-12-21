@@ -1,6 +1,7 @@
 /*
  * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
+ * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
@@ -84,12 +85,93 @@ void far FUN_CAE63(int p1)
     }
 }
 
-void far FUN_CB353(int p1)
+int far FUN_CB353(int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int j;
+    int k;
+    int found;
+    int n;
+    int a;
+    int c;
+    int r;
+
+    a = FUN_9801A(p);
+    c = g_9ECA[p].f_25C;
+    g_9ECA[p].f_4AE--;
+    if (g_9ECA[p].f_4AE > 0)
+        return 0;
+    g_9ECA[p].f_4AE = FUN_0FFA8(10) + 15;
+    found = 0;
+    for (j = 0; j < 6 && found == 0; j++) {
+        for (k = 0; k < 40 && found == 0; k++) {
+            if (g_9ECA[p].f_264[j][k] == 1)
+                found++;
+        }
+    }
+    if (found == 0) {
+        g_9ECA[p].f_2C = g_9ECA[p].f_2A / 2;
+        g_9ECA[p].f_2A = 0;
+    } else {
+        g_9ECA[p].f_2A = 10;
+        g_9ECA[p].f_2C = 10;
+        g_9ECA[p].f_2B = 30;
+        for (n = 0; n < 5; n++) {
+            r = FUN_0FFA8(3) - 1;
+            if (g_9ECA[p].f_1A == 2 && FUN_0FFA8(3) == 1)
+                r = 2;
+            if (g_9ECA[p].f_1A == 1 && FUN_0FFA8(3) == 1)
+                r = 1;
+            if (g_9ECA[p].f_1A == 3 && FUN_0FFA8(3) == 1)
+                r = 0;
+            if (FUN_9801A(p) > 100 && FUN_0FFA8(3) == 1)
+                r = 2;
+            if (g_9ECA[p].f_64 != 0 && FUN_0FFA8(3) == 1)
+                r = 0;
+            if (g_9ECA[p].f_49A == 6 && FUN_0FFA8(3) == 1)
+                r = 0;
+            if (g_9ECA[p].f_49A == 1 && FUN_0FFA8(3) == 1)
+                r = 2;
+            if (g_9ECA[p].f_49A == 2 && FUN_0FFA8(3) == 1)
+                r = 1;
+            if (g_9ECA[p].f_25C < g_BD90 * 3 && FUN_0FFA8(2) == 1)
+                r = 0;
+            if (g_9ECA[p].f_25C > 1000) {
+                if (FUN_0FFA8(2) == 1)
+                    r = 2;
+                else
+                    r = 1;
+            }
+            if (r == 1 && (c << 2) < a)
+                r = 0;
+            switch (r) {
+            case 1:
+                g_9ECA[p].f_2C += 10;
+                break;
+            case 0:
+                g_9ECA[p].f_2B += 10;
+                break;
+            case 2:
+                g_9ECA[p].f_2A += 10;
+                break;
+            }
+        }
+        if (g_9ECA[p].f_262 == 0x5A) {
+            g_9ECA[p].f_2A = 70;
+            g_9ECA[p].f_2C = 10;
+            g_9ECA[p].f_2B = 20;
+        }
+        if (g_9ECA[p].f_52 == 0xD5) {
+            g_9ECA[p].f_2A = 0;
+            g_9ECA[p].f_2C = 10;
+            g_9ECA[p].f_2B = 90;
+        }
+        if (g_BD90 < 30) {
+            g_9ECA[p].f_2A = 35;
+            g_9ECA[p].f_2C = 25;
+            g_9ECA[p].f_2B = 40;
+        }
+    }
+    g_9ECA[p].f_2B = 100 - g_9ECA[p].f_2C - g_9ECA[p].f_2A;
 }
 
 int far FUN_CB742(int p1, int p2)
