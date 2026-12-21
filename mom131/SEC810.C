@@ -16,6 +16,7 @@
  * FUN_ED1CC: returns whether the tile's g_9CB8 low nibble is 7.
  * FUN_ED20B: returns a modified cost for tiles with g_9CB8 low nibble 1 or 2.
  * FUN_ED4C4: returns a value determined by the tile's g_9CDC value modulo 0x2FA.
+ * FUN_ED5AE: checks the tile's g_9CDC value modulo 0x2FA against ranges and exceptions.
  * FUN_ED71B: returns whether the tile's g_9CDC value modulo 0x2FA is 0 or 0x259.
  */
 #include "MOM.H"
@@ -295,9 +296,20 @@ int far FUN_ED4C4(int x, int y, int p)
     }
 }
 
-void far FUN_ED5AE(void)
+int far FUN_ED5AE(int x, int y, int p)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int tile;
+    tile = g_9CDC[p][y][x] % 0x2FA;
+    if (tile >= 0x25A) return 0;
+    if (tile >= 0x1D9) return 1;
+    if (tile >= 0x1D4) return 0;
+    if (tile >= 0x1C4) return 1;
+    if (tile >= 0xE9) return 0;
+    if (tile >= 0xC5) return 1;
+    if (tile >= 0xA2) return 0;
+    if (tile == 1) return 0;
+    if (tile == 0x12) return 0;
+    return 1;
 }
 
 int far FUN_ED62B(int p1, int p2, int p3)
