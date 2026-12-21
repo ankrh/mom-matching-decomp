@@ -24,10 +24,5 @@ The rest in this order: each starts when the one before it is done, unless it sa
   one agent per source file, each change verified against the routine's present bytes.
 - **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named, and
   the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools.
-- **ASM-HW** Comment the assembly that works the hardware and DOS (video, sound, files,
-  interrupt handlers), in the .ASM files and inline: per routine a header (what it does, where
-  its inputs come from, what it returns, the registers it changes), a comment per block of
-  instructions, named constants for ports and DOS and BIOS functions, and `ARG`/`LOCAL` names
-  for its stack slots, every change byte-neutral and verified. May start any time.
 - **ASM-GAME** The same for the rest of the assembly, using the names NAMES-DATA and NAMES-CODE
   gave, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
