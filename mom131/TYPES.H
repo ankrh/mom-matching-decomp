@@ -51,7 +51,7 @@ struct Unit_Type {
     unsigned char ability_strength;
     unsigned char movement_flags;
     char pad19;
-    int immunities;           /* Lucky and each immunity (g_3B80), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
+    int immunities;           /* Lucky and each immunity (immunity_table), Summon Demons 0x1800, Caster 0x6000; 0x8000 prefixes the race_types adjective */
     signed char spell_abilities;
     char pad1D;
     int abilities;
@@ -60,12 +60,12 @@ struct Unit_Type {
     char pad23;
 };
 /* A table of named flags: name, flag bit, g_97F8 index, value (FUN_5DDD5). */
-struct s_3B08 {
-    char *f_00;
-    int f_02;
-    unsigned char f_04;
+struct Unit_Ability {
+    char *name;
+    int flag;           /* the ability's bit in the unit type's word its table is tested against */
+    unsigned char picture; /* index into g_97F8, the SPECIAL.LBX pictures */
     char pad5;
-    int f_06;
+    int help_entry;           /* HELP.LBX entry */
 };
 struct Hero_Ability {
     long flag;           /* the ability's bit in hero_stats abilities */

@@ -1,14 +1,14 @@
 /*
- * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (g_3B08, g_3B80, g_3BD0, g_3C10, ranged_attack_abilities, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
- * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the g_3B08, g_3B80, g_3BD0 and g_3C10 tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
+ * FUN_5C1E0: fills list with the names, g_97F8 words and values of unit unit's level and experience, hero items (wizard_records slots), g_3E74 and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (ability_table, immunity_table, spell_ability_table, attack_flag_table, ranged_attack_abilities, g_3DDE tables), g_3C68 and status flags, and g_3C9E enchantments, and stores how many in *count.
+ * FUN_5DDD5: fills list with the names, g_97F8 words and values of unit type type's abilities (its unit_types flags against the ability_table, immunity_table, spell_ability_table and attack_flag_table tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
  * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", g_45FD, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the item_powers powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
 struct Hero_Ability hero_abilities[23] = {{1, 43, 0, 0x203}, {2, 43, 0, 0x203}, {8, 45, 0, 0x204}, {16, 45, 0, 0x204}, {64, 47, 0, 0x205}, {128, 47, 0, 0x205}, {0x200, 46, 0, 0x206}, {0x400, 46, 0, 0x206}, {0x1000, 50, 0, 0x207}, {0x2000, 50, 0, 0x207}, {0x8000, 52, 0, 0x208}, {0x10000, 52, 0, 0x208}, {0x40000, 54, 0, 0x209}, {0x80000, 54, 0, 0x209}, {0x200000, 61, 0, 0x20A}, {0x400000, 61, 0, 0x20A}, {0x1000000, 57, 0, 0x20B}, {0x2000000, 57, 0, 0x20B}, {-0x80000000, 143, 0, 0x273}, {0x4000000, 143, 0, 0x273}, {0x8000000, 58, 0, 0x20C}, {0x10000000, 59, 0, 0x20D}, {0x20000000, 60, 0, 0x20E}};
-struct s_3B08 g_3B08[15] = {{g_4064, 2, 14, 0, 0x18C}, {g_4070 + 1, 4, 4, 0, 0x18D}, {g_4070 + 13, 8, 15, 0, 0x18E}, {g_4070 + 26, 16, 16, 0, 0x18F}, {g_4070 + 33, 32, 17, 0, 0x190}, {g_4070 + 48, 64, 18, 0, 0x191}, {g_4070 + 61, 128, 19, 0, 0x192}, {g_40B4 + 7, 0x100, 129, 0, 0x193}, {g_40B4 + 18, 0x200, 21, 0, 0x194}, {g_40B4 + 34, 0x400, 40, 0, 0x195}, {g_40B4 + 49, 0x800, 22, 0, 0x196}, {g_40B4 + 63, 0x1000, 23, 0, 0x197}, {g_40B4 + 76, 0x2000, 24, 0, 0x198}, {g_40B4 + 89, 0x4000, 25, 0, 0x199}, {g_40B4 + 96, -0x8000, 48, 0, 0x19A}};
-struct s_3B08 g_3B80[10] = {{g_4128, 0x400, 127, 0, 0x19B}, {g_4128 + 6, 128, 5, 0, 0x19C}, {g_4128 + 22, 1, 6, 0, 0x19D}, {g_4128 + 36, 2, 7, 0, 0x19E}, {g_4128 + 53, 0x100, 8, 0, 0x19F}, {g_4128 + 69, 4, 9, 0, 0x1A0}, {g_4128 + 87, 8, 10, 0, 0x1A1}, {g_4128 + 106, 16, 11, 0, 0x1A2}, {g_4128 + 120, 32, 12, 0, 0x1A3}, {g_4128 + 135, 64, 49, 0, 0x1A4}};
-struct s_3B08 g_3BD0[8] = {{g_4128 + 150, 1, 38, 0, 0x1A5}, {g_41C6 + 6, 2, 39, 0, 0x1A6}, {g_41C6 + 22, 4, 41, 0, 0x1A7}, {g_41C6 + 37, 8, 32, 0, 0x1A8}, {g_41C6 + 48, 32, 132, 0, 0x1A9}, {g_41C6 + 65, 16, 131, 0, 0x1AA}, {g_41C6 + 75, 64, 33, 0, 0x1AB}, {g_41C6 + 93, 128, 34, 0, 0x1AC}};
-struct s_3B08 g_3C10[11] = {{g_422C + 2, 1, 28, 0, 0x1AD}, {g_40B4 + 103, 2, 29, 0, 0x1AE}, {g_422C + 17, 4, 30, 0, 0x1AF}, {g_422C + 24, 8, 31, 0, 0x1B0}, {g_422C + 35, 16, 140, 0, 0x1B1}, {g_422C + 52, 32, 116, 0, 0x1B2}, {g_422C + 64, 64, 35, 0, 0x1B3}, {g_422C + 73, 128, 27, 0, 0x1B4}, {g_422C + 87, 0x200, 141, 0, 0x1B5}, {g_422C + 99, 0x400, 142, 0, 0x1B6}, {g_422C + 111, 0x800, 133, 0, 0x1B7}};
+struct Unit_Ability ability_table[15] = {{g_4064, 2, 14, 0, 0x18C}, {g_4070 + 1, 4, 4, 0, 0x18D}, {g_4070 + 13, 8, 15, 0, 0x18E}, {g_4070 + 26, 16, 16, 0, 0x18F}, {g_4070 + 33, 32, 17, 0, 0x190}, {g_4070 + 48, 64, 18, 0, 0x191}, {g_4070 + 61, 128, 19, 0, 0x192}, {g_40B4 + 7, 0x100, 129, 0, 0x193}, {g_40B4 + 18, 0x200, 21, 0, 0x194}, {g_40B4 + 34, 0x400, 40, 0, 0x195}, {g_40B4 + 49, 0x800, 22, 0, 0x196}, {g_40B4 + 63, 0x1000, 23, 0, 0x197}, {g_40B4 + 76, 0x2000, 24, 0, 0x198}, {g_40B4 + 89, 0x4000, 25, 0, 0x199}, {g_40B4 + 96, -0x8000, 48, 0, 0x19A}};
+struct Unit_Ability immunity_table[10] = {{g_4128, 0x400, 127, 0, 0x19B}, {g_4128 + 6, 128, 5, 0, 0x19C}, {g_4128 + 22, 1, 6, 0, 0x19D}, {g_4128 + 36, 2, 7, 0, 0x19E}, {g_4128 + 53, 0x100, 8, 0, 0x19F}, {g_4128 + 69, 4, 9, 0, 0x1A0}, {g_4128 + 87, 8, 10, 0, 0x1A1}, {g_4128 + 106, 16, 11, 0, 0x1A2}, {g_4128 + 120, 32, 12, 0, 0x1A3}, {g_4128 + 135, 64, 49, 0, 0x1A4}};
+struct Unit_Ability spell_ability_table[8] = {{g_4128 + 150, 1, 38, 0, 0x1A5}, {g_41C6 + 6, 2, 39, 0, 0x1A6}, {g_41C6 + 22, 4, 41, 0, 0x1A7}, {g_41C6 + 37, 8, 32, 0, 0x1A8}, {g_41C6 + 48, 32, 132, 0, 0x1A9}, {g_41C6 + 65, 16, 131, 0, 0x1AA}, {g_41C6 + 75, 64, 33, 0, 0x1AB}, {g_41C6 + 93, 128, 34, 0, 0x1AC}};
+struct Unit_Ability attack_flag_table[11] = {{g_422C + 2, 1, 28, 0, 0x1AD}, {g_40B4 + 103, 2, 29, 0, 0x1AE}, {g_422C + 17, 4, 30, 0, 0x1AF}, {g_422C + 24, 8, 31, 0, 0x1B0}, {g_422C + 35, 16, 140, 0, 0x1B1}, {g_422C + 52, 32, 116, 0, 0x1B2}, {g_422C + 64, 64, 35, 0, 0x1B3}, {g_422C + 73, 128, 27, 0, 0x1B4}, {g_422C + 87, 0x200, 141, 0, 0x1B5}, {g_422C + 99, 0x400, 142, 0, 0x1B6}, {g_422C + 111, 0x800, 133, 0, 0x1B7}};
 struct s_3C68 g_3C68[3] = {{g_422C + 123, 4, 62, 0x1B8}, {g_422C + 123, 8, 63, 0x1B9}, {g_422C + 123, 16, 64, 0x1BA}};
 struct Ranged_Attack_Ability ranged_attack_abilities[6] = {{g_422C + 137, 100, 130, 0x1BB}, {g_422C + 144, 101, 138, 0x1BC}, {g_422C + 156, 102, 137, 0x1BD}, {g_422C + 166, 103, 26, 0x1BE}, {g_422C + 179, 104, 134, 0x1BF}, {g_422C + 189, 105, 135, 0x1C0}};
 struct s_3C9E g_3C9E[32] = {{g_41C6 + 37, 1, 117, 0, 0x1C1}, {g_422C + 200, 2, 118, 0, 0x1C2}, {g_422C + 214, 4, 128, 0, 0x1C3}, {g_422C + 222, 8, 97, 0, 0x1C4}, {g_422C + 236, 16, 67, 0, 0x1C5}, {g_422C + 251, 32, 68, 0, 0x1C6}, {g_422C + 263, 64, 69, 0, 0x1C7}, {g_422C + 274, 128, 70, 0, 0x1C8}, {g_422C + 287, 0x100, 71, 0, 0x1C9}, {g_422C + 301, 0x400, 73, 0, 0x1CA}, {g_422C + 317, 0x200, 72, 0, 0x1CB}, {g_422C + 333, 0x800, 74, 0, 0x1CC}, {g_422C + 344, 0x1000, 75, 0, 0x1CD}, {g_422C + 354, 0x2000, 76, 0, 0x1CE}, {g_422C + 364, 0x4000, 119, 0, 0x1CF}, {g_4070 + 48, 0x8000, 78, 0, 0x1D0}, {g_40B4 + 63, 0x10000, 79, 0, 0x1D1}, {g_422C + 375, 0x20000, 80, 0, 0x1D2}, {g_422C + 382, 0x40000, 81, 0, 0x1D3}, {g_4128 + 120, 0x80000, 82, 0, 0x1D4}, {g_422C + 395, 0x100000, 83, 0, 0x1D5}, {g_422C + 407, 0x200000, 84, 0, 0x1D6}, {g_422C + 423, 0x400000, 85, 0, 0x1D7}, {g_422C + 434, 0x800000, 86, 0, 0x1D8}, {g_422C + 446, 0x1000000, 87, 0, 0x1D9}, {g_422C + 454, 0x2000000, 88, 0, 0x1DA}, {g_422C + 460, 0x4000000, 89, 0, 0x1DB}, {g_422C + 471, 0x8000000, 65, 0, 0x1DC}, {g_422C + 486, 0x10000000, 91, 0, 0x1DD}, {g_422C + 500, 0x20000000, 92, 0, 0x1DE}, {g_422C + 511, 0x40000000, 93, 0, 0x1DF}, {g_422C + 525, -0x80000000, 94, 0, 0x1E0}};
@@ -337,11 +337,11 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         }
     }
     for (i = 0; i < 15 && n < 0x27; i++) {
-        if (battle_unit->abilities & g_3B08[i].f_02) {
-            strcpy(list->names[n], g_3B08[i].f_00);
+        if (battle_unit->abilities & ability_table[i].flag) {
+            strcpy(list->names[n], ability_table[i].name);
             list->enchantments[n] = -1L;
-            list->pictures[n] = g_97F8[g_3B08[i].f_04];
-            list->help_entries[n] = g_3B08[i].f_06;
+            list->pictures[n] = g_97F8[ability_table[i].picture];
+            list->help_entries[n] = ability_table[i].help_entry;
             n++;
         }
     }
@@ -384,41 +384,41 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         n++;
     }
     for (i = 0; i < 10 && n < 0x27; i++) {
-        if (unit_types[type].immunities & g_3B80[i].f_02) {
-            strcpy(list->names[n], g_3B80[i].f_00);
+        if (unit_types[type].immunities & immunity_table[i].flag) {
+            strcpy(list->names[n], immunity_table[i].name);
             list->enchantments[n] = -1L;
-            list->pictures[n] = g_97F8[g_3B80[i].f_04];
-            list->help_entries[n] = g_3B80[i].f_06;
+            list->pictures[n] = g_97F8[immunity_table[i].picture];
+            list->help_entries[n] = immunity_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 8 && n < 0x27; i++) {
-        if (g_3BD0[i].f_02 & (signed char)battle_unit->spell_abilities) {
-            strcpy(list->names[n], g_3BD0[i].f_00);
+        if (spell_ability_table[i].flag & (signed char)battle_unit->spell_abilities) {
+            strcpy(list->names[n], spell_ability_table[i].name);
             list->enchantments[n] = -1L;
-            list->pictures[n] = g_97F8[g_3BD0[i].f_04];
-            list->help_entries[n] = g_3BD0[i].f_06;
+            list->pictures[n] = g_97F8[spell_ability_table[i].picture];
+            list->help_entries[n] = spell_ability_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 11 && n < 0x27; i++) {
-        if (battle_unit->attack_flags & g_3C10[i].f_02) {
-            strcpy(list->names[n], g_3C10[i].f_00);
-            if (g_3C10[i].f_02 == 4) {
+        if (battle_unit->attack_flags & attack_flag_table[i].flag) {
+            strcpy(list->names[n], attack_flag_table[i].name);
+            if (attack_flag_table[i].flag == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], g_45B1);
                 strcat(list->names[n], buf);
             }
-            if (g_3C10[i].f_02 == 0x80) {
+            if (attack_flag_table[i].flag == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], g_45B1);
                 strcat(list->names[n], buf);
             }
             list->enchantments[n] = -1L;
-            list->pictures[n] = g_97F8[g_3C10[i].f_04];
-            list->help_entries[n] = g_3C10[i].f_06;
+            list->pictures[n] = g_97F8[attack_flag_table[i].picture];
+            list->help_entries[n] = attack_flag_table[i].help_entry;
             n++;
         }
     }
@@ -607,50 +607,50 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
         n++;
     }
     for (i = 0; i < 15; i++) {
-        if (unit_types[type].abilities & g_3B08[i].f_02) {
-            strcpy(list->names[n], g_3B08[i].f_00);
+        if (unit_types[type].abilities & ability_table[i].flag) {
+            strcpy(list->names[n], ability_table[i].name);
             list->enchantments[n] = -1;
-            list->pictures[n] = g_97F8[g_3B08[i].f_04];
-            list->help_entries[n] = g_3B08[i].f_06;
+            list->pictures[n] = g_97F8[ability_table[i].picture];
+            list->help_entries[n] = ability_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 10; i++) {
-        if (unit_types[type].immunities & g_3B80[i].f_02) {
-            strcpy(list->names[n], g_3B80[i].f_00);
+        if (unit_types[type].immunities & immunity_table[i].flag) {
+            strcpy(list->names[n], immunity_table[i].name);
             list->enchantments[n] = -1;
-            list->pictures[n] = g_97F8[g_3B80[i].f_04];
-            list->help_entries[n] = g_3B80[i].f_06;
+            list->pictures[n] = g_97F8[immunity_table[i].picture];
+            list->help_entries[n] = immunity_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 8; i++) {
-        if (g_3BD0[i].f_02 & unit_types[type].spell_abilities) {
-            strcpy(list->names[n], g_3BD0[i].f_00);
+        if (spell_ability_table[i].flag & unit_types[type].spell_abilities) {
+            strcpy(list->names[n], spell_ability_table[i].name);
             list->enchantments[n] = -1;
-            list->pictures[n] = g_97F8[g_3BD0[i].f_04];
-            list->help_entries[n] = g_3BD0[i].f_06;
+            list->pictures[n] = g_97F8[spell_ability_table[i].picture];
+            list->help_entries[n] = spell_ability_table[i].help_entry;
             n++;
         }
     }
     for (i = 0; i < 11; i++) {
-        if (unit_types[type].attack_flags & g_3C10[i].f_02) {
-            strcpy(list->names[n], g_3C10[i].f_00);
-            if (g_3C10[i].f_02 == 4) {
+        if (unit_types[type].attack_flags & attack_flag_table[i].flag) {
+            strcpy(list->names[n], attack_flag_table[i].name);
+            if (attack_flag_table[i].flag == 4) {
                 value = battle_unit->poison_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], g_45B1);
                 strcat(list->names[n], buf);
             }
-            if (g_3C10[i].f_02 == 0x80) {
+            if (attack_flag_table[i].flag == 0x80) {
                 value = battle_unit->ability_strength;
                 itoa(value, buf, 10);
                 strcat(list->names[n], g_45B1);
                 strcat(list->names[n], buf);
             }
             list->enchantments[n] = -1;
-            list->pictures[n] = g_97F8[g_3C10[i].f_04];
-            list->help_entries[n] = g_3C10[i].f_06;
+            list->pictures[n] = g_97F8[attack_flag_table[i].picture];
+            list->help_entries[n] = attack_flag_table[i].help_entry;
             n++;
         }
     }
