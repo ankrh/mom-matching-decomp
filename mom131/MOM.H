@@ -2514,9 +2514,9 @@ extern char g_82BA[];
 void far FUN_M05E3F(void);
 void far FUN_M05F2A(void);
 void far FUN_M06694(void);
-extern int g_M3350[], g_M335A[];
-extern int g_M3334[], g_M333E[];
-extern int g_M3348[];
+extern int scatter_direction_dx[], scatter_direction_dy[];
+extern int map_direction_dx[], map_direction_dy[];
+extern int opposite_direction[];
 extern struct Mouse_Region building_worlds_mouse_region;
 extern char banner_font_colors[];
 void far FUN_3A8F0(void);
@@ -2567,7 +2567,7 @@ extern struct Building_Type far *magic_exe_building_data;
 extern int g_M948C;
 /* M364B0.C */
 extern char g_M9042[];
-extern int g_M9040;
+extern int next_landmass;
 /* M303A0.C */
 extern int g_M8EAE, g_M8EAC, g_M8EAA;
 extern char g_M8EA6[];
@@ -2586,7 +2586,7 @@ extern int g_M8DE2, g_M8DE0, g_M8DDE, g_M8DDC, g_M8DDA, g_M8DD8, g_M8DD6, g_M8DC
 extern int g_M8D94[], g_M8D7E[], g_M8D68[], g_M8D52[], g_M8D50, g_M8D4E;
 extern struct Starting_Spells starting_spells[];
 /* M364B0.C */
-extern int g_M8EB0[];
+extern int landmass_races[];
 /* M05A00.C */
 extern char g_M64AC, g_M6498[], g_M6497, g_M6483[], g_M6482, g_M646E[], g_M646D, g_M6459[], g_M6458;
 extern char g_M6407[], g_M6406, g_M63B5[], g_M63B4, g_M6363[], g_M6362, g_M62FC[], g_M62FB;
