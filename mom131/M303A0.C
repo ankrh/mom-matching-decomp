@@ -9,7 +9,7 @@ void far FUN_M303A0(void)
     __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_M304CF(void)
+void far FUN_M304CF(int p1)
 {
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0);
 }

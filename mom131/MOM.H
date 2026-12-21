@@ -6,6 +6,11 @@
    reverse of that. */
 
 extern int g_M38D8, g_M38DA, g_M948C;
+extern int g_M87A4;
+void far FUN_M303A0(void);
+void far FUN_M304CF(int);
+void far FUN_M30516(void);
+void far FUN_M49B83(void);
 extern int g_M354C[][6];
 extern int g_M3594[][5];
 int far FUN_70EA3(int, int, int);

@@ -1,4 +1,5 @@
 /* * FUN_07215 does nothing.
+   FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
    FUN_M05FEA: the main menu: returns a pending g_M52FC choice if set; else scans SAVE1..9.GAM into g_M5300 (g_M52E4 when any of 1..8 exists, g_M52F2 when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with FUN_M064BA until a control is chosen, returning g_M52C4 (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).
    FUN_M064BA: clears the screen and redraws a menu: background g_M52E8 (all its frames) and g_M52F4, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when FUN_1BDB9's hit is its control, else frame 1; then steps g_M206C modulo 20. */
 #include "MOM.H"
@@ -17,7 +18,42 @@ void far FUN_07215(void)
 
 void far FUN_M05E3F(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    register int fp;
+    register int done;
+    int choice;
+    char buf[30];
+
+    if (!FUN_074B0("CONFIG.MOM", buf))
+        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+    fp = fopen("CONFIG.MOM", "rb");
+    "Initializing Roland Drivers...$";
+    "SAVE";
+    ".GAM";
+    "MAGIC.SET";
+    "wb";
+    "FONTS.LBX";
+    "music";
+    fread(&g_M87A4, 0x12, 1, fp);
+    fclose(fp);
+    done = 0;
+    g_M64AE = 1;
+    g_M52FC = -1;
+    FUN_1A104();
+    while (!done) {
+        FUN_0C62F(0);
+        FUN_1A147();
+        choice = FUN_M05FEA();
+        FUN_1A147();
+        g_M64AE = 0;
+        switch (choice) {
+        case 0: FUN_24AEF(); FUN_M304CF(8); g_60E0 = -1; break;
+        case 1: FUN_M30516(); break;
+        case 2: FUN_M303A0(); g_60E0 = -1; break;
+        case 3: done = 1; g_60E0 = -1; break;
+        case 4: FUN_7C8F0(); FUN_M49B83(); break;
+        }
+    }
+    FUN_07689("Thank you for playing Master of Magic!");
 }
 
 void far FUN_M05F2A(void)
