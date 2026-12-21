@@ -937,15 +937,32 @@ def signature(name, mom_h):
     m = prototype(name, mom_h, r'^([^\n;]*?)\b{name}\s*\(([^;]*)\)\s*;', re.M)
     if not m:
         return f'void far {name}(void)'
+    head, depth, cut = m.group(1), 0, -1     # the declaration may declare several routines:
+    for i, ch in enumerate(head):            # `void far FUN_A(void), far FUN_B(void);`
+        depth += ch == '('
+        depth -= ch == ')'
+        if ch == ',' and depth == 0:
+            cut = i
+    if cut >= 0:                             # its type, then this routine's own modifiers
+        first = re.search(r'\w+\s*\(', head)
+        base = re.sub(r'(?:\s*(?:\*|\b(?:far|near|huge|pascal|cdecl)\b))+\s*$', '', head[:first.start()])
+        head = f'{base.rstrip()} {head[cut + 1:].strip()} '.replace('  ', ' ')
+    inner, depth = m.group(2), 0                # its own parameters: up to the matching ')'
+    for i, ch in enumerate(inner):
+        depth += ch == '('
+        depth -= ch == ')'
+        if depth < 0:
+            inner = inner[:i]
+            break
     params = []
-    for k, p in enumerate(split_params(m.group(2)), 1):
+    for k, p in enumerate(split_params(inner), 1):
         if p in ('void', '...'):
             params.append(p)
         elif '(*)' in p or '*)' in p:
             params.append(p.replace('*)', f'*p{k})', 1))
         else:
             params.append(f'{p} p{k}')
-    return f'{m.group(1)}{name}({", ".join(params)})'
+    return f'{head}{name}({", ".join(params)})'
 
 
 def types(definition):

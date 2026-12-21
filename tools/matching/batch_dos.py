@@ -28,7 +28,8 @@ lines, do not count. The driver then takes the run's file and MOM.H as they are 
 version's copies have not changed since the run started, else merges them element by element
 (merge_elements; a conflict re-queues the routine once, and a later run starts from it, seeded),
 adds the routine to matches.json and the names it bound to symbols.json, lays the file out again
-(layout_dos), seeds the file's placeholders with their literals (seed_dos), re-verifies the whole
+(layout_dos, with the files whose placeholders follow a prototype the merge changed; a file that
+then does not compile is a conflict too), seeds the file's placeholders with their literals (seed_dos), re-verifies the whole
 version, undoing the seeding and then the merge if anything stops matching, and with --commit
 commits those files. A failure the version shows without the merge too stops the batch
 (version_red). Every attempt appends a row to batch.jsonl in --runs-dir; a routine with an attempt
@@ -78,7 +79,7 @@ REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import SOURCES, Exe, best_key, game_exe, listing, load_symbols, table_extents, toolchain  # noqa: E402
 from inventory_dos import KINDS, Inventory  # noqa: E402
-from layout_dos import FILL, lay_out_file, segment_spans  # noqa: E402
+from layout_dos import FILL, LayoutError, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
 from run_bench import (HERE as BENCH, MODELS, NOT_C, codex_home, codex_login_refreshed,  # noqa: E402
                        ensure_python, parse_claude, parse_codex, run_agent, run_nudged)
@@ -689,6 +690,11 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
     except Exception as e:              # the version is left as it was, its files uncommitted
         restore(saved)
         write_lf(os.path.join(run_dir, 'merge-error.txt'), traceback.format_exc())
+        # The run compiled in its copy and the merge does not: it clashes with a later change
+        # (a prototype, a caller), so it runs again from the version as it is now.
+        if isinstance(e, LayoutError):
+            errors = [ln for ln in str(e).splitlines() if ln.startswith('Error')]
+            return 'conflict', ('the merge does not compile: ' + '; '.join(errors))[:200]
         return 'merge_failed', repr(e)[:200]
     return settle(run_dir, saved, exe_path, commit, f'mom131: match {fun(at)} in {sf}', trailer=MATCHERS[agent],
                   seed=(sf, inv) if inv else None)
