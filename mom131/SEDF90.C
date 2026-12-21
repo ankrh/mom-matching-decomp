@@ -12,6 +12,7 @@
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a g_9EC2 unit, an f_03 == 1 g_9CC0 site or a g_9CBC city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
+   FUN_F0909: returns 1 if no g_9CBC city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's g_9CC8 home is that city and g_BD90 > 120, else 1.
    FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from g_9CBC and g_9EC2 strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
    FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each g_9EC2 unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every g_9CBC, occupied g_9CC0 and g_9CCC tile, adding 1 for g_9CBC records not p's.
    FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy g_9CBC presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
@@ -462,10 +463,46 @@ int far FUN_F086F(int p1, int p2, int * p3)
     return count;
 }
 
-void far FUN_F0909(void)
+int far FUN_F0909(int n, int x, int y, int p)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0);
+    int found;
+    int type;
+    int t;
+    int i;
+    int need;
+
+    found = 0;
+    for (i = 0; i < g_BD94 && !found; i++) {
+        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
+            found = 1;
+        }
+    }
+    if (!found) {
+        return 1;
+    }
+    if (g_BD96 < 2) {
+        need = 1;
+    } else if (g_BD96 == 2) {
+        need = 2;
+    } else {
+        need = 3;
+    }
+    for (i = 0; i < g_BD92 && need > 0; i++) {
+        if (g_9EC2[i].f_00 == x && g_9EC2[i].f_01 == y && g_9EC2[i].f_02 == p) {
+            t = g_9EC2[i].f_03;
+            type = g_9EC2[i].f_05;
+            if (!(g_019C[type].f_1E & 0x20) && g_019C[type].f_16 == 0 && g_019C[type].f_14 == 0) {
+                need--;
+            }
+        }
+    }
+    if (t != 5 && g_9CC8[t].f_02 == p && g_9CC8[t].f_00 == x && g_9CC8[t].f_01 == y && g_BD90 > 120) {
+        return 0;
+    }
+    if (need > 0) {
+        return 0;
+    }
+    return 1;
 }
 
 int far FUN_F0AB2(int n)
