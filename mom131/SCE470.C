@@ -3,6 +3,7 @@
  * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
+ * FUN_CEC7F: after FUN_0AD61, builds the g_9CA4 movement map of plane p7: with p6, fills it with 2 and clears tiles whose g_9CB4 bits 0x18 are both set; with p5, copies g_9CAC layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
  * FUN_CF036: marks the selected g_9C90 record with -1 when its index is between 1 and 139.
  */
 #include "MOM.H"
@@ -102,10 +103,61 @@ int far FUN_CEB6B(int mode, int a, int b, int x, int y, signed char *xs, signed 
 
 void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int x;
+    int y;
+    int i;
+    unsigned char mask;
+    int n;
+    char far *src;
+    char far *dst;
+
+    FUN_0AD61();
+    if (p6 == 1) {
+        FUN_102A9(g_9CA4, 0x2760, 2);
+        src = (char far *)g_9CB4[p7];
+        dst = (char far *)g_9CA4;
+        n = 0x960;
+        mask = 0x18;
+        for (i = 0; i < n; i++) {
+            if ((src[i] & mask) == mask)
+                dst[i] = 0;
+        }
+    } else if (p5 == 1) {
+        FUN_10336(g_9CA4, g_9CAC[p7][5], 0x960);
+    } else if (p2 == 1 && p3 == 1) {
+        if (p4 == 0) {
+            for (y = 0; y < 40; y++) {
+                for (x = 0; x < 60; x++) {
+                    if (g_9CAC[p7][1][y][x] == 0)
+                        g_9CA4->f_0[y][x] = 0;
+                    else if (g_9CAC[p7][1][y][x] != -1)
+                        g_9CA4->f_0[y][x] = 1;
+                    else
+                        g_9CA4->f_0[y][x] = -1;
+                }
+            }
+        } else {
+            for (y = 0; y < 40; y++)
+                for (x = 0; x < 60; x++)
+                    g_9CA4->f_0[y][x] = 1;
+        }
+    } else if (p1 == 1) {
+        FUN_10336(g_9CA4, g_9CAC[p7][0], 0x960);
+        if (p4 == 1) FUN_10223(g_9CA4, g_9CAC[p7][4], 0x960);
+        if (p2 == 1) FUN_10223(g_9CA4, g_9CAC[p7][2], 0x960);
+        if (p3 == 1) FUN_10223(g_9CA4, g_9CAC[p7][3], 0x960);
+    } else if (p2 == 1) {
+        FUN_10336(g_9CA4, g_9CAC[p7][2], 0x960);
+        if (p4 == 1) FUN_10223(g_9CA4, g_9CAC[p7][4], 0x960);
+        if (p3 == 1) FUN_10223(g_9CA4, g_9CAC[p7][3], 0x960);
+    } else if (p3 == 1) {
+        FUN_10336(g_9CA4, g_9CAC[p7][3], 0x960);
+        if (p4 == 1) FUN_10223(g_9CA4, g_9CAC[p7][4], 0x960);
+    } else if (p4 == 1) {
+        FUN_10336(g_9CA4, g_9CAC[p7][4], 0x960);
+    } else {
+        FUN_10336(g_9CA4, g_9CAC[p7][1], 0x960);
+    }
 }
 
 void far FUN_CF036(void)

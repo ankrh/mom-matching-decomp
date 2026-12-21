@@ -2386,6 +2386,8 @@ int far FUN_100A4(void *, void *, int);
 int far FUN_1014C(int, char *, int, int);
 int far FUN_101C2(int, void far *, int, int);
 int far FUN_10272(void far *, int);
+int far FUN_10223(void far *, void far *, int);
+int far FUN_102A9(void far *, int, int);
 int far FUN_10A48(int, int, int, int, int);
 int far FUN_10336(void far *, void far *, unsigned);
 void far FUN_0FE29(int, int);
