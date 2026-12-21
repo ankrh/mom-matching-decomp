@@ -26,6 +26,7 @@
    FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
    FUN_1530B: draws a picture at the given coordinates, clipped to g_76DA..g_76E0.
+   FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
@@ -1088,10 +1089,31 @@ int far FUN_1530B(register int p1, register int p2, int p3)
     FUN_171E3(x, y, start, p3, w, h, skip);
 }
 
-void far FUN_15438(int p1, int p2, int p3, int p4)
+int far FUN_15438(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
+    register int height, h;
+    width = FUN_07A3D(p3, 0);
+    height = FUN_07A3D(p3, 2);
+    if (width - 1 < p1) return 0;
+    if (height - 1 < p2) return 0;
+    x2 = p1 + FUN_07A3D(p4, 0) - 1;
+    if (x2 < 0) return 0;
+    y2 = p2 + FUN_07A3D(p4, 2) - 1;
+    if (y2 < 0) return 0;
+    if (p1 >= 0) { sx = 0; dx = p1; }
+    else { sx = -p1; dx = 0; }
+    if (p2 >= 0) { sy = 0; dy = p2; }
+    else { sy = -p2; dy = 0; }
+    w = (width - 1 > x2 ? x2 - dx + 1 : width - dx);
+    if (w > width) w = width;
+    h = (height - 1 > y2 ? y2 : height - 1) - dy + 1;
+    if (h > height) h = height;
+    dstoff = dx * height + dy + 16;
+    dstskip = height - h;
+    srcoff = FUN_07A3D(p4, 2) * sx + sy + 16;
+    srcskip = FUN_07A3D(p4, 2) - h;
+    FUN_1735A(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
 void far FUN_155A0(int p1, int p2, int p3, int p4)
