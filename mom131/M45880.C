@@ -13,7 +13,7 @@
    * FUN_BC4B9 clears ten bytes at separate data offsets.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
-   * FUN_M465BE: gives each AI player a distinct random wizard from the g_M2AD0 table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
+   * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty g_BD96, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
    * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 char g_M354A[2] = {1, 0};
@@ -378,18 +378,18 @@ restart:
         wizard_records[i].portrait = pick;
     }
     for (i = 1; i < g_BD9C; i++)
-        strcpy(wizard_records[i].name, g_M2AD0[wizard_records[i].portrait].f_00);
+        strcpy(wizard_records[i].name, preset_wizards[wizard_records[i].portrait].name);
     for (i = 1; i < g_BD9C; i++) {
-        wizard_records[i].spell_books[3] = g_M2AD0[wizard_records[i].portrait].f_0A[0];
-        wizard_records[i].spell_books[4] = g_M2AD0[wizard_records[i].portrait].f_0A[3];
-        wizard_records[i].spell_books[2] = g_M2AD0[wizard_records[i].portrait].f_0A[4];
-        wizard_records[i].spell_books[0] = g_M2AD0[wizard_records[i].portrait].f_0A[2];
-        wizard_records[i].spell_books[1] = g_M2AD0[wizard_records[i].portrait].f_0A[1];
+        wizard_records[i].spell_books[3] = preset_wizards[wizard_records[i].portrait].spell_books[0];
+        wizard_records[i].spell_books[4] = preset_wizards[wizard_records[i].portrait].spell_books[3];
+        wizard_records[i].spell_books[2] = preset_wizards[wizard_records[i].portrait].spell_books[4];
+        wizard_records[i].spell_books[0] = preset_wizards[wizard_records[i].portrait].spell_books[2];
+        wizard_records[i].spell_books[1] = preset_wizards[wizard_records[i].portrait].spell_books[1];
         if (FUN_0FFA8(5) == 1 && g_BD96 > 2) FUN_M48411(i);
         flags = &wizard_records[i].alchemy;
         for (j = 0; j < 18; j++) flags[j] = 0;
-        if (g_M2AD0[wizard_records[i].portrait].f_14 != -1)
-            flags[g_M2AD0[wizard_records[i].portrait].f_14] = 1;
+        if (preset_wizards[wizard_records[i].portrait].retort != -1)
+            flags[preset_wizards[wizard_records[i].portrait].retort] = 1;
     }
     for (i = 1; i < g_BD9C; i++) {
         switch (g_BD96) {
@@ -519,8 +519,8 @@ restart:
         if (wizard_records[j].myrran != 0) cnt++;
     if ((cnt < 1 || cnt > 2) && g_BD96 > 2 && g_BD9C > 3) {
         goto restart;
-        g_M2AD0[7].f_14 = -1;
-        g_M2AD0[7].f_0A[4] = 7;
+        preset_wizards[7].retort = -1;
+        preset_wizards[7].spell_books[4] = 7;
     }
     for (i = 1; i < g_BD9C; i++) {
         if (wizard_records[i].spell_books[0] > 3 && used[1] == 0) {

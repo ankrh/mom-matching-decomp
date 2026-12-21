@@ -9,7 +9,7 @@
    FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
    FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
    FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
-   FUN_M35A14 sets up player 0 from preset wizard p of g_M2AD0: name, realm book counts, the one
+   FUN_M35A14 sets up player 0 from preset wizard p of preset_wizards: name, realm book counts, the one
    special ability, and the starting_spells spell picks copied from default_starting_spells by the g_M2C2C/C40/C54 counts.
    FUN_M350DF draws the Select <realm> Spells screen for realm g_M8E9C: title, portrait, and for each of the g_M2C2C/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in starting_spells and counting the picks left in g_M8E94.
    FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
@@ -96,7 +96,7 @@ int g_M8EAC;
 int g_M8EAE;
 struct Mouse_Region new_game_mouse_region[] = {{1, 0, 0, 0, 0x13F, 199}};
 char g_M2AC8[8] = {0x1F, 0x1E, 0x1D, 0x1C, 0x1B, 0x1A, 0x19, 0x18};
-struct s_M2AD0 g_M2AD0[15] = {
+struct Preset_Wizard preset_wizards[15] = {
     {"Merlin", {5, 0, 5, 0, 0}, 7}, {"Raven", {0, 6, 5, 0, 0}, -1}, {"Sharee", {0, 0, 0, 5, 5}, 15},
     {"Lo Pan", {0, 5, 0, 0, 5}, 8}, {"Jafar", {0, 10, 0, 0, 0}, 0}, {"Oberic", {0, 0, 5, 0, 5}, 11},
     {"Rjak", {0, 0, 0, 9, 0}, 5}, {"Sss'ra", {4, 0, 0, 0, 4}, 9}, {"Tauron", {0, 0, 0, 0, 10}, 2},
@@ -665,15 +665,15 @@ void far FUN_M31741(void)
         if (g_M8E0C[i] != sel) {
             FUN_13913(0xA9, i * 0x16 + 0x1B, (&g_M8E4A)[i]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0xCB, i * 0x16 + 0x1F, g_M2AD0[i].f_00);
+            FUN_0CA11(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0xCA, i * 0x16 + 0x1E, g_M2AD0[i].f_00);
+            FUN_0CA11(0xCA, i * 0x16 + 0x1E, preset_wizards[i].name);
         } else {
             FUN_13913(0xAA, i * 0x16 + 0x1C, (&g_M8E4A)[i]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0xCC, i * 0x16 + 0x20, g_M2AD0[i].f_00);
+            FUN_0CA11(0xCC, i * 0x16 + 0x20, preset_wizards[i].name);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0xCB, i * 0x16 + 0x1F, g_M2AD0[i].f_00);
+            FUN_0CA11(0xCB, i * 0x16 + 0x1F, preset_wizards[i].name);
         }
     }
     n = g_M8DE2;
@@ -683,21 +683,21 @@ void far FUN_M31741(void)
         if (g_M8E0C[i + 7] != sel) {
             FUN_13913(0xF5, i * 0x16 + 0x1B, (&g_M8E4A)[i + 7]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0x117, i * 0x16 + 0x1F, g_M2AD0[i + 7].f_00);
+            FUN_0CA11(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0x116, i * 0x16 + 0x1E, g_M2AD0[i + 7].f_00);
+            FUN_0CA11(0x116, i * 0x16 + 0x1E, preset_wizards[i + 7].name);
         } else {
             FUN_13913(0xF6, i * 0x16 + 0x1C, (&g_M8E4A)[i + 7]);
             FUN_0C6BD(3, hi);
-            FUN_0CA11(0x118, i * 0x16 + 0x20, g_M2AD0[i + 7].f_00);
+            FUN_0CA11(0x118, i * 0x16 + 0x20, preset_wizards[i + 7].name);
             FUN_0C6BD(3, lo);
-            FUN_0CA11(0x117, i * 0x16 + 0x1F, g_M2AD0[i + 7].f_00);
+            FUN_0CA11(0x117, i * 0x16 + 0x1F, preset_wizards[i + 7].name);
         }
     }
-    if (g_M2AD0[g_M8E48].f_14 != -1 && g_M8DE2 == 8 && g_M8E48 < 14) {
+    if (preset_wizards[g_M8E48].retort != -1 && g_M8DE2 == 8 && g_M8E48 < 14) {
         FUN_0DE88(0, 15);
         FUN_0C6BD(0, lo);
-        strcpy(name, g_M1F96[g_M2AD0[g_M8E48].f_14]);
+        strcpy(name, g_M1F96[preset_wizards[g_M8E48].retort]);
         strcat(name, ".");
         FUN_0CC63(0x0D, 0xB5, name);
         FUN_0C6BD(0, name_col);
@@ -708,10 +708,10 @@ void far FUN_M31741(void)
     if (g_M8E48 < 14) {
         FUN_0DE88(4, 15);
         FUN_0C6BD(4, hi);
-        FUN_0CA11(0x4E, 0x78, g_M2AD0[g_M8E48].f_00);
-        FUN_0CA11(0x4D, 0x78, g_M2AD0[g_M8E48].f_00);
+        FUN_0CA11(0x4E, 0x78, preset_wizards[g_M8E48].name);
+        FUN_0CA11(0x4D, 0x78, preset_wizards[g_M8E48].name);
         FUN_0C6BD(4, lo);
-        FUN_0CA11(0x4D, 0x77, g_M2AD0[g_M8E48].f_00);
+        FUN_0CA11(0x4D, 0x77, preset_wizards[g_M8E48].name);
     }
 }
 
@@ -751,7 +751,7 @@ int far FUN_M31D36(void)
                 FUN_22515();
                 FUN_1A147();
                 wizard_records[0].portrait = i;
-                strcpy(wizard_records[0].name, g_M2AD0[i].f_00);
+                strcpy(wizard_records[0].name, preset_wizards[i].name);
                 done = 1;
             }
         }
@@ -1173,7 +1173,7 @@ void far FUN_M32EF4(int p)
     x = 0x24;
     first = -1;
     second = -1;
-    values = g_M2AD0[p].f_0A;
+    values = preset_wizards[p].spell_books;
     for (i = 0; i < 5; i++) {
         if (values[i] > 0) {
             if (a == -1) {
@@ -2217,14 +2217,14 @@ void far FUN_M35A14(int p)
     char *abil;
     register int i, n;
     wizard_records[0].portrait = p;
-    wizard_records[0].spell_books[0] = g_M2AD0[p].f_0A[2];
-    wizard_records[0].spell_books[1] = g_M2AD0[p].f_0A[1];
-    wizard_records[0].spell_books[2] = g_M2AD0[p].f_0A[4];
-    wizard_records[0].spell_books[3] = g_M2AD0[p].f_0A[0];
-    wizard_records[0].spell_books[4] = g_M2AD0[p].f_0A[3];
+    wizard_records[0].spell_books[0] = preset_wizards[p].spell_books[2];
+    wizard_records[0].spell_books[1] = preset_wizards[p].spell_books[1];
+    wizard_records[0].spell_books[2] = preset_wizards[p].spell_books[4];
+    wizard_records[0].spell_books[3] = preset_wizards[p].spell_books[0];
+    wizard_records[0].spell_books[4] = preset_wizards[p].spell_books[3];
     abil = &wizard_records[0].alchemy;
     for (i = 0; i < 18; i++) {
-        if (g_M2AD0[p].f_14 == i)
+        if (preset_wizards[p].retort == i)
             abil[i] = 1;
         else
             abil[i] = 0;
@@ -2281,7 +2281,7 @@ void far FUN_M35A14(int p)
         if (g_M2C54[n] > 0)
             starting_spells[0].death_uncommon_rare_spells[2] = default_starting_spells.death_uncommon_rare_spells[2];
     }
-    strcpy(wizard_records[0].name, g_M2AD0[p].f_00);
+    strcpy(wizard_records[0].name, preset_wizards[p].name);
 }
 
 void far FUN_06E38(void)

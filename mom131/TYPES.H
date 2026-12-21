@@ -36,7 +36,11 @@ struct Spelldat_Record {
     char f_1C[8];
 };
 /* A preset wizard: name, realm book counts, special ability (-1 for none). */
-struct s_M2AD0 { char f_00[10]; int f_0A[5]; int f_14; };
+struct Preset_Wizard {
+    char name[10];
+    int spell_books[5];   /* by realm: Life, Sorcery, Nature, Death, Chaos */
+    int retort;      /* RETORT_ number; -1 none */
+};
 /* A mouse region: the cursor shown while the pointer is in a screen rectangle (FUN_181FC). */
 struct Mouse_Region {
     int cursor;   /* shape number, from 1; 0 for none */

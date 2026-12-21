@@ -16,7 +16,7 @@ extern int g_M354C[][6];
 extern int g_M3594[][5];
 extern struct Hero_Template hero_templates[];
 int far FUN_70EA3(int, int, int);
-extern struct s_M2AD0 g_M2AD0[];
+extern struct Preset_Wizard preset_wizards[];
 extern int g_M2DE8[];
 void far FUN_I0928E(void);
 void far FUN_I09218(void);
