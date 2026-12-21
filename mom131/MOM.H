@@ -2010,6 +2010,7 @@ void far FUN_0AEDC(char *, int);
 void far FUN_0B03F(int);
 void far FUN_0B04A(char *);
 void far FUN_07F93(int, int);
+void far FUN_07F93(int, int);
 int far FUN_C0162(int);
 int far FUN_C030B(int);
 int far FUN_C039E(int);

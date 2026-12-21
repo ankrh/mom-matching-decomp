@@ -3,6 +3,7 @@
    FUN_07AC1: resets the current and saved buffer sizes to 0x100.
    FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
+   FUN_07B8F: allocates paragraphs, initializes their header and returns the usable segment.
    FUN_07C2E: allocates paragraphs plus one, records the pointer and returns its segment plus one.
    FUN_07C78: allocates paragraphs plus one, records the pointer and returns its segment plus one.
    FUN_07CC2: copies the value at index 10 to index 14 for the given argument.
@@ -58,7 +59,18 @@ void far FUN_07B45()
 
 int far FUN_07B8F(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int size = p1;
+    volatile int result;
+    *(void far **)&g_E5CA = FUN_0481B(((unsigned long)(unsigned)size << 4) + 16);
+    if (*(void far **)&g_E5CA == 0)
+        FUN_07F93(1, size);
+    result = g_E5CC + 1;
+    FUN_07A7D(result, 4, 0x12fa);
+    FUN_07A7D(result, 6, 0x4ecf);
+    FUN_07A7D(result, 8, size);
+    FUN_07A7D(result, 10, 1);
+    FUN_07795();
+    return result;
 }
 
 int far FUN_07C2E(int p1)
