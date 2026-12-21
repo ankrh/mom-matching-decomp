@@ -50,6 +50,7 @@
    f_1E; otherwise returns the entry's index.
    FUN_1BF2B: waits until FUN_1856B returns nonzero, then returns FUN_1858B's result.
    FUN_1BF42: clears g_8268, drains input, and when g_824E is set waits for release and clears state.
+   FUN_1BF7E: waits for input while handling special keys, restores the control count and returns -1.
    FUN_1C109: maps a direction key (L R U D, diagonals W X Y Z) to a step, hands vertical steps
    to FUN_1F72E when g_8258 is set, else moves the pointer to the centre of the g_E8AC entry
    FUN_1AE25 finds from the one under it (if on screen) and returns that entry's index.
@@ -1374,10 +1375,79 @@ void far FUN_1BF42(void)
     }
 }
 
-void far FUN_1BF7E(void)
+int far FUN_1BF7E(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    char key;
+    register int done;
+    register int release;
+
+    FUN_1BF42();
+    done = 0;
+    release = 0;
+    g_E8A0 = g_E8A2;
+    g_E8A2 = 1;
+    while (!done) {
+        if (g_824E != 0) {
+            FUN_183E2();
+            if (FUN_182B0() || FUN_18862()) {
+                release = 1;
+                done = 1;
+            }
+            if (FUN_1856B()) {
+                key = FUN_1858B();
+                switch (key) {
+                case (char)0x91:
+                    FUN_10E66();
+                    break;
+                case (char)0x92:
+                    FUN_1852C();
+                    FUN_18B89();
+                    FUN_10E7B();
+                    FUN_18906(FUN_187EA(), FUN_187F5());
+                    FUN_18D32(FUN_187EA(), FUN_187F5());
+                    FUN_18800(FUN_187EA(), FUN_187F5());
+                    FUN_18544();
+                    break;
+                default:
+                    FUN_18862();
+                    done = 1;
+                }
+            }
+        } else {
+            if (FUN_1856B()) {
+                key = FUN_1858B();
+                switch (key) {
+                case (char)0x91:
+                    FUN_10E66();
+                    break;
+                case (char)0x92:
+                    FUN_1852C();
+                    FUN_18B89();
+                    FUN_10E7B();
+                    FUN_18906(FUN_187EA(), FUN_187F5());
+                    FUN_18D32(FUN_187EA(), FUN_187F5());
+                    FUN_18800(FUN_187EA(), FUN_187F5());
+                    FUN_18544();
+                    break;
+                default:
+                    done = 1;
+                }
+            }
+        }
+        FUN_18417();
+        FUN_22575();
+    }
+    if (release) {
+        FUN_183E2();
+        while (FUN_182B0()) {
+            FUN_22575();
+        }
+    }
+    g_E8A2 = g_E8A0;
+    FUN_18417();
+    FUN_18862();
+    FUN_18873();
+    return -1;
 }
 
 int far FUN_1C109(char key)
