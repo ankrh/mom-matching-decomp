@@ -8,6 +8,7 @@
  * FUN_77CDA: skips units with f_07 == 1; otherwise refreshes the map and calls FUN_46C43 with the unit's fields and map position.
  * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and g_C480/g_C47E) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
  * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals g_019C[f_05].f_16 (+1 when FUN_51F04 is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to FUN_ED393(...) / total and f_1D, f_1E to the square's x, y.
+ * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, FUN_61F20 and FUN_7510F must return -1 for it, and if FUN_ED6A5 holds some unit must pass FUN_51C3C or every unit one of FUN_51BBC/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass FUN_51BBC.
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
@@ -286,10 +287,87 @@ int far FUN_783B3(int unit)
     }
 }
 
-int far FUN_785E8(int p1, int p2, int p3)
+int far FUN_785E8(int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int other_count;
+    int unused;
+    int found;
+    int unit;
+    int owner;
+    int other_plane;
+    int units[9];
+    int other_units[9];
+    int result;
+    int i;
+
+    if (FUN_4A4FB() == 1)
+        return 0;
+    FUN_455C7(x, y, plane, &count, units);
+    if (count < 1)
+        return 0;
+    owner = g_9EC2[units[0]].f_03;
+    if (count > 0) {
+        if (g_9EC2[units[0]].f_03 != owner)
+            return 0;
+        if (count >= 9)
+            return 0;
+    }
+    other_plane = 1 - plane;
+    FUN_455C7(x, y, other_plane, &other_count, other_units);
+    if (other_count > 0) {
+        if (g_9EC2[other_units[0]].f_03 != owner)
+            return 0;
+        if (other_count > 9)
+            return 0;
+        if (other_count + count > 9)
+            return 0;
+    }
+    if (FUN_61F20(x, y, other_plane) != -1)
+        return 0;
+    if (FUN_7510F(x, y, other_plane, owner) != -1)
+        return 0;
+    result = 0;
+    unused = 0;
+    if (FUN_ED6A5(x, y, other_plane) == 1) {
+        found = 0;
+        for (i = 0; i < count; i++) {
+            if (FUN_51C3C(units[i]) == 1) {
+                result = 1;
+                found = 1;
+            }
+        }
+        if (!found) {
+            found = 0;
+            for (i = 0; i < other_count && found == 0; i++) {
+                unit = other_units[i];
+                if (unit != -1 && FUN_51C3C(unit) == 1) {
+                    result = 1;
+                    found = 1;
+                }
+            }
+            if (!found) {
+                for (i = 0; i < count; i++) {
+                    if (FUN_51BBC(units[i]) == 1 || FUN_51E11(units[i]) == 1
+                        || FUN_51D4D(units[i]) == 1 || FUN_51DB8(units[i]) == 1)
+                        result = 1;
+                    else
+                        return 0;
+                }
+            }
+        }
+    } else {
+        result = 1;
+        for (i = 0; i < count && result == 1; i++) {
+            if (g_019C[g_9EC2[units[i]].f_05].f_18 & 2) {
+                if (FUN_51BBC(units[i]) == 1)
+                    result = 1;
+                else
+                    result = 0;
+            } else
+                result = 1;
+        }
+    }
+    return result;
 }
 
