@@ -3,7 +3,7 @@
    * FUN_M48853: counts increments of two until their sum reaches the player's f_25E, then adds 10 if f_6E is positive.
    * FUN_M459EA: clears g_9D22, then for every pair of players in wizard_records sets both ways a relation score from their f_5A traits (at least -90) into f_152 and f_182, and clears f_4B0.
    * FUN_M45C0E clears field 22 of 138 records and 250 bytes of another array.
-   * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from g_M354C/g_M3594 weights adjusted by the f_64..f_73 flags.
+   * FUN_M45D32: for each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by FUN_0FFA8 from personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.
    * FUN_M45C46 copies player attributes and sets field 22, reducing it for trait 11.
    * FUN_M46287: for each player sets f_24 to 10 if f_71 is 1 (else 0), calls FUN_M48853 until f_56 reaches twice the f_5A sum (plus 5 with f_6E), counting the calls in f_25E, then resets f_25A..f_262, f_2A..f_2C, f_264[5][12], f_4E, f_52, f_482 flags, f_28, f_58 and sets f_120[0..3] and each f_76[j].f_00 to -1.
    * FUN_M461ED clears each player's f_4AA through f_4AE and initializes f_4B0 through f_4BC to -1.
@@ -17,8 +17,8 @@
    * FUN_M45943: initializes player data and relations, copies player attributes, and sets starting values by difficulty. */
 #include "MOM.H"
 char g_M354A[2] = {1, 0};
-int g_M354C[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}};
-int g_M3594[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}};
+int personality_weights[6][6] = {{0, 1, 1, 1, 5, 2}, {1, 2, 3, 1, 2, 1}, {1, 2, 2, 5, 0, 0}, {0, 1, 2, 0, 2, 5}, {3, 3, 2, 1, 1, 0}, {0, 0, 0, 0, 0, 0}}; /* [primary realm][personality]: draw weights for a computer wizard */
+int objective_weights[6][5] = {{0, 2, 2, 4, 2}, {0, 1, 4, 2, 3}, {0, 3, 2, 2, 3}, {0, 2, 3, 4, 1}, {0, 4, 1, 1, 4}, {0, 0, 0, 0, 0}}; /* [primary realm][objective]: draw weights for a computer wizard */
 struct Hero_Template hero_templates[35] = {{0, 0, 0x1000, 0, 0, 0, 0, 0}, {0, 0, 0x8000, 0, 0, 0, 0, 0}, {0, 1, 0x200000, 2, 42, 48, 0, 0}, {0, 0, 0x20000000, 0, 0, 0, 0, 0}, {0, 0, 0, 1, 2, 0, 0, 0}, {0, 0, 0x40000001, 1, 46, 53, 0, 0}, {1, 0, 0, 0, 0, 0, 0, 0}, {1, 1, 0x40000000, 2, 125, 0, 0, 0}, {1, 0, 0x40000040, 0, 0, 0, 0, 0}, {0, 0, -0x30000000, 0, 0, 0, 0, 0}, {0, 0, 0, 2, 13, 22, 5, 0}, {1, 0, 0x4000000, 0, 0, 0, 0, 0}, {1, 2, 0, 1, 86, 88, 94, 0}, {1, 1, 0x40000, 3, 83, 96, 90, 109}, {1, 0, 64, 0, 0, 0, 0, 0}, {1, 1, 0, 2, 47, 44, 0, 0}, {0, 0, 0x8000, 1, 2, 7, 0, 0}, {2, 0, 0x8000, 0, 0, 0, 0, 0}, {2, 1, 0x50000000, 3, 169, 170, 174, 172}, {2, 2, 0, 1, 0, 0, 0, 0}, {2, 0, 64, 0, 0, 0, 0, 0}, {1, 0, 17, 0, 0, 0, 0, 0}, {1, 0, 0x50008040, 0, 0, 0, 0, 0}, {1, 1, 0, 5, 91, 101, 104, 0}, {5, 2, 0, 1, 0, 0, 0, 0}, {2, 1, 0x40000000, 3, 50, 53, 67, 0}, {1, 0, 0x9209, 0, 0, 0, 0, 0}, {0, 0, 0x72040000, 4, 134, 125, 140, 150}, {1, 0, 0x1010008, 0, 0, 0, 0, 0}, {1, 0, 0x9048, 0, 0, 0, 0, 0}, {3, 2, 0x40000040, 1, 41, 56, 0, 0}, {1, 0, 0x20001012, 0, 0, 0, 0, 0}, {2, 1, 0x40000, 4, 162, 165, 195, 182}, {3, 2, 0x41000, 3, 0, 0, 0, 0}, {2, 2, 0x1011002, 5, 128, 125, 126, 141}};
 void far FUN_M45880(void)
 {
@@ -218,8 +218,8 @@ void far FUN_M45D32(void)
         if (wizard_records[p].spell_books[second] == 0) second = first;
         wizard_records[p].primary_realm = first;
         wizard_records[p].secondary_realm = second;
-        for (i = 0; i < 6; i++) w1[i] = g_M354C[first][i];
-        for (i = 0; i < 5; i++) w2[i] = g_M3594[first][i];
+        for (i = 0; i < 6; i++) w1[i] = personality_weights[first][i];
+        for (i = 0; i < 5; i++) w2[i] = objective_weights[first][i];
         if (wizard_records[p].warlord == 1) {
             w1[1] += 2;
             w1[2] += 3;

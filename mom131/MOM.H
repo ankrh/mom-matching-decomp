@@ -12,8 +12,8 @@ extern char *g_M1F96[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
 int far FUN_M499B0(void);
 void far FUN_M49B83(void);
-extern int g_M354C[][6];
-extern int g_M3594[][5];
+extern int personality_weights[][6];
+extern int objective_weights[][5];
 extern struct Hero_Template hero_templates[];
 int far FUN_70EA3(int, int, int);
 extern struct Preset_Wizard preset_wizards[];
