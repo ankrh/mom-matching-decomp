@@ -1,5 +1,6 @@
 /* Displays the current player's gold and mana totals.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
+ * FUN_49568 picks a row of g_3062 from the first set flag in the unit type's f_18 (none if FUN_51E69 returns 1) and draws with it.
  * FUN_49897 advances a two-step counter and, on wrap, an eight-step counter.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_4A1D8 checks whether the current unit's location has a matching record with flag 0x57 set to 1.
@@ -50,12 +51,86 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     FUN_49E47();
 }
 
-void far FUN_49568(void)
+void far FUN_49568(int type)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    unsigned long flags;
+    int result;
+
+    flags = g_9EC2[type].f_18;
+    result = -1;
+    if (FUN_51E69(type) == 1) {
+        flags = 0;
+    }
+    if (flags != 0) {
+        if ((flags & 0x40L) != 0) {
+            result = 3;
+        } else if ((flags & 0x40000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x40000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x10000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x10L) != 0) {
+            result = 1;
+        } else if ((flags & 0x4000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x1000L) != 0) {
+            result = 3;
+        } else if ((flags & 0x80000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x10000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x400L) != 0) {
+            result = 3;
+        } else if ((flags & 0x400000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x80000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x80L) != 0) {
+            result = 3;
+        } else if ((flags & 0x20000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x200000L) != 0) {
+            result = 0;
+        } else if ((flags & 0x20L) != 0) {
+            result = 1;
+        } else if ((flags & 0x8000000L) != 0) {
+            result = 3;
+        } else if ((flags & 0x1L) != 0) {
+            result = 0;
+        } else if ((flags & 0x2L) != 0) {
+            result = 4;
+        } else if ((flags & 0x4000L) != 0) {
+            result = 4;
+        } else if ((flags & 0x1000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x4L) != 0) {
+            result = 1;
+        } else if ((flags & 0x20000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x100L) != 0) {
+            result = 3;
+        } else if ((flags & 0x2000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x8L) != 0) {
+            result = 1;
+        } else if ((flags & 0x800L) != 0) {
+            result = 3;
+        } else if ((flags & 0x100000L) != 0) {
+            result = 0;
+        } else if ((flags & 0x2000000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x800000L) != 0) {
+            result = 2;
+        } else if ((flags & 0x200L) != 0) {
+            result = 3;
+        }
+    }
+    if (result != -1) {
+        FUN_160C6(g_9648, 0xFF);
+        FUN_161A8(g_9648, 0xFF, g_3062[result][g_305E]);
+        return;
+    }
 }
 
 void far FUN_49897(void)
