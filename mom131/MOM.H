@@ -8,7 +8,7 @@
 extern int credits_top_line, credits_scroll_y, credits_frame_count;
 extern struct Credits_Line credits_lines[];
 extern char wizards_exe_name[];
-extern char *g_M1F96[];
+extern char *magic_exe_retort_names[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
 int far FUN_M499B0(void);
 void far FUN_M49B83(void);
@@ -694,7 +694,7 @@ void far FUN_56668(void);
 void far FUN_569CB(void);
 extern struct Unit_Type unit_types[];
 extern struct Unit_Type magic_exe_unit_types[];
-extern int g_M1DE4[];
+extern int magic_exe_level_experience[];
 extern struct Magic_Exe_Race_Type magic_exe_race_types[];
 extern int level_experience[];
 extern struct Race_Type race_types[];
@@ -1395,9 +1395,9 @@ int far FUN_13DD3(int);
 int far FUN_13DE7(int);
 int far FUN_1BDB9(void);
 void far FUN_13D92(int);
-extern int g_M206C;
+extern int main_menu_frame;
 extern struct Mouse_Region main_menu_mouse_region[];
-extern char g_M2077[];
+extern char magic_exe_empty_name[];
 int far FUN_M05FEA(void);
 void far FUN_M064BA(void);
 extern struct Starting_Spells default_starting_spells;
@@ -2526,18 +2526,18 @@ extern char g_I0142[];
 
 extern int g_M34C2;
 
-extern char g_M00AA[];
-extern char *g_M00F0[];
+extern char magic_exe_banner_colors[];
+extern char *magic_exe_city_size_names[];
 extern char g_M0108[];
-extern char *g_M0134[];
-extern char g_M0168[];
-extern char g_M1F46[];
+extern char *magic_exe_city_spell_names[];
+extern char magic_exe_unit_spell_upkeep[];
+extern char magic_exe_realm_names[];
 extern char g_M1F90[];
-extern char g_M1FBA[];
-extern char *g_M2008[];
-extern char g_M2012[];
-extern char *g_M2014[];
-extern char g_M2016[];
+extern char magic_exe_random_events_on[];
+extern char *magic_exe_impossible_ai_percent[];
+extern char magic_exe_impossible_ai_research[];
+extern char *magic_exe_impossible_ai_food[];
+extern char magic_exe_impossible_ai_upkeep[];
 extern int g_M201A[];
 extern char g_M201C[];
 extern int g_M2038[];
@@ -2545,7 +2545,7 @@ extern char g_M203A[];
 extern int g_M203E[];
 extern char g_M2042[];
 extern char g_M206A[];
-extern char g_M2070[];
+extern char magic_exe_outpost_name[];
 extern char name_cursor_colors[];
 extern int g_M2C1A[];
 extern char g_M2AD4[];
@@ -2575,7 +2575,7 @@ extern int starting_race, save_slot_box, load_screen_settings_button, load_scree
 extern char g_M8E9A[];
 extern int last_selection, selection_mark, picks_left, new_game_ok_control, load_screen_load_button, back_button;
 /* M05A00.C */
-extern int g_M64AE;
+extern int fade_in_pending;
 /* M303A0.C */
 extern int retort_controls[], new_game_panel;
 extern char g_M8E52[];
@@ -2588,7 +2588,7 @@ extern struct Starting_Spells starting_spells[];
 /* M364B0.C */
 extern int landmass_races[];
 /* M05A00.C */
-extern char g_M64AC, g_M6498[], g_M6497, g_M6483[], g_M6482, g_M646E[], g_M646D, g_M6459[], g_M6458;
+extern char magic_global_spells_dissipated, magic_exe_city_spells_dissipated[], magic_num_city_spells_dissipated, magic_exe_unit_spells_dissipated[], magic_num_unit_spells_dissipated, magic_exe_city_deaths[], magic_exe_num_city_deaths, g_M6459[], g_M6458;
 extern char g_M6407[], g_M6406, g_M63B5[], g_M63B4, g_M6363[], g_M6362, g_M62FC[], g_M62FB;
 extern char g_M61E3[], g_M61E2;
 /* I060B0.C */

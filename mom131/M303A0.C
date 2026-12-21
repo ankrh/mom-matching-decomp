@@ -22,7 +22,7 @@
    FUN_M35E66 loads and registers 14 help entries from hlpentry.lbx entry 35.
    FUN_M30516 runs the load-game screen: loads LOAD.LBX images, finds SAVE1-8.GAM, makes a field
    per save, then loops on input until Esc/cancel, loading the chosen save, or FUN_9FE90.
-   FUN_M32DAA lists player 0's special abilities (flags of wizard_records[0] from f_64, names from g_M1F96),
+   FUN_M32DAA lists player 0's special abilities (flags of wizard_records[0] from f_64, names from magic_exe_retort_names),
    comma-separated and ending in ".", and draws the list twice as a shadowed text block.
    FUN_M31741 draws the select-wizard/picture screen: background, button frames, the 14 preset names (the selected one pressed), the chosen wizard's portrait, special ability and name.
    FUN_62B5C increments a count and appends a list separator when needed.
@@ -223,11 +223,11 @@ void far FUN_M30516(void)
     save_slot_box = FUN_08283("LOAD.LBX", 9, screen_space);
     load_screen_settings_button = FUN_08283("LOAD.LBX", 12, screen_space);
     selection_mark = FUN_08283("LOAD.LBX", 10, screen_space);
-    g_M64AE = 0;
+    fade_in_pending = 0;
     done = 0;
     faded = 0;
     if (settings_screen_state != 3) {
-        g_M64AE = 1;
+        fade_in_pending = 1;
         FUN_06E38();
         FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
         FUN_12778();
@@ -294,7 +294,7 @@ void far FUN_M30516(void)
         if (done == 0) {
             FUN_M308FC();
             FUN_225C1();
-            if (g_M64AE != 0 && faded == 0) {
+            if (fade_in_pending != 0 && faded == 0) {
                 FUN_127E3();
                 FUN_06E70();
                 faded = 1;
@@ -367,8 +367,8 @@ int far FUN_M30B4E(void)
     register int input;
     register int fp;
 
-    g_M64AE = 1;
-    if (g_M64AE != 0)
+    fade_in_pending = 1;
+    if (fade_in_pending != 0)
         FUN_06E38();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_12778();
@@ -458,7 +458,7 @@ int far FUN_M30B4E(void)
         if (done == 0) {
             FUN_M30F7E();
             FUN_225C1();
-            if (g_M64AE != 0 && faded == 0) {
+            if (fade_in_pending != 0 && faded == 0) {
                 FUN_127E3();
                 FUN_06E70();
                 faded = 1;
@@ -699,7 +699,7 @@ void far FUN_M31741(void)
     if (preset_wizards[g_M8E48].retort != -1 && g_M8DE2 == 8 && g_M8E48 < 14) {
         FUN_0DE88(0, 15);
         FUN_0C6BD(0, lo);
-        strcpy(name, g_M1F96[preset_wizards[g_M8E48].retort]);
+        strcpy(name, magic_exe_retort_names[preset_wizards[g_M8E48].retort]);
         strcat(name, ".");
         FUN_0CC63(0x0D, 0xB5, name);
         FUN_0C6BD(0, name_col);
@@ -1146,7 +1146,7 @@ void far FUN_M32DAA(void)
     for (i = 0; i < 18; i++) {
         if (abilities[i] == 1) {
             FUN_62B5C(&n, count, text);
-            strcat(text, g_M1F96[i]);
+            strcat(text, magic_exe_retort_names[i]);
         }
     }
     if (count > 0)
@@ -1289,7 +1289,7 @@ int far FUN_M32FED(void)
                 break;
             case 3:
                 strcpy(text, "To select ");
-                strcat(text, g_M1F96[g_M8D4E]);
+                strcat(text, magic_exe_retort_names[g_M8D4E]);
                 strcat(text, " you need:   ");
                 if (retort_requirements[g_M8D4E][1] == 1 && retort_requirements[g_M8D4E][0] == 0) {
                     for (i = 0; i < 5; i++) {
@@ -1593,9 +1593,9 @@ void far FUN_M33830(void)
         for (i = 0; i < 6; i++) {
             if (abilities[retort_screen_order[i + j * 6]] == 1 && flags[i + j * 6] == 1 && picks_left >= 0) {
                 FUN_0C6BD(0, c4);
-                FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+                FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 FUN_0C6BD(0, c3);
-                FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[retort_screen_order[i + j * 6]]);
+                FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 FUN_13913(j * 0x27 + 0xA5, i * 7 + 6, selection_mark);
             } else {
                 if (abilities[retort_screen_order[i + j * 6]] == 1) {
@@ -1607,16 +1607,16 @@ void far FUN_M33830(void)
                 }
                 if (flags[i + j * 6] == 1 && count < 6 && picks_left > 0) {
                     FUN_0C6BD(0, c4);
-                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                     FUN_0C6BD(0, c1);
-                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[retort_screen_order[i + j * 6]]);
+                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 } else {
                     if (flags[i + j * 6] == 1)
                         flags[i + j * 6] = 0;
                     FUN_0C6BD(0, c4);
-                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+                    FUN_0CC63(j * 0x27 + 0xAC, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                     FUN_0C6BD(0, c2);
-                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, g_M1F96[retort_screen_order[i + j * 6]]);
+                    FUN_0CC63(j * 0x27 + 0xAB, i * 7 + 5, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 }
             }
         }
@@ -1624,9 +1624,9 @@ void far FUN_M33830(void)
     for (i = 0; i < 6; i++) {
         if (abilities[retort_screen_order[12 + i]] == 1 && flags[12 + i] == 1 && picks_left >= 0) {
             FUN_0C6BD(0, c4);
-            FUN_0CC63(0x105, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+            FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
             FUN_0C6BD(0, c3);
-            FUN_0CC63(0x104, i * 7 + 5, g_M1F96[retort_screen_order[12 + i]]);
+            FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             FUN_13913(0xFE, i * 7 + 6, selection_mark);
         } else {
             if (abilities[retort_screen_order[12 + i]] == 1) {
@@ -1638,16 +1638,16 @@ void far FUN_M33830(void)
             }
             if (flags[12 + i] == 1 && count < 6 && picks_left > 0) {
                 FUN_0C6BD(0, c4);
-                FUN_0CC63(0x105, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+                FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 FUN_0C6BD(0, c1);
-                FUN_0CC63(0x104, i * 7 + 5, g_M1F96[retort_screen_order[12 + i]]);
+                FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             } else {
                 if (flags[12 + i] == 1)
                     flags[12 + i] = 0;
                 FUN_0C6BD(0, c4);
-                FUN_0CC63(0x105, i * 7 + 6, g_M1F96[retort_screen_order[i + j * 6]]);
+                FUN_0CC63(0x105, i * 7 + 6, magic_exe_retort_names[retort_screen_order[i + j * 6]]);
                 FUN_0C6BD(0, c2);
-                FUN_0CC63(0x104, i * 7 + 5, g_M1F96[retort_screen_order[12 + i]]);
+                FUN_0CC63(0x104, i * 7 + 5, magic_exe_retort_names[retort_screen_order[12 + i]]);
             }
         }
     }

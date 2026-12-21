@@ -46,7 +46,7 @@
    FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
    FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record unit_count for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and g_M1DE4 experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances unit_count.
+   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record unit_count for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and magic_exe_level_experience experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances unit_count.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
@@ -2791,15 +2791,15 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     }
     if (hero >= 0) {
         if (city_list[slot].buildings[0x24 - 0x1F] > 0) {
-            unit_list[unit_count].experience = g_M1DE4[1];
+            unit_list[unit_count].experience = magic_exe_level_experience[1];
             unit_list[unit_count].level = 1;
         }
         if (city_list[slot].buildings[0x26 - 0x1F] > 0) {
-            unit_list[unit_count].experience = g_M1DE4[2];
+            unit_list[unit_count].experience = magic_exe_level_experience[2];
             unit_list[unit_count].level = 2;
         }
         if (unit_list[unit_count].level > 3) {
-            unit_list[unit_count].experience = g_M1DE4[3];
+            unit_list[unit_count].experience = magic_exe_level_experience[3];
             unit_list[unit_count].level = 3;
         }
         if (wizard_records[owner].warlord > 0) {

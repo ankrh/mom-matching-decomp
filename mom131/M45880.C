@@ -961,11 +961,11 @@ void far FUN_BC4B9(void)
 {
     g_M63B4 = 0;
     g_M6406 = 0;
-    g_M6482 = 0;
-    g_M6497 = 0;
-    g_M64AC = 0;
+    magic_num_unit_spells_dissipated = 0;
+    magic_num_city_spells_dissipated = 0;
+    magic_global_spells_dissipated = 0;
     g_M6458 = 0;
-    g_M646D = 0;
+    magic_exe_num_city_deaths = 0;
     g_M6362 = 0;
     g_M61E2 = 0;
     g_M62FB = 0;
