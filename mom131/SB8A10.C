@@ -5,6 +5,7 @@
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
+   FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
@@ -145,11 +146,56 @@ void far FUN_B90A3(void)
 
 void far FUN_B9123(int p1)
 {
-    " has started casting the";
-    "spellscr";
-    "\033";
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0);
+    int key;
+
+    FUN_22515();
+    FUN_24A57();
+    FUN_06637(g_C7FC, g_9ECA[p1].f_01);
+    FUN_065FE(g_C7FC, " has started casting the");
+    g_9134 = FUN_08266("music", 0xC, g_9390);
+    FUN_15BC0("spellscr", 0x43);
+    g_CA2C = 0x43;
+    FUN_181FC(1, 0xFA);
+    FUN_06E38();
+    FUN_12778();
+    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    FUN_127E3();
+    FUN_225C1();
+    FUN_0F19E(4, -1);
+    FUN_1278A();
+    FUN_B90A3();
+    FUN_225C1();
+    FUN_06E70();
+    FUN_224B9(0x3E, 0x450, 2);
+    if (g_BDA0 == 1)
+        FUN_2467B(g_9134);
+    FUN_1E9D3();
+    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    for (g_C480 = 0; g_C480 < 200 && FUN_1FC38() != key; ) {
+        if (g_C480 == 0x11)
+            FUN_15BC0("spellscr", 0x44);
+        else if (g_C480 == 0x21)
+            FUN_15BC0("spellscr", 0x45);
+        else if (g_C480 == 0x31)
+            FUN_15BC0("spellscr", 0x46);
+        FUN_07246();
+        FUN_1278A();
+        FUN_B90A3();
+        FUN_225C1();
+        FUN_0726C(3);
+    }
+    FUN_24A57();
+    FUN_45064();
+    FUN_06E38();
+    FUN_0F19E(0, -1);
+    FUN_4A5D0();
+    FUN_224B9(0x43, 0x1C8, 2);
+    FUN_181FC(1, p1 ? 0x106 : 0xEE);
+    FUN_1278A();
+    FUN_44927();
+    FUN_225C1();
+    FUN_127E3();
+    FUN_06E70();
 }
 
 void far FUN_B931A(void)
