@@ -7,6 +7,7 @@
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
  * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in g_BB7A, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
  * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its g_C928 description, then the page title centred at 0x42 (mode 1) or 0x3A.
+ * FUN_95103: asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from g_9448 with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
@@ -596,12 +597,83 @@ void far FUN_94AA1(int n, int color, int mode)
     }
 }
 
-void far FUN_95103(void)
+int far FUN_95103(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int input;
+    int x;
+    int y;
+    int areas[8];
+    register int i;
+    register int done;
+
+    done = 0;
+    for (i = 0; i < 8; i++)
+        if (g_9ECA[0].f_34[i] > 0)
+            done++;
+    if (done == 0)
+        return 0;
+    g_9460 = FUN_08266("Scroll", 6, g_998E);
+    FUN_1278A();
+    FUN_13913(0, 0, g_9460);
+    FUN_1291A();
+    FUN_90E8B(2, 4);
+    FUN_181FC(1, 0xEE);
+    g_C922 = 0;
+    FUN_07DE7(g_998E);
+    for (i = 0; i < 16; i++)
+        g_C928[i] = (char far *)FUN_07F20(FUN_07E1C(g_998E, 9));
+    g_C924 = g_9448;
+    FUN_944E5(g_C924);
+    FUN_224B9(0x25, 0x3B0, 2);
+    FUN_1E9D3();
+    for (i = 0; i < 8; i++) {
+        x = i / 4 * 0x93 + 0x19;
+        y = i % 4 * 0x25 + 0x19;
+        areas[i] = FUN_1DCC9(x, y, x + 0x6E, y + 0x21, "", -1);
+    }
+    g_9C8E = 3;
+    FUN_1278A();
+    FUN_93854();
+    FUN_06DC3();
+    done = 0;
+    FUN_08C3F("hlpentry", 0x18, (char *)g_BB7A, 0, 10, 10);
+    FUN_1A130(g_BB7A, 10);
+    g_BB7A[0].f_00 = -1;
+    g_BB7A[1].f_00 = -1;
+    while (done == 0) {
+        input = FUN_1FC38();
+        for (i = 0; i < 4; i++) {
+            if (g_C8FA[g_C924].f_1C > i && g_C8FA[g_C924].f_10[i] > 0) {
+                if (FUN_02CC8(g_C8FA[g_C924].f_10[i]) == 0xD6)
+                    g_BB7A[i + 2].f_00 = 0x291;
+                else
+                    g_BB7A[i + 2].f_00 = FUN_02CC8(g_C8FA[g_C924].f_10[i]);
+            } else
+                g_BB7A[i + 2].f_00 = -1;
+        }
+        for (i = 0; i < 4; i++) {
+            if (g_C8FA[g_C924 + 1].f_1C > i && g_C8FA[g_C924 + 1].f_10[i] > 0) {
+                if (FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]) == 0xD6)
+                    g_BB7A[i + 6].f_00 = 0x291;
+                else
+                    g_BB7A[i + 6].f_00 = FUN_02CC8(g_C8FA[g_C924 + 1].f_10[i]);
+            } else
+                g_BB7A[i + 6].f_00 = -1;
+        }
+        for (i = 0; i < 8; i++) {
+            if (areas[i] == input && g_9ECA[0].f_34[i] > 0) {
+                g_9ECA[0].f_262 = g_9ECA[0].f_34[i];
+                done = 1;
+            }
+        }
+        if (done == 0) {
+            FUN_1278A();
+            FUN_93854();
+            FUN_06DC3();
+        }
+    }
+    FUN_1A147();
+    FUN_22515();
 }
 
 void far FUN_9545B(int mode)

@@ -2841,7 +2841,7 @@ int far FUN_A2C70(int);
 int far FUN_93B00(int, int);
 void far FUN_94275(void);
 extern int g_9460;
-void far FUN_95103(void);
+int far FUN_95103(void);
 void far FUN_9545B(int);
 void far FUN_BE765(int, int, int);
 void far FUN_A3CFC(int);
