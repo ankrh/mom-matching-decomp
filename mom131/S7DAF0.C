@@ -2,6 +2,7 @@
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears g_9136[p1].f_22.
  * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7E443: for each of g_9ECA[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
 void far FUN_7DAF0(int p1, int p2, int * p3)
@@ -159,12 +160,112 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
     *pcount = count;
 }
 
-void far FUN_7E443(void)
+void far FUN_7E443(int p1, int p2, int *list, int *pcount)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int k;
+    int bestval;
+    int best;
+    int count;
+    int v;
+    int t;
+    int i;
+
+    count = *pcount;
+    for (k = 0; k < 3; k++) {
+        t = g_9EC2[g_9ECA[p1].f_76[p2].f_00].f_05;
+        if (g_9ECA[p1].f_76[p2].f_10[k] < 0) {
+            switch (g_9ECA[p1].f_76[p2].f_16[k]) {
+            case 1:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                        g_9136[list[i]].f_21 == 2) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            case 2:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                        g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 3) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            case 3:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 0 || g_9136[list[i]].f_21 == 1 ||
+                        g_9136[list[i]].f_21 == 2 || g_9136[list[i]].f_21 == 4 ||
+                        g_9136[list[i]].f_21 == 5) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            case 4:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 4 || g_9136[list[i]].f_21 == 5) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            case 5:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 7 || g_9136[list[i]].f_21 == 8 ||
+                        g_9136[list[i]].f_21 == 9) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            case 6:
+                best = -1;
+                bestval = 0;
+                for (i = 0; i < count; i++) {
+                    if (g_9136[list[i]].f_21 == 6) {
+                        v = g_9136[list[i]].f_22;
+                        if (v > bestval) {
+                            best = i;
+                            bestval = v;
+                        }
+                    }
+                }
+                break;
+            }
+            if (best > -1) {
+                g_9ECA[p1].f_76[p2].f_10[k] = list[best];
+                FUN_1014C(best, (char *)list, 2, count);
+                count--;
+            }
+        }
+    }
+    *pcount = count;
 }
 

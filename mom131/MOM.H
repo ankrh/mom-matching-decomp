@@ -2712,6 +2712,7 @@ int far FUN_7A36B(void);
 void far FUN_7C326(void);
 void far FUN_7DAF0(int, int, int *);
 void far FUN_7DB64(int);
+void far FUN_7E443(int, int, int *, int *);
 int far FUN_7E9E9(int *, int, int, int, int, int, int);
 void far FUN_7FCBA(int, int, int);
 int far FUN_7FF43(int, int);
