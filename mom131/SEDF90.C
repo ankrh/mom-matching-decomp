@@ -12,6 +12,7 @@
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from g_9CBC and g_9EC2 strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
    FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each g_9EC2 unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every g_9CBC, occupied g_9CC0 and g_9CCC tile, adding 1 for g_9CBC records not p's.
+   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy g_9CBC presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -677,16 +678,162 @@ void far FUN_F1A3B(int p)
     }
 }
 
-void far FUN_F1EA4(int p1)
+void far FUN_F1EA4(int n)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int sx;
+    int sy;
+    int p;
+    int best;
+    int r;
+    int k;
+    int x;
+    int y;
+    int d;
+    int region;
+    int flag;
+    int target;
+    int t;
+    int cnt[60];
+    int w[60];
+    register int i;
+
+    target = -1;
+    FUN_CD58D();
+    for (i = 0; i < g_BD9C && target == -1; i++) {
+        if (g_9ECA[n].f_158[i] >= 3 || g_9ECA[i].f_52 == 90)
+            target = i;
+    }
+    for (p = 0; p < 2; p++) {
+        flag = 0;
+        region = (&g_8FB0)[p][n];
+        if (region == 0) {
+            flag = 1;
+        } else {
+            switch (g_8890[p].f_78[n * 180 + region]) {
+            case 2:
+            case 3:
+                flag = 0;
+                break;
+            case 6:
+                flag = 1;
+                break;
+            case 1:
+            case 4:
+            case 5:
+                for (i = 0; i < 6; i++)
+                    cnt[i] = 0;
+                for (i = 0; i < g_BD94; i++) {
+                    if (g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F] == region &&
+                        g_9CBC[i].f_12 != n) {
+                        t = g_9CBC[i].f_12;
+                        cnt[t]++;
+                    }
+                }
+                if (target > -1) {
+                    if (cnt[target] == 0)
+                        flag = 1;
+                    else
+                        flag = 0;
+                } else {
+                    flag = 1;
+                    if (cnt[5] > 0) {
+                        flag = 0;
+                    } else {
+                        for (i = 0; i < g_BD9C && flag == 1; i++) {
+                            if (g_9ECA[n].f_49E[i] >= 2 && cnt[i] > 0)
+                                flag = 0;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        if (flag == 1) {
+            for (i = 0; i < 60; i++) {
+                w[i] = 0;
+                cnt[i] = 0;
+            }
+            sx = 0;
+            sy = 0;
+            d = 0;
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_11 == p) {
+                    t = g_9CBC[i].f_12;
+                    if (t == n) {
+                        sx += g_9CBC[i].f_0F;
+                        sy += g_9CBC[i].f_10;
+                        d++;
+                    } else if (target > -1) {
+                        if (t == target)
+                            cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]] += 10;
+                        else if (t == 5)
+                            cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]]++;
+                    } else if (t == 5) {
+                        cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]]++;
+                    }
+                }
+            }
+            if (d == 0) {
+                sx = g_9CC8[n].f_00;
+                sy = g_9CC8[n].f_01;
+            } else {
+                sx /= d;
+                sy /= d;
+            }
+            for (r = 1; r < 60; r++) {
+                k = g_9D2A[p][r];
+                best = 1000;
+                while (k != -1) {
+                    x = g_9D42[p][k];
+                    y = g_9D3A[p][k];
+                    if (g_9C94[p][y * 60 + x] == 0)
+                        d = FUN_10A48(x, y, sx, sy, 60);
+                    if (d < best)
+                        best = d;
+                    k = g_9D32[p][k];
+                }
+                if (best == 0)
+                    best = 1;
+                if (target > -1) {
+                    if (cnt[r] > 0) {
+                        w[r] = (2000 - cnt[r] * 10) / best;
+                        if (w[r] < 10)
+                            w[r] = 10;
+                    }
+                    if (g_9ECA[n].f_49E[target] == 4 && g_9CC8[target].f_02 == p &&
+                        g_9CD0[p][g_9CC8[target].f_01][g_9CC8[target].f_00] == r)
+                        w[r] += 1000;
+                } else {
+                    w[r] = cnt[r] * 1000 / best;
+                    if (cnt[r] > 0 && w[r] < 10)
+                        w[r] = 10;
+                }
+            }
+            k = 0;
+            for (i = 0; i < 60; i++)
+                k += w[i];
+            if (k == 0) {
+                for (i = 0; i < 60; i++) {
+                    if (g_8890[p].f_78[n * 180 + i] != 1 &&
+                        g_8890[p].f_78[n * 180 + i] != 6 &&
+                        (g_9CC8[n].f_03 == 0 ||
+                         g_9CD0[p][g_9CC8[n].f_01][g_9CC8[n].f_00] != i)) {
+                        for (k = g_9EA0[p][i]; k != -1; k = g_9EA8[p][k])
+                            w[i]++;
+                        if (w[i] < 10)
+                            w[i] = 0;
+                    }
+                }
+            }
+            k = 0;
+            for (i = 0; i < 60; i++)
+                k += w[i];
+            if (k == 0)
+                (&g_8FB0)[p][n] = 0;
+            else
+                (&g_8FB0)[p][n] = FUN_06F96(w, 60);
+        }
+    }
 }
 
 int far FUN_F2632(register int p1)
