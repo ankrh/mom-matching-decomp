@@ -2902,7 +2902,7 @@ extern int g_C122, g_C120, g_C11E, g_C11C;
 /* S4E4C0.C */
 extern int g_C126;
 /* S4F4F0.C */
-extern int g_C13C, g_C13A, g_C138, g_C136, g_C134, g_C132, g_C130, g_C12E, g_C12C, g_C12A, g_C128;
+extern int road_start_x, road_start_y, road_dest_x, road_dest_y, road_turns, road_path_length, map_cancel_control, road_path_color_phase, road_ok_control, road_builder_unit, road_construction_total;
 /* S50200.C */
 extern int spell_target_cancel_control, casting_cycle_up, casting_cycle_down;
 extern struct Mouse_Region *spell_target_mouse_regions;

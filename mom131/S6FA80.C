@@ -51,7 +51,7 @@ void far FUN_6FA80(void)
         cancel = FUN_1DF57("\033");
         ctl = FUN_1FC38();
         ctl2 = FUN_1BDB9();
-        if (ctl == g_C130 || ctl == cancel) {
+        if (ctl == map_cancel_control || ctl == cancel) {
             FUN_071FF();
             g_9990 = 5;
             done = -1;
@@ -103,7 +103,7 @@ void far FUN_6FCAF(void)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (g_BD8A == g_974C && g_BD88 == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
-    g_C130 = FUN_1DB79(263, 181, "", g_9526, "C", -1);
+    map_cancel_control = FUN_1DB79(263, 181, "", g_9526, "C", -1);
 }
 
 void far FUN_6FD69(void)

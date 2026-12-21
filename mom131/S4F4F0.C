@@ -6,19 +6,19 @@
    * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
    * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
-   * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from g_C128 and its start square. */
+   * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from road_construction_total and its start square. */
 #include "MOM.H"
-int g_C128;
-int g_C12A;
-int g_C12C;
-int g_C12E;
-int g_C130;
-int g_C132;
-int g_C134;
-int g_C136;
-int g_C138;
-int g_C13A;
-int g_C13C;
+int road_construction_total;
+int road_builder_unit;
+int road_ok_control;
+int road_path_color_phase; /* 0..3: first of the 4 cycling colors the path is drawn with */
+int map_cancel_control;
+int road_path_length; /* squares in g_C6E0/g_C668, at most 10 */
+int road_turns; /* turns to build the road; -1 blocked by water */
+int road_dest_y;
+int road_dest_x;
+int road_start_y;
+int road_start_x;
 int far FUN_4F4F0(void)
 {
     int done;
@@ -31,36 +31,36 @@ int far FUN_4F4F0(void)
     int units[9];
     register int unit;
     register int input;
-    g_C132 = 0;
-    g_C134 = 0;
-    g_C12E = 0;
-    g_C128 = 0;
+    road_path_length = 0;
+    road_turns = 0;
+    road_path_color_phase = 0;
+    road_construction_total = 0;
     unit = cur_group_units[0].unit;
-    g_C13C = unit_list[unit].x;
-    g_C13A = unit_list[unit].y;
-    if (FUN_ED6A5(g_C13C, g_C13A, unit_list[unit].plane) == 1)
+    road_start_x = unit_list[unit].x;
+    road_start_y = unit_list[unit].y;
+    if (FUN_ED6A5(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
-    g_C12A = unit;
+    road_builder_unit = unit;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-            g_C128 = g_C128 + unit_types[unit_list[unit].unit_type].construction;
-            g_C12A = unit;
+            road_construction_total = road_construction_total + unit_types[unit_list[unit].unit_type].construction;
+            road_builder_unit = unit;
             if (FUN_51F04(unit) == 1) {
-                g_C128++;
-                g_C12A = unit;
+                road_construction_total++;
+                road_builder_unit = unit;
             }
         }
     }
-    turns = FUN_ED393(g_C13C, g_C13A, g_BD86);
-    if (g_C128 > 0) {
-        turns = turns / g_C128;
+    turns = FUN_ED393(road_start_x, road_start_y, g_BD86);
+    if (road_construction_total > 0) {
+        turns = turns / road_construction_total;
         if (turns < 1)
             turns = 1;
     }
-    g_C134 = turns;
-    g_C138 = g_C13C;
-    g_C136 = g_C13A;
+    road_turns = turns;
+    road_dest_x = road_start_x;
+    road_dest_y = road_start_y;
     FUN_4D9ED();
     FUN_0C62F(0);
     FUN_22515();
@@ -81,20 +81,20 @@ int far FUN_4F4F0(void)
         FUN_4F897();
         input = FUN_1FC38();
         scroll = FUN_1BDB9();
-        if (input == g_C130) {
+        if (input == map_cancel_control) {
             FUN_071FF();
             g_9990 = 5;
             done = -1;
         }
-        if (input == g_C12C) {
+        if (input == road_ok_control) {
             FUN_071FF();
-            if (g_C134 > 0) {
+            if (road_turns > 0) {
                 FUN_1E9D3();
                 FUN_22515();
                 FUN_4FEDE(&count, units);
                 if (count > 0) {
-                    FUN_4FF70(count, units, g_C138, g_C136);
-                    FUN_46C43(g_BD8C, units[0], g_C138, g_C136, &g_BD8A, &g_BD88, g_BD86);
+                    FUN_4FF70(count, units, road_dest_x, road_dest_y);
+                    FUN_46C43(g_BD8C, units[0], road_dest_x, road_dest_y, &g_BD8A, &g_BD88, g_BD86);
                     FUN_46F75(g_BD8C, &g_BD8A, &g_BD88, &g_BD86);
                 }
             }
@@ -141,7 +141,7 @@ void far FUN_4F897(void)
 {
     g_9740 = -1000;
     g_973E = -1000;
-    g_C12C = -1000;
+    road_ok_control = -1000;
     g_C04C = -1000;
     g_C04A = -1000;
     g_C048 = -1000;
@@ -150,8 +150,8 @@ void far FUN_4F897(void)
         g_9740 = FUN_1E187(0, 20, 20, 18, 12, 10, &g_9750, &g_974E, -1);
     if (g_BD8A == g_974C && g_BD88 == g_974A)
         g_973E = FUN_1E187(251, 21, 1, 1, 58, 30, &g_9744, &g_9742, -1);
-    g_C130 = FUN_1DB79(280, 181, "", g_9526, "C", -1);
-    g_C12C = FUN_1DB79(246, 181, "", g_951E, "O", -1);
+    map_cancel_control = FUN_1DB79(280, 181, "", g_9526, "C", -1);
+    road_ok_control = FUN_1DB79(246, 181, "", g_951E, "O", -1);
 }
 
 void far FUN_4F98D(void)
@@ -187,14 +187,14 @@ void far FUN_4FA0E(void)
     FUN_0C54E(1, 15, 0, 0);
     FUN_0C62F(148);
     strcpy(text_buf, "");
-    if (g_C134 == -1)
+    if (road_turns == -1)
         strcpy(text_buf, "Blocked.  Roads can not be built across large bodies of water.");
-    else if (g_C134 > 0) {
+    else if (road_turns > 0) {
         strcpy(text_buf, "It will take ");
-        itoa(g_C134, text_part_buf, 10);
+        itoa(road_turns, text_part_buf, 10);
         strcat(text_buf, text_part_buf);
         strcat(text_buf, " turn");
-        if (g_C134 > 1)
+        if (road_turns > 1)
             strcat(text_buf, "s");
         strcat(text_buf, " to complete the construction of this road.");
     }
@@ -208,20 +208,20 @@ void far FUN_4FBBF(void)
     int count, base, xoff, yoff, skip;
     register int x, x2;
     FUN_0B250(0, 20, 239, 199);
-    if (g_C134 == -1) base = 200;
+    if (road_turns == -1) base = 200;
     else base = 108;
     count = 4;
     for (i = 0; i < count; i++) colors[i] = base + i;
     xoff = 10;
     yoff = 9;
-    dx = g_C13C - g_BD8A;
+    dx = road_start_x - g_BD8A;
     if (dx < -30) dx = dx + 60;
-    dy0 = g_C13A - g_BD88;
+    dy0 = road_start_y - g_BD88;
     x1 = dx * 20;
     y1 = dy0 * 18 + 20;
     x1 += xoff;
     y1 += yoff;
-    for (i = 0; i < g_C132; i++) {
+    for (i = 0; i < road_path_length; i++) {
         x = g_C6E0[i];
         dy = g_C668[i];
         x -= g_BD8A;
@@ -233,12 +233,12 @@ void far FUN_4FBBF(void)
         y2 = dy * 18 + 20;
         x2 += xoff;
         y2 += yoff;
-        if (skip == 0) FUN_0B3A6(x1, y1, x2, y2, (int)colors, count, g_C12E);
+        if (skip == 0) FUN_0B3A6(x1, y1, x2, y2, (int)colors, count, road_path_color_phase);
         x1 = x2;
         y1 = y2;
     }
-    g_C12E--;
-    if (g_C12E < 0) g_C12E = count - 1;
+    road_path_color_phase--;
+    if (road_path_color_phase < 0) road_path_color_phase = count - 1;
     FUN_0B2A7();
 }
 
@@ -247,41 +247,41 @@ int far FUN_4FD24(int x, int y)
     int status, lowest, copy;
     register int turns, i;
     if (square_explored[g_BD86][y][x] == 0) return 0;
-    g_C132 = FUN_10C2A(g_C13C, g_C13A, x, y, g_C6E0, g_C668, 60);
-    if (g_C132 > 10) g_C132 = 10;
-    if (g_C132 > 0) {
-        g_C138 = g_C6E0[g_C132 - 1];
-        g_C136 = g_C668[g_C132 - 1];
+    road_path_length = FUN_10C2A(road_start_x, road_start_y, x, y, g_C6E0, g_C668, 60);
+    if (road_path_length > 10) road_path_length = 10;
+    if (road_path_length > 0) {
+        road_dest_x = g_C6E0[road_path_length - 1];
+        road_dest_y = g_C668[road_path_length - 1];
     } else {
-        g_C138 = g_C13C;
-        g_C136 = g_C13A;
+        road_dest_x = road_start_x;
+        road_dest_y = road_start_y;
     }
     lowest = FUN_4FE69();
     copy = lowest;
     status = 0;
-    g_C134 = 0;
-    turns = FUN_ED393(g_C13C, g_C13A, g_BD86);
-    if (g_C128 > 0) {
-        turns = turns / g_C128;
+    road_turns = 0;
+    turns = FUN_ED393(road_start_x, road_start_y, g_BD86);
+    if (road_construction_total > 0) {
+        turns = turns / road_construction_total;
         if (turns < 1) turns = 1;
     }
-    g_C134 = turns;
-    for (i = 0; i < g_C132; i++) {
+    road_turns = turns;
+    for (i = 0; i < road_path_length; i++) {
         turns = FUN_ED393(g_C6E0[i], g_C668[i], g_BD86);
         if (turns < 0) {
-            g_C132 = i + 1;
+            road_path_length = i + 1;
             status = -1;
-            g_C134 = -1;
+            road_turns = -1;
             break;
         }
-        if (g_C128 > 0) {
-            turns = turns / g_C128;
+        if (road_construction_total > 0) {
+            turns = turns / road_construction_total;
             if (turns < 1) turns = 1;
         }
-        if (g_C134 + turns > 120) {
-            g_C132 = i;
+        if (road_turns + turns > 120) {
+            road_path_length = i;
             break;
-        } else g_C134 += turns;
+        } else road_turns += turns;
     }
 }
 
@@ -337,8 +337,8 @@ int far FUN_4FF70(int count, int *units, int x, int y)
         unit_list[unit].dest_y = y;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
             unit_list[unit].road_turns_left = FUN_ED393(unit_list[unit].x, unit_list[unit].y, g_BD86);
-            if (g_C128 > 0)
-                unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / g_C128;
+            if (road_construction_total > 0)
+                unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / road_construction_total;
             if (unit_list[unit].road_turns_left < 1)
                 unit_list[unit].road_turns_left = 1;
             unit_list[unit].road_from_x = unit_list[unit].x;
