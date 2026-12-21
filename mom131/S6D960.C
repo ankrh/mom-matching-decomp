@@ -2,6 +2,7 @@
    FUN_6D9A2 tests the selected buffer bit and the map square at a coordinate.
    FUN_6DA0F sets the bit for a coordinate in the selected buffer.
    FUN_6DA44 clears the bit for a coordinate in the selected buffer.
+   FUN_6DA79 rebuilds both buffers for player g_BD8C from its units' and cities' ranges and marks contacts.
    FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
    FUN_6DFB1 tests whether the selected map square has a nonzero g_9CB0 value.
  */
@@ -55,10 +56,64 @@ void far FUN_6DA44(int p1, int p2, int p3)
 
 void far FUN_6DA79(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int y, pass, range;
+    register int i, p;
+    p = 0;
+    for (pass = 0; pass < 2; pass++) {
+        FUN_6D960(p);
+        if (g_9ECA[g_BD8C].f_482[7] != 0) {
+            for (y = 0; y < 40; y++) {
+                for (i = 0; i < 60; i++) {
+                    if (FUN_6DFB1(i, y, p) == 1)
+                        FUN_6DA0F(i, y, p);
+                }
+            }
+            for (i = 0; i < g_BD9C; i++) {
+                g_9ECA[g_BD8C].f_128[i] = 1;
+                g_9ECA[i].f_128[g_BD8C] = 1;
+            }
+        } else {
+            for (i = 0; i < g_BD92; i++) {
+                if (g_9EC2[i].f_03 == g_BD8C &&
+                    (g_9EC2[i].f_02 == p || g_9EC2[i].f_14 == 1)) {
+                    range = g_9EC2[i].f_16;
+                    if (FUN_51BBC(i) == 1 || FUN_51C3C(i) == 1 ||
+                        FUN_51DAF(i) == 1 || FUN_51E11(i) == 1) {
+                        if (range < 2)
+                            range = 2;
+                    } else if (g_9EC2[i].f_0B == 1) {
+                        range++;
+                    }
+                    FUN_6DDF3(g_9EC2[i].f_00, g_9EC2[i].f_01, p, range);
+                }
+            }
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_12 == g_BD8C &&
+                    (g_9CBC[i].f_11 == p || g_9CBC[i].f_11 == 2)) {
+                    range = 2;
+                    if (g_9CBC[i].f_1F[0x42 - 0x1F] != -1)
+                        range = 3;
+                    if (g_9CBC[i].f_43[0x51 - 0x43] != 0)
+                        range = 5;
+                    if (g_9CBC[i].f_1F[0x31 - 0x1F] != -1)
+                        range = 4;
+                    FUN_6DDF3(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, range);
+                }
+            }
+            for (i = 0; i < g_BD94; i++) {
+                if (g_9CBC[i].f_12 != g_BD8C && g_9CBC[i].f_12 != 5 &&
+                    (g_9CBC[i].f_11 == p || g_9CBC[i].f_11 == 2) &&
+                    FUN_6D9A2(g_9CBC[i].f_0F, g_9CBC[i].f_10, p) == 1 &&
+                    g_9CBC[i].f_12 < 5) {
+                    g_9ECA[g_BD8C].f_128[g_9CBC[i].f_12] = 1;
+                    g_9ECA[g_9CBC[i].f_12].f_128[g_BD8C] = 1;
+                }
+            }
+            for (i = 0; i < g_BD92; i++)
+                FUN_6DE9D(i, p);
+        }
+        p = 1;
+    }
 }
 
 int far FUN_6DDF3(int x, int y, int p, int range)
@@ -86,7 +141,7 @@ int far FUN_6DDF3(int x, int y, int p, int range)
     }
 }
 
-void far FUN_6DE9D(void)
+void far FUN_6DE9D()
 {
     __emit__(PAD256);
     __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
