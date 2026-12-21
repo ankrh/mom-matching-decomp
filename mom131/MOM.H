@@ -750,7 +750,7 @@ extern char sorcery_node_aura_name[];
 extern char nature_node_aura_name[];
 extern char chaos_node_aura_name[];
 extern char empty_text[];
-extern char *g_59B4[];
+extern char *hall_of_fame_race_names[];
 extern int grasslands_terrains[];
 extern int forest_terrains[];
 extern int desert_terrains[];

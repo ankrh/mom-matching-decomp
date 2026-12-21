@@ -2258,7 +2258,7 @@
   "sorcery_node_aura_name": {"WIZARDS.EXE": "ds:0x58CE"},
   "nature_node_aura_name": {"WIZARDS.EXE": "ds:0x58E0"},
   "chaos_node_aura_name": {"WIZARDS.EXE": "ds:0x58F1"},
-  "g_59B4": {"WIZARDS.EXE": "ds:0x59B4", "MAGIC.EXE": "ds:0x3BEE"},
+  "hall_of_fame_race_names": {"WIZARDS.EXE": "ds:0x59B4", "MAGIC.EXE": "ds:0x3BEE"},
   "g_5B9B": {"WIZARDS.EXE": "ds:0x5B9B"},
   "item_text_colors": {"WIZARDS.EXE": "ds:0x5BCC"},
   "g_5E90": {"WIZARDS.EXE": "ds:0x5E90"},

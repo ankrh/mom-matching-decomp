@@ -3,7 +3,7 @@
    FUN_7CA92: draws the Hall of Fame screen: title, then each ranked wizard's name, race, score and percentage.
  */
 #include "MOM.H"
-char *g_59B4[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
+char *hall_of_fame_race_names[14] = {"Barbarians", "Beastmen", "Dark Elves", "Draconians", "Dwarves", "Gnolls", "Halflings", "High Elves", "High Men", "Klackons", "Lizardmen", "Nomads", "Orcs", "Trolls"};
 void far FUN_7C8F0(void)
 {
     int picture;
@@ -118,7 +118,7 @@ void far FUN_7CA92(void)
             }
             strcpy(text_buf, hall_of_fame_names[i]);
             strcat(text_buf, " of the ");
-            strcat(text_buf, g_59B4[hall_of_fame_races[i]]);
+            strcat(text_buf, hall_of_fame_race_names[hall_of_fame_races[i]]);
             FUN_0CC63(x + 9, y, text_buf);
             FUN_0CA4C(x + 170, y, hall_of_fame_scores[i]);
             pct = (long)hall_of_fame_scores[i] * 100 / 8000;
