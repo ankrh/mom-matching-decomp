@@ -2445,7 +2445,7 @@
   "transition_dgroup": {"WIZARDS.EXE": "ds:0x7898", "ITEMMAKE.EXE": "ds:0xC98"},
   "transition_plane_masks": {"WIZARDS.EXE": "ds:0x789A", "ITEMMAKE.EXE": "ds:0xC9A"},
   "g_78A0": {"WIZARDS.EXE": "ds:0x78A0", "MAGIC.EXE": "ds:0x4372", "ITEMMAKE.EXE": "ds:0xCA0"},
-  "g_78A4": {"WIZARDS.EXE": "ds:0x78A4", "MAGIC.EXE": "ds:0x4376", "ITEMMAKE.EXE": "ds:0xCA4"},
+  "picture_plane_masks": {"WIZARDS.EXE": "ds:0x78A4", "MAGIC.EXE": "ds:0x4376", "ITEMMAKE.EXE": "ds:0xCA4"},
   "g_78A8": {"WIZARDS.EXE": "ds:0x78A8", "MAGIC.EXE": "ds:0x437A", "ITEMMAKE.EXE": "ds:0xCA8"},
   "g_78AE": {"WIZARDS.EXE": "ds:0x78AE", "MAGIC.EXE": "ds:0x4380", "ITEMMAKE.EXE": "ds:0xCAE"},
   "g_78B4": {"WIZARDS.EXE": "ds:0x78B4", "MAGIC.EXE": "ds:0x4386", "ITEMMAKE.EXE": "ds:0xCB4"},

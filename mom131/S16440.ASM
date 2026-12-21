@@ -15,8 +15,8 @@
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
-        PUBLIC  _g_78A4
-_g_78A4 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
+        PUBLIC  _picture_plane_masks
+_picture_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
@@ -86,7 +86,7 @@ _FUN_16452 PROC FAR
         shr     bx, 1
         mov     di, bx
         and     ax, VGA_PLANES - 1
-        mov     si, offset DGROUP:_g_78A4
+        mov     si, offset DGROUP:_picture_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
@@ -477,7 +477,7 @@ _FUN_16687 PROC FAR
         shl     bl, 1
         shl     bl, 1
         shl     bl, 1
-        mov     si, offset DGROUP:_g_78A4
+        mov     si, offset DGROUP:_picture_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
