@@ -626,7 +626,7 @@ struct s_9ECA {
     char pad49C[0x49E - 0x49C];
     int f_49E[6];
     int f_4AA;
-    char pad4AC[0x4AE - 0x4AC];
+    int f_4AC;
     int f_4AE;
     signed char f_4B0[6];
     char pad4B6[0x4BA - 0x4B6];
@@ -996,7 +996,7 @@ void far FUN_F3E70(void);
 void far FUN_F4477(int);
 void far FUN_EEC69(int, int, int, int);
 void far FUN_F419C(int);
-void far FUN_F3F51(int);
+int far FUN_F3F51(int);
 void far FUN_F3877(void);
 int far FUN_F3092(void);
 void far FUN_F2EF0(void);
