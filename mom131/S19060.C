@@ -1,4 +1,6 @@
-/* FUN_21202(n, state): redraws control n of g_E8AC by its type f_08 and the given state: picture and
+/* FUN_1F4B7: draws every entry of a list (records of `stride` bytes) as controls under a title
+   control, waits for a click on an enabled entry and returns its index (-1 if cancelled).
+   FUN_21202(n, state): redraws control n of g_E8AC by its type f_08 and the given state: picture and
    centred text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls FUN_1C3FF/FUN_1E4F3.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
    FUN_225AF: resets the control table and sets g_E898 to 1 via FUN_1FC82.
@@ -2638,11 +2640,92 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     return r + top - 1;
 }
 
-int far FUN_1F4B7(int p1, int p2, int p3, char * p4, char * p5, int p6, int * p7, int * p8, int p9, int p10, int p11, int p12, int p13, int p14)
+int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *sel, int *flags,
+                  int a16, int a18, int a1A, int a1C, int a1E, int a20)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int done;
+    int i;
+    int cnt;
+    int lineh;
+    int fh;
+    int yy;
+    int right;
+    int ctl;
+    char *p;
+    int flag;
+    int hit;
+    int dummy;
+    int val;
+    char buf[6];
+    int r;
+
+    g_8258 = 1;
+    FUN_1FC82(1);
+    FUN_1E9D3();
+    right = x + w;
+    fh = FUN_0EF1D();
+    lineh = fh + FUN_0D866();
+    done = 0;
+    i = 0;
+    cnt = 0;
+    p = list;
+    yy = y;
+    r = -1;
+    while (done == 0) {
+        FUN_100A4(buf, p, 2);
+        if (buf[0] != 0) {
+            if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
+                r = i;
+                cnt = 1;
+            }
+            yy += lineh;
+            if (flags == 0) val = 1;
+            else val = flags[i];
+            FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a16, (int *)a18, (int *)a1A, a1C,
+                      (char *)a1E, "", a20);
+            i++;
+        } else {
+            done = 1;
+        }
+        p += stride;
+    }
+    cnt = i;
+    FUN_0DE88(FUN_0D7F5(), FUN_0D80A(), FUN_0D834());
+    dummy = 0;
+    ctl = FUN_1D367(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", g_8256);
+    if (*sel < 0 || *sel >= cnt || *sel < r) {
+        if (r >= 0 && r < cnt) *sel = g_E8AC[r + 1].f_18;
+        else *sel = -1;
+    }
+    done = 0;
+    flag = 0;
+    r = 0;
+    while (done == 0) {
+        FUN_07246();
+        r = FUN_1FC38();
+        if (r != 0) done = 1;
+        if ((r > 0 && flags[r - 1] == 0 && flags != 0) || r == ctl) done = 0;
+        if (done != 0) break;
+        FUN_2252B();
+        if (g_826A != 0) {
+            hit = FUN_1BDB9();
+            if (hit > 0) *sel = g_E8AC[hit].f_18;
+        }
+        FUN_0F818();
+        FUN_225C1();
+        if (flag == 0) {
+            FUN_127E3();
+            flag = 1;
+        }
+        FUN_0726C(g_825A);
+    }
+    FUN_1E9D3();
+    g_8258 = 0;
+    g_826A = 1;
+    FUN_18862();
+    FUN_18873();
+    if (r < 0) return -1;
+    return r - 1;
 }
 
 void far FUN_1F723(void)
