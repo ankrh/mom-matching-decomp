@@ -1,4 +1,5 @@
-/* * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
+/* * FUN_M3F42A clears both planes of the g_9CB0 map and marks a 5x5 shape (a 3x3 core and edge values) around g_9CC8's position.
+   * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
    * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
@@ -1374,9 +1375,37 @@ int far FUN_M3F39D(int mode)
 
 void far FUN_M3F42A(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int x, y;
+    int plane, i;
+    for (plane = 0; plane < 2; plane++)
+        for (y = 0; y < 40; y++)
+            for (x = 0; x < 60; x++)
+                g_9CB0[plane][y][x] = 0;
+    plane = g_9CC8->f_02;
+    x = g_9CC8->f_00;
+    y = g_9CC8->f_01;
+    for (i = -1; i <= 1; i++)
+        FUN_M3F68E(plane, x + i, y, 15);
+    for (i = -1; i <= 1; i++)
+        FUN_M3F68E(plane, x + i, y - 1, 15);
+    for (i = -1; i <= 1; i++)
+        FUN_M3F68E(plane, x + i, y + 1, 15);
+    FUN_M3F68E(plane, x - 1, y - 2, 8);
+    FUN_M3F68E(plane, x, y - 2, 9);
+    FUN_M3F68E(plane, x + 1, y - 2, 1);
+    FUN_M3F68E(plane, x - 1, y + 2, 4);
+    FUN_M3F68E(plane, x, y + 2, 6);
+    FUN_M3F68E(plane, x + 1, y + 2, 2);
+    FUN_M3F68E(plane, x - 2, y - 1, 8);
+    FUN_M3F68E(plane, x - 2, y, 12);
+    FUN_M3F68E(plane, x - 2, y + 1, 4);
+    FUN_M3F68E(plane, x + 2, y - 1, 1);
+    FUN_M3F68E(plane, x + 2, y + 1, 2);
+    FUN_M3F68E(plane, x + 2, y, 3);
+    FUN_M3F68E(plane, x - 1, y - 1, 13);
+    FUN_M3F68E(plane, x - 1, y + 1, 14);
+    FUN_M3F68E(plane, x + 1, y + 1, 7);
+    FUN_M3F68E(plane, x + 1, y - 1, 11);
 }
 
 void far FUN_M3F68E(int plane, int x, int y, int value)
