@@ -3002,7 +3002,7 @@ extern char g_C7FC[];
 /* S7E920.C */
 extern int far *g_C8A2, far *holy_bonus, far *resistance_to_all_bonus, far *leadership_bonus;
 /* S858B0.C */
-extern int g_C8A6;
+extern int spell_target_mode;
 /* S886A0.C */
 extern int ai_wall_flags, ai_defend_walls, ai_idle_turns, ai_heroes_attack_all, combat_caster, *enchantment_spells, *combat_spell_spells;
 /* S8B3D0.C */

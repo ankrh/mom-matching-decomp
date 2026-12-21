@@ -1,7 +1,7 @@
 /*
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
    FUN_85B59: builds a value from a string of this file's data with g_998E and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws g_C7FC at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
-   FUN_85BF7: picks the combat target mode (g_C8A6) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
+   FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
@@ -17,7 +17,7 @@
    FUN_88470: counts combat units with f_34 0 on sides g_C586 and g_C584 into two tallies (a g_C586 unit with f_56 2, or a g_C584 unit with f_56 other than 2, counts for g_C586; the rest for g_C584), and returns g_C584 if g_C584's tally is 0, else g_C586 if g_C586's is 0, else -1.
  */
 #include "MOM.H"
-int g_C8A6;
+int spell_target_mode; /* 1 empty square, 2 any unit or empty square, 3 standing city wall section, 4/5 empty square on left/right half, 10 enemy unit, 11 enemy normal unit, 20 own unit, 21 own normal unit, 23 own hero, 30 any unit or vortex */
 
 void far FUN_858B0(void)
 {
@@ -40,13 +40,13 @@ void far FUN_858B0(void)
         y = FUN_DBA05(mx, my);
         switch (g_C524[y][x]) {
         case -2:
-            if (g_C8A6 < 10)
+            if (spell_target_mode < 10)
                 combat_mouse_region->cursor = 2;
             else
                 combat_mouse_region->cursor = 3;
             break;
         case -1:
-            if (g_C8A6 < 10)
+            if (spell_target_mode < 10)
                 combat_mouse_region->cursor = 2;
             else
                 combat_mouse_region->cursor = 3;
@@ -59,15 +59,15 @@ void far FUN_858B0(void)
             unit = g_C524[y][x];
             g_C58A = unit;
             if (battle_units[unit].owner != 0) {
-                if (g_C8A6 == 10 || g_C8A6 == 2 || g_C8A6 == 30
-                    || (g_C8A6 == 11 && battle_units[unit].race < 15))
+                if (spell_target_mode == 10 || spell_target_mode == 2 || spell_target_mode == 30
+                    || (spell_target_mode == 11 && battle_units[unit].race < 15))
                     combat_mouse_region->cursor = 2;
                 else
                     combat_mouse_region->cursor = 3;
             } else {
-                if (g_C8A6 == 20 || g_C8A6 == 2 || g_C8A6 == 30
-                    || (g_C8A6 == 21 && battle_units[unit].race < 15)
-                    || (g_C8A6 == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1))
+                if (spell_target_mode == 20 || spell_target_mode == 2 || spell_target_mode == 30
+                    || (spell_target_mode == 21 && battle_units[unit].race < 15)
+                    || (spell_target_mode == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1))
                     combat_mouse_region->cursor = 2;
                 else
                     combat_mouse_region->cursor = 3;
@@ -75,16 +75,16 @@ void far FUN_858B0(void)
             break;
         }
     }
-    if (g_C8A6 == 4 && x < 11)
+    if (spell_target_mode == 4 && x < 11)
         combat_mouse_region->cursor = 3;
-    if (g_C8A6 == 5 && x > 10)
+    if (spell_target_mode == 5 && x > 10)
         combat_mouse_region->cursor = 3;
-    if (g_C8A6 == 3) {
+    if (spell_target_mode == 3) {
         combat_mouse_region->cursor = 3;
         if (FUN_9F046(x, y) != 0)
             combat_mouse_region->cursor = 2;
     }
-    if (g_C8A6 == 30) {
+    if (spell_target_mode == 30) {
         for (i = 0; i < g_D152; i++) {
             if (vortexes[i].x == x && vortexes[i].y == y)
                 combat_mouse_region->cursor = 2;
@@ -135,7 +135,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     FUN_224B9(FUN_85B59, 2);
     anim_frame = 0;
     if (spell == 0) {
-        g_C8A6 = 1;
+        spell_target_mode = 1;
     } else {
         switch (spell_data[spell].type) {
         case 4:
@@ -144,46 +144,46 @@ int far FUN_85BF7(int spell, int *px, int *py)
         case 14:
         case 22:
         case 23:
-            g_C8A6 = 10;
+            spell_target_mode = 10;
             break;
         case 16:
-            g_C8A6 = 11;
+            spell_target_mode = 11;
             break;
         case 18:
-            g_C8A6 = 30;
+            spell_target_mode = 30;
             break;
         case 1:
-            g_C8A6 = 20;
+            spell_target_mode = 20;
             break;
         case 15:
-            g_C8A6 = 21;
+            spell_target_mode = 21;
             break;
         case 0:
             if (g_C586 == 0)
-                g_C8A6 = 4;
+                spell_target_mode = 4;
             else
-                g_C8A6 = 5;
+                spell_target_mode = 5;
         case 5:
             if (spell == 0x7D)
-                g_C8A6 = 20;
+                spell_target_mode = 20;
             if (spell == 0x89 || spell == 0xC3) {
                 if (g_C586 == 0)
-                    g_C8A6 = 4;
+                    spell_target_mode = 4;
                 else
-                    g_C8A6 = 5;
+                    spell_target_mode = 5;
             }
             if (spell == 0x59 || spell == 0x49 || spell == 0x51)
-                g_C8A6 = 10;
+                spell_target_mode = 10;
             if (spell == 1 || spell == 0x0B)
-                g_C8A6 = 2;
+                spell_target_mode = 2;
             if (spell == 0x69)
-                g_C8A6 = 1;
+                spell_target_mode = 1;
             if (spell == 0x52)
-                g_C8A6 = 3;
+                spell_target_mode = 3;
             if (spell == 0xCD)
-                g_C8A6 = 23;
+                spell_target_mode = 23;
             if (spell == 0x2F)
-                g_C8A6 = 20;
+                spell_target_mode = 20;
             break;
         }
     }
@@ -205,10 +205,10 @@ int far FUN_85BF7(int spell, int *px, int *py)
         if (input == cancel) {
             *px = FUN_DB9DC(x + 4, y + 4);
             *py = FUN_DBA05(x + 4, y + 4);
-            if (g_C8A6 == 3 && FUN_9F046(*px, *py) != 0) {
+            if (spell_target_mode == 3 && FUN_9F046(*px, *py) != 0) {
                 done = 1;
             } else {
-                if (g_C8A6 == 30) {
+                if (spell_target_mode == 30) {
                     for (i = 0; i < g_D152; i++) {
                         if (vortexes[i].x == *px && vortexes[i].y == *py)
                             done = 1;
@@ -218,9 +218,9 @@ int far FUN_85BF7(int spell, int *px, int *py)
                 if (unit >= 0) {
                     mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
                     if (battle_units[unit].owner != 0) {
-                        if (g_C8A6 == 10 || g_C8A6 == 2 || g_C8A6 == 30)
+                        if (spell_target_mode == 10 || spell_target_mode == 2 || spell_target_mode == 30)
                             done = 1;
-                        if (g_C8A6 == 11 && battle_units[unit].race < 15)
+                        if (spell_target_mode == 11 && battle_units[unit].race < 15)
                             done = 1;
                         if (spell == 0x49 && battle_units[unit].race < 15) {
                             done = 0;
@@ -282,11 +282,11 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             }
                         }
                     } else {
-                        if (g_C8A6 == 20 || g_C8A6 == 2 || g_C8A6 == 30)
+                        if (spell_target_mode == 20 || spell_target_mode == 2 || spell_target_mode == 30)
                             done = 1;
-                        if (g_C8A6 == 21 && battle_units[unit].race < 15)
+                        if (spell_target_mode == 21 && battle_units[unit].race < 15)
                             done = 1;
-                        if (g_C8A6 == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1)
+                        if (spell_target_mode == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1)
                             done = 1;
                         if (spell == 0x7D && (battle_units[unit].race == 0x14
                             || (unit_list[battle_units[unit].unit_idx].mutations & 0x20))) {
@@ -361,11 +361,11 @@ int far FUN_85BF7(int spell, int *px, int *py)
                         }
                     }
                 } else {
-                    if (g_C8A6 == 1 || g_C8A6 == 2) {
+                    if (spell_target_mode == 1 || spell_target_mode == 2) {
                         done = 1;
                         unit = 99;
                     }
-                    if (g_C8A6 == 5 && *px < 11) {
+                    if (spell_target_mode == 5 && *px < 11) {
                         done = 1;
                         unit = 99;
                         for (j = 0; j < g_C588 && done == 1; j++) {
@@ -377,7 +377,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             }
                         }
                     }
-                    if (g_C8A6 == 4 && *px >= 11) {
+                    if (spell_target_mode == 4 && *px >= 11) {
                         done = 1;
                         unit = 99;
                         for (j = 0; j < g_C588 && done == 1; j++) {

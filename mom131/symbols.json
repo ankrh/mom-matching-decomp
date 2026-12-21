@@ -3505,7 +3505,7 @@
   "resistance_to_all_bonus": {"WIZARDS.EXE": "ds:0xC89A"},
   "holy_bonus": {"WIZARDS.EXE": "ds:0xC89E"},
   "g_C8A2": {"WIZARDS.EXE": "ds:0xC8A2"},
-  "g_C8A6": {"WIZARDS.EXE": "ds:0xC8A6"},
+  "spell_target_mode": {"WIZARDS.EXE": "ds:0xC8A6"},
   "combat_spell_spells": {"WIZARDS.EXE": "ds:0xC8A8"},
   "enchantment_spells": {"WIZARDS.EXE": "ds:0xC8AA"},
   "combat_caster": {"WIZARDS.EXE": "ds:0xC8AC"},
