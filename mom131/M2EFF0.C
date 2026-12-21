@@ -17,7 +17,7 @@ char (far *g_9CB4)[40][60];
 char (far *g_9CB0)[40][60];
 char (far *g_9CAC)[6][40][60];
 char g_M89BE[4];
-struct s_9CA4 far *g_9CA4;
+struct Path_Map far *path_map;
 char far *g_9CA0;
 char far *g_9C9C;
 char g_M89AA[8];

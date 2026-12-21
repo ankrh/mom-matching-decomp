@@ -26,9 +26,9 @@
  * FUN_C565F: sets the low nibble of a square's g_9CB8 byte to value, keeping its top four bits.
  * FUN_C56AE: clears the low nibble of a square's g_9CB8 byte, keeping its top four bits.
  * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
- *   of its g_9CD0 type in g_9CA4, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
+ *   of its g_9CD0 type in path_map, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
  * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose g_9CD0 type equals that of square (x, y, plane).
- * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero g_9CD0 type, marks that type's squares in g_9CA4, runs
+ * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero g_9CD0 type, marks that type's squares in path_map, runs
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
@@ -474,17 +474,17 @@ void far FUN_C56FA(void)
                     for (dx = 0; dx < 60; dx++) {
                         if (g_9CB4[plane][dy][dx] & 8) {
                             if (g_9CD0[plane][dy][dx] == type) {
-                                g_9CA4->f_0[dy][dx] = 1;
+                                path_map->move_cost[dy][dx] = 1;
                             }
                         } else {
-                            g_9CA4->f_0[dy][dx] = -1;
+                            path_map->move_cost[dy][dx] = -1;
                         }
                     }
                 }
-                FUN_CDC64(x, y, g_9CA4);
+                FUN_CDC64(x, y, path_map);
                 for (i = 0; i < count; i++) {
                     k = city_list[list[i]].x + city_list[list[i]].y * 60;
-                    if (g_9CA4->f_12C0[k] != k) {
+                    if (path_map->prev_square[k] != k) {
                         FUN_103D1(list[i], city_list[n].road_connections);
                         FUN_103D1(n, city_list[list[i]].road_connections);
                     }
@@ -556,17 +556,17 @@ void far FUN_C5A51(int x, int y, int plane)
                         for (dx = 0; dx < 60; dx++) {
                             if (g_9CB4[uplane][dy][dx] & 8) {
                                 if (g_9CD0[uplane][dy][dx] == type) {
-                                    g_9CA4->f_0[dy][dx] = 1;
+                                    path_map->move_cost[dy][dx] = 1;
                                 }
                             } else {
-                                g_9CA4->f_0[dy][dx] = -1;
+                                path_map->move_cost[dy][dx] = -1;
                             }
                         }
                     }
-                    FUN_CDC64(ux, uy, g_9CA4);
+                    FUN_CDC64(ux, uy, path_map);
                     for (i = 0; i < count; i++) {
                         k = city_list[list[i]].x + city_list[list[i]].y * 60;
-                        if (g_9CA4->f_12C0[k] != k) {
+                        if (path_map->prev_square[k] != k) {
                             FUN_103D1(list[i], city_list[n].road_connections);
                             FUN_103D1(n, city_list[list[i]].road_connections);
                         }
@@ -597,29 +597,29 @@ int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, si
         for (x = 0; x < 60; x++) {
             if (g_9CD0[plane][y][x] == type) {
                 if (g_9CB4[plane][y][x] & 8) {
-                    g_9CA4->f_0[y][x] = 1;
+                    path_map->move_cost[y][x] = 1;
                 } else {
-                    g_9CA4->f_0[y][x] = 2;
+                    path_map->move_cost[y][x] = 2;
                 }
             } else {
-                g_9CA4->f_0[y][x] = -1;
+                path_map->move_cost[y][x] = -1;
             }
         }
     }
-    if (g_9CA4->f_0[y2][x2] == -1) {
+    if (path_map->move_cost[y2][x2] == -1) {
         return 0;
     }
-    FUN_CDC64(x1, y1, g_9CA4);
+    FUN_CDC64(x1, y1, path_map);
     n = 0;
     cur = x2 + y2 * 60;
-    while (g_9CA4->f_12C0[cur] != cur) {
-        ((int far *)g_9CA4[1].f_0)[n] = cur;
-        cur = g_9CA4->f_12C0[cur];
+    while (path_map->prev_square[cur] != cur) {
+        ((int far *)path_map[1].move_cost)[n] = cur;
+        cur = path_map->prev_square[cur];
         n++;
     }
     for (i = 0; i < n; i++) {
-        x = ((int far *)g_9CA4[1].f_0)[n - 1 - i] % 60;
-        y = ((int far *)g_9CA4[1].f_0)[n - 1 - i] / 60;
+        x = ((int far *)path_map[1].move_cost)[n - 1 - i] % 60;
+        y = ((int far *)path_map[1].move_cost)[n - 1 - i] / 60;
         xs[i] = x;
         ys[i] = y;
     }

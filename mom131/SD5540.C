@@ -25,7 +25,7 @@ void far FUN_D5540(int size)
     g_9396 = (char far *)FUN_07F20(FUN_07E1C(seg, 0x13));
     g_9392 = (char far *)FUN_07F20(FUN_07E1C(seg, 0x13));
     g_9D1C = FUN_07E1C(seg, FUN_07EED(seg) - 1);
-    g_9CA4 = (struct s_9CA4 far *)FUN_07F20(FUN_0AD74(0x278));
+    path_map = (struct Path_Map far *)FUN_07F20(FUN_0AD74(0x278));
     g_9CAC = (char (far *)[6][40][60])FUN_07F20(FUN_0AE1E(0x70A));
     g_9CA0 = (char far *)FUN_07F20(FUN_0AE1E(0x12D));
     g_9C9C = (char far *)FUN_07F20(FUN_0AE1E(0x12D));

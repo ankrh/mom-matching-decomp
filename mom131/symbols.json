@@ -2894,7 +2894,7 @@
   "g_9C94": {"WIZARDS.EXE": "ds:0x9C94"},
   "g_9C9C": {"WIZARDS.EXE": "ds:0x9C9C", "MAGIC.EXE": "ds:0x89B2"},
   "g_9CA0": {"WIZARDS.EXE": "ds:0x9CA0", "MAGIC.EXE": "ds:0x89B6"},
-  "g_9CA4": {"WIZARDS.EXE": "ds:0x9CA4", "MAGIC.EXE": "ds:0x89BA"},
+  "path_map": {"WIZARDS.EXE": "ds:0x9CA4", "MAGIC.EXE": "ds:0x89BA"},
   "g_9CA8": {"WIZARDS.EXE": "ds:0x9CA8"},
   "g_9CAC": {"WIZARDS.EXE": "ds:0x9CAC", "MAGIC.EXE": "ds:0x89C2"},
   "g_9CB0": {"WIZARDS.EXE": "ds:0x9CB0", "MAGIC.EXE": "ds:0x89C6"},

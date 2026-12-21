@@ -16,7 +16,7 @@ SCDC60_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; Called far, C convention (the caller pops the arguments):
 ;   [bp+6]    x of the start square (0-59)
 ;   [bp+8]    y of the start square (0-39)
-;   [bp+0Ah]  offset of the map (struct s_9CA4 far *): not read, so the map must start at offset 0
+;   [bp+0Ah]  offset of the map (struct Path_Map far *): not read, so the map must start at offset 0
 ;   [bp+0Ch]  segment of the map
 ; The map holds three arrays of 60 * 40 = 2400 squares, indexed y * 60 + x:
 ;   0000h  f_0     bytes: cost of entering each square, FFh where it cannot be entered (caller's)

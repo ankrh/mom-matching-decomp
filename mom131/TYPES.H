@@ -310,10 +310,10 @@ struct City_Data {
     unsigned char food;             /* per turn */
     char road_connections[0x72 - 0x65];         /* one bit per city joined to this one by road */
 };
-struct s_9CA4 {
-    char f_0[40][60];
+struct Path_Map {
+    char move_cost[40][60];                    /* cost of entering each square; -1: cannot be entered */
     char pad960[0x12C0 - 0x960];
-    int f_12C0[2400];
+    int prev_square[2400];                    /* y * 60 + x of the square before each on its cheapest path; its own when none */
 };
 struct Lair_Site {
     char x;

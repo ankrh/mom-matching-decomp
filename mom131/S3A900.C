@@ -53,7 +53,7 @@ struct Path_Cache_Entry far *path_cache;
 unsigned far *g_9C94[2];
 char far *g_9C9C;
 char far *g_9CA0;
-struct s_9CA4 far *g_9CA4;
+struct Path_Map far *path_map;
 unsigned char far *g_9CA8;
 char (far *g_9CAC)[6][40][60];
 char (far *g_9CB0)[40][60];
