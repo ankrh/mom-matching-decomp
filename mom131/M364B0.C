@@ -1,5 +1,6 @@
 /* FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, g_9CC4 positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
    FUN_M40465 does nothing.
+   FUN_M40272(x, y, plane) returns a value (0, 1, 3 or 4) for the g_9CDC terrain tile at the square, by tile ranges and a switch over tiles 0xA2-0xB8.
    FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
    FUN_M403D9 fills coordinate arrays with a clipped, horizontally wrapping 5-by-5 neighborhood with its four corners omitted.
    FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
@@ -2405,8 +2406,68 @@ int far FUN_M4021C(int x, int y, int plane)
 
 int far FUN_M40272(int x, int y, int plane)
 {
-    __emit__(PAD256);
-    __emit__(0);
+    int result;
+    int tile;
+    result = 0;
+    tile = g_9CDC[plane][y][x];
+    if (tile == 0)
+        return 0;
+    if (tile >= 0x259)
+        return 0;
+    else if (tile == 1)
+        result = 3;
+    else if (tile < 0xA2)
+        result = 1;
+    else if (tile > 0x1D8)
+        result = 1;
+    else if (tile > 0x1D3)
+        result = 4;
+    else if (tile > 0x1C3)
+        result = 1;
+    else if (tile > 0x123)
+        return 0;
+    else if (tile > 0x112)
+        result = 1;
+    else if (tile > 0x102)
+        return 0;
+    else if (tile > 0xB8)
+        result = 4;
+    else switch (tile) {
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4:
+        result = 3;
+        break;
+    case 0xA3: case 0xB7: case 0xB8:
+        result = 1;
+        break;
+    case 0xA4:
+        result = 0;
+        break;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0:
+        result = 0;
+        break;
+    case 0xA6: case 0xB1: case 0xB2:
+        result = 0;
+        break;
+    case 0xA7: case 0xB5: case 0xB6:
+        result = 0;
+        break;
+    case 0xA8:
+        result = 4;
+        break;
+    case 0xA9:
+        result = 4;
+        break;
+    case 0xAA:
+        result = 0;
+        break;
+    case 0xB3:
+        result = 0;
+        break;
+    case 0xAB:
+        result = 1;
+        break;
+    }
+    return result;
 }
 
 int far FUN_M40378(int x, int y, int plane)
