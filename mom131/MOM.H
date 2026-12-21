@@ -1083,7 +1083,7 @@ extern int new_building_percent;
 extern int road_columns[];
 extern int road_rows[];
 extern int city_view_area_boxes[][3][4];
-extern unsigned g_727C;
+extern unsigned near_buffer_used;
 void far FUN_EB900(int);
 void far FUN_EBE7B(void);
 int far FUN_EBE80(void);
@@ -3129,9 +3129,9 @@ extern struct Help_Record *help_record;
 extern int g_D496;
 /* S07AA0.C */
 extern int g_E5CC;
-extern void far *g_E5CA;
-extern char g_D530[], g_D512[], g_D4FE[], g_D49A[];
-extern unsigned g_D498;
+extern void far *last_far_alloc;
+extern char near_number_text3[], near_number_text2[], near_number_text[], near_buffer[];
+extern unsigned near_buffer_saved_used;
 /* S08240.C */
 extern char lbx_open_name[];
 extern int lbx_header_seg, lbx_second_header, lbx_num_entries, required_free_memory;

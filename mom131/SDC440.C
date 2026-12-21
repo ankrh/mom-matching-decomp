@@ -55,11 +55,11 @@
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
    FUN_E0B51: when kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
    for owner's records with f_59 == 0; else returns 0.
-   FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(g_D49A, 0, its spell_data
-   record) and FUN_0D192(0x14, n, g_D49A), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
+   FUN_E0C05: for each unit type player p has (f_236 == 2), calls FUN_08211(near_buffer, 0, its spell_data
+   record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
    and FUN_1BF7E.
-   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(g_D49A, 0, spell_data record
-   type), strcat(g_D49A, " could not be found for CP." at ds:0x70F8) and FUN_07689(g_D49A).
+   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls FUN_08211(near_buffer, 0, spell_data record
+   type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
    FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
@@ -1892,8 +1892,8 @@ void far FUN_E0C05(int p)
     row = 0;
     for (i = 0; i < 0xD3; i++) {
         if (has[i] == 2) {
-            FUN_08211(g_D49A, 0, &spell_data[i]);
-            FUN_0D192(0x14, row, g_D49A);
+            FUN_08211(near_buffer, 0, &spell_data[i]);
+            FUN_0D192(0x14, row, near_buffer);
             row++;
         }
     }
@@ -1906,9 +1906,9 @@ int far FUN_E0C7A(int type)
 {
     if (FUN_1130D() == 1)
         return 0;
-    FUN_08211(g_D49A, 0, &spell_data[type]);
-    strcat(g_D49A, " could not be found for CP.");
-    FUN_07689(g_D49A);
+    FUN_08211(near_buffer, 0, &spell_data[type]);
+    strcat(near_buffer, " could not be found for CP.");
+    FUN_07689(near_buffer);
 }
 
 void far FUN_E0CC8(int p)

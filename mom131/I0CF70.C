@@ -1,7 +1,7 @@
-/* FUN_07AAB: saves the current buffer size in g_D498.
-   FUN_07AB6: restores the saved buffer size from g_D498.
+/* FUN_07AAB: saves the current buffer size in near_buffer_saved_used.
+   FUN_07AB6: restores the saved buffer size from near_buffer_saved_used.
    FUN_07AC1: resets the current and saved buffer sizes to 0x100.
-   FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at g_D49A + 0x100.
+   FUN_07AD2: sets buffer sizes, checks the limit and returns the buffer at near_buffer + 0x100.
    FUN_07B09: reserves space in the buffer, checks the limit and returns its start.
    FUN_07B45: reports a near allocation too large by the given number of bytes through FUN_07689.
    FUN_07B8F: allocates paragraphs, initializes their header and returns the usable segment.
@@ -15,33 +15,33 @@
    FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
-   FUN_07F72: points g_E5CA at offset 4 of the segment before the argument and passes it to farfree.
+   FUN_07F72: points last_far_alloc at offset 4 of the segment before the argument and passes it to farfree.
    FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
 #include <dos.h>
 #include "MOM.H"
-unsigned g_D498;
-char g_D49A[100];
-char g_D4FE[20];
-char g_D512[30];
-char g_D530[4250];
-void far *g_E5CA;
+unsigned near_buffer_saved_used;           /* byte offset into near_buffer saved by FUN_07AAB */
+char near_buffer[100];          /* start of the 0x1130-byte near buffer; first 0x100 bytes are message text */
+char near_number_text[20];
+char near_number_text2[30];
+char near_number_text3[4250];         /* rest of the near buffer */
+void far *last_far_alloc;
 char g_7278[4] = {0, 0, 0, 0};
-unsigned g_727C = 0x100;
+unsigned near_buffer_used = 0x100;   /* byte offset of the next free byte of near_buffer */
 void far FUN_07AAB(void)
 {
-    g_D498 = g_727C;
+    near_buffer_saved_used = near_buffer_used;
 }
 
 void far FUN_07AB6(void)
 {
-    g_727C = g_D498;
+    near_buffer_used = near_buffer_saved_used;
 }
 
 void far FUN_07AC1(void)
 {
-    g_727C = 0x100;
-    g_D498 = 0x100;
+    near_buffer_used = 0x100;
+    near_buffer_saved_used = 0x100;
 }
 
 void *far FUN_07AD2(int p1)
@@ -49,40 +49,40 @@ void *far FUN_07AD2(int p1)
     register unsigned size = p1;
     if (size > 0x1030)
         FUN_07B45(size - 0x1130 + 0x100);
-    g_727C = size + 0x100;
-    g_D498 = size + 0x100;
-    return (void *)((unsigned)g_D49A + 0x100);
+    near_buffer_used = size + 0x100;
+    near_buffer_saved_used = size + 0x100;
+    return (void *)((unsigned)near_buffer + 0x100);
 }
 
 void *far FUN_07B09(int p1)
 {
     register unsigned size = p1;
     unsigned old;
-    if (size > 0x1130 - g_727C)
-        FUN_07B45(size - 0x1130 + g_727C);
-    old = g_727C;
-    g_727C += size;
-    return (void *)((unsigned)g_D49A + old);
+    if (size > 0x1130 - near_buffer_used)
+        FUN_07B45(size - 0x1130 + near_buffer_used);
+    old = near_buffer_used;
+    near_buffer_used += size;
+    return (void *)((unsigned)near_buffer + old);
 }
 
 void far FUN_07B45(int p1)
 {
-    strcpy(g_D49A, "Near Allocation too large by ");
-    itoa(p1, g_D4FE, 10);
-    strcat(g_D49A, g_D4FE);
+    strcpy(near_buffer, "Near Allocation too large by ");
+    itoa(p1, near_number_text, 10);
+    strcat(near_buffer, near_number_text);
     /* the original passes only the suffix here (the code pushes one argument) */
     ((void far (*)(char *))strcat)(" bytes");
-    FUN_07689(g_D49A);
+    FUN_07689(near_buffer);
 }
 
 int far FUN_07B8F(int p1)
 {
     register int size = p1;
     volatile int result;
-    g_E5CA = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
-    if (g_E5CA == 0)
+    last_far_alloc = farmalloc(((unsigned long)(unsigned)size << 4) + 16);
+    if (last_far_alloc == 0)
         FUN_07F93(1, size);
-    result = FP_SEG(g_E5CA) + 1;
+    result = FP_SEG(last_far_alloc) + 1;
     FUN_07A7D(result, 4, 0x12fa);
     FUN_07A7D(result, 6, 0x4ecf);
     FUN_07A7D(result, 8, size);
@@ -94,10 +94,10 @@ int far FUN_07B8F(int p1)
 int far FUN_07C2E(int p1)
 {
     int result;
-    g_E5CA = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
-    if (g_E5CA == 0)
+    last_far_alloc = farmalloc(((unsigned long)(unsigned)p1 << 4) + 16);
+    if (last_far_alloc == 0)
         return 0;
-    result = FP_SEG(g_E5CA) + 1;
+    result = FP_SEG(last_far_alloc) + 1;
     FUN_07795();
     return result;
 }
@@ -105,10 +105,10 @@ int far FUN_07C2E(int p1)
 int far FUN_07C78(unsigned p1)
 {
     int result;
-    g_E5CA = farmalloc(((unsigned long)p1 << 4) + 16);
-    if (g_E5CA == 0)
+    last_far_alloc = farmalloc(((unsigned long)p1 << 4) + 16);
+    if (last_far_alloc == 0)
         return 0;
-    result = FP_SEG(g_E5CA) + 1;
+    result = FP_SEG(last_far_alloc) + 1;
     FUN_07795();
     return result;
 }
@@ -209,8 +209,8 @@ unsigned long far FUN_07F43(unsigned p1, unsigned p2)
 
 void far FUN_07F72(int p1)
 {
-    g_E5CA = MK_FP(p1 - 1, 4);
-    farfree(g_E5CA);
+    last_far_alloc = MK_FP(p1 - 1, 4);
+    farfree(last_far_alloc);
 }
 void far FUN_07F93(int kind, int p2)
 {

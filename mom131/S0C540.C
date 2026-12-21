@@ -218,14 +218,14 @@ void far FUN_0C7E6(void)
 }
 
 /*
- * FUN_0C863: game logic. Copies the far string unit (a name, FUN_08211) into g_D49A and draws
+ * FUN_0C863: game logic. Copies the far string unit (a name, FUN_08211) into near_buffer and draws
  * it at (x, y) with FUN_0CC63. Returns in AX the end x that FUN_0CC63 leaves there.
  */
 int far FUN_0C863(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
+    FUN_08211(near_buffer, 0, unit);
     /* no return statement: callers take FUN_0CC63's AX (the end x) as the result */
-    FUN_0CC63(x, y, g_D49A);
+    FUN_0CC63(x, y, near_buffer);
 }
 
 /*
@@ -233,8 +233,8 @@ int far FUN_0C863(int x, int y, void far *unit)
  */
 void far FUN_0C88F(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0CA11(x, y, g_D49A);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0CA11(x, y, near_buffer);
 }
 
 /*
@@ -243,9 +243,9 @@ void far FUN_0C88F(int x, int y, void far *unit)
  */
 int far FUN_0C8BB(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
+    FUN_08211(near_buffer, 0, unit);
     /* no return statement: callers take FUN_0C9DC's AX (the end x) as the result */
-    FUN_0C9DC(x, y, g_D49A);
+    FUN_0C9DC(x, y, near_buffer);
 }
 
 /*
@@ -254,8 +254,8 @@ int far FUN_0C8BB(int x, int y, void far *unit)
  */
 void far FUN_0C8E7(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0D400(x, y, g_D49A);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0D400(x, y, near_buffer);
 }
 
 /*
@@ -264,8 +264,8 @@ void far FUN_0C8E7(int x, int y, void far *unit)
  */
 void far FUN_0C913(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0CB97(x, y, g_D49A);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0CB97(x, y, near_buffer);
 }
 
 /*
@@ -274,8 +274,8 @@ void far FUN_0C913(int x, int y, void far *unit)
  */
 void far FUN_0C93F(int x, int y, void far *unit)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0CB62(x, y, g_D49A);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0CB62(x, y, near_buffer);
 }
 
 /*
@@ -721,15 +721,15 @@ int far FUN_0D192(int x, int y, char *text)
 
 /*
  * FUN_0D1B6: game logic, debug output. Unless the debug keys are disabled (then returns 0),
- * copies the far string unit into g_D49A and draws it in a box at (10x, 10y).
+ * copies the far string unit into near_buffer and draws it in a box at (10x, 10y).
  */
 int far FUN_0D1B6(int x, int y, void far *unit)
 {
     if (FUN_1130D() == 1) {
         return 0;
     }
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0D2B8(x, y, g_D49A);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0D2B8(x, y, near_buffer);
 }
 
 /*
@@ -1057,11 +1057,11 @@ int far FUN_0D834(void)
 }
 
 /*
- * FUN_0D849: game logic. Copies the far string unit into g_D49A at offset.
+ * FUN_0D849: game logic. Copies the far string unit into near_buffer at offset.
  */
 void far FUN_0D849(int offset, struct Spell_Data far *unit)
 {
-    FUN_08211(g_D49A + offset, 0, unit);
+    FUN_08211(near_buffer + offset, 0, unit);
 }
 
 /*
@@ -1282,13 +1282,13 @@ void far FUN_0DD40(int x, int y, char *text, int width, int colour)
 }
 
 /*
- * FUN_0DD64: game logic. FUN_0C863 into a bitmap: copies the far string unit into g_D49A and
+ * FUN_0DD64: game logic. FUN_0C863 into a bitmap: copies the far string unit into near_buffer and
  * draws it at (x, y) into the bitmap colour (FUN_0D8F9).
  */
 void far FUN_0DD64(int x, int y, void far *unit, int colour)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0D8F9(x, y, g_D49A, colour);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0D8F9(x, y, near_buffer, colour);
 }
 
 /*
@@ -1297,8 +1297,8 @@ void far FUN_0DD64(int x, int y, void far *unit, int colour)
  */
 void far FUN_0DD92(int x, int y, void far *unit, int colour)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0DCCC(x, y, g_D49A, colour);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0DCCC(x, y, near_buffer, colour);
 }
 
 /*
@@ -1307,8 +1307,8 @@ void far FUN_0DD92(int x, int y, void far *unit, int colour)
  */
 void far FUN_0DDC0(int x, int y, void far *unit, int colour)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0DD03(x, y, g_D49A, colour);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0DD03(x, y, near_buffer, colour);
 }
 
 /*
@@ -1317,7 +1317,7 @@ void far FUN_0DDC0(int x, int y, void far *unit, int colour)
  */
 void far FUN_0DDEE(int x, int y, struct Spell_Data far *unit, int width, int colour)
 {
-    FUN_08211(g_D49A, 0, unit);
-    FUN_0DD40(x, y, g_D49A, width, colour);
+    FUN_08211(near_buffer, 0, unit);
+    FUN_0DD40(x, y, near_buffer, width, colour);
 }
 

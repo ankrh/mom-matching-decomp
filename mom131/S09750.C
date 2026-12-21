@@ -687,28 +687,28 @@ int far FUN_0AA8A(int size, register char *name, int kind)
             }
             if (reserved_emm_left < 0) {
                 itoa(-reserved_emm_left, text, 10);
-                strcpy(g_D49A, "EMM reserved exceeded by ");
-                strcat(g_D49A, text);
-                strcat(g_D49A, " blocks [");
-                strcat(g_D49A, name);
-                strcat(g_D49A, ".LBX]");
-                FUN_07689(g_D49A);
+                strcpy(near_buffer, "EMM reserved exceeded by ");
+                strcat(near_buffer, text);
+                strcat(near_buffer, " blocks [");
+                strcat(near_buffer, name);
+                strcat(near_buffer, ".LBX]");
+                FUN_07689(near_buffer);
             }
         }
     } else {
         handle = emm_handles[found].handle;
         if (FUN_0952C(handle) < size) {
-            itoa(emm_handles[found].handle, g_D4FE, 10);
-            itoa(handle, g_D512, 10);
-            itoa(size, g_D530, 10);
-            strcpy(g_D49A, name);
-            strcat(g_D49A, " reloaded into EMM, diff size =");
-            strcat(g_D49A, g_D4FE);
-            strcat(g_D49A, "  ");
-            strcat(g_D49A, g_D512);
-            strcat(g_D49A, "  ");
-            strcat(g_D49A, g_D530);
-            FUN_07689(g_D49A);
+            itoa(emm_handles[found].handle, near_number_text, 10);
+            itoa(handle, near_number_text2, 10);
+            itoa(size, near_number_text3, 10);
+            strcpy(near_buffer, name);
+            strcat(near_buffer, " reloaded into EMM, diff size =");
+            strcat(near_buffer, near_number_text);
+            strcat(near_buffer, "  ");
+            strcat(near_buffer, near_number_text2);
+            strcat(near_buffer, "  ");
+            strcat(near_buffer, near_number_text3);
+            FUN_07689(near_buffer);
         }
     }
     return handle;

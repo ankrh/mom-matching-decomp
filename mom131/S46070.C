@@ -80,8 +80,8 @@ void far FUN_46209(void)
                         strcpy(g_C7FC, "The ");
                         strcat(g_C7FC, g_0156[city_list[g_9644].size]);
                         strcat(g_C7FC, " of ");
-                        FUN_08211(g_D49A, 0, &city_list[g_9644]);
-                        strcat(g_C7FC, g_D49A);
+                        FUN_08211(near_buffer, 0, &city_list[g_9644]);
+                        strcat(g_C7FC, near_buffer);
                         strcat(g_C7FC, " can no longer produce ");
                         k = city_list[g_9644].producing;
                         if (k >= 100) {
