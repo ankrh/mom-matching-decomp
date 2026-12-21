@@ -5,12 +5,12 @@
  */
 #include "MOM.H"
 char g_5E90[2] = {0, 0};
-long g_5E92 = 0x2A57;
+long turn_random_seed = 0x2A57; /* random number state kept from one turn's end to the next */
 void far FUN_957C0(void)
 {
     int i;
     int flag;
-    FUN_0FF48(g_5E92);
+    FUN_0FF48(turn_random_seed);
     FUN_181FC(1, &standard_mouse_regions[2]);
     FUN_BC4A0();
     FUN_BF643();
@@ -91,7 +91,7 @@ void far FUN_957C0(void)
     FUN_4AB94();
     FUN_BFB20();
     FUN_BC4A0();
-    g_5E92 = FUN_0FF59();
+    turn_random_seed = FUN_0FF59();
     FUN_181FC(1, &standard_mouse_regions[0]);
 }
 

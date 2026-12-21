@@ -2262,7 +2262,7 @@
   "g_5B9B": {"WIZARDS.EXE": "ds:0x5B9B"},
   "item_text_colors": {"WIZARDS.EXE": "ds:0x5BCC"},
   "g_5E90": {"WIZARDS.EXE": "ds:0x5E90"},
-  "g_5E92": {"WIZARDS.EXE": "ds:0x5E92"},
+  "turn_random_seed": {"WIZARDS.EXE": "ds:0x5E92"},
   "load_screen_mouse_region": {"WIZARDS.EXE": "ds:0x60D4", "MAGIC.EXE": "ds:0x28FE"},
   "settings_screen_state": {"WIZARDS.EXE": "ds:0x60E0", "MAGIC.EXE": "ds:0x290A"},
   "specfx_caps_lbx": {"WIZARDS.EXE": "ds:0x6844"},

@@ -2049,7 +2049,7 @@ void far FUN_723F5(char (far *)[60], int, int, int, int, int, int, int, int);
 int far FUN_72A63(int, int *, int *);
 int far FUN_72B0D(int, int *);
 int far FUN_BFB20(void);
-extern long g_5E92;
+extern long turn_random_seed;
 void far FUN_CDC64(int, int, struct Path_Map far *);
 int far FUN_103A4(int, char far *);
 extern int bit_masks[];
