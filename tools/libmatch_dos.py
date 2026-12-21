@@ -19,8 +19,10 @@ library_data() places the linked modules' data in DGROUP. A segment of a module 
 found is where the executable's code, at that code's fixups into the segment, says it is. A module
 whose public data the found code names is placed by that public's address, and taken as linked
 when its bytes, fixup fields aside, are there. The rest (the startup's _INIT_ and _EXIT_ entries
-and their kind) are looked for between their neighbouring segments; bytes that fit at several
-places go to the first free one, in the modules' link order. --data prints the placements.
+and their kind) are looked for between their neighbouring segments, and not before the first
+library module that the code places in the same segment, since the libraries link after the
+program's own objects; bytes that fit at several places go to the first free one, in the
+modules' link order. --data prints the placements.
 """
 import argparse
 import json
@@ -267,7 +269,9 @@ def library_data(exe, ds, found, objs, segment_base):
         o = objs[key]
         sg = o.segs[segment(o, sname)]
         i, n, align = DGROUP_ORDER.index(sname), len(sg['data']), ALIGN.get(sg['align'], 1)
-        lo = max([p['end'] for p in out if DGROUP_ORDER.index(p['seg']) < i] + [0])
+        lo = max([p['end'] for p in out if DGROUP_ORDER.index(p['seg']) < i] + [0]
+                 + [min([p['start'] for p in out if p['seg'] == sname and p['how'] == 'fixups'
+                         and p['lib'].endswith('.LIB')] or [0])])
         hi = min([p['start'] for p in out if DGROUP_ORDER.index(p['seg']) > i] + [0x10000])
         taken = [(p['start'], p['end']) for p in out]
         hits = [a for a in range(lo + -lo % align, hi - n + 1, align)
