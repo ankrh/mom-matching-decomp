@@ -6,6 +6,7 @@
    FUN_06EA7: resets state, calls initialization routines, clears per-player and table entries, and records the last active player.
    FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
    FUN_0702B: selects an index by long weight, halving the weights until their sum is below 512.
+   FUN_070F5: adds random values to nonzero entries and returns the index of the largest unsigned entry.
    FUN_071F5: returns without doing anything.
    FUN_071FA: returns without doing anything.
    FUN_071FF: plays sound g_9414 when g_BD9E is 1.
@@ -225,9 +226,24 @@ restart:
     return choice;
 }
 
-void far FUN_070F5(void)
+int far FUN_070F5(unsigned *p1, int count, int amount)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    unsigned best;
+    int choice;
+    register unsigned *values = p1;
+    register int i;
+
+    for (i = 0; i < count; i++)
+        if (values[i] != 0)
+            values[i] += FUN_0FFA8(amount);
+    best = values[0];
+    choice = 0;
+    for (i = 1; i < count; i++)
+        if (values[i] > best) {
+            choice = i;
+            best = values[i];
+        }
+    return choice;
 }
 
 void far FUN_07159(void)
