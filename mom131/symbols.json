@@ -4049,5 +4049,10 @@
   "g_I1F34": {"ITEMMAKE.EXE": "ds:0x1F34"},
   "g_I1F82": {"ITEMMAKE.EXE": "ds:0x1F82"},
   "g_I1F84": {"ITEMMAKE.EXE": "ds:0x1F84"},
-  "g_I1F88": {"ITEMMAKE.EXE": "ds:0x1F88"}
+  "g_I1F88": {"ITEMMAKE.EXE": "ds:0x1F88"},
+  "g_I236A": {"ITEMMAKE.EXE": "ds:0x236A"},
+  "g_I23DC": {"ITEMMAKE.EXE": "ds:0x23DC"},
+  "g_I23DE": {"ITEMMAKE.EXE": "ds:0x23DE"},
+  "g_I23E0": {"ITEMMAKE.EXE": "ds:0x23E0"},
+  "g_I26D8": {"ITEMMAKE.EXE": "ds:0x26D8"}
 }

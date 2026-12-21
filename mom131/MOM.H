@@ -8,6 +8,7 @@
 int far FUN_70EA3(int, int, int);
 extern int g_I1F88, g_I1F84, g_I1F82;
 extern int g_I1F34, g_I1F2E;
+extern int g_I26D8, g_I236A, g_I23E0, g_I23DE, g_I23DC;
 struct s_I1C06 { char f_00[18]; int f_12; int f_14; signed char f_16; char f_17; signed char f_18; char f_19; long f_1A; };
 extern struct s_I1C06 *g_I1C06;
 extern int *g_I1C04, *g_I1C02, *g_I1C00, *g_I1BFE, *g_I1BFC;
@@ -1696,6 +1697,7 @@ void far strcpy(char *, char *);
 int far stricmp(char *, char *);
 int far strlen(char *);
 void far FUN_06DC3(void);
+int far FUN_0725C(void);
 void far FUN_11964(void);
 int far FUN_08266(char *, int, int);
 void far FUN_0824A(char *, int);

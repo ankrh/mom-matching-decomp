@@ -20,7 +20,8 @@
    * FUN_071F5: returns without doing anything.
    * FUN_071FA: returns without doing anything.
    * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
-   * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from g_I1D3A on, and the "Charges" label beside the selected entry g_I1D1E. */
+   * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from g_I1D3A on, and the "Charges" label beside the selected entry g_I1D1E.
+   * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -591,9 +592,17 @@ void far FUN_I08D54(void)
     FUN_2467B(g_I1F2E);
 }
 
-void far FUN_I08D63(void)
+void far FUN_06DC3(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    switch (g_I26D8) {
+    case 0: FUN_0F818(); FUN_225C1(); break;
+    case 1: FUN_11C93(); break;
+    case 2: FUN_225C1(); FUN_06E70(); break;
+    case 3: FUN_0F818(); FUN_11964(); break;
+    case 4: FUN_10731(g_I23E0, g_I23DE, g_I23DC, g_998E); break;
+    }
+    g_I26D8 = 0;
+    if (g_I236A) FUN_0D0F5(26, 0, FUN_0725C(), "Time:");
 }
 
 void far FUN_06E38(void)
