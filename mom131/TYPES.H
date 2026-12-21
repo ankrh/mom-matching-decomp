@@ -661,11 +661,13 @@ struct s_3F64 {
     unsigned long f_4;
 };
 struct s_8890 { signed char f_00[60]; signed char f_3C[60]; signed char f_78[780]; };
-struct s_9C90 {
-    int f_00, f_02, f_04, f_06, f_08, f_0A;
-    signed char f_0C[0x23];
-    signed char f_2F[0x23];
-    signed char f_52[0x24];
+struct Path_Cache_Entry {
+    int start_x;                   /* -1: record free */
+    int start_y, dest_x, dest_y, plane;
+    int num_steps;
+    signed char step_x[0x23];     /* each step after the start, to the destination */
+    signed char step_y[0x23];
+    signed char step_move_cost[0x23];     /* moves each step costs */
 };
 struct s_511C { int f_00; int f_02; int f_04; signed char f_06; char f_07; };
 struct s_999E { int f_00, f_02; };

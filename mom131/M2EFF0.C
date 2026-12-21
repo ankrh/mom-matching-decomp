@@ -21,7 +21,7 @@ struct s_9CA4 far *g_9CA4;
 char far *g_9CA0;
 char far *g_9C9C;
 char g_M89AA[8];
-struct s_9C90 far *g_9C90;
+struct Path_Cache_Entry far *path_cache;
 int g_BF5C[10];
 int g_BF48[10];
 char g_BE80[10][20];

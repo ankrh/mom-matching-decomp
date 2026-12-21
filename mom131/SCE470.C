@@ -1,12 +1,12 @@
 /*
  * FUN_CE470: returns 2.
  * FUN_CE47A: prepares the map, finds a path if the destination is reachable, and copies its tile values to the output array.
- * FUN_CE51E: returns a cached g_9C90 path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from FUN_CDC64 into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
+ * FUN_CE51E: returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from FUN_CDC64 into p12/p13/p14, first confined to the FUN_CEA78 box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).
  * FUN_CEA78: widens the span between (x1, y1) and (x2, y2) into a box: top/bottom extend the y range by a quarter of its size (top clamped to 0..39); left/right extend the x range by a quarter of its size, or by 5 when it spans over 30, wrapping on a 60-wide world.
  * FUN_CEB6B: fills coordinate and value arrays from a computed path, or calls FUN_10C2A and marks its entries with 2.
  * FUN_CEC7F: after FUN_0AD61, builds the g_9CA4 movement map of plane p7: with p6, fills it with 2 and clears tiles whose g_9CB4 bits 0x18 are both set; with p5, copies g_9CAC layer 5; with p2 and p3, sets each tile to 0/1/-1 from layer 1 (0 stays 0, -1 stays -1, else 1) or all to 1 if p4; else copies layer 0 (p1), 2 (p2), 3 (p3), 4 (p4) or 1, merging in the lower bytes of layers 4, 2 and 3 for the flags set after it via FUN_10223.
- * FUN_CF036: marks the selected g_9C90 record with -1 when its index is between 1 and 139.
- * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free g_9C90 record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
+ * FUN_CF036: marks the selected path_cache record with -1 when its index is between 1 and 139.
+ * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free path_cache record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
  */
 #include "MOM.H"
 int g_CA8A;
@@ -41,20 +41,20 @@ int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
     if (p19 == 0) {
         p15 = 0;
     } else {
-        for (i = 0; i < 140 && g_9C90[i].f_00 != -1; i++) {
-            if (g_9C90[i].f_00 == p7 &&
-                g_9C90[i].f_02 == p8 &&
-                g_9C90[i].f_04 == p9 &&
-                g_9C90[i].f_06 == p10 &&
-                g_9C90[i].f_08 == p11)
+        for (i = 0; i < 140 && path_cache[i].start_x != -1; i++) {
+            if (path_cache[i].start_x == p7 &&
+                path_cache[i].start_y == p8 &&
+                path_cache[i].dest_x == p9 &&
+                path_cache[i].dest_y == p10 &&
+                path_cache[i].plane == p11)
                 g_6F76 = i;
         }
         if (g_6F76 != -1) {
-            FUN_10336(p12, g_9C90[g_6F76].f_0C, g_9C90[g_6F76].f_0A);
-            FUN_10336(p13, g_9C90[g_6F76].f_2F, g_9C90[g_6F76].f_0A);
-            FUN_10336(p14, g_9C90[g_6F76].f_52, g_9C90[g_6F76].f_0A);
+            FUN_10336(p12, path_cache[g_6F76].step_x, path_cache[g_6F76].num_steps);
+            FUN_10336(p13, path_cache[g_6F76].step_y, path_cache[g_6F76].num_steps);
+            FUN_10336(p14, path_cache[g_6F76].step_move_cost, path_cache[g_6F76].num_steps);
             g_CA8A++;
-            return g_9C90[g_6F76].f_0A;
+            return path_cache[g_6F76].num_steps;
         } else {
             g_CA8C++;
         }
@@ -258,7 +258,7 @@ void far FUN_CEC7F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 void far FUN_CF036(void)
 {
     if (g_6EE8[5][2][3] > 0 && g_6EE8[5][2][3] < 140)
-        g_9C90[g_6EE8[5][2][3]].f_00 = -1;
+        path_cache[g_6EE8[5][2][3]].start_x = -1;
 }
 
 int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * p7, signed char * p8, signed char * p9)
@@ -277,29 +277,29 @@ int far FUN_CF05D(int p1, int p2, int p3, int p4, int p5, int p6, signed char * 
     if (first == -1 || last == -1 || last <= first)
         return 0;
     for (i = 0; i < 140 && g_6F76 == -1; i++) {
-        if (g_9C90[i].f_00 == -1)
+        if (path_cache[i].start_x == -1)
             g_6F76 = i;
     }
     if (g_6F76 == -1)
         return 0;
     found = 0;
     for (i = 0; i < 140 && found == 0; i++) {
-        if (g_9C90[i].f_00 == p2 &&
-            g_9C90[i].f_02 == p3 &&
-            g_9C90[i].f_04 == p4 &&
-            g_9C90[i].f_06 == p5)
+        if (path_cache[i].start_x == p2 &&
+            path_cache[i].start_y == p3 &&
+            path_cache[i].dest_x == p4 &&
+            path_cache[i].dest_y == p5)
             found = 1;
     }
     if (found == 1)
         return 0;
-    g_9C90[g_6F76].f_00 = p2;
-    g_9C90[g_6F76].f_02 = p3;
-    g_9C90[g_6F76].f_04 = p4;
-    g_9C90[g_6F76].f_06 = p5;
-    g_9C90[g_6F76].f_08 = p6;
-    g_9C90[g_6F76].f_0A = last - first;
-    FUN_10336(g_9C90[g_6F76].f_0C, &p7[first + 1], g_9C90[g_6F76].f_0A);
-    FUN_10336(g_9C90[g_6F76].f_2F, &p8[first + 1], g_9C90[g_6F76].f_0A);
-    FUN_10336(g_9C90[g_6F76].f_52, &p9[first + 1], g_9C90[g_6F76].f_0A);
+    path_cache[g_6F76].start_x = p2;
+    path_cache[g_6F76].start_y = p3;
+    path_cache[g_6F76].dest_x = p4;
+    path_cache[g_6F76].dest_y = p5;
+    path_cache[g_6F76].plane = p6;
+    path_cache[g_6F76].num_steps = last - first;
+    FUN_10336(path_cache[g_6F76].step_x, &p7[first + 1], path_cache[g_6F76].num_steps);
+    FUN_10336(path_cache[g_6F76].step_y, &p8[first + 1], path_cache[g_6F76].num_steps);
+    FUN_10336(path_cache[g_6F76].step_move_cost, &p9[first + 1], path_cache[g_6F76].num_steps);
 }
 

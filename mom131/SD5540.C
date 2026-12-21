@@ -29,7 +29,7 @@ void far FUN_D5540(int size)
     g_9CAC = (char (far *)[6][40][60])FUN_07F20(FUN_0AE1E(0x70A));
     g_9CA0 = (char far *)FUN_07F20(FUN_0AE1E(0x12D));
     g_9C9C = (char far *)FUN_07F20(FUN_0AE1E(0x12D));
-    g_9C90 = (struct s_9C90 far *)FUN_07F20(FUN_0AE1E(0x409));
+    path_cache = (struct Path_Cache_Entry far *)FUN_07F20(FUN_0AE1E(0x409));
     hero_stats[0] = (struct Hero_Stats far *)FUN_07F20(FUN_07B8F(0x1C));
     hero_stats[1] = (struct Hero_Stats far *)FUN_07F20(FUN_07B8F(0x1B));
     hero_stats[2] = (struct Hero_Stats far *)FUN_07F20(FUN_07B8F(0x1B));

@@ -366,7 +366,7 @@ void far FUN_06EA7(void)
     if (g_BD96 == 0)
         g_BDAE = 0;
     for (i = 0; i < 100; i++)
-        g_9C90[i].f_00 = -1;
+        path_cache[i].start_x = -1;
     g_6F76 = -1;
     FUN_CD798();
     FUN_CD965();
