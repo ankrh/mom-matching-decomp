@@ -1,4 +1,5 @@
 /*
+ * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting g_9748/g_9746, refreshes the unit grid when it moved, then redraws the map view.
  * FUN_4D970 clamps g_974A, wraps g_974C, and conditionally sets g_BD8A.
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
  * FUN_4D9D7 sets g_9442 to -1.
@@ -14,10 +15,87 @@
  * FUN_4E426 finds a matching pair in g_9CC4 unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
-void far FUN_4D7A0(int p1, int p2, int p3, int p4, int * p5, int * p6, int p7, int p8, int p9, int p10)
+void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int dir;
+    int wrap;
+    int moved;
+    register int x, y;
+
+    x = *px;
+    y = *py;
+    moved = 0;
+    if (tx != x) {
+        moved = 1;
+        wrap = 0;
+        if (tx < x)
+            dir = 0;
+        if (tx > x)
+            dir = 1;
+        if (tx > 50 && x < 20) {
+            dir = 0;
+            wrap = 1;
+        }
+        if (x > 50 && tx < 20) {
+            dir = 1;
+            wrap = 1;
+        }
+        if (dir == 0) {
+            g_9748 -= 20;
+            x--;
+            if (x < 0) {
+                x = 59;
+                g_9748 = x * 20;
+            }
+            if (wrap == 0 && x < tx) {
+                x = tx;
+                g_9748 = x * 20;
+            }
+        } else {
+            g_9748 += 20;
+            x++;
+            if (x == 60) {
+                x = 0;
+                g_9748 = 0;
+            }
+            if (wrap == 0 && x > tx) {
+                x = tx;
+                g_9748 = x * 20;
+            }
+        }
+    }
+    if (ty != y) {
+        moved = 1;
+        if (ty < y) {
+            g_9746 -= 18;
+            y--;
+            if (y < ty)
+                y = ty;
+        } else {
+            g_9746 += 18;
+            y++;
+            if (y > ty)
+                y = ty;
+        }
+    }
+    if (moved == 1) {
+        FUN_4E310();
+        FUN_4E3F2();
+        FUN_4DCE7(x, y, plane);
+        if (player == g_BD8C) {
+            g_BD8A = x;
+            g_BD88 = y;
+        }
+    }
+    FUN_4E61C(&g_C122, &g_C120, (x + 6) % 60, y + 5, g_C11E, g_C11C);
+    FUN_D37D3(g_C122, g_C120, plane, g_C086, g_C11E, g_C11C, 0, 0, 0);
+    FUN_D2525(p1, p2, p3, p4, x, y, plane);
+    if (moved == 0)
+        FUN_4DA0B(x, y, plane);
+    FUN_4E66F(p1, p2, p3, p4, x, y, plane);
+    FUN_0B2A7();
+    *px = x;
+    *py = y;
 }
 
 void far FUN_4D970(void)
