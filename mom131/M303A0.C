@@ -33,7 +33,8 @@
    Esc returns 0, a preset sets up that wizard via FUN_M35A14 (returns 3), custom returns 2.
    FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
-   FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities. */
+   FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless g_M8DE2 is 7) resets g_M8DE2 and draws the portrait icons and special abilities.
+   FUN_M31F20 runs the wizard's-name screen: loads NEWGAME.LBX images, edits player 0's name in a text field (an empty entry keeps the old name), stores it, and returns -1 on Esc, else 0. */
 #include "MOM.H"
 int far FUN_M303A0(void)
 {
@@ -696,8 +697,29 @@ int far FUN_M31D36(void)
 
 int far FUN_M31F20(void)
 {
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int result;
+    char name[16];
+
+    g_M52B8 = FUN_08266("NEWGAME.LBX", 0, g_998E);
+    g_M8E68 = FUN_08283("NEWGAME.LBX", 0x28, g_998E);
+    FUN_181FC(1, g_M2ABC);
+    FUN_1E9D3();
+    FUN_224B9(FUN_M3202F, 1);
+    FUN_M3202F();
+    FUN_0F818();
+    FUN_225C1();
+    FUN_0DE88(3, 8, 8);
+    strcpy(name, g_9ECA[0].f_01);
+    result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, &g_M2ABC[1], -1);
+    FUN_0D89A(name);
+    if (strlen(name) < 1)
+        strcpy(name, g_9ECA[0].f_01);
+    strcpy(g_9ECA[0].f_01, name);
+    FUN_22515();
+    if (result == -1)
+        return -1;
+    else
+        return 0;
 }
 
 void far FUN_M3202F(void)
