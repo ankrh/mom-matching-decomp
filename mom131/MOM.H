@@ -2914,6 +2914,7 @@ int far FUN_ED18D(int, int, int);
 int far FUN_ED1CC(int, int, int);
 int far FUN_ED71B(int, int, int);
 int far FUN_CAAF0(int, int);
+int far FUN_CB787(int);
 int far FUN_103A4(int, char far *);
 extern int g_784A[];
 void far FUN_103D1(int, char far *);

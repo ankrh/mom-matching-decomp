@@ -2,6 +2,7 @@
  * FUN_CAAF0: returns 1 if g_BD90 is at least 50 and half of wizard p1's f_356 is at least p2, else 0.
  * FUN_CAE63: aggregates map-region values by plane and computes their adjusted differences.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
+ * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -96,9 +97,15 @@ int far FUN_CB742(int p1, int p2)
     return 0;
 }
 
-void far FUN_CB787(void)
+int far FUN_CB787(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int j, i, count;
+    count = 0;
+    for (j = 0; j < 6; j++)
+        for (i = 0; i < 40; i++)
+            if (g_9ECA[p1].f_264[j][i] == 2)
+                count++;
+    return count;
 }
 
 void far FUN_CB7C7(void)
