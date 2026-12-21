@@ -716,12 +716,12 @@ struct Path_Cache_Entry {
 };
 struct s_511C { int f_00; int f_02; int f_04; signed char f_06; char f_07; };
 struct s_999E { int f_00, f_02; };
-struct s_D494 {
-    char f_00[0x1E];
-    char f_1E[0x0E];
-    int f_2C;
-    int f_2E;
-    char f_30[0x3E8];
+struct Help_Record {
+    char title[0x1E];
+    char picture_lbx[0x0E];     /* LBX file of its picture; "" none */
+    int picture_entry;            /* entry of the picture in that LBX */
+    int next_record;            /* record shown after it: -1 the following one, 0 none */
+    char text[0x3E8];
 };
 struct Starting_Spells {
     int nature_common_spells[10];                       /* spell numbers, 0 none */

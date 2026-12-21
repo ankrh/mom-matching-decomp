@@ -3123,7 +3123,7 @@ extern int g_D490, g_D48E, g_D48C, g_D48A, g_D478[], g_D466[], g_D454[], g_D442[
 extern int g_D41E[], g_D40C[], g_D3FA[], g_D3F8, g_D3F6, g_D3F4, g_D3F2;
 extern signed char *g_D3F0, *g_D3EE, *g_D3EC;
 /* SEB900.C */
-extern struct s_D494 *g_D494;
+extern struct Help_Record *help_record;
 /* SEBF00.C */
 extern int g_D496;
 /* S07AA0.C */

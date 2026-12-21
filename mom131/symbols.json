@@ -3878,7 +3878,7 @@
   "g_D48E": {"WIZARDS.EXE": "ds:0xD48E"},
   "g_D490": {"WIZARDS.EXE": "ds:0xD490"},
   "g_D492": {"WIZARDS.EXE": "ds:0xD492"},
-  "g_D494": {"WIZARDS.EXE": "ds:0xD494", "MAGIC.EXE": "ds:0x948A", "ITEMMAKE.EXE": "ds:0x49E4"},
+  "help_record": {"WIZARDS.EXE": "ds:0xD494", "MAGIC.EXE": "ds:0x948A", "ITEMMAKE.EXE": "ds:0x49E4"},
   "g_D496": {"WIZARDS.EXE": "ds:0xD496"},
   "g_D498": {"WIZARDS.EXE": "ds:0xD498", "MAGIC.EXE": "ds:0x948E", "ITEMMAKE.EXE": "ds:0x49E6"},
   "g_D49A": {"WIZARDS.EXE": "ds:0xD49A", "MAGIC.EXE": "ds:0x9490", "ITEMMAKE.EXE": "ds:0x49E8"},
