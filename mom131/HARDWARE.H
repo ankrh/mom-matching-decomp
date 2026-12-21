@@ -20,3 +20,6 @@
 #define GC_READ_MAP             0x04    /* graphics controller: the plane CPU reads come from */
 #define EMS_MAP_PAGE            0x44    /* map logical page BX of handle DX into physical page AL */
 #define KEYBOARD_READ           0x00    /* wait for a keystroke: AH = scan code, AL = ASCII */
+#define INT_DOS                 0x21    /* DOS services */
+#define DOS_CLOSE_FILE          0x3E    /* close file handle BX; CF on error */
+#define TEXT_SEGMENT            0xB800  /* colour text mode's screen: character, attribute per cell */

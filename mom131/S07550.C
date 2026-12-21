@@ -8,8 +8,17 @@
    FUN_078A9: writes a string and its attribute to text-mode video memory.
  */
 #include "MOM.H"
+
+#include "HARDWARE.H"
+
 int g_71EA = 64000;
 
+/*
+ * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
+ * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
+ * largest free block now (FUN_0795E) and at its lowest (g_71EA, kept by FUN_07795), and g_7628,
+ * and leaves the game with it through FUN_07689. Does not return.
+ */
 void far FUN_07552(void)
 {
     int dos_free;
@@ -40,6 +49,13 @@ void far FUN_07552(void)
     FUN_07689(msg);
 }
 
+/*
+ * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
+ * room after its NUL for FUN_07908): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
+ * driver down (FUN_1839A), releases the EMS handles (FUN_0A92A), puts the screen back in text
+ * mode (FUN_07985, FUN_07902), prints the message and ends the program (FUN_07908). Does not
+ * return.
+ */
 void far FUN_07689(char * p1)
 {
     FUN_24AEF();
@@ -51,6 +67,10 @@ void far FUN_07689(char * p1)
     FUN_07908(p1);
 }
 
+/*
+ * FUN_076B5: game logic. Leaves the game as FUN_07689 does, with value in decimal as its
+ * message. Does not return.
+ */
 void far FUN_076B5(int value)
 {
     char num[10];
@@ -65,11 +85,23 @@ void far FUN_076B5(int value)
     FUN_07908(num);
 }
 
+/*
+ * FUN_076FA: DOS. Runs another of the game's programs in this one's place: name, with up to three
+ * arguments (arg1 to arg3, 0 ending the list). Shuts the game down first so that the program
+ * starts with the machine to itself, then calls the C library's execl, which returns only if DOS
+ * cannot run it; then the game ends with "Error- game file <name> could not be found".
+ * Arguments on the stack: name at [bp+6], arg1 at [bp+8], arg2 at [bp+10], arg3 at [bp+12], each
+ * a near pointer (DS) to NUL-terminated text. Local: i, the DOS file handle being closed. Does not
+ * return. Changes AX, BX, CX, DX, ES (C convention).
+ */
 void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
 {
     int i;
     char msg[80];
 
+    /* Stop the sound; while drawing goes to page 0 (FUN_127A0), copy the shown page to the
+       back page (FUN_127E3) and call FUN_225C1. Then shut the mouse driver and the sound
+       drivers down. */
     FUN_24AEF();
     if (!FUN_127A0()) {
         FUN_127E3();
@@ -77,13 +109,19 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     }
     FUN_1839A();
     FUN_24B6C();
+    /* Close every file: the C library's streams, then any DOS handle above the five standard
+       ones (0-4: input, output, error, auxiliary, printer) left open, since the program run
+       inherits them. */
     fcloseall();
     for (i = 5; i < 30; i++) {
-        /* DOS call */
-        asm mov ah, 0x3e
+        /* Assembly: DOS call (ASSEMBLY.md). DOS: close handle i; an error for a handle not
+           open is ignored. */
+        asm mov ah, DOS_CLOSE_FILE
         asm mov bx, i
-        asm int 0x21
+        asm int INT_DOS
     }
+    /* Free the EMS handles of the g_E5FC records whose f_09 is 1 (FUN_0A960); FUN_07689's
+       FUN_0A92A frees them all. */
     FUN_0A960();
     execl(name, name, arg1, arg2, arg3, 0);
     strcpy(msg, "Error- game file ");
@@ -92,6 +130,10 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     FUN_07689(msg);
 }
 
+/*
+ * FUN_07795: game logic. Keeps the low-water mark of DOS's largest free block: g_71EA, in KB, is
+ * lowered to FUN_0795E's value when that is smaller.
+ */
 void far FUN_07795(void)
 {
     unsigned free = FUN_0795E();
@@ -100,6 +142,15 @@ void far FUN_07795(void)
         g_71EA = free;
 }
 
+/*
+ * FUN_077AD: game logic. Leaves the game, as FUN_07689 does, with a text screen read from file
+ * name: shows the file's 82-byte records on the 80x25 text screen through FUN_078A9, then moves
+ * the DOS cursor below them with 20 line breaks (FUN_07908, which also writes its CR LF CR LF '$'
+ * past the end of that string literal) and ends the program. Each record is a word, the column,
+ * and 80 bytes of text: a first byte below 16 sets the foreground colour to it and the background
+ * colour to the second byte; 16 goes back to the top row; 17 is a blank row; any other is text
+ * for the next row. Does not return.
+ */
 void far FUN_077AD(char *name)
 {
     long length;
@@ -142,34 +193,51 @@ void far FUN_077AD(char *name)
     FUN_07908("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 
-void far FUN_078A9(int x, volatile int y, int a, int b, char *text, unsigned segment)
+/*
+ * FUN_078A9: video. Writes NUL-terminated text straight into the colour text screen's memory
+ * (TEXT_SEGMENT), from cell (column, row) rightwards, every character with the attribute
+ * background * 16 + color. Does not move the cursor or wrap: text past column 79 runs on into
+ * the next row.
+ * Arguments on the stack: column at [bp+6] (0-79), row at [bp+8] (0-24), color at [bp+10]
+ * (foreground, 0-15), background at [bp+12] (0-7, or 8-15 for blinking text), text at [bp+14] (an
+ * offset), text_seg at [bp+16] (text's segment, 0 for DS). Local: attr at [bp-2], the attribute
+ * byte. Returns nothing. Changes AX, BX, DI, SI, ES and the flags (the prologue saves SI and DI);
+ * DS is saved around the loop. Uses ES:DI and DS:SI with the direction flag clear.
+ */
+void far FUN_078A9(int column, volatile int row, int color, int background, char *text, unsigned text_seg)
 {
     int attr;
-    if (!segment) {
-        /* DS copy */
+    if (!text_seg) {
+        /* Assembly: DS copy (ASSEMBLY.md). A text_seg of 0 means the text is in DS. */
         asm mov ax, ds
-        asm mov segment, ax
+        asm mov text_seg, ax
     }
-    attr = ((((b << 1) << 1) << 1) << 1) + a;
-    _AX = (((y << 1 << 1) + y) << 1) + 0xb800;
-    /* ES saved around a far access; DS switched for a string loop. */
+    /* The attribute: background colour in the high nibble, foreground in the low. */
+    attr = ((((background << 1) << 1) << 1) << 1) + color;
+    /* Segment of the row's first cell: TEXT_SEGMENT + row * 10, as a row of 80 two-byte cells
+       is 10 paragraphs. */
+    _AX = (((row << 1 << 1) + row) << 1) + TEXT_SEGMENT;
+    /* Assembly: ES saved around a far access; DS switched for a string loop (ASSEMBLY.md). */
+    /* Destination ES:DI = the cell at column (2 bytes a cell); source DS:SI = text_seg:text;
+       BL = the attribute. */
     asm mov es, ax
-    asm mov di, x
+    asm mov di, column
     asm shl di, 1
     asm push ds
     asm mov si, text
     asm mov bx, attr
-    asm mov ax, segment
+    asm mov ax, text_seg
     asm mov ds, ax
-loop1:
+    /* Copy each character up to the NUL into its cell, followed by the attribute. */
+next_char:
     asm lodsb
     asm cmp al, 0
-    asm je done1
+    asm je end_of_text
     asm stosb
     asm mov al, bl
     asm stosb
-    asm jmp loop1
-done1:
+    asm jmp next_char
+end_of_text:
     asm pop ds
 }
 

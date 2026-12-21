@@ -68,6 +68,9 @@ DOS_DRIVE_SEP   EQU ':'         ; follows the drive letter in a path
 DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 
 ; Video memory
+TEXT_SEGMENT    EQU 0B800h      ; colour text mode's screen: per cell a character byte, then its
+                                ; attribute (background colour * 16 + foreground colour); 160 bytes
+                                ; (10 paragraphs) per row of 80 cells
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
