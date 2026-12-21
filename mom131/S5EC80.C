@@ -4,6 +4,18 @@
  * FUN_5F637: sets the 9 unit-row click areas g_C2C8[] and g_C00E to -1000; when mode is 1, makes a FUN_1DCC9 area per listed unit row (19 apart) and one for the whole list in g_C00E; always makes a full-screen Esc area in g_C010.
  */
 #include "MOM.H"
+int g_C2C0;
+int g_C2C2;
+char g_C2C4[2];
+int g_C2C6;
+int *g_C2C8;
+int *g_C2CA;
+int g_C2CC;
+int g_C2CE;
+int g_C2D0;
+int g_C2D2;
+int g_C2D4;
+char g_C2D6[2];
 int far FUN_5EC80(int p1, int p2, int p3, int p4)
 {
     int click, other, flag, result, saved, key;

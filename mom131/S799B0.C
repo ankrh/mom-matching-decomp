@@ -25,6 +25,23 @@
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
+int g_C7AA[3];
+int g_C7B0;
+int g_C7B2;
+signed char g_C7B4;
+signed char g_C7B5;
+signed char g_C7B6;
+int g_C7B8;
+int g_C7BA;
+int g_C7BC;
+int g_C7BE;
+int g_C7C0;
+int g_C7C2;
+int g_C7C4;
+int g_C7C6;
+struct s_C7C8 *g_C7C8[14];
+int g_C7E4;
+int g_C7E6;
 char g_5852[6] = "COMPIX";
 char g_5858[1] = {0};
 char g_5859[2] = {27, 0};

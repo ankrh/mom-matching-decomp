@@ -41,6 +41,20 @@
  * FUN_41577: draws n / 10 icons c1 spaced 8 via FUN_13913 from (x, y), then after a gap of 6 the n % 10 icons c2 spaced 8 (6 when more than 3) with a trailing 4, returning the x past them.
  */
 #include "MOM.H"
+void *g_BFBA;
+char *g_BFBC;
+char *g_BFBE[15];
+int *g_BFDC;
+int g_BFDE;
+int g_BFE0;
+int g_BFE2;
+int g_BFE4;
+int g_BFE6;
+void *g_BFE8;
+void *g_BFEA;
+int g_BFEC;
+int g_BFEE;
+int g_BFF0;
 
 void far FUN_3D460(void)
 {

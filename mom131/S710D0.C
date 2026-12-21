@@ -17,6 +17,15 @@
    below 1; returns 0 when no unit of the list has an owner.
  */
 #include "MOM.H"
+int g_C5DC;
+int g_C5DE;
+int g_C5E0;
+char g_C5E2[10];
+int g_C5EC;
+int g_C5EE;
+signed char g_C5F0[120];
+signed char g_C668[120];
+signed char g_C6E0[186];
 
 int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,
                   int *units)

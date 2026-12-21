@@ -36,6 +36,8 @@
    then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
  */
 #include "MOM.H"
+int g_C9F0;
+char g_C9F2[2];
 
 int far FUN_A4010(int p)
 {

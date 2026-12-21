@@ -3,6 +3,7 @@
    FUN_EBE80: calls FUN_09720 with 1 and g_E5F4, then returns g_760C.
  */
 #include "MOM.H"
+struct s_D494 *g_D494;
 char g_7118[5] = "\271////";
 char g_711D[5] = "\2707777";
 

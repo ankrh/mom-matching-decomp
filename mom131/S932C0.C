@@ -13,6 +13,15 @@
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
+int g_C922;
+int g_C924;
+int g_C926;
+char far *g_C928[16];
+int g_C968;
+int g_C96A;
+int g_C96C;
+int g_C96E;
+char g_C970[2];
 void far FUN_932C0(register int mode)
 {
     int page;

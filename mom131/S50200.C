@@ -15,6 +15,24 @@
    FUN_512D5 draws the casting prompt and advances its animation counters.
  */
 #include "MOM.H"
+int g_C13E;
+int g_C140;
+int g_C142;
+int g_C144;
+char g_C146[2];
+void *g_C148;
+char g_C14A[22];
+int g_C160;
+int g_C162;
+int g_C164;
+int g_C166;
+int g_C168;
+int g_C16A;
+int g_C16C;
+struct s_C16E *g_C16E;
+int g_C170;
+int g_C172;
+int g_C174;
 int g_3312 = 0;
 int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *spell)
 {

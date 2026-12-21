@@ -6,6 +6,32 @@
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
  */
 #include "MOM.H"
+int g_C3C4;
+int g_C3C6;
+int g_C3C8;
+int *g_C3CA;
+int *g_C3CC;
+char g_C3CE[4];
+int g_C3D2;
+int g_C3D4;
+int g_C3D6;
+int g_C3D8;
+char g_C3DA[2];
+int g_C3DC;
+int g_C3DE;
+int g_C3E0;
+char *g_C3E2;
+char *g_C3E4;
+int g_C3E6;
+int g_C3E8;
+int g_C3EA;
+int g_C3EC;
+int g_C3EE;
+char *g_C3F0[7];
+int g_C3FE;
+int g_C400;
+int g_C402;
+int g_C404;
 int far FUN_67690(void)
 {
     int field;

@@ -4,6 +4,56 @@
    side in g_C586 won.
  */
 #include "MOM.H"
+int g_C406;
+int g_C408;
+char g_C40A[14];
+int g_C418;
+int g_C41A;
+int g_C41C;
+int g_C41E;
+int g_C420;
+int g_C422;
+int g_C424;
+int g_C426;
+int g_C428;
+int g_C42A;
+int g_C42C;
+int g_C42E;
+int g_C430;
+int g_C432;
+int g_C434;
+int g_C436;
+int g_C438;
+int g_C43A;
+int g_C43C;
+int g_C43E;
+int g_C440[15];
+int g_C45E[15];
+int g_C47C;
+int g_C47E;
+int g_C480;
+int g_C482;
+int g_C484;
+int g_C486[15][2];
+int g_C4C2[15][2];
+int g_C4FE[15];
+int g_C51C;
+int g_C51E;
+int g_C520;
+int *g_C522;
+signed char *g_C524[22];
+int g_C550[19];
+int g_C576;
+int g_C578;
+int g_C57A;
+int g_C57C;
+int g_C57E;
+int g_C580;
+int g_C582;
+int g_C584;
+int g_C586;
+int g_C588;
+int g_C58A;
 int g_50AC[15][2] = {{0, 0x258}, {1, 0x259}, {2, 0x25A}, {3, 0x25B}, {4, 0x25C}, {5, 0x25D}, {6, 0x25E}, {7, 0x25F}, {8, 0x260}, {9, 0x261}, {10, 0x262}, {11, 0x263}, {12, 0x278}, {13, 0x2FF}, {14, 0x31D}};
 
 int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,

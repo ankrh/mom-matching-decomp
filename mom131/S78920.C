@@ -3,6 +3,13 @@
  * FUN_78FA1: builds the list of a hero's level, abilities, and casting points.
  */
 #include "MOM.H"
+int g_C79C;
+int g_C79E;
+int g_C7A0;
+int g_C7A2;
+int g_C7A4;
+int g_C7A6;
+int g_C7A8;
 int far FUN_78920(int p1)
 {
     int done, input, cancel, y, bottom, music;

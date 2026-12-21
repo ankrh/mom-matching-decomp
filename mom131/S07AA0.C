@@ -19,6 +19,13 @@
    FUN_07F93: builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.
  */
 #include "MOM.H"
+unsigned g_D498;
+char g_D49A[100];
+char g_D4FE[20];
+char g_D512[30];
+char g_D530[4250];
+int g_E5CA;
+int g_E5CC;
 char g_7278[4] = {0, 0, 0, 0};
 unsigned g_727C = 0x100;
 void far FUN_07AAB(void)

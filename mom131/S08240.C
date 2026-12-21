@@ -30,6 +30,11 @@
  *   asks for.
  */
 #include "MOM.H"
+int g_E5CE;
+int g_E5D0;
+int g_E5D2;
+int g_E5D4;
+char g_E5D6[16];
 int g_738E = 0;
 int g_7390 = -1;
 int g_7392 = 0;

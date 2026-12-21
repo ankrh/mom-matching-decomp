@@ -18,6 +18,13 @@
    else sets f_34 4 on f_35 5 units and fills the record with their two top races (by g_019C f_0A).
  */
 #include "MOM.H"
+int g_C972;
+int g_C974;
+int g_C976;
+int g_C978;
+int *g_C97A;
+int g_C97C;
+int g_C97E;
 
 void far FUN_9BCE0(int player, int count, int list, int heading)
 {

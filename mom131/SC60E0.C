@@ -31,6 +31,14 @@
    * FUN_C9B02: for each flag byte set in player's record of g_9CBC, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
+int g_CA78;
+int (far *g_CA7A)[23];
+int g_CA7E;
+int g_CA80;
+int g_CA82;
+int g_CA84;
+int g_CA86;
+int g_CA88;
 int g_6ED0 = 0;
 int g_6ED2 = 0;
 int g_6ED4 = 0;

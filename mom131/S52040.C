@@ -20,6 +20,31 @@
  * FUN_54626: resets the unit information screen's selection state and sets its ability count.
  */
 #include "MOM.H"
+int g_C176;
+int g_C178;
+int g_C17A;
+int g_C17C;
+int g_C17E;
+int g_C180;
+int g_C182;
+int g_C184;
+int g_C186;
+int g_C188;
+int g_C18A;
+int g_C18C;
+int g_C18E;
+int g_C190;
+int g_C192;
+long g_C194[8];
+int g_C1B4[3];
+int g_C1BA[3];
+int g_C1C0[8];
+int g_C1D0[8];
+int g_C1E0;
+int g_C1E2;
+int g_C1E4;
+int g_C1E6;
+int g_C1E8;
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     FUN_3A64E();

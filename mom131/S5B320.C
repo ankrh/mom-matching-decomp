@@ -10,6 +10,10 @@
  * FUN_5C048: updates each record's visibility for the given player.
  */
 #include "MOM.H"
+int g_C2A6;
+int g_C2A8;
+int g_C2AA;
+int g_C2AC[10];
 int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
 {
     int result, music;

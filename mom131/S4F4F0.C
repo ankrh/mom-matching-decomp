@@ -8,6 +8,17 @@
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
    * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from g_C128 and its start square. */
 #include "MOM.H"
+int g_C128;
+int g_C12A;
+int g_C12C;
+int g_C12E;
+int g_C130;
+int g_C132;
+int g_C134;
+int g_C136;
+int g_C138;
+int g_C13A;
+int g_C13C;
 int far FUN_4F4F0(void)
 {
     int done;

@@ -6,6 +6,7 @@
  * FUN_7E443: for each of g_9ECA[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
 #include "MOM.H"
+char g_C7FC[154];
 void far FUN_7DAF0(int p1, int p2, int * p3)
 {
     register int a = p1;

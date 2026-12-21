@@ -128,6 +128,20 @@
    pointers, f_0A, f_20 0 if w > h else 1, text offset f_22 and segment f_1A (DS if 0), upper-cased
    key char) and returns its index. */
 #include "MOM.H"
+struct s_BB7A *g_E872;
+int g_E874;
+int g_E876;
+int g_E878;
+char g_E87A[30];
+int g_E898;
+int g_E89A;
+int g_E89C;
+int g_E89E;
+int g_E8A0;
+int g_E8A2;
+long g_E8A4;
+long g_E8A8;
+struct s_E8AC far *g_E8AC;
 int g_824A = 0;
 int g_824C = 0;
 int g_824E = 0;

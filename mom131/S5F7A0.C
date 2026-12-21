@@ -4,6 +4,16 @@
  * FUN_60F20 returns 1 if any of the 6 players has a positive entry in its 24-byte f_482 array, else 0.
  */
 #include "MOM.H"
+int g_C2D8;
+int g_C2DA;
+int g_C2DC;
+int g_C2DE;
+int g_C2E0;
+int g_C2E2;
+int g_C2E4;
+int g_C2E6;
+int g_C2E8;
+int g_C2EA;
 int g_4A0C[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0};
 int g_4A32 = 0;
 int far FUN_5F7A0(void)

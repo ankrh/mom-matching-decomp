@@ -16,6 +16,11 @@
  * FUN_4E426 finds a matching pair in g_9CC4 unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
+int g_C11C;
+int g_C11E;
+int g_C120;
+int g_C122;
+char g_C124[2];
 void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)
 {
     int dir;

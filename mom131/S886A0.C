@@ -18,6 +18,13 @@
  *   each step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
  */
 #include "MOM.H"
+int *g_C8A8;
+int *g_C8AA;
+int g_C8AC;
+int g_C8AE;
+int g_C8B0;
+int g_C8B2;
+int g_C8B4;
 
 
 int far FUN_886A0(int player)

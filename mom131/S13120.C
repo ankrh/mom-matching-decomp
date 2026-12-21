@@ -50,6 +50,8 @@
    FUN_16368: finds the bounding rectangle of nonzero picture pixels.
  */
 #include "MOM.H"
+char g_E860[16];
+int g_E870;
 void far FUN_1312F(int p1, int p2)
 {
     int size;

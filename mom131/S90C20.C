@@ -26,6 +26,20 @@
  *            order and title, then pads g_C914 to an even count with an empty record.
  */
 #include "MOM.H"
+struct s_C8FA *g_C8FA;
+int g_C8FC;
+int g_C8FE[6];
+int g_C90A;
+int *g_C90C;
+int g_C90E;
+int far *g_C910;
+int g_C914;
+int g_C916;
+int g_C918;
+int g_C91A;
+int g_C91C;
+int g_C91E;
+int g_C920;
 
 void far FUN_90C20(int mode, int far *out)
 {

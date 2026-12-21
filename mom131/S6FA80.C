@@ -12,6 +12,9 @@
  * FUN_70EA3 checks the four neighboring coordinates for a matching tile.
  */
 #include "MOM.H"
+char *g_C5D6;
+char *g_C5D8;
+char *g_C5DA;
 void far FUN_6FA80(void)
 {
     int ctl2;

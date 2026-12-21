@@ -8,6 +8,7 @@
  * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
  */
 #include "MOM.H"
+int g_C08C;
 void far FUN_46070(void)
 {
     register int i;

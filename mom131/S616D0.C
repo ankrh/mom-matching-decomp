@@ -9,6 +9,12 @@
    FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
  */
 #include "MOM.H"
+int g_C2F0;
+int g_C2F2;
+int g_C2F4;
+int g_C2F6;
+int g_C2F8;
+int g_C2FA;
 void far FUN_616D0(int p1, int p2, int p3)
 {
     int input, key;

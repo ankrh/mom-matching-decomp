@@ -4,6 +4,13 @@
  * FUN_7D1A1 displays the final score and its component scores.
  */
 #include "MOM.H"
+int g_C7E8;
+int g_C7EA;
+int g_C7EC;
+int g_C7EE[4];
+int g_C7F6;
+int g_C7F8;
+int g_C7FA;
 void far FUN_7CDC0(void)
 {
     int done, key, hotkey, count, fp;

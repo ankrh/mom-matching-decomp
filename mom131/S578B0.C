@@ -17,6 +17,24 @@
  *   nothing to keep it afloat; if so warns "This unit will drown..." and returns 0, else 1.
  */
 #include "MOM.H"
+int g_C25E;
+int g_C260[6];
+int g_C26C;
+int g_C26E;
+int g_C270;
+int g_C272;
+int *g_C274;
+int *g_C276[6];
+int *g_C282;
+int g_C284;
+int g_C286;
+int g_C288;
+int g_C28A;
+int g_C28C;
+int g_C28E;
+int g_C290;
+int g_C292;
+int g_C294;
 void far FUN_578B0(void)
 {
     int done, input, mouse, x, y, esc, pic;

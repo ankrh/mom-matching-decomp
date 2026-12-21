@@ -17,6 +17,35 @@
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
+int g_C58C;
+int g_C58E;
+int g_C590;
+int g_C592;
+int g_C594;
+int g_C596;
+int g_C598;
+int g_C59A;
+int g_C59C;
+int g_C59E;
+int g_C5A0;
+int g_C5A2;
+int g_C5A4;
+int g_C5A6;
+int g_C5A8[9];
+int g_C5BA;
+int g_C5BC;
+int g_C5BE;
+int g_C5C0;
+int g_C5C2;
+int g_C5C4;
+int g_C5C6;
+int g_C5C8;
+int g_C5CA;
+int g_C5CC;
+int g_C5CE;
+int g_C5D0;
+int g_C5D2;
+int g_C5D4;
 struct s_511C g_511C[27] = {{0, 90, 0, 100, 0}, {12, 73, 10, 100, 0}, {25, 57, 20, 100, 0}, {32, 45, 30, 100, 0}, {40, 29, 40, 100, 0}, {42, 15, 50, 100, 0}, {55, 3, 60, 100, 0}, {77, -4, 70, 100, 0}, {119, -10, 80, 95, 0}, {147, -8, 90, 90, 0}, {170, -5, 100, 85, 0}, {190, 7, 110, 80, 0}, {212, 19, 120, 75, 0}, {218, 40, 130, 70, 0}, {227, 59, 140, 65, 0}, {217, 79, 150, 60, 0}, {212, 97, 160, 55, 0}, {196, 106, 170, 50, 0}, {179, 113, 180, 45, 0}, {160, 109, 190, 40, 0}, {145, 105, 200, 35, 0}, {135, 100, 210, 30, 0}, {130, 94, 220, 25, 0}, {135, 87, 230, 20, 0}, {147, 87, 240, 15, 0}, {152, 89, 250, 10, 0}, {159, 98, 0x104, 5, 0}};
 void far FUN_6E000(int loser, int winner, int city)
 {

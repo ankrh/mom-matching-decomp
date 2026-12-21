@@ -13,6 +13,36 @@
  * FUN_4D5D0 maps an index to a 32 by 32 rectangle in a two-column grid.
  */
 #include "MOM.H"
+int g_C0BA;
+char g_C0BC[2];
+int g_C0BE;
+int g_C0C0;
+int *g_C0C2;
+int g_C0C4;
+int g_C0C6;
+int g_C0C8;
+int g_C0CA;
+int g_C0CC;
+int g_C0CE;
+int g_C0D0;
+int g_C0D2;
+int g_C0D4;
+int *g_C0D6;
+int g_C0D8;
+int *g_C0DA;
+int *g_C0DC;
+int g_C0DE;
+int g_C0E0;
+int g_C0E2;
+int g_C0E4;
+int g_C0E6;
+char *g_C0E8[20];
+int *g_C110;
+char *g_C112;
+signed char *g_C114;
+char *g_C116;
+char *g_C118;
+char g_C11A[2];
 void far FUN_4C040(void)
 {
     int done, hover, upR, downR, upL, downL, upKey, downKey, ok, info, redraw;

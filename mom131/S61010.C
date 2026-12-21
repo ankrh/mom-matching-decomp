@@ -5,6 +5,8 @@
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
 #include "MOM.H"
+char *g_C2EC;
+char *g_C2EE;
 char *g_4A34[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
 int far FUN_61010(void)
 {

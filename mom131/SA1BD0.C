@@ -10,6 +10,15 @@
  * FUN_A2A35 checks funds and hires a unit, deducting its cost.
  */
 #include "MOM.H"
+char *g_C9DE;
+int g_C9E0;
+int g_C9E2;
+int g_C9E4;
+int g_C9E6;
+int g_C9E8;
+int g_C9EA;
+int g_C9EC;
+int g_C9EE;
 void far FUN_A1BD0(void)
 {
     FUN_4A5D0();

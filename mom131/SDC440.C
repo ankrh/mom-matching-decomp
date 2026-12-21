@@ -120,6 +120,8 @@
    FUN_E00BD: finds the g_9CBC record at player's g_9CC8 x, y, plane (home), stores in *out player's
    other record with g_9124[i] above home's and highest, and returns 1; returns 0 if there is none. */
 #include "MOM.H"
+int g_D386[50];
+int g_D3EA;
 
 int far FUN_DC440(int p)
 {

@@ -9,6 +9,15 @@
  * FUN_4BEE6: sets g_C0C6 to g_C0C8 plus 9, capped at 9 and g_C09C.
  */
 #include "MOM.H"
+int g_C098;
+int g_C09A;
+int g_C09C;
+int g_C09E;
+int g_C0A0[9];
+int g_C0B2;
+int g_C0B4;
+int *g_C0B6;
+int *g_C0B8;
 void far FUN_4AFA0(void)
 {
     int done;

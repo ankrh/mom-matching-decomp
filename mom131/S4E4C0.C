@@ -10,6 +10,7 @@
  * FUN_4F428: advances an eight-step animation flag, computes a view origin, draws the view and updates the display.
  */
 #include "MOM.H"
+int g_C126;
 void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
 {
     int tx;

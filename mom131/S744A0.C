@@ -37,6 +37,7 @@
    FUN_744A0(): for each of 30 g_922E entries that is 1 (entries 20 and 21: > 0), appends the pair
    (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
 #include "MOM.H"
+int g_C79A;
 
 void far FUN_744A0(void)
 {

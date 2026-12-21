@@ -9,6 +9,8 @@
  * FUN_CF05D: when p1 is set, finds (p2, p3) and a later (p4, p5) among the first 35 entries of the path p7/p8, picks a free g_9C90 record into g_6F76 and, unless a record already holds that start and end, stores them, plane p6, the length and the path steps after the start (p7, p8, p9) there; returns 0 on failure.
  */
 #include "MOM.H"
+int g_CA8A;
+int g_CA8C;
 int g_6F76 = -1;
 int far FUN_CE470(void)
 {

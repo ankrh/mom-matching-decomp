@@ -14,6 +14,15 @@
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
  */
 #include "MOM.H"
+int g_CA54;
+int g_CA56;
+int g_CA58;
+int g_CA5A;
+int g_CA5C;
+int g_CA5E;
+int g_CA60;
+int g_CA62;
+int g_CA64;
 void far FUN_B8A10(int p1)
 {
     g_CA26 = FUN_08266("spellose", 0x1C, g_998E);

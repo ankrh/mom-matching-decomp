@@ -17,6 +17,7 @@
    FUN_88470: counts combat units with f_34 0 on sides g_C586 and g_C584 into two tallies (a g_C586 unit with f_56 2, or a g_C584 unit with f_56 other than 2, counts for g_C586; the rest for g_C584), and returns g_C584 if g_C584's tally is 0, else g_C586 if g_C586's is 0, else -1.
  */
 #include "MOM.H"
+int g_C8A6;
 
 void far FUN_858B0(void)
 {

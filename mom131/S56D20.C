@@ -7,6 +7,11 @@
    images, and builds the row of book images from the wizard's spell books per realm.
  */
 #include "MOM.H"
+int g_C254;
+int *g_C256;
+int g_C258;
+int g_C25A;
+int g_C25C;
 char *g_35A4[16] = {"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed", "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
 void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)

@@ -7,6 +7,10 @@
  * FUN_800CA: like FUN_7FFC2 for level plus a second level term (value * 60 scaled, or (level2-2) * value * 30), with an extra x5/4 for flag 2, then +300 for kind >= 0x67 and +900 more for kind 0x68.
  */
 #include "MOM.H"
+int far *g_C896;
+int far *g_C89A;
+int far *g_C89E;
+int far *g_C8A2;
 
 void far FUN_7E920(void)
 {

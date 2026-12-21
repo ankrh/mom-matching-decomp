@@ -3,6 +3,7 @@
    FUN_181FC, calls FUN_37F90(8), restores state 0xEE, and clears g_CA74; otherwise returns 0.
  */
 #include "MOM.H"
+int g_CA74;
 int far FUN_BFB20(void)
 {
     int r[6];

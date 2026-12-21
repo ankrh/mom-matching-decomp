@@ -12,6 +12,14 @@
    FUN_5B0A0: toggles Grand Vizier building selection, asking for confirmation before enabling it.
  */
 #include "MOM.H"
+int g_C296;
+int g_C298;
+int g_C29A;
+int g_C29C;
+int g_C29E;
+int g_C2A0;
+int g_C2A2;
+int g_C2A4;
 void far FUN_59350(int p1)
 {
     int choice;

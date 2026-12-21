@@ -27,6 +27,15 @@
    each FUN_07F20 of a block of 8 from FUN_07B8F.
  */
 #include "MOM.H"
+int far *g_E82A;
+int far *g_E82E;
+int far *g_E832;
+int far *g_E836;
+int g_E83A;
+int g_E83C[4];
+int g_E844[4];
+int g_E84C[4];
+int g_E854[4];
 int g_7840 = 0;
 int g_7842 = 0;
 

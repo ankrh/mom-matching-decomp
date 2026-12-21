@@ -14,6 +14,12 @@
    Maps the signed byte at +4 of record idx of the 0x18-byte table at g_9CC0 to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
+char *g_C2FC;
+int g_C2FE;
+int g_C300;
+int g_C302;
+int g_C304;
+int g_C306;
 char *g_4AB4[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"};
 char *g_4ACA[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"};
 

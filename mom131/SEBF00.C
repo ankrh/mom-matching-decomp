@@ -4,6 +4,7 @@
  * FUN_EC67E: initializes game state and clears per-player and record entries.
  */
 #include "MOM.H"
+int g_D496;
 void far FUN_EBF00(void)
 {
     int done, j, esc, input, x, drawn, load;

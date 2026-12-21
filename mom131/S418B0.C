@@ -13,6 +13,38 @@
    FUN_42CB8 returns building p2 if city g_9644's race may build it (not in its g_1D9C forbidden list, nor needing one through the g_938C f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
  */
 #include "MOM.H"
+void *g_BFF2;
+void *g_BFF4;
+void *g_BFF6;
+void *g_BFF8;
+int g_BFFA;
+int g_BFFC;
+int g_BFFE;
+int g_C000;
+int g_C002;
+int g_C004;
+int g_C006;
+int g_C008;
+char g_C00A[4];
+int g_C00E;
+int g_C010;
+void *g_C012;
+int g_C014;
+int g_C016;
+int g_C018;
+int g_C01A;
+int g_C01C;
+int g_C01E;
+int g_C020;
+int g_C022;
+int g_C024;
+int g_C026;
+int g_C028;
+char g_C02A[2];
+int g_C02C;
+char g_C02E[12];
+int g_C03A;
+int g_C03C;
 void far FUN_418B0(void)
 {
     int other, input, redraw, n, value, help, first, escape, count, list[9];

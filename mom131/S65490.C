@@ -19,6 +19,16 @@
  * FUN_674E3: for each g_9CBC record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
+unsigned char g_C320[10][10];
+unsigned char g_C384[10];
+unsigned char g_C38E[10];
+unsigned char g_C398;
+unsigned char g_C399[10];
+unsigned char g_C3A3[10];
+unsigned char g_C3AD;
+unsigned char g_C3AE[10];
+unsigned char g_C3B8[10];
+unsigned char g_C3C2;
 char *g_4EBA = "What do you offer as tribute?";
 char *g_4EBC = "What type of spell interests you?";
 char *g_4EBE = "What will you trade for it?";

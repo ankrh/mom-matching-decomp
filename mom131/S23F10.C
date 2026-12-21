@@ -27,6 +27,21 @@
    or has no T, else the T value g_E8CA capped at 4.
  */
 #include "MOM.H"
+unsigned g_E8B0;
+char g_E8B2[24];
+int g_E8CA;
+struct s_E8CC g_E8CC;
+char g_E8D2[22];
+int far *g_E8E8;
+int far *g_E8EC;
+int far *g_E8F0;
+int far *g_E8F4;
+struct s_E8FC far *g_E8F8;
+struct s_E8FC far *g_E8FC;
+int far *g_E900;
+int far *g_E904;
+char g_E908[16];
+int g_E918;
 int g_82A8 = 0;
 int g_82AA = 0;
 int g_82AC = 0;

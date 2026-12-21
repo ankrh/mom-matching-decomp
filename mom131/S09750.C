@@ -50,6 +50,16 @@
    FUN_0AD36: calls FUN_095DC(buf, DS, 0x10000L, len, g_E5F4), reading into the near buffer buf. */
 #include <dos.h>
 #include "MOM.H"
+int g_E5EA;
+int g_E5EC;
+int g_E5EE;
+int g_E5F0;
+char g_E5F2[2];
+int g_E5F4;
+int g_E5F6;
+int g_E5F8;
+int g_E5FA;
+struct s_E5FC g_E5FC[40];
 int g_760C = 0;
 char g_760E[26] = {69, 77, 77, 88, 88, 88, 88, 48, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0};
 int g_7628 = 40;

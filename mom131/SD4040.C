@@ -8,6 +8,9 @@
  * FUN_D538F: lists in xs/ys the passable map cells (not 0xFF) on the edge of 5 x 5 block (bx, by) facing the next block (nx, ny) (west/east by nx, west across the wrap from block 0 to 11, else south or north), in the order g_704C gives, and returns how many.
  */
 #include "MOM.H"
+int g_CC2E[100];
+unsigned char g_CCF6[226];
+int g_CDD8[225];
 int g_704C[5] = {2, 1, 3, 0, 4};
 /* relaxes cell against its cnt neighbours at the offsets dirs, then moves to the next cell */
 #define RELAX(dirs, cnt) \

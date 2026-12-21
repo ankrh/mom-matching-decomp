@@ -71,6 +71,8 @@
    *            level f_0C via FUN_9761F, then gives units stacked with no hero slot the best
    *            g_9232 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
 #include "MOM.H"
+char far *g_CA66;
+char g_CA6A[10];
 char g_6E4C[8] = "message";
 char g_6E54[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 

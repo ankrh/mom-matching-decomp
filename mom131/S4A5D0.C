@@ -15,6 +15,8 @@
  * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
  */
 #include "MOM.H"
+int g_C092;
+char g_C094[4];
 void far FUN_4A5D0(void)
 {
     g_C086 = FUN_07D1E(g_998E, 0x12f);

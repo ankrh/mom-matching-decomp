@@ -7,6 +7,8 @@
    FUN_09476: seeks in the DOS file handle g_E5E8 using int 21h function 42h.
  */
 #include "MOM.H"
+int g_E5E6;
+int g_E5E8;
 int far FUN_093A1(char * name, char * mode)
 {
     if (FUN_06659(mode, "r") == 0 || FUN_06659(mode, "rb") == 0) {

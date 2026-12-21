@@ -22,6 +22,36 @@
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
  */
 #include "MOM.H"
+int g_C03E;
+int g_C040;
+int g_C042;
+int g_C044;
+int g_C046;
+int g_C048;
+int g_C04A;
+int g_C04C;
+int g_C04E;
+int g_C050;
+int g_C052[9];
+int g_C064;
+int g_C066;
+int g_C068;
+int g_C06A;
+int g_C06C;
+int g_C06E;
+int g_C070;
+int g_C072;
+int g_C074;
+int g_C076;
+int g_C078;
+int g_C07A;
+int g_C07C;
+int g_C07E;
+char g_C080[2];
+int g_C082;
+int g_C084;
+int g_C086;
+int g_C088;
 int g_2E10 = 0;
 int g_2E12 = 0;
 int g_2E14 = 0;

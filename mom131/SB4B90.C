@@ -34,6 +34,28 @@
    g_CA34 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
+int g_C9F4;
+int g_C9F6;
+char g_C9F8[2];
+int g_C9FA[6];
+int *g_CA06;
+int *g_CA08;
+int *g_CA0A;
+int *g_CA0C;
+char g_CA0E[2];
+int g_CA10;
+int g_CA12;
+int g_CA14;
+int g_CA16;
+int g_CA18;
+int g_CA1A[5];
+int g_CA24;
+int g_CA26;
+int g_CA28;
+int g_CA2A;
+int g_CA2C;
+int g_CA2E;
+int g_CA30;
 char g_6B4A[5] = " the ";
 char g_6B4F[1] = {0};
 char g_6B50[27] = "Select a hero to Ressurect";

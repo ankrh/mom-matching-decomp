@@ -15,6 +15,8 @@
  * FUN_4A4FB checks whether any player record has a positive f_482[20].
  */
 #include "MOM.H"
+int g_C08E;
+char g_C090[2];
 int g_305C = 0;
 int g_305E = 0;
 int g_3060 = 0;

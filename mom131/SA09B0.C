@@ -8,6 +8,15 @@
    g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
+int g_C9CC;
+int g_C9CE;
+int g_C9D0;
+int g_C9D2;
+int g_C9D4;
+int g_C9D6;
+int g_C9D8;
+int g_C9DA;
+int g_C9DC;
 void far FUN_A09B0(void)
 {
     FUN_127E3();

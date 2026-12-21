@@ -20,6 +20,13 @@
  * FUN_650B2: sums g_019C's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's g_9CC8 entry into *p3 and *p4; returns 0 if either wizard is 5.
  */
 #include "MOM.H"
+int g_C308;
+int *g_C30A;
+int *g_C30C;
+int g_C30E;
+char g_C310[2];
+char *g_C312[6];
+char *g_C31E;
 int g_4C44 = 0;
 int g_4C46 = 0;
 char *g_4C48[7] = {"[ Propose Treaty", "[ Threaten/Break Treaty", "[ Offer Tribute", "[ Exchange Spells", "[ Good Bye", "", ""};

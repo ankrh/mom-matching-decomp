@@ -42,6 +42,32 @@
  *   half to all of it, unless 0); if none, builds one with FUN_8D76F; returns FUN_8D69B's result.
  */
 #include "MOM.H"
+int g_C8B6[4];
+int g_C8BE;
+char *g_C8C0;
+int *g_C8C2;
+int *g_C8C4;
+int *g_C8C6;
+int *g_C8C8;
+char *g_C8CA;
+int g_C8CC;
+char *g_C8CE;
+int g_C8D0;
+int g_C8D2;
+int *g_C8D4;
+int g_C8D6;
+int g_C8D8;
+int *g_C8DA;
+int g_C8DC;
+int g_C8DE;
+int g_C8E0;
+int g_C8E2;
+int g_C8E4;
+int g_C8E6;
+int g_C8E8[4];
+int g_C8F0[3];
+int g_C8F6;
+int g_C8F8;
 
 void far FUN_8B3D0(void)
 {

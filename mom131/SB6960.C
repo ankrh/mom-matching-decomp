@@ -33,6 +33,21 @@
    g_9ECA[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates g_9130 there.
  */
 #include "MOM.H"
+int g_CA32;
+int g_CA34;
+int g_CA36;
+int g_CA38;
+int g_CA3A;
+int g_CA3C;
+int g_CA3E;
+int g_CA40;
+int g_CA42;
+int g_CA44;
+char g_CA46[6];
+int g_CA4C;
+int g_CA4E;
+int g_CA50;
+int g_CA52;
 char g_6C4A[8] = "Spellscr";
 char g_6C52[1] = {0};
 char g_6C53[8] = "Monster";

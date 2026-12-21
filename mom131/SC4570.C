@@ -32,6 +32,7 @@
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
 #include "MOM.H"
+int (*g_CA76)[256];
 int g_6EAA[3] = {75, 162, 172};
 int g_6EB0[3] = {173, 163, 183};
 int g_6EB6[4] = {184, 174, 175, 175};
