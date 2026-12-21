@@ -1,16 +1,16 @@
 /*
    FUN_B8A10: loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E,
    draws the first, puts the casting wizard g_CA56's name + " has cast the" into g_C7FC and sets g_CA34 = FUN_07E1C(g_998E, 900).
-   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter g_CA14: titles, then g_CA5A, a growing wave over g_CA34 and g_CA58, then g_CA58 alone, and g_C96A.
+   FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over g_CA34 and g_CA58, then g_CA58 alone, and g_C96A.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws g_C7FC
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
-   FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to g_CA14.
+   FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.
    FUN_B94AC: plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
-   FUN_B97C9: draws the monster reveal animation and its caption according to g_CA14.
+   FUN_B97C9: draws the monster reveal animation and its caption according to animation_frame.
    FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
  */
 #include "MOM.H"
@@ -25,12 +25,12 @@ int g_CA62;
 int g_CA64;
 void far FUN_B8A10(int p1)
 {
-    g_CA26 = FUN_08266("spellose", 0x1C, g_998E);
+    background_picture = FUN_08266("spellose", 0x1C, g_998E);
     g_C96A = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, g_998E);
-    FUN_138DC(g_CA26);
+    FUN_138DC(background_picture);
     FUN_0F818();
     FUN_1278A();
-    FUN_13913(0, 0, g_CA26);
+    FUN_13913(0, 0, background_picture);
     FUN_1291A();
     strcpy(g_C7FC, wizard_records[g_CA56].name);
     strcat(g_C7FC, " has cast the");
@@ -65,21 +65,21 @@ void far FUN_B8AF2(void)
     FUN_0C5D5(5, 0xF, 0, 0);
     ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 5, g_C7FC, 2);
     FUN_0CA11(0xA0, 0x19, "Spell of Mastery");
-    if (g_CA14 < 0xC) {
+    if (animation_frame < 0xC) {
         FUN_13913(0x3D, 0x44, g_C968);
-        FUN_13D2C(g_CA5A, g_CA14 / 2);
+        FUN_13D2C(g_CA5A, animation_frame / 2);
         FUN_13913(text_x, 0x22, g_CA5A);
-    } else if (g_CA14 < 0x18) {
+    } else if (animation_frame < 0x18) {
         FUN_13D2C(g_CA5A, 5);
         FUN_13913(text_x, 0x22, g_CA5A);
         bar_x = 0x3D;
         ny = -y;
-        if ((g_CA14 - 0xC) / 2 < 2) {
+        if ((animation_frame - 0xC) / 2 < 2) {
             FUN_131FA(x, 0, x + w / 4, ny / 6, g_CA34);
             FUN_131FA(x + w / 4 + 1, ny / 6, x + w / 2, ny / 3, g_CA34);
             FUN_131FA(x + w / 2 + 1, ny / 3, x + w * 3 / 4, ny / 6, g_CA34);
             FUN_131FA(x + w * 3 / 4 + 1, ny / 6, x + w, 0, g_CA34);
-        } else if ((g_CA14 - 0xC) / 2 < 4) {
+        } else if ((animation_frame - 0xC) / 2 < 4) {
             FUN_131FA(x, 0, x + w / 4, ny / 4, g_CA34);
             FUN_131FA(x + w / 4 + 1, ny / 4, x + w / 2, ny / 2, g_CA34);
             FUN_131FA(x + w / 2 + 1, ny / 2, x + w * 3 / 4, ny / 4, g_CA34);
@@ -90,15 +90,15 @@ void far FUN_B8AF2(void)
             FUN_131FA(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, g_CA34);
             FUN_131FA(x + w * 3 / 4 + 1, ny / 2, x + w, 0, g_CA34);
         }
-        FUN_15AE7(g_CA34, 100 - (g_CA14 - 0xC) * 6, 100);
-        bar_x = (g_CA14 - 0xC) * 0x2CA / 200 + 0x3D;
+        FUN_15AE7(g_CA34, 100 - (animation_frame - 0xC) * 6, 100);
+        bar_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
         FUN_152D2(bar_x, 0x44, g_CA34);
         FUN_13D92(g_CA58);
         FUN_13BBB(g_CA58, g_CA34);
-        FUN_17775(g_CA34, (g_CA14 - 0xC) * 8);
+        FUN_17775(g_CA34, (animation_frame - 0xC) * 8);
         FUN_152D2(text_x, 0x22, g_CA34);
-    } else if (g_CA14 < 0x24) {
-        FUN_13D2C(g_CA58, (g_CA14 - 0x18) / 2);
+    } else if (animation_frame < 0x24) {
+        FUN_13D2C(g_CA58, (animation_frame - 0x18) / 2);
         FUN_13913(text_x, 0x22, g_CA58);
     }
     FUN_13913(0xBE, 0xA0, g_C96A);
@@ -119,12 +119,12 @@ void far FUN_B8F98(void)
     FUN_127E3();
     FUN_B8A10(wizard_records[0].portrait);
     FUN_224B9(FUN_B8AF2, 2);
-    g_CA14 = 0;
+    animation_frame = 0;
     g_9C8E = 3;
     FUN_1278A();
     FUN_B8AF2();
     FUN_06DC3();
-    for (g_CA14 = 0; g_CA14 < 0x2B; g_CA14++) {
+    for (animation_frame = 0; animation_frame < 0x2B; animation_frame++) {
         FUN_07246();
         FUN_1278A();
         FUN_B8AF2();
@@ -213,31 +213,31 @@ void far FUN_B9123(int p1)
 void far FUN_B931A(void)
 {
     FUN_1278A();
-    g_C9F4 = FUN_08266("wizlab", 0x13, g_998E);
-    FUN_13913(0, 0, g_C9F4);
+    wizlab_background = FUN_08266("wizlab", 0x13, g_998E);
+    FUN_13913(0, 0, wizlab_background);
     FUN_1291A();
     FUN_12778();
     g_C96C = FUN_08266("splmastr", 0x1D, g_998E);
-    g_CA54 = FUN_08266("splmastr", wizard_records[g_C9F6].portrait + 0xE, g_9D20);
-    g_CA24 = FUN_08283("splmastr", 0x1C, g_9D20);
+    g_CA54 = FUN_08266("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, g_9D20);
+    mastery_transition_animation = FUN_08283("splmastr", 0x1C, g_9D20);
 }
 
 void far FUN_B93AB(void)
 {
     FUN_1295D();
     FUN_13913(0x5A, 0, g_C96C);
-    if (g_CA14 > 6) {
-        if ((g_CA14 - 6) % 60 < 10)
-            FUN_13D2C(g_CA54, ((g_CA14 - 6) % 60) / 2);
-        else if ((g_CA14 - 6) % 60 > 50)
-            FUN_13D2C(g_CA54, (60 - (g_CA14 - 6) % 60) / 2);
+    if (animation_frame > 6) {
+        if ((animation_frame - 6) % 60 < 10)
+            FUN_13D2C(g_CA54, ((animation_frame - 6) % 60) / 2);
+        else if ((animation_frame - 6) % 60 > 50)
+            FUN_13D2C(g_CA54, (60 - (animation_frame - 6) % 60) / 2);
         else
             FUN_13D2C(g_CA54, 4);
         FUN_13913(0x45, 0x4B, g_CA54);
-        if ((num_players - 1) * 60 + 6 > g_CA14) {
+        if ((num_players - 1) * 60 + 6 > animation_frame) {
             FUN_15C35();
-            if ((g_CA14 - 6) % 60 < 9)
-                FUN_13913(0x5F, 0x37, g_CA24);
+            if ((animation_frame - 6) % 60 < 9)
+                FUN_13913(0x5F, 0x37, mastery_transition_animation);
         }
     } else {
         FUN_13D92(g_CA54);
@@ -257,8 +257,8 @@ void far FUN_B94AC(int p1)
     FUN_22515();
     if (p1 != 0)
         FUN_B8F98();
-    g_CA14 = 0;
-    g_C9F6 = p1;
+    animation_frame = 0;
+    spell_of_mastery_wizard = p1;
     FUN_24A57();
     g_9134 = FUN_08266("music", 0xC, g_9390);
     FUN_181FC(1, &standard_mouse_regions[1]);
@@ -281,19 +281,19 @@ void far FUN_B94AC(int p1)
         if (wizard_records[j].casting_spell == 0xD6)
             end -= 0x3C;
     i = 0;
-    for (g_CA14 = 0; g_CA14 < end && FUN_1FC38() != key; g_CA14++) {
-        if ((g_CA14 - 6) % 0x3C == 0) {
+    for (animation_frame = 0; animation_frame < end && FUN_1FC38() != key; animation_frame++) {
+        if ((animation_frame - 6) % 0x3C == 0) {
             while (wizard_records[++i].casting_spell == 0xD6)
                 ;
             FUN_15BC0("splmastr", wizard_records[i].portrait);
-            FUN_13D92(g_CA24);
+            FUN_13D92(mastery_transition_animation);
         }
-        if (end - 6 == g_CA14) {
+        if (end - 6 == animation_frame) {
             FUN_07CF0(g_998E);
             FUN_07CC2(g_998E);
             g_C96C = FUN_08266("splmastr", 0x1F, g_998E);
         }
-        if (g_CA14 == 7)
+        if (animation_frame == 7)
             g_C96C = FUN_08266("splmastr", 0x1E, g_998E);
         FUN_07246();
         FUN_1278A();
@@ -342,11 +342,11 @@ void far FUN_B97C9(void)
     FUN_1295D();
     FUN_13913(x, y, g_CA64);
     FUN_0B250(0, 0, 0x13F, y + 0x6D);
-    if (g_CA14 < duration) {
-        FUN_13A01(x, y + 0x11 - g_CA14 * 0x11 / duration, g_CA60);
-        FUN_13A01(x, y + 0x28 - g_CA14 * 0x28 / duration, g_CA5E);
+    if (animation_frame < duration) {
+        FUN_13A01(x, y + 0x11 - animation_frame * 0x11 / duration, g_CA60);
+        FUN_13A01(x, y + 0x28 - animation_frame * 0x28 / duration, g_CA5E);
         FUN_13913(x, y, g_CA62);
-        FUN_13A01(x + 0x4E, y + 0x6E - g_CA14 * 0x50 / duration, g_CA5C);
+        FUN_13A01(x + 0x4E, y + 0x6E - animation_frame * 0x50 / duration, g_CA5C);
     } else {
         FUN_13913(x, y, g_CA60);
         FUN_13913(x, y, g_CA5E);
@@ -366,12 +366,12 @@ void far FUN_B990D(int p1)
     register int done;
 
     FUN_B970E(p1);
-    g_CA14 = 0;
+    animation_frame = 0;
     FUN_224B9(FUN_B97C9, 2);
     FUN_1E9D3();
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     done = 0;
-    for (g_CA14 = 0; g_CA14 < 100 && !done; g_CA14++) {
+    for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         FUN_07246();
         input = FUN_1FC38();
         if (input == key)

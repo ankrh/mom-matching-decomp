@@ -1,79 +1,79 @@
 /*
    FUN_B4B90: builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
-   g_6B4A and the unit_types name), with g_6B4F after them; shows it with FUN_CF89D (at most 6 rows,
+   the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
    FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(g_998E), sets g_CA36 from FUN_07E1C, loads entries
-   5, 3, 4 and 0x2A of file g_6B6B into g_CA26, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
-   FUN_B4D64: draws a panel placed by g_CA50, advances g_CA14 mod 8, sets g_CA12 from g_CA18 and
-   spell_data[g_CA16].f_1A, prints it twice with g_6B76, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
-   draws the bar and the markers at g_CA14 and g_CA18.
-   FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a g_CA18 slider (from 3)
-   and a g_6B88 button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
-   FUN_B518E: loads the same g_998E/g_6B6B data as FUN_B4CDD (without FUN_4A5D0), sets g_CA34
+   5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
+   FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
+   spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
+   draws the bar and the markers at animation_frame and additional_power_slider.
+   FUN_B4FCD: sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3)
+   and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
+   FUN_B518E: loads the same g_998E/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets g_CA34
    from FUN_07E1C, fills g_C8FE[0..5] the same way, each passed to FUN_13BBB with g_9454[i], then
    calls FUN_0F4C8.
-   FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from g_CA18 and g_CA10,
+   FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
    and wizard_records[0].f_4E reduced by FUN_98189 only when g_CA28 is over 0x13.
-   FUN_B54BD: caps the slider range g_CA10 (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
+   FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
    0x13, else by battle_units[unit].f_40), runs the FUN_B525C panel until its button is picked, and
    returns g_CA12.
-   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by num_players, loads g_CA30, g_CA2E,
-   g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into g_C9FA,
-   points g_CA06..g_CA0C at the running sums in g_C23C and clears g_CA1A.
-   FUN_B5AE5: draws the FUN_B57C8 screen: the g_CA2E marker at row g_CA2C, a g_958E/g_95C0/
-   g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&g_CA06)[i-1] past
-   g_CA1A[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and g_CA16 == 0x4C.
-   FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside g_C9FA[0] shows a
-   g_6C2B message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
-   buttons via g_CA1A) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
+   FUN_B57C8: allocates g_C23C/g_C23A, draws a backdrop sized by num_players, loads g_CA30, selection_highlight,
+   g_958E[1..] (from wizard_records[i]), g_95C0/2, g_CA34/6 and g_CB12/4, then counts g_C23A into num_wizard_enchantments,
+   points wizard1_enchantments..wizard4_enchantments at the running sums in g_C23C and clears enchantment_list_scroll.
+   FUN_B5AE5: draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a g_958E/g_95C0/
+   g_95C2 picture per row 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
+   enchantment_list_scroll[i-1], then a g_C7FC caption picked by g_CA4E, g_CA50 and cur_spell == 0x4C.
+   FUN_B5DC0: sets up the FUN_B57C8 screen for spell; with no entries outside num_wizard_enchantments[0] shows a
+   no_global_spells_text message, else lets the player pick a name field (scrolling rows with the g_CB14/g_CB12
+   buttons via enchantment_list_scroll) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
    FUN_B6276: multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the
    entry at pos of row (via FUN_B207C); on success moves that entry's wizard_records f_482 mark from row
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
    FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
-   f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing g_CA2E through
+   f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
    g_CA34 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
-int g_C9F4;
-int g_C9F6;
+int wizlab_background;
+int spell_of_mastery_wizard;
 char g_C9F8[2];
-int g_C9FA[6];
-int *g_CA06;
-int *g_CA08;
-int *g_CA0A;
-int *g_CA0C;
+int num_wizard_enchantments[6]; /* by wizard: how many global enchantments they hold */
+int *wizard1_enchantments;
+int *wizard2_enchantments;
+int *wizard3_enchantments;
+int *wizard4_enchantments;
 char g_CA0E[2];
-int g_CA10;
+int max_additional_power;
 int g_CA12;
-int g_CA14;
-int g_CA16;
-int g_CA18;
-int g_CA1A[5];
-int g_CA24;
-int g_CA26;
+int animation_frame;
+int cur_spell;
+int additional_power_slider; /* 3 + percent of the most extra power (4 times the spell's cost) */
+int enchantment_list_scroll[5]; /* per wizard 1..4: first of their enchantments shown in their row */
+int mastery_transition_animation;
+int background_picture;
 int g_CA28;
-int g_CA2A;
+int cancel_button;
 int g_CA2C;
-int g_CA2E;
+int selection_highlight;
 int g_CA30;
-char g_6B4A[5] = " the ";
-char g_6B4F[1] = {0};
-char g_6B50[27] = "Select a hero to Ressurect";
-char g_6B6B[9] = "SPELLSCR";
-char g_6B74[2] = "+";
-char g_6B76[18] = "Additional Power:";
-char g_6B88[2] = "O";
-char g_6B8A[7] = "Lilwiz";
-char g_6B91[6] = "MAGIC";
-char g_6B97[9] = "RESOURCE";
-char g_6BA0[19] = "Select a spell to ";
-char g_6BB3[10] = "disjunct.";
-char g_6BBD[6] = "bind.";
-char g_6BC3[29] = "Spell succesfully dispelled.";
-char g_6BE0[25] = "Spell succesfully bound.";
-char g_6BF9[24] = "Disjunction unsuccesful";
-char g_6C11[26] = "Spell Binding unsuccesful";
-char g_6C2B[31] = "There are no global spells to ";
+char the_text[5] = " the ";
+char blank_text[1] = {0};
+char select_hero_to_resurrect_text[27] = "Select a hero to Ressurect";
+char spellscr_lbx[9] = "SPELLSCR";
+char plus_text[2] = "+";
+char additional_power_text[18] = "Additional Power:";
+char ok_hotkey[2] = "O";
+char lilwiz_lbx[7] = "Lilwiz";
+char magic_lbx[6] = "MAGIC";
+char resource_lbx[9] = "RESOURCE";
+char select_spell_to_text[19] = "Select a spell to ";
+char disjunct_text[10] = "disjunct.";
+char bind_text[6] = "bind.";
+char spell_dispelled_text[29] = "Spell succesfully dispelled.";
+char spell_bound_text[25] = "Spell succesfully bound.";
+char disjunction_failed_text[24] = "Disjunction unsuccesful";
+char spell_binding_failed_text[26] = "Spell Binding unsuccesful";
+char no_global_spells_text[31] = "There are no global spells to ";
 
 int far FUN_B4B90(int count, int *list)
 {
@@ -87,11 +87,11 @@ int far FUN_B4B90(int count, int *list)
     buf = FUN_07AD2(0x4D8);
     for (i = 0; i < count; i++) {
         FUN_08211(buf[i], 0, &player_heroes[list[i]]);
-        strcat(buf[i], g_6B4A);
+        strcat(buf[i], the_text);
         strcat(buf[i], unit_types[list[i]].name);
         labels[i] = buf[i];
     }
-    strcpy(buf[i], g_6B4F);
+    strcpy(buf[i], blank_text);
     labels[i] = buf[i];
     if (count > 6) {
         n = 6;
@@ -100,7 +100,7 @@ int far FUN_B4B90(int count, int *list)
         n = count;
         more = 0;
     }
-    pick = FUN_CF89D(n, labels, more, g_6B50);
+    pick = FUN_CF89D(n, labels, more, select_hero_to_resurrect_text);
     FUN_1E9D3();
     FUN_4A5D0();
     FUN_1278A();
@@ -115,10 +115,10 @@ void far FUN_B4CDD(void)
     FUN_4A5D0();
     FUN_07CC2(g_998E);
     g_CA36 = FUN_07E1C(g_998E, 0x28);
-    g_CA26 = FUN_08283(g_6B6B, 5, g_998E);
-    g_CA42 = FUN_08283(g_6B6B, 3, g_998E);
-    g_CA40 = FUN_08283(g_6B6B, 4, g_998E);
-    g_CA30 = FUN_08283(g_6B6B, 0x2A, g_998E);
+    background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
+    g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
+    g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
+    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, g_998E);
     FUN_0F4C8();
 }
 
@@ -135,32 +135,32 @@ void far FUN_B4D64(void)
         x = 0xA5;
     }
     y = g_CA50 % 6 * 0x16 + 0x15;
-    g_CA14 = (g_CA14 + 1) % 8;
+    animation_frame = (animation_frame + 1) % 8;
     FUN_1295D();
     FUN_921A7(0x10, 0xA);
-    FUN_13913(x - 4, y + 1, g_CA26);
-    g_CA12 = (g_CA18 - 3L) * ((long)spell_data[g_CA16].cost << 2) / 100;
-    strcpy(text, g_6B74);
+    FUN_13913(x - 4, y + 1, background_picture);
+    g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
+    strcpy(text, plus_text);
     itoa(g_CA12, num, 10);
     strcat(text, num);
     FUN_0C62F(0xF6);
     FUN_0C57B(4, 4, 4, 4);
     FUN_0C701(6);
-    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     FUN_0C62F(0xFB);
     FUN_0C54E(4, 4, 4, 4);
     FUN_0C701(6);
-    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
-    g_CA12 += spell_data[g_CA16].cost;
+    g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
+    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
     FUN_13BBB(g_CA40, g_CA36);
-    FUN_0B250(x + 8, 0, x + g_CA18 + 8, 0xC7);
-    FUN_1530B(x + g_CA14 + 8, y + 0x17, g_CA36);
-    FUN_1530B(x + g_CA14 - 0x28, y + 0x17, g_CA36);
-    FUN_13913(x + g_CA18 + 5, y + 0x16, g_CA42);
+    FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
+    FUN_1530B(x + animation_frame + 8, y + 0x17, g_CA36);
+    FUN_1530B(x + animation_frame - 0x28, y + 0x17, g_CA36);
+    FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
 }
 
@@ -179,19 +179,19 @@ void far FUN_B4FCD(int spell, int slot)
     }
     y = slot % 6 * 0x16 + 0x15;
     FUN_B4CDD();
-    g_CA14 = 0;
+    animation_frame = 0;
     g_CA12 = spell_data[spell].cost;
-    g_CA18 = 3;
-    g_CA16 = spell;
+    additional_power_slider = 3;
+    cur_spell = spell;
     FUN_1E9D3();
-    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
-    done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
+    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
+    done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     FUN_224B9(FUN_B4D64, 2);
     g_CA4C = 0;
-    g_CA12 = (g_CA18 - 3L) * ((long)spell_data[g_CA16].cost << 2) / 100;
-    g_CA12 += spell_data[g_CA16].cost;
+    g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
+    g_CA12 += spell_data[cur_spell].cost;
     wizard_records[0].casting_cost = g_CA12;
-    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
+    wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
     while (g_CA4C == 0) {
         FUN_07246();
         key = FUN_1FC38();
@@ -216,10 +216,10 @@ void far FUN_B518E(void)
 
     FUN_07CC2(g_998E);
     g_CA36 = FUN_07E1C(g_998E, 0x28);
-    g_CA26 = FUN_08283(g_6B6B, 5, g_998E);
-    g_CA42 = FUN_08283(g_6B6B, 3, g_998E);
-    g_CA40 = FUN_08283(g_6B6B, 4, g_998E);
-    g_CA30 = FUN_08283(g_6B6B, 0x2A, g_998E);
+    background_picture = FUN_08283(spellscr_lbx, 5, g_998E);
+    g_CA42 = FUN_08283(spellscr_lbx, 3, g_998E);
+    g_CA40 = FUN_08283(spellscr_lbx, 4, g_998E);
+    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, g_998E);
     g_CA34 = FUN_07E1C(g_998E, 0x442);
     for (i = 0; i < 6; i++) {
         g_C8FE[i] = FUN_07E1C(g_998E, 4);
@@ -241,35 +241,35 @@ void far FUN_B525C(void)
         x = 0xA5;
     }
     y = g_CA50 % 6 * 0x16 + 0x15;
-    g_CA14 = (g_CA14 + 1) % 8;
+    animation_frame = (animation_frame + 1) % 8;
     FUN_1295D();
     FUN_923B5(0x10, 0xA, g_CA28);
-    FUN_13913(x - 4, y + 1, g_CA26);
-    g_CA12 = (g_CA18 - 3L) * g_CA10 / 100;
-    strcpy(text, g_6B74);
+    FUN_13913(x - 4, y + 1, background_picture);
+    g_CA12 = (additional_power_slider - 3L) * max_additional_power / 100;
+    strcpy(text, plus_text);
     itoa(g_CA12, num, 10);
     strcat(text, num);
     FUN_0C62F(0xF6);
     FUN_0C57B(4, 4, 4, 4);
     FUN_0C701(6);
-    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
     FUN_0C62F(0xFB);
     FUN_0C54E(4, 4, 4, 4);
     FUN_0C701(6);
-    FUN_0CC63(x + 4, y + 8, g_6B76);
+    FUN_0CC63(x + 4, y + 8, additional_power_text);
     FUN_0C9DC(x + 0x90, y + 8, text);
-    g_CA12 += spell_data[g_CA16].cost;
+    g_CA12 += spell_data[cur_spell].cost;
     if (g_CA28 > 0x13) {
-        wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, g_CA16) / 100;
+        wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
     } else {
         wizard_records[0].casting_cost_left = g_CA12;
     }
     FUN_13BBB(g_CA40, g_CA36);
-    FUN_0B250(x + 8, 0, x + g_CA18 + 8, 0xC7);
-    FUN_1530B(x + g_CA14 + 8, y + 0x17, g_CA36);
-    FUN_1530B(x + g_CA14 - 0x28, y + 0x17, g_CA36);
-    FUN_13913(x + g_CA18 + 5, y + 0x16, g_CA42);
+    FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
+    FUN_1530B(x + animation_frame + 8, y + 0x17, g_CA36);
+    FUN_1530B(x + animation_frame - 0x28, y + 0x17, g_CA36);
+    FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     FUN_0B2A7();
 }
 
@@ -282,27 +282,27 @@ int far FUN_B54BD(int spell, int slot, int unit)
 
     g_CA50 = slot;
     g_CA28 = unit;
-    g_CA16 = spell;
+    cur_spell = spell;
     FUN_127E3();
     FUN_1291A();
     if (unit > 0x13) {
-        x = FUN_98189(0, g_CA16);
-        g_CA10 = spell_data[g_CA16].cost << 2;
-        if ((int)(wizard_records[0].combat_skill_left * (x + 100L) / 100) < g_CA10) {
-            g_CA10 = wizard_records[0].combat_skill_left * (x + 100L) / 100;
+        x = FUN_98189(0, cur_spell);
+        max_additional_power = spell_data[cur_spell].cost << 2;
+        if ((int)(wizard_records[0].combat_skill_left * (x + 100L) / 100) < max_additional_power) {
+            max_additional_power = wizard_records[0].combat_skill_left * (x + 100L) / 100;
         }
-        while (g_CA10 + spell_data[spell].cost
-               - (int)((g_CA10 + (long)spell_data[spell].cost) * x / 100) > wizard_records[0].combat_skill_left) {
-            g_CA10--;
+        while (max_additional_power + spell_data[spell].cost
+               - (int)((max_additional_power + (long)spell_data[spell].cost) * x / 100) > wizard_records[0].combat_skill_left) {
+            max_additional_power--;
         }
         x = FUN_84EAD(0);
-        if ((int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1) < g_CA10) {
-            g_CA10 = (int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1);
+        if ((int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1) < max_additional_power) {
+            max_additional_power = (int)(wizard_records[0].mana * 10L / x) - FUN_9807C(0, spell, 1);
         }
     } else {
-        g_CA10 = battle_units[unit].mana - spell_data[g_CA16].cost;
-        if (spell_data[g_CA16].cost << 2 < g_CA10) {
-            g_CA10 = spell_data[g_CA16].cost << 2;
+        max_additional_power = battle_units[unit].mana - spell_data[cur_spell].cost;
+        if (spell_data[cur_spell].cost << 2 < max_additional_power) {
+            max_additional_power = spell_data[cur_spell].cost << 2;
         }
     }
     if (slot > 5) {
@@ -312,12 +312,12 @@ int far FUN_B54BD(int spell, int slot, int unit)
     }
     y = slot % 6 * 0x16 + 0x15;
     FUN_B518E();
-    g_CA14 = 0;
+    animation_frame = 0;
     g_CA12 = spell_data[spell].cost;
-    g_CA18 = 3;
+    additional_power_slider = 3;
     FUN_1E9D3();
-    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &g_CA18, g_6B4F, -1);
-    done_key = FUN_1DB79(x + 0x7B, y + 0x12, g_6B4F, g_CA30, g_6B88, -1);
+    FUN_1E2E5(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
+    done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     FUN_224B9(FUN_B525C, 2);
     g_CA4C = 0;
     while (g_CA4C == 0) {
@@ -353,7 +353,7 @@ void far FUN_B57C8(int arg)
     g_C23C = FUN_07B09(0x120);
     g_C23A = FUN_07B09(0x90);
     FUN_07CC2(g_998E);
-    g_CA30 = FUN_08283(g_6B6B, 1, g_998E);
+    g_CA30 = FUN_08283(spellscr_lbx, 1, g_998E);
     x = 0x32;
     y = (5 - num_players) * 0x17;
     FUN_1278A();
@@ -371,33 +371,33 @@ void far FUN_B57C8(int arg)
     FUN_12778();
     FUN_07CF0(g_998E);
     FUN_07CC2(g_998E);
-    g_CA2E = FUN_08283(g_6B6B, 7, g_998E);
+    selection_highlight = FUN_08283(spellscr_lbx, 7, g_998E);
     FUN_B1A03(arg);
     for (i = 1; i < num_players; i++) {
-        g_958E[i] = FUN_08283(g_6B8A, wizard_records[i].portrait * 5 + wizard_records[i].banner, g_998E);
+        g_958E[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, g_998E);
     }
-    g_95C0 = FUN_08283(g_6B91, 6, g_998E);
-    g_95C2 = FUN_08283(g_6B91, 0x33, g_998E);
+    g_95C0 = FUN_08283(magic_lbx, 6, g_998E);
+    g_95C2 = FUN_08283(magic_lbx, 0x33, g_998E);
     g_CA34 = FUN_07E1C(g_998E, 0x64);
     g_CA36 = FUN_07E1C(g_998E, 0x64);
-    g_CB14 = FUN_08283(g_6B97, 0x20, g_998E);
-    g_CB12 = FUN_08283(g_6B97, 0x21, g_998E);
+    g_CB14 = FUN_08283(resource_lbx, 0x20, g_998E);
+    g_CB12 = FUN_08283(resource_lbx, 0x21, g_998E);
     for (j = 0; j < num_players; j++) {
-        g_C9FA[j] = 0;
+        num_wizard_enchantments[j] = 0;
     }
     for (j = 0; j < 0x90; j++) {
         g_C23C[j] = -1;
     }
     FUN_56155();
     for (j = 0; j < g_C238; j++) {
-        g_C9FA[g_C23A[j]]++;
+        num_wizard_enchantments[g_C23A[j]]++;
     }
-    g_CA06 = g_C23C + g_C9FA[0];
-    g_CA08 = g_C23C + (g_C9FA[0] + g_C9FA[1]);
-    g_CA0A = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2]);
-    g_CA0C = g_C23C + (g_C9FA[0] + g_C9FA[1] + g_C9FA[2] + g_C9FA[3]);
+    wizard1_enchantments = g_C23C + num_wizard_enchantments[0];
+    wizard2_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1]);
+    wizard3_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2]);
+    wizard4_enchantments = g_C23C + (num_wizard_enchantments[0] + num_wizard_enchantments[1] + num_wizard_enchantments[2] + num_wizard_enchantments[3]);
     for (j = 0; j < num_players - 1; j++) {
-        g_CA1A[j] = 0;
+        enchantment_list_scroll[j] = 0;
     }
 }
 
@@ -420,43 +420,43 @@ void far FUN_B5AE5(void)
     }
     FUN_1295D();
     if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
-        FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
+        FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
     }
     for (i = 1; i < num_players; i++) {
         x2 = x + 8;
         y2 = y + (i - 1) * 0x2E + 0xE;
-        if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || g_C9FA[i] > 0) {
+        if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || num_wizard_enchantments[i] > 0) {
             FUN_13913(x2, y2, g_958E[i]);
         } else if (wizard_fortresses[i].active == 1) {
             FUN_13913(x2, y2, g_95C0);
         } else {
             FUN_13913(x2 - 1, y2 - 1, g_95C2);
         }
-        if (g_C9FA[i] != 0) {
+        if (num_wizard_enchantments[i] != 0) {
             x2 = x + 0x4C;
             y2 = y + (i - 1) * 0x2E + 0x12;
             for (j = 0; j < 3; j++) {
-                if (g_C9FA[i] <= j + g_CA1A[i - 1]) {
+                if (num_wizard_enchantments[i] <= j + enchantment_list_scroll[i - 1]) {
                     break;
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
                 FUN_0C701(0xBA);
-                FUN_08211(name, 0, &spell_data[(&g_CA06)[i - 1][j + g_CA1A[i - 1]]]);
+                FUN_08211(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
                 FUN_0CC63(x2, y2 + j * 0xD, name);
             }
         }
     }
     FUN_0C6BD(4, colors);
     if (g_CA4E == 1) {
-        strcpy(g_C7FC, g_6BA0);
-        strcat(g_C7FC, g_CA16 != 0x4C ? g_6BB3 : g_6BBD);
+        strcpy(g_C7FC, select_spell_to_text);
+        strcat(g_C7FC, cur_spell != 0x4C ? disjunct_text : bind_text);
     } else if (g_CA50 == 1) {
-        strcpy(g_C7FC, g_CA16 != 0x4C ? g_6BC3 : g_6BE0);
+        strcpy(g_C7FC, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
         if (g_CA52 == 1) {
-            FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, g_CA2E);
+            FUN_13913(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
-        strcpy(g_C7FC, g_CA16 != 0x4C ? g_6BF9 : g_6C11);
+        strcpy(g_C7FC, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
     }
     FUN_0CA11(x + 0x69, y + 3, g_C7FC);
 }
@@ -480,11 +480,11 @@ int far FUN_B5DC0(int spell, int player)
     y = (5 - num_players) * 0x17;
     g_CA4E = 1;
     g_CA52 = 0;
-    g_CA16 = spell;
+    cur_spell = spell;
     FUN_B57C8(spell);
-    if (g_C238 - g_C9FA[0] <= 0) {
-        strcpy(g_C7FC, g_6C2B);
-        strcat(g_C7FC, spell != 0x4C ? g_6BB3 : g_6BBD);
+    if (g_C238 - num_wizard_enchantments[0] <= 0) {
+        strcpy(g_C7FC, no_global_spells_text);
+        strcat(g_C7FC, spell != 0x4C ? disjunct_text : bind_text);
         FUN_CF636(g_C7FC);
         picked = -1;
         row = -1;
@@ -494,16 +494,16 @@ int far FUN_B5DC0(int spell, int player)
         for (i = 0; i < (num_players - 1) * 3; i++) {
             x2 = x + 0x4A;
             y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-            fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
+            fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
         }
         for (i = 0; i < num_players - 1; i++) {
-            if (g_CA1A[i] > 0) {
-                down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
+            if (enchantment_list_scroll[i] > 0) {
+                down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, blank_text, g_CB14, blank_text, -1);
             } else {
                 down[i] = -1000;
             }
-            if (g_CA1A[i] + 3 < g_C9FA[i + 1]) {
-                up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, g_6B4F, g_CB12, g_6B4F, -1);
+            if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
+                up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, g_CB12, blank_text, -1);
             } else {
                 up[i] = -1000;
             }
@@ -512,42 +512,42 @@ int far FUN_B5DC0(int spell, int player)
         while (g_CA4C == 0) {
             key = FUN_1FC38();
             g_CA2C = FUN_1BDB9();
-            if ((g_CA2C - 1) % 3 >= g_C9FA[(g_CA2C - 1) / 3 + 1]) {
+            if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
                 g_CA2C = 0;
             }
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 if (fields[i] == key && g_CA2C != 0) {
                     FUN_071FF();
-                    picked = (&g_CA06)[i / 3][i % 3 + g_CA1A[i / 3]];
+                    picked = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
                     row = i / 3 + 1;
                     pos = i;
                     g_CA4C = 1;
                 }
             }
             for (i = 0; i < num_players - 1; i++) {
-                if (down[i] == key && g_CA1A[i] > 0) {
+                if (down[i] == key && enchantment_list_scroll[i] > 0) {
                     FUN_0722B();
-                    g_CA1A[i]--;
+                    enchantment_list_scroll[i]--;
                 }
-                if (up[i] == key && g_CA1A[i] + 3 < g_C9FA[i + 1]) {
+                if (up[i] == key && enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
                     FUN_0722B();
-                    g_CA1A[i]++;
+                    enchantment_list_scroll[i]++;
                 }
             }
             FUN_1E9D3();
             for (i = 0; i < (num_players - 1) * 3; i++) {
                 x2 = x + 0x4A;
                 y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-                fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, g_6B4F, -1);
+                fields[i] = FUN_1DCC9(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
             }
             for (i = 0; i < num_players - 1; i++) {
-                if (g_CA1A[i] > 0) {
-                    down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, g_6B4F, g_CB14, g_6B4F, -1);
+                if (enchantment_list_scroll[i] > 0) {
+                    down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, blank_text, g_CB14, blank_text, -1);
                 } else {
                     down[i] = -1000;
                 }
-                if (g_CA1A[i] + 3 < g_C9FA[i + 1]) {
-                    up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, g_6B4F, g_CB12, g_6B4F, -1);
+                if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
+                    up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, g_CB12, blank_text, -1);
                 } else {
                     up[i] = -1000;
                 }
@@ -560,7 +560,7 @@ int far FUN_B5DC0(int spell, int player)
         }
     }
     FUN_1E9D3();
-    fields[0] = FUN_1DCC9(0, 0, 0x13F, 0xC7, g_6B4F, -1);
+    fields[0] = FUN_1DCC9(0, 0, 0x13F, 0xC7, blank_text, -1);
     if (picked > -1) {
         if (spell != 0x4C) {
             FUN_B6576(pos, player, spell, row);
@@ -590,7 +590,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     x = 0x32;
     y = (5 - num_players) * 0x17;
     FUN_0F31B(9, 10);
-    spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
+    spell = (&wizard1_enchantments)[row - 1][pos % 3 + enchantment_list_scroll[row - 1]];
     wizard_records[player].casting_cost *= 0x14;
     flag = 0;
     n = spell_data[spell].cost + wizard_records[player].casting_cost;
@@ -659,7 +659,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
 
     x = 0x32;
     y = (5 - num_players) * 0x17;
-    spell = (&g_CA06)[row - 1][pos % 3 + g_CA1A[row - 1]];
+    spell = (&wizard1_enchantments)[row - 1][pos % 3 + enchantment_list_scroll[row - 1]];
     if (other == 0x3D) {
         wizard_records[player].casting_cost *= 3;
     }
@@ -685,7 +685,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
             g_CA4E = 0;
         }
         if (flag == 1 && i > 10) {
-            FUN_13BBB(g_CA2E, g_CA34);
+            FUN_13BBB(selection_highlight, g_CA34);
             if ((i - 11) * 10 < 100) {
                 FUN_17775(g_CA34, (i - 11) * 10);
             }

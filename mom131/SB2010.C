@@ -259,7 +259,7 @@ int far FUN_B29D4(int p)
         }
     }
     if (ok == 1) {
-        g_CA16 = id;
+        cur_spell = id;
         if (id == 0xd5) {
             FUN_B94AC(p);
             g_C9F0 = 1;

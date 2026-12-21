@@ -208,7 +208,7 @@ int far FUN_93B00(int spell, int mode)
     char text[110];
     register int i, j;
 
-    g_CA16 = spell;
+    cur_spell = spell;
     if (spell_animations == 1) {
         if (background_music == 1) {
             FUN_24A57();
@@ -298,11 +298,11 @@ int far FUN_93B00(int spell, int mode)
         g_9130 = FUN_08283("SPECFX", 0x31, g_998E);
         FUN_08211(text, 0, g_C928[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, g_CA34);
-        cost = FUN_9807C(0, g_CA16, 0);
+        cost = FUN_9807C(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         FUN_0C6BD(7, colors);
-        FUN_08211(name, 0, &spell_data[g_CA16]);
+        FUN_08211(name, 0, &spell_data[cur_spell]);
         FUN_0D8F9(0, 0, name, g_CA34);
         FUN_0C6BD(6, colors);
         FUN_0D8F9(0, 0xB, "SP Cost :", g_CA34);
