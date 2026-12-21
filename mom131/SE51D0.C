@@ -9,6 +9,7 @@
  * FUN_EA38C: sets an entry's status to 9 and clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA3CA: sets an entry's status to 8 and f_09 to 20, then clears a g_9D4C slot; rejects indices outside 0 to 999.
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
+ * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  */
 #include "MOM.H"
 void far FUN_E51D0(void)
@@ -371,9 +372,19 @@ void far FUN_EA86D(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
 }
 
-void far FUN_EAB55(void)
+int far FUN_EAB55(int a, int b, int c)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int i;
+    for (i = 0; i < g_9096; i++) {
+        if (g_90D4[i] == a && g_90B6[i] == b && g_9098[i] == c)
+            return 0;
+    }
+    if (g_9096 >= 15)
+        return 0;
+    g_90D4[g_9096] = a;
+    g_90B6[g_9096] = b;
+    g_9098[g_9096] = c;
+    g_9096++;
 }
 
 void far FUN_EABBF(void)

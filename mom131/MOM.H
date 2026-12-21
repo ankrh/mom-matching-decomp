@@ -1011,6 +1011,8 @@ int far FUN_EA33D(int, int, int);
 int far FUN_EA38C(int, int, int);
 int far FUN_EA3CA(int, int, int);
 int far FUN_EA419(int, int, int, int, int);
+int far FUN_EAB55(int, int, int);
+extern int g_9096, g_9098[], g_90B6[], g_90D4[];
 extern signed char far *g_9E8C;
 extern signed char far *g_9E90;
 extern int g_9D4A, g_D3F2, g_D3F4, g_D3F6, g_D3F8;
