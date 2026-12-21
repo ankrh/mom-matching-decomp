@@ -5,6 +5,7 @@
  * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
+ * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the FUN_51C3C/FUN_51DAF tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the FUN_51C9B/51DB8/51BBC/51E11 tests.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct s_922A far *p)
@@ -180,11 +181,54 @@ void far FUN_6AB74(int index, long flags)
     g_9EC2[index].f_18 = g_9EC2[index].f_18 ^ flags;
 }
 
-void far FUN_6ABAE(void)
+void far FUN_6ABAE(int unit)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int doit;
+    int count;
+    int ok;
+    int others;
+    int self;
+    int unused;
+    int total;
+    int n;
+    int units[9];
+    int i;
+
+    doit = 0;
+    unused = 0;
+    ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    if (g_019C[g_9EC2[unit].f_05].f_14 > 0) ok = 0;
+    if (ok == 1) {
+        FUN_453FB(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02, g_9EC2[unit].f_03, &count, units);
+        total = 0;
+        for (i = 0; i < count; i++) {
+            if (units[i] != unit && g_019C[g_9EC2[units[i]].f_05].f_14 > 0) {
+                ok = 0;
+                total += g_019C[g_9EC2[units[i]].f_05].f_14;
+            }
+        }
+    }
+    if (ok == 1) {
+        self = 0;
+        if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) self = 1;
+        others = 0;
+        for (i = 0; i < count; i++) {
+            if (units[i] != unit && (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)) others = 1;
+        }
+        if (others == 0 && self == 0) {
+            doit = 1;
+            if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1) doit = 0;
+        }
+        if (total > 0) {
+            n = 0;
+            for (i = 0; i < count; i++) {
+                if (g_9EC2[units[i]].f_05 <= 0x22 || g_019C[g_9EC2[units[i]].f_05].f_14 > 0) continue;
+                if (n > total && (FUN_51C9B(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || FUN_51BBC(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
+                n++;
+            }
+        }
+    }
+    if (doit == 1) FUN_45A73(unit);
 }
 
 void far FUN_6AEA4(int p1, int * p2, int * p3)
