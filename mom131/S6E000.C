@@ -7,17 +7,105 @@
  * FUN_6E9EA: unless g_C5C2 is 5 (then returns 0), draws g_C5CE, g_C5D2 and g_C5D0 like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards g_C5C4 and g_C5C2 and, if g_BD9E is 1, the SOUNDFX sound 0x22 or 0x23 picked by g_C5C4's wizard.
  * FUN_6EBC1(mode): unless g_C5C2 is 5 (then returns 0), with mode 1 draws g_C5D4 at (0x45, 0x4B) and g_C5CC at (0xB1, 0x3E); otherwise draws g_C5CC, sets its frame to its FUN_13DA9 count - 1, and draws g_C5CA at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(g_C5CA, 0) for counts 1-3); then draws g_C5D2 and g_C5D0 via FUN_13A01.
  * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in g_BFBC, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
+ * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, g_9CCC entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
  */
 #include "MOM.H"
-void far FUN_6E000(int p1, int p2, int p3)
+void far FUN_6E000(int loser, int winner, int city)
 {
-    "MAGIC.EXE";
-    "JENNY";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int k;
+    int n;
+    signed char *q;
+    signed char far *p;
+    int count;
+    int r;
+    int units[9];
+    register int i;
+
+    count = 0;
+    for (i = 0; i < g_BD94 && count < 2; i++) {
+        if (g_9CBC[i].f_12 == loser) {
+            count++;
+        }
+    }
+    r = 0;
+    if (count > 1) {
+        r = FUN_6F48A(loser, winner);
+    }
+    if (count >= 2 && r < 1) {
+        return;
+    }
+    if (city != -1) {
+        g_9CBC[city].f_12 = winner;
+    }
+    g_9CC8[loser].f_03 = 0;
+    g_9ECA[winner].f_24 += 5;
+    for (i = 0; i < g_BD94; i++) {
+        p = (signed char far *)g_9CBC[i].f_43;
+        for (k = 0; k < 26; k++) {
+            if (p[k] > 0 && p[k] - 1 == loser) {
+                p[k] = 0;
+            }
+        }
+        if (g_9CBC[i].f_12 == loser) {
+            FUN_4533A(i, &n, units);
+            for (k = 0; k < n; k++) {
+                if (g_9EC2[units[k]].f_03 == loser) {
+                    if (g_019C[g_9EC2[units[k]].f_05].f_1E & 1) {
+                        FUN_96984(units[k], 1);
+                    } else if (g_9EC2[units[k]].f_06 != -1) {
+                        FUN_96984(units[k], 1);
+                    } else {
+                        g_9EC2[units[k]].f_03 = 5;
+                    }
+                }
+            }
+            if (g_9CBC[i].f_12 != g_BD8C) {
+                g_9CBC[i].f_12 = 5;
+            }
+        }
+    }
+    for (i = 0; i < 30; i++) {
+        if (g_9CCC[i].f_03 == loser) {
+            g_9CCC[i].f_03 = -1;
+            g_9CCC[i].f_2E = 0;
+        }
+    }
+    FUN_40478(winner, g_9ECA[loser].f_356 / 2);
+    FUN_404EC(winner, g_9ECA[loser].f_25C / 2);
+    for (i = 0; i < g_BD92; i++) {
+        if (g_9EC2[i].f_03 == loser) {
+            FUN_96984(i, 1);
+        }
+    }
+    q = g_9ECA[loser].f_482;
+    for (i = 0; i < 24; i++) {
+        q[i] = 0;
+    }
+    if (r != 1) {
+        FUN_6E3DC(loser, winner);
+    }
+    for (i = 0; i < g_BD9C; i++) {
+        g_9ECA[i].f_158[loser] = 0;
+        g_9ECA[loser].f_158[i] = 0;
+        g_9ECA[i].f_128[loser] = 0;
+        g_9ECA[loser].f_128[i] = 0;
+        if (i != loser && i != winner) {
+            FUN_65F71(-40, winner, i, 7, 0, 0);
+        }
+    }
+    FUN_A3D26(winner, loser);
+    if (loser == g_BD8C) {
+        FUN_6F208(loser);
+        FUN_7CDC0();
+        FUN_07241();
+        FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+    } else if (FUN_6EDAF() == 1) {
+        FUN_6EE2F(g_BD8C);
+        FUN_7CDC0();
+        FUN_07241();
+        FUN_076FA("MAGIC.EXE", "JENNY", "", "");
+    }
 }
 
 int far FUN_6E3DC(int winner, int loser)
@@ -308,7 +396,7 @@ int far FUN_6EDAF(void)
     }
 }
 
-void far FUN_6EE2F(void)
+void far FUN_6EE2F(int p1)
 {
     "WIN";
     __emit__(PAD256);
@@ -351,7 +439,7 @@ void far FUN_6F3F4(void)
     g_C5BC++;
 }
 
-void far FUN_6F48A(void)
+int far FUN_6F48A(int p1, int p2)
 {
     "There are at least ";
     " turns remaining until you may return. Do you wish to resign?";

@@ -165,7 +165,7 @@ void far FUN_A3CFC(int p1)
     FUN_BE765(p1, 0xD3, 0);
 }
 
-void far FUN_A3D26(void)
+void far FUN_A3D26(int p1, int p2)
 {
     __emit__(PAD256);
     __emit__(PAD256);
