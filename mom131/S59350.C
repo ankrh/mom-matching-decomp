@@ -4,6 +4,7 @@
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
    FUN_5A027: draws a player's history graph between the specified turns, using the player's color and clamping its vertical position to 22.
+   FUN_5A0F5: opens the wizard status screen, redraws it until Escape is pressed, and restores the display.
    FUN_5A213: draws the "Current Status Of Wizards" screen: for each wizard the player g_BD8C has met (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at 200) in the wizard's color.
    FUN_5A539: the Cartographer's overview map screen: draws both planes' maps, then loops on input: "N" flips the shown plane g_C296, "C" or Esc leaves, a click on the map moves the view (g_BD86/g_BD8A/g_BD88) there and leaves; between inputs it redraws via FUN_5A6F0.
    FUN_5A6F0: on the overview map of plane g_C296, redraws it and, if the mouse is over a visible city square from g_9CBC, prints that city's name above it in its owner's color; returns 0 when the mouse is outside the map.
@@ -305,8 +306,47 @@ void far FUN_5A027(int player, int end, int start)
 
 void far FUN_5A0F5(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int cancel, input;
+    register int done;
+
+    g_BFBC = FUN_07AD2(100);
+    g_BFBA = FUN_07B09(100);
+    g_C2A2 = FUN_08266("RELOAD", 1, g_998E);
+    FUN_1E9D3();
+    FUN_1278A();
+    FUN_127E3();
+    FUN_1291A();
+    FUN_06DC3();
+    FUN_1278A();
+    FUN_138DC(g_C2A2);
+    FUN_0F3BB(0, 255);
+    FUN_0F280();
+    FUN_1295D();
+    FUN_224B9(0x3e, 0x260, 1);
+    FUN_1A147();
+    FUN_7B3EB();
+    g_C2A0 = 20;
+    g_C29E = 11;
+    done = 0;
+    while (!done) {
+        FUN_07246();
+        FUN_1E9D3();
+        cancel = FUN_1DCC9(0, 0, 0x13f, 0xc7, "\033", -1);
+        input = FUN_1FC38();
+        if (input == cancel) {
+            FUN_071FF();
+            done = 1;
+        }
+        if (!done) {
+            FUN_5A213();
+            FUN_06DC3();
+            FUN_0726C(1);
+        }
+    }
+    FUN_22515();
+    FUN_1A147();
+    FUN_0B2A7();
+    FUN_1E9D3();
 }
 
 void far FUN_5A213(void)
