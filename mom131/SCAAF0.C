@@ -5,6 +5,7 @@
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
+ * FUN_CCB59: counts g_9EC2 entries whose first three fields match the arguments.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -169,7 +170,13 @@ int far FUN_CCACF(int *p1, int *p2)
 
 int far FUN_CCB59(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    register int count, i;
+    count = 0;
+    for (i = 0; i < g_BD92; i++)
+        if (g_9EC2[i].f_00 == p1 && g_9EC2[i].f_01 == p2 &&
+            g_9EC2[i].f_02 == p3)
+            count++;
+    return count;
 }
 
 void far FUN_CCBB3(void)
