@@ -1196,6 +1196,7 @@
     {"file": "S7DAD0.C", "routine": "_FUN_7DADA", "target": "0x7DADA"},
     {"file": "S7DAF0.C", "routine": "_FUN_7DAF0", "target": "0x7DAF0"},
     {"file": "S7DAF0.C", "routine": "_FUN_7DB64", "target": "0x7DB64"},
+    {"file": "S7DAF0.C", "routine": "_FUN_7DB7D", "target": "0x7DB7D"},
     {"file": "S7DAF0.C", "routine": "_FUN_7DDD5", "target": "0x7DDD5"},
     {"file": "S7DAF0.C", "routine": "_FUN_7E443", "target": "0x7E443"},
     {"file": "S7E920.C", "routine": "_FUN_7E920", "target": "0x7E920"},

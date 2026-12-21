@@ -1,6 +1,7 @@
 /*
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears g_9136[p1].f_22.
+ * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of g_9ECA[p1].f_76, sorts the f_76 types by g_9EC2 f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
  * FUN_7DDD5: for each of g_9ECA[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the g_9136 entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  * FUN_7E443: for each of g_9ECA[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the g_9136 entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
  */
@@ -32,9 +33,51 @@ void far FUN_7DB64(int p1)
 
 void far FUN_7DB7D(int p1, int p2, int *p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    int count;
+    int k;
+    int n;
+    int list[40];
+    int types[6];
+    register int i;
+
+    if (p1 == 5) {
+        for (i = 0; i < p2; i++)
+            FUN_7DB64(p3[i]);
+        return;
+    }
+    n = 0;
+    count = 0;
+    for (i = 0; i < p2; i++) {
+        list[count] = p3[i];
+        count++;
+    }
+    for (i = 0; i < 6; i++) {
+        if (g_9ECA[p1].f_76[i].f_00 > -1) {
+            types[n] = g_9ECA[p1].f_76[i].f_00;
+            n++;
+            for (k = 0; k < 3; k++) {
+                if (g_9ECA[p1].f_76[i].f_10[k] > -1) {
+                    list[count] = g_9ECA[p1].f_76[i].f_10[k];
+                    count++;
+                    g_9ECA[p1].f_76[i].f_10[k] = -1;
+                }
+            }
+        }
+    }
+    if (n > 1) {
+        for (k = 1; k < n; k++)
+            for (i = 0; i < n - k; i++)
+                if (g_9EC2[types[i]].f_05 < g_9EC2[types[i + 1]].f_05)
+                    FUN_102E1(&types[i], &types[i + 1]);
+    }
+    for (i = 0; i < n; i++)
+        FUN_7DDD5(p1, g_9EC2[types[i]].f_06, list, &count);
+    for (i = 0; i < n; i++)
+        FUN_7E443(p1, g_9EC2[types[i]].f_06, list, &count);
+    for (i = 0; i < count; i++) {
+        FUN_404EC(p1, g_9136[list[i]].f_22 / 2);
+        FUN_7DB64(list[i]);
+    }
 }
 
 void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
