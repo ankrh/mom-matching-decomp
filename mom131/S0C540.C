@@ -24,7 +24,7 @@
  * Text codes: 1 colour block 0; 2 and 4 toggle block 1; 3 toggles block 2; 0Dh and 14h new
  * line; 19h and 1Dh set x to the line's start plus the next byte; 15h end of the text.
  *
- * The clip window is g_76DA (left), g_76DC (top), g_76DE (right), g_76E0 (bottom), inclusive.
+ * The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bottom (bottom), inclusive.
  * pen_x and pen_y are the pen's x and y while a string is drawn.
  */
 #include "MOM.H"
@@ -799,10 +799,10 @@ void far FUN_0D2B8(int x, int y, char *text)
     saved_76EC = draw_page_seg;
     x = x * 10;
     y = y * 10;
-    left = g_76DA;
-    top = g_76DC;
-    right = g_76DE;
-    bottom = g_76E0;
+    left = clip_left;
+    top = clip_top;
+    right = clip_right;
+    bottom = clip_bottom;
     FUN_0B250(0, 0, 0x13F, 0xC7);
     saved_E81A = cur_font;
     saved_E818 = font_color_set_0;
@@ -882,17 +882,17 @@ int far FUN_0D5BA(int x, int y, char *text, int flag)
     pen_x = x;
     pen_y = y;
     h = FUN_07A3D(fonts_seg, 0x10);
-    if (y > g_76E0) {
+    if (y > clip_bottom) {
         return 0;
     }
-    if (y + h <= g_76DC) {
+    if (y + h <= clip_top) {
         return 0;
     }
-    if (x > g_76DE) {
+    if (x > clip_right) {
         return x;
     }
     w = FUN_0E26A(text);
-    if (x + w < g_76DA) {
+    if (x + w < clip_left) {
         return x + w;
     }
     for (; (c = text[i]) != 0; i++) {
@@ -976,36 +976,36 @@ int far FUN_0D6D3(int x, int y, int c)
         pop ds
     }
     /* wholly inside the clip window: draw it whole */
-    if (x >= g_76DA && x + w <= g_76DE && y >= g_76DC && y + h <= g_76E0) {
+    if (x >= clip_left && x + w <= clip_right && y >= clip_top && y + h <= clip_bottom) {
         adv = FUN_0DFCE(x, y, c);
     } else {
         adv = x + w + spacing;
         /* cut the columns left of the window */
-        if (x < g_76DA) {
-            skipx = g_76DA - x;
+        if (x < clip_left) {
+            skipx = clip_left - x;
             if (skipx >= w) {
                 goto done;
             }
-            x = g_76DA;
+            x = clip_left;
             w -= skipx;
         } else {
             skipx = 0;
         }
         /* and right of it */
-        if (x + w > g_76DE) {
-            w = g_76DE + 1 - x;
+        if (x + w > clip_right) {
+            w = clip_right + 1 - x;
             if (w < 1) {
                 goto done;
             }
         }
         /* the rows above it, and below it */
-        if (y < g_76DC) {
-            skipy = g_76DC - y;
-            y = g_76DC;
+        if (y < clip_top) {
+            skipy = clip_top - y;
+            y = clip_top;
         } else {
             skipy = 0;
         }
-        rows = (y + h > g_76E0) ? g_76E0 + 1 - y : h;
+        rows = (y + h > clip_bottom) ? clip_bottom + 1 - y : h;
         FUN_0E2BF(x, y, glyph, skipx, w, skipy, rows);
     }
 done:

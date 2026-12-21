@@ -2,23 +2,23 @@
  * The palette: the shadow copy of the VGA DAC that the game draws with, its colour-remap tables,
  * and colour cycling.
  *
- * The shadow palette lives in segment g_E7E8: 300h bytes of red, green, blue (0-63 each) for the
+ * The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue (0-63 each) for the
  * 256 DAC entries, then one flag byte per entry, 1 where the entry has changed since the DAC was
- * last loaded (g_E7E0 = g_E7E8 + 30h addresses the flags from offset 0). FUN_0F818 (0xF7E0)
+ * last loaded (palette_flags_seg = palette_seg + 30h addresses the flags from offset 0). FUN_0F818 (0xF7E0)
  * writes the flagged entries to the DAC during vertical retrace and clears the flags, so most
- * routines here only change the shadow and flag what they changed. g_E7E6 holds a saved copy of
+ * routines here only change the shadow and flag what they changed. saved_palette_seg holds a saved copy of
  * the 300h colour bytes.
  *
  * FUN_0F19E: loads palette data, marks changed colors, and updates the selected range.
  * FUN_0F280: calls FUN_0FBF9 with entry 0 and values 0, 0, 0, 0x32.
  * FUN_0F29D: calls FUN_0FBF9(0, 0, 0, 0, 0x32), then for i = 1..23 FUN_0FBF9(i, ...) with the four
- *   words FUN_07A29(g_E7E2, 4*i + 0..3).
+ *   words FUN_07A29(remap_specs_seg, 4*i + 0..3).
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
- * FUN_0F3BB: calls FUN_07A68(g_E7E0, i, 1) for each index from first through last.
- * FUN_0F3DE: calls FUN_07A68(g_E7E0, i, 0) for each index from first through last.
- * FUN_0F400: zeroes the 3-byte palette entries first..last in segment g_E7E8 with rep stosb.
- * FUN_0F435: copies 0x300 bytes from segment g_E7E8 to segment g_E7E6.
- * FUN_0F454: copies 0x300 bytes from segment g_E7E6 to g_E7E8 and updates all palette entries.
+ * FUN_0F3BB: calls FUN_07A68(palette_flags_seg, i, 1) for each index from first through last.
+ * FUN_0F3DE: calls FUN_07A68(palette_flags_seg, i, 0) for each index from first through last.
+ * FUN_0F400: zeroes the 3-byte palette entries first..last in segment palette_seg with rep stosb.
+ * FUN_0F435: copies 0x300 bytes from segment palette_seg to segment saved_palette_seg.
+ * FUN_0F454: copies 0x300 bytes from segment saved_palette_seg to palette_seg and updates all palette entries.
  * FUN_0F480: copies palette entries from a data buffer and marks the copied range for update.
  * FUN_0F4C8: sets g_7844 to -1.
  * FUN_0F4D3: sets DAC color to a point g_E85E along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
@@ -34,11 +34,11 @@ int g_E85E;
 int g_7844 = -1;
 
 /*
- * FUN_0F19E: palette. Loads palette p, entry p + 2 of the LBX file named in g_E7EA, into the block
- * at segment g_E7FE, and copies its colours first..last (all 256 if first is -1) into the shadow
+ * FUN_0F19E: palette. Loads palette p, entry p + 2 of the LBX file named in font_file_name, into the block
+ * at segment palette_buffer_seg, and copies its colours first..last (all 256 if first is -1) into the shadow
  * palette, flagging each entry whose red, green or blue changes.
- * The loaded entry (segment g_E7FC) holds the 300h colour bytes, then from paragraph 30h on the
- * tables color_sets_seg, g_E826 and cursor_shapes_seg, and from paragraph 150h the remap specifications g_E7E2.
+ * The loaded entry (segment palette_data_seg) holds the 300h colour bytes, then from paragraph 30h on the
+ * tables color_sets_seg, g_E826 and cursor_shapes_seg, and from paragraph 150h the remap specifications remap_specs_seg.
  * Arguments on the stack: p at [bp+6], first at [bp+8], last at [bp+0Ah]. Locals start and
  * count: the first entry and the number of entries. Returns nothing. Changes AX, BX, CX, DX
  * (C convention); the assembly saves SI, DI, ES and DS.
@@ -47,11 +47,11 @@ void far FUN_0F19E(int p, int first, int last)
 {
     int count, start;
     /* Load the entry and point the tables that follow its colours. */
-    g_E7FC = FUN_08266(g_E7EA, p + 2, g_E7FE);
-    color_sets_seg = g_E7FC + 0x30;
+    palette_data_seg = FUN_08266(font_file_name, p + 2, palette_buffer_seg);
+    color_sets_seg = palette_data_seg + 0x30;
     g_E826 = color_sets_seg + 0x10;
     cursor_shapes_seg = g_E826 + 0x10;
-    g_E7E2 = cursor_shapes_seg + 0x100;
+    remap_specs_seg = cursor_shapes_seg + 0x100;
     if (first == -1) { start = 0; count = 0x100; }
     else { start = first; count = last - first + 1; }
     /* Assembly: DS switched, with string moves (ASSEMBLY.md). */
@@ -70,8 +70,8 @@ void far FUN_0F19E(int p, int first, int last)
     asm mov cx, count
     /* Source DS = the loaded palette, destination ES = the shadow palette; both segments are
        read from DGROUP before DS changes. */
-    asm mov ax, g_E7FC
-    asm mov dx, g_E7E8
+    asm mov ax, palette_data_seg
+    asm mov dx, palette_seg
     asm mov ds, ax
     asm mov es, dx
     /* For each entry, copy red, green and blue, flagging the entry if any of them differs. */
@@ -109,7 +109,7 @@ same3:
 
 /*
  * FUN_0F280: game logic. Builds colour-remap table 0 (FUN_0FBF9 at 0xF7E0, tables in segment
- * g_E7E4) as the palette shaded 50% toward black. No arguments. Returns nothing. Changes AX, BX,
+ * remap_tables_seg) as the palette shaded 50% toward black. No arguments. Returns nothing. Changes AX, BX,
  * CX, DX, ES (C convention).
  */
 void far FUN_0F280(void)
@@ -120,7 +120,7 @@ void far FUN_0F280(void)
 /*
  * FUN_0F29D: game logic. Builds all 24 colour-remap tables: table 0 shaded 50% toward black,
  * tables 1-23 tinted by the four bytes (red, green, blue, percent) of each in the loaded
- * palette's specifications at segment g_E7E2. No arguments. Returns nothing. Changes AX, BX, CX,
+ * palette's specifications at segment remap_specs_seg. No arguments. Returns nothing. Changes AX, BX, CX,
  * DX, ES (C convention).
  */
 void far FUN_0F29D(void)
@@ -131,8 +131,8 @@ void far FUN_0F29D(void)
     FUN_0FBF9(0, 0, 0, 0, 0x32);
     for (i = 1; i < 24; i++) {
         j = i * 4;
-        FUN_0FBF9(i, FUN_07A29(g_E7E2, j), FUN_07A29(g_E7E2, j + 1),
-                  FUN_07A29(g_E7E2, j + 2), FUN_07A29(g_E7E2, j + 3));
+        FUN_0FBF9(i, FUN_07A29(remap_specs_seg, j), FUN_07A29(remap_specs_seg, j + 1),
+                  FUN_07A29(remap_specs_seg, j + 2), FUN_07A29(remap_specs_seg, j + 3));
     }
 }
 
@@ -155,8 +155,8 @@ void far FUN_0F31B(int first, int last)
     }
     for (i = first; i <= last; i++) {
         j = i * 4;
-        FUN_0FBF9(i, FUN_07A29(g_E7E2, j), FUN_07A29(g_E7E2, j + 1),
-                  FUN_07A29(g_E7E2, j + 2), FUN_07A29(g_E7E2, j + 3));
+        FUN_0FBF9(i, FUN_07A29(remap_specs_seg, j), FUN_07A29(remap_specs_seg, j + 1),
+                  FUN_07A29(remap_specs_seg, j + 2), FUN_07A29(remap_specs_seg, j + 3));
     }
 }
 
@@ -169,7 +169,7 @@ void far FUN_0F3BB(int first, int last)
 {
     int i;
     for (i = first; i <= last; i++)
-        FUN_07A68(g_E7E0, i, 1);
+        FUN_07A68(palette_flags_seg, i, 1);
 }
 
 /*
@@ -181,7 +181,7 @@ void far FUN_0F3DE(int first, int last)
 {
     int i;
     for (i = first; i <= last; i++)
-        FUN_07A68(g_E7E0, i, 0);
+        FUN_07A68(palette_flags_seg, i, 0);
 }
 
 /*
@@ -196,7 +196,7 @@ void far FUN_0F400(int first, int last)
     /* Assembly: a string move (ASSEMBLY.md). */
     asm push es
     asm push di
-    /* CX = count * 3 bytes from ES:DI = g_E7E8:first * 3, filled with 0. */
+    /* CX = count * 3 bytes from ES:DI = palette_seg:first * 3, filled with 0. */
     asm mov cx, count
     asm mov ax, cx
     asm shl cx, 1
@@ -205,7 +205,7 @@ void far FUN_0F400(int first, int last)
     asm mov ax, di
     asm shl di, 1
     asm add di, ax
-    asm mov ax, g_E7E8
+    asm mov ax, palette_seg
     asm mov es, ax
     asm mov al, 0
     asm rep stosb
@@ -214,24 +214,24 @@ void far FUN_0F400(int first, int last)
 }
 
 /*
- * FUN_0F435: palette. Saves the shadow palette's 300h colour bytes (g_E7E8) in g_E7E6.
+ * FUN_0F435: palette. Saves the shadow palette's 300h colour bytes (palette_seg) in saved_palette_seg.
  * No arguments. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_0F435(void)
 {
-    FUN_10336((void _seg *)g_E7E6 + (void near *)0,
-              (void _seg *)g_E7E8 + (void near *)0, 0x300);
+    FUN_10336((void _seg *)saved_palette_seg + (void near *)0,
+              (void _seg *)palette_seg + (void near *)0, 0x300);
 }
 
 /*
  * FUN_0F454: palette. Restores the shadow palette's colours from the copy FUN_0F435 saved in
- * g_E7E6 and flags all 256 entries for the DAC. No arguments. Returns nothing. Changes AX, BX,
+ * saved_palette_seg and flags all 256 entries for the DAC. No arguments. Returns nothing. Changes AX, BX,
  * CX, DX, ES (C convention).
  */
 void far FUN_0F454(void)
 {
-    FUN_10336((void _seg *)g_E7E8 + (void near *)0,
-              (void _seg *)g_E7E6 + (void near *)0, 0x300);
+    FUN_10336((void _seg *)palette_seg + (void near *)0,
+              (void _seg *)saved_palette_seg + (void near *)0, 0x300);
     FUN_0F3BB(0, 255);
 }
 
@@ -248,7 +248,7 @@ void far FUN_0F480(register int first, register int count, void *source)
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    FUN_10336((void _seg *)g_E7E8 + (void near *)(first * 3),
+    FUN_10336((void _seg *)palette_seg + (void near *)(first * 3),
               (void _seg *)data_seg + (void near *)source, count * 3);
     FUN_0F3BB(first, first + count - 1);
 }
@@ -397,9 +397,9 @@ void far FUN_0F733(int first, register int count, int r1, int g1, int b1, int r2
         green = (g2 - g1) * i / (count - 1) + g1;
         blue = (b2 - b1) * i / (count - 1) + b1;
         pos = (first + i) * 3;
-        FUN_07A68(g_E7E8, pos, red);
-        FUN_07A68(g_E7E8, pos + 1, green);
-        FUN_07A68(g_E7E8, pos + 2, blue);
+        FUN_07A68(palette_seg, pos, red);
+        FUN_07A68(palette_seg, pos + 1, green);
+        FUN_07A68(palette_seg, pos + 2, blue);
     }
     FUN_0F3BB(first, first + count - 1);
 }

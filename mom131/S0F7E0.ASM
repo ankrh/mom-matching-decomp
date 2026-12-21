@@ -2,14 +2,14 @@
 ; The VGA palette: loading the shadow palette into the DAC, whole or faded toward black or a
 ; colour, colour cycling straight to the DAC, the colour-remap tables, and a picture's palette.
 ;
-; The shadow palette (S0F190.C) lives in segment g_E7E8: DAC_BYTES bytes of red, green, blue
+; The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of red, green, blue
 ; (0-63 each) for the 256 DAC entries, then at PAL_FLAGS one flag byte per entry, nonzero where
 ; the entry has changed since the DAC was last loaded. The routines that write the DAC write only
 ; the flagged entries (the cycling ones a range) and then clear every flag.
 
         INCLUDE HARDWARE.INC
 
-; The shadow palette's segment (g_E7E8)
+; The shadow palette's segment (palette_seg)
 PAL_FLAGS       EQU     DAC_BYTES       ; offset of the flag bytes, one per DAC entry
 PAL_RETRACE_ENTRIES EQU 80h             ; DAC entries written in one vertical retrace
 PAL_PERCENT_MAX EQU     100             ; a fade's percent: 0 the palette as it is, 100 all target
@@ -30,8 +30,8 @@ PALR_FRAMES     EQU     08h             ; frame n's record (n from 1) at 4 * (n 
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
-        EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _palette_seg:WORD                    ; segment of the shadow palette
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
 _DATA   ENDS
 
@@ -112,7 +112,7 @@ pal_frame       EQU     <word ptr [bp+8]>       ; FUN_0FE29: frame being drawn, 
 
 ; void far FUN_0F818(void)
 ;
-; Loads the shadow palette (g_E7E8) into the DAC: writes each entry whose flag is set, at most
+; Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most
 ; PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not
 ; show as snow, then clears all 256 flags.
 ;
@@ -125,7 +125,7 @@ _FUN_0F818 PROC FAR
         push    ds
 
         ; DS:SI = the colours, DS:DI = the flags, BX = the entry, CX = writes left before a wait
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, 0
         mov     bx, 0
@@ -190,7 +190,7 @@ _FUN_0F818 ENDP
 
 ; void far FUN_0F878(int percent)
 ;
-; Fades the DAC toward black: writes each flagged entry of the shadow palette (g_E7E8) as its
+; Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its
 ; colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.
 ; The shadow palette keeps its colours. percent ([bp+6]) 0 or less loads the palette as it is
 ; (FUN_0F818); 100 or more (unsigned, so a negative percent too) writes the entries black.
@@ -220,7 +220,7 @@ _FUN_0F878 PROC FAR
 
         ; DS:SI = the colours, DS:DI = the flags, BL = the share, BH = the entry,
         ; CX = writes left before a wait
-        mov     dx, word ptr _g_E7E8
+        mov     dx, word ptr _palette_seg
         mov     ds, dx
         mov     si, 0
         mov     bl, al
@@ -293,7 +293,7 @@ L0F8F6:
 
         ; Full fade: DS:DI = the flags, BX = the entry, CX = writes left before a wait
 L0F900:
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, 0
         mov     bx, 0
@@ -358,7 +358,7 @@ _FUN_0F878 ENDP
 
 ; void far FUN_0F95C(int percent, int red, int green, int blue)
 ;
-; Fades the DAC toward a colour: writes entries 1 to 255 of the shadow palette (g_E7E8) as their
+; Fades the DAC toward a colour: writes entries 1 to 255 of the shadow palette (palette_seg) as their
 ; colour times (100 - percent) / 100 plus red, green, blue times percent / 100, 128 entries per
 ; vertical retrace, and clears all the flags. The shadow palette keeps its colours. Entry n is
 ; written if entry n + 2's flag is set (n = 254 and 255 test the two bytes after the flags).
@@ -427,7 +427,7 @@ L0F976:
         mov     bh, 1
         mov     di, PAL_FLAGS + 3
         mov     cx, 0
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
 
         ; Batch used up: wait for the end of any retrace, then for the next to begin
@@ -496,7 +496,7 @@ L0FA25:
 
         ; Full fade: DS:DI = the flags, BX = the entry, CX = writes left before a wait
 L0FA2F:
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     bx, 0
         mov     di, PAL_FLAGS
@@ -562,7 +562,7 @@ _FUN_0F95C ENDP
 
 ; void far FUN_0FA92(int first, int count, int step)
 ;
-; Colour cycling: writes the shadow palette's (g_E7E8) entries first to first + count - 1 to the
+; Colour cycling: writes the shadow palette's (palette_seg) entries first to first + count - 1 to the
 ; DAC rotated up by step: the colour of entry first + i goes to DAC entry
 ; first + (i + step) mod count. The shadow palette keeps its colours, so each call gives the
 ; cycle's position anew. Writes the part that moves up after one start of a vertical retrace and
@@ -607,7 +607,7 @@ _FUN_0FA92 PROC FAR
         mov     word ptr cs_lower_src, ax
 
         ; DS:SI = the upper part's colours (3 bytes each), BX = its first entry, CX = its count
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, word ptr cs_upper_src
         mov     ax, si
@@ -703,7 +703,7 @@ _FUN_0FA92 ENDP
 
 ; void far FUN_0FB64(int first, int count, int step)
 ;
-; Colour cycling back and forth: writes the shadow palette's (g_E7E8) entries first to
+; Colour cycling back and forth: writes the shadow palette's (palette_seg) entries first to
 ; first + count - 1 to the DAC as a window step entries along the range played forward, then
 ; backward, then forward again: with k = i + step mod (2 * count), DAC entry first + i gets the
 ; colour of entry first + k for k < count, first + 2 * count - 1 - k for k < 2 * count, else
@@ -738,7 +738,7 @@ _FUN_0FB64 PROC FAR
 
         ; DI = i, BX = DAC entry first + i, CX = entries left, DS = the shadow palette
         mov     di, 0
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
 
         ; Wait for the end of any retrace, then for the next to begin
@@ -811,9 +811,9 @@ _FUN_0FB64 ENDP
 ; void far FUN_0FBF9(int table, int red, int green, int blue, int percent)
 ;
 ; Game logic (no hardware): builds colour-remap table `table` ([bp+6]), the 256 bytes at segment
-; g_E7E4 + 16 * table, which maps each colour to the palette entry nearest that colour faded
+; remap_tables_seg + 16 * table, which maps each colour to the palette entry nearest that colour faded
 ; percent ([bp+0Eh]) of the way toward red ([bp+8]), green ([bp+0Ah]), blue ([bp+0Ch]), from the
-; shadow palette (g_E7E8). Nearest is the least squared distance among entries within 20 of the
+; shadow palette (palette_seg). Nearest is the least squared distance among entries within 20 of the
 ; colour in each of red, green and blue; entry 0 where none is.
 ; With percent between 1 and 99, only the colours flagged in the shadow palette get a new byte,
 ; and only flagged entries are candidates. With percent 0 or less the table becomes the identity;
@@ -869,10 +869,10 @@ L0FC2A:
         shl     bx, 1
         shl     bx, 1
         shl     bx, 1
-        mov     ax, word ptr _g_E7E4
+        mov     ax, word ptr _remap_tables_seg
         add     ax, bx
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     word ptr cs:L0F810, 0
 L0FC83:
@@ -976,7 +976,7 @@ L0FD6B:
         shl     ax, 1
         shl     ax, 1
         shl     ax, 1
-        add     ax, word ptr _g_E7E4
+        add     ax, word ptr _remap_tables_seg
         mov     es, ax
         mov     di, 0
         mov     al, 0
@@ -997,10 +997,10 @@ L0FD8F:
         shl     bx, 1
         shl     bx, 1
         shl     bx, 1
-        mov     ax, word ptr _g_E7E4
+        mov     ax, word ptr _remap_tables_seg
         add     ax, bx
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     word ptr cs:L0F804, 0
         mov     word ptr cs:L0F806, 2710h
@@ -1064,7 +1064,7 @@ _FUN_0FBF9 ENDP
 
 ; void far FUN_0FE29(unsigned pic, int frame)
 ;
-; Copies a picture's palette into the shadow palette (g_E7E8) and flags the entries it sets, for
+; Copies a picture's palette into the shadow palette (palette_seg) and flags the entries it sets, for
 ; FUN_0F818 to load. Called for pictures whose header has a palette record (PIC_PALETTE nonzero).
 ; pic ([bp+6]) is the segment of the picture's header; frame ([bp+8]), from 0, picks the colours:
 ; frame 0, or any frame of a picture without per-frame colours, takes the record's own colours,
@@ -1087,7 +1087,7 @@ _FUN_0FE29 PROC FAR
         ; DS = the picture's header, ES = the shadow palette, CX = frame
         mov     cx, pal_frame
         mov     ax, pal_pic
-        mov     dx, word ptr _g_E7E8
+        mov     dx, word ptr _palette_seg
         mov     ds, ax
         mov     es, dx
 

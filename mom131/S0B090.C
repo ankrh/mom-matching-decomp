@@ -16,21 +16,21 @@
  * FUN_0B89D selects a rectangle drawing operation by mode.
  */
 #include "MOM.H"
-int g_E7DC;
-int g_E7DE;
-int g_E7E0;
-int g_E7E2;
-int g_E7E4;
-int g_E7E6;
-int g_E7E8;
-char g_E7EA[16];
-int g_E7FA;
-int g_E7FC;
-int g_E7FE;
-int g_76DA = 0;
-int g_76DC = 0;
-int g_76DE = 0x13F;
-int g_76E0 = 199;
+int emm_required_kb;
+int emm_animation_seg;
+int palette_flags_seg;
+int remap_specs_seg;
+int remap_tables_seg;
+int saved_palette_seg;
+int palette_seg;
+char font_file_name[16];
+int grey_remap_seg;
+int palette_data_seg;
+int palette_buffer_seg;
+int clip_left = 0;
+int clip_top = 0;
+int clip_right = 0x13F;
+int clip_bottom = 199;
 void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)
 {
     FUN_0797C();
@@ -68,21 +68,21 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
 void far FUN_0B188(char *name)
 {
     int i;
-    strcpy(g_E7EA, name);
+    strcpy(font_file_name, name);
     fonts_seg = ((int (far *)(char *, int))FUN_0824A)(name, 0);
     (&fonts_seg)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
-    g_E7FE = FUN_07B8F(0x15c);
-    g_E7E8 = FUN_07B8F(0x40);
-    g_E7E0 = g_E7E8 + 0x30;
-    g_E7E6 = FUN_07B8F(0x30);
-    g_E7E4 = FUN_07B8F(0x180);
-    (&g_E7DC)[1] = FUN_07B8F(2);
-    g_E7FA = FUN_07B8F(0x60);
+    palette_buffer_seg = FUN_07B8F(0x15c);
+    palette_seg = FUN_07B8F(0x40);
+    palette_flags_seg = palette_seg + 0x30;
+    saved_palette_seg = FUN_07B8F(0x30);
+    remap_tables_seg = FUN_07B8F(0x180);
+    (&emm_required_kb)[1] = FUN_07B8F(2);
+    grey_remap_seg = FUN_07B8F(0x60);
     FUN_0F129();
     for (i = 0; i < 0x300; i++)
-        FUN_07A68(g_E7E8, i, 0);
+        FUN_07A68(palette_seg, i, 0);
     for (i = 0; i < 0x100; i++)
-        FUN_07A68(g_E7E0, i, 1);
+        FUN_07A68(palette_flags_seg, i, 1);
 }
 
 void far FUN_0B250(int a, int b, int c, int d)
@@ -95,41 +95,41 @@ void far FUN_0B250(int a, int b, int c, int d)
     if (p4 > 199) p4 = 199;
     if (p1 > p3) { t = p3; p3 = p1; p1 = t; }
     if (p2 > p4) { t = p4; p4 = p2; p2 = t; }
-    g_76DA = p1;
-    g_76DE = p3;
-    g_76DC = p2;
-    g_76E0 = p4;
+    clip_left = p1;
+    clip_right = p3;
+    clip_top = p2;
+    clip_bottom = p4;
 }
 
 void far FUN_0B2A7(void)
 {
-    g_76DA = 0;
-    g_76DE = 319;
-    g_76DC = 0;
-    g_76E0 = 199;
+    clip_left = 0;
+    clip_right = 319;
+    clip_top = 0;
+    clip_bottom = 199;
 }
 
 int far FUN_0B2C4(int a, int b, int p3, int p4, int p5)
 {
     register int p1 = a, p2 = b;
-    if (p3 < g_76DA) return 0;
-    if (p1 > g_76DE) return 0;
-    if (p4 < g_76DC) return 0;
-    if (p2 > g_76E0) return 0;
-    if (p1 < g_76DA) p1 = g_76DA;
-    if (p2 < g_76DC) p2 = g_76DC;
-    if (p3 > g_76DE) p3 = g_76DE;
-    if (p4 > g_76E0) p4 = g_76E0;
+    if (p3 < clip_left) return 0;
+    if (p1 > clip_right) return 0;
+    if (p4 < clip_top) return 0;
+    if (p2 > clip_bottom) return 0;
+    if (p1 < clip_left) p1 = clip_left;
+    if (p2 < clip_top) p2 = clip_top;
+    if (p3 > clip_right) p3 = clip_right;
+    if (p4 > clip_bottom) p4 = clip_bottom;
     FUN_0B9E0(p1, p2, p3, p4, p5);
 }
 
 int far FUN_0B340(int a, int b, int color)
 {
     register int x = a, y = b;
-    if (x < g_76DA) return 0;
-    if (x > g_76DE) return 0;
-    if (y < g_76DC) return 0;
-    if (y > g_76E0) return 0;
+    if (x < clip_left) return 0;
+    if (x > clip_right) return 0;
+    if (y < clip_top) return 0;
+    if (y > clip_bottom) return 0;
     FUN_0BAE4(x, y, color);
 }
 
@@ -153,18 +153,18 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
     clipped = 0;
     skip = 0;
     if (x1 == x2) {
-        if (x1 < g_76DA || x2 > g_76DE) {
+        if (x1 < clip_left || x2 > clip_right) {
             clipped = 1;
         } else {
             if (y2 < y1) {
                 ty = y2; y2 = y1; y1 = ty;
                 phase = len - 1 - phase;
             }
-            if (y2 < g_76DC || y1 > g_76E0) {
+            if (y2 < clip_top || y1 > clip_bottom) {
                 clipped = 1;
             } else {
-                if (y1 < g_76DC) y1 = g_76DC;
-                if (y2 > g_76E0) y2 = g_76E0;
+                if (y1 < clip_top) y1 = clip_top;
+                if (y2 > clip_bottom) y2 = clip_bottom;
             }
         }
     } else {
@@ -175,36 +175,36 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
         }
         dy = (long)y2 - (long)y1;
         dx = (long)x2 - (long)x1;
-        if (x1 < g_76DA) {
-            skip = g_76DA - x1;
-            y1 = dy * (long)(g_76DA - x1) / dx + y1;
-            x1 = g_76DA;
+        if (x1 < clip_left) {
+            skip = clip_left - x1;
+            y1 = dy * (long)(clip_left - x1) / dx + y1;
+            x1 = clip_left;
         }
         if (x1 > x2) {
             clipped = 1;
         } else {
-            if (x2 > g_76DE) {
-                y2 = dy * (long)(g_76DE - x1) / dx + y1;
-                x2 = g_76DE;
+            if (x2 > clip_right) {
+                y2 = dy * (long)(clip_right - x1) / dx + y1;
+                x2 = clip_right;
             }
             if (x2 < x1) clipped = 1;
         }
     }
     if (y1 == y2) {
-        if (y1 < g_76DC || y2 > g_76E0) {
+        if (y1 < clip_top || y2 > clip_bottom) {
             clipped = 1;
         } else {
             if (x2 < x1) {
                 tx = x2; x2 = x1; x1 = tx;
             }
-            if (x2 < g_76DA || x1 > g_76DE) {
+            if (x2 < clip_left || x1 > clip_right) {
                 clipped = 1;
             } else {
-                if (x1 < g_76DA) {
-                    skip = g_76DA - x1;
-                    x1 = g_76DA;
+                if (x1 < clip_left) {
+                    skip = clip_left - x1;
+                    x1 = clip_left;
                 }
-                if (x2 > g_76DE) x2 = g_76DE;
+                if (x2 > clip_right) x2 = clip_right;
             }
         }
     } else {
@@ -214,16 +214,16 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
         }
         dx = (long)x2 - (long)x1;
         dy = (long)y2 - (long)y1;
-        if (y1 < g_76DC) {
-            x1 = dx * (long)(g_76DC - y1) / dy + x1;
-            y1 = g_76DC;
+        if (y1 < clip_top) {
+            x1 = dx * (long)(clip_top - y1) / dy + x1;
+            y1 = clip_top;
         }
         if (y1 > y2) {
             clipped = 1;
         } else {
-            if (y2 > g_76E0) {
-                x2 = dx * (long)(g_76E0 - y1) / dy + x1;
-                y2 = g_76E0;
+            if (y2 > clip_bottom) {
+                x2 = dx * (long)(clip_bottom - y1) / dy + x1;
+                y2 = clip_bottom;
             }
             if (y2 < y1) clipped = 1;
         }

@@ -12,7 +12,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _g_78B4
         db      0, 0                            ; unused
 _g_78B4 db      SC_MAP_PLANE0, SC_MAP_PLANE1, SC_MAP_PLANE2, SC_MAP_PLANE3 ; planes 0 to 3
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S17A00_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -746,7 +746,7 @@ _FUN_17E33 ENDP
 ; void far FUN_17FAF(same arguments as FUN_17E33)
 ;
 ; Draws as FUN_17E33 does, except that a bitmap colour E8h-FFh replaces the pixel beneath by its
-; entry in colour-remap table (colour - E8h) at g_E7E4 (shadows, tints): for that each column
+; entry in colour-remap table (colour - E8h) at remap_tables_seg (shadows, tints): for that each column
 ; also selects its plane for reading. Its arguments are FUN_17E33's, at the same stack slots.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and columns ([bp+0Ah], to 0); saves SI,
@@ -908,7 +908,7 @@ L180D8:
         jmp     short L18109
         db      90h                             ; TASM's pad after a short forward jump
 
-        ; Remap colour: DS = its table, g_E7E4 + (colour - E8h) * 16 paragraphs (256 bytes);
+        ; Remap colour: DS = its table, remap_tables_seg + (colour - E8h) * 16 paragraphs (256 bytes);
         ; replace the pixel beneath by its entry in the table
 L180DD:
         sub     al, 0E8h
@@ -922,7 +922,7 @@ L180DD:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax

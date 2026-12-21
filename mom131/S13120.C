@@ -10,7 +10,7 @@
    FUN_1387D: replaces every nonzero picture pixel with a supplied byte.
    FUN_138DC: reads a picture header and loads its palette when the header indicates one.
    FUN_13913: draws the next picture frame at (p1, p2), advancing its frame and loading its palette if present.
-   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to g_76DA..g_76E0 (FUN_16452,
+   FUN_13A01: draws a picture's next animation frame at (p1, p2) clipped to clip_left..clip_bottom (FUN_16452,
      FUN_16687 or FUN_16980), advancing its frame; returns 0 if wholly off-clip.
    FUN_13BBB: advances a picture's animation and decodes its frames into a destination segment.
    FUN_13D2C: masks and wraps a value using picture header bounds, then stores it in the header.
@@ -25,7 +25,7 @@
    FUN_14F38: draws a picture along a line between two points using its height to form a quadrilateral.
    FUN_15073: computes the four corners of a p2 x p3 box at (*p4, *p5) rotated by angle p1 about its centre (FUN_17CFB/FUN_17D89).
    FUN_152D2: draws a picture at the given coordinates using its header dimensions.
-   FUN_1530B: draws a picture at the given coordinates, clipped to g_76DA..g_76E0.
+   FUN_1530B: draws a picture at the given coordinates, clipped to clip_left..clip_bottom.
    FUN_15438: copies nonzero pixels from a picture onto another, clipped to its bounds.
    FUN_155A0: copies zero pixels from a picture onto another, clipped to its bounds.
    FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
@@ -36,11 +36,11 @@
    FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
-   FUN_15C35: advances g_E7DE's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
+   FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of g_E860 entry g_E870 into page 1 (error 16 if over 64K) and draws it with FUN_113FE.
    FUN_15DA3: loads entry g_E870 of LBX file g_E860, skipping skip bytes and at most max_size, into
    EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
-   FUN_15F16: reads the word at offset 4 in the picture referenced by g_E7DE.
-   FUN_15F2C: writes the word at offset 4 in the picture referenced by g_E7DE.
+   FUN_15F16: reads the word at offset 4 in the picture referenced by emm_animation_seg.
+   FUN_15F2C: writes the word at offset 4 in the picture referenced by emm_animation_seg.
    FUN_15F44: reads a word from a picture header or from its associated file.
    FUN_15FD4: calls FUN_07A68 with offset 8 and value 1.
    FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
@@ -537,8 +537,8 @@ void far FUN_13913(register int p1, register int p2, int p3)
 
 /*
  * FUN_13A01: game logic. As FUN_13913, draws picture p3's ([bp+0Ah]) next frame at screen
- * column p1 ([bp+6]), row p2 ([bp+8]) and moves word 4 on, but clipped to the window g_76DA,
- * g_76DC to g_76DE, g_76E0: by FUN_16452, or FUN_16687 if it has remap colours, for a picture in
+ * column p1 ([bp+6]), row p2 ([bp+8]) and moves word 4 on, but clipped to the window clip_left,
+ * clip_top to clip_right, clip_bottom: by FUN_16452, or FUN_16687 if it has remap colours, for a picture in
  * conventional memory, by FUN_16980 for one in EMS. Returns 0, without moving the frame on, if
  * the picture lies wholly outside the window; otherwise AX is what the drawing routine left.
  * Changes AX, BX, CX, DX (C convention); the assembly saves ES.
@@ -549,29 +549,29 @@ int far FUN_13A01(int p1, int p2, int p3)
     struct Picture_Header header;
     register int x, y;
 
-    if (p1 > g_76DE) return 0;
-    if (p2 > g_76E0) return 0;
+    if (p1 > clip_right) return 0;
+    if (p2 > clip_bottom) return 0;
     FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
     x2 = p1 + header.width - 1;
-    if (x2 < g_76DA) return 0;
+    if (x2 < clip_left) return 0;
     y2 = p2 + header.height - 1;
-    if (y2 < g_76DC) return 0;
-    if (p1 >= g_76DA) {
+    if (y2 < clip_top) return 0;
+    if (p1 >= clip_left) {
         skipx = 0;
         x = p1;
     } else {
-        skipx = g_76DA - p1;
-        x = g_76DA;
+        skipx = clip_left - p1;
+        x = clip_left;
     }
-    if (p2 >= g_76DC) {
+    if (p2 >= clip_top) {
         skipy = 0;
         y = p2;
     } else {
-        skipy = g_76DC - p2;
-        y = g_76DC;
+        skipy = clip_top - p2;
+        y = clip_top;
     }
-    w = (x2 < g_76DE ? x2 : g_76DE) - x + 1;
-    h = (y2 < g_76E0 ? y2 : g_76E0) - y + 1;
+    w = (x2 < clip_right ? x2 : clip_right) - x + 1;
+    h = (y2 < clip_bottom ? y2 : clip_bottom) - y + 1;
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
@@ -804,9 +804,9 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
  * width p11 ([bp+1Ah]), mapped onto the quadrilateral with corners (p1, p2), (p3, p4), (p5, p6),
  * (p7, p8) ([bp+6] to [bp+14h]; corner 1 takes the bitmap's top left, then clockwise): sorts the
  * corners by x and draws up to three vertical strips between them in 8.8 fixed-point steps,
- * clipped to columns g_76DA to g_76DE, with FUN_17E33, or FUN_17FAF if the bitmap has the remap
- * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window g_76DA, g_76DC to
- * g_76DE, g_76E0; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
+ * clipped to columns clip_left to clip_right, with FUN_17E33, or FUN_17FAF if the bitmap has the remap
+ * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window clip_left, clip_top to
+ * clip_right, clip_bottom; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
  * convention).
  */
 int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
@@ -850,7 +850,7 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             }
         }
     }
-    if (x[0] > g_76DE || x[3] < g_76DA || ymin > g_76E0 || ymax < g_76DC) return 0;
+    if (x[0] > clip_right || x[3] < clip_left || ymin > clip_bottom || ymax < clip_top) return 0;
     if (x[0] == x[1]) {
         if (y[0] > y[1]) {
             FUN_102E1(&x[0], &x[1]);
@@ -921,15 +921,15 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             v0 += w / 256 * sa;
             w = w % 256;
         }
-        if (x[2] >= g_76DA && x[0] <= g_76DE) {
-            skip = g_76DA - x[0] - 1;
-            if (g_76DE < x[2]) width = g_76DE - x[0] + 1;
+        if (x[2] >= clip_left && x[0] <= clip_right) {
+            skip = clip_left - x[0] - 1;
+            if (clip_right < x[2]) width = clip_right - x[0] + 1;
             if (mono == 0)
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
-                          u, sa, v0, v, sb, w, sa, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
-                          u, sa, v0, v, sb, w, sa, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
         }
     } else {
         col = x[0];
@@ -1039,15 +1039,15 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
             v0 += w / 256 * wb;
             w = w % 256;
         }
-        if (x[1] >= g_76DA && x[0] <= g_76DE) {
-            skip = g_76DA - x[0] - 1;
-            if (g_76DE < x[1]) width = g_76DE - x[0] + 1;
+        if (x[1] >= clip_left && x[0] <= clip_right) {
+            skip = clip_left - x[0] - 1;
+            if (clip_right < x[1]) width = clip_right - x[0] + 1;
             if (mono == 0)
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
         col = x[1];
         width = x[2] - x[1] + 1;
@@ -1115,15 +1115,15 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 u = u % 256;
             }
         }
-        if (x[2] >= g_76DA && x[1] <= g_76DE) {
-            skip = g_76DA - x[1] - 1;
-            if (g_76DE < x[2]) width = g_76DE - x[1] + 1;
+        if (x[2] >= clip_left && x[1] <= clip_right) {
+            skip = clip_left - x[1] - 1;
+            if (clip_right < x[2]) width = clip_right - x[1] + 1;
             if (mono == 0)
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
         col = x[2];
         width = x[3] - x[2] + 1;
@@ -1190,15 +1190,15 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
                 u = u % 256;
             }
         }
-        if (x[3] >= g_76DA && x[2] <= g_76DE) {
-            skip = g_76DA - x[2] - 1;
-            if (g_76DE < x[3]) width = g_76DE - x[2] + 1;
+        if (x[3] >= clip_left && x[2] <= clip_right) {
+            skip = clip_left - x[2] - 1;
+            if (clip_right < x[3]) width = clip_right - x[2] + 1;
             if (mono == 0)
                 FUN_17E33(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
             else
                 FUN_17FAF(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, g_76DA * 80, (g_76DE + 1) * 80);
+                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
         }
     }
 }
@@ -1280,28 +1280,28 @@ void far FUN_152D2(int p1, int p2, register int p3)
 
 /*
  * FUN_1530B: game logic. Draws bitmap p3 ([bp+0Ah]) at screen column p1 ([bp+6], kept in SI),
- * row p2 ([bp+8], kept in DI) of the page at draw_page_seg, clipped to the window g_76DA, g_76DC to
- * g_76DE, g_76E0 (FUN_171E3). Returns 0 if it lies wholly outside the window; otherwise AX is
+ * row p2 ([bp+8], kept in DI) of the page at draw_page_seg, clipped to the window clip_left, clip_top to
+ * clip_right, clip_bottom (FUN_171E3). Returns 0 if it lies wholly outside the window; otherwise AX is
  * left from FUN_171E3. Changes AX, BX, CX, DX, ES (C convention).
  */
 int far FUN_1530B(register int p1, register int p2, int p3)
 {
     int x2, y2, skip, width, height, skipx, skipy, x, y, h, w, start;
-    if (p1 > g_76DE) return 0;
-    if (p2 > g_76E0) return 0;
+    if (p1 > clip_right) return 0;
+    if (p2 > clip_bottom) return 0;
     width = FUN_07A3D(p3, 0);
     height = FUN_07A3D(p3, 2);
     x2 = p1 + width - 1;
-    if (x2 < g_76DA) return 0;
+    if (x2 < clip_left) return 0;
     y2 = p2 + height - 1;
-    if (y2 < g_76DC) return 0;
-    if (p1 >= g_76DA) { skipx = 0; x = p1; }
-    else { skipx = g_76DA - p1; x = g_76DA; }
-    if (p2 >= g_76DC) { skipy = 0; y = p2; }
-    else { skipy = g_76DC - p2; y = g_76DC; }
-    w = (x2 < g_76DE ? x2 : g_76DE) - x + 1;
+    if (y2 < clip_top) return 0;
+    if (p1 >= clip_left) { skipx = 0; x = p1; }
+    else { skipx = clip_left - p1; x = clip_left; }
+    if (p2 >= clip_top) { skipy = 0; y = p2; }
+    else { skipy = clip_top - p2; y = clip_top; }
+    w = (x2 < clip_right ? x2 : clip_right) - x + 1;
     if (w > width) w = width;
-    h = (y2 < g_76E0 ? y2 : g_76E0) - y + 1;
+    h = (y2 < clip_bottom ? y2 : clip_bottom) - y + 1;
     if (h > height) h = height;
     start = skipx * height + skipy + 16;
     skip = height - h;
@@ -1597,7 +1597,7 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
  * FUN_15BC0: game logic. Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6],
  * near) in g_E860 and the entry p2 ([bp+8]) in g_E870, loads the entry's first 3FACh bytes into
  * EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
- * at segment g_E7DE (FUN_095DC), and points that header at the data: handle vga_file_handle at 0Ah,
+ * at segment emm_animation_seg (FUN_095DC), and points that header at the data: handle vga_file_handle at 0Ah,
  * offset 0 at 0Ch. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_15BC0(char * p1, int p2)
@@ -1605,14 +1605,14 @@ void far FUN_15BC0(char * p1, int p2)
     strcpy(g_E860, p1);
     g_E870 = p2;
     FUN_15DA3(0L, 0x3facL, 0);
-    FUN_095DC(0, g_E7DE, 0L, 16, vga_file_handle);
-    FUN_07A7D(g_E7DE, 10, vga_file_handle);
-    FUN_07A7D(g_E7DE, 12, 0);
+    FUN_095DC(0, emm_animation_seg, 0L, 16, vga_file_handle);
+    FUN_07A7D(emm_animation_seg, 10, vga_file_handle);
+    FUN_07A7D(emm_animation_seg, 12, 0);
 }
 
 /*
  * FUN_15C35: game logic, through EMS and file routines. Draws the next frame of the animation
- * FUN_15BC0 opened and moves g_E7DE's frame (word 4) on, back to the loop frame after the last;
+ * FUN_15BC0 opened and moves emm_animation_seg's frame (word 4) on, back to the loop frame after the last;
  * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
  * from the frame table in EMS handle vga_file_handle (FUN_095DC), loads the frame's bytes from the LBX
  * entry into EMS from page 1 (FUN_15DA3; error 16 through FUN_0919A if over 64K), points the
@@ -1629,14 +1629,14 @@ void far FUN_15C35(void)
     long end;
     long size;
 
-    frame = FUN_07A3D(g_E7DE, 4);
+    frame = FUN_07A3D(emm_animation_seg, 4);
     next = frame + 1;
-    if (FUN_07A3D(g_E7DE, 6) <= next)
-        FUN_07A7D(g_E7DE, 4, FUN_07A3D(g_E7DE, 8));
+    if (FUN_07A3D(emm_animation_seg, 6) <= next)
+        FUN_07A7D(emm_animation_seg, 4, FUN_07A3D(emm_animation_seg, 8));
     else
-        FUN_07A7D(g_E7DE, 4, next);
-    if (FUN_07A3D(g_E7DE, 14))
-        FUN_0FE29(g_E7DE, frame);
+        FUN_07A7D(emm_animation_seg, 4, next);
+    if (FUN_07A3D(emm_animation_seg, 14))
+        FUN_0FE29(emm_animation_seg, frame);
     FUN_095DC(&start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
     FUN_095DC(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     size = end - start;
@@ -1645,7 +1645,7 @@ void far FUN_15C35(void)
     page = 0x4000L;
     FUN_0965B((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
     FUN_15DA3(start, size, 1);
-    FUN_113FE(0, 0, g_E7DE, frame);
+    FUN_113FE(0, 0, emm_animation_seg, frame);
     FUN_0965B((int)&start, 0, frame * 4 + 0x12, 4, vga_file_handle);
 }
 
@@ -1704,21 +1704,21 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
 }
 
 /*
- * FUN_15F16: game logic. Returns in AX the next frame (word 4) of the animation at g_E7DE. No
+ * FUN_15F16: game logic. Returns in AX the next frame (word 4) of the animation at emm_animation_seg. No
  * arguments. Changes AX, BX, CX, DX, ES (C convention).
  */
 int far FUN_15F16(void)
 {
-    return FUN_07A3D(g_E7DE, 4);
+    return FUN_07A3D(emm_animation_seg, 4);
 }
 
 /*
- * FUN_15F2C: game logic. Sets the next frame (word 4) of the animation at g_E7DE to p1
+ * FUN_15F2C: game logic. Sets the next frame (word 4) of the animation at emm_animation_seg to p1
  * ([bp+6]). Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_15F2C(int p1)
 {
-    FUN_07A7D(g_E7DE, 4, p1);
+    FUN_07A7D(emm_animation_seg, 4, p1);
 }
 
 /*

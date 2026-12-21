@@ -1117,10 +1117,10 @@ extern int text_field_active;
 extern int text_field_control;
 extern int list_color_set_2;
 extern int list_hover_selects;
-extern int g_76DA;
-extern int g_76DC;
-extern int g_76DE;
-extern int g_76E0;
+extern int clip_left;
+extern int clip_top;
+extern int clip_right;
+extern int clip_bottom;
 extern int draw_page_seg;
 extern int recorder_buffer_seg;
 extern int recorder_max_entries;
@@ -3143,9 +3143,9 @@ extern int emm_ready, yo_moma_handle, found_emm_reserved, vga_file_handle;
 extern char g_E5F2[];
 extern int emm_data_handle, emm_data_used, emm_overlay_handle, saved_emm_data_used;
 /* S0B090.C */
-extern int g_E7FE, g_E7FC, g_E7FA;
-extern char g_E7EA[];
-extern int g_E7E8, g_E7E6, g_E7E4, g_E7E2, g_E7E0, g_E7DE, g_E7DC;
+extern int palette_buffer_seg, palette_data_seg, grey_remap_seg;
+extern char font_file_name[];
+extern int palette_seg, saved_palette_seg, remap_tables_seg, remap_specs_seg, palette_flags_seg, emm_animation_seg, emm_required_kb;
 /* S0C540.C */
 extern int color_sets_seg, g_E826, cursor_shapes_seg;
 extern char g_E822[];

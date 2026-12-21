@@ -17,7 +17,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         PUBLIC  _g_78A4
 _g_78A4 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S16440_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -441,7 +441,7 @@ _FUN_16452 ENDP
 ; Draws a frame as FUN_16452 does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
 ; of colour E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn as itself:
 ; it recolours the pixel already on the page through colour-remap table (colour - E8h), the
-; 256-byte table at segment g_E7E4 + 16 * that number. So each column also selects its plane
+; 256-byte table at segment remap_tables_seg + 16 * that number. So each column also selects its plane
 ; for reading, in the graphics controller. FUN_13A01 calls it for pictures with remap colours.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -692,7 +692,7 @@ L167FB:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at g_E7E4 + 16 * its number, read from DGROUP;
+        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L16801:
         sub     al, 0E8h
@@ -706,7 +706,7 @@ L16801:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -892,7 +892,7 @@ L16913:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -916,7 +916,7 @@ L1693E:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
 L1695B:
         dec     bx

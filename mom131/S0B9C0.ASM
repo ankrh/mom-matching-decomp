@@ -21,9 +21,9 @@ FIX_HALF        EQU     80h                     ; 0.5
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment the drawing routines write to
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
-        EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette, DAC_BYTES bytes
-        EXTRN   _g_E7FA:WORD                    ; segment of FUN_0C0C3's grey remap table, 256 bytes
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _palette_seg:WORD                    ; segment of the shadow palette, DAC_BYTES bytes
+        EXTRN   _grey_remap_seg:WORD                    ; segment of FUN_0C0C3's grey remap table, 256 bytes
         EXTRN   _left_plane_masks:WORD                    ; map-mask bits of planes n to 3: a span's left byte
         EXTRN   _right_plane_masks:WORD                    ; map-mask bits of planes 0 to n: a span's right byte
         EXTRN   _plane_masks:WORD                    ; map-mask bit of plane n
@@ -914,7 +914,7 @@ rm_base         EQU     <[bp+0Eh]>              ; FUN_0C0C3: the first of the 16
 ; void far FUN_0BEC6(int x1, int y1, int x2, int y2, int table)
 ;
 ; Remaps the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; draw_page_seg points at through colour-remap table [bp+0Eh] of g_E7E4: a pixel of colour c becomes
+; draw_page_seg points at through colour-remap table [bp+0Eh] of remap_tables_seg: a pixel of colour c becomes
 ; byte c of the table (modes 3 and 15 of FUN_0B89D). It works a plane at a time, selecting it for
 ; both reading (the read map) and writing (the map mask), and reads, looks up and writes back each
 ; of the plane's bytes in the rectangle. It keeps the planes' spans in the CS variables
@@ -1007,13 +1007,13 @@ L0BF5B:
         inc     dx
         mov     word ptr cs:L0B9CC, dx
 
-        ; DS = segment of remap table n: g_E7E4 + n * 16 paragraphs
+        ; DS = segment of remap table n: remap_tables_seg + n * 16 paragraphs
         mov     ax, word ptr rm_table
         shl     ax, 1
         shl     ax, 1
         shl     ax, 1
         shl     ax, 1
-        add     ax, word ptr _g_E7E4
+        add     ax, word ptr _remap_tables_seg
         mov     ds, ax
 
         ; Plane 0: select it for writing and for reading
@@ -1177,8 +1177,8 @@ _FUN_0BEC6 ENDP
 ; void far FUN_0C0C3(int x1, int y1, int x2, int y2, int base)
 ;
 ; Greys the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; draw_page_seg points at (mode 16 of FUN_0B89D). It first builds in segment g_E7FA a remap table that
-; sends each colour to base [bp+0Eh] plus its brightness in the shadow palette (g_E7E8),
+; draw_page_seg points at (mode 16 of FUN_0B89D). It first builds in segment grey_remap_seg a remap table that
+; sends each colour to base [bp+0Eh] plus its brightness in the shadow palette (palette_seg),
 ; (red * 1.5 + green * 1.5 + blue) / 16, 0-15; then it remaps the rectangle through the table a
 ; plane at a time, as FUN_0BEC6 does.
 ;
@@ -1197,9 +1197,9 @@ _FUN_0C0C3 PROC FAR
         ; DX = base; DS:SI = the shadow palette, ES:DI = the grey table, a byte per colour
         mov     dx, word ptr rm_base
         mov     si, 0
-        mov     ax, word ptr _g_E7FA
+        mov     ax, word ptr _grey_remap_seg
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
         mov     cx, DAC_ENTRIES
@@ -1306,7 +1306,7 @@ L0C194:
         mov     word ptr cs:L0B9CC, dx
 
         ; DS = the grey table's segment
-        mov     ax, word ptr _g_E7FA
+        mov     ax, word ptr _grey_remap_seg
         mov     ds, ax
 
         ; Plane 0: select it for writing and for reading

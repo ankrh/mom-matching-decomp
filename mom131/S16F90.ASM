@@ -31,7 +31,7 @@ PIC_FRAME_OFFSETS EQU   12h     ; dwords: each frame's offset from the picture's
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
 PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
 PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment g_E7E4
+                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
         EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
         EXTRN   _FUN_0BE8D:FAR                  ; AX = next value of a 16-bit shift register (S0B9C0.ASM)
@@ -39,13 +39,13 @@ PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
-        EXTRN   _g_E7E8:WORD                    ; segment of the shadow palette (S0F7E0.ASM)
-        EXTRN   _g_E7FA:WORD                    ; segment of a scratch colour table
+        EXTRN   _palette_seg:WORD                    ; segment of the shadow palette (S0F7E0.ASM)
+        EXTRN   _grey_remap_seg:WORD                    ; segment of a scratch colour table
         PUBLIC  _g_78AE
         db      0, 0                            ; two bytes before the table, unused here
 _g_78AE db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -639,7 +639,7 @@ _FUN_171E3 ENDP
 ; columns of cs_rows pixels, skipping cs_skip bitmap bytes after each column, AH holding the
 ; first column's plane in its high nibble and that plane's map mask bit in its low nibble. As
 ; FUN_171E3 does, except that a pixel of colour PIC_REMAP (E8h) or more recolours the pixel
-; already on the page through colour-remap table (colour - E8h), at segment g_E7E4 + 16 * that
+; already on the page through colour-remap table (colour - E8h), at segment remap_tables_seg + 16 * that
 ; number; to read that pixel it sets the graphics controller's read map to each column's plane.
 ; It starts each column from its own top, jumping back to itself.
 ;
@@ -716,7 +716,7 @@ L172F7:
         jne     L172DB
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at g_E7E4 + 16 * its number, read from DGROUP;
+        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L17306:
         sub     al, PIC_REMAP
@@ -730,7 +730,7 @@ L17306:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -910,7 +910,7 @@ _FUN_173E7 ENDP
 ;
 ; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
 ; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
-; entry in the shadow palette (g_E7E8), 0 to 157; FFh for colours it does not use, and for
+; entry in the shadow palette (palette_seg), 0 to 157; FFh for colours it does not use, and for
 ; colour 0 always. FUN_159CF calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -949,7 +949,7 @@ L17456:
         loop    L1744A
         mov     ax, DGROUP
         mov     ds, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     si, 0
         mov     cx, 100h
@@ -1348,12 +1348,12 @@ _FUN_17775 ENDP
 ; void far FUN_177E5(unsigned bitmap, int base)
 ;
 ; Game logic (no hardware). Recolours bitmap ([bp+6], a segment) by brightness: builds in the
-; first 256 bytes at segment g_E7FA, for each colour, base ([bp+8]) plus its brightness
-; (1.5 * red + 1.5 * green + blue of its shadow palette (g_E7E8) entry) / 16, 0 to 15; then
+; first 256 bytes at segment grey_remap_seg, for each colour, base ([bp+8]) plus its brightness
+; (1.5 * red + 1.5 * green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then
 ; replaces each pixel but colour 0 by its byte there. FUN_49959 and FUN_7B90E call it with
 ; base 1.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_177E5 PROC FAR
         push    bp
@@ -1365,9 +1365,9 @@ _FUN_177E5 PROC FAR
         push    ds
         mov     dx, word ptr [bp+8]
         mov     si, 0
-        mov     ax, word ptr _g_E7FA
+        mov     ax, word ptr _grey_remap_seg
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
         mov     cx, 100h
@@ -1395,7 +1395,7 @@ L17805:
         pop     ds
         mov     ax, word ptr [bp+6]
         mov     es, ax
-        mov     bx, word ptr _g_E7FA
+        mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[0]
         mov     bx, word ptr es:[2]
@@ -1435,7 +1435,7 @@ _FUN_177E5 ENDP
 ; brightness / 32 (0 to 7), so that brighter colours take lower entries below base. FUN_7B90E
 ; calls it with base 68h and 28h.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_17867 PROC FAR
         push    bp
@@ -1447,9 +1447,9 @@ _FUN_17867 PROC FAR
         push    ds
         mov     dx, word ptr [bp+8]
         mov     si, 0
-        mov     ax, word ptr _g_E7FA
+        mov     ax, word ptr _grey_remap_seg
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
         mov     cx, 100h
@@ -1479,7 +1479,7 @@ L17887:
         pop     ds
         mov     ax, word ptr [bp+6]
         mov     es, ax
-        mov     bx, word ptr _g_E7FA
+        mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[0]
         mov     bx, word ptr es:[2]
@@ -1518,7 +1518,7 @@ _FUN_17867 ENDP
 ; Game logic (no hardware). The same as FUN_17867, instruction for instruction. No routine in
 ; the source calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at g_E7FA; saves SI, DI, ES
+; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _FUN_178ED PROC FAR
         push    bp
@@ -1530,9 +1530,9 @@ _FUN_178ED PROC FAR
         push    ds
         mov     dx, word ptr [bp+8]
         mov     si, 0
-        mov     ax, word ptr _g_E7FA
+        mov     ax, word ptr _grey_remap_seg
         mov     es, ax
-        mov     ax, word ptr _g_E7E8
+        mov     ax, word ptr _palette_seg
         mov     ds, ax
         mov     di, 0
         mov     cx, 100h
@@ -1562,7 +1562,7 @@ L1790D:
         pop     ds
         mov     ax, word ptr [bp+6]
         mov     es, ax
-        mov     bx, word ptr _g_E7FA
+        mov     bx, word ptr _grey_remap_seg
         mov     ds, bx
         mov     ax, word ptr es:[0]
         mov     bx, word ptr es:[2]

@@ -14,7 +14,7 @@
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: road_n_picture..road_nw_picture if the square lacks bit 0x10, else enchanted_road_n_picture..enchanted_road_nw_picture at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
- * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
+ * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the palette_seg palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
@@ -877,7 +877,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
  * FUN_D3A4A: builds a grey overview of a whole plane, 4 x 4 pixels per square, from the terrain
  * pictures in the EMS page frame. The buffer at segment pic holds a 256-byte grey map (pic:0),
  * then at pseg = pic + 0x10 a 240 x 160 picture (16-byte header, then pixels column by column,
- * 160 bytes a column). First it fills the grey map from the palette g_E7E8, then samples every
+ * 160 bytes a column). First it fills the grey map from the palette palette_seg, then samples every
  * explored square's tile picture 4 x 4 through it, and last clears to colour 0 the edges of the
  * squares that square_explored marks partly unexplored (1-14).
  * Arguments: plane [bp+6], pic [bp+8] (a segment). Returns nothing. Its inline assembly uses AX,
@@ -902,9 +902,9 @@ void far FUN_D3A4A(int plane, int pic)
 
     pseg = pic + 0x10;
     FUN_13176(0xF0, 0xA0, pseg);
-    pal = (char far *)FUN_07F20(g_E7E8);
+    pal = (char far *)FUN_07F20(palette_seg);
     dst = (char far *)FUN_07F20(pic);
-    /* The grey map at pic:0: each of the 256 colours of g_E7E8 (DAC levels 0-63, red, green,
+    /* The grey map at pic:0: each of the 256 colours of palette_seg (DAC levels 0-63, red, green,
        blue) to one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to
        colour 0. */
     n = 0;

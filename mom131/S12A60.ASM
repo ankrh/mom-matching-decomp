@@ -30,7 +30,7 @@ PIC_FRAME_OFFSETS EQU   12h     ; dwords: each frame's offset from the picture's
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
 PIC_REPEAT      EQU     0E0h    ; columns with repeat codes: this byte and up is a repeat code
 PIC_REMAP       EQU     0E8h    ; this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment g_E7E4
+                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
         EXTRN   _FUN_09720:FAR                  ; map 4 EMS pages of a handle (S09490.ASM)
 
@@ -41,7 +41,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         db      0, 0                            ; two bytes before the table, unused here
 _g_78A0 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
-        EXTRN   _g_E7E4:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
+        EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
 _DATA   ENDS
 
 S12A60_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -249,7 +249,7 @@ _FUN_12A6A ENDP
 ; Draws a whole frame as FUN_12A6A does, with the same arguments at the same slots, for a
 ; picture whose header has the remap flag: a pixel of colour PIC_REMAP (E8h) or more recolours
 ; the pixel already on the page through colour-remap table (colour - E8h), at segment
-; g_E7E4 + 16 * that number. In a column with repeat codes, only repeated colours are remapped;
+; remap_tables_seg + 16 * that number. In a column with repeat codes, only repeated colours are remapped;
 ; a single remap pixel there fails the repeat test first and is never reached.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -394,7 +394,7 @@ L12C36:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at g_E7E4 + 16 * its number, read from DGROUP;
+        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L12C3C:
         sub     al, PIC_REMAP
@@ -408,7 +408,7 @@ L12C3C:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -477,7 +477,7 @@ L12CB8:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -530,7 +530,7 @@ L12D12:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
 L12D2F:
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
@@ -914,7 +914,7 @@ _FUN_12F1F ENDP
 ; Draws a whole frame whose first column is at DS:SI, which FUN_12D5C has mapped into the EMS
 ; page frame, as FUN_12B6A does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
-; already on the page through colour-remap table (colour - E8h) at segment g_E7E4 + 16 * that
+; already on the page through colour-remap table (colour - E8h) at segment remap_tables_seg + 16 * that
 ; number. Moves the mapping on by three pages (FUN_12F1F) whenever a column starts past the
 ; third. header ([bp+0Ah]) is not read. FUN_12D5C calls it for pictures with remap colours.
 ;
@@ -1059,7 +1059,7 @@ L1301B:
         pop     bp
         ret
 
-        ; Remap colour: DS = table (AL - E8h), at g_E7E4 + 16 * its number, read from DGROUP;
+        ; Remap colour: DS = table (AL - E8h), at remap_tables_seg + 16 * its number, read from DGROUP;
         ; replace the page's pixel by its entry in the table
 L1301D:
         sub     al, PIC_REMAP
@@ -1073,7 +1073,7 @@ L1301D:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -1142,7 +1142,7 @@ L13095:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane
         mov     si, ax
@@ -1195,7 +1195,7 @@ L130EF:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
 L1310C:
         mov     al, byte ptr es:[di]            ; the pixel beneath, from the read plane

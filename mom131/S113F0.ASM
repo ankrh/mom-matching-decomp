@@ -26,7 +26,7 @@ PIC_FRAME_OFFSETS EQU   12h     ; dwords (EMM copy): each frame's offset from th
 PIC_EMPTY_COLUMN EQU    0FFh    ; a column's first byte: the column has no pixels
 PIC_REPEAT      EQU     0E0h    ; repeat-coded columns: this byte and up is a repeat code
 PIC_REMAP       EQU     0E8h    ; FUN_115F4: this colour and up picks colour-remap table
-                                ; (colour - PIC_REMAP) of the 24 at segment g_E7E4
+                                ; (colour - PIC_REMAP) of the 24 at segment remap_tables_seg
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -36,7 +36,7 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
 _g_7894 db      1, 2, 4, 8
         EXTRN   _emm_page_frame:WORD
         EXTRN   _draw_page_seg:WORD
-        EXTRN   _g_E7E4:WORD
+        EXTRN   _remap_tables_seg:WORD
 _DATA   ENDS
 
 S113F0_TEXT SEGMENT WORD PUBLIC 'CODE'
@@ -425,7 +425,7 @@ remap_y         EQU     <word ptr [bp+8]>       ; screen row of the top edge
 ; FUN_113FE's decoder for pictures with remap pixels, called by it once the frame is mapped:
 ; draws the frame at (x, y) on the screen page at draw_page_seg as FUN_113FE does, except that a pixel
 ; of PIC_REMAP or more is not a colour but a shade: it picks one of the 24 colour-remap tables of
-; 256 bytes at segment g_E7E4 (16 paragraphs each), and the screen pixel under it becomes that
+; 256 bytes at segment remap_tables_seg (16 paragraphs each), and the screen pixel under it becomes that
 ; pixel's entry in the table. To read the screen it sets the graphics controller's read map to
 ; the plane each column writes. In a repeat-coded column only repeated pixels can be shades: a
 ; single byte of PIC_REPEAT or more is always a repeat code, so the test for PIC_REMAP after it
@@ -590,7 +590,7 @@ L116CB:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -662,7 +662,7 @@ L11743:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
         mov     al, byte ptr es:[di]
         mov     si, ax
@@ -717,7 +717,7 @@ L1179D:
         shl     si, 1
         shl     si, 1
         shl     si, 1
-        add     si, word ptr _g_E7E4
+        add     si, word ptr _remap_tables_seg
         mov     ds, si
 L117BA:
         mov     al, byte ptr es:[di]

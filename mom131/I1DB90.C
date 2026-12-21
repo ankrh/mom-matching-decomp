@@ -74,7 +74,7 @@
    string's length and upper-cased first char) and returns its index.
    FUN_1D6C7: appends a type 5 picture entry to control_table (rectangle x, y sized by FUN_13DD3 and
    FUN_13DE7 of pic, f_0A and pic, upper-cased key char) and returns its index.
-   FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box g_76DA..g_76E0, returning
+   FUN_1D80E: like FUN_1D6C7 but clips the rectangle to the clip box clip_left..clip_bottom, returning
    -10000 without adding an entry if the picture lies wholly outside it.
    FUN_1D9DE: stores its two arguments in pressed_text_x_offset and pressed_text_y_offset.
    FUN_1D9EF: fills entry control_count of control_table (without appending it) with a picture rectangle x, y
@@ -87,7 +87,7 @@
    FUN_1DC60: like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument.
    FUN_1DCC9: appends a type 7 entry to control_table (rectangle x1, y1 to x2, y2, its f_0A, and the key
    *key, uppercased if a lowercase letter) and returns its index.
-   FUN_1DDC4: like FUN_1DCC9 but returns -10000 if the rectangle misses the clip box g_76DA..g_76E0
+   FUN_1DDC4: like FUN_1DCC9 but returns -10000 if the rectangle misses the clip box clip_left..clip_bottom
    and otherwise clips it to that box.
    FUN_1DF57: appends a type 7 hotkey-only entry to control_table (off-screen rectangle at 500, f_0A -1,
    upper-cased key char) and returns its index.
@@ -2074,31 +2074,31 @@ int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
 
     x2 = x + FUN_13DD3(pic);
     y2 = y + FUN_13DE7(pic);
-    if (x2 < g_76DA || x > g_76DE) {
+    if (x2 < clip_left || x > clip_right) {
         return -10000;
     }
-    if (y2 < g_76DC || y > g_76E0) {
+    if (y2 < clip_top || y > clip_bottom) {
         return -10000;
     }
-    if (x >= g_76DA) {
+    if (x >= clip_left) {
         control_table[control_count].x1 = x;
     } else {
-        control_table[control_count].x1 = g_76DA;
+        control_table[control_count].x1 = clip_left;
     }
-    if (x2 <= g_76DE) {
+    if (x2 <= clip_right) {
         control_table[control_count].x2 = x2;
     } else {
-        control_table[control_count].x2 = g_76DE;
+        control_table[control_count].x2 = clip_right;
     }
-    if (y >= g_76DC) {
+    if (y >= clip_top) {
         control_table[control_count].y1 = y;
     } else {
-        control_table[control_count].y1 = g_76DC;
+        control_table[control_count].y1 = clip_top;
     }
-    if (y2 <= g_76E0) {
+    if (y2 <= clip_bottom) {
         control_table[control_count].y2 = y2;
     } else {
-        control_table[control_count].y2 = g_76E0;
+        control_table[control_count].y2 = clip_bottom;
     }
     control_table[control_count].help_entry = a5;
     control_table[control_count].f_20 = pic;
@@ -2181,31 +2181,31 @@ int far FUN_1DCC9(int x1, int y1, int x2, int y2, char *key, int a6)
 }
 int far FUN_1DDC4(int x1, int y1, int x2, int y2, char *key, int a6)
 {
-    if (x2 < g_76DA || x1 > g_76DE) {
+    if (x2 < clip_left || x1 > clip_right) {
         return -10000;
     }
-    if (y2 < g_76DC || y1 > g_76E0) {
+    if (y2 < clip_top || y1 > clip_bottom) {
         return -10000;
     }
-    if (x1 >= g_76DA) {
+    if (x1 >= clip_left) {
         control_table[control_count].x1 = x1;
     } else {
-        control_table[control_count].x1 = g_76DA;
+        control_table[control_count].x1 = clip_left;
     }
-    if (x2 <= g_76DE) {
+    if (x2 <= clip_right) {
         control_table[control_count].x2 = x2;
     } else {
-        control_table[control_count].x2 = g_76DE;
+        control_table[control_count].x2 = clip_right;
     }
-    if (y1 >= g_76DC) {
+    if (y1 >= clip_top) {
         control_table[control_count].y1 = y1;
     } else {
-        control_table[control_count].y1 = g_76DC;
+        control_table[control_count].y1 = clip_top;
     }
-    if (y2 <= g_76E0) {
+    if (y2 <= clip_bottom) {
         control_table[control_count].y2 = y2;
     } else {
-        control_table[control_count].y2 = g_76E0;
+        control_table[control_count].y2 = clip_bottom;
     }
     control_table[control_count].type = 7;
     control_table[control_count].help_entry = a6;
@@ -3022,10 +3022,10 @@ void far FUN_1FCFF(void)
     int y1;
     int y2;
 
-    x1 = g_76DA;
-    x2 = g_76DE;
-    y1 = g_76DC;
-    y2 = g_76E0;
+    x1 = clip_left;
+    x2 = clip_right;
+    y1 = clip_top;
+    y2 = clip_bottom;
     FUN_0B2A7();
     FUN_1278A();
     for (i = 1; i < control_count; i++) {
