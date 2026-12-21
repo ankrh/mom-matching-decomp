@@ -741,7 +741,7 @@ extern char g_4599[], g_459F[], g_45AC[], g_45B3[], g_45B7[], g_45C4[], g_45CC[]
 extern char g_45DA[], g_45DD[], g_45E4[], g_45E8[], g_45ED[], g_45F3[], g_45FA[], g_45FD[];
 extern char g_4627[], g_4648[];
 extern char g_45DB[];
-extern struct s_3F64 g_3F64[];
+extern struct Item_Power item_powers[];
 extern char g_5892[];
 extern char g_7394[];
 extern char g_58A7[];

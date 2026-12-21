@@ -690,10 +690,10 @@ struct Magic_Exe_Race_Type {
     int num_forbidden_buildings;
     int forbidden_buildings[10];                /* building indices; [7] .. [9] hold race_types' outpost_growth, population_growth, house_type */
 };
-struct s_3F64 {
-    char *f_0;
-    char *f_2;
-    unsigned long f_4;
+struct Item_Power {
+    char *name;
+    char *description;                  /* e.g. ", life draining" */
+    unsigned long power_bit;          /* the power's bit in an item's powers */
 };
 struct s_8890 { signed char f_00[60]; signed char f_3C[60]; signed char f_78[780]; };
 struct Path_Cache_Entry {

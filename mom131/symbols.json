@@ -2179,7 +2179,7 @@
   "g_3E74": {"WIZARDS.EXE": "ds:0x3E74"},
   "g_3F46": {"WIZARDS.EXE": "ds:0x3F46"},
   "g_3F52": {"WIZARDS.EXE": "ds:0x3F52"},
-  "g_3F64": {"WIZARDS.EXE": "ds:0x3F64"},
+  "item_powers": {"WIZARDS.EXE": "ds:0x3F64"},
   "g_4064": {"WIZARDS.EXE": "ds:0x4064"},
   "g_4070": {"WIZARDS.EXE": "ds:0x4070"},
   "g_40B4": {"WIZARDS.EXE": "ds:0x40B4"},
