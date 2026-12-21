@@ -143,20 +143,20 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             if (frame > 4)
                 frame = 4;
             FUN_13D2C(pic, frame);
-            FUN_13BBB(pic, g_CB60);
+            FUN_13BBB(pic, scratch_picture);
             for (j = 0; j < 5; j++)
-                FUN_173E7(g_CB60, j + 0xD6, j + 0x33);
+                FUN_173E7(scratch_picture, j + 0xD6, j + 0x33);
         } else {
             pic = city_list[i].buildings[0x42 - 0x1F] ? g_CBD8 : g_CBDA;
             frame = (city_list[i].population - 1) / 4;
             if (frame > 4)
                 frame = 4;
             FUN_13D2C(pic, frame);
-            FUN_13BBB(pic, g_CB60);
+            FUN_13BBB(pic, scratch_picture);
             for (j = 0; j < 5; j++)
-                FUN_173E7(g_CB60, j + 0xD6, g_7011[wizard_records[type].banner][j] - 1);
+                FUN_173E7(scratch_picture, j + 0xD6, g_7011[wizard_records[type].banner][j] - 1);
         }
-        FUN_1530B(screen_x, screen_y, g_CB60);
+        FUN_1530B(screen_x, screen_y, scratch_picture);
     }
 }
 

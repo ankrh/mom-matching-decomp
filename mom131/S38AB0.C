@@ -376,7 +376,7 @@ void far FUN_38BEE(void)
     register int i;
 
     g_CC22 = (unsigned char (far *)[2])FUN_07F20(LBX_LOAD("TERRAIN.LBX", 1));
-    g_CB60 = FUN_07B8F(70);
+    scratch_picture = FUN_07B8F(70);
     terrain_minimap_colors = (unsigned char far *)FUN_07F20(LBX_LOAD("TERRAIN.LBX", 2));
     g_CC28 = FUN_0992F("TERRAIN.LBX", 1);
     h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
@@ -386,7 +386,7 @@ void far FUN_38BEE(void)
     for (i = 1; i < 15; i++)
         g_CC02[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
     for (i = 0; i < 6; i++)
-        g_CB92[i] = LBX_LOAD("MAPBACK", i + 14);
+        unit_banner_pictures[i] = LBX_LOAD("MAPBACK", i + 14);
     g_CBD8 = LBX_LOAD("MAPBACK", 20);
     g_CBDA = LBX_LOAD("MAPBACK", 21);
     g_CBD4 = LBX_LOAD("MAPBACK", 69);
@@ -399,25 +399,25 @@ void far FUN_38BEE(void)
     g_CBCE = LBX_LOAD("MAPBACK", 74);
     g_CBD0 = LBX_LOAD("MAPBACK", 75);
     for (i = 1; i < 10; i++)
-        g_CB6E[i] = LBX_LOAD("MAPBACK", i + 77);
+        terrain_special_pictures[i] = LBX_LOAD("MAPBACK", i + 77);
     g_CB6C = LBX_LOAD("MAPBACK", 76);
-    g_CB6A = LBX_LOAD("MAPBACK", 77);
+    corruption_picture = LBX_LOAD("MAPBACK", 77);
     g_CB68 = LBX_LOAD("MAPBACK", 87);
     g_CB8E = LBX_LOAD("MAPBACK", 88);
     g_CBC2 = LBX_LOAD("MAPBACK", 45);
     for (i = 0; i < 8; i++)
-        (&g_CBB2)[i] = LBX_LOAD("MAPBACK", i + 46);
+        (&road_n_picture)[i] = LBX_LOAD("MAPBACK", i + 46);
     g_CBB0 = LBX_LOAD("MAPBACK", 54);
     for (i = 0; i < 8; i++)
-        (&g_CBA0)[i] = LBX_LOAD("MAPBACK", i + 55);
-    g_CB90 = FUN_07B8F(24);
+        (&enchanted_road_n_picture)[i] = LBX_LOAD("MAPBACK", i + 55);
+    warped_node_buf = FUN_07B8F(24);
     for (i = 0; i < 5; i++)
-        g_CB82[i] = LBX_LOAD("MAPBACK", i + 63);
+        node_aura_pictures[i] = LBX_LOAD("MAPBACK", i + 63);
     g_BD80 = LBX_LOAD("MAPBACK", 89);
-    g_CB62 = LBX_LOAD("MAPBACK", 90);
-    g_CB64 = LBX_LOAD("MAPBACK", 91);
-    g_CB66 = LBX_LOAD("MAPBACK", 92);
-    g_CB5E = LBX_LOAD("MAPBACK", 93);
+    wild_game_overlay_picture = LBX_LOAD("MAPBACK", 90);
+    nightshade_picture = LBX_LOAD("MAPBACK", 91);
+    wild_game_picture = LBX_LOAD("MAPBACK", 92);
+    warped_node_picture = LBX_LOAD("MAPBACK", 93);
 }
 
 void far FUN_38F16(void)

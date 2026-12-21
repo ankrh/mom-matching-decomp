@@ -173,7 +173,7 @@ void far FUN_498CB(int p1, int p2, int p3, int p4)
             } else {
                 color = wizard_records[player].banner;
             }
-            FUN_13913(p1, p2, g_CB92[color]);
+            FUN_13913(p1, p2, unit_banner_pictures[color]);
         }
         break;
     }
