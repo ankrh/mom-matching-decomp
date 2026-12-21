@@ -263,7 +263,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         }
         redraw = 0;
     }
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_0B2A7();
     FUN_1E9D3();
     FUN_22515();

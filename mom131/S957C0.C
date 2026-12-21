@@ -68,7 +68,7 @@ void far FUN_957C0(void)
             /* wizard_records[g_912A - 1].f_482[6]: BCC folds the -1 record into one displacement only in this form. */
             wizard_records[g_912A].enchantments[6 - (int)sizeof(struct Wizard_Record)] = 0;
             if (g_912A == 1)
-                g_9C8C = 1;
+                global_spells_dissipated = 1;
             g_912A = 0;
         }
     }

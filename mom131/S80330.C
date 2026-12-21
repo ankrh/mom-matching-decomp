@@ -740,11 +740,11 @@ apply:
         break;
     case 19:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
-        g_9C8E = 3;
+        screen_transition = 3;
         FUN_1278A();
         FUN_767A0();
         FUN_06DC3();
-        g_9C8E = 0;
+        screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }
@@ -772,11 +772,11 @@ apply:
         break;
     case 18:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
-        g_9C8E = 3;
+        screen_transition = 3;
         FUN_1278A();
         FUN_767A0();
         FUN_06DC3();
-        g_9C8E = 0;
+        screen_transition = 0;
         if (caster > 19 && wizard_records[caster - 20].runemaster > 0) {
             strength *= 2;
         }

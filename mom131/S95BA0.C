@@ -40,7 +40,7 @@
    or 0..8 if f_06 >= 0), capping f_0E there, with owner bonuses; at most 8.
    FUN_97822: the same level of battle unit idx and f_0E cap, without the owner bonuses.
    FUN_97921: runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends
-   its f_05 with 3 to disbanded_units (up to 20 entries, counted in g_9B94).
+   its f_05 with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
    FUN_979A2: if more than 9 battle units share idx's tile, removes the one with the lowest
    FUN_961F3 + FUN_96718 + f_0C (FUN_96984 mode 1 if owner 5, else FUN_97921). */
 #include "MOM.H"
@@ -664,10 +664,10 @@ void far FUN_97921(int idx)
     else
         was_player = 0;
     FUN_77F8D(idx);
-    if (unit_list[idx].owner == -1 && was_player == 1 && g_9B94 < 20) {
-        disbanded_units[g_9B94].unit_type = unit_list[idx].unit_type;
-        disbanded_units[g_9B94].reason = 3;
-        g_9B94++;
+    if (unit_list[idx].owner == -1 && was_player == 1 && num_disbanded_units < 20) {
+        disbanded_units[num_disbanded_units].unit_type = unit_list[idx].unit_type;
+        disbanded_units[num_disbanded_units].reason = 3;
+        num_disbanded_units++;
     }
 }
 void far FUN_979A2(int idx)

@@ -172,7 +172,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_B16B3();
     FUN_B6960(a, c);
     FUN_224B9(FUN_B6AFF, 2);
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1E9D3();
     done_key = FUN_1DCC9(0, 0, 319, 199, g_6C52, -1);
     if (spell_animations == 1) {
@@ -191,7 +191,7 @@ void far FUN_B6C92(int a, int b, int c)
         FUN_B6AFF();
         FUN_06DC3();
         FUN_0726C(2);
-        g_9C8E = 0;
+        screen_transition = 0;
     }
     FUN_22515();
     FUN_B16CC();
@@ -375,7 +375,7 @@ void far FUN_B73AF(int a, int b, int c)
         FUN_B1D29(b);
     }
     g_CA52 = 0;
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1278A();
     FUN_B6F75();
     FUN_06DC3();
@@ -567,7 +567,7 @@ void far FUN_B79D0(int a, int b)
             FUN_B753F(b, a);
         }
         if (g_CA12 == 34) {
-            g_9C8E = 3;
+            screen_transition = 3;
         }
         FUN_1278A();
         FUN_B76DE();

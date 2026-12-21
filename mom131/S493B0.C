@@ -48,7 +48,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     help_regions[24].help_entry = -1;
-    if (g_999C > 0) {
+    if (num_cur_group_units > 0) {
         FUN_44E70(g_C084, g_C082);
         FUN_444EF();
     } else {
@@ -308,7 +308,7 @@ void far FUN_49E47(void)
 {
     int moves;
     g_BC24 = -1;
-    if (g_999C <= 0)
+    if (num_cur_group_units <= 0)
         return;
     moves = FUN_4A278();
     if (!moves)
@@ -337,7 +337,7 @@ int far FUN_49F6C(int x, int y, int unit)
     int flags[9], icons[9];
     int count, i;
 
-    if (g_999C < 1 && unit == -1)
+    if (num_cur_group_units < 1 && unit == -1)
         return 0;
     for (i = 0; i < 9; i++)
         flags[i] = 0;
@@ -382,16 +382,16 @@ int far FUN_4A0CE(void)
     int unused, unit, check, result;
     int i, all;
     all = 1;
-    for (i = 0; i < g_999C && all == 1; i++)
+    for (i = 0; i < num_cur_group_units && all == 1; i++)
         if (cur_group_units[i].selected != 0)
             all = 0;
     if (all == 1)
-        for (i = 0; i < g_999C; i++)
+        for (i = 0; i < num_cur_group_units; i++)
             cur_group_units[i].selected = 1;
     result = 0;
     check = FUN_4A1D8();
     unused = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
             if ((unit_list[unit].enchantments & 0x10000000L) ||
@@ -405,7 +405,7 @@ int far FUN_4A0CE(void)
         }
     }
     if (all == 1)
-        for (i = 0; i < g_999C; i++)
+        for (i = 0; i < num_cur_group_units; i++)
             cur_group_units[i].selected = 0;
     return result;
 }
@@ -429,7 +429,7 @@ int far FUN_4A278(void)
     int best, unit;
     best = 1000;
     found = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
             if (unit_list[unit].moves < best)
@@ -457,7 +457,7 @@ int far FUN_4A356(void)
     int unit, i;
     best = 1000;
     found = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (unit_list[unit].moves < best)
             best = unit_list[unit].moves;
@@ -472,7 +472,7 @@ int far FUN_4A356(void)
         }
     }
     if (found == 1 && unit_list[selected].moves > 0) {
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].moves < 1 && FUN_51C3C(unit) != 1) {
                 unit_list[unit].moves = 1;

@@ -60,7 +60,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
     FUN_1A147();
     FUN_1E9D3();
     FUN_22515();
-    g_9C8E = 3;
+    screen_transition = 3;
 }
 void far FUN_56E4C(void)
 {

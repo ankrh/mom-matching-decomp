@@ -14,7 +14,7 @@
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (unit_list) owned by player.
-   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
+   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets screen_transition to 3.
    FUN_A8E11: for each wizard i below num_players other than 0 and player, with wizard_records[i] f_128[player] set to 1, lowers its f_152[player] by 25 (to no less than -100), copies it to player's f_152[i], and clears both f_4B0 entries between them.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(g_998E).
  */
@@ -478,10 +478,10 @@ int far FUN_A7607(int player)
                     FUN_3E6F2(i, 0, 0xF, found);
                     if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
-                            if (found[j] > 0 && g_9B42 < 20) {
-                                destroyed_buildings[g_9B42].city = x;
-                                destroyed_buildings[g_9B42].building = found[j];
-                                g_9B42++;
+                            if (found[j] > 0 && destroyed_buildings_count < 20) {
+                                destroyed_buildings[destroyed_buildings_count].city = x;
+                                destroyed_buildings[destroyed_buildings_count].building = found[j];
+                                destroyed_buildings_count++;
                             }
                         }
                     }
@@ -941,7 +941,7 @@ void far FUN_A8CC9(int n)
             }
         }
     }
-    g_9C8E = 3;
+    screen_transition = 3;
 }
 
 void far FUN_A8E11(int player)

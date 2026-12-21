@@ -86,7 +86,7 @@ void far FUN_578B0(void)
             FUN_58266();
             FUN_1A147();
             FUN_7B286();
-            g_9C8E = 3;
+            screen_transition = 3;
         }
         for (i = 0; i < 6; i++) {
             if (g_C294 == -1 && -g_C274[i] == input) {
@@ -179,7 +179,7 @@ void far FUN_578B0(void)
     FUN_1A147();
     FUN_22515();
     g_9990 = 2;
-    g_9C8E = 3;
+    screen_transition = 3;
 }
 
 void far FUN_57E27(void)
@@ -484,7 +484,7 @@ void far FUN_58D6D(int p1, int * p2)
     for (i = 0; i < p1; i++)
         g_C260[i] = p2[i];
     FUN_578B0();
-    g_9C8E = 0;
+    screen_transition = 0;
     g_C270 = -1;
     FUN_181FC(1, &standard_mouse_regions[0]);
     g_C26C = 0;

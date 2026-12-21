@@ -98,7 +98,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    g_9C8E = 0;
+    screen_transition = 0;
     if (combat_target_type == 1) {
         FUN_08211(g_C40A, 0, &city_list[combat_target_idx]);
     }

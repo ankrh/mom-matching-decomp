@@ -16,9 +16,9 @@ int far FUN_44E70(void)
 {
     int x, y, a, b;
     int i, unit;
-    if (g_BD8E == -1 || g_999C == 0)
+    if (g_BD8E == -1 || num_cur_group_units == 0)
         return 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         FUN_4AC47(i, &x, &y, &a, &b);
         FUN_13913(x - 1, y - 1, g_9924[i]);

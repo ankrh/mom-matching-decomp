@@ -4,7 +4,7 @@
  * FUN_4D9C7 copies its argument to a local variable, leaving the value in AX.
  * FUN_4D9D7 sets g_9442 to -1.
  * FUN_4D9E2 sets g_9442 to -2.
- * FUN_4D9ED clears g_9442 when g_9444 is zero and g_999C is positive, then calls FUN_D24E0.
+ * FUN_4D9ED clears g_9442 when g_9444 is zero and num_cur_group_units is positive, then calls FUN_D24E0.
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
@@ -136,7 +136,7 @@ void far FUN_4D9E2(void)
 
 void far FUN_4D9ED(void)
 {
-    if (g_9444 == 0 && g_999C > 0)
+    if (g_9444 == 0 && num_cur_group_units > 0)
         g_9442 = 0;
     FUN_D24E0();
 }
@@ -167,7 +167,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         return;
     if (r == 1) {
         k = 0;
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1) {
                 k = i;
                 break;
@@ -364,7 +364,7 @@ void far FUN_4E3F2(void)
 {
     register int i;
     int u;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         u = cur_group_units[i].unit;
         unit_list[u].draw_priority = 0;
     }

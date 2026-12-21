@@ -22,19 +22,19 @@
    FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
    FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
-   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/enemy_groups records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
+   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/enemy_groups records and the owner's city_list cities on plane p, then finds the free (ai_square_threats 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus FUN_987FF / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.
    FUN_EFF3A: returns whether any enemy_groups record has f_03 equal to the argument.
    FUN_EFF69: finds a matching city_list record and checks it with FUN_F0046, returning the selected index on success.
    FUN_F0046: returns 1 if some magic_nodes record on city_list[b]'s plane, not owned by a, on the same terrain, is free of lair_sites and enemy_groups records and of a's units with type flag 0x400 on that terrain.
-   FUN_F034B: marks regions used by ai_own_groups records with a positive ai_landmass_surplus count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
+   FUN_F034B: marks regions used by ai_own_groups records with a positive ai_landmass_surplus count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in ai_square_threats, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a ai_own_groups record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and g_BD90 > 120, else 1.
-   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
-   FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
+   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and coastal_square_heads tile lists.
+   FUN_F1A3B: rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
    FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
@@ -518,14 +518,14 @@ void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
     register int plane = p3, dx;
     region = square_landmass[plane][p2][p1];
     best = 2000;
-    for (k = g_9D2A[plane][region]; k != -1; k = g_9D32[plane][k]) {
+    for (k = coastal_square_heads[plane][region]; k != -1; k = coastal_square_next[plane][k]) {
         x = g_9D42[plane][k];
-        y = g_9D3A[plane][k];
+        y = coastal_square_y[plane][k];
         found = 0;
         for (dy = -1; dy < 2 && found == 0; dy++) {
             for (dx = -1; dx < 2 && found == 0; dx++) {
                 if (square_landmass[plane][dy + y][dx + x] != 0 &&
-                    g_9C94[plane][(dy + y) * 60 + dx + x] == 0)
+                    ai_square_threats[plane][(dy + y) * 60 + dx + x] == 0)
                     found = 1;
             }
         }
@@ -592,7 +592,7 @@ int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
                 xx = i;
                 if (xx < 0) xx += 60;
                 if (xx >= 60) xx -= 60;
-                if (FUN_EDD57(xx, yy, p) == 1 && g_9C94[p][yy * 60 + xx] == 0) {
+                if (FUN_EDD57(xx, yy, p) == 1 && ai_square_threats[p][yy * 60 + xx] == 0) {
                     *outx = xx;
                     *outy = yy;
                     return 1;
@@ -635,7 +635,7 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
     for (y = 2; y < 38; y++) {
         for (x = 2; x < 58; x++) {
             region = square_landmass[p][y][x];
-            if (used[region] == 0 && g_9C94[p][y * 60 + x] == 0) {
+            if (used[region] == 0 && ai_square_threats[p][y * 60 + x] == 0) {
                 dx = abs(x0 - x);
                 dy = abs(y0 - y);
                 dist = (dx > dy) ? dx : dy;
@@ -781,7 +781,7 @@ int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
                 if (dx >= 0 && dx < 60) {
                     type = square_landmass[p][dy][dx];
                     if (seen[type] == 0 && (flag == 0 || FUN_10431(type, g_8FB4[p]) != 0) &&
-                        g_9C94[p][dy * 60 + dx] == 0) {
+                        ai_square_threats[p][dy * 60 + dx] == 0) {
                         *outx = dx;
                         *outy = dy;
                         return 1;
@@ -968,7 +968,7 @@ int far FUN_F0AB2(int n)
     for (p = 0; p < 2; p++) {
         for (j = 0; j < 60 && found == 0; j++) {
             if (ai_landmass_plans[p].status[n * 180 + j] == 3 &&
-                g_9C94[p][ai_landmass_plans[p].target_y[n * 180 + j] * 60 + ai_landmass_plans[p].target_x[n * 180 + j]] != 0)
+                ai_square_threats[p][ai_landmass_plans[p].target_y[n * 180 + j] * 60 + ai_landmass_plans[p].target_x[n * 180 + j]] != 0)
                 found = 1;
         }
     }
@@ -980,7 +980,7 @@ int far FUN_F0AB2(int n)
     g_8FAA[n] = FUN_0FFA8(10) + FUN_0FFA8(10) + 25;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
-            g_9C94[p][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
+            ai_square_threats[p][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
             unit_list[i].order = 0;
     }
     for (p = 0; p < 2; p++) {
@@ -1062,7 +1062,7 @@ int far FUN_F0AB2(int n)
                     sx = g_9EB8[p][k];
                     sy = g_9EB0[p][k];
                     idx = sy * 60 + sx;
-                    if (g_9C94[p][idx] == 0) {
+                    if (ai_square_threats[p][idx] == 0) {
                         d = FUN_10A48(sx, sy, cx, cy, 60) + FUN_0FFA8(20);
                         if (d < best) {
                             best = d;
@@ -1088,7 +1088,7 @@ int far FUN_F0AB2(int n)
                 ai_landmass_plans[p].status[n * 180 + j] == 4) {
                 x = ai_landmass_plans[p].target_x[n * 180 + j];
                 y = ai_landmass_plans[p].target_y[n * 180 + j];
-                if (g_9C94[p][y * 60 + x] == 0 && square_landmass[p][y][x] == j)
+                if (ai_square_threats[p][y * 60 + x] == 0 && square_landmass[p][y][x] == j)
                     continue;
                 best = 1000;
                 for (k = g_9EA0[p][j]; k != -1; k = g_9EA8[p][k]) {
@@ -1096,7 +1096,7 @@ int far FUN_F0AB2(int n)
                     if (d < best) {
                         sx = g_9EB8[p][k];
                         sy = g_9EB0[p][k];
-                        found = g_9C94[p][sy * 60 + sx];
+                        found = ai_square_threats[p][sy * 60 + sx];
                         if (found == 0) {
                             best = d;
                             bx = g_9EB8[p][k];
@@ -1122,15 +1122,15 @@ int far FUN_F0AB2(int n)
                 x = ai_landmass_plans[p].target_x[n * 180 + j];
                 y = ai_landmass_plans[p].target_y[n * 180 + j];
                 best = 1000;
-                for (k = g_9D2A[p][j]; k != -1; k = g_9D32[p][k]) {
+                for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
                     sx = g_9D42[p][k];
-                    sy = g_9D3A[p][k];
-                    if (g_9C94[p][sy * 60 + sx] == 0) {
+                    sy = coastal_square_y[p][k];
+                    if (ai_square_threats[p][sy * 60 + sx] == 0) {
                         d = FUN_10A48(sx, sy, x, y, 60) + FUN_0FFA8(20);
                         if (d < best) {
                             best = d;
                             bx = g_9D42[p][k];
-                            by = g_9D3A[p][k];
+                            by = coastal_square_y[p][k];
                             bj = j;
                         }
                     }
@@ -1154,20 +1154,20 @@ int far FUN_F0AB2(int n)
                 cx = 0;
                 cy = 0;
                 idx = 0;
-                for (k = g_9D2A[p][(&g_8FB0)[p][n]]; k != -1; k = g_9D32[p][k]) {
+                for (k = coastal_square_heads[p][(&g_8FB0)[p][n]]; k != -1; k = coastal_square_next[p][k]) {
                     cx += g_9D42[p][k];
-                    cy += g_9D3A[p][k];
+                    cy += coastal_square_y[p][k];
                     idx++;
                 }
                 cx /= idx;
                 cy /= idx;
                 best = 1000;
-                for (k = g_9D2A[p][j]; k != -1; k = g_9D32[p][k]) {
-                    d = FUN_10A48(g_9D42[p][k], g_9D3A[p][k], cx, cy, 60);
+                for (k = coastal_square_heads[p][j]; k != -1; k = coastal_square_next[p][k]) {
+                    d = FUN_10A48(g_9D42[p][k], coastal_square_y[p][k], cx, cy, 60);
                     if (d < best) {
                         sx = g_9D42[p][k];
-                        sy = g_9D3A[p][k];
-                        if (g_9C94[p][sy * 60 + sx] == 0) {
+                        sy = coastal_square_y[p][k];
+                        if (ai_square_threats[p][sy * 60 + sx] == 0) {
                             best = d;
                             bx = sx;
                             by = sy;
@@ -1204,7 +1204,7 @@ void far FUN_F1A3B(int p)
     n = 2400;
     for (plane = 0; plane < 2; plane++)
         for (i = 0; i < n; i++)
-            g_9C94[plane][i] = 0;
+            ai_square_threats[plane][i] = 0;
     for (i = 0; i < g_BD92; i++) {
         owner = unit_list[i].owner;
         if (owner == p)
@@ -1213,36 +1213,36 @@ void far FUN_F1A3B(int p)
             continue;
         plane = unit_list[i].plane;
         idx = unit_list[i].y * 60 + unit_list[i].x;
-        g_9C94[plane][idx] += FUN_98918(i) / 10;
+        ai_square_threats[plane][idx] += FUN_98918(i) / 10;
         if (flag[owner] == 1)
-            g_9C94[plane][idx] = g_9C94[plane][idx] | 0x4000;
+            ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x4000;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active == 1 && lair_sites[i].guard1_count > 0) {
             plane = lair_sites[i].plane;
             idx = lair_sites[i].y * 60 + lair_sites[i].x;
-            g_9C94[plane][idx] += FUN_987FF(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
-            g_9C94[plane][idx] += FUN_987FF(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
+            ai_square_threats[plane][idx] += FUN_987FF(lair_sites[i].guard1_unit_type) / 10 * (lair_sites[i].guard1_count & 15);
+            ai_square_threats[plane][idx] += FUN_987FF(lair_sites[i].guard2_unit_type) / 10 * (lair_sites[i].guard2_count & 15);
         }
     }
     for (i = 0; i < g_BD94; i++) {
         plane = city_list[i].plane;
         idx = city_list[i].y * 60 + city_list[i].x;
-        g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+        ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
         if (city_list[i].owner != p)
-            g_9C94[plane][idx]++;
+            ai_square_threats[plane][idx]++;
     }
     for (i = 0; i < 102; i++) {
         if (lair_sites[i].active != 0) {
             plane = lair_sites[i].plane;
             idx = lair_sites[i].y * 60 + lair_sites[i].x;
-            g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+            ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
         }
     }
     for (i = 0; i < 30; i++) {
         plane = magic_nodes[i].plane;
         idx = magic_nodes[i].y * 60 + magic_nodes[i].x;
-        g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
+        ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x8000;
     }
 }
 
@@ -1349,16 +1349,16 @@ void far FUN_F1EA4(int n)
                 sy /= d;
             }
             for (r = 1; r < 60; r++) {
-                k = g_9D2A[p][r];
+                k = coastal_square_heads[p][r];
                 best = 1000;
                 while (k != -1) {
                     x = g_9D42[p][k];
-                    y = g_9D3A[p][k];
-                    if (g_9C94[p][y * 60 + x] == 0)
+                    y = coastal_square_y[p][k];
+                    if (ai_square_threats[p][y * 60 + x] == 0)
                         d = FUN_10A48(x, y, sx, sy, 60);
                     if (d < best)
                         best = d;
-                    k = g_9D32[p][k];
+                    k = coastal_square_next[p][k];
                 }
                 if (best == 0)
                     best = 1;

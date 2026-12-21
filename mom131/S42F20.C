@@ -4,19 +4,19 @@
  * FUN_44287: sets its controls and g_C052[0..8] to -1000, re-creates them via FUN_448C7 (or
  *   g_C050 via FUN_1DCC9 if g_9444 is 1), FUN_1E187 at g_BD8A/g_BD88 == g_974C/g_974A,
  *   FUN_446DA and FUN_443D1.
- * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while g_999C > 0 (g_C070's
+ * FUN_443D1: sets g_C06A..g_C070 from FUN_1DB79 calls while num_cur_group_units > 0 (g_C070's
  *   by g_C04E), else sets them to -1000 and, if g_9444 is 0, sets g_C06C again from FUN_1DB79.
  * FUN_444EF: draws four images at 0xF6/0x118, 0xB0/0xBA via FUN_13D2C and FUN_13913 and sets
- *   help_regions[7..10].f_00 to their codes while g_999C > 0 (record 10's by g_C04E), else to -1.
+ *   help_regions[7..10].f_00 to their codes while num_cur_group_units > 0 (record 10's by g_C04E), else to -1.
  * FUN_446DA: sets g_C07E..g_C072 from seven FUN_1DB79 calls along the row y = 4.
  * FUN_447D4: draws the seven images g_9972..g_9976 along the row y = 4 via FUN_13D2C and FUN_13913.
- * FUN_448C7: for each of the g_999C entries, gets a rectangle from FUN_4AC47 and sets g_C052[i]
+ * FUN_448C7: for each of the num_cur_group_units entries, gets a rectangle from FUN_4AC47 and sets g_C052[i]
  *   from FUN_1DCC9 on it, shrunk by 1 at the top left and 2 at the bottom right.
  * FUN_44927: calls FUN_0B2A7 and FUN_1278A, then FUN_4948F on &g_BD8A, &g_BD88, g_BD86,
  *   g_974C, g_974A and g_BD8C.
  * FUN_44956: calls a fixed sequence of routines (FUN_4DCE7 on g_BD8A, g_BD88, g_BD86 and
  *   FUN_224B9 on FUN_44927, 1 among them), then sets g_C088 to 1.
- * FUN_449C0: if g_999C, FUN_4A278() > 0 and g_9444 == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
+ * FUN_449C0: if num_cur_group_units, FUN_4A278() > 0 and g_9444 == 0, steps from unit_list[cur_group_units[0].f_00]'s x, y in
  *   the numpad direction dir (x wrapping by % 60, y clamped to 0..39) and, unless FUN_4A0CE is
  *   set and the record is on another plane (f_02 != g_BD86, f_14 != 1, which shows "The selected units cannot move on this plane." via
  *   FUN_CF636), moves there via FUN_46AAC; then calls FUN_44956.
@@ -280,7 +280,7 @@ void far FUN_42F20(void)
         }
         if (input == k_2E16) {
         }
-        if (input == k_2E1E && g_999C > 0) {
+        if (input == k_2E1E && num_cur_group_units > 0) {
             unit = cur_group_units[0].unit;
             g_BD86 = unit_list[unit].plane;
             FUN_4E4C0(&g_BD8A, &g_BD88, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
@@ -289,7 +289,7 @@ void far FUN_42F20(void)
             FUN_D24E0();
         }
         if (input == k_2E26 || input == k_2E28) {
-            g_999C = 0;
+            num_cur_group_units = 0;
             FUN_4D9D7();
             FUN_4E310();
             FUN_4E3F2();
@@ -420,7 +420,7 @@ void far FUN_42F20(void)
             FUN_224B9(FUN_44927, 1);
             FUN_44F1A();
         }
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (g_C052[i] == input) {
                 FUN_0722B();
                 FUN_46890(i);
@@ -429,7 +429,7 @@ void far FUN_42F20(void)
                 break;
             }
         }
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (-g_C052[i] == input) {
                 FUN_4D9D7();
                 FUN_4E310();
@@ -522,7 +522,7 @@ void far FUN_42F20(void)
             FUN_449C0(3);
             redraw = 1;
         }
-        if (input == g_9740 && g_999C != 0) {
+        if (input == g_9740 && num_cur_group_units != 0) {
             count = FUN_4A278();
             if (count < 1) {
                 FUN_48B83(g_BD8C, &g_BD8A, &g_BD88, &g_BD86, 3, (g_BD8A + g_9750) % 60,
@@ -630,10 +630,10 @@ void far FUN_42F20(void)
                     g_9644 = val - 1000;
                     if (city_list[g_9644].owner == g_BD8C) {
                         if (city_list[g_9644].size == 0) {
-                            g_9C8E = 4;
-                            g_9996 = g_9750 * 20;
-                            g_9994 = g_974E * 18 + 20;
-                            g_9992 = 8;
+                            screen_transition = 4;
+                            transition_zoom_x = g_9750 * 20;
+                            transition_zoom_y = g_974E * 18 + 20;
+                            transition_zoom_steps = 8;
                             FUN_1A147();
                             x = g_9750 * 20;
                             y = g_974E * 18 + 20;
@@ -648,10 +648,10 @@ void far FUN_42F20(void)
                             FUN_7B220();
                             g_C088 = 1;
                         } else {
-                            g_9C8E = 4;
-                            g_9996 = g_9750 * 20;
-                            g_9994 = g_974E * 18 + 20;
-                            g_9992 = 8;
+                            screen_transition = 4;
+                            transition_zoom_x = g_9750 * 20;
+                            transition_zoom_y = g_974E * 18 + 20;
+                            transition_zoom_steps = 8;
                             g_9990 = 0;
                             done = 1;
                         }
@@ -747,7 +747,7 @@ void far FUN_44287(void)
     for (i = 0; i < 9; i++) {
         g_C052[i] = -1000;
     }
-    if (g_999C > 0) {
+    if (num_cur_group_units > 0) {
         FUN_448C7();
     } else if (g_9444 == 1) {
         g_C050 = FUN_1DCC9(0xF8, 0xAF, 0x139, 0xC7, g_2E22, -1);
@@ -764,7 +764,7 @@ void far FUN_44287(void)
 
 void far FUN_443D1(void)
 {
-    if (g_999C > 0) {
+    if (num_cur_group_units > 0) {
         g_C06A = FUN_1DB79(0xF6, 0xB0, g_2E17, g_9964, "D", -1);
         g_C06E = FUN_1DB79(0x118, 0xB0, g_2E17, g_9968, g_2E17, -1);
         g_C06C = FUN_1DB79(0xF6, 0xBA, g_2E17, g_9966, "W", -1);
@@ -783,7 +783,7 @@ void far FUN_443D1(void)
             }
         }
     }
-    if (g_999C < 1) {
+    if (num_cur_group_units < 1) {
         g_C06A = -1000;
         g_C06E = -1000;
         g_C06C = -1000;
@@ -795,7 +795,7 @@ void far FUN_443D1(void)
 }
 void far FUN_444EF(void)
 {
-    if (g_999C > 0) {
+    if (num_cur_group_units > 0) {
         FUN_13D2C(g_9964, 0);
         FUN_13913(0xF6, 0xB0, g_9964);
         help_regions[7].help_entry = 0xDF;
@@ -881,7 +881,7 @@ void far FUN_448C7(void)
     int y2;
     int i;
 
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         FUN_4AC47(i, &x1, &y1, &x2, &y2);
         g_C052[i] = FUN_1DCC9(x1 - 1, y1 - 1, x2 - 2, y2 - 2, g_2E17, -1);
     }
@@ -921,7 +921,7 @@ void far FUN_449C0(int dir)
     int y;
     int x;
 
-    if (g_999C == 0) {
+    if (num_cur_group_units == 0) {
         return;
     }
     count = FUN_4A278();

@@ -188,11 +188,11 @@ void far FUN_ABD91(int arg)
         j = 0;
         for (i = 0; i < old_n; i++) {
             if (list[j] != old_list[i]) {
-                if (g_9BE6 < 20) {
-                    killed_units[g_9BE6].unit_type = unit_list[old_list[i]].unit_type;
-                    killed_units[g_9BE6].city = arg;
-                    killed_units[g_9BE6].spell = 110;
-                    g_9BE6 = g_9BE6 + 1;
+                if (num_killed_units < 20) {
+                    killed_units[num_killed_units].unit_type = unit_list[old_list[i]].unit_type;
+                    killed_units[num_killed_units].city = arg;
+                    killed_units[num_killed_units].spell = 110;
+                    num_killed_units = num_killed_units + 1;
                 }
             } else {
                 j++;
@@ -205,10 +205,10 @@ void far FUN_ABD91(int arg)
     FUN_3E6F2(arg, 0, 5, arr);
     if (city_list[arg].owner == 0) {
         for (k = 0; k < 36; k++) {
-            if (arr[k] > 0 && g_9B42 < 20) {
-                destroyed_buildings[g_9B42].city = arg;
-                destroyed_buildings[g_9B42].building = arr[k];
-                g_9B42++;
+            if (arr[k] > 0 && destroyed_buildings_count < 20) {
+                destroyed_buildings[destroyed_buildings_count].city = arg;
+                destroyed_buildings[destroyed_buildings_count].building = arr[k];
+                destroyed_buildings_count++;
             }
         }
     }
@@ -241,10 +241,10 @@ void far FUN_ABFDD(int arg)
         FUN_3E6F2(i, 0, 1, list);
         if (city_list[i].owner == 0) {
             for (j = 0; j < 36; j++) {
-                if (list[j] > 0 && g_9B42 < 20) {
-                    destroyed_buildings[g_9B42].city = i;
-                    destroyed_buildings[g_9B42].building = list[j];
-                    g_9B42++;
+                if (list[j] > 0 && destroyed_buildings_count < 20) {
+                    destroyed_buildings[destroyed_buildings_count].city = i;
+                    destroyed_buildings[destroyed_buildings_count].building = list[j];
+                    destroyed_buildings_count++;
                 }
             }
         }
@@ -260,11 +260,11 @@ void far FUN_ABFDD(int arg)
         g_C300 = unit_list[i].plane;
         FUN_A41C0(i, 0x73, &b, c, 0);
         FUN_7DAF0(a, b, c);
-        if (a == 0 && unit_list[i].owner == -1 && g_9BE6 < 20) {
-            killed_units[g_9BE6].unit_type = unit_list[i].unit_type;
-            killed_units[g_9BE6].city = -1;
-            killed_units[g_9BE6].spell = 0x71;
-            g_9BE6 = g_9BE6 + 1;
+        if (a == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {
+            killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
+            killed_units[num_killed_units].city = -1;
+            killed_units[num_killed_units].spell = 0x71;
+            num_killed_units = num_killed_units + 1;
         }
     }
 }
@@ -528,11 +528,11 @@ int far FUN_ACA3D(register int a)
                 g_BD86 = (g_BD86 + 1) % 2;
                 FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
                 FUN_4E9B0(x, y, g_BD86);
-                g_9C8E = 3;
+                screen_transition = 3;
                 FUN_1278A();
                 FUN_44927();
                 FUN_06DC3();
-                g_9C8E = 0;
+                screen_transition = 0;
                 FUN_6DA79();
                 FUN_AC91B(x, y, g_BD86);
                 for (i = 100; i >= 0x32; i -= 10) {

@@ -120,7 +120,7 @@ void far FUN_EBF00(void)
     FUN_1A147();
     if (settings_screen_state == -1) g_9990 = 5;
     if (g_9990 == 5) {
-        g_9C8E = 2;
+        screen_transition = 2;
         FUN_06E38();
         FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
         FUN_12778();
@@ -179,14 +179,14 @@ void far FUN_EC67E(void)
 {
     int i;
     g_BD8C = 0;
-    g_9C8E = 0;
+    screen_transition = 0;
     FUN_C2D99();
     FUN_38820();
     FUN_98A30();
     FUN_BFDD7();
     FUN_C1A08();
     FUN_95A5C();
-    g_999C = 0;
+    num_cur_group_units = 0;
     FUN_45064();
     FUN_3A631();
     FUN_C56FA();

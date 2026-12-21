@@ -220,7 +220,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_93A35();
         FUN_1278A();
         FUN_939B3();
-        g_9C8E = 2;
+        screen_transition = 2;
         FUN_06DC3();
         FUN_1E9D3();
         i = FUN_1DCC9(0, 0, 0x13F, 0xC7, "", -1);
@@ -324,7 +324,7 @@ int far FUN_93B00(int spell, int mode)
             FUN_94275();
             FUN_06DC3();
             if (anim_frame == 0)
-                g_9C8E = 0;
+                screen_transition = 0;
         }
         FUN_07CF0(g_998E);
         FUN_22515();
@@ -700,7 +700,7 @@ int far FUN_95103(void)
         y = i % 4 * 0x25 + 0x19;
         areas[i] = FUN_1DCC9(x, y, x + 0x6E, y + 0x21, "", -1);
     }
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1278A();
     FUN_93854();
     FUN_06DC3();

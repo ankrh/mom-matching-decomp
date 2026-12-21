@@ -27,14 +27,14 @@ int far FUN_46890(int index)
     unit = cur_group_units[index].unit;
     if (unit_list[unit].order == 4 || unit_list[unit].moves < 1)
         return 0;
-    if (g_9446 == 1 && g_999C > 1 && unit_list[unit].order != 6) {
+    if (g_9446 == 1 && num_cur_group_units > 1 && unit_list[unit].order != 6) {
         count = 0;
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1)
                 count++;
         }
         if (count > 1) {
-            for (i = 0; i < g_999C; i++)
+            for (i = 0; i < num_cur_group_units; i++)
                 cur_group_units[i].selected = 0;
         }
     }
@@ -224,7 +224,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
         y = unit_list[unit].y;
         FUN_485E9(player, px, py, *plane, x, y);
     } else {
-        g_999C = 0;
+        num_cur_group_units = 0;
         FUN_4D9D7();
         FUN_4DCE7(*px, *py, *plane);
     }
@@ -317,7 +317,7 @@ void far FUN_47441(int *count, int *list)
     int i;
 
     n = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1) {
             list[n] = cur_group_units[i].unit;
             n++;
@@ -335,7 +335,7 @@ void far FUN_4747F(int *count, int *list)
 
     found = 0;
     total = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1 &&
             unit_list[cur_group_units[i].unit].order != 3 &&
             unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
@@ -346,7 +346,7 @@ void far FUN_4747F(int *count, int *list)
     if (found == 1) {
         n = 0;
         m = 0;
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
                 unit_list[cur_group_units[i].unit].order != 3 &&
                 unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity > 0) {
@@ -360,12 +360,12 @@ void far FUN_4747F(int *count, int *list)
         if (FUN_73F83(unit_list[cur_group_units[0].unit].x, unit_list[cur_group_units[0].unit].y, unit_list[cur_group_units[0].unit].plane) == -1) {
             for (i = 0; i < 9; i++)
                 out[i] = -1;
-            r = FUN_72A63(g_999C, all, out);
+            r = FUN_72A63(num_cur_group_units, all, out);
             if (r > 0) {
                 n = m;
                 k = 0;
                 c = 0;
-                for (i = 0; i < g_999C; i++) {
+                for (i = 0; i < num_cur_group_units; i++) {
                     if (out[k] == cur_group_units[i].unit) {
                         if (c < total || unit_list[cur_group_units[i].unit].unit_type <= 0x22) {
                             list[n] = cur_group_units[i].unit;
@@ -376,7 +376,7 @@ void far FUN_4747F(int *count, int *list)
                         }
                     }
                 }
-                for (i = 0; i < g_999C; i++) {
+                for (i = 0; i < num_cur_group_units; i++) {
                     if ((FUN_51E11(cur_group_units[i].unit) == 1 ||
                          FUN_51DB8(cur_group_units[i].unit) == 1 ||
                          FUN_51D4D(cur_group_units[i].unit) == 1 ||
@@ -387,8 +387,8 @@ void far FUN_4747F(int *count, int *list)
                         n++;
                     }
                 }
-            } else if (n < g_999C) {
-                for (i = 0; i < g_999C; i++) {
+            } else if (n < num_cur_group_units) {
+                for (i = 0; i < num_cur_group_units; i++) {
                     if (unit_list[cur_group_units[i].unit].order != 3 &&
                         unit_types[unit_list[cur_group_units[i].unit].unit_type].transport_capacity < 1) {
                         list[n] = cur_group_units[i].unit;
@@ -399,7 +399,7 @@ void far FUN_4747F(int *count, int *list)
         }
     } else {
         n = 0;
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1 &&
                 unit_list[cur_group_units[i].unit].order != 3) {
                 list[n] = cur_group_units[i].unit;

@@ -20,7 +20,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
 
     flag = 0;
     city_razed = 0;
-    g_999C = 0;
+    num_cur_group_units = 0;
     attacker = p1;
     defender = p2;
     for (i = 0; i < count; i++) {

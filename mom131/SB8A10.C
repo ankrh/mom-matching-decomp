@@ -120,7 +120,7 @@ void far FUN_B8F98(void)
     FUN_B8A10(wizard_records[0].portrait);
     FUN_224B9(FUN_B8AF2, 2);
     animation_frame = 0;
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1278A();
     FUN_B8AF2();
     FUN_06DC3();

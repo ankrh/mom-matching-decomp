@@ -377,12 +377,12 @@ void far FUN_38BEE(void)
 
     g_CC22 = (unsigned char (far *)[2])FUN_07F20(LBX_LOAD("TERRAIN.LBX", 1));
     g_CB60 = FUN_07B8F(70);
-    g_9CA8 = (unsigned char far *)FUN_07F20(LBX_LOAD("TERRAIN.LBX", 2));
+    terrain_minimap_colors = (unsigned char far *)FUN_07F20(LBX_LOAD("TERRAIN.LBX", 2));
     g_CC28 = FUN_0992F("TERRAIN.LBX", 1);
     h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
-    g_9CE0[0] = (char far *)FUN_07F20(h);
+    racial_unrest[0] = (char far *)FUN_07F20(h);
     for (i = 1; i < 14; i++)
-        g_9CE0[i] = g_9CE0[i - 1] + 14;
+        racial_unrest[i] = racial_unrest[i - 1] + 14;
     for (i = 1; i < 15; i++)
         g_CC02[i] = LBX_LOAD("MAPBACK.LBX", i - 1);
     for (i = 0; i < 6; i++)
@@ -724,7 +724,7 @@ void far FUN_39AFB(void)
         g_943A[i] = FUN_08283("CITYSCAP", i + 0x69, g_9D1E);
     g_CA80 = FUN_08283("CITYSCAP", 0x6D, g_9D1E);
     g_CA7E = FUN_08283("CITYSCAP", 0x6E, g_9D1E);
-    g_9D18 = FUN_08283("CITYSCAP", 0x72, g_9D1E);
+    city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, g_9D1E);
     g_97A2 = FUN_08283("BACKGRND", 0x49, g_9D1E);
 }
 

@@ -80,7 +80,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     int done, cancel, x1, y1, x2, y2, x, y, redraw;
 
     redraw = 0;
-    g_9C8E = 0;
+    screen_transition = 0;
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_1E9D3();
     FUN_1278A();
@@ -193,7 +193,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    g_9C8E = 3;
+    screen_transition = 3;
 }
 
 void far FUN_5B9BC(void)
@@ -273,7 +273,7 @@ void far FUN_5BCC9(int idx)
     char old[16];
     char colors[14];
 
-    g_9C8E = 0;
+    screen_transition = 0;
     colors[0] = 'a';
     colors[1] = 'a';
     colors[2] = 'b';

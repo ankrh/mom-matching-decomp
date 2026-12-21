@@ -78,7 +78,7 @@ int far FUN_831CB(int unit)
                 FUN_83180();
                 spell = FUN_83F12(unit, &v8);
                 if (spell <= 0 || spell_data[spell].type < 0x11) {
-                    g_9C8E = 3;
+                    screen_transition = 3;
                     FUN_83180();
                 }
             } while (FUN_846C8(spell) != 0);

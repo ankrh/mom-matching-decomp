@@ -2,7 +2,7 @@
  * FUN_3A900: runs the city screen of city g_9644: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.
  * FUN_3BAEF: fills the city screen's help entries in help_regions from city g_9644's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.
  * FUN_3BE07: draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in g_BFAE.
- * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the g_999C entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
+ * FUN_3C421: clears the input areas, resets g_9740/g_973E/g_BFAC/g_BFAA/g_BFA8/g_BF88 to -1000 and g_C052[0..8] to -100, registers a FUN_40375 grid cell area for each of the num_cur_group_units entries in g_C052, then sets up the list, label, button and icon areas of city g_9644.
  * FUN_3C507: registers an input area for each city_view_areas rectangle and stores its handle in g_BF90.
  * FUN_3C5A6: registers button input areas and an escape key handler, storing their handles.
  * FUN_3C62E: draws the buttons g_9942 (g_993E when g_BF80), g_9944 and g_9940 along row 0xBC, and the scroll arrows g_975C/g_975A at x 0xC9 when g_BF96 is 1 (FUN_13D2C, FUN_13913).
@@ -13,7 +13,7 @@
  * FUN_3CB90: draws each unit in cur_group_units at its grid position and advances the animation counter when g_BD8E is not -1.
  * FUN_3CBF2: allocates buffers for city interface data and text.
  * FUN_3CC78: loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.
- * FUN_3CCCF: draws each frame of a city picture (building_pictures by type, the race's picture for type 2, g_9D18 for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
+ * FUN_3CCCF: draws each frame of a city picture (building_pictures by type, the race's picture for type 2, city_walls_build_picture for 35) into p7, returns the box of the frame reaching farthest, then restores the starting frame.
  * FUN_3CF93: sets g_BF80 when city or player conditions restrict the current city.
  * FUN_3D00C: draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.
  */
@@ -21,40 +21,40 @@
 int g_998C;
 int g_998E;
 int g_9990;
-int g_9992;
-int g_9994;
-int g_9996;
+int transition_zoom_steps;    /* frames of the zoom transition */
+int transition_zoom_y;    /* screen y the zoom transition starts from */
+int transition_zoom_x;    /* screen x the zoom transition starts from */
 struct Random_Events far *random_events;
-int g_999C;
+int num_cur_group_units;
 struct Group_Unit cur_group_units[9];
-char g_99C2;
-char g_99C3[14][20];
-char g_9ADB;
-char g_9ADC[20];
-signed char g_9AF0;
+char num_deserted_outposts;
+char deserted_outpost_names[14][20];    /* names of the player's deserted outposts this turn */
+char num_grown_outposts;
+char grown_outposts[20];    /* city_list indices */
+signed char num_production_reports;
 struct Production_Report production_reports[20];
-char g_9B42;
+char destroyed_buildings_count;
 struct Destroyed_Building destroyed_buildings[20];
-signed char g_9B94;
+signed char num_disbanded_units;
 struct Disbanded_Unit disbanded_units[20];
-char g_9BE6;
+char num_killed_units;
 struct Killed_Unit killed_units[20];
-char g_9C38;
-unsigned char g_9C39[20];
-char g_9C4D;
-unsigned char g_9C4E[20];
-char g_9C62;
-unsigned char g_9C63[20];
-char g_9C77;
-unsigned char g_9C78[20];
-char g_9C8C;
-int g_9C8E;
+char num_grown_cities;
+unsigned char grown_cities[20];    /* city_list indices */
+char num_city_deaths;
+unsigned char city_deaths[20];    /* city_list indices */
+char num_unit_spells_dissipated;
+unsigned char unit_spells_dissipated[20];    /* unit_list indices */
+char num_city_spells_dissipated;
+unsigned char city_spells_dissipated[20];    /* city_list indices */
+char global_spells_dissipated;    /* 1 if the player's global spells dissipated this turn */
+int screen_transition;    /* next page flip: 0 plain, 1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 copy */
 struct Path_Cache_Entry far *path_cache;
-unsigned far *g_9C94[2];
+unsigned far *ai_square_threats[2];    /* per plane, y * 60 + x: others' unit and lair guard strength / 10 (bits 0-13), 0x4000 owner at peace, 0x8000 city, lair or node */
 char far *city_area_squares;
 char far *shared_city_area_squares;
 struct Path_Map far *path_map;
-unsigned char far *g_9CA8;
+unsigned char far *terrain_minimap_colors;    /* by square_terrain tile */
 char (far *square_movement_costs)[6][40][60];
 char (far *square_explored)[40][60];
 char (far *square_flags)[40][60];
@@ -68,17 +68,17 @@ unsigned char (far *square_landmass)[40][60];
 char far *g_9CD4;
 char far *g_9CD8;
 unsigned (far *square_terrain)[40][60];
-char far *g_9CE0[14];
-int g_9D18;
+char far *racial_unrest[14];    /* [capital race][city race]: unrest in tens of percent */
+int city_walls_build_picture;
 int g_9D1A;
 int g_9D1C;
 int g_9D1E;
 int g_9D20;
 int g_9D22;
 char g_9D24[6];
-int far *g_9D2A[2];
-int far *g_9D32[2];
-char far *g_9D3A[2];
+int far *coastal_square_heads[2];    /* per plane, by square_landmass: first entry of its coastal squares, -1 none */
+int far *coastal_square_next[2];    /* per plane: next entry of the same landmass, -1 last */
+char far *coastal_square_y[2];    /* per plane: each entry's y (g_9D42 its x) */
 char far *g_9D42[2];
 int g_9D4A;
 int far *g_9D4C[80];
@@ -212,8 +212,8 @@ void far FUN_3A900(void)
     register int input;
 
     FUN_7B31F();
-    if (g_9C8E != 0 && g_9C8E != 3)
-        g_9C8E = 0;
+    if (screen_transition != 0 && screen_transition != 3)
+        screen_transition = 0;
     g_C068 = 0;
     FUN_22515();
     FUN_224B9(FUN_3BAEF, 1);
@@ -224,7 +224,7 @@ void far FUN_3A900(void)
     g_BFA4 = 0xD7;
     g_BFA2 = 0x66;
     empty = 0;
-    if (g_999C == 0)
+    if (num_cur_group_units == 0)
         empty = 1;
     x = city_list[g_9644].x;
     y = city_list[g_9644].y;
@@ -360,14 +360,14 @@ void far FUN_3A900(void)
             redraw = 1;
         }
         if (input == g_BFA8 || input == g_BFA6) {
-            g_999C = 0;
+            num_cur_group_units = 0;
             FUN_071FF();
             g_974C = g_BD8A;
             g_974A = g_BD88;
             FUN_22515();
             FUN_1A147();
             if (empty == 1) {
-                g_999C = 0;
+                num_cur_group_units = 0;
             } else {
             }
             done = 1;
@@ -509,7 +509,7 @@ void far FUN_3A900(void)
                 break;
             }
         }
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (g_C052[i] == input) {
                 FUN_071FF();
                 g_974C = g_BD8A;
@@ -521,7 +521,7 @@ void far FUN_3A900(void)
                 break;
             }
         }
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (-g_C052[i] == input) {
                 FUN_40375(i, &x1, &y1, &x2, &y2);
                 FUN_49323(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
@@ -796,7 +796,7 @@ void far FUN_3C421(void)
     g_BFAA = -1000;
     g_BFA8 = -1000;
     g_BF88 = -1000;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         FUN_40375(i, &x1, &y1, &x2, &y2);
         g_C052[i] = FUN_1DCC9(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
@@ -888,7 +888,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     x = 0;
     y = 8;
     if (g_C08C == 35)
-        FUN_13BBB(g_9D18, image);
+        FUN_13BBB(city_walls_build_picture, image);
     else
         FUN_13BBB(building_pictures[p4], image);
     FUN_16368(image, &x1, &y1, &x2, &y2);
@@ -896,7 +896,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     y = y + ((43 - y2) / 2 - y1);
     FUN_127E3();
     if (g_C08C == 35)
-        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, g_9D18, x, y, 0, 0);
+        FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
         FUN_D0CC4(160, 60, 2, text_buf, 0, g_9758, 0, 8, building_pictures[p4], x, y, 0, 0);
     FUN_45064();
@@ -910,7 +910,7 @@ void far FUN_3C94E(int p1)
     char name[16], oldname[16], colors[14];
     register int city = p1;
 
-    g_9C8E = 0;
+    screen_transition = 0;
     colors[0] = 'a'; colors[1] = 'a'; colors[2] = 'b'; colors[3] = 'b';
     colors[4] = 'c'; colors[5] = 'c'; colors[6] = 'd'; colors[7] = 'd';
     colors[8] = 'e'; colors[9] = 'e'; colors[10] = 'f'; colors[11] = 'f';
@@ -932,7 +932,7 @@ void far FUN_3C94E(int p1)
     if (strlen(name) < 1)
         strcpy(name, oldname);
     FUN_08211(&city_list[city], name, 0);
-    g_9C8E = 3;
+    screen_transition = 3;
 }
 
 void far FUN_3CADB(void)
@@ -965,7 +965,7 @@ int far FUN_3CB90(void)
 
     if (g_BD8E == -1)
         return 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         FUN_40375(i, &x1, &y1, &x2, &y2);
         FUN_498CB(x1, y1, unit, 1);
@@ -1015,8 +1015,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         frames = FUN_13DBE(building_pictures[race_types[city_list[p1].race].house_type + 37]);
         break;
     case 35:
-        frame0 = FUN_13DA9(g_9D18);
-        frames = FUN_13DBE(g_9D18);
+        frame0 = FUN_13DA9(city_walls_build_picture);
+        frames = FUN_13DBE(city_walls_build_picture);
         break;
     default:
         frame0 = FUN_13DA9(building_pictures[type]);
@@ -1038,8 +1038,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
             FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
             break;
         case 35:
-            FUN_13D2C(g_9D18, i);
-            FUN_13BBB(g_9D18, image);
+            FUN_13D2C(city_walls_build_picture, i);
+            FUN_13BBB(city_walls_build_picture, image);
             break;
         default:
             FUN_13D2C(building_pictures[type], i);
@@ -1068,8 +1068,8 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
         FUN_13BBB(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
         break;
     case 35:
-        FUN_13D2C(g_9D18, frame0);
-        FUN_13BBB(g_9D18, image);
+        FUN_13D2C(city_walls_build_picture, frame0);
+        FUN_13BBB(city_walls_build_picture, image);
         break;
     default:
         FUN_13D2C(building_pictures[type], frame0);

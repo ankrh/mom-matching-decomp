@@ -276,12 +276,12 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 FUN_3E6F2(combat_target_idx, j, chance2, picks);
             }
             if (player != g_C584) {
-                for (i = 0; i < g_9AF0; i++) {
+                for (i = 0; i < num_production_reports; i++) {
                     if (production_reports[i].city == combat_target_idx) {
-                        for (j = i; j < g_9AF0; j++) {
+                        for (j = i; j < num_production_reports; j++) {
                             production_reports[j].city = production_reports[j + 1].city;
                         }
-                        g_9AF0 = g_9AF0 - 1;
+                        num_production_reports = num_production_reports - 1;
                     }
                 }
             }
@@ -532,9 +532,9 @@ void far FUN_9D71C(void)
     FUN_1E9D3();
     FUN_1278A();
     FUN_9D6C2();
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_06DC3();
-    g_9C8E = 0;
+    screen_transition = 0;
     FUN_127E3();
     FUN_224B9(FUN_9D6C2, 1);
     done = 0;

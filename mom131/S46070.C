@@ -68,9 +68,9 @@ void far FUN_46209(void)
     FUN_459C4();
     if (end_of_turn_summary == 1)
         FUN_A0A45(0);
-    if (g_9AF0 > 0) {
+    if (num_production_reports > 0) {
         FUN_485E0(g_BD8C);
-        for (i = 0; i < g_9AF0; i++) {
+        for (i = 0; i < num_production_reports; i++) {
             if (production_reports[i].city != -1) {
                 g_9644 = production_reports[i].city;
                 saved = g_BD86;
@@ -111,7 +111,7 @@ void far FUN_46209(void)
         }
     }
     g_9990 = 5;
-    g_9AF0 = 0;
+    num_production_reports = 0;
     FUN_4663C();
     FUN_485E0(g_BD8C);
     FUN_45798();

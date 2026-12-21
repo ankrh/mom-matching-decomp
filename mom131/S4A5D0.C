@@ -9,7 +9,7 @@
  * FUN_4AB94: sets g_C092 to 0.
  * FUN_4AB9F: resets and draws four graphics, choosing the last by g_C04E.
  * FUN_4AC47: calculates the bounds of a grid cell from its index and the grid origin.
- * FUN_4AC99: if any of the g_999C units in cur_group_units has f_0B 3, builds a path for unit's stack
+ * FUN_4AC99: if any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack
  *   into g_C6E0/g_C668 (FUN_CE51E, or FUN_10C2A toward f_1D, f_1E), drops the steps up to the
  *   unit's own position, and sets g_C068 when steps remain; returns 0 when there is none.
  * FUN_4AEA5: transforms coordinate pairs and draws g_95F2 at each accepted position.
@@ -50,7 +50,7 @@ void far FUN_4A662(void)
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
     help_regions[24].help_entry = -1;
-    if (g_999C >= 1) return;
+    if (num_cur_group_units >= 1) return;
     help_regions[7].help_entry = -1;
     help_regions[8].help_entry = -1;
     help_regions[9].help_entry = -1;
@@ -167,7 +167,7 @@ int far FUN_4AC99(int unit)
     f09 = unit_list[unit].dest_x;
     f0A = unit_list[unit].dest_y;
     f03 = unit_list[unit].owner;
-    n = g_999C;
+    n = num_cur_group_units;
     count = 0;
     for (i = 0; i < n; i++) {
         units[i] = cur_group_units[i].unit;

@@ -51,7 +51,7 @@ int far FUN_63790(void)
     FUN_1E9D3();
     g_C3EE = 6;
     g_C3EC = wizard_records[0].diplomacy_message[g_C3FE];
-    g_9C8E = 0;
+    screen_transition = 0;
     if (g_C3EC == 54 || g_C3EC == 1) return 0;
     if (g_C3EC == 0) {
         g_C3EE = 0;
@@ -105,7 +105,7 @@ int far FUN_63790(void)
     FUN_1E9D3();
     g_9990 = 6;
     FUN_06E38();
-    g_9C8E = 2;
+    screen_transition = 2;
     FUN_DBAA0();
     FUN_9545B(1);
     FUN_3A631();

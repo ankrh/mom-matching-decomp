@@ -24,12 +24,12 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     register int chosen;
     g_9446 = 1;
     FUN_48876(p1, p4, p5, p6);
-    if (g_999C == 0) return 0;
+    if (num_cur_group_units == 0) return 0;
     FUN_486FD();
     g_C068 = 0;
     chosen = -1;
     if (p1 == g_BD8C) {
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].order == 3) chosen = unit;
             else { chosen = -1; break; }
@@ -44,7 +44,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     FUN_47441(&count, list);
     FUN_48B72(count, list);
     FUN_45805(count, list, p4);
-    if (g_999C < 1) g_C068 = 0;
+    if (num_cur_group_units < 1) g_C068 = 0;
 }
 
 void far FUN_486FD(void)
@@ -56,8 +56,8 @@ void far FUN_486FD(void)
     register int i;
     register int unit1;
 
-    for (pass = 0; pass < g_999C; pass++) {
-        for (i = 0; i < g_999C - 1; i++) {
+    for (pass = 0; pass < num_cur_group_units; pass++) {
+        for (i = 0; i < num_cur_group_units - 1; i++) {
             unit1 = cur_group_units[i].unit;
             unit2 = cur_group_units[i + 1].unit;
             score1 = unit_types[unit_list[unit1].unit_type].melee + unit_types[unit_list[unit1].unit_type].range;
@@ -69,7 +69,7 @@ void far FUN_486FD(void)
         }
     }
     g_BD8E = cur_group_units[0].unit;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1) {
             g_BD8E = cur_group_units[i].unit;
             break;
@@ -101,7 +101,7 @@ void far FUN_48876(int p1, int p2, int p3, int p4)
             count++;
         }
     }
-    g_999C = count;
+    num_cur_group_units = count;
 }
 
 void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
@@ -202,7 +202,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
     switch (p5) {
     case 1:
     case 2:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (cur_group_units[i].selected != 0 && unit_list[unit].moves > 0
                 && unit_list[unit].finished == 0) {
@@ -216,7 +216,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         }
         break;
     case 4:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1
                 && unit_list[cur_group_units[i].unit].order != 3
                 && unit_list[cur_group_units[i].unit].order != 8) {
@@ -232,7 +232,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         }
         break;
     case 5:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (cur_group_units[i].selected != 0 && unit_list[unit].moves > 0
                 && unit_list[unit].finished == 0) {
@@ -244,7 +244,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         }
         break;
     case 0:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             unit_list[unit].order = 0;
             unit_list[unit].road_turns_left = -1;
@@ -260,7 +260,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         }
         break;
     case 3:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].order == 4 || unit_list[unit].order == 3 || unit_list[unit].order == 0) {
                 unit_list[unit].order = 3;
@@ -271,7 +271,7 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         }
         break;
     case 8:
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             if (cur_group_units[i].selected == 1) {
                 unit = cur_group_units[i].unit;
                 type = unit_list[unit].unit_type;
@@ -307,7 +307,7 @@ int far FUN_49009(int p1, int p2, int p3)
     register int unit;
     register int i;
 
-    if (g_999C < 1)
+    if (num_cur_group_units < 1)
         return 0;
     city1 = FUN_4A496(p1, p2, p3);
     if (city1 == -1)
@@ -323,14 +323,14 @@ int far FUN_49009(int p1, int p2, int p3)
         && city_list[city2].owner == city_list[city1].owner
         && city_list[city2].city_spells[0x52 - 0x43] == 1
         && city_list[city1].city_spells[0x52 - 0x43] == 1) {
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
             if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1
                 && unit_list[unit].moves > 0)
                 count++;
         }
         if (count + cnt <= 9) {
-            for (i = 0; i < g_999C; i++) {
+            for (i = 0; i < num_cur_group_units; i++) {
                 unit = cur_group_units[i].unit;
                 if (unit_list[unit].finished == 0 && cur_group_units[i].selected == 1
                     && unit_list[unit].moves > 0) {

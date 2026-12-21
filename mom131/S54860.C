@@ -189,7 +189,7 @@ void far FUN_54860(void)
                 casting_limit = 0;
             FUN_1A147();
             FUN_7B2EC();
-            g_9C8E = 3;
+            screen_transition = 3;
             FUN_1E9D3();
             hk_ok = FUN_1D577("RVL");
             hk_alch = FUN_1D577("PWR");

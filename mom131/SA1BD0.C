@@ -178,7 +178,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     FUN_A1EB4(unit);
     FUN_224B9(FUN_A1F6E, 2);
     FUN_1D9DE(1, 1);
-    g_9C8E = 0;
+    screen_transition = 0;
     x = 0x19;
     y = 0x11;
     strcpy(wizard_records[0].heroes[p1].name, hero_name);
@@ -323,12 +323,12 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", g_9498, "HIRE" + 4, -1);
     reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", g_9498, (char *)-1, -1);
     FUN_0DE88(0, 0, 2, 0);
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1278A();
     FUN_A26A2();
     FUN_1FCFF();
     FUN_06DC3();
-    g_9C8E = 0;
+    screen_transition = 0;
     done = 0;
     FUN_1FC82(2);
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);

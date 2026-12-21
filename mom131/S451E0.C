@@ -312,7 +312,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     old = *p4;
     *p4 = (*p4 + 1) % 2;
     status = 0;
-    if (g_9444 == 0 && g_999C > 0) {
+    if (g_9444 == 0 && num_cur_group_units > 0) {
         status = FUN_4A0CE();
         if (status == 1 && FUN_4A4FB() == 1) {
             FUN_CF636("Planar Seal prevents your units from changing planes.");
@@ -329,7 +329,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             FUN_D24E0();
             break;
         case -1:
-            for (i = 0; i < g_999C; i++) {
+            for (i = 0; i < num_cur_group_units; i++) {
                 if (cur_group_units[i].selected == 1) {
                     unit = cur_group_units[i].unit;
                     unit_list[unit].plane = *p4;
@@ -349,9 +349,9 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     } else if (status != 99) {
         if (*p4 == old) {
             *p4 = (*p4 + 1) % 2;
-            g_999C = 0;
+            num_cur_group_units = 0;
         }
-        if (g_999C > 0 && FUN_4A4FB() == 1) {
+        if (num_cur_group_units > 0 && FUN_4A4FB() == 1) {
             found = 0;
             unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
@@ -403,7 +403,7 @@ int far FUN_45E34(int p1, int plane)
                     result = -2;
                 } else {
                     FUN_453FB(x, y, plane, unit_list[unit].owner, &count, list);
-                    if (g_999C + count > 9)
+                    if (num_cur_group_units + count > 9)
                         result = -2;
                 }
             } else {
@@ -414,7 +414,7 @@ int far FUN_45E34(int p1, int plane)
                 } else {
                     count = 0;
                     FUN_453FB(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, list);
-                    if (g_999C + count > 9)
+                    if (num_cur_group_units + count > 9)
                         result = -2;
                 }
             }

@@ -491,7 +491,7 @@ int far FUN_8C445(int player, int full)
     for (k = 0; k < 4; k++) {
         g_C8E8[k] = -2;
     }
-    g_9C8E = 3;
+    screen_transition = 3;
     done = 0;
     for (j = 0; j < 0x36; j++) {
         g_C8C6[j] = 0;
@@ -641,7 +641,7 @@ again:
             FUN_8B5BD();
             FUN_1FCFF();
             FUN_06DC3();
-            g_9C8E = 0;
+            screen_transition = 0;
         }
     }
     percent = FUN_98189(0, 0xCF);

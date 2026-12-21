@@ -13,7 +13,7 @@
  * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored, whose square_terrain_specials byte has a nonzero low nibble t and on which no city_list record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in square_explored whose square_flags byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose square_flags byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
- * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour g_9CA8[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
@@ -794,7 +794,7 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
  * FUN_D37D3: game logic. Builds a minimap picture of w x h squares, one pixel each, from square
  * (x0, y0) on plane, in the picture at segment pic (FUN_136B6 sets it up filled with colour 1;
  * its pixels, column by column, start a paragraph on): each explored square in the colour
- * g_9CA8 gives its tile, each city on one in its owner's colour (g_7010 for the neutral owner 5,
+ * terrain_minimap_colors gives its tile, each city on one in its owner's colour (g_7010 for the neutral owner 5,
  * else g_700A by wizard_records[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
  * Arguments: x0 [bp+6], y0 [bp+8], plane [bp+10], pic [bp+12], w [bp+14], h [bp+16],
  * mark_x [bp+18], mark_y [bp+20], mark [bp+22]. Returns nothing.
@@ -834,7 +834,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
                 x -= 60;
             if (y >= 0 && y < 40 && vis[y][x] != 0) {
                 tile = tiles[y][x] + base;
-                buf[j * h + i] = g_9CA8[tile];
+                buf[j * h + i] = terrain_minimap_colors[tile];
             }
         }
     }

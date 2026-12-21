@@ -1,5 +1,5 @@
 /*
-   FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets g_9C8E to 3 and g_9990 to 5.
+   FUN_59350: the advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when g_9D22 is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and g_9990 to 5.
    FUN_596A8: builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player g_BD8C's current rate wizard_records f_58 (capped at 6) with "*", shows them with FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
    FUN_599B1: opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.
    FUN_59AA4: draws the wizards' power history graph, date, and color-coded player names.
@@ -106,7 +106,7 @@ void far FUN_59350(int p1)
         FUN_56D20(0, 150, 60, 180, 90);
         break;
     }
-    g_9C8E = 3;
+    screen_transition = 3;
     g_9990 = 5;
 }
 
@@ -464,7 +464,7 @@ void far FUN_5A539(void)
             g_BD86 = g_C296;
             g_BD8A = x;
             g_BD88 = y;
-            g_999C = 0;
+            num_cur_group_units = 0;
             FUN_4E4C0(&g_BD8A, &g_BD88, x, y, g_BD86);
             FUN_4D9D7();
             FUN_4E310();
@@ -482,7 +482,7 @@ void far FUN_5A539(void)
     FUN_1A147();
     FUN_0B2A7();
     FUN_1E9D3();
-    g_9C8E = 2;
+    screen_transition = 2;
 }
 
 int far FUN_5A6F0(void)

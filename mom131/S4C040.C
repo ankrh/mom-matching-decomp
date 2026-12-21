@@ -62,7 +62,7 @@ void far FUN_4C040(void)
     FUN_224B9(FUN_4C732, 1);
     FUN_1FC82(1);
     first = 0;
-    if (g_999C == 0)
+    if (num_cur_group_units == 0)
         first = 1;
     FUN_4D060();
     g_C0E6 = FUN_9632E(g_BD8C);
@@ -110,7 +110,7 @@ void far FUN_4C040(void)
             g_9990 = 5;
             FUN_485E0(g_BD8C);
             if (first == 1)
-                g_999C = 0;
+                num_cur_group_units = 0;
             else
                 FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, unit_list[g_BD8E].x, unit_list[g_BD8E].y);
         }

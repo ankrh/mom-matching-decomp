@@ -85,7 +85,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         }
         flag = 0;
     }
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_22515();
     FUN_0B2A7();
     FUN_1E9D3();

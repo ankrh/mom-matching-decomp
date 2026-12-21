@@ -180,7 +180,7 @@ void far FUN_418B0(void)
         g_9990 = 3;
     if (g_BFB6 == 2)
         g_9990 = 0;
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_0F3DE(0, 0xff);
     FUN_0F3BB(0, 0xdf);
     FUN_0F280();

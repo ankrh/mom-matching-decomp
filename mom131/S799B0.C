@@ -133,7 +133,7 @@ void far FUN_799B0(void)
     FUN_07CF0(g_9D20);
     FUN_1E9D3();
     FUN_22515();
-    g_9C8E = 3;
+    screen_transition = 3;
     FUN_1A147();
 }
 void far FUN_79C5B(void)

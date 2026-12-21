@@ -4,8 +4,8 @@
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
-   events from random_events, then the disbanded_units, killed_units, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
-   g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
+   events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and
+   global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
 int g_C9CC;
@@ -46,29 +46,29 @@ int far FUN_A0A45(int show_empty)
     FUN_4DCE7(g_BD8A, g_BD88, g_BD86);
     FUN_B16B3();
     FUN_127E3();
-    for (i = 0; i < g_99C2; i++) {
+    for (i = 0; i < num_deserted_outposts; i++) {
         strcpy(g_C7FC, "The outpost of ");
-        strcat(g_C7FC, g_99C3[i]);
+        strcat(g_C7FC, deserted_outpost_names[i]);
         strcat(g_C7FC, " has been deserted.");
         FUN_CF636(g_C7FC);
     }
-    for (i = 0; i < g_9ADB; i++) {
+    for (i = 0; i < num_grown_outposts; i++) {
         strcpy(g_C7FC, "The outpost of ");
-        FUN_08211(name, 0, &city_list[(unsigned char)g_9ADC[i]]);
+        FUN_08211(name, 0, &city_list[(unsigned char)grown_outposts[i]]);
         strcat(g_C7FC, name);
         strcat(g_C7FC, " has grown into a hamlet.");
         FUN_CF636(g_C7FC);
     }
-    for (i = 0; i < g_9C38; i++) {
-        for (j = 0; j < g_9C4D; j++) {
-            if (g_9C39[i] == g_9C4E[j]) {
-                FUN_1014C(j, (char *)g_9C4E, 1, g_9C4D);
-                g_9C4D = g_9C4D - 1;
+    for (i = 0; i < num_grown_cities; i++) {
+        for (j = 0; j < num_city_deaths; j++) {
+            if (grown_cities[i] == city_deaths[j]) {
+                FUN_1014C(j, (char *)city_deaths, 1, num_city_deaths);
+                num_city_deaths = num_city_deaths - 1;
                 j--;
             }
         }
     }
-    total = g_9B94 + g_9C38 + g_9B42 + g_9C62 + g_9C77 + g_9BE6 + g_9C8C + g_9C4D;
+    total = num_disbanded_units + num_grown_cities + destroyed_buildings_count + num_unit_spells_dissipated + num_city_spells_dissipated + num_killed_units + global_spells_dissipated + num_city_deaths;
     if (show_empty == 1) {
         if (random_events->plague_status == 2 && random_events->plague_player == 0) random++;
         if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) random++;
@@ -85,14 +85,14 @@ int far FUN_A0A45(int show_empty)
         else return 1;
     }
     if (random > 0) sections++;
-    if (g_9B94 > 0) sections++;
-    if (g_9BE6 > 0) sections++;
-    if (g_9C38 > 0) sections++;
-    if (g_9C4D > 0) sections++;
-    if (g_9B42 > 0) sections++;
-    if (g_9C62 > 0) sections++;
-    if (g_9C77 > 0) sections++;
-    if (g_9C8C > 0) sections++;
+    if (num_disbanded_units > 0) sections++;
+    if (num_killed_units > 0) sections++;
+    if (num_grown_cities > 0) sections++;
+    if (num_city_deaths > 0) sections++;
+    if (destroyed_buildings_count > 0) sections++;
+    if (num_unit_spells_dissipated > 0) sections++;
+    if (num_city_spells_dissipated > 0) sections++;
+    if (global_spells_dissipated > 0) sections++;
     g_C9D6 = total * 7 + sections * 12;
     g_C9DA = g_C9D6;
     if (g_C9D6 > 127) g_C9D6 = 127;
@@ -236,13 +236,13 @@ void far FUN_A1129(int show_empty)
         }
         y += 2;
     }
-    if (g_9B94 > 0) {
+    if (num_disbanded_units > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0xA5, g_C9D8 + g_C9DC + y, "UNITS DISBANDED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9B94; i++) {
+        for (i = 0; i < num_disbanded_units; i++) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[disbanded_units[i].unit_type].name);
             switch (disbanded_units[i].reason) {
             case 0:
@@ -265,13 +265,13 @@ void far FUN_A1129(int show_empty)
         }
         y += 2;
     }
-    if (g_9BE6 > 0) {
+    if (num_killed_units > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0xA5, g_C9D8 + g_C9DC + y, "UNITS KILLED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9BE6; i++) {
+        for (i = 0; i < num_killed_units; i++) {
             if (killed_units[i].unit_type <= 0x22)
                 FUN_08211(g_C7FC, 0, &player_heroes[killed_units[i].unit_type]);
             else
@@ -289,41 +289,41 @@ void far FUN_A1129(int show_empty)
         }
         y += 2;
     }
-    if (g_9C38 > 0) {
+    if (num_grown_cities > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY GROWTH");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(1);
-        for (i = 0; i < g_9C38; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C39[i]]);
+        for (i = 0; i < num_grown_cities; i++) {
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[grown_cities[i]]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has grown to a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[g_9C39[i]].population);
+            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[grown_cities[i]].population);
             y += 7;
         }
         y += 2;
     }
-    if (g_9C4D > 0) {
+    if (num_city_deaths > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY DEATHS");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9C4D; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C4E[i]]);
+        for (i = 0; i < num_city_deaths; i++) {
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[city_deaths[i]]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " now has a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[g_9C4E[i]].population);
+            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[city_deaths[i]].population);
             y += 7;
         }
         y += 2;
     }
-    if (g_9B42 > 0) {
+    if (destroyed_buildings_count > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "Destroyed Buildings");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9B42; i++) {
+        for (i = 0; i < destroyed_buildings_count; i++) {
             x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[destroyed_buildings[i].city]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has lost its ");
             x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &building_data[destroyed_buildings[i].building]);
@@ -331,31 +331,31 @@ void far FUN_A1129(int show_empty)
         }
         y += 2;
     }
-    if (g_9C62 > 0) {
+    if (num_unit_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "UNIT SPELLS DISSIPATED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9C62; i++) {
-            x2 = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[g_9C63[i]].name);
+        for (i = 0; i < num_unit_spells_dissipated; i++) {
+            x2 = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, unit_types[unit_spells_dissipated[i]].name);
             y += 7;
         }
         y += 2;
     }
-    if (g_9C77 > 0) {
+    if (num_city_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "CITY SPELLS DISSIPATED");
         y += 11;
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
-        for (i = 0; i < g_9C77; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C78[i]]);
+        for (i = 0; i < num_city_spells_dissipated; i++) {
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[city_spells_dissipated[i]]);
             y += 7;
         }
         y += 2;
     }
-    if (g_9C8C > 0) {
+    if (global_spells_dissipated > 0) {
         FUN_0C6BD(4, hdr);
         FUN_0CB97(0x9E, g_C9D8 + g_C9DC + y, "GLOBAL SPELLS DISSIPATED");
         y += 13;

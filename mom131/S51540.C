@@ -23,16 +23,16 @@ void far FUN_51540(int * p1)
     register int i;
 
     none = 1;
-    for (i = 0; i < g_999C && none == 1; i++) {
+    for (i = 0; i < num_cur_group_units && none == 1; i++) {
         if (cur_group_units[i].selected != 0) none = 0;
     }
     if (none == 1) {
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             cur_group_units[i].selected = 1;
         }
     }
     n = 0;
-    for (i = 0; i < g_999C; i++) {
+    for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1) {
             list[n] = cur_group_units[i].unit;
             n++;
@@ -40,7 +40,7 @@ void far FUN_51540(int * p1)
     }
     FUN_515F8(p1, list, n);
     if (none == 1) {
-        for (i = 0; i < g_999C; i++) {
+        for (i = 0; i < num_cur_group_units; i++) {
             cur_group_units[i].selected = 0;
         }
     }

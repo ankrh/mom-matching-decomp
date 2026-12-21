@@ -48,7 +48,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     int list[9];
     register int id, ok;
 
-    g_9C8E = 0;
+    screen_transition = 0;
     g_C13E = wizard_records[g_BD8C].casting_spell;
     g_C170 = 0;
     g_C172 = 0;

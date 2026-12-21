@@ -50,7 +50,7 @@ int far FUN_67690(void)
     FUN_1E9D3();
     g_C3EE = 6;
     g_C3EC = wizard_records[0].diplomacy_message[g_C3FE];
-    g_9C8E = 0;
+    screen_transition = 0;
     if (g_C3EC == 54 || g_C3EC == 1)
         return 0;
     if (g_C3EC == 0) {
