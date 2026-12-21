@@ -10,7 +10,8 @@
    * FUN_C5229 selects a random city name, retrying names already in use.
    * FUN_M3EE54 builds two block grids for a map plane.
    FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there.
-   FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59. */
+   FUN_M3793E(plane): counts the plane's 30 g_9CCC records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
+   FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -293,11 +294,108 @@ void far FUN_M38026(int plane)
     }
 }
 
-void far FUN_M382B9(void)
+void far FUN_M382B9(int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0);
+    int land;
+    int limit;
+    int x;
+    int y;
+    int nx;
+    int ny;
+    int steps;
+    int k;
+    int dir;
+    int lastdir;
+    int rep;
+    int seeds;
+    int cellw;
+    int cellh;
+    int arms;
+    int j;
+    int sx;
+    int sy;
+    int grid[5][5];
+    register int col;
+    register int row;
+
+    for (row = 0; row < 40; row++)
+        for (col = 0; col < 60; col++)
+            g_9CDC[plane][row][col] = 0;
+    for (row = 0; row < 5; row++)
+        for (col = 0; col < 5; col++)
+            grid[row][col] = 0;
+    seeds = 8;
+    cellw = 16;
+    cellh = 11;
+    land = 0;
+    switch (g_BD9A) {
+    case 0:
+        limit = 360;
+        break;
+    case 1:
+        limit = 480;
+        break;
+    case 2:
+        limit = 720;
+        break;
+    }
+    while (land <= limit) {
+        lastdir = -1;
+        rep = 1;
+    retry:
+        sx = FUN_0FFA8(46) + 6;
+        sy = FUN_0FFA8(26) + 6;
+        if (seeds > 0) {
+            if (grid[sy / cellh][sx / cellw] == 1)
+                goto retry;
+            grid[sy / cellh][sx / cellw] = 1;
+            seeds--;
+        }
+        arms = FUN_0FFA8(3) + 2;
+        for (j = 0; j < arms; j++) {
+            switch (g_BD9A) {
+            case 0:
+                steps = FUN_0FFA8(10) + 5;
+                break;
+            case 1:
+                steps = FUN_0FFA8(10) + 10;
+                break;
+            case 2:
+                steps = FUN_0FFA8(10) + 20;
+                break;
+            }
+            x = sx + g_M3350[j];
+            y = sy + g_M335A[j];
+            for (k = 0; k < steps && land <= limit; k++) {
+                if (g_9CDC[plane][y][x] == 0)
+                    land++;
+                g_9CDC[plane][y][x]++;
+                FUN_M38F59(plane, x, y);
+            again:
+                dir = FUN_0FFA8(4) - 1;
+                if (dir == lastdir) {
+                    if (FUN_0FFA8(rep * 2) != 1)
+                        goto again;
+                    rep++;
+                } else {
+                    rep = 1;
+                }
+                lastdir = dir;
+                nx = x + g_M3334[dir];
+                ny = y + g_M333E[dir];
+                if (nx < 2) goto bad;
+                if (ny < 4) goto bad;
+                if (nx >= 58) goto bad;
+                if (ny >= 36) {
+                bad:
+                    lastdir = -1;
+                    goto again;
+                }
+                x = nx;
+                y = ny;
+            }
+        }
+    }
 }
 
 void far FUN_M38575(void)

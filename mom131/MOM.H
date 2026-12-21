@@ -35,6 +35,7 @@ extern int g_M2ADA[][11], g_M8DE6[];
 void far FUN_M32EF4(int);
 void far FUN_M37900(int);
 void far FUN_M38026(int);
+void far FUN_M382B9(int);
 int far FUN_M38C0F(int);
 void far FUN_M38F59(int, int, int);
 void far FUN_M3793E(int);
