@@ -25,7 +25,8 @@
    * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
    * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
    * FUN_I09202: returns without doing anything.
-   * FUN_I09207: returns without doing anything. */
+   * FUN_I09207: returns without doing anything.
+   * FUN_I0920C: calls FUN_1FC38. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -759,7 +760,8 @@ void far FUN_I09207(void)
 
 void far FUN_I0920C(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0);
+    FUN_1FC38();
+    return;
 }
 
 void far FUN_I09218(void)
