@@ -1,17 +1,17 @@
 /*
  * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
- * FUN_D5A1B: draws the 21x22 g_9274 tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
+ * FUN_D5A1B: draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
  *   g_D13A marker), then the g_D18A/g_D188 cursors, steps the animation counters, calls FUN_D612C.
  * FUN_D612C: draws the g_D15A entries in g_D280 order by f_0C (1: g_C550 shape, f_18/f_16 picture
  *   g_CFBC; 0: f_04 with f_06; 4: FUN_D858D), then 3 (g_7086)/2, then FUN_DBA32/FUN_DBA68.
  * FUN_D65A6: fills the 20 entries of g_D160 with FUN_0FFA8(4) - 1 each.
- * FUN_D65CA: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_E72/f_F3A/f_1002.
- * FUN_D663D: adds an FUN_D82A8 entry for each of the g_9274->f_E70 points f_10CC/f_1194, its
+ * FUN_D65CA: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.
+ * FUN_D663D: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its
  *   third argument taken from g_CFDA by f_1002.
- * FUN_D66B0: adds the FUN_D82A8 entry of the picture g_9274->f_14F2 (1..12) selects, the f_14F4
+ * FUN_D66B0: adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4
  *   pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
  * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by FUN_DB8CE (0..6 if its argument is
- *   0, 7..11 if it is 1), from g_CFA2 with g_9270, or else from g_D0C0[g_706E] by g_9274->f_1558.
+ *   0, 7..11 if it is 1), from g_CFA2 with g_9270, or else from g_D0C0[g_706E] by combat_map->f_1558.
  * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
  *   0, 7..13 if it is 1), from g_CFA2 with g_9270 if g_D27E is 2, or else from g_D088 with g_7074.
  * FUN_D73F6: as FUN_D6F42, but from g_CFA2 with g_9270 if g_D27E is 1, or else from g_D0A4.
@@ -158,13 +158,13 @@ void far FUN_D5A1B(void)
             x = j * 32 - (i & 1) * 16;
             y = i * 8 - 8;
             if (col >= 0 && col < 21 && row >= 0 && row < 22) {
-                if (g_9274->f_1324[row][col] != 0) {
+                if (combat_map->mud[row][col] != 0) {
                     FUN_13D2C(g_D070, (col + row + g_707A) % 8);
                     FUN_13A01(x, y, g_D070);
                 } else {
-                    t = g_9274->f_0[row][col];
+                    t = combat_map->tiles[row][col];
                     if (t >= 0x38) {
-                        if (g_9274->f_157C == 0) {
+                        if (combat_map->plane == 0) {
                             FUN_13D2C(g_CFEE[t - 0x38], g_7078);
                             FUN_13A01(x, y, g_CFEE[t - 0x38]);
                         } else {
@@ -172,7 +172,7 @@ void far FUN_D5A1B(void)
                             FUN_13A01(x, y, g_D006[t - 0x38]);
                         }
                     } else if (t >= 0x30 && t < 0x34) {
-                        if (g_9274->f_157C == 0) {
+                        if (combat_map->plane == 0) {
                             FUN_13D2C(g_D056[t - 0x30], g_7078);
                             FUN_13A01(x, y, g_D056[t - 0x30]);
                         } else {
@@ -183,7 +183,7 @@ void far FUN_D5A1B(void)
                         FUN_13D2C(g_D066[t - 0x34], g_7078);
                         FUN_13A01(x, y, g_D066[t - 0x34]);
                     }
-                    if (g_9274->f_14F2 == 9 && col == 6 && row == 11) {
+                    if (combat_map->structure == 9 && col == 6 && row == 11) {
                         FUN_DB8CE(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
@@ -192,7 +192,7 @@ void far FUN_D5A1B(void)
                         x += 46;
                         y += 15;
                     }
-                    if (g_9274->f_14F2 == 10 && col == 6 && row == 11) {
+                    if (combat_map->structure == 10 && col == 6 && row == 11) {
                         FUN_DB8CE(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
@@ -200,7 +200,7 @@ void far FUN_D5A1B(void)
                         x += 10;
                         y += 2;
                     }
-                    flags = g_9274->f_56A[row][col];
+                    flags = combat_map->roads[row][col];
                     if (flags != 0) {
                         if ((flags & 0x80) && (flags & 1)) {
                             FUN_13D2C(g_D06E, g_7076);
@@ -242,11 +242,11 @@ void far FUN_D5A1B(void)
                             }
                         }
                     }
-                    if (g_9274->f_14F2 == 1 && col == 6 && row == 11) {
+                    if (combat_map->structure == 1 && col == 6 && row == 11) {
                         FUN_13A01(x, y, g_D108);
                     }
-                    if ((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) && col == 8 && row == 13) {
-                        if (g_9274->f_157E[8] != 0) {
+                    if ((combat_map->structure == 2 || combat_map->structure == 3) && col == 8 && row == 13) {
+                        if (combat_map->city_enchantments[8] != 0) {
                             FUN_13A01(x - 48, y - 48, g_D066[0]);
                         } else {
                             FUN_13A01(x - 48, y - 48, g_D10A);
@@ -384,8 +384,8 @@ void far FUN_D65CA(void)
 {
     int i;
 
-    for (i = 0; i < g_9274->f_E70; i++) {
-        FUN_D82A8(g_9274->f_E72[i], g_9274->f_F3A[i], g_CFE4[g_9274->f_1002[i]], 8, 13, 0, 4,
+    for (i = 0; i < combat_map->num_decorations; i++) {
+        FUN_D82A8(combat_map->decoration_x[i], combat_map->decoration_y[i], g_CFE4[combat_map->decoration_kinds[i]], 8, 13, 0, 4,
                   0, 0, 0, 0, 0, 0);
     }
 }
@@ -393,8 +393,8 @@ void far FUN_D663D(void)
 {
     int i;
 
-    for (i = 0; i < g_9274->f_E70; i++) {
-        FUN_D82A8(g_9274->f_10CC[i], g_9274->f_1194[i], g_CFDA[g_9274->f_1002[i]], 6, 12, 0, 4,
+    for (i = 0; i < combat_map->num_decorations; i++) {
+        FUN_D82A8(combat_map->feature_x[i], combat_map->feature_y[i], g_CFDA[combat_map->decoration_kinds[i]], 6, 12, 0, 4,
                   0, 0, 0, 0, 0, 0);
     }
 }
@@ -406,9 +406,9 @@ void far FUN_D66B0(void)
     register int pic;
     register int i;
 
-    if (g_9274->f_14F2 != 0) {
+    if (combat_map->structure != 0) {
         FUN_DB8CE(6, 11, 0, 0, &x, &y);
-        switch (g_9274->f_14F2) {
+        switch (combat_map->structure) {
         case 1:
             pic = g_D118;
             break;
@@ -447,37 +447,37 @@ void far FUN_D66B0(void)
             break;
         }
         if (pic != 0) {
-            if (g_9274->f_14F2 == 11) {
+            if (combat_map->structure == 11) {
                 FUN_D82A8(x, y, pic, 16, 15, 0, 0, 0, 0, 0, 0, 0, 0);
             } else {
                 FUN_D82A8(x, y, pic, 15, FUN_13DE7(pic) - 21, 0, 0, 0, 0, 0, 0, 0, 0);
             }
         }
     }
-    if (g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) {
-        for (i = 0; i < g_9274->f_14F4; i++) {
-            FUN_DB8CE(g_9274->f_14F6[i], g_9274->f_1516[i], 0, 0, &x, &y);
+    if (combat_map->structure == 2 || combat_map->structure == 3) {
+        for (i = 0; i < combat_map->num_houses; i++) {
+            FUN_DB8CE(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
             y += 2;
-            FUN_D82A8(x, y, g_9274->f_1536[i], FUN_13DD3(g_9274->f_1536[i]) / 2,
-                      FUN_13DE7(g_9274->f_1536[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
+            FUN_D82A8(x, y, combat_map->house_pictures[i], FUN_13DD3(combat_map->house_pictures[i]) / 2,
+                      FUN_13DE7(combat_map->house_pictures[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
-    if (g_9274->f_1556 == 1) {
+    if (combat_map->city_walls == 1) {
         FUN_D690F(0);
     }
-    if (g_9274->f_157A == 1) {
+    if (combat_map->wall_of_darkness == 1) {
         FUN_D6F42(0);
     }
-    if (g_9274->f_1578 == 1) {
+    if (combat_map->wall_of_fire == 1) {
         FUN_D73F6(0);
     }
-    if (g_9274->f_1578 == 1) {
+    if (combat_map->wall_of_fire == 1) {
         FUN_D73F6(1);
     }
-    if (g_9274->f_157A == 1) {
+    if (combat_map->wall_of_darkness == 1) {
         FUN_D6F42(1);
     }
-    if (g_9274->f_1556 == 1) {
+    if (combat_map->city_walls == 1) {
         FUN_D690F(1);
     }
 }
@@ -494,11 +494,11 @@ void far FUN_D690F(int all)
         if (g_D27E == 0 && g_9272 == 1) {
             FUN_D82A8(x, y, g_CFA2[i], 15, 18, g_9270, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (g_9274->f_1558[i][0] == 1) {
+            if (combat_map->wall_sections[i][0] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], FUN_13DD3(g_D0C0[g_706E][i]) / 2, 18, 0,
                           0, 0, 0, 0, 0, 0, 0);
             }
-            if (g_9274->f_1558[i][0] == 2) {
+            if (combat_map->wall_sections[i][0] == 2) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], FUN_13DD3(g_D0C0[g_706E][i]) / 2, 18, 1,
                           0, 0, 0, 0, 0, 0, 0);
             }
@@ -513,10 +513,10 @@ void far FUN_D690F(int all)
         if (g_D27E == 0 && g_9272 == 1) {
             FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (g_9274->f_1558[i][0] == 1) {
+            if (combat_map->wall_sections[i][0] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (g_9274->f_1558[i][0] == 2) {
+            if (combat_map->wall_sections[i][0] == 2) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
@@ -527,10 +527,10 @@ void far FUN_D690F(int all)
         if (g_D27E == 0 && g_9272 == 1) {
             FUN_D82A8(x, y, g_CFA2[i], 17, 17, g_9270, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (g_9274->f_1558[0][i - 3] == 1) {
+            if (combat_map->wall_sections[0][i - 3] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (g_9274->f_1558[0][i - 3] == 2) {
+            if (combat_map->wall_sections[0][i - 3] == 2) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 17, 17, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
@@ -541,10 +541,10 @@ void far FUN_D690F(int all)
         if (g_D27E == 0 && g_9272 == 1) {
             FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (g_9274->f_1558[3][i - 6] == 1) {
+            if (combat_map->wall_sections[3][i - 6] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (g_9274->f_1558[3][i - 6] == 2) {
+            if (combat_map->wall_sections[3][i - 6] == 2) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }
@@ -555,10 +555,10 @@ void far FUN_D690F(int all)
         if (g_D27E == 0 && g_9272 == 1) {
             FUN_D82A8(x, y, g_CFA2[i], 16, 30, g_9270, 0, 0, 0, 0, 0, 0, 0);
         } else {
-            if (g_9274->f_1558[i - 9][3] == 1) {
+            if (combat_map->wall_sections[i - 9][3] == 1) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 0, 0, 0, 0, 0, 0, 0, 0);
             }
-            if (g_9274->f_1558[i - 9][3] == 2) {
+            if (combat_map->wall_sections[i - 9][3] == 2) {
                 FUN_D82A8(x, y, g_D0C0[g_706E][i], 16, 30, 1, 0, 0, 0, 0, 0, 0, 0);
             }
         }

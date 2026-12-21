@@ -1,11 +1,11 @@
 /*
  * FUN_F2710: picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
  *            g_939A, 48-52 into g_CFE4 and 53-57 into g_CFDA (kind 0 does nothing, returns 0).
- * FUN_F2840: draws the 22x11 diamond grid of g_9274->f_0 tiles with g_939A, steps the animation
+ * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with g_939A, steps the animation
  *            counters g_7070-g_709A, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
  * FUN_F2A2D: stores kind in g_D27E, fills g_C550[0-17] from FUN_07E1C and loads the kind's
  *            WALLRISE entries (0: 12 from g_706E*12, 1: 14 from 0x24, 2: 14 from 0x32) into g_CFA2.
- * FUN_F2B08: allocates g_9274, g_D15A, g_D154 and g_D14E from the g_998E heap and the near
+ * FUN_F2B08: allocates combat_map, g_D15A, g_D154 and g_D14E from the g_998E heap and the near
  *            buffers g_D148, g_D146, g_D144, g_D140 and g_D13E.
  * FUN_F2BC2: fills g_D154[0..count-1] with a missile from each source figure's screen point to
  *            its target figure's (i % count2), its fig, 10 and one of 8 directions by the
@@ -65,7 +65,7 @@ void far FUN_F2840(void)
             row = half2 - j;
             x = j * 32 - (i & 1) * 16;
             y = i * 8 - 8;
-            tile = g_9274->f_0[row][col];
+            tile = combat_map->tiles[row][col];
             if (tile >= 0x38)
                 tile = (col + row) & 3;
             if (tile < 0x30)
@@ -81,7 +81,7 @@ void far FUN_F2840(void)
     g_7090++;
     if (g_7090 > 30000)
         g_7090 = 0;
-    if (g_9274->f_14F2 == 10) {
+    if (combat_map->structure == 10) {
         FUN_DB8CE(6, 11, 0, 0, &x, &y);
         x -= 0x2E;
         y -= 0xD;
@@ -140,7 +140,7 @@ void far FUN_F2A2D(int kind)
 
 void far FUN_F2B08(void)
 {
-    g_9274 = (struct s_9274 far *)FUN_07F20(FUN_07D1E(g_998E, 0x15C));
+    combat_map = (struct Combat_Map far *)FUN_07F20(FUN_07D1E(g_998E, 0x15C));
     g_D15A = (struct s_D15A far *)FUN_07F20(FUN_07E1C(g_998E, 0x1E2));
     g_D154 = (struct s_D154 far *)FUN_07F20(FUN_07E1C(g_998E, 0xA));
     g_D14E = (struct s_D14E far *)FUN_07F20(FUN_07E1C(g_998E, 9));

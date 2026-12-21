@@ -5,7 +5,7 @@
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's g_D14E entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
-   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in g_9274 if FUN_9F046.
+   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in combat_map if FUN_9F046.
    FUN_AA6DD: plays spell's combat animation over the target units (side's own for 0x95, else
    the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
    FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (unit_list
@@ -124,7 +124,7 @@ void far FUN_A90F0(int c, int d)
         }
     }
 
-    p = (unsigned char far *)g_9274->f_157E;
+    p = (unsigned char far *)combat_map->city_enchantments;
     for (k = 0; k < 26; k++) {
         if (p[k] > 0 && p[k] != side + 1) {
             spell = FUN_B2010(k);
@@ -135,10 +135,10 @@ void far FUN_A90F0(int c, int d)
                 FUN_07CC2(g_998E);
                 pic = FUN_08283(g_6868, 0x34, g_998E);
                 if (spell == 0x57) {
-                    g_9274->f_1578 = 0;
+                    combat_map->wall_of_fire = 0;
                 }
                 if (spell == 0xB2) {
-                    g_9274->f_157A = 0;
+                    combat_map->wall_of_darkness = 0;
                 }
                 if (count < 5) {
                     if (count < 4) {
@@ -427,7 +427,7 @@ void far FUN_AA5F3(int x, int y)
     if (FUN_9F046(x, y) == 1) {
         dx = x - 5;
         dy = y - 10;
-        g_9274->f_1558[dy][dx] = 2;
+        combat_map->wall_sections[dy][dx] = 2;
     }
 }
 int far FUN_AA6DD(int side, int spell, int c, int d)

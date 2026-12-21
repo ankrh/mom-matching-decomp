@@ -875,7 +875,7 @@ apply:
             FUN_AA5F3(x, y);
         }
         if (spell == 0x52) {
-            g_9274->f_1558[y - 10][x - 5] = 2;
+            combat_map->wall_sections[y - 10][x - 5] = 2;
         }
         if (spell == 0x89) {
             FUN_AB04D(owner, caster, x, y);

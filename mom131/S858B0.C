@@ -6,10 +6,10 @@
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when g_BD9E is 1, redraws the combat screen 5 or 1 times (by g_BE7E), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets g_C972 by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls FUN_7BDA0.
-   FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when g_9274's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
-   FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per g_9274's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
+   FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
+   FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
-   FUN_87D2D: returns 0 when g_9274's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
+   FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
    FUN_87E1D: picks a side from g_922E's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures g_C7FC with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws g_C7FC inside it (FUN_0E3D1).
    FUN_88174: builds a caption in g_C7FC from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
@@ -738,7 +738,7 @@ int far FUN_876C0(int unit, int other)
         result = 0;
     else if ((other_mask & 0x8000L) || (battle_units[other].abilities & 0x40))
         result = 1;
-    if (g_9274->f_157A == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
+    if (combat_map->wall_of_darkness == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
         && FUN_9EFE3(unit) == 0)
         result = 2;
     return result;
@@ -831,9 +831,9 @@ void far FUN_87823(int side)
     k = 0;
     for (i = 0; i < cnt1; i++) {
         if (g_C584 == side) {
-            while (g_9274->f_1556 == 1 && (k == 2 || k == 3))
+            while (combat_map->city_walls == 1 && (k == 2 || k == 3))
                 k++;
-            if (g_9274->f_14F2 != 2 && k == 9)
+            if (combat_map->structure != 2 && k == 9)
                 k++;
         }
         battle_units[list1[i]].x = xs[k];
@@ -842,9 +842,9 @@ void far FUN_87823(int side)
     }
     for (i = 0; i < cnt2; i++) {
         if (g_C584 == side) {
-            while (g_9274->f_1556 == 1 && (k == 2 || k == 3))
+            while (combat_map->city_walls == 1 && (k == 2 || k == 3))
                 k++;
-            if (g_9274->f_14F2 != 2 && k == 9)
+            if (combat_map->structure != 2 && k == 9)
                 k++;
         }
         battle_units[list2[i]].x = xs[k];
@@ -888,7 +888,7 @@ void far FUN_87BAA(int unit)
 
 int far FUN_87D2D(int unit, int other)
 {
-    if (g_9274->f_1556 == 1 && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
+    if (combat_map->city_walls == 1 && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
         && FUN_9EFE3(other) == 1 && FUN_9EFE3(unit) == 0
         && !(battle_units[other].x == 8 && battle_units[other].y == 12)

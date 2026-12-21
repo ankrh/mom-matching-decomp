@@ -313,7 +313,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
     def = FUN_9A587(b, atype, aflags3, aflags, kind);
     if (aflags & 0x4000)
         tohitdef--;
-    if (FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0 && g_9274->f_1556 != 0) {
+    if (FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0 && combat_map->city_walls != 0) {
         if (FUN_9F046(battle_units[b].x, battle_units[b].y))
             def += 3;
         else
@@ -518,9 +518,9 @@ void far FUN_9A8AB(int a)
     int i, p;
     int v2, v4;
 
-    if (((signed char far *)g_9274)[0x1584] > 0)
+    if (((signed char far *)combat_map)[0x1584] > 0)
         g_922E[3] = 2;
-    if (((signed char far *)g_9274)[0x1593] > 0)
+    if (((signed char far *)combat_map)[0x1593] > 0)
         g_922E[1] = 2;
     for (i = 0; i < g_BD9C; i++) {
         if (wizard_records[i].enchantments[0] > 0 && g_922E[1] != 2) {
@@ -696,7 +696,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             }
         }
         if (flag)
-            g_9274->f_1558[y - 10][x - 5] = 2;
+            combat_map->wall_sections[y - 10][x - 5] = 2;
     }
     FUN_1278A();
     FUN_767A0();
@@ -759,7 +759,7 @@ int far FUN_9B590(int a, int b, int f)
   if ((battle_units[b].combat_spells & 2) > 0)
     r -= 10;
 
-  if (g_9274->f_14F2 >= 9 && r > 0 && a < 40 && battle_units[a].owner == g_C584 && (battle_units[b].abilities & 0x400))
+  if (combat_map->structure >= 9 && r > 0 && a < 40 && battle_units[a].owner == g_C584 && (battle_units[b].abilities & 0x400))
     r += 3;
   else if (r > 0 && a < 40 && battle_units[a].defense / 2 > v8)
     r -= 10;

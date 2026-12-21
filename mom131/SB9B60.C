@@ -170,7 +170,7 @@ int far FUN_B9C1D(int player, int spell, int level)
     case 11:
         if (g_C520 != 6) {
             score += a1C[level];
-            if (player == g_C586 && g_9274->f_1556 > 0) {
+            if (player == g_C586 && combat_map->city_walls > 0) {
                 score += 20;
             }
         } else {
@@ -266,7 +266,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         } else {
             score += a4C[level];
         }
-        if (((signed char far *)g_9274)[0x157E] > 0 && player == g_C586) {
+        if (((signed char far *)combat_map)[0x157E] > 0 && player == g_C586) {
             score = -100;
         }
         break;
@@ -415,7 +415,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 82:
-        if (player == g_C586 && g_9274->f_1556 > 0) {
+        if (player == g_C586 && combat_map->city_walls > 0) {
             score += 20;
         } else {
             score -= 100;

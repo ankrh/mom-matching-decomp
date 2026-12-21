@@ -44,7 +44,7 @@ int g_924A;
 int g_924C[18];
 int g_9270;
 int g_9272;
-struct s_9274 far *g_9274;
+struct Combat_Map far *combat_map;
 int g_9278;
 int g_927A;
 int g_927C;

@@ -10,7 +10,7 @@
  *   and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
  *   player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
  * FUN_AE656: picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
- *   g_9274 flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
+ *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in g_9270.
  * FUN_AE73A: builds in g_C7FC a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when g_C432 is set, for 30 frames.
@@ -31,7 +31,7 @@
  *   frames, with sound g_9132 when g_BD9E is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to g_D14E at index g_D152 and increments g_D152.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with g_9282 = 1 and the mouse tile in g_9280/g_927E when
- *   it is next to g_D14E[index]'s and not 0xFF in g_9274->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
+ *   it is next to g_D14E[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
  * FUN_AF8BF: unless g_D14E[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to g_D14E[index]'s moves it there with FUN_AFBDC.
  * FUN_AFA31: loads sound 7 into g_9132 when g_BD9E is 1, then moves each g_D14E record 3 times with
@@ -236,18 +236,18 @@ void far FUN_AE656(int spell, int arg)
     g_9272 = 1;
     switch (kind) {
     case 0:
-        g_9274->f_1556 = 1;
+        combat_map->city_walls = 1;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                g_9274->f_1558[i][j] = 1;
+                combat_map->wall_sections[i][j] = 1;
             }
         }
         break;
     case 1:
-        g_9274->f_1578 = 1;
+        combat_map->wall_of_fire = 1;
         break;
     case 2:
-        g_9274->f_157A = 1;
+        combat_map->wall_of_darkness = 1;
         break;
     }
     for (g_9270 = 0; g_9270 < frames; g_9270++) {
@@ -282,7 +282,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
         strcat(g_C7FC, " spell has caused ");
     } else {
         strcpy(g_C7FC, "The power of the ");
-        switch (g_9274->f_14F2) {
+        switch (combat_map->structure) {
         case 9:
             strcat(g_C7FC, "Sorcery");
             break;
@@ -767,7 +767,7 @@ void far FUN_AF74B(int index)
         tx = FUN_DB9DC(mx, my);
         ty = FUN_DBA05(mx, my);
         if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
-            if (g_9274->f_906[ty][tx] != 0xFF) {
+            if (combat_map->flying_costs[ty][tx] != 0xFF) {
                 if (abs(tx - g_D14E[index].f_00) <= 1) {
                     if (abs(ty - g_D14E[index].f_02) <= 1) {
                         g_9282 = 1;
@@ -809,7 +809,7 @@ void far FUN_AF8BF(int index)
                 tx = FUN_DB9DC(mx + 4, my + 4);
                 ty = FUN_DBA05(mx + 4, my + 4);
                 if (g_D14E[index].f_00 != tx || g_D14E[index].f_02 != ty) {
-                    if (g_9274->f_906[ty][tx] != 0xFF) {
+                    if (combat_map->flying_costs[ty][tx] != 0xFF) {
                         if (abs(tx - g_D14E[index].f_00) <= 1) {
                             if (abs(ty - g_D14E[index].f_02) <= 1) {
                                 FUN_AFBDC(index, tx, ty);
@@ -851,7 +851,7 @@ void far FUN_AFA31(void)
             nx = x0;
             ny = y0;
             tries = 0;
-            while ((nx == x0 && ny == y0) || g_9274->f_906[ny][nx] == 0xFF ||
+            while ((nx == x0 && ny == y0) || combat_map->flying_costs[ny][nx] == 0xFF ||
                    nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
                    (abs(nx - g_D14E[i].f_04) + abs(ny - g_D14E[i].f_06) <= 1 && tries < 50)) {
                 tries++;

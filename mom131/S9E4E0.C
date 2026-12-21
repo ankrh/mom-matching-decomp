@@ -1,7 +1,7 @@
 /*
    FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
    equal to the given value and FUN_9BB03 true, or 0 if there is none.
-   FUN_9E544: sets to 0xFF g_D148 grid cells from g_9274's 4x4 f_1558 flags and byte 0x1586
+   FUN_9E544: sets to 0xFF g_D148 grid cells from combat_map's 4x4 f_1558 flags and byte 0x1586
    (the ring around the block if FUN_9EFE3 of the unit, else the block cells) unless the
    unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
@@ -21,14 +21,14 @@
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
    FUN_9ED16: if g_BD9E is 1, sets g_9132 to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets g_9132 to -1.
-   FUN_9EDAA: if g_9274 field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
+   FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
    f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a battle_units record.
    FUN_9EFE3: returns 1 if a battle_units record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
-   FUN_9F046: returns 1 if g_9274 f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
+   FUN_9F046: returns 1 if combat_map f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
    inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
    FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
    spell_data records 90, 30, 60, 45 or 66, else 0.
@@ -71,33 +71,33 @@ void far FUN_9E544(int unit)
     int i;
     int j;
 
-    if (g_9274->f_1556 == 1) {
-        if (g_9274->f_1558[0][0] == 1) {
+    if (combat_map->city_walls == 1) {
+        if (combat_map->wall_sections[0][0] == 1) {
             g_D148[10 * 21 + 5] = 0xFF;
         }
-        if (g_9274->f_1558[0][3] == 1) {
+        if (combat_map->wall_sections[0][3] == 1) {
             g_D148[10 * 21 + 8] = 0xFF;
         }
-        if (g_9274->f_1558[3][0] == 1) {
+        if (combat_map->wall_sections[3][0] == 1) {
             g_D148[13 * 21 + 5] = 0xFF;
         }
-        if (g_9274->f_1558[3][3] == 1) {
+        if (combat_map->wall_sections[3][3] == 1) {
             g_D148[13 * 21 + 8] = 0xFF;
         }
     }
-    if (g_9274->f_14F2 != 2) {
+    if (combat_map->structure != 2) {
         g_D148[11 * 21 + 6] = 0xFF;
     }
     if ((battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
-        && (g_9274->f_1556 == 1 || g_9274->f_157E[8] != 0)) {
+        && (combat_map->city_walls == 1 || combat_map->city_enchantments[8] != 0)) {
         if (FUN_9EFE3(unit)) {
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
-                    if (i == 3 && j == 2 && g_9274->f_157E[8] == 0) {
+                    if (i == 3 && j == 2 && combat_map->city_enchantments[8] == 0) {
                         continue;
                     }
-                    if (g_9274->f_1558[j][i] == 1 || g_9274->f_157E[8] > 0) {
+                    if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
                         if (i == 0) {
                             g_D148[(j + 10) * 21 + 4] = 0xFF;
                             if (j == 0) {
@@ -128,17 +128,17 @@ void far FUN_9E544(int unit)
         } else {
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
-                    if (i == 3 && j == 2 && g_9274->f_157E[8] == 0) {
+                    if (i == 3 && j == 2 && combat_map->city_enchantments[8] == 0) {
                         continue;
                     }
-                    if (g_9274->f_1558[j][i] == 1 || g_9274->f_157E[8] > 0) {
+                    if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
                         g_D148[(j + 10) * 21 + i + 5] = 0xFF;
                     }
                 }
             }
         }
     }
-    if ((battle_units[unit].abilities & 0) && g_9274->f_157E[8] != 0
+    if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
         && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && !FUN_9EFE3(unit)) {
         for (i = 0; i < 4; i++) {
@@ -336,7 +336,7 @@ void far FUN_9EDAA(int unit)
 {
     int buf[3];
 
-    if (g_9274->f_1578 > 0 && (battle_units[unit].movement_flags & 8) == 0
+    if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & 8) == 0
         && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0
         && !FUN_9EFE3(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
@@ -394,9 +394,9 @@ int far FUN_9F046(int x, int y)
     int result;
 
     result = 0;
-    if (g_9274->f_1556 == 1 && x >= 5 && x <= 8 && y >= 10 && y <= 13
+    if (combat_map->city_walls == 1 && x >= 5 && x <= 8 && y >= 10 && y <= 13
         && !((x == 6 || x == 7) && (y == 11 || y == 12))
-        && g_9274->f_1558[y - 10][x - 5] == 1) {
+        && combat_map->wall_sections[y - 10][x - 5] == 1) {
         result = 1;
     }
     return result;

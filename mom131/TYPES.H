@@ -229,34 +229,37 @@ struct Battle_Unit {
     signed char resistance_penalty;
     char pad6D;
 };
-struct s_9274 {
-    int f_0[22][21];
-    unsigned char f_39C[22][21];
-    unsigned char f_56A[22][21];
-    unsigned char f_738[22][21];
-    unsigned char f_906[22][21];
+struct Combat_Map {
+    int tiles[22][21];                /* [y][x] tile picture: < 0x30 still, 0x38.. river */
+    unsigned char terrain[22][21];    /* [y][x] 0 open, 1 and 2 rough ground, 3 river, 4 ocean */
+    unsigned char roads[22][21];    /* [y][x] road connection bits; 0x80 Floating Island */
+    unsigned char walking_costs[22][21];    /* [y][x] walking cost, 0xFF impassable */
+    unsigned char flying_costs[22][21];    /* [y][x] flying cost, 0xFF off the map */
     unsigned char f_AD4[22][21];
-    unsigned char f_CA2[22][21];
-    int f_E70;
-    int f_E72[100];
-    int f_F3A[100];
-    int f_1002[100];
-    int f_10CA;
-    int f_10CC[100];
-    int f_1194[100];
-    int f_125C[100];
-    unsigned char f_1324[22][21];
-    int f_14F2;
-    int f_14F4;
-    int f_14F6[16];
-    int f_1516[16];
-    int f_1536[16];
-    int f_1556;
-    int f_1558[4][4];
-    int f_1578;
-    int f_157A;
-    int f_157C;
-    signed char f_157E[26];
+    unsigned char sailing_costs[22][21];    /* [y][x] sailing cost, 0xFF impassable */
+    int num_decorations;
+    int decoration_x[100];                 /* screen x */
+    int decoration_y[100];                 /* screen y */
+    int decoration_kinds[100];                /* 0-4: CMBGRASS-like file entries 48-52 */
+    int num_features;
+    int feature_x[100];                /* screen x */
+    int feature_y[100];                /* screen y */
+    int feature_pictures[100];                /* CMBGRASS-like file entries 53-57 */
+    unsigned char mud[22][21];   /* [y][x] 1 where Earth to Mud was cast */
+    int structure;                     /* 0 none, 1 outpost, 2 city, 3 city with fortress,
+                                       4 dungeon or ruins, 5 tower, 6 cave or monster lair,
+                                       7 ancient temple, 8 abandoned keep, 9 sorcery node,
+                                       10 chaos node, 11 nature node, 12 fallen temple */
+    int num_houses;
+    int house_x[16];                 /* square x */
+    int house_y[16];                 /* square y */
+    int house_pictures[16];
+    int city_walls;                     /* 1 if City Walls or Wall of Stone stand */
+    int wall_sections[4][4];               /* [y - 10][x - 5] 0 none, 1 standing, 2 broken */
+    int wall_of_fire;
+    int wall_of_darkness;
+    int plane;
+    signed char city_enchantments[26];         /* the city's, owner + 1 or 0 */
     char pad1598[0x15F8 - 0x1598];
 };
 struct s_9B44 {

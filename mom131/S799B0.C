@@ -65,9 +65,9 @@ void far FUN_799B0(void)
     register int i;
     register int height;
 
-    g_C7B6 = g_9274->f_14F2;
-    g_C7B5 = g_9274->f_157E[6];
-    g_C7B4 = g_9274->f_157E[0x15];
+    g_C7B6 = combat_map->structure;
+    g_C7B5 = combat_map->city_enchantments[6];
+    g_C7B4 = combat_map->city_enchantments[0x15];
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_79C5B, 1);
@@ -383,7 +383,7 @@ int far FUN_7A36B(void)
         }
         player = g_BD8C;
     }
-    switch (g_9274->f_14F2) {
+    switch (combat_map->structure) {
     case 9:
         n++;
         break;
@@ -406,10 +406,10 @@ int far FUN_7A36B(void)
         break;
     }
     if (g_9284 == 1) {
-        if (g_9274->f_157E[6] > 0) {
+        if (combat_map->city_enchantments[6] > 0) {
             n++;
         }
-        if (g_9274->f_157E[0x15] > 0) {
+        if (combat_map->city_enchantments[0x15] > 0) {
             n++;
         }
     }

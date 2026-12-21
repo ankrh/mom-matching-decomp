@@ -11,9 +11,9 @@
    from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set.
    FUN_84F81(pl, x, y): returns -1 when g_C520 is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
    each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0.
-   FUN_851E5(pl, x, y): for a player pl other than g_C584, when g_9274->f_1556 is 1, stores the fixed square of the first set
-   flag of five in g_9274->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1.
-   FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged g_9274->f_1558
+   FUN_851E5(pl, x, y): for a player pl other than g_C584, when combat_map->f_1556 is 1, stores the fixed square of the first set
+   flag of five in combat_map->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1.
+   FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged combat_map->f_1558
    square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1.
    FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
    f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
@@ -203,11 +203,11 @@ int far FUN_831CB(int unit)
                 }
             }
 
-            if (g_9274->f_14F2 == 9)
+            if (combat_map->structure == 9)
                 vc = 1;
-            else if (g_9274->f_14F2 == 10)
+            else if (combat_map->structure == 10)
                 vc = 2;
-            else if (g_9274->f_14F2 == 11)
+            else if (combat_map->structure == 11)
                 vc = 0;
             else
                 vc = -1;
@@ -689,24 +689,24 @@ int far FUN_851E5(int pl, int *px, int *py)
     int ret;
 
     ret = -1;
-    if (g_C584 != pl && g_9274->f_1556 == 1) {
-        if (g_9274->f_1558[15][0] == 1) {
+    if (g_C584 != pl && combat_map->city_walls == 1) {
+        if (combat_map->wall_sections[15][0] == 1) {
             *px = 8;
             *py = 13;
             ret = 99;
-        } else if (g_9274->f_1558[13][0] == 1) {
+        } else if (combat_map->wall_sections[13][0] == 1) {
             *px = 8;
             *py = 11;
             ret = 99;
-        } else if (g_9274->f_1558[12][0] == 1) {
+        } else if (combat_map->wall_sections[12][0] == 1) {
             *px = 8;
             *py = 10;
             ret = 99;
-        } else if (g_9274->f_1558[14][3] == 1) {
+        } else if (combat_map->wall_sections[14][3] == 1) {
             *px = 7;
             *py = 13;
             ret = 99;
-        } else if (g_9274->f_1558[11][3] == 1) {
+        } else if (combat_map->wall_sections[11][3] == 1) {
             *px = 7;
             *py = 10;
             ret = 99;
@@ -728,10 +728,10 @@ int far FUN_8528D(int pl, int *px, int *py)
             if (FUN_6D74C(i) == 0)
                 continue;
             score = FUN_BB9DF(i);
-            if (g_C584 != pl && g_9274->f_1556 == 1 &&
+            if (g_C584 != pl && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
-                g_9274->f_1558[battle_units[i].y][battle_units[i].x] == 1)
+                combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == 1)
                 score += 30;
         }
         if (score > best) {
@@ -741,24 +741,24 @@ int far FUN_8528D(int pl, int *px, int *py)
             *py = battle_units[i].y;
         }
     }
-    if (g_C584 != pl && g_9274->f_1556 == 1 && ret == -1) {
-        if (g_9274->f_1558[15][0] == 1) {
+    if (g_C584 != pl && combat_map->city_walls == 1 && ret == -1) {
+        if (combat_map->wall_sections[15][0] == 1) {
             *px = 8;
             *py = 13;
             ret = 99;
-        } else if (g_9274->f_1558[13][0] == 1) {
+        } else if (combat_map->wall_sections[13][0] == 1) {
             *px = 8;
             *py = 11;
             ret = 99;
-        } else if (g_9274->f_1558[12][0] == 1) {
+        } else if (combat_map->wall_sections[12][0] == 1) {
             *px = 8;
             *py = 10;
             ret = 99;
-        } else if (g_9274->f_1558[14][3] == 1) {
+        } else if (combat_map->wall_sections[14][3] == 1) {
             *px = 7;
             *py = 13;
             ret = 99;
-        } else if (g_9274->f_1558[11][3] == 1) {
+        } else if (combat_map->wall_sections[11][3] == 1) {
             *px = 7;
             *py = 10;
             ret = 99;

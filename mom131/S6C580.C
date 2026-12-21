@@ -3,7 +3,7 @@
    each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
    FUN_6CB64: picks a kind from FUN_75B58(unit), or FUN_6D8B4(unit) if positive, and fills
-   g_D148 with g_9274's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
+   g_D148 with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in g_D148, walks the g_D140/g_D13E
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
@@ -129,28 +129,28 @@ void far FUN_6CB64(int unit)
     switch (kind) {
     case 0:
     case 1:
-        FUN_10336(g_D148, g_9274->f_738, 0x1CE);
+        FUN_10336(g_D148, combat_map->walking_costs, 0x1CE);
         break;
     case 2:
-        FUN_10336(g_D148, g_9274->f_906, 0x1CE);
+        FUN_10336(g_D148, combat_map->flying_costs, 0x1CE);
         break;
     case 3:
-        FUN_10336(g_D148, g_9274->f_AD4, 0x1CE);
+        FUN_10336(g_D148, combat_map->f_AD4, 0x1CE);
         break;
     case 4:
-        FUN_10336(g_D148, g_9274->f_CA2, 0x1CE);
+        FUN_10336(g_D148, combat_map->sailing_costs, 0x1CE);
         break;
     case 5:
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 21; j++) {
-                g_D148[i * 21 + j] =g_9274->f_CA2[i][j] > g_9274->f_738[i][j] ?
-                    g_9274->f_738[i][j] : g_9274->f_CA2[i][j];
+                g_D148[i * 21 + j] =combat_map->sailing_costs[i][j] > combat_map->walking_costs[i][j] ?
+                    combat_map->walking_costs[i][j] : combat_map->sailing_costs[i][j];
             }
         }
         break;
     case 6:
     case 7:
-        FUN_10336(g_D148, g_9274->f_906, 0x1CE);
+        FUN_10336(g_D148, combat_map->flying_costs, 0x1CE);
         break;
     }
 }
@@ -178,9 +178,9 @@ int far FUN_6CC78(int unit, int x, int y)
     }
     for (i = 0; i < g_D152; i++)
         g_D148[g_D14E[i].f_02 * 21 + g_D14E[i].f_00] = 0xFF;
-    if (g_9274->f_14F2 != 0)
+    if (combat_map->structure != 0)
         g_D148[0xED] = 0xFF;
-    if (g_9274->f_1556 == 1 || g_9274->f_157E[8] > 0)
+    if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         FUN_9E544(unit);
     special = 0;
     kind = FUN_6D8B4(unit);
@@ -336,9 +336,9 @@ void far FUN_6D3EE(void)
     }
     for (j = 0; j < g_D152; j++)
         g_D148[g_D14E[j].f_02 * 21 + g_D14E[j].f_00] = 0xFF;
-    if (g_9274->f_14F2 != 0)
+    if (combat_map->structure != 0)
         g_D148[0xED] = 0xFF;
-    if (g_9274->f_1556 == 1 || g_9274->f_157E[8] > 0)
+    if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         FUN_9E544(g_C582);
     special = 0;
     kind = FUN_6D8B4(g_C582);
@@ -352,7 +352,7 @@ void far FUN_6D3EE(void)
         for (j = 0; j < 21; j++)
             g_C524[i][j] = -2;
     }
-    if (g_9274->f_1556 == 1 && battle_units[g_C582].owner == g_C586 &&
+    if (combat_map->city_walls == 1 && battle_units[g_C582].owner == g_C586 &&
         (battle_units[g_C582].abilities & 8)) {
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 21; j++) {

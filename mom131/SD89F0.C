@@ -2,35 +2,35 @@
  * FUN_D89F0: gathers what the g_9CBC, g_9CC8, g_9CC4, g_9CCC and g_9CC0 records at map cell
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
  *            the 3x3 g_9CB4 cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
- * FUN_D8FC8: sets g_9274->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
+ * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
  *            with f_1536 kinds from g_D11A; then builds the f_39C/f_56A grids (by terrain e)
  *            and the tile, cost and decoration grids through the routines below.
  * FUN_D994E: scatters a random number of decorations (count set by a) in random clusters over
- *            free cells of g_9274's grid, recording their screen positions and random kinds in
+ *            free cells of combat_map's grid, recording their screen positions and random kinds in
  *            f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.
  * FUN_D9D83: places a random number of objects (count set by a) on random free cells of
- *            g_9274's grid, recording their screen positions in f_10CC and f_1194 and a kind
+ *            combat_map's grid, recording their screen positions in f_10CC and f_1194 and a kind
  *            from g_CFDA in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.
- * FUN_DA0AE: clears the 22x21 byte grid g_9274->f_56A, walks random paths out from the centre
+ * FUN_DA0AE: clears the 22x21 byte grid combat_map->f_56A, walks random paths out from the centre
  *            for the flagged sides, sets connection bits from each marked cell's neighbours and
  *            randomly clears bit 0.
  * FUN_DA7F3: if p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
- *            g_9274->f_39C towards its right edge, marking each cell it visits with 3.
- * FUN_DA9E1: over 10 passes, sets each empty cell of g_9274->f_39C to 2 when both its horizontal
+ *            combat_map->f_39C towards its right edge, marking each cell it visits with 3.
+ * FUN_DA9E1: over 10 passes, sets each empty cell of combat_map->f_39C to 2 when both its horizontal
  *            or both its vertical neighbours are 2.
- * FUN_DAAB6: over 8 passes, clears each cell of g_9274->f_39C that is 1 and has a neighbour of 2
+ * FUN_DAAB6: over 8 passes, clears each cell of combat_map->f_39C that is 1 and has a neighbour of 2
  *            or a set f_56A cell; if a is set, also clears the 1s in rows 10-13, columns 5-8.
- * FUN_DAC50: sets each g_9274->f_0 tile from its g_9274->f_39C cell and that cell's neighbours:
+ * FUN_DAC50: sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours:
  *            edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one
  *            of 16 shapes for 1.
- * FUN_DB3C8: sets the f_738, f_906, f_AD4 and f_CA2 grids of g_9274 from each f_39C cell's
+ * FUN_DB3C8: sets the f_738, f_906, f_AD4 and f_CA2 grids of combat_map from each f_39C cell's
  *            type and the set f_56A cells, fills the four corner triangles with 0xFF and, unless
  *            f_14F2 is 0 or 2, also cell (11, 6).
  * FUN_DB7D5: count times, walks a random path of FUN_0FFA8(range) + base steps from a random
- *            cell of g_9274->f_39C, clamped to the grid, setting each cell it visits to value.
+ *            cell of combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
  * FUN_DB8CE: converts grid cell (x, y) plus a sub-cell offset to isometric screen coordinates
  *            *sx = (x - y) * 16 + 158 + (sub_x - sub_y) * 2, *sy = (x + y) * 8 - 80 + sub_x + sub_y.
- * FUN_DB912: over the 5x5 cells around (x, y), marks each f_39C cell of 0 or 2 in g_9274->f_1324
+ * FUN_DB912: over the 5x5 cells around (x, y), marks each f_39C cell of 0 or 2 in combat_map->f_1324
  *            and sets its f_738, f_AD4 and f_CA2 cells to 12.
  * FUN_DB9DC: converts screen position (sx, sy) to grid x: ((sx - 158) / 2 + sy + 80) / 16.
  * FUN_DBA05: converts screen position (sx, sy) to grid y: (sy + 80 - (sx - 158) / 2) / 16.
@@ -70,7 +70,7 @@ void far FUN_D89F0(int x, int y, int plane)
 
     g_9272 = 0;
     flags = 0;
-    src = (unsigned char far *)g_9274->f_157E;
+    src = (unsigned char far *)combat_map->city_enchantments;
     for (i = 0; i < 30; i++)
         src[i] = 0;
     a = 0;
@@ -112,11 +112,11 @@ void far FUN_D89F0(int x, int y, int plane)
             else
                 j = 0;
         }
-        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)g_9274->f_157E;
+        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)combat_map->city_enchantments;
              src <= &g_9CBC[i].f_43[0x19]; src++, dst++)
             *dst = *src;
     }
-    g_9274->f_157C = plane;
+    combat_map->plane = plane;
     for (i = 0; i < 6; i++)
         if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
             a = 4;
@@ -184,36 +184,36 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
     register int x;
     register int y;
 
-    g_9274->f_14F4 = 0;
+    combat_map->num_houses = 0;
     for (y = 0; y <= 3; y++)
         for (x = 0; x <= 3; x++)
-            g_9274->f_1558[y][x] = 0;
+            combat_map->wall_sections[y][x] = 0;
     saved = FUN_0FF59();
     switch (a) {
     case 0:
-        g_9274->f_14F2 = 0;
+        combat_map->structure = 0;
         break;
     case 1:
-        g_9274->f_14F2 = 1;
+        combat_map->structure = 1;
         break;
     case 2:
-        g_9274->f_14F2 = 2;
+        combat_map->structure = 2;
         if (n >= 12) {
             k = 0;
             for (y = 0; y <= 3; y++) {
                 for (x = 0; x <= 3; x++) {
                     if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
                            (x == 3 && y == 3)) && j != 0)) {
-                        g_9274->f_14F6[k] = x + 5;
-                        g_9274->f_1516[k] = y + 10;
-                        g_9274->f_1536[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_x[k] = x + 5;
+                        combat_map->house_y[k] = y + 10;
+                        combat_map->house_pictures[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
                         k++;
                     }
                 }
             }
-            g_9274->f_14F4 = 12;
+            combat_map->num_houses = 12;
         } else {
-            for (g_9274->f_14F4 = 0; g_9274->f_14F4 < n;) {
+            for (combat_map->num_houses = 0; combat_map->num_houses < n;) {
                 rx = FUN_0FFA8(4) - 1;
                 ry = FUN_0FFA8(4) - 1;
                 x = rx + 5;
@@ -229,46 +229,46 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                     if (rx == 3 && ry == 3)
                         found = 1;
                 }
-                for (k = 0; k < g_9274->f_14F4; k++)
-                    if (g_9274->f_14F6[k] == x && g_9274->f_1516[k] == y)
+                for (k = 0; k < combat_map->num_houses; k++)
+                    if (combat_map->house_x[k] == x && combat_map->house_y[k] == y)
                         found = 1;
                 if (found == 0) {
-                    g_9274->f_14F6[g_9274->f_14F4] = x;
-                    g_9274->f_1516[g_9274->f_14F4] = y;
-                    g_9274->f_1536[g_9274->f_14F4] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
-                    g_9274->f_14F4++;
+                    combat_map->house_x[combat_map->num_houses] = x;
+                    combat_map->house_y[combat_map->num_houses] = y;
+                    combat_map->house_pictures[combat_map->num_houses] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->num_houses++;
                 }
             }
         }
-        g_9274->f_1556 = j;
+        combat_map->city_walls = j;
         if (j == 1) {
             for (y = 0; y <= 3; y++)
                 for (x = 0; x <= 3; x++)
-                    g_9274->f_1558[y][x] = 1;
-            g_9274->f_1558[1][1] = 0;
-            g_9274->f_1558[2][1] = 0;
-            g_9274->f_1558[1][2] = 0;
-            g_9274->f_1558[2][2] = 0;
+                    combat_map->wall_sections[y][x] = 1;
+            combat_map->wall_sections[1][1] = 0;
+            combat_map->wall_sections[2][1] = 0;
+            combat_map->wall_sections[1][2] = 0;
+            combat_map->wall_sections[2][2] = 0;
         }
         break;
     case 3:
-        g_9274->f_14F2 = 3;
+        combat_map->structure = 3;
         if (n >= 11) {
             k = 0;
             for (y = 0; y <= 3; y++) {
                 for (x = 0; x <= 3; x++) {
                     if (!(((x == 0 && y == 0) || (x == 3 && y == 0) || (x == 0 && y == 3) ||
                            (x == 3 && y == 3)) && j != 0) && !(x == 1 && y == 1)) {
-                        g_9274->f_14F6[k] = x + 5;
-                        g_9274->f_1516[k] = y + 10;
-                        g_9274->f_1536[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                        combat_map->house_x[k] = x + 5;
+                        combat_map->house_y[k] = y + 10;
+                        combat_map->house_pictures[k] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
                         k++;
                     }
                 }
             }
-            g_9274->f_14F4 = 11;
+            combat_map->num_houses = 11;
         } else {
-            for (g_9274->f_14F4 = 0; g_9274->f_14F4 < n;) {
+            for (combat_map->num_houses = 0; combat_map->num_houses < n;) {
                 rx = FUN_0FFA8(4) - 1;
                 ry = FUN_0FFA8(4) - 1;
                 x = rx + 5;
@@ -286,124 +286,124 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
                     if (rx == 3 && ry == 3)
                         found = 1;
                 }
-                for (k = 0; k < g_9274->f_14F4; k++)
-                    if (g_9274->f_14F6[k] == x && g_9274->f_1516[k] == y)
+                for (k = 0; k < combat_map->num_houses; k++)
+                    if (combat_map->house_x[k] == x && combat_map->house_y[k] == y)
                         found = 1;
                 if (found == 0) {
-                    g_9274->f_14F6[g_9274->f_14F4] = x;
-                    g_9274->f_1516[g_9274->f_14F4] = y;
-                    g_9274->f_1536[g_9274->f_14F4] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
-                    g_9274->f_14F4++;
+                    combat_map->house_x[combat_map->num_houses] = x;
+                    combat_map->house_y[combat_map->num_houses] = y;
+                    combat_map->house_pictures[combat_map->num_houses] = (&g_D11A)[b * 5 + FUN_0FFA8(5)];
+                    combat_map->num_houses++;
                 }
             }
         }
-        g_9274->f_1556 = j;
+        combat_map->city_walls = j;
         if (j == 1) {
             for (y = 0; y <= 3; y++)
                 for (x = 0; x <= 3; x++)
-                    g_9274->f_1558[y][x] = 1;
-            g_9274->f_1558[1][1] = 0;
-            g_9274->f_1558[2][1] = 0;
-            g_9274->f_1558[1][2] = 0;
-            g_9274->f_1558[2][2] = 0;
+                    combat_map->wall_sections[y][x] = 1;
+            combat_map->wall_sections[1][1] = 0;
+            combat_map->wall_sections[2][1] = 0;
+            combat_map->wall_sections[1][2] = 0;
+            combat_map->wall_sections[2][2] = 0;
         }
         break;
     case 4:
-        g_9274->f_14F2 = 5;
+        combat_map->structure = 5;
         break;
     case 5:
-        g_9274->f_14F2 = 10;
+        combat_map->structure = 10;
         break;
     case 6:
-        g_9274->f_14F2 = 11;
+        combat_map->structure = 11;
         break;
     case 7:
-        g_9274->f_14F2 = 9;
+        combat_map->structure = 9;
         break;
     case 8:
         goto set6;
     case 9:
         goto set4;
     case 10:
-        g_9274->f_14F2 = 7;
+        combat_map->structure = 7;
         break;
     case 11:
-        g_9274->f_14F2 = 8;
+        combat_map->structure = 8;
         break;
     case 12:
     set6:
-        g_9274->f_14F2 = 6;
+        combat_map->structure = 6;
         break;
     case 13:
     set4:
-        g_9274->f_14F2 = 4;
+        combat_map->structure = 4;
         break;
     case 14:
-        g_9274->f_14F2 = 12;
+        combat_map->structure = 12;
         break;
     }
     FUN_0FF48(saved);
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
-            g_9274->f_1324[y][x] = 0;
+            combat_map->mud[y][x] = 0;
     if (flags & 1)
-        g_9274->f_1578 = 1;
+        combat_map->wall_of_fire = 1;
     else
-        g_9274->f_1578 = 0;
+        combat_map->wall_of_fire = 0;
     if (flags & 2)
-        g_9274->f_157A = 1;
+        combat_map->wall_of_darkness = 1;
     else
-        g_9274->f_157A = 0;
+        combat_map->wall_of_darkness = 0;
     g_CFA0 = d;
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
-            g_9274->f_56A[y][x] = 0;
+            combat_map->roads[y][x] = 0;
     if (e == 0) {
         for (y = 0; y < 22; y++)
             for (x = 0; x < 21; x++)
-                g_9274->f_39C[y][x] = 4;
+                combat_map->terrain[y][x] = 4;
         if (i == 1) {
-            g_9274->f_56A[12][5] = 0x80;
-            g_9274->f_56A[12][6] = 0x80;
-            g_9274->f_56A[12][7] = 0x80;
-            g_9274->f_56A[11][5] = 0x80;
-            g_9274->f_56A[11][6] = 0x80;
-            g_9274->f_56A[11][7] = 0x80;
-            g_9274->f_56A[13][5] = 0x80;
-            g_9274->f_56A[13][6] = 0x80;
-            g_9274->f_56A[13][7] = 0x80;
-            g_9274->f_56A[13][8] = 0x81;
+            combat_map->roads[12][5] = 0x80;
+            combat_map->roads[12][6] = 0x80;
+            combat_map->roads[12][7] = 0x80;
+            combat_map->roads[11][5] = 0x80;
+            combat_map->roads[11][6] = 0x80;
+            combat_map->roads[11][7] = 0x80;
+            combat_map->roads[13][5] = 0x80;
+            combat_map->roads[13][6] = 0x80;
+            combat_map->roads[13][7] = 0x80;
+            combat_map->roads[13][8] = 0x81;
         }
         if (h == 1) {
             if (i == 1) {
-                g_9274->f_56A[12][8] = 0x80;
-                g_9274->f_56A[12][9] = 0x80;
-                g_9274->f_56A[12][10] = 0x80;
-                g_9274->f_56A[12][11] = 0x80;
-                g_9274->f_56A[11][9] = 0x80;
-                g_9274->f_56A[11][10] = 0x80;
-                g_9274->f_56A[11][11] = 0x80;
-                g_9274->f_56A[13][9] = 0x80;
-                g_9274->f_56A[13][10] = 0x80;
-                g_9274->f_56A[13][11] = 0x80;
-                g_9274->f_56A[13][12] = 0x81;
+                combat_map->roads[12][8] = 0x80;
+                combat_map->roads[12][9] = 0x80;
+                combat_map->roads[12][10] = 0x80;
+                combat_map->roads[12][11] = 0x80;
+                combat_map->roads[11][9] = 0x80;
+                combat_map->roads[11][10] = 0x80;
+                combat_map->roads[11][11] = 0x80;
+                combat_map->roads[13][9] = 0x80;
+                combat_map->roads[13][10] = 0x80;
+                combat_map->roads[13][11] = 0x80;
+                combat_map->roads[13][12] = 0x81;
             } else {
-                g_9274->f_56A[11][16] = 0x80;
-                g_9274->f_56A[11][17] = 0x80;
-                g_9274->f_56A[11][18] = 0x80;
-                g_9274->f_56A[10][16] = 0x80;
-                g_9274->f_56A[10][17] = 0x80;
-                g_9274->f_56A[10][18] = 0x80;
-                g_9274->f_56A[12][16] = 0x80;
-                g_9274->f_56A[12][17] = 0x80;
-                g_9274->f_56A[12][18] = 0x80;
-                g_9274->f_56A[12][19] = 0x81;
+                combat_map->roads[11][16] = 0x80;
+                combat_map->roads[11][17] = 0x80;
+                combat_map->roads[11][18] = 0x80;
+                combat_map->roads[10][16] = 0x80;
+                combat_map->roads[10][17] = 0x80;
+                combat_map->roads[10][18] = 0x80;
+                combat_map->roads[12][16] = 0x80;
+                combat_map->roads[12][17] = 0x80;
+                combat_map->roads[12][18] = 0x80;
+                combat_map->roads[12][19] = 0x81;
             }
         }
     } else {
         for (y = 0; y < 22; y++)
             for (x = 0; x < 21; x++)
-                g_9274->f_39C[y][x] = 0;
+                combat_map->terrain[y][x] = 0;
         range = 0;
         count = 8;
         if (e == 1)
@@ -429,11 +429,11 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
     FUN_DAC50(e);
     FUN_DB3C8(a, j);
     if (e == 0) {
-        g_9274->f_E70 = 0;
-        g_9274->f_10CA = 0;
+        combat_map->num_decorations = 0;
+        combat_map->num_features = 0;
     } else {
-        g_9274->f_E70 = 0;
-        g_9274->f_10CA = 0;
+        combat_map->num_decorations = 0;
+        combat_map->num_features = 0;
         FUN_D994E(e, a);
         FUN_D9D83(e, a);
     }
@@ -466,7 +466,7 @@ int far FUN_D994E(int a, int b)
         total = FUN_0FFA8(20);
     else
         total = FUN_0FFA8(30) + 30;
-    g_9274->f_E70 = 0;
+    combat_map->num_decorations = 0;
     if (total == 0)
         return 0;
     groups = FUN_0FFA8(4) + total / 10;
@@ -482,11 +482,11 @@ int far FUN_D994E(int a, int b)
             return;
         cx = FUN_0FFA8(21) - 1;
         cy = FUN_0FFA8(22) - 1;
-        if (g_9274->f_56A[cy][cx] != 0)
+        if (combat_map->roads[cy][cx] != 0)
             goto retry;
-        if (g_9274->f_39C[cy][cx] != 0)
+        if (combat_map->terrain[cy][cx] != 0)
             goto retry;
-        if (g_9274->f_0[cy][cx] == 0xFF)
+        if (combat_map->tiles[cy][cx] == 0xFF)
             goto retry;
         for (k = 0; k < per; k++) {
             x = FUN_0FFA8(7) + cx - 4;
@@ -505,30 +505,30 @@ int far FUN_D994E(int a, int b)
             if (b == 0 || b == 4) {
             } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
                 bad = 1;
-            if (g_9274->f_56A[y][x] != 0)
+            if (combat_map->roads[y][x] != 0)
                 bad = 1;
-            if (g_9274->f_39C[y][x] != 0)
+            if (combat_map->terrain[y][x] != 0)
                 bad = 1;
-            if (g_9274->f_0[y][x] == 0xFF)
+            if (combat_map->tiles[y][x] == 0xFF)
                 bad = 1;
-            if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 11 && x >= 5 && x <= 7 &&
+            if (combat_map->structure != 0 && combat_map->structure != 11 && x >= 5 && x <= 7 &&
                 y >= 10 && y <= 12)
                 bad = 1;
-            if ((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) &&
+            if ((combat_map->structure == 2 || combat_map->structure == 3) &&
                 ((x == 8 && y == 10) || (x == 8 && y == 11) || (x == 8 && y == 12) ||
                  (x == 8 && y == 13) || (x == 5 && y == 13) || (x == 6 && y == 13) ||
                  (x == 7 && y == 13) || (x == 8 && y == 13)))
                 bad = 1;
             FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
             if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
-                g_9274->f_E72[g_9274->f_E70] = sx - 5;
-                g_9274->f_F3A[g_9274->f_E70] = sy;
-                if (g_9274->f_738[y][x] < 4)
-                    g_9274->f_738[y][x] = g_9274->f_738[y][x] + 1;
-                if (g_9274->f_AD4[y][x] < 4)
-                    g_9274->f_AD4[y][x] = g_9274->f_AD4[y][x] + 1;
-                g_9274->f_1002[g_9274->f_E70] = FUN_0FFA8(5) - 1;
-                g_9274->f_E70++;
+                combat_map->decoration_x[combat_map->num_decorations] = sx - 5;
+                combat_map->decoration_y[combat_map->num_decorations] = sy;
+                if (combat_map->walking_costs[y][x] < 4)
+                    combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
+                if (combat_map->f_AD4[y][x] < 4)
+                    combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
+                combat_map->decoration_kinds[combat_map->num_decorations] = FUN_0FFA8(5) - 1;
+                combat_map->num_decorations++;
             } else {
                 tries++;
                 if (tries < 500)
@@ -559,7 +559,7 @@ void far FUN_D9D83(int a, int b)
         total = FUN_0FFA8(12) + 4;
     else
         total = FUN_0FFA8(8);
-    g_9274->f_10CA = 0;
+    combat_map->num_features = 0;
     for (k = 0; k < total; k++) {
         x = FUN_0FFA8(21) - 1;
         y = FUN_0FFA8(22) - 1;
@@ -569,30 +569,30 @@ void far FUN_D9D83(int a, int b)
         if (b == 0 || b == 4) {
         } else if (y >= 11 && y <= 13 && x >= 5 && x <= 7)
             bad = 1;
-        if (g_9274->f_56A[y][x] != 0)
+        if (combat_map->roads[y][x] != 0)
             bad = 1;
-        if (g_9274->f_39C[y][x] != 0)
+        if (combat_map->terrain[y][x] != 0)
             bad = 1;
-        if (g_9274->f_0[y][x] == 0xFF)
+        if (combat_map->tiles[y][x] == 0xFF)
             bad = 1;
-        if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 11 && x >= 5 && x <= 7 &&
+        if (combat_map->structure != 0 && combat_map->structure != 11 && x >= 5 && x <= 7 &&
             y >= 10 && y <= 12)
             bad = 1;
-        if (((g_9274->f_14F2 == 2 || g_9274->f_14F2 == 3) && x == 8 && y == 10) ||
+        if (((combat_map->structure == 2 || combat_map->structure == 3) && x == 8 && y == 10) ||
             (x == 8 && y == 11) || (x == 8 && y == 12) || (x == 8 && y == 13) ||
             (x == 5 && y == 13) || (x == 6 && y == 13) || (x == 7 && y == 13) ||
             (x == 8 && y == 13))
             bad = 1;
         FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
         if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
-            g_9274->f_10CC[g_9274->f_10CA] = sx - 5;
-            g_9274->f_1194[g_9274->f_10CA] = sy;
-            if (g_9274->f_738[y][x] < 4)
-                g_9274->f_738[y][x] = g_9274->f_738[y][x] + 1;
-            if (g_9274->f_AD4[y][x] < 4)
-                g_9274->f_AD4[y][x] = g_9274->f_AD4[y][x] + 1;
-            g_9274->f_125C[g_9274->f_10CA] = g_CFDA[FUN_0FFA8(5) - 1];
-            g_9274->f_10CA++;
+            combat_map->feature_x[combat_map->num_features] = sx - 5;
+            combat_map->feature_y[combat_map->num_features] = sy;
+            if (combat_map->walking_costs[y][x] < 4)
+                combat_map->walking_costs[y][x] = combat_map->walking_costs[y][x] + 1;
+            if (combat_map->f_AD4[y][x] < 4)
+                combat_map->f_AD4[y][x] = combat_map->f_AD4[y][x] + 1;
+            combat_map->feature_pictures[combat_map->num_features] = g_CFDA[FUN_0FFA8(5) - 1];
+            combat_map->num_features++;
         } else
             k--;
     }
@@ -621,7 +621,7 @@ void far FUN_DA0AE(int a, int *p)
 
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
-            g_9274->f_56A[y][x] = 0;
+            combat_map->roads[y][x] = 0;
 
     if (p[4] == 1) {
         x0 = 10;
@@ -633,7 +633,7 @@ void far FUN_DA0AE(int a, int *p)
                 x = 7;
                 y = 12;
             }
-            g_9274->f_56A[y][x] = 1;
+            combat_map->roads[y][x] = 1;
             prev = 3;
             dir = 3;
             cnt = 0;
@@ -657,7 +657,7 @@ void far FUN_DA0AE(int a, int *p)
                 if (nx >= 0 && nx < 21 && ny >= 0 && dir != 1 && ny < 22) {
                     x = nx;
                     y = ny;
-                    g_9274->f_56A[y][x] = 1;
+                    combat_map->roads[y][x] = 1;
                 }
             }
         }
@@ -668,7 +668,7 @@ void far FUN_DA0AE(int a, int *p)
                 x = 7;
                 y = 11;
             }
-            g_9274->f_56A[y][x] = 1;
+            combat_map->roads[y][x] = 1;
             prev = 2;
             cnt = 0;
             dir = 2;
@@ -693,7 +693,7 @@ void far FUN_DA0AE(int a, int *p)
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
-                    g_9274->f_56A[y][x] = 1;
+                    combat_map->roads[y][x] = 1;
                 }
             }
         }
@@ -704,7 +704,7 @@ void far FUN_DA0AE(int a, int *p)
                 x = 6;
                 y = 12;
             }
-            g_9274->f_56A[y][x] = 1;
+            combat_map->roads[y][x] = 1;
             prev = 1;
             dir = 0;
             cnt = 0;
@@ -728,7 +728,7 @@ void far FUN_DA0AE(int a, int *p)
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
-                    g_9274->f_56A[y][x] = 1;
+                    combat_map->roads[y][x] = 1;
                 }
             }
         }
@@ -739,7 +739,7 @@ void far FUN_DA0AE(int a, int *p)
                 x = 7;
                 y = 12;
             }
-            g_9274->f_56A[y][x] = 1;
+            combat_map->roads[y][x] = 1;
             prev = 0;
             dir = 0;
             cnt = 0;
@@ -763,7 +763,7 @@ void far FUN_DA0AE(int a, int *p)
                 if (nx >= 0 && nx < 21 && ny >= 0 && ny < 22) {
                     x = nx;
                     y = ny;
-                    g_9274->f_56A[y][x] = 1;
+                    combat_map->roads[y][x] = 1;
                 }
             }
         }
@@ -771,16 +771,16 @@ void far FUN_DA0AE(int a, int *p)
 
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            if (g_9274->f_56A[y][x] != 0) {
-                n0 = g_9274->f_56A[y - 1][x - 1];
-                n1 = g_9274->f_56A[y - 1][x];
-                n2 = g_9274->f_56A[y - 1][x + 1];
-                n3 = g_9274->f_56A[y][x - 1];
-                n4 = g_9274->f_56A[y][x];
-                n5 = g_9274->f_56A[y][x + 1];
-                n6 = g_9274->f_56A[y + 1][x - 1];
-                n7 = g_9274->f_56A[y + 1][x];
-                n8 = g_9274->f_56A[y + 1][x + 1];
+            if (combat_map->roads[y][x] != 0) {
+                n0 = combat_map->roads[y - 1][x - 1];
+                n1 = combat_map->roads[y - 1][x];
+                n2 = combat_map->roads[y - 1][x + 1];
+                n3 = combat_map->roads[y][x - 1];
+                n4 = combat_map->roads[y][x];
+                n5 = combat_map->roads[y][x + 1];
+                n6 = combat_map->roads[y + 1][x - 1];
+                n7 = combat_map->roads[y + 1][x];
+                n8 = combat_map->roads[y + 1][x + 1];
                 if (y == 0) {
                     n0 = 1;
                     n1 = 1;
@@ -802,25 +802,25 @@ void far FUN_DA0AE(int a, int *p)
                     n8 = 1;
                 }
                 if (n3 != 0 && n5 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 2;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 2;
                 if (n1 != 0 && n7 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 4;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 4;
                 if (n1 != 0 && n3 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 8;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 8;
                 if (n5 != 0 && n1 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 16;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 16;
                 if (n7 != 0 && n5 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 32;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 32;
                 if (n3 != 0 && n7 != 0)
-                    g_9274->f_56A[y][x] = g_9274->f_56A[y][x] + 64;
+                    combat_map->roads[y][x] = combat_map->roads[y][x] + 64;
             }
         }
     }
 
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
-            if (g_9274->f_56A[y][x] != 0 && FUN_0FFA8(2) == 1)
-                g_9274->f_56A[y][x] = g_9274->f_56A[y][x] & 0xFE;
+            if (combat_map->roads[y][x] != 0 && FUN_0FFA8(2) == 1)
+                combat_map->roads[y][x] = combat_map->roads[y][x] & 0xFE;
 }
 void far FUN_DA7F3(int *p)
 {
@@ -857,7 +857,7 @@ void far FUN_DA7F3(int *p)
             if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
                 x = nx;
                 y = ny;
-                g_9274->f_39C[y][x] = 3;
+                combat_map->terrain[y][x] = 3;
             }
         }
     } else if (p[0] == 1 || p[1] == 1 || p[7] == 1 || p[8] == 1) {
@@ -882,7 +882,7 @@ void far FUN_DA7F3(int *p)
             if (nx >= 0 && nx < 21 && ny >= 0 && ok == 1 && ny < 22) {
                 x = nx;
                 y = ny;
-                g_9274->f_39C[y][x] = 3;
+                combat_map->terrain[y][x] = 3;
             }
         }
     }
@@ -897,12 +897,12 @@ void far FUN_DA9E1(void)
     for (pass = 0; pass < 10; pass++) {
         for (y = 0; y < 22; y++) {
             for (x = 0; x < 21; x++) {
-                if (g_9274->f_39C[y][x] != 0)
+                if (combat_map->terrain[y][x] != 0)
                     continue;
-                if (g_9274->f_39C[y][x + 1] == 2 && g_9274->f_39C[y][x - 1] == 2)
-                    g_9274->f_39C[y][x] = 2;
-                if (g_9274->f_39C[y - 1][x] == 2 && g_9274->f_39C[y + 1][x] == 2)
-                    g_9274->f_39C[y][x] = 2;
+                if (combat_map->terrain[y][x + 1] == 2 && combat_map->terrain[y][x - 1] == 2)
+                    combat_map->terrain[y][x] = 2;
+                if (combat_map->terrain[y - 1][x] == 2 && combat_map->terrain[y + 1][x] == 2)
+                    combat_map->terrain[y][x] = 2;
             }
         }
     }
@@ -917,23 +917,23 @@ void far FUN_DAAB6(int a)
     for (pass = 0; pass < 8; pass++) {
         for (y = 0; y < 22; y++) {
             for (x = 0; x < 21; x++) {
-                if (g_9274->f_39C[y][x] != 1)
+                if (combat_map->terrain[y][x] != 1)
                     continue;
-                if (g_9274->f_39C[y - 1][x - 1] == 2 || g_9274->f_39C[y - 1][x] == 2 ||
-                    g_9274->f_39C[y - 1][x + 1] == 2 || g_9274->f_39C[y][x - 1] == 2 ||
-                    g_9274->f_39C[y][x + 1] == 2 || g_9274->f_39C[y + 1][x - 1] == 2 ||
-                    g_9274->f_39C[y + 1][x] == 2 || g_9274->f_39C[y + 1][x + 1] == 2)
-                    g_9274->f_39C[y][x] = 0;
-                if (g_9274->f_56A[y][x] != 0)
-                    g_9274->f_39C[y][x] = 0;
+                if (combat_map->terrain[y - 1][x - 1] == 2 || combat_map->terrain[y - 1][x] == 2 ||
+                    combat_map->terrain[y - 1][x + 1] == 2 || combat_map->terrain[y][x - 1] == 2 ||
+                    combat_map->terrain[y][x + 1] == 2 || combat_map->terrain[y + 1][x - 1] == 2 ||
+                    combat_map->terrain[y + 1][x] == 2 || combat_map->terrain[y + 1][x + 1] == 2)
+                    combat_map->terrain[y][x] = 0;
+                if (combat_map->roads[y][x] != 0)
+                    combat_map->terrain[y][x] = 0;
             }
         }
     }
     if (a != 0) {
         for (y = 10; y <= 13; y++)
             for (x = 5; x <= 8; x++)
-                if (g_9274->f_39C[y][x] == 1)
-                    g_9274->f_39C[y][x] = 0;
+                if (combat_map->terrain[y][x] == 1)
+                    combat_map->terrain[y][x] = 0;
     }
 }
 
@@ -964,15 +964,15 @@ void far FUN_DAC50(int a)
     base4 = 0;
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            n0 = g_9274->f_39C[y - 1][x - 1];
-            n1 = g_9274->f_39C[y - 1][x];
-            n2 = g_9274->f_39C[y - 1][x + 1];
-            n3 = g_9274->f_39C[y][x - 1];
-            n4 = g_9274->f_39C[y][x];
-            n5 = g_9274->f_39C[y][x + 1];
-            n6 = g_9274->f_39C[y + 1][x - 1];
-            n7 = g_9274->f_39C[y + 1][x];
-            n8 = g_9274->f_39C[y + 1][x + 1];
+            n0 = combat_map->terrain[y - 1][x - 1];
+            n1 = combat_map->terrain[y - 1][x];
+            n2 = combat_map->terrain[y - 1][x + 1];
+            n3 = combat_map->terrain[y][x - 1];
+            n4 = combat_map->terrain[y][x];
+            n5 = combat_map->terrain[y][x + 1];
+            n6 = combat_map->terrain[y + 1][x - 1];
+            n7 = combat_map->terrain[y + 1][x];
+            n8 = combat_map->terrain[y + 1][x + 1];
             if (y == 0) {
                 n0 = 0;
                 n1 = 0;
@@ -996,42 +996,42 @@ void far FUN_DAC50(int a)
             if (n4 == 0) {
                 if (n5 == 2) {
                     if (n1 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 27;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 27;
                     else if (n7 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 11;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 11;
                     else
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 29;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 29;
                 } else if (n1 == 2) {
                     if (n3 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 21;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 21;
                     else
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 23;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 23;
                 } else if (n3 == 2) {
                     if (n1 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 21;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 21;
                     else if (n7 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 15;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 15;
                     else
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 17;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 17;
                 } else if (n7 == 2) {
                     if (n5 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 11;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 11;
                     else if (n3 == 2)
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 15;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 15;
                     else
-                        g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 9;
+                        combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 9;
                 } else if (n8 == 2)
-                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 7;
+                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 7;
                 else if (n2 == 2)
-                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 25;
+                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 25;
                 else if (n0 == 2)
-                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 19;
+                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 19;
                 else if (n6 == 2)
-                    g_9274->f_0[y][x] = FUN_0FFA8(2) + base2 + 13;
+                    combat_map->tiles[y][x] = FUN_0FFA8(2) + base2 + 13;
                 else
-                    g_9274->f_0[y][x] = FUN_0FFA8(4) + base0 - 1;
+                    combat_map->tiles[y][x] = FUN_0FFA8(4) + base0 - 1;
             }
-            if (g_9274->f_39C[y][x] == 3) {
+            if (combat_map->terrain[y][x] == 3) {
                 if (y == 0) {
                     n0 = 3;
                     n1 = 3;
@@ -1053,17 +1053,17 @@ void far FUN_DAC50(int a)
                     n8 = 3;
                 }
                 if (n3 == 3 && n5 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 56;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 56;
                 if (n1 == 3 && n7 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 57;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 57;
                 if (n1 == 3 && n3 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 58;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 58;
                 if (n5 == 3 && n1 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 59;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 59;
                 if (n7 == 3 && n5 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 60;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 60;
                 if (n3 == 3 && n7 == 3)
-                    g_9274->f_0[y][x] = (FUN_0FFA8(2) - 1) * 6 + 61;
+                    combat_map->tiles[y][x] = (FUN_0FFA8(2) - 1) * 6 + 61;
                 if (y == 0) {
                     n0 = 0;
                     n1 = 0;
@@ -1086,11 +1086,11 @@ void far FUN_DAC50(int a)
                 }
             }
             if (n4 == 2)
-                g_9274->f_0[y][x] = FUN_0FFA8(4) + base1 + 3;
+                combat_map->tiles[y][x] = FUN_0FFA8(4) + base1 + 3;
             if (n4 == 4)
-                g_9274->f_0[y][x] = FUN_0FFA8(4) + 47;
+                combat_map->tiles[y][x] = FUN_0FFA8(4) + 47;
             if (n4 == 5)
-                g_9274->f_0[y][x] = FUN_0FFA8(4) + 51;
+                combat_map->tiles[y][x] = FUN_0FFA8(4) + 51;
             if (n4 == 1) {
                 if (n1 == 1) {
                     if (n5 == 1) {
@@ -1141,7 +1141,7 @@ void far FUN_DAC50(int a)
                     else
                         shape = 15;
                 }
-                g_9274->f_0[y][x] = shape + base4 + 32;
+                combat_map->tiles[y][x] = shape + base4 + 32;
             }
         }
     }
@@ -1155,37 +1155,37 @@ void far FUN_DB3C8(int a, int b)
 
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            cell = g_9274->f_39C[y][x];
+            cell = combat_map->terrain[y][x];
             switch (cell) {
             case 0:
-                g_9274->f_738[y][x] = 2;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 2;
-                g_9274->f_CA2[y][x] = 0xFF;
+                combat_map->walking_costs[y][x] = 2;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 2;
+                combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 1:
-                g_9274->f_738[y][x] = 4;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 4;
-                g_9274->f_CA2[y][x] = 0xFF;
+                combat_map->walking_costs[y][x] = 4;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 4;
+                combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 2:
-                g_9274->f_738[y][x] = 2;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 2;
-                g_9274->f_CA2[y][x] = 0xFF;
+                combat_map->walking_costs[y][x] = 2;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 2;
+                combat_map->sailing_costs[y][x] = 0xFF;
                 break;
             case 3:
-                g_9274->f_738[y][x] = 4;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 4;
-                g_9274->f_CA2[y][x] = 2;
+                combat_map->walking_costs[y][x] = 4;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 4;
+                combat_map->sailing_costs[y][x] = 2;
                 break;
             case 4:
-                g_9274->f_738[y][x] = 0xFF;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 0xFF;
-                g_9274->f_CA2[y][x] = 2;
+                combat_map->walking_costs[y][x] = 0xFF;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 0xFF;
+                combat_map->sailing_costs[y][x] = 2;
                 break;
             }
         }
@@ -1193,54 +1193,54 @@ void far FUN_DB3C8(int a, int b)
 
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            cell = g_9274->f_56A[y][x];
+            cell = combat_map->roads[y][x];
             if (cell != 0 && cell != 0x81) {
-                g_9274->f_738[y][x] = 1;
-                g_9274->f_906[y][x] = 2;
-                g_9274->f_AD4[y][x] = 1;
-                g_9274->f_CA2[y][x] = 0xFF;
+                combat_map->walking_costs[y][x] = 1;
+                combat_map->flying_costs[y][x] = 2;
+                combat_map->f_AD4[y][x] = 1;
+                combat_map->sailing_costs[y][x] = 0xFF;
             }
         }
     }
 
     for (y = 0; y < 11; y++) {
         for (x = 0; x < 11 - y; x++) {
-            g_9274->f_738[y][x] = 0xFF;
-            g_9274->f_906[y][x] = 0xFF;
-            g_9274->f_AD4[y][x] = 0xFF;
-            g_9274->f_CA2[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = 0xFF;
+            combat_map->flying_costs[y][x] = 0xFF;
+            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
     for (y = 10; y < 22; y++) {
         for (x = 0; x < y - 9; x++) {
-            g_9274->f_738[y][x] = 0xFF;
-            g_9274->f_906[y][x] = 0xFF;
-            g_9274->f_AD4[y][x] = 0xFF;
-            g_9274->f_CA2[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = 0xFF;
+            combat_map->flying_costs[y][x] = 0xFF;
+            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
     for (y = 0; y < 12; y++) {
         for (x = y + 10; x < 21; x++) {
-            g_9274->f_738[y][x] = 0xFF;
-            g_9274->f_906[y][x] = 0xFF;
-            g_9274->f_AD4[y][x] = 0xFF;
-            g_9274->f_CA2[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = 0xFF;
+            combat_map->flying_costs[y][x] = 0xFF;
+            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
     for (y = 10; y < 22; y++) {
         for (x = 32 - y; x < 21; x++) {
-            g_9274->f_738[y][x] = 0xFF;
-            g_9274->f_906[y][x] = 0xFF;
-            g_9274->f_AD4[y][x] = 0xFF;
-            g_9274->f_CA2[y][x] = 0xFF;
+            combat_map->walking_costs[y][x] = 0xFF;
+            combat_map->flying_costs[y][x] = 0xFF;
+            combat_map->f_AD4[y][x] = 0xFF;
+            combat_map->sailing_costs[y][x] = 0xFF;
         }
     }
 
-    if (g_9274->f_14F2 != 0 && g_9274->f_14F2 != 2) {
-        g_9274->f_738[11][6] = 0xFF;
-        g_9274->f_906[11][6] = 0xFF;
-        g_9274->f_AD4[11][6] = 0xFF;
-        g_9274->f_CA2[11][6] = 0xFF;
+    if (combat_map->structure != 0 && combat_map->structure != 2) {
+        combat_map->walking_costs[11][6] = 0xFF;
+        combat_map->flying_costs[11][6] = 0xFF;
+        combat_map->f_AD4[11][6] = 0xFF;
+        combat_map->sailing_costs[11][6] = 0xFF;
     }
 }
 
@@ -1279,7 +1279,7 @@ void far FUN_DB7D5(int value, int count, int range, int base)
                 y = 0;
             x0 = x;
             y0 = y;
-            g_9274->f_39C[y][x] = value;
+            combat_map->terrain[y][x] = value;
         }
     }
 }
@@ -1307,11 +1307,11 @@ void far FUN_DB912(int x, int y)
     k = x;
     for (i = -2; i < 3; i++) {
         for (j = -2; j < 3; j++) {
-            if (g_9274->f_39C[y + i][k + j] == 0 || g_9274->f_39C[y + i][k + j] == 2) {
-                g_9274->f_1324[y + i][k + j] = 1;
-                g_9274->f_738[y + i][k + j] = 12;
-                g_9274->f_AD4[y + i][k + j] = 12;
-                g_9274->f_CA2[y + i][k + j] = 12;
+            if (combat_map->terrain[y + i][k + j] == 0 || combat_map->terrain[y + i][k + j] == 2) {
+                combat_map->mud[y + i][k + j] = 1;
+                combat_map->walking_costs[y + i][k + j] = 12;
+                combat_map->f_AD4[y + i][k + j] = 12;
+                combat_map->sailing_costs[y + i][k + j] = 12;
             }
         }
     }

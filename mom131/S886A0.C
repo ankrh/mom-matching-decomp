@@ -317,11 +317,11 @@ void far FUN_8972C(int player)
     else
         other += FUN_9E4E0(g_C586);
     g_C8B4 = 0;
-    if (g_9274->f_1556 == 1)
+    if (combat_map->city_walls == 1)
         g_C8B4 = g_C8B4 | 1;
-    if (g_9274->f_157A == 1)
+    if (combat_map->wall_of_darkness == 1)
         g_C8B4 = g_C8B4 | 4;
-    if (g_9274->f_1578 == 1)
+    if (combat_map->wall_of_fire == 1)
         g_C8B4 = g_C8B4 | 2;
     if (player == g_C584) {
         if (g_C8B2 == 1) {
@@ -542,7 +542,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
             if (mode == 1 && ((battle_units[i].combat_enchantments & 0x8000) || (battle_units[i].item_enchantments & 0x8000)
                 || (unit_list[battle_units[i].unit_idx].enchantments & 0x8000) || (battle_units[i].abilities & 0x40)))
                 continue;
-            if (mode == 1 && ((signed char far *)g_9274)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
+            if (mode == 1 && ((signed char far *)combat_map)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
                 && FUN_9EFE3(unit) == 0 && FUN_9EFE3(i) == 1)
                 continue;
             if (FUN_6D74C(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
@@ -610,7 +610,7 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
     }
     FUN_9E544(unit);
     if (battle_units[unit].owner == g_C584 && g_C8B2 == 1
-        && (g_9274->f_1578 > 0 || g_9274->f_157A > 0)
+        && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)
@@ -668,7 +668,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     }
     FUN_9E544(unit);
     if (battle_units[unit].owner == g_C584 && g_C8B2 == 1
-        && (g_9274->f_1578 > 0 || g_9274->f_157A > 0)
+        && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
     for (i = 0; i < g_D152; i++)

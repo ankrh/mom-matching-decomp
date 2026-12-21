@@ -2583,7 +2583,7 @@
   "g_924C": {"WIZARDS.EXE": "ds:0x924C"},
   "g_9270": {"WIZARDS.EXE": "ds:0x9270"},
   "g_9272": {"WIZARDS.EXE": "ds:0x9272"},
-  "g_9274": {"WIZARDS.EXE": "ds:0x9274"},
+  "combat_map": {"WIZARDS.EXE": "ds:0x9274"},
   "g_9278": {"WIZARDS.EXE": "ds:0x9278"},
   "g_927A": {"WIZARDS.EXE": "ds:0x927A"},
   "g_927C": {"WIZARDS.EXE": "ds:0x927C"},
