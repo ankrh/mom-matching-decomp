@@ -14,6 +14,7 @@
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
    FUN_45B1A: returns without doing anything.
+   FUN_45B1F: calls FUN_4E9B0 for a square around the given coordinates, wrapping horizontally and clipping vertically.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
  */
 #include "MOM.H"
@@ -243,9 +244,31 @@ void far FUN_45B1A(void)
 {
 }
 
-void far FUN_45B1F(int p1, int p2, int p3, int p4)
+int far FUN_45B1F(int p1, int p2, int p3, int p4)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16);
+    int y, x, startx, starty;
+    register int radius, i;
+    radius = p4;
+    if (radius == 0) return 0;
+    if (radius == 1) {
+        FUN_4E9B0(p1, p2, p3);
+        return 0;
+    }
+    radius = radius - 1;
+    starty = p2 - radius;
+    if (starty < 0) starty = 0;
+    startx = p1 - radius;
+    if (startx < 0) startx = startx + 60;
+    radius = radius * 2 + 1;
+    for (y = starty; y < starty + radius; y++) {
+        if (y < 40) {
+            for (i = startx; i < startx + radius; i++) {
+                if (i >= 60) x = i - 60;
+                else x = i;
+                FUN_4E9B0(x, y, p3);
+            }
+        }
+    }
 }
 
 void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
