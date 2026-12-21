@@ -4094,7 +4094,7 @@
   "g_M0168": {"MAGIC.EXE": "ds:0x168"},
   "magic_exe_unit_types": {"MAGIC.EXE": "ds:0x20C"},
   "g_M1DE4": {"MAGIC.EXE": "ds:0x1DE4"},
-  "g_M1DF6": {"MAGIC.EXE": "ds:0x1DF6"},
+  "magic_exe_race_types": {"MAGIC.EXE": "ds:0x1DF6"},
   "g_M1F46": {"MAGIC.EXE": "ds:0x1F46"},
   "g_M1F90": {"MAGIC.EXE": "ds:0x1F90"},
   "g_M1F96": {"MAGIC.EXE": "ds:0x1F96"},

@@ -2336,8 +2336,8 @@ int far FUN_M3D872(int plane)
         case 2:
             city_list[g_BD94].buildings[0x22 - 0x1F] = 1;
         }
-        for (k = 0; k < g_M1DF6[city_list[g_BD94].race].f_02; k++)
-            city_list[g_BD94].buildings[g_M1DF6[city_list[g_BD94].race].f_04[k]] = -1;
+        for (k = 0; k < magic_exe_race_types[city_list[g_BD94].race].num_forbidden_buildings; k++)
+            city_list[g_BD94].buildings[magic_exe_race_types[city_list[g_BD94].race].forbidden_buildings[k]] = -1;
         for (i = 1; i <= 35; i++) {
             if (city_list[g_BD94].buildings[i] == 1) {
                 if (magic_exe_building_data[i].building_1_or_terrain > 100) {

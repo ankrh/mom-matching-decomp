@@ -685,10 +685,10 @@ struct s_E5FC {
     char f_09;
     int f_0A;
 };
-struct s_M1DF6 {
-    char *f_00;
-    int f_02;
-    int f_04[10];
+struct Magic_Exe_Race_Type {
+    char *name;
+    int num_forbidden_buildings;
+    int forbidden_buildings[10];                /* building indices; [7] .. [9] hold race_types' outpost_growth, population_growth, house_type */
 };
 struct s_3F64 {
     char *f_0;

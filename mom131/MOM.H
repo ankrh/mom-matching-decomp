@@ -695,7 +695,7 @@ void far FUN_569CB(void);
 extern struct Unit_Type unit_types[];
 extern struct Unit_Type magic_exe_unit_types[];
 extern int g_M1DE4[];
-extern struct s_M1DF6 g_M1DF6[];
+extern struct Magic_Exe_Race_Type magic_exe_race_types[];
 extern int g_1D74[];
 extern struct Race_Type race_types[];
 extern char *g_1EE4[];

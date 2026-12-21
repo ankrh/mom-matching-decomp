@@ -1004,24 +1004,24 @@ int far FUN_M32550(void)
         for (j = 0; j < 9; j++) {
             if (arcanian[j] == g_M8EA4) {
                 FUN_0C6BD(2, shadow);
-                FUN_0CC63(0xDD, j * 10 + 0x27, g_M1DF6[arcanian[j]].f_00);
+                FUN_0CC63(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
                 if (i == 0 || i == 2)
                     FUN_0C6BD(2, normal);
                 else
                     FUN_0C6BD(2, selected);
-                FUN_0CC63(0xDC, j * 10 + 0x26, g_M1DF6[arcanian[j]].f_00);
+                FUN_0CC63(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
                 j = 9;
             }
         }
         for (j = 9; j < 14; j++) {
             if (myrran[j - 9] == g_M8EA4) {
                 FUN_0C6BD(2, shadow);
-                FUN_0CC63(0xDD, (j - 9) * 10 + 0x94, g_M1DF6[myrran[j - 9]].f_00);
+                FUN_0CC63(0xDD, (j - 9) * 10 + 0x94, magic_exe_race_types[myrran[j - 9]].name);
                 if (i == 0 || i == 2)
                     FUN_0C6BD(2, selected);
                 else
                     FUN_0C6BD(2, normal);
-                FUN_0CC63(0xDC, (j - 9) * 10 + 0x93, g_M1DF6[myrran[j - 9]].f_00);
+                FUN_0CC63(0xDC, (j - 9) * 10 + 0x93, magic_exe_race_types[myrran[j - 9]].name);
                 j = 14;
             }
         }
@@ -1095,19 +1095,19 @@ void far FUN_M329A7(void)
     FUN_0CC63(0xC6, 0x19, "Arcanian Races:");
     for (j = 0; j < 9; j++) {
         FUN_0C6BD(2, shadow);
-        FUN_0CC63(0xDD, j * 10 + 0x27, g_M1DF6[arcanian[j]].f_00);
+        FUN_0CC63(0xDD, j * 10 + 0x27, magic_exe_race_types[arcanian[j]].name);
         if (g_M8E0C[j] == sel)
             FUN_0C6BD(2, selected);
         else
             FUN_0C6BD(2, normal);
-        FUN_0CC63(0xDC, j * 10 + 0x26, g_M1DF6[arcanian[j]].f_00);
+        FUN_0CC63(0xDC, j * 10 + 0x26, magic_exe_race_types[arcanian[j]].name);
     }
     FUN_0C6BD(3, title);
     FUN_0C54E(3, 15);
     FUN_0CC63(0xCA, 0x86, "Myrran Races:");
     for (j = 0; j < 5; j++) {
         FUN_0C6BD(2, shadow);
-        FUN_0CC63(0xDD, j * 10 + 0x94, g_M1DF6[myrran[j]].f_00);
+        FUN_0CC63(0xDD, j * 10 + 0x94, magic_exe_race_types[myrran[j]].name);
         if (abilities[9] == 1) {
             if (g_M8E0C[j + 9] == sel)
                 FUN_0C6BD(2, selected);
@@ -1115,7 +1115,7 @@ void far FUN_M329A7(void)
                 FUN_0C6BD(2, normal);
         } else
             FUN_0C6BD(2, disabled);
-        FUN_0CC63(0xDC, j * 10 + 0x93, g_M1DF6[myrran[j]].f_00);
+        FUN_0CC63(0xDC, j * 10 + 0x93, magic_exe_race_types[myrran[j]].name);
     }
 }
 
