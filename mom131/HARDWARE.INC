@@ -65,6 +65,8 @@ DOS_PATH_SEP    EQU '\'         ; separates directories in a path
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
 VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
 VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
+VGA_ROW_PARAS   EQU VGA_ROW_BYTES / 16 ; paragraphs per screen row (5): row y starts at segment
+                                ; page + y * VGA_ROW_PARAS
 VGA_SCREEN_ROWS EQU 200         ; pixel rows of the 320x200 screen
 VGA_PAGE_BYTES  EQU VGA_ROW_BYTES * 200 ; bytes of a 320x200 screen in each plane (16000)
 VGA_PAGE_PARAS  EQU 0400h       ; paragraphs (16 KB) per screen page in each plane: page n starts
