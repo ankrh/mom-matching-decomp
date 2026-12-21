@@ -46,9 +46,9 @@
    field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
    records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (g_CB4E), loading its "RESOURCE"/"compix" images,
-   and loops FUN_9FCBF until a key: returns 1 for the g_CACE button, 0 for the other or escape.
+   and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.
    FUN_9FCBF: with FUN_0B250 limited to rows g_CB50 + FUN_0ECA8(0xA6, g_CB4E) + 12, draws
-   g_CAD2/g_CAD0 at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
+   confirm_box_picture/confirm_box_bottom_picture at (g_CB52, g_CB50), then draws g_CB4E three times with FUN_0E3D1 at
    offsets 9-10 from (g_CB52, g_CB50), with g_6F78/g_6F7D colours.
  */
 #include "MOM.H"
@@ -713,10 +713,10 @@ int far FUN_9FACE(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    g_CAD2 = FUN_08266("RESOURCE", 0, g_998E);
-    g_CAD0 = FUN_08283("RESOURCE", 1, g_998E);
-    g_CACE = FUN_08283("compix", 0x51, g_998E);
-    g_CACC = FUN_08283("compix", 0x52, g_998E);
+    confirm_box_picture = FUN_08266("RESOURCE", 0, g_998E);
+    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, g_998E);
+    confirm_yes_button = FUN_08283("compix", 0x51, g_998E);
+    confirm_no_button = FUN_08283("compix", 0x52, g_998E);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);
@@ -725,8 +725,8 @@ int far FUN_9FACE(char *msg)
     g_CB52 = g_6F96 + 0x44;
     g_CB50 = (200 - height) / 2 + g_6F98;
     FUN_1E9D3();
-    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", g_CACE, "N", -1);
-    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "R", -1);
+    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", confirm_yes_button, "N", -1);
+    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", confirm_no_button, "R", -1);
     box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
     background = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
     FUN_224B9(FUN_9FCBF, 1);
@@ -759,9 +759,9 @@ void far FUN_9FCBF(void)
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
     FUN_1278A();
     FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
-    FUN_13A01(g_CB52, g_CB50, g_CAD2);
+    FUN_13A01(g_CB52, g_CB50, confirm_box_picture);
     FUN_0B2A7();
-    FUN_13913(g_CB52, g_CB50 + width + 10, g_CAD0);
+    FUN_13913(g_CB52, g_CB50 + width + 10, confirm_box_bottom_picture);
     FUN_0C6BD(4, g_6F78);
     FUN_0DE88(4, 15, 15);
     FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 0);

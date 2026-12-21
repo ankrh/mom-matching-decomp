@@ -1,37 +1,37 @@
 /*
- * FUN_CF300: shows the given message in a box with two buttons (g_CACE gives 1, g_CACC or a
+ * FUN_CF300: shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a
  *            click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
  * FUN_CF4F1: draws the g_CB4E string at (g_CB52, g_CB50) with a box sized to its width,
  *            then the text in shadow and face colours.
  * FUN_CF622: sets g_CB54 (the alternate box style) and shows the given message with FUN_CF64A.
  * FUN_CF636: clears g_CB54 (the plain box style) and shows the given message with FUN_CF64A.
- * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (g_CB08/g_CB06, g_CB04/g_CB02)
+ * FUN_CF64A: after FUN_D20A6, loads the two FUN_CF752 box pictures (g_CB08/g_CB06, g_CB04/warning_alt_bottom_picture)
  *            and places the given message at (0x44, centred), then tears down via FUN_D20F0.
  * FUN_CF752: like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked
  *            by whether g_CB54 is set.
  * FUN_CF89D: loads the list box pictures and shows a FUN_CFD81 list of the given items and title,
  *            scrolled by up/down arrows (g_CB14, g_CB12) if the mode is 1, until a row (returning
  *            its item index) or Escape/a click elsewhere (returning -1) is picked.
- * FUN_CFD81: draws the g_CAB8-row list box framed by g_CAC6..g_CAC0, the row g_CABC
- *            highlighted (picked from FUN_1BDB9), and its g_CAB6 item texts from g_CABA on.
- * FUN_D04A1: counts the items of a list (into g_CACA) and centres on screen a list box sized
- *            to its widest item or title and the given rows, setting g_CAC6..g_CAC0.
+ * FUN_CFD81: draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row list_box_highlighted_row
+ *            highlighted (picked from FUN_1BDB9), and its list_box_items item texts from list_box_first_item on.
+ * FUN_D04A1: counts the items of a list (into list_box_num_items) and centres on screen a list box sized
+ *            to its widest item or title and the given rows, setting list_box_left..list_box_bottom.
  * FUN_D05B4: after FUN_D20A6, loads from the "RESOURCE" file the three box pictures of the given
- *            style (into g_CAF6, g_CAEE, g_CAE6) and the 5 portraits of g_9408.
+ *            style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of g_9408.
  * FUN_D0744: like FUN_D0CC4 with the box centred on the given x (less half the text width) and
  *            the fade honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
- * FUN_D0967: draws the g_CB4E string in a style g_CAE2 box with up to two icons
- *            (g_CAE0, g_CADE), stepping the g_CAFE animation frame g_CB00 before and after.
+ * FUN_D0967: draws the g_CB4E string in a style notice_style box with up to two icons
+ *            (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame notice_color_cycle_step before and after.
  * FUN_D0CC4: loads a style's box pictures, picks the g_CB4C portrait from the largest wizard_records f_5A
- *            entry, stores the message, icons and animation in g_CB4E..g_CAD4 and shows it at
+ *            entry, stores the message, icons and animation in g_CB4E..notice_picture2_x and shows it at
  *            the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.
  * FUN_D0EFB: like FUN_D0967 with the g_CB4C portrait placed and the text offset by the
- *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the g_CAFE == 1 animation.
+ *            g_6FC4/g_6FCE/g_6FD8 tables, stepping only the notice_color_cycle == 1 animation.
  * FUN_D1167: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.
  * FUN_D119D: grabs the given screen rectangle into a picture and zooms it out in 5 steps from the
  *            start rectangle to the end one, hatching each step's frame with FUN_D1558 if asked.
  * FUN_D1503: if the last FUN_D119D zoom asked for hatching, hatches its full frame again
- *            (start rectangle g_CA96..g_CA90 to end rectangle g_CA9E..g_CA98).
+ *            (start rectangle zoom_start_left..zoom_start_bottom to end rectangle zoom_end_left..zoom_end_bottom).
  * FUN_D1558: under a fixed random seed, fills colour strips from three randomly swapped colour
  *            pairs and hatches the shape between the given corners with them, every 2 pixels.
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
@@ -41,47 +41,47 @@
  * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from g_998E to the FUN_EBE80 segment.
  */
 #include "MOM.H"
-int g_CA8E;
-int g_CA90;
-int g_CA92;
-int g_CA94;
-int g_CA96;
-int g_CA98;
-int g_CA9A;
-int g_CA9C;
-int g_CA9E;
-int g_CAA0[10];
-char *g_CAB4;
-char **g_CAB6;
-int g_CAB8;
-int g_CABA;
-int g_CABC;
+int zoom_hatch; /* nonzero: hatch the frame between zoom_start_left..zoom_start_bottom and each zoom step */
+int zoom_start_bottom;
+int zoom_start_right;
+int zoom_start_top;
+int zoom_start_left;
+int zoom_end_bottom;
+int zoom_end_right;
+int zoom_end_top;
+int zoom_end_left;
+int list_box_row_controls[10];
+char *list_box_title;
+char **list_box_items;
+int list_box_rows;
+int list_box_first_item; /* index of the item in the top row */
+int list_box_highlighted_row; /* row, from 0 */
 char g_CABE[2];
-int g_CAC0;
-int g_CAC2;
-int g_CAC4;
-int g_CAC6;
-int g_CAC8;
-int g_CACA;
-int g_CACC;
-int g_CACE;
-int g_CAD0;
-int g_CAD2;
-int g_CAD4;
-int g_CAD6;
-int g_CAD8;
-int g_CADA;
-int g_CADC;
-int g_CADE;
-int g_CAE0;
-int g_CAE2;
+int list_box_bottom;
+int list_box_right;
+int list_box_top;
+int list_box_left;
+int list_box_scrolling; /* 1: with a scroll bar and up and down arrows, 0: without */
+int list_box_num_items;
+int confirm_no_button;
+int confirm_yes_button;
+int confirm_box_bottom_picture;
+int confirm_box_picture;
+int notice_picture2_x;
+int notice_picture2_y;
+int notice_picture1_y;
+int notice_picture1_x;
+int notice_alt_side; /* 0: side picture from notice_side_pictures, else from notice_alt_side_pictures */
+int notice_picture2;
+int notice_picture1;
+int notice_style; /* 0 to 3, the RESOURCE pictures' set; 2 shows a portrait */
 char g_CAE4[2];
-int g_CAE6[4];
-int g_CAEE[4];
-int g_CAF6[4];
-int g_CAFE;
-int g_CB00;
-int g_CB02;
+int notice_alt_side_pictures[4];
+int notice_side_pictures[4];
+int notice_box_pictures[4];
+int notice_color_cycle; /* 0 none, 1 cycles colours 0xF4.. (11), 2 cycles colours 0xF7.. (8) */
+int notice_color_cycle_step;
+int warning_alt_bottom_picture;
 int g_CB04;
 int g_CB06;
 int g_CB08;
@@ -139,10 +139,10 @@ int far FUN_CF300(char *msg)
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
     FUN_D20A6();
-    g_CAD2 = FUN_08266("RESOURCE", 0, g_998E);
-    g_CAD0 = FUN_08283("RESOURCE", 1, g_998E);
-    g_CACE = FUN_08283("RESOURCE", 3, g_998E);
-    g_CACC = FUN_08283("RESOURCE", 4, g_998E);
+    confirm_box_picture = FUN_08266("RESOURCE", 0, g_998E);
+    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, g_998E);
+    confirm_yes_button = FUN_08283("RESOURCE", 3, g_998E);
+    confirm_no_button = FUN_08283("RESOURCE", 4, g_998E);
     FUN_127E3();
     g_CB4E = msg;
     FUN_0DE88(4, 4, 15);
@@ -151,8 +151,8 @@ int far FUN_CF300(char *msg)
     g_CB52 = g_6F96 + 0x44;
     g_CB50 = (200 - height) / 2 + g_6F98;
     FUN_1E9D3();
-    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", g_CACE, "Y", -1);
-    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", g_CACC, "N", -1);
+    yes = FUN_1DB79(g_CB52 + 0x65, g_CB50 + width + 15, "", confirm_yes_button, "Y", -1);
+    no = FUN_1DB79(g_CB52 + 0x12, g_CB50 + width + 15, "", confirm_no_button, "N", -1);
     box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB9, g_CB50 + 0x3F, "", -1);
     anywhere = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
     FUN_224B9(FUN_CF4F1, 1);
@@ -185,9 +185,9 @@ void far FUN_CF4F1(void)
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, g_CB4E);
     FUN_1278A();
     FUN_0B250(0, 0, 0x13F, g_CB50 + width + 12);
-    FUN_13A01(g_CB52, g_CB50, g_CAD2);
+    FUN_13A01(g_CB52, g_CB50, confirm_box_picture);
     FUN_0B2A7();
-    FUN_13913(g_CB52, g_CB50 + width + 10, g_CAD0);
+    FUN_13913(g_CB52, g_CB50 + width + 10, confirm_box_bottom_picture);
     FUN_0C6BD(4, g_6F78);
     FUN_0DE88(4, 15, 15);
     FUN_0E3D1(g_CB52 + 10, g_CB50 + 10, 0xA6, g_CB4E, 0);
@@ -218,7 +218,7 @@ void far FUN_CF64A(char *msg)
     g_CB08 = FUN_08266("RESOURCE", 0x26, g_998E);
     g_CB06 = FUN_08283("RESOURCE", 0x27, g_998E);
     g_CB04 = FUN_08283("RESOURCE", 0x31, g_998E);
-    g_CB02 = FUN_08283("RESOURCE", 0x32, g_998E);
+    warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, g_998E);
     FUN_224E9();
     FUN_0C778();
     FUN_0C6BD(0, g_6F7D);
@@ -261,7 +261,7 @@ void far FUN_CF752(void)
     if (g_CB54 == 0)
         FUN_13913(g_CB52, g_CB50 + width + 10, g_CB06);
     else
-        FUN_13913(g_CB52, g_CB50 + width + 10, g_CB02);
+        FUN_13913(g_CB52, g_CB50 + width + 10, warning_alt_bottom_picture);
 }
 
 int far FUN_CF89D(int rows, char **items, int mode, char *title)
@@ -300,19 +300,19 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         g_CB2A[i] = g_CB2A[i - 5];
         g_CB16[i] = g_CB16[i - 5];
     }
-    g_CAC8 = mode;
-    g_CAB8 = rows;
-    g_CAB6 = items;
-    g_CAB4 = title;
-    g_CABA = 0;
-    g_CABC = 0;
-    FUN_D04A1(rows, g_CAB6, title);
+    list_box_scrolling = mode;
+    list_box_rows = rows;
+    list_box_items = items;
+    list_box_title = title;
+    list_box_first_item = 0;
+    list_box_highlighted_row = 0;
+    FUN_D04A1(rows, list_box_items, title);
     FUN_224B9(FUN_CFD81, 1);
     done = 0;
     up = -1000;
     down = -1000;
     for (i = 0; i < 10; i++)
-        g_CAA0[i] = -1000;
+        list_box_row_controls[i] = -1000;
     cancel = -1000;
     while (!done) {
         picked = FUN_1FC38();
@@ -320,47 +320,47 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
             done = 1;
             result = -1;
         }
-        for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
-            if (g_CAA0[i] == picked) {
+        for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
+            if (list_box_row_controls[i] == picked) {
                 done = 1;
-                result = i + g_CABA;
+                result = i + list_box_first_item;
             }
         }
         if (picked == up)
-            g_CABA--;
+            list_box_first_item--;
         if (picked == down)
-            g_CABA++;
+            list_box_first_item++;
         FUN_1278A();
         FUN_CFD81();
         FUN_1E9D3();
         up = -1000;
         down = -1000;
         for (i = 0; i < 10; i++)
-            g_CAA0[i] = -1000;
-        for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
-            if (g_CAC8 == 1)
-                g_CAA0[i] = FUN_1DCC9(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
-                                      g_CAC2 - FUN_13DD3(g_CB42),
-                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+            list_box_row_controls[i] = -1000;
+        for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
+            if (list_box_scrolling == 1)
+                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
+                                      list_box_right - FUN_13DD3(g_CB42),
+                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
                                       "", -1);
             else
-                g_CAA0[i] = FUN_1DCC9(g_CAC6 + FUN_13DD3(g_CB4A),
-                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
-                                      g_CAC2 - FUN_13DD3(g_CB42),
-                                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
+                list_box_row_controls[i] = FUN_1DCC9(list_box_left + FUN_13DD3(g_CB4A),
+                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i,
+                                      list_box_right - FUN_13DD3(g_CB42),
+                                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (i + 1) - 1,
                                       "", -1);
         }
-        if (g_CAC8 == 1) {
-            if (g_CABA > 0)
-                up = FUN_1DB79(g_CAC6 + FUN_13DD3(g_CB4A) + 4, g_CAC4 + FUN_13DE7(g_CB46) + 3,
+        if (list_box_scrolling == 1) {
+            if (list_box_first_item > 0)
+                up = FUN_1DB79(list_box_left + FUN_13DD3(g_CB4A) + 4, list_box_top + FUN_13DE7(g_CB46) + 3,
                                "", g_CB14, "", -1);
-            if (g_CABA + rows < g_CACA)
-                down = FUN_1DB79(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
-                                 g_CAC0 - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB12),
+            if (list_box_first_item + rows < list_box_num_items)
+                down = FUN_1DB79(list_box_left + FUN_13DD3(g_CB4A) + 4,
+                                 list_box_bottom - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB12),
                                  "", g_CB12, "", -1);
         }
-        box = FUN_1DCC9(g_CAC6, g_CAC4, g_CAC2, g_CAC0, "", -1);
+        box = FUN_1DCC9(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
         cancel = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\x1B", -1);
         FUN_06DC3();
     }
@@ -375,76 +375,76 @@ void far FUN_CFD81(void)
     int picked;
 
     picked = FUN_1BDB9();
-    if (picked > g_CACA || picked > g_CAB8)
+    if (picked > list_box_num_items || picked > list_box_rows)
         picked = 0;
     if (picked > 0)
-        g_CABC = picked - 1;
+        list_box_highlighted_row = picked - 1;
     FUN_1295D();
-    FUN_0B250(g_CAC6, g_CAC4, g_CAC2, g_CAC0);
-    FUN_13A01(g_CAC6, g_CAC4, g_CB4A);
-    FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC4, g_CB46);
-    FUN_0B250(g_CAC6, g_CAC4, g_CAC2 - 5, g_CAC0);
-    if (g_CAC8 == 0) {
-        for (i = 0; i < g_CAB8 - 1; i++) {
-            FUN_13D2C(g_CB16[i], i == g_CABC ? (FUN_13D2C(g_CB2A[i], 1), 1)
+    FUN_0B250(list_box_left, list_box_top, list_box_right, list_box_bottom);
+    FUN_13A01(list_box_left, list_box_top, g_CB4A);
+    FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_top, g_CB46);
+    FUN_0B250(list_box_left, list_box_top, list_box_right - 5, list_box_bottom);
+    if (list_box_scrolling == 0) {
+        for (i = 0; i < list_box_rows - 1; i++) {
+            FUN_13D2C(g_CB16[i], i == list_box_highlighted_row ? (FUN_13D2C(g_CB2A[i], 1), 1)
                                              : (FUN_13D2C(g_CB2A[i], 0), 0));
-            FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
-            FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+            FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
+            FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
         }
-        FUN_13D2C(g_CB28, g_CAB8 - 1 == g_CABC ? (FUN_13D2C(g_CB3C, 1), 1)
+        FUN_13D2C(g_CB28, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(g_CB3C, 1), 1)
                                                : (FUN_13D2C(g_CB3C, 0), 0));
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
-                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB3C);
-        FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
-                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB28);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
+                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB3C);
+        FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
+                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB28);
     } else {
-        for (i = 0; i < g_CAB8 - 1; i++) {
-            FUN_13D2C(g_CB16[i], i == g_CABC ? (FUN_13D2C(g_CB2A[i], 1), 1)
+        for (i = 0; i < list_box_rows - 1; i++) {
+            FUN_13D2C(g_CB16[i], i == list_box_highlighted_row ? (FUN_13D2C(g_CB2A[i], 1), 1)
                                              : (FUN_13D2C(g_CB2A[i], 0), 0));
-            FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
-            FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
+            FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB2A[i]);
+            FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i, g_CB16[i]);
         }
-        FUN_13D2C(g_CB28, g_CAB8 - 1 == g_CABC ? (FUN_13D2C(g_CB3C, 1), 1)
+        FUN_13D2C(g_CB28, list_box_rows - 1 == list_box_highlighted_row ? (FUN_13D2C(g_CB3C, 1), 1)
                                                : (FUN_13D2C(g_CB3C, 0), 0));
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
-                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB3C);
-        FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1,
-                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (g_CAB8 - 1), g_CB28);
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A),
-                  g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB10), g_CB3E);
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + 4, g_CAC4 + FUN_13DE7(g_CB46) + 3, g_CB0C);
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
-                  g_CAC0 - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB0A), g_CB0A);
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC4 + FUN_13DE7(g_CB46), g_CB10);
-        FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC0 - FUN_13DE7(g_CB44), g_CB0E);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E),
+                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB3C);
+        FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1,
+                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * (list_box_rows - 1), g_CB28);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A),
+                  list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB10), g_CB3E);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + 4, list_box_top + FUN_13DE7(g_CB46) + 3, g_CB0C);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A) + 4,
+                  list_box_bottom - FUN_13DE7(g_CB44) - 2 - FUN_13DE7(g_CB0A), g_CB0A);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_top + FUN_13DE7(g_CB46), g_CB10);
+        FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_bottom - FUN_13DE7(g_CB44), g_CB0E);
     }
-    FUN_0B250(g_CAC6, g_CAC4, g_CAC2, g_CAC0);
-    FUN_13A01(g_CAC6 + FUN_13DD3(g_CB4A), g_CAC0 - FUN_13DE7(g_CB44) + 1, g_CB44);
-    FUN_13A01(g_CAC6, g_CAC0 - FUN_13DE7(g_CB48) + 1, g_CB48);
-    FUN_13A01(g_CAC2 - FUN_13DD3(g_CB42) + 1, g_CAC4, g_CB42);
-    FUN_13A01(g_CAC2 - FUN_13DD3(g_CB40) + 1, g_CAC0 - FUN_13DE7(g_CB40) + 1, g_CB40);
+    FUN_0B250(list_box_left, list_box_top, list_box_right, list_box_bottom);
+    FUN_13A01(list_box_left + FUN_13DD3(g_CB4A), list_box_bottom - FUN_13DE7(g_CB44) + 1, g_CB44);
+    FUN_13A01(list_box_left, list_box_bottom - FUN_13DE7(g_CB48) + 1, g_CB48);
+    FUN_13A01(list_box_right - FUN_13DD3(g_CB42) + 1, list_box_top, g_CB42);
+    FUN_13A01(list_box_right - FUN_13DD3(g_CB40) + 1, list_box_bottom - FUN_13DE7(g_CB40) + 1, g_CB40);
     FUN_0C6BD(4, g_6F87);
     FUN_0C701(0xFB);
-    FUN_0CA11((g_CAC6 + g_CAC2) / 2 + 1, g_CAC4 + 5, g_CAB4);
+    FUN_0CA11((list_box_left + list_box_right) / 2 + 1, list_box_top + 5, list_box_title);
     FUN_0C6BD(4, g_6F82);
     FUN_0C701(0x14);
-    FUN_0CA11((g_CAC6 + g_CAC2) / 2, g_CAC4 + 4, g_CAB4);
+    FUN_0CA11((list_box_left + list_box_right) / 2, list_box_top + 4, list_box_title);
     FUN_0B2A7();
     ((void (far *)(int, int))FUN_0C54E)(4, 1);
-    for (i = 0; i < g_CAB8 && i < g_CACA; i++) {
-        FUN_0C701(i == g_CABC ? (FUN_0C62F(0xB2), 0xB6) : (FUN_0C62F(0xB6), 0x35));
-        if (g_CAC8 == 1)
-            FUN_0CC63(g_CAC6 + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E) + 4,
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
-                      g_CAB6[i + g_CABA]);
+    for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
+        FUN_0C701(i == list_box_highlighted_row ? (FUN_0C62F(0xB2), 0xB6) : (FUN_0C62F(0xB6), 0x35));
+        if (list_box_scrolling == 1)
+            FUN_0CC63(list_box_left + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB3E) + 4,
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+                      list_box_items[i + list_box_first_item]);
         else
-            FUN_0CC63(g_CAC6 + FUN_13DD3(g_CB4A) + 4,
-                      g_CAC4 + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
-                      g_CAB6[i + g_CABA]);
+            FUN_0CC63(list_box_left + FUN_13DD3(g_CB4A) + 4,
+                      list_box_top + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB2A[0]) * i + 2,
+                      list_box_items[i + list_box_first_item]);
     }
 }
 
@@ -456,15 +456,15 @@ void far FUN_D04A1(int rows, char **items, char *title)
     int maxWidth;
     int i;
 
-    for (g_CACA = 0; *items[g_CACA] != 0; g_CACA++)
+    for (list_box_num_items = 0; *items[list_box_num_items] != 0; list_box_num_items++)
         ;
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     maxWidth = 0;
-    for (i = 0; i < g_CACA; i++) {
+    for (i = 0; i < list_box_num_items; i++) {
         if (FUN_0E26A(items[i]) > maxWidth)
             maxWidth = FUN_0E26A(items[i]);
     }
-    if (g_CAC8 != 0)
+    if (list_box_scrolling != 0)
         maxWidth += FUN_13DD3(g_CB3E);
     titleWidth = FUN_0E26A(title);
     if (titleWidth > maxWidth)
@@ -472,10 +472,10 @@ void far FUN_D04A1(int rows, char **items, char *title)
     maxWidth += 8;
     width = maxWidth + FUN_13DD3(g_CB4A) + FUN_13DD3(g_CB42);
     height = FUN_13DE7(g_CB2A[0]) * rows + FUN_13DE7(g_CB46) + FUN_13DE7(g_CB44);
-    g_CAC6 = (320 - width) / 2;
-    g_CAC4 = (200 - height) / 2;
-    g_CAC2 = g_CAC6 + width - 1;
-    g_CAC0 = g_CAC4 + height - 1;
+    list_box_left = (320 - width) / 2;
+    list_box_top = (200 - height) / 2;
+    list_box_right = list_box_left + width - 1;
+    list_box_bottom = list_box_top + height - 1;
 }
 
 void far FUN_D05B4(int style, unsigned need)
@@ -486,24 +486,24 @@ void far FUN_D05B4(int style, unsigned need)
     FUN_07A7D(g_998E, 10, g_998E + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
-        g_CAF6[0] = FUN_08283("RESOURCE", 0x2E, g_998E);
-        g_CAEE[0] = FUN_08283("RESOURCE", 0x2F, g_998E);
-        g_CAE6[0] = FUN_08283("RESOURCE", 0x30, g_998E);
+        notice_box_pictures[0] = FUN_08283("RESOURCE", 0x2E, g_998E);
+        notice_side_pictures[0] = FUN_08283("RESOURCE", 0x2F, g_998E);
+        notice_alt_side_pictures[0] = FUN_08283("RESOURCE", 0x30, g_998E);
         break;
     case 1:
-        g_CAF6[1] = FUN_08283("RESOURCE", 0x2B, g_998E);
-        g_CAEE[1] = FUN_08283("RESOURCE", 0x2C, g_998E);
-        g_CAE6[1] = FUN_08283("RESOURCE", 0x2D, g_998E);
+        notice_box_pictures[1] = FUN_08283("RESOURCE", 0x2B, g_998E);
+        notice_side_pictures[1] = FUN_08283("RESOURCE", 0x2C, g_998E);
+        notice_alt_side_pictures[1] = FUN_08283("RESOURCE", 0x2D, g_998E);
         break;
     case 2:
-        g_CAF6[2] = FUN_08283("RESOURCE", 0x28, g_998E);
-        g_CAEE[2] = FUN_08283("RESOURCE", 0x29, g_998E);
-        g_CAE6[2] = FUN_08283("RESOURCE", 0x2A, g_998E);
+        notice_box_pictures[2] = FUN_08283("RESOURCE", 0x28, g_998E);
+        notice_side_pictures[2] = FUN_08283("RESOURCE", 0x29, g_998E);
+        notice_alt_side_pictures[2] = FUN_08283("RESOURCE", 0x2A, g_998E);
         break;
     case 3:
-        g_CAF6[3] = FUN_08283("RESOURCE", 0x38, g_998E);
-        g_CAEE[3] = FUN_08283("RESOURCE", 0x39, g_998E);
-        g_CAE6[3] = FUN_08283("RESOURCE", 0x3A, g_998E);
+        notice_box_pictures[3] = FUN_08283("RESOURCE", 0x38, g_998E);
+        notice_side_pictures[3] = FUN_08283("RESOURCE", 0x39, g_998E);
+        notice_alt_side_pictures[3] = FUN_08283("RESOURCE", 0x3A, g_998E);
         break;
     }
     for (i = 0; i < 5; i++)
@@ -542,8 +542,8 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
         g_CB4C = 4;
         break;
     }
-    g_CAFE = anim;
-    g_CB00 = 0;
+    notice_color_cycle = anim;
+    notice_color_cycle_step = 0;
     FUN_0C778();
     if (g_6F9A == 2)
         FUN_127E3();
@@ -553,21 +553,21 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     }
     FUN_1291A();
     g_CB4E = msg;
-    g_CAE0 = pic1;
-    g_CADE = pic2;
-    g_CAE2 = style;
-    g_CADC = frame;
-    g_CADA = x1;
-    g_CAD8 = y1;
-    g_CAD4 = x2;
-    g_CAD6 = y2;
-    g_CB00 = 0;
+    notice_picture1 = pic1;
+    notice_picture2 = pic2;
+    notice_style = style;
+    notice_alt_side = frame;
+    notice_picture1_x = x1;
+    notice_picture1_y = y1;
+    notice_picture2_x = x2;
+    notice_picture2_y = y2;
+    notice_color_cycle_step = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
     g_CB52 = x - (width + 0x60) / 2;
     g_CB50 = y;
     FUN_224B9(FUN_D0967, 1);
-    FUN_138DC(g_CAF6[g_CAE2]);
+    FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
     FUN_0F3BB(0xE0, 0xFF);
@@ -593,41 +593,41 @@ void far FUN_D0967(void)
     int off;
     int width;
 
-    if (g_CAE2 == 2)
+    if (notice_style == 2)
         off = 50;
     else
         off = 0;
-    if (g_CAFE == 1) {
-        FUN_0FA92(0xF4, 11, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 11;
+    if (notice_color_cycle == 1) {
+        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
-    if (g_CAFE == 2) {
-        FUN_0FA92(0xF7, 8, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 8;
+    if (notice_color_cycle == 2) {
+        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
     FUN_1295D();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, g_CB4E, 0);
     FUN_1278A();
     FUN_0B250(0, 0, width + g_CB52 + off + 12, 0xC7);
-    FUN_13A01(g_CB52, g_CB50, g_CAF6[g_CAE2]);
-    if (g_CAE2 == 2)
+    FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
+    if (notice_style == 2)
         FUN_13913(g_CB52 - 23, g_CB50 - 19, g_9408[g_CB4C]);
     FUN_0B2A7();
     FUN_0B9E0(g_CB52 + width + off + 12, g_CB50, g_CB52 + width + off + 0x3E, g_CB50 + 0x37, 0);
-    if (g_CADC == 0)
-        FUN_13913(g_CB52 + width + off + 12, g_CB50, g_CAEE[g_CAE2]);
+    if (notice_alt_side == 0)
+        FUN_13913(g_CB52 + width + off + 12, g_CB50, notice_side_pictures[notice_style]);
     else
-        FUN_13913(g_CB52 + width + off + 12, g_CB50, g_CAE6[g_CAE2]);
-    if (g_CAE0 != 0) {
-        FUN_13BBB(g_CAE0, g_998C);
-        FUN_152D2(g_CB52 + width + g_CADA + off + 16, g_CB50 + g_CAD8, g_998C);
+        FUN_13913(g_CB52 + width + off + 12, g_CB50, notice_alt_side_pictures[notice_style]);
+    if (notice_picture1 != 0) {
+        FUN_13BBB(notice_picture1, g_998C);
+        FUN_152D2(g_CB52 + width + notice_picture1_x + off + 16, g_CB50 + notice_picture1_y, g_998C);
     }
-    if (g_CADE != 0) {
-        FUN_13BBB(g_CADE, g_998C);
-        FUN_152D2(g_CB52 + width + g_CAD4 + off + 16, g_CB50 + g_CAD6, g_998C);
+    if (notice_picture2 != 0) {
+        FUN_13BBB(notice_picture2, g_998C);
+        FUN_152D2(g_CB52 + width + notice_picture2_x + off + 16, g_CB50 + notice_picture2_y, g_998C);
     }
-    if (g_CAE2 == 3) {
+    if (notice_style == 3) {
         FUN_0C6BD(4, g_6F78);
         FUN_0DE88(4, 15, 15);
         FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
@@ -635,20 +635,20 @@ void far FUN_D0967(void)
         FUN_0DE88(4, 4, 15);
         FUN_0C701(0x15);
     } else {
-        FUN_0C6BD(4, g_6F9C[g_CAE2]);
+        FUN_0C6BD(4, g_6F9C[notice_style]);
         FUN_0DE88(4, 15, 15);
         FUN_0E3D1(g_CB52 + off + 11, g_CB50 + 9, width + 1, g_CB4E, 0);
         FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 9, width + 1, g_CB4E, 0);
-        FUN_0C6BD(4, g_6FB0[g_CAE2]);
+        FUN_0C6BD(4, g_6FB0[notice_style]);
     }
     FUN_0E3D1(g_CB52 + off + 10, g_CB50 + 8, width + 1, g_CB4E, 0);
-    if (g_CAFE == 1) {
-        FUN_0FA92(0xF4, 11, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 11;
+    if (notice_color_cycle == 1) {
+        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
-    if (g_CAFE == 2) {
-        FUN_0FA92(0xF7, 8, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 8;
+    if (notice_color_cycle == 2) {
+        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
 }
 
@@ -686,8 +686,8 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
         g_CB4C = 4;
         break;
     }
-    g_CAFE = anim;
-    g_CB00 = 0;
+    notice_color_cycle = anim;
+    notice_color_cycle_step = 0;
     FUN_0C778();
     if (g_6F9A == 2)
         FUN_127E3();
@@ -697,15 +697,15 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     }
     FUN_1291A();
     g_CB4E = msg;
-    g_CAE0 = pic1;
-    g_CADE = pic2;
-    g_CAE2 = style;
-    g_CADC = frame;
-    g_CADA = x1;
-    g_CAD8 = y1;
-    g_CAD4 = x2;
-    g_CAD6 = y2;
-    g_CB00 = 0;
+    notice_picture1 = pic1;
+    notice_picture2 = pic2;
+    notice_style = style;
+    notice_alt_side = frame;
+    notice_picture1_x = x1;
+    notice_picture1_y = y1;
+    notice_picture2_x = x2;
+    notice_picture2_y = y2;
+    notice_color_cycle_step = 0;
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
     width = FUN_0ED06(0xAF, msg, 0);
     if (g_6FC4[g_CB4C] < 0)
@@ -714,7 +714,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
         g_CB52 = 6;
     g_CB50 = y;
     FUN_224B9(FUN_D0EFB, 1);
-    FUN_138DC(g_CAF6[g_CAE2]);
+    FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
     FUN_0F818();
@@ -741,9 +741,9 @@ void far FUN_D0EFB(void)
     int width;
     int x;
 
-    if (g_CAFE == 1) {
-        FUN_0FA92(0xF4, 11, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 11;
+    if (notice_color_cycle == 1) {
+        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     FUN_1295D();
     ((void (far *)(int, int))FUN_0DE88)(4, 0);
@@ -751,31 +751,31 @@ void far FUN_D0EFB(void)
     x = width + g_CB52 + g_6FD8[g_CB4C];
     FUN_1278A();
     FUN_0B250(0, 0, x, 0xC7);
-    FUN_13A01(g_CB52, g_CB50, g_CAF6[g_CAE2]);
+    FUN_13A01(g_CB52, g_CB50, notice_box_pictures[notice_style]);
     FUN_13913(g_CB52 + g_6FC4[g_CB4C] - 1, g_CB50 + g_6FCE[g_CB4C], g_9408[g_CB4C]);
     FUN_0B2A7();
     FUN_0B9E0(x + 2, g_CB50, x + 0x2F, g_CB50 + 0x37, 0);
-    if (g_CADC == 0)
-        FUN_13913(x + 1, g_CB50, g_CAEE[g_CAE2]);
+    if (notice_alt_side == 0)
+        FUN_13913(x + 1, g_CB50, notice_side_pictures[notice_style]);
     else
-        FUN_13913(x + 1, g_CB50, g_CAE6[g_CAE2]);
-    if (g_CAE0 != 0) {
-        FUN_13BBB(g_CAE0, g_998C);
-        FUN_152D2(x + g_CADA + 7, g_CB50 + g_CAD8, g_998C);
+        FUN_13913(x + 1, g_CB50, notice_alt_side_pictures[notice_style]);
+    if (notice_picture1 != 0) {
+        FUN_13BBB(notice_picture1, g_998C);
+        FUN_152D2(x + notice_picture1_x + 7, g_CB50 + notice_picture1_y, g_998C);
     }
-    if (g_CADE != 0) {
-        FUN_13BBB(g_CADE, g_998C);
-        FUN_152D2(g_CAD4 + x + 7, g_CB50 + g_CAD6, g_998C);
+    if (notice_picture2 != 0) {
+        FUN_13BBB(notice_picture2, g_998C);
+        FUN_152D2(notice_picture2_x + x + 7, g_CB50 + notice_picture2_y, g_998C);
     }
-    FUN_0C6BD(4, g_6F9C[g_CAE2]);
+    FUN_0C6BD(4, g_6F9C[notice_style]);
     FUN_0DE88(4, 15, 15);
     FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C] + 1, g_CB50 + 9, width + 1, g_CB4E, 0);
     FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 9, width + 1, g_CB4E, 0);
-    FUN_0C6BD(4, g_6FB0[g_CAE2]);
+    FUN_0C6BD(4, g_6FB0[notice_style]);
     FUN_0E3D1(g_CB52 + g_6FD8[g_CB4C], g_CB50 + 8, width + 1, g_CB4E, 0);
-    if (g_CAFE == 1) {
-        FUN_0FA92(0xF4, 11, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 11;
+    if (notice_color_cycle == 1) {
+        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
 }
 void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)
@@ -800,15 +800,15 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     register int i;
     register int pic;
 
-    g_CA8E = hatch;
-    g_CA9E = ex1;
-    g_CA9C = ey1;
-    g_CA9A = ex2;
-    g_CA98 = ey2;
-    g_CA96 = sx1;
-    g_CA94 = sy1;
-    g_CA92 = sx2;
-    g_CA90 = sy2;
+    zoom_hatch = hatch;
+    zoom_end_left = ex1;
+    zoom_end_top = ey1;
+    zoom_end_right = ex2;
+    zoom_end_bottom = ey2;
+    zoom_start_left = sx1;
+    zoom_start_top = sy1;
+    zoom_start_right = sx2;
+    zoom_start_bottom = sy2;
     if (g_BDC0 == 0) {
         FUN_071F5();
         return 0;
@@ -865,7 +865,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
             FUN_102E1(&cy1, &cy2);
         w = cx2 - cx1 + 1;
         h = cy2 - cy1 + 1;
-        if (i != 0 && g_CA8E != 0)
+        if (i != 0 && zoom_hatch != 0)
             FUN_D1558(sx1, sy1, sx2, sy2, cx1, cy1, cx2, cy2,
                       0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
         FUN_152D2(cx1, cy1, pic);
@@ -879,10 +879,10 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
 }
 int far FUN_D1503(void)
 {
-    if (g_CA8E == 0)
+    if (zoom_hatch == 0)
         return 0;
     FUN_1278A();
-    FUN_D1558(g_CA96, g_CA94, g_CA92, g_CA90, g_CA9E, g_CA9C, g_CA9A, g_CA98,
+    FUN_D1558(zoom_start_left, zoom_start_top, zoom_start_right, zoom_start_bottom, zoom_end_left, zoom_end_top, zoom_end_right, zoom_end_bottom,
               0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
 }
 void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,

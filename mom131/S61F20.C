@@ -3,7 +3,7 @@
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
-   FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances g_CB00's 8-frame animation when g_CAFE is 1.
+   FUN_63138 draws the treasure message box: g_CB4E's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    FUN_62B9B selects "an" or "a" according to the first character of a string.
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
@@ -199,8 +199,8 @@ int far FUN_623EE(int p1)
         anim = 1;
     FUN_D20A6();
     h = FUN_08266("RELOAD", kind + 9, g_998E);
-    g_CACE = FUN_08283("RESOURCE", 3, g_998E);
-    g_CACC = FUN_08283("RESOURCE", 4, g_998E);
+    confirm_yes_button = FUN_08283("RESOURCE", 3, g_998E);
+    confirm_no_button = FUN_08283("RESOURCE", 4, g_998E);
     result = FUN_62F3C(0xA0, 0x3C, g_C2FC, h, 0, 0, guarded, anim);
     FUN_D20F0();
     if (guarded == 0)
@@ -466,10 +466,10 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     FUN_0F818();
     g_CB4E = p3;
     g_C2FE = p7;
-    g_CAE0 = p4;
-    g_CADA = p5;
-    g_CAD8 = p6;
-    g_CAFE = p8;
+    notice_picture1 = p4;
+    notice_picture1_x = p5;
+    notice_picture1_y = p6;
+    notice_color_cycle = p8;
     FUN_0DE88(4, 4, 15);
     FUN_0EE3F(0, 0, 0x39, 0x2D);
     w = FUN_0ECA8(0xA6, g_CB4E);
@@ -485,8 +485,8 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     no = -1000;
     box = -1000;
     if (g_C2FE == 1) {
-        yes = FUN_1DB79(g_CB52 + 100, y + 5, "", g_CACE, "Y", -1);
-        no = FUN_1DB79(g_CB52 + 0x11, y + 5, "", g_CACC, "N", -1);
+        yes = FUN_1DB79(g_CB52 + 100, y + 5, "", confirm_yes_button, "Y", -1);
+        no = FUN_1DB79(g_CB52 + 0x11, y + 5, "", confirm_no_button, "N", -1);
         box = FUN_1DCC9(g_CB52, g_CB50, g_CB52 + 0xB8, y + 0x1C, "", -1);
     }
     esc = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
@@ -531,7 +531,7 @@ void far FUN_63138(void)
     FUN_0B250(0, 0, 0x13F, h);
     FUN_13A01(g_CB52, g_CB50, g_991A);
     FUN_0B2A7();
-    FUN_13913(g_CB52 + 7, g_CB50 + 7, g_CAE0);
+    FUN_13913(g_CB52 + 7, g_CB50 + 7, notice_picture1);
     if (g_C2FE == 0)
         FUN_13913(g_CB52, h, g_991C);
     else
@@ -549,9 +549,9 @@ void far FUN_63138(void)
     FUN_0C63A(2);
     FUN_0EE3F(g_CB52, g_CB50, g_CB52 + 0x39, g_CB50 + 0x37);
     FUN_0E3D1(g_CB52 + 9, g_CB50 + 10, 0xA6, g_CB4E, 0);
-    if (g_CAFE == 1) {
-        FUN_0FA92(0xF7, 8, g_CB00);
-        g_CB00 = (g_CB00 + 1) % 8;
+    if (notice_color_cycle == 1) {
+        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
 }
 
