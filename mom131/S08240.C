@@ -21,7 +21,7 @@
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
  *   returns the file handle lbx_file_handle.
- * FUN_09187: copies the given string into the buffer g_7394 via strcpy.
+ * FUN_09187: copies the given string into the buffer lbx_fallback_path via strcpy.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
@@ -38,7 +38,7 @@ char lbx_open_name[16];
 int lbx_header_allocated = 0;
 int lbx_file_handle = -1;
 int g_7392 = 0;
-char g_7394[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  /* directory prefixed to NAME.LBX when it does not open as is; "" for none */
 
 char lbx_extension[] = ".LBX";
 void far FUN_0824A(char *name, int entry)
@@ -117,10 +117,10 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             strcat(file, lbx_extension);
             lbx_file_handle = FUN_08136(file);
             if (lbx_file_handle == 0) {
-                if (g_7394[0] == 0) {
+                if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                strcpy(path, g_7394);
+                strcpy(path, lbx_fallback_path);
                 strcat(path, file);
                 lbx_file_handle = FUN_08136(path);
                 if (lbx_file_handle == 0) {
@@ -240,10 +240,10 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             strcat(base, lbx_extension);
             lbx_file_handle = FUN_08136(base);
             if (lbx_file_handle == 0) {
-                if (g_7394[0] == 0) {
+                if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                strcpy(path, g_7394);
+                strcpy(path, lbx_fallback_path);
                 strcat(path, base);
                 lbx_file_handle = FUN_08136(path);
                 if (lbx_file_handle == 0) {
@@ -371,10 +371,10 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
             strcat(base, lbx_extension);
             lbx_file_handle = FUN_08136(base);
             if (lbx_file_handle == 0) {
-                if (g_7394[0] == 0) {
+                if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
-                strcpy(path, g_7394);
+                strcpy(path, lbx_fallback_path);
                 strcat(path, base);
                 lbx_file_handle = FUN_08136(path);
                 if (lbx_file_handle == 0) {
@@ -454,10 +454,10 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
         strcat(base, lbx_extension);
         lbx_file_handle = FUN_08136(base);
         if (lbx_file_handle == 0) {
-            if (g_7394[0] == 0) {
+            if (lbx_fallback_path[0] == 0) {
                 FUN_0919A(name, 1, entry);
             }
-            strcpy(path, g_7394);
+            strcpy(path, lbx_fallback_path);
             strcat(path, base);
             lbx_file_handle = FUN_08136(path);
             if (lbx_file_handle == 0) {
@@ -490,7 +490,7 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
 }
 void far FUN_09187(char *s)
 {
-    strcpy(g_7394, s);
+    strcpy(lbx_fallback_path, s);
 }
 void far FUN_0919A(char *name, int code, int entry, int extra)
 {

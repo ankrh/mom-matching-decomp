@@ -743,7 +743,7 @@ extern char g_4627[], g_4648[];
 extern char g_45DB[];
 extern struct Item_Power item_powers[];
 extern char dispels_non_sorcery_text[];
-extern char g_7394[];
+extern char lbx_fallback_path[];
 extern char dispels_non_chaos_text[];
 extern char dispels_non_nature_text[];
 extern char sorcery_node_aura_name[];

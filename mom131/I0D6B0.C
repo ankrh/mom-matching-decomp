@@ -13,7 +13,7 @@
  * FUN_08325: like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result.
  * FUN_08343: like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result.
  * FUN_08361: loads an LBX entry into new memory, a given block, or the end of a block.
- *   Unlike WIZARDS.EXE's copy, it fails at once when NAME.LBX does not open (no g_7394 path retry).
+ *   Unlike WIZARDS.EXE's copy, it fails at once when NAME.LBX does not open (no lbx_fallback_path path retry).
  * FUN_08777: loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading
  *   its header if needed) into new memory, a given block or the end of a given block (mode 0, 1,
  *   2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.
@@ -26,7 +26,7 @@
  *   Matched: same open/header code as FUN_08361 without the cache check or the load itself.
  * FUN_0919A: builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code
  *   1..16, some with free memory or missing pages) and exits with it via FUN_07689.
- *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no g_7394 path buffer, so this file omits it.
+ *   Same text as WIZARDS.EXE's copy; ITEMMAKE.EXE has no lbx_fallback_path path buffer, so this file omits it.
  * FUN_09359: upper-cases a file name in place (bytes above 0x60 lose 0x20) and turns every '.'
  *   into a 0, so the string ends before the extension.
  * FUN_09396: sets required_free_memory, the free memory in K that FUN_0919A's "Insufficient memory" message
