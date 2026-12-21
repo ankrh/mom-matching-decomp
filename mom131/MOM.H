@@ -2885,7 +2885,7 @@ extern int g_C08E;
 extern char g_C094[];
 extern int g_C092;
 /* S4AFA0.C */
-extern int *g_C0B8, *g_C0B6, g_C0B4, g_C0B2, g_C0A0[], g_C09E, g_C09C, g_C09A, g_C098;
+extern int *cities_screen_shown_cities, *cities_screen_cities, g_C0B4, g_C0B2, cities_screen_row_controls[], num_cities_screen_row_controls, cities_screen_num_cities, cities_screen_first_row, cities_screen_cur_row;
 /* S4C040.C */
 extern char g_C11A[], *army_group_x, *army_group_y;
 extern signed char *army_row_unit_counts;

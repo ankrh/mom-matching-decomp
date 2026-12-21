@@ -149,7 +149,7 @@ void far FUN_42F20(void)
     FUN_224B9(FUN_44927, 1);
     group_grid_left = 0xF7;
     group_grid_top = 0x4F;
-    g_C09A = 0;
+    cities_screen_first_row = 0;
     g_C03E = 0;
     g_C044 = 0;
     g_C042 = 1;
