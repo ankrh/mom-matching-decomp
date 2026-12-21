@@ -11,6 +11,7 @@
 extern int g_6F76;
 extern int g_CA64, g_CA62, g_CA60, g_CA5E, g_CA5C;
 void far FUN_B970E(int);
+void far FUN_B97C9(void);
 extern int *g_BF82;
 int far FUN_3EB4F(int, int, int *);
 void far FUN_3CB30(int);

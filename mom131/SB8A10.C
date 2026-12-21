@@ -7,6 +7,7 @@
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
    FUN_B970E: resets the resource space and loads combat effects and a selected monster image.
+   FUN_B990D: loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.
  */
 #include "MOM.H"
 void far FUN_B8A10(int p1)
@@ -199,6 +200,28 @@ void far FUN_B97C9(void)
 
 void far FUN_B990D(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0);
+    int input;
+    int key;
+    register int done;
+
+    FUN_B970E(p1);
+    g_CA14 = 0;
+    FUN_224B9(0x25, 0x450, 2);
+    FUN_1E9D3();
+    key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
+    done = 0;
+    for (g_CA14 = 0; g_CA14 < 100 && !done; g_CA14++) {
+        FUN_07246();
+        input = FUN_1FC38();
+        if (input == key)
+            done = 1;
+        if (!done) {
+            FUN_1278A();
+            FUN_B97C9();
+            FUN_06DC3();
+        }
+        FUN_0726C(2);
+    }
+    FUN_07CF0(g_998E);
 }
 
