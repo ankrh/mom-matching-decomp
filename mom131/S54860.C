@@ -445,7 +445,7 @@ void far FUN_54EF3(void)
     if (g_C20A == -1)
         FUN_0CC63(0x9c, 0xc1, "None");
     else
-        FUN_0C863(0x9c, 0xc1, &g_9CBC[g_C20A]);
+        FUN_0C863(0x9c, 0xc1, &city_list[g_C20A]);
     FUN_0C62F(0);
     for (i = 0; i < 4; i++)
         FUN_13913(i * 0x4d + 0x18, 4, g_95C0);

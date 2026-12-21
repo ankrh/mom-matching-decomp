@@ -222,7 +222,7 @@ void far FUN_600E7(void)
     int other[18];
     g_C2EA = 0;
     if (g_9998->f_02 == 1 || g_9998->f_02 == 2) {
-        if (g_9CBC[g_9998->f_06].f_12 == g_9998->f_04) {
+        if (city_list[g_9998->f_06].owner == g_9998->f_04) {
             player = g_9998->f_04;
             g_C2E2 = 0;
             g_C2E0 = 0;
@@ -233,9 +233,9 @@ void far FUN_600E7(void)
             else g_C2E8 = 4;
             g_9998->f_02 = 0;
             FUN_4533A(g_C2E4, &before, units);
-            old_size = g_9CBC[g_C2E4].f_14;
+            old_size = city_list[g_C2E4].population;
             g_C2DC = FUN_A48A2(g_C2E4);
-            g_C2D8 = old_size - g_9CBC[g_C2E4].f_14;
+            g_C2D8 = old_size - city_list[g_C2E4].population;
             FUN_4533A(g_C2E4, &count, units);
             g_C2DA = before - count;
             FUN_61010();
@@ -289,17 +289,17 @@ void far FUN_600E7(void)
         if (player == g_BD8C) g_C2E8 = 0;
         else g_C2E8 = 4;
         p = g_9998->f_14;
-        FUN_45534(g_9CBC[p].f_0F, g_9CBC[p].f_10, g_9CBC[p].f_11, &count, units);
+        FUN_45534(city_list[p].x, city_list[p].y, city_list[p].plane, &count, units);
         for (i = 0; i < count; i++) {
             if (unit_list[units[i]].owner != -1)
                 unit_list[units[i]].owner = player;
         }
-        g_9CBC[p].f_12 = player;
-        g_9CBC[p].f_1C = 1;
-        g_9CBC[p].f_5E = 0;
-        g_9CBC[p].f_16 = 0;
+        city_list[p].owner = player;
+        city_list[p].producing = 1;
+        city_list[p].production_accumulated = 0;
+        city_list[p].sold_building = 0;
         if (player == g_BD8C)
-            FUN_45B1F(g_9CBC[p].f_0F, g_9CBC[p].f_10, g_9CBC[p].f_11, 3);
+            FUN_45B1F(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
         FUN_BFDD7();
         FUN_95BA0(p);
         FUN_C2D99();
@@ -317,15 +317,15 @@ void far FUN_600E7(void)
         if (player == g_BD8C) g_C2E8 = 0;
         else g_C2E8 = 4;
         FUN_4533A(g_C2E4, &before, units);
-        old_size = g_9CBC[g_C2E4].f_14;
+        old_size = city_list[g_C2E4].population;
         g_C2DC = FUN_A5DDF(g_C2E4, &amount, other);
-        g_C2D8 = old_size - g_9CBC[g_C2E4].f_14;
+        g_C2D8 = old_size - city_list[g_C2E4].population;
         FUN_4533A(g_C2E4, &count, units);
         g_C2DA = before - count;
         if (g_C2DA == 0 && g_C2D8 == 0 && g_C2DC == 0) {
         } else {
             FUN_61010();
-            FUN_7DAF0(g_9CBC[g_C2E4].f_12, amount, other);
+            FUN_7DAF0(city_list[g_C2E4].owner, amount, other);
         }
     }
     if (g_9998->f_1E == 1 || g_9998->f_1E == 2) {
@@ -347,9 +347,9 @@ void far FUN_600E7(void)
         g_C2DE = g_9998->f_26;
         if (player == g_BD8C) g_C2E8 = 0;
         else g_C2E8 = 4;
-        if (FUN_0FFA8(10) < g_9CBC[g_9998->f_28].f_14 &&
-            g_9CBC[g_9998->f_28].f_14 > 2)
-            g_9CBC[g_9998->f_28].f_14 = g_9CBC[g_9998->f_28].f_14 - 1;
+        if (FUN_0FFA8(10) < city_list[g_9998->f_28].population &&
+            city_list[g_9998->f_28].population > 2)
+            city_list[g_9998->f_28].population = city_list[g_9998->f_28].population - 1;
         if (g_9998->f_24 == 1) {
             FUN_61010();
             g_9998->f_24 = 2;
@@ -358,9 +358,9 @@ void far FUN_600E7(void)
             if (FUN_0FFA8(20) == 1 && g_9998->f_2A > 3)
                 g_9998->f_24 = 0;
             g_9998->f_2A++;
-            if (g_9CBC[g_9998->f_28].f_14 < 2) {
+            if (city_list[g_9998->f_28].population < 2) {
                 g_9998->f_24 = 0;
-                g_9CBC[g_9998->f_28].f_14 = 2;
+                city_list[g_9998->f_28].population = 2;
             }
             if (player == g_BD8C && g_9998->f_24 == 0) {
                 g_C2E8 = 1;

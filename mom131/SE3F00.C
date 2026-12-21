@@ -1,9 +1,9 @@
 /*
    FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
-   FUN_E3FE8 picks a new g_9CBC f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
+   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by FUN_CCB59's value or chance, else a weighted pick (FUN_06F96) among FUN_424B4's candidates.
    FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls FUN_3EFB1 when funds exceed it.
-   FUN_E4ACD picks a new g_9CBC f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against g_9094, the count of such units on its tile.
+   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing FUN_0FFA8(15) against FUN_CCB59's value (never when g_BD90 < 20 and the value is over 1), and weighing unit_types f_14 candidates by g_BD90 / 30 against g_9094, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -13,18 +13,18 @@ void far FUN_E3F00(int player)
     register int p = player;
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == p) {
+        if (city_list[i].owner == p) {
             choose = 0;
-            if (g_9CBC[i].f_1C == -4)
+            if (city_list[i].producing == -4)
                 choose = 1;
-            if ((g_9CBC[i].f_1C == 2 || g_9CBC[i].f_1C == 1) && FUN_0FFA8(6) == 1)
+            if ((city_list[i].producing == 2 || city_list[i].producing == 1) && FUN_0FFA8(6) == 1)
                 choose = 1;
             if (choose == 1) {
                 if (p == 5)
                     FUN_E475C(i);
                 else
                     FUN_E3FE8(p, i);
-            } else if (g_9CBC[i].f_1C != 2 && g_9CBC[i].f_1C != 1 && p != 5)
+            } else if (city_list[i].producing != 2 && city_list[i].producing != 1 && p != 5)
                 FUN_E4A28(p, i);
         }
     }
@@ -57,8 +57,8 @@ int far FUN_E3FE8(int player, int unit)
     busy = 0;
     total = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == player) {
-            if (g_9CBC[unit].f_1C == 1)
+        if (city_list[i].owner == player) {
+            if (city_list[unit].producing == 1)
                 busy++;
             total++;
         }
@@ -70,9 +70,9 @@ int far FUN_E3FE8(int player, int unit)
         owner = -1;
     else
         owner = g_9CD0[g_9CC8->f_02][g_9CC8->f_01][g_9CC8->f_00];
-    plane = g_9CBC[unit].f_11;
-    x = g_9CBC[unit].f_0F;
-    y = g_9CBC[unit].f_10;
+    plane = city_list[unit].plane;
+    x = city_list[unit].x;
+    y = city_list[unit].y;
     FUN_424B4(unit, &count, &a2, &a4, targets);
     tile = g_9CD0[plane][y][x];
     noA = 1;
@@ -87,8 +87,8 @@ int far FUN_E3FE8(int player, int unit)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == player && i != unit) {
-            t16 = g_9CBC[i].f_1C;
+        if (city_list[i].owner == player && i != unit) {
+            t16 = city_list[i].producing;
             if (t16 >= 100) {
                 t16 = t16 - 100;
                 if (unit_types[t16].abilities & 0x20)
@@ -109,29 +109,29 @@ int far FUN_E3FE8(int player, int unit)
             lucky = 1;
         else
             lucky = 0;
-        if (val > 0 && g_9CBC[unit].f_1F[0x22 - 0x1F] == -1) {
-            g_9CBC[unit].f_1C = 3;
+        if (val > 0 && city_list[unit].buildings[0x22 - 0x1F] == -1) {
+            city_list[unit].producing = 3;
             return 0;
         }
-        if (val > 1 && g_9CBC[unit].f_1F[0x3F - 0x1F] == -1) {
-            g_9CBC[unit].f_1C = 0x20;
+        if (val > 1 && city_list[unit].buildings[0x3F - 0x1F] == -1) {
+            city_list[unit].producing = 0x20;
             return 0;
         }
-        if (val > 2 && g_9CBC[unit].f_1F[0x35 - 0x1F] == -1) {
-            g_9CBC[unit].f_1C = 0x16;
+        if (val > 2 && city_list[unit].buildings[0x35 - 0x1F] == -1) {
+            city_list[unit].producing = 0x16;
             return 0;
         }
-        if (val > 3 && g_9CBC[unit].f_1F[0x27 - 0x1F] == -1) {
-            g_9CBC[unit].f_1C = 8;
+        if (val > 3 && city_list[unit].buildings[0x27 - 0x1F] == -1) {
+            city_list[unit].producing = 8;
             return 0;
         }
-        if (val > 4 && g_9CBC[unit].f_1F[0x3C - 0x1F] == -1) {
-            g_9CBC[unit].f_1C = 0x1D;
+        if (val > 4 && city_list[unit].buildings[0x3C - 0x1F] == -1) {
+            city_list[unit].producing = 0x1D;
             return 0;
         }
     }
     if (FUN_0FFA8(100) <= chance) {
-        g_9CBC[unit].f_1C = 1;
+        city_list[unit].producing = 1;
         return 0;
     }
     for (i = 0; i < count; i++) {
@@ -143,7 +143,7 @@ int far FUN_E3FE8(int player, int unit)
                 + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
         }
     }
-    if (g_9CBC[i].f_14 < 5) {
+    if (city_list[i].population < 5) {
         for (i = 0; i < count; i++) {
             if (targets[i] == 2)
                 weights[i] *= 2;
@@ -153,7 +153,7 @@ int far FUN_E3FE8(int player, int unit)
         if (targets[i] >= 100) {
             t12 = targets[i] - 100;
             if (unit_types[t12].abilities & 0x20) {
-                if (noA == 1 && g_9CBC[unit].f_14 > 2) {
+                if (noA == 1 && city_list[unit].population > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
@@ -183,7 +183,7 @@ int far FUN_E3FE8(int player, int unit)
         }
     }
     pick = FUN_06F96(weights, count);
-    g_9CBC[unit].f_1C = targets[pick];
+    city_list[unit].producing = targets[pick];
 }
 
 void far FUN_E475C(int unit)
@@ -194,8 +194,8 @@ void far FUN_E475C(int unit)
     register int i;
 
     FUN_424B4(unit, &count, &a2, &a4, targets);
-    tile = g_9CD0[g_9CBC[unit].f_11][g_9CBC[unit].f_10][g_9CBC[unit].f_0F];
-    if (FUN_CCB59(g_9CBC[unit].f_0F, g_9CBC[unit].f_10, g_9CBC[unit].f_11) < FUN_0FFA8(15) + 5)
+    tile = g_9CD0[city_list[unit].plane][city_list[unit].y][city_list[unit].x];
+    if (FUN_CCB59(city_list[unit].x, city_list[unit].y, city_list[unit].plane) < FUN_0FFA8(15) + 5)
         lucky = 1;
     else
         lucky = 0;
@@ -220,11 +220,11 @@ void far FUN_E475C(int unit)
         if (targets[i] == 12) weights[i] = 0;
         if (targets[i] == 14) weights[i] = 0;
     }
-    if (g_9CBC[unit].f_1F[0x22 - 0x1F] == -1)
-        g_9CBC[unit].f_1C = 3;
+    if (city_list[unit].buildings[0x22 - 0x1F] == -1)
+        city_list[unit].producing = 3;
     else {
         pick = FUN_06F96(weights, count);
-        g_9CBC[unit].f_1C = targets[pick];
+        city_list[unit].producing = targets[pick];
     }
 }
 
@@ -233,8 +233,8 @@ void far FUN_E4A28(int player, int unit)
     register int u = unit;
     register int cost;
 
-    if (g_9CBC[u].f_1C >= 100) {
-        if (unit_types[g_9CBC[u].f_1C - 100].abilities & 0x20)
+    if (city_list[u].producing >= 100) {
+        if (unit_types[city_list[u].producing - 100].abilities & 0x20)
             cost = FUN_0FFA8(4) * FUN_3F007(u);
         else
             cost = (FUN_0FFA8(5) + 3) * FUN_3F007(u);
@@ -265,12 +265,12 @@ int far FUN_E4ACD(int unit)
     int weights[50];
     register int i;
 
-    if (g_9CBC[unit].f_14 == 0)
+    if (city_list[unit].population == 0)
         return 0;
     player = 0;
-    plane = g_9CBC[unit].f_11;
-    x = g_9CBC[unit].f_0F;
-    y = g_9CBC[unit].f_10;
+    plane = city_list[unit].plane;
+    x = city_list[unit].x;
+    y = city_list[unit].y;
     FUN_424B4(unit, &count, &a2, &a4, targets);
     tile = g_9CD0[plane][y][x];
     noA = 1;
@@ -288,8 +288,8 @@ int far FUN_E4ACD(int unit)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == player && i != unit) {
-            t16 = g_9CBC[i].f_1C;
+        if (city_list[i].owner == player && i != unit) {
+            t16 = city_list[i].producing;
             if (t16 >= 100) {
                 t16 = t16 - 100;
                 if (unit_types[t16].abilities & 0x20)
@@ -306,24 +306,24 @@ int far FUN_E4ACD(int unit)
         lucky = 0;
     if (g_BD90 < 20 && val > 1)
         lucky = 0;
-    if (val > 0 && g_9CBC[unit].f_1F[0x22 - 0x1F] == -1) {
-        g_9CBC[unit].f_1C = 3;
+    if (val > 0 && city_list[unit].buildings[0x22 - 0x1F] == -1) {
+        city_list[unit].producing = 3;
         return 0;
     }
-    if (val > 1 && g_9CBC[unit].f_1F[0x3F - 0x1F] == -1) {
-        g_9CBC[unit].f_1C = 0x20;
+    if (val > 1 && city_list[unit].buildings[0x3F - 0x1F] == -1) {
+        city_list[unit].producing = 0x20;
         return 0;
     }
-    if (val > 2 && g_9CBC[unit].f_1F[0x35 - 0x1F] == -1) {
-        g_9CBC[unit].f_1C = 0x16;
+    if (val > 2 && city_list[unit].buildings[0x35 - 0x1F] == -1) {
+        city_list[unit].producing = 0x16;
         return 0;
     }
-    if (val > 3 && g_9CBC[unit].f_1F[0x27 - 0x1F] == -1) {
-        g_9CBC[unit].f_1C = 8;
+    if (val > 3 && city_list[unit].buildings[0x27 - 0x1F] == -1) {
+        city_list[unit].producing = 8;
         return 0;
     }
-    if (val > 4 && g_9CBC[unit].f_1F[0x3C - 0x1F] == -1) {
-        g_9CBC[unit].f_1C = 0x1D;
+    if (val > 4 && city_list[unit].buildings[0x3C - 0x1F] == -1) {
+        city_list[unit].producing = 0x1D;
         return 0;
     }
     for (i = 0; i < count; i++) {
@@ -335,7 +335,7 @@ int far FUN_E4ACD(int unit)
                 + g_203A[g_938C[targets[i]].f_32][wizard_records[player].objective];
         }
     }
-    if (g_9CBC[i].f_14 < 5) {
+    if (city_list[i].population < 5) {
         for (i = 0; i < count; i++) {
             if (targets[i] == 2)
                 weights[i] *= 2;
@@ -345,7 +345,7 @@ int far FUN_E4ACD(int unit)
         if (targets[i] >= 100) {
             t12 = targets[i] - 100;
             if (unit_types[t12].abilities & 0x20) {
-                if (noA == 1 && g_9CBC[unit].f_14 > 2) {
+                if (noA == 1 && city_list[unit].population > 2) {
                     if (g_BD90 < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (g_203A[9][wizard_records[player].objective] + 10) * weights[i] / 10;
@@ -375,6 +375,6 @@ int far FUN_E4ACD(int unit)
         }
     }
     pick = FUN_06F96(weights, count);
-    g_9CBC[unit].f_1C = targets[pick];
+    city_list[unit].producing = targets[pick];
 }
 

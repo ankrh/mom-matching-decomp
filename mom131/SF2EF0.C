@@ -1,12 +1,12 @@
 /*
- * FUN_F2EF0: for each g_9CBC record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
- * FUN_F3092: selects an eligible g_9CC0 location near a non-5 g_9CBC record and creates a randomly sized group there when its timing and other conditions permit.
- * FUN_F34EA: selects a type-5 g_9CBC location sharing a region with another type and creates units drawn from its existing units.
- * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 g_9CBC record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
+ * FUN_F2EF0: for each city_list record i with f_12 == 5, counts the unit_list entries at its (f_0F, f_10, f_11) and, if the count exceeds f_14 (plus 2 for each of f_1F[0x1D], f_1F[0x1E] that is 0 or 1), calls FUN_96984(j, 0) on the entry j there with the lowest unit_types[f_05].f_0A.
+ * FUN_F3092: selects an eligible g_9CC0 location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.
+ * FUN_F34EA: selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.
+ * FUN_F3877: for each g_9108 entry, if f_09 is 3, re-targets it via FUN_EEC69 to a non-5 city_list record within 1 of it when that scores better than the record at its first unit's (f_09, f_0A); otherwise targets the best-scoring reachable non-5 record on its plane, or with none calls FUN_96984 on each unit_list entry at its place.
  * FUN_F3E70: allocates buffers and initializes the g_90F2 pointers from g_90FE.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by FUN_9632E + 2 * FUN_966A2, 2 if FUN_9801A(p) is below 20 or 1.5 times player 0's, 1 if FUN_CB787(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (FUN_CB742) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (g_BD90), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the g_1FC8 entry for f_18 and that 0xD5 research.
- * FUN_F4477: rebuilds the g_9108 list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a g_9CBC record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
+ * FUN_F4477: rebuilds the g_9108 list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if FUN_51BBC or FUN_51C9B holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -22,10 +22,10 @@ void far FUN_F2EF0(void)
     register int j;
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 != 5) continue;
-        x = g_9CBC[i].f_0F;
-        y = g_9CBC[i].f_10;
-        plane = g_9CBC[i].f_11;
+        if (city_list[i].owner != 5) continue;
+        x = city_list[i].x;
+        y = city_list[i].y;
+        plane = city_list[i].plane;
         best = 1000;
         bestIdx = -1;
         count = 0;
@@ -38,9 +38,9 @@ void far FUN_F2EF0(void)
                 }
             }
         }
-        limit = g_9CBC[i].f_14;
-        if (g_9CBC[i].f_1F[0x1D] == 1 || g_9CBC[i].f_1F[0x1D] == 0) limit += 2;
-        if (g_9CBC[i].f_1F[0x1E] == 1 || g_9CBC[i].f_1F[0x1E] == 0) limit += 2;
+        limit = city_list[i].population;
+        if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) limit += 2;
+        if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) limit += 2;
         if (count > limit && bestIdx != -1) {
             FUN_96984(bestIdx, 0);
         }
@@ -68,8 +68,8 @@ int far FUN_F3092(void)
             candidate = FUN_0FFA8(102) - 1;
             if (g_9CC0[candidate].f_03 == 1 && g_9CC0[candidate].f_05 != 0 && unit_types[g_9CC0[candidate].f_05].race != 19) {
                 for (i = 0; i < g_BD94 && chosen == -1; i++) {
-                    if (g_9CBC[i].f_12 != 5 && g_9CBC[i].f_11 == g_9CC0[candidate].f_02 &&
-                        g_9CD0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == g_9CD0[g_9CC0[candidate].f_02][g_9CC0[candidate].f_01][g_9CC0[candidate].f_00]) chosen = candidate;
+                    if (city_list[i].owner != 5 && city_list[i].plane == g_9CC0[candidate].f_02 &&
+                        g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == g_9CD0[g_9CC0[candidate].f_02][g_9CC0[candidate].f_01][g_9CC0[candidate].f_00]) chosen = candidate;
                 }
             }
             attempts++;
@@ -105,7 +105,7 @@ int far FUN_F34EA(void)
     register int j;
     found = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == 5) found = 1;
+        if (city_list[i].owner == 5) found = 1;
     if (!found) return 0;
     g_B702 += FUN_0FFA8(g_BD96 + 1);
     if (g_B702 < 30) return 0;
@@ -115,17 +115,17 @@ int far FUN_F34EA(void)
     attempts = 0;
     for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
         candidate = FUN_0FFA8(g_BD94) - 1;
-        if (g_9CBC[candidate].f_12 != 5) continue;
-        x = g_9CBC[candidate].f_0F;
-        y = g_9CBC[candidate].f_10;
-        plane = g_9CBC[candidate].f_11;
+        if (city_list[candidate].owner != 5) continue;
+        x = city_list[candidate].x;
+        y = city_list[candidate].y;
+        plane = city_list[candidate].plane;
         region = g_9CD0[plane][y][x];
         nearby = 0;
         for (i = 1; i < g_BD9C; i++)
             if (g_9CD0[g_9CC8[i].f_02][g_9CC8[i].f_01][g_9CC8[i].f_00] == region) nearby = 1;
         other = 0;
         for (j = 0; j < g_BD94 && other == 0; j++)
-            if (g_9CBC[j].f_12 != 5 && g_9CD0[g_9CBC[j].f_11][g_9CBC[j].f_10][g_9CBC[j].f_0F] == region) other = 1;
+            if (city_list[j].owner != 5 && g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
         if (other != 1) continue;
         if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
         FUN_45534(x, y, plane, &count, units);
@@ -167,8 +167,8 @@ void far FUN_F3877(void)
         region = g_9CD0[plane][y][x];
         city = -1;
         for (j = 0; j < g_BD94 && city == -1; j++) {
-            if (g_9CBC[j].f_12 != 5 && g_9CBC[j].f_11 == plane &&
-                abs(x - g_9CBC[j].f_0F) < 2 && abs(y - g_9CBC[j].f_10) < 2) city = j;
+            if (city_list[j].owner != 5 && city_list[j].plane == plane &&
+                abs(x - city_list[j].x) < 2 && abs(y - city_list[j].y) < 2) city = j;
         }
         if (city > -1 && g_9108[i].f_09 == 3) {
             FUN_96E87(x, y, plane, &n, units);
@@ -176,19 +176,19 @@ void far FUN_F3877(void)
             ey = unit_list[units[0]].dest_y;
             best = -1;
             for (j = 0; j < g_BD94 && best == -1; j++) {
-                if (g_9CBC[j].f_0F == ex && g_9CBC[j].f_10 == ey && g_9CBC[j].f_11 == plane) best = j;
+                if (city_list[j].x == ex && city_list[j].y == ey && city_list[j].plane == plane) best = j;
             }
             if (best != city) {
-                FUN_96E87(g_9CBC[city].f_0F, g_9CBC[city].f_10, g_9CBC[city].f_11, &n, units);
-                score = 10 - n - FUN_10A48(g_9CBC[city].f_0F, g_9CBC[city].f_10, x, y, 60);
-                if (g_BD96 > 2 && g_9CBC[city].f_12 == 0) score += 5;
-                if (g_BD96 > 3 && g_9CBC[city].f_12 == 0) score += 5;
+                FUN_96E87(city_list[city].x, city_list[city].y, city_list[city].plane, &n, units);
+                score = 10 - n - FUN_10A48(city_list[city].x, city_list[city].y, x, y, 60);
+                if (g_BD96 > 2 && city_list[city].owner == 0) score += 5;
+                if (g_BD96 > 3 && city_list[city].owner == 0) score += 5;
                 FUN_96E87(ex, ey, plane, &n, units);
                 score2 = 10 - n - FUN_10A48(ex, ey, x, y, 60);
-                if (g_BD96 > 2 && g_9CBC[best].f_12 == 0) score2 += 5;
-                if (g_BD96 > 3 && g_9CBC[best].f_12 == 0) score2 += 5;
+                if (g_BD96 > 2 && city_list[best].owner == 0) score2 += 5;
+                if (g_BD96 > 3 && city_list[best].owner == 0) score2 += 5;
                 if (score > score2) {
-                    FUN_EEC69(i, g_9CBC[city].f_0F, g_9CBC[city].f_10, 5);
+                    FUN_EEC69(i, city_list[city].x, city_list[city].y, 5);
                     g_9108[i].f_09 = 3;
                 }
             }
@@ -198,15 +198,15 @@ void far FUN_F3877(void)
         best = -1;
         count = 0;
         for (k = 0; k < g_BD94; k++) {
-            if (g_9CBC[k].f_12 == 5) continue;
+            if (city_list[k].owner == 5) continue;
             if (count >= 30) continue;
-            if (g_9CBC[k].f_11 != plane) continue;
+            if (city_list[k].plane != plane) continue;
             if ((g_9108[i].f_03 & 8) ||
-                g_9CD0[g_9CBC[k].f_11][g_9CBC[k].f_10][g_9CBC[k].f_0F] == region) {
-                FUN_96E87(g_9CBC[k].f_0F, g_9CBC[k].f_10, g_9CBC[k].f_11, &n, units);
-                score2 = 10 - n - FUN_10A48(g_9CBC[k].f_0F, g_9CBC[k].f_10, x, y, 60);
-                if (g_BD96 > 2 && g_9CBC[k].f_12 == 0) score2 += 5;
-                if (g_BD96 > 3 && g_9CBC[k].f_12 == 0) score2 += 5;
+                g_9CD0[city_list[k].plane][city_list[k].y][city_list[k].x] == region) {
+                FUN_96E87(city_list[k].x, city_list[k].y, city_list[k].plane, &n, units);
+                score2 = 10 - n - FUN_10A48(city_list[k].x, city_list[k].y, x, y, 60);
+                if (g_BD96 > 2 && city_list[k].owner == 0) score2 += 5;
+                if (g_BD96 > 3 && city_list[k].owner == 0) score2 += 5;
                 if (score2 > score) {
                     best = k;
                     score = score2;
@@ -216,7 +216,7 @@ void far FUN_F3877(void)
         }
         if (count > 0) {
             chosen = best;
-            FUN_EEC69(i, g_9CBC[best].f_0F, g_9CBC[best].f_10, 5);
+            FUN_EEC69(i, city_list[best].x, city_list[best].y, 5);
         } else {
             for (j = 0; j < g_BD92; j++) {
                 if (unit_list[j].x == x && unit_list[j].y == y && unit_list[j].plane == plane) FUN_96984(j, 0);
@@ -271,7 +271,7 @@ int far FUN_F3F51(register int p)
     }
     cities = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == p) cities++;
+        if (city_list[i].owner == p) cities++;
     }
     if (FUN_CB787(p) < 20 || FUN_CB787(p) * 3 / 4 > FUN_CB787(p)) {
         big = 1;
@@ -360,7 +360,7 @@ void far FUN_F4477(int p1)
         if (found1) continue;
         found2 = 0;
         for (j = 0; j < g_BD94; j++) {
-            if (g_9CBC[j].f_0F == x && g_9CBC[j].f_10 == y && g_9CBC[j].f_11 == plane) found2 = 1;
+            if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) found2 = 1;
         }
         if (found2) continue;
         g_9108[g_910C].f_00 = x;

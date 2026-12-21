@@ -5,15 +5,15 @@
  * FUN_D2525: draws the map window's layers: sets g_CB5C to 1 if (x0, y0) differs from the last (g_6FFE, g_7000) or until the g_7002 countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then FUN_D2837.
  * FUN_D2837: toggles g_6FFC; every second call advances the counters g_6FF4 (mod 4), g_6FF8 (mod 30000) and g_6FF6 (mod 6).
  * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture g_CC02[g_9CB0 value] at 20 x 18 pixel steps, unless the value is 0 or 15 or g_CB5C is not 1 and the square's g_CC22 entry (by g_9CDC tile) lacks bit 0x80.
- * FUN_D2954: for each g_9CBC record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
+ * FUN_D2954: for each city_list record on the plane whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), recolours picture g_CBD8 or g_CBDA (by f_42) at frame (f_14 - 1) / 4 into g_CB60, with colours 0xD6-0xDA from 0x33 for kind 5 or from g_7011 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2BC3: for each of the 6 g_9CC4 records whose square is set in g_9CB0 on the plane and lies in the w x h window (x wrapping at 60), copies picture g_CBD4 (kind -1) or g_CBD6 into g_CB60, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2D04: for each of the 0x66 g_9CC0 records on the plane with f_03 == 1 and f_04 > 3 whose square is set in g_9CB0 and lies in the w x h window (x wrapping at 60), draws picture g_CBBC[f_04] at 20 x 18 pixel steps.
  * FUN_D2E21: for each of the 30 g_9CCC records on the plane with an owner (f_03 != -1), if g_BDBE is 1, draws each of its f_04 squares (f_05[j], f_19[j]) set in g_9CB0 and in the w x h window (x wrapping at 60) as picture g_CB82[wizard_records[owner].f_16] at frame (g_6FF8 + j) % 6; if f_2E bit 0 is set and its first square is visible, builds an image in g_CB90 from g_CB5E and g_CB60, jittering the 20 offsets of g_7034 by -1..1 under its own saved random seed g_7048, and draws it there.
- * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no g_9CBC record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
- * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no g_9CBC record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
+ * FUN_D3182: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, draws at 20 x 18 pixel steps picture g_CB6A if its g_9CB4 byte has bit 0x20; if its g_9CB8 byte has bit 0x40 and no city_list record stands on the square, picture g_CB66 and, with bit 0x10, g_CB62; and picture g_CB64 if bit 0x80.
+ * FUN_D330B: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0, whose g_9CB8 byte has a nonzero low nibble t and on which no city_list record stands, draws picture g_CB6E[t] at 20 x 18 pixel steps.
  * FUN_D3452: for each map square of a w x h window on a plane (x wrapping at 60) set in g_9CB0 whose g_9CB4 byte has bit 0x08, draws at 20 x 18 pixel steps one picture for each of its 8 neighbours whose g_9CB4 byte has bit 0x08: g_CBB2..g_CBC0 if the square lacks bit 0x10, else g_CBA0..g_CBAE at frame g_6FF6.
  * FUN_D3724: for each cell of a w x h window of the g_964C grid (offset, when w is 3, by x0 - g_BD8A wrapped at 60 and y0 - g_BD88), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
- * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each g_9CBC record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
+ * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer FUN_07F20(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in g_9CB0 (x wrapping at 60) gets colour g_9CA8[g_9CDC tile + (0x2FA on plane 1)], each city_list record on it gets g_7010 for kind 5 or g_700A[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the g_E7E8 palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (g_9CB0) as a 4 x 4 sample of its g_9CDC tile's picture (g_CC22 entry, animated by g_6FF4, at segment g_760C + 24 * index) through that map, then blanks the edge pixels each g_9CB0 value 1-14 marks as unexplored.
  * FUN_D3F24: returns 1 if the g_9CDC tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
@@ -311,7 +311,7 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D2954: game logic. Draws the cities (g_9CBC records) on explored squares in or touching the
+ * FUN_D2954: game logic. Draws the cities (city_list records) on explored squares in or touching the
  * map window: picture g_CBD8 or g_CBDA (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
  * at most 4, copied to g_CB60 with colours 0xD6-0xDA recoloured to the owner's banner colours
  * (from 0x33 for the neutral owner 5, else g_7011 by wizard_records[owner].f_16), 6 pixels up and left of
@@ -336,10 +336,10 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     else
         FUN_0B250(0, 0x14, 0xEF, 0xC7);
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_11 != plane)
+        if (city_list[i].plane != plane)
             continue;
-        x = g_9CBC[i].f_0F;
-        y = g_9CBC[i].f_10;
+        x = city_list[i].x;
+        y = city_list[i].y;
         if (g_9CB0[plane][y][x] == 0)
             continue;
         x = x - x0;
@@ -347,15 +347,15 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             x += 60;
         y = y - y0;
         if (y + 1 >= 0 && y - 1 < h && x + 1 >= 0 && x - 1 < w) {
-            kind = g_9CBC[i].f_12;
+            kind = city_list[i].owner;
             sx = x * 20 + scr_x - 6;
             sy = y * 18 + scr_y - 6;
             if (kind == 5) {
-                if (g_9CBC[i].f_1F[0x42 - 0x1F])
+                if (city_list[i].buildings[0x42 - 0x1F])
                     pic = g_CBD8;
                 else
                     pic = g_CBDA;
-                frame = (g_9CBC[i].f_14 - 1) / 4;
+                frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
                 FUN_13D2C(pic, frame);
@@ -363,11 +363,11 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 for (j = 0; j < 5; j++)
                     FUN_173E7(g_CB60, j + 0xD6, j + 0x33);
             } else {
-                if (g_9CBC[i].f_1F[0x42 - 0x1F])
+                if (city_list[i].buildings[0x42 - 0x1F])
                     pic = g_CBD8;
                 else
                     pic = g_CBDA;
-                frame = (g_9CBC[i].f_14 - 1) / 4;
+                frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
                 FUN_13D2C(pic, frame);
@@ -556,7 +556,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D3182: game logic. Draws the square flags over each explored square of the map window:
- * g_CB6A for g_9CB4 bit 0x20; for g_9CB8 bit 0x40, unless a city (g_9CBC record) stands there,
+ * g_CB6A for g_9CB4 bit 0x20; for g_9CB8 bit 0x40, unless a city (city_list record) stands there,
  * g_CB66 and, with bit 0x10 too, g_CB62; and g_CB64 for g_9CB8 bit 0x80.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
@@ -589,8 +589,8 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (b & 0x40) {
                     found = 0;
                     for (i = 0; i < g_BD94; i++) {
-                        if (g_9CBC[i].f_0F == wx && g_9CBC[i].f_10 == y
-                            && g_9CBC[i].f_11 == plane)
+                        if (city_list[i].x == wx && city_list[i].y == y
+                            && city_list[i].plane == plane)
                             found = 1;
                     }
                     if (found == 0) {
@@ -610,7 +610,7 @@ void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 
 /*
  * FUN_D330B: game logic. Draws the terrain specials: on each explored square of the map window
- * whose g_9CB8 low nibble t is not 0 and where no city (g_9CBC record) stands, picture g_CB6E[t].
+ * whose g_9CB8 low nibble t is not 0 and where no city (city_list record) stands, picture g_CB6E[t].
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
@@ -642,8 +642,8 @@ void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 if (t != 0) {
                     found = 0;
                     for (i = 0; i < g_BD94; i++) {
-                        if (g_9CBC[i].f_0F == wx && g_9CBC[i].f_10 == y
-                            && g_9CBC[i].f_11 == plane)
+                        if (city_list[i].x == wx && city_list[i].y == y
+                            && city_list[i].plane == plane)
                             found = 1;
                     }
                     if (found == 0)
@@ -839,10 +839,10 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
         }
     }
     for (k = 0; k < g_BD94; k++) {
-        if (g_9CBC[k].f_11 != plane)
+        if (city_list[k].plane != plane)
             continue;
-        sx = g_9CBC[k].f_0F;
-        sy = g_9CBC[k].f_10;
+        sx = city_list[k].x;
+        sy = city_list[k].y;
         if (vis[sy][sx] == 0)
             continue;
         sx = sx - x0;
@@ -850,7 +850,7 @@ void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x,
             sx += 60;
         sy = sy - y0;
         if (sy >= 0 && sy < h && sx >= 0 && sx < w) {
-            kind = g_9CBC[k].f_12;
+            kind = city_list[k].owner;
             if (kind == 5)
                 buf[sx * h + sy] = g_7010;
             else

@@ -243,15 +243,15 @@ void far FUN_A33CE(int p1, int p2, int p3)
     register int spell = p2;
     register int unit = p3;
     switch (spell) {
-    case 0x6e: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0xb7: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0xbe: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0xc4: FUN_65F71(-8, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0xbd: FUN_65F71(-5, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0x1a: FUN_65F71(-9, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0x77: FUN_65F71(-20, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0x55: FUN_65F71(-25, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
-    case 0x62: FUN_65F71(-50, p1, g_9CBC[unit].f_12, 13, unit, spell); break;
+    case 0x6e: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0xb7: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0xbe: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0xc4: FUN_65F71(-8, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0xbd: FUN_65F71(-5, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0x1a: FUN_65F71(-9, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0x77: FUN_65F71(-20, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0x55: FUN_65F71(-25, p1, city_list[unit].owner, 13, unit, spell); break;
+    case 0x62: FUN_65F71(-50, p1, city_list[unit].owner, 13, unit, spell); break;
     }
 }
 

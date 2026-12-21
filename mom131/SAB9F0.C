@@ -2,10 +2,10 @@
    FUN_AB9F0: gets a slot (FUN_97575) and g_9232[a] entry (FUN_98369) for a, failing with a
    g_C7FC message for a == 0 or past the g_BD92 limit; then FUN_A2144 for a == 0, else FUN_AC2B6.
    FUN_ABC11: like FUN_AB9F0, but for the fixed g_9232[a] entry 34, failing if its f_00 is -20.
-   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of g_9CBC[arg]'s FUN_4533A list, passes
+   FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
    and FUN_3E6F2's positive counts to g_9B44.
-   FUN_ABFDD: appends FUN_3E6F2's positive counts for the g_9CBC entries passing FUN_A4AEA(0x71)
+   FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to g_9B44, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
@@ -24,24 +24,24 @@
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    g_C7FC message for a == 0); restores g_BD8A/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of g_9CB4 at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
-   that are not within 2 of a g_9CBC entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
-   FUN_AD240: for each place within 2 of g_9CBC[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
+   that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
+   FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
    (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
    FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose g_9CDC value % 0x2FA is not 0xA8..0xAA and that are not
-   within 2 of a g_9CBC entry of side a on that plane; then FUN_C4655.
+   within 2 of a city_list entry of side a on that plane; then FUN_C4655.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a g_C7FC message unless
    FUN_ED6A5 passes and its FUN_96E87 list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (g_BDBC == 1), then makes a unit_list record there with FUN_97B30.
-   FUN_AD71F: clears each nonzero f_43[i] (i < 26) of g_9CBC[a] other than f_12 + 1 when
+   FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
    FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a g_C7FC message if its
    f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
-   FUN_ADA97: picks a g_9CBC entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
+   FUN_ADA97: picks a city_list entry (FUN_50200 for a == 0, re-asking with a g_C7FC message while
    its f_42 is positive, else FUN_E0F89), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF,
    which run for a == 0, f_12 == 0, or a shown (g_BDB8 == 1, g_9CB0 set, wizard_records[0].f_482[22] > 0) place.
-   FUN_ADCA5: picks a g_9CBC entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
+   FUN_ADCA5: picks a city_list entry (FUN_50200 for a == 0, else FUN_E0F89) and, between
    FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and g_9CC8[a] (f_03 = 1)
    and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
@@ -180,11 +180,11 @@ void far FUN_ABD91(int arg)
         FUN_4533A(arg, &n, list);
     }
     g_C306 = 1;
-    g_C304 = g_9CBC[arg].f_0F;
-    g_C302 = g_9CBC[arg].f_10;
-    g_C300 = g_9CBC[arg].f_11;
-    FUN_7DAF0(g_9CBC[arg].f_12, cnt, buf);
-    if (n != old_n && g_9CBC[arg].f_12 == 0) {
+    g_C304 = city_list[arg].x;
+    g_C302 = city_list[arg].y;
+    g_C300 = city_list[arg].plane;
+    FUN_7DAF0(city_list[arg].owner, cnt, buf);
+    if (n != old_n && city_list[arg].owner == 0) {
         j = 0;
         for (i = 0; i < old_n; i++) {
             if (list[j] != old_list[i]) {
@@ -203,7 +203,7 @@ void far FUN_ABD91(int arg)
         arr[k] = 0;
     }
     FUN_3E6F2(arg, 0, 5, arr);
-    if (g_9CBC[arg].f_12 == 0) {
+    if (city_list[arg].owner == 0) {
         for (k = 0; k < 36; k++) {
             if (arr[k] > 0 && g_9B42 < 20) {
                 g_9B44[g_9B42].f_00 = arg;
@@ -234,12 +234,12 @@ void far FUN_ABFDD(int arg)
             flags[items[j]] = 1;
         if (FUN_A4AEA(0x71, i, 0, 0) == 0)
             continue;
-        if (g_9CBC[i].f_12 == arg)
+        if (city_list[i].owner == arg)
             continue;
         for (j = 0; j < 36; j++)
             list[j] = 0;
         FUN_3E6F2(i, 0, 1, list);
-        if (g_9CBC[i].f_12 == 0) {
+        if (city_list[i].owner == 0) {
             for (j = 0; j < 36; j++) {
                 if (list[j] > 0 && g_9B42 < 20) {
                     g_9B44[g_9B42].f_00 = i;
@@ -633,8 +633,8 @@ void far FUN_AD0C0(int arg)
             y = FUN_0FFA8(40) - 1;
             plane = FUN_0FFA8(2) - 1;
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 == arg
-                    && FUN_10A48(g_9CBC[i].f_0F, g_9CBC[i].f_10, x, y, 60) <= 2)
+                if (city_list[i].plane == plane && city_list[i].owner == arg
+                    && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (FUN_ED6A5(x, y, plane))
@@ -654,15 +654,15 @@ void far FUN_AD240(int a)
     register int y;
     register int x;
 
-    plane = g_9CBC[a].f_11;
-    for (x = g_9CBC[a].f_0F - 2; x <= g_9CBC[a].f_0F + 2; x++) {
+    plane = city_list[a].plane;
+    for (x = city_list[a].x - 2; x <= city_list[a].x + 2; x++) {
         if (x < 0)
             wx = x + 60;
         else if (x > 60)
             wx = x - 60;
         else
             wx = x;
-        for (y = g_9CBC[a].f_10 - 2; y <= g_9CBC[a].f_10 + 2; y++) {
+        for (y = city_list[a].y - 2; y <= city_list[a].y + 2; y++) {
             if (y < 0 || y >= 40)
                 continue;
             if (FUN_ED95D(wx, y, plane) && FUN_0FFA8(100) <= 10)
@@ -707,8 +707,8 @@ void far FUN_AD395(int arg)
             if (t == 0xAA || t == 0xA8 || t == 0xA9)
                 ok = 0;
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 == arg
-                    && FUN_10A48(g_9CBC[i].f_0F, g_9CBC[i].f_10, x, y, 60) <= 2)
+                if (city_list[i].plane == plane && city_list[i].owner == arg
+                    && FUN_10A48(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (ok == 1)
@@ -782,14 +782,14 @@ void far FUN_AD71F(register int a)
     int u;
     register int i;
 
-    p = g_9CBC[a].f_43;
+    p = city_list[a].city_spells;
     for (i = 0; i < 26; i++) {
-        if (p[i] > 0 && p[i] != g_9CBC[a].f_12 + 1) {
+        if (p[i] > 0 && p[i] != city_list[a].owner + 1) {
             u = FUN_B2010(i);
             t = p[i] - 1;
             n = FUN_B207C(spell_data[u].cost, t, spell_data[u].realm)
-                + (signed char)g_9CBC[a].f_43[0x19] * 100;
-            n = (long)(signed char)g_9CBC[a].f_43[0x19] * 25000L / n;
+                + (signed char)city_list[a].city_spells[0x19] * 100;
+            n = (long)(signed char)city_list[a].city_spells[0x19] * 25000L / n;
             if (FUN_0FFA8(250) <= n)
                 p[i] = 0;
         }
@@ -865,7 +865,7 @@ int far FUN_ADA97(register int a)
         while (ok == 0 && r == 1) {
             r = FUN_50200(5, &u, &x, &y, &z, &sx, "Wall of Stone");
             if (r == 1) {
-                if (g_9CBC[u].f_1F[0x42 - 0x1F] > 0) {
+                if (city_list[u].buildings[0x42 - 0x1F] > 0) {
                     FUN_08C3F("message", 0, g_C7FC, 0x41, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else
@@ -875,15 +875,15 @@ int far FUN_ADA97(register int a)
     } else
         r = FUN_E0F89(5, &u, 3, a);
     if (r == 1) {
-        if (a == 0 || g_9CBC[u].f_12 == 0
+        if (a == 0 || city_list[u].owner == 0
             || (g_BDB8 == 1
-                && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
+                && g_9CB0[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
             FUN_B7148(u, 3, a);
-        g_9CBC[u].f_1F[0x42 - 0x1F] = 1;
-        if (a == 0 || g_9CBC[u].f_12 == 0
+        city_list[u].buildings[0x42 - 0x1F] = 1;
+        if (a == 0 || city_list[u].owner == 0
             || (g_BDB8 == 1
-                && g_9CB0[g_9CBC[u].f_11][g_9CBC[u].f_10][g_9CBC[u].f_0F] != 0
+                && g_9CB0[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
             FUN_B73AF(u, 3, a);
     }
@@ -911,14 +911,14 @@ int far FUN_ADCA5(int arg)
         r = FUN_E0F89(5, &u, 0x1C, a);
     if (r == 1) {
         FUN_B7148(u, 0xD6, a);
-        wizard_records[a].summoning_circle_x = g_9CBC[u].f_0F;
-        wizard_records[a].summoning_circle_y = g_9CBC[u].f_10;
-        wizard_records[a].summoning_circle_plane = g_9CBC[u].f_11;
-        g_9CC8[a].f_00 = g_9CBC[u].f_0F;
-        g_9CC8[a].f_01 = g_9CBC[u].f_10;
-        g_9CC8[a].f_02 = g_9CBC[u].f_11;
+        wizard_records[a].summoning_circle_x = city_list[u].x;
+        wizard_records[a].summoning_circle_y = city_list[u].y;
+        wizard_records[a].summoning_circle_plane = city_list[u].plane;
+        g_9CC8[a].f_00 = city_list[u].x;
+        g_9CC8[a].f_01 = city_list[u].y;
+        g_9CC8[a].f_02 = city_list[u].plane;
         g_9CC8[a].f_03 = 1;
-        wizard_records[a].capital_race = g_9CBC[u].f_0E;
+        wizard_records[a].capital_race = city_list[u].race;
         FUN_B73AF(u, 0xD6, a);
     }
     FUN_07CF0(g_998E);

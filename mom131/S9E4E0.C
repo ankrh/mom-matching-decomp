@@ -7,7 +7,7 @@
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
    block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if g_9284 is 1
-   and the flag is 1 (also setting g_922E bytes 1 and 3 from g_9CBC fields 0x58 and 0x49),
+   and the flag is 1 (also setting g_922E bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for g_9CDC terrain 0xA8-0xAA (mod 0x2FA), else 0.
    FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
    flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
@@ -41,7 +41,7 @@
    via FUN_40478; loads battle_units with owner 5's units if unit_types f_1E bit 1, then sets g_C97C-g_C97E.
    FUN_9F7B8: if FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with
    field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
-   FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a g_9CBC record
+   FUN_9F89B: returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record
    (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 +
    field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
    records on the same g_9CD0 square type (-200 if theirs is 0), at least 10 if f_18 is 3.
@@ -192,10 +192,10 @@ int far FUN_9E8C0(int x, int y, int plane, int flag)
         result = 6;
     }
     if (g_9284 == 1) {
-        if ((signed char)g_9CBC[g_9286].f_43[0x58 - 0x43] > 0) {
+        if ((signed char)city_list[g_9286].city_spells[0x58 - 0x43] > 0) {
             g_922E[1] = 2;
         }
-        if ((signed char)g_9CBC[g_9286].f_43[0x49 - 0x43] > 0) {
+        if ((signed char)city_list[g_9286].city_spells[0x49 - 0x43] > 0) {
             g_922E[3] = 2;
         }
         if (flag == 1) {
@@ -497,18 +497,18 @@ void far FUN_9F3E7(int count, int *units)
     FUN_44927();
     FUN_1291A();
     attacker = unit_list[units[0]].owner;
-    defender = g_9CBC[g_9286].f_12;
+    defender = city_list[g_9286].owner;
     g_C926 = 0;
     if (defender < g_BD9C) {
-        wizard_records[defender].fame -= g_9CBC[g_9286].f_13;
+        wizard_records[defender].fame -= city_list[g_9286].size;
         if (defender == 0) {
-            g_C926 -= g_9CBC[g_9286].f_13;
+            g_C926 -= city_list[g_9286].size;
         }
         if (wizard_records[defender].fame < 0) {
             wizard_records[defender].fame = 0;
         }
     }
-    if (g_9CBC[g_9286].f_14 == 0) {
+    if (city_list[g_9286].population == 0) {
         g_C974 = 1;
     } else {
         g_C974 = 0;
@@ -524,7 +524,7 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     if (g_C974 == 0) {
-        g_C976 = g_9CBC[g_9286].f_13 - 2;
+        g_C976 = city_list[g_9286].size - 2;
         if (g_C976 < 0) {
             g_C976 = 0;
         }
@@ -544,7 +544,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
     } else {
-        g_C976 = g_9CBC[g_9286].f_13;
+        g_C976 = city_list[g_9286].size;
         if (attacker == 0) {
             g_C926 -= g_C976;
         }
@@ -562,7 +562,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
         for (i = 3; i < 0x24; i++) {
-            if (g_9CBC[g_9286].f_1F[i] > -1) {
+            if (city_list[g_9286].buildings[i] > -1) {
                 g_C976 += g_938C[i].f_2C / 10;
             }
         }
@@ -636,7 +636,7 @@ int far FUN_9F89B(int wizard, int city)
     int chance;
 
     chance = 0;
-    if (g_9CBC[city].f_12 == 5) {
+    if (city_list[city].owner == 5) {
         return 0;
     }
     switch (wizard_records[wizard].personality) {
@@ -653,7 +653,7 @@ int far FUN_9F89B(int wizard, int city)
     case 3:
         break;
     case 4:
-        if (wizard_records[wizard].hidden_relations[g_9CBC[city].f_12]) {
+        if (wizard_records[wizard].hidden_relations[city_list[city].owner]) {
             chance += 25;
         } else {
             chance -= 200;
@@ -672,14 +672,14 @@ int far FUN_9F89B(int wizard, int city)
     if (count < 3) {
         chance += 10;
     }
-    terrain = g_9CD0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F];
+    terrain = g_9CD0[city_list[city].plane][city_list[city].y][city_list[city].x];
     ours = 0;
     theirs = 0;
     for (i = 0; i < g_BD92; i++) {
         if (g_9CD0[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
             if (unit_list[i].owner == wizard) {
                 ours++;
-            } else if (unit_list[i].owner == g_9CBC[city].f_12) {
+            } else if (unit_list[i].owner == city_list[city].owner) {
                 theirs++;
             }
         }

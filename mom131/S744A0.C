@@ -7,7 +7,7 @@
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (g_C5E0, g_C5DE), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
    FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
-   FUN_7510F(a, b, c, d): index of the first of g_BD94 g_9CBC records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
+   FUN_7510F(a, b, c, d): index of the first of g_BD94 city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
@@ -316,8 +316,8 @@ int far FUN_7510F(int a, int b, int c, int d)
     int i;
 
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CBC[i].f_11 == c && g_9CBC[i].f_12 == d && g_9CBC[i].f_10 == b
-            && g_9CBC[i].f_0F == a)
+        if (city_list[i].plane == c && city_list[i].owner == d && city_list[i].y == b
+            && city_list[i].x == a)
             found = i;
     }
     return found;

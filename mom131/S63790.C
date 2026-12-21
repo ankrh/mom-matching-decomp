@@ -619,7 +619,7 @@ void far FUN_64C83(void)
     FUN_24A57();
     FUN_3A674();
     FUN_DBB1E();
-    g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
+    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
     g_C3D8 = FUN_08283("MUSIC", wizard_records[g_C3FE].portrait * 2 + 41, g_9D20);
     g_C3D6 = FUN_08283("MUSIC", wizard_records[g_C3FE].portrait * 2 + 42, g_9D20);
     unused = (wizard_records[0].relations[g_C3FE] + 100) / 20;

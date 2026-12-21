@@ -54,7 +54,7 @@ int far FUN_A0A45(int show_empty)
     }
     for (i = 0; i < g_9ADB; i++) {
         strcpy(g_C7FC, "The outpost of ");
-        FUN_08211(name, 0, &g_9CBC[(unsigned char)g_9ADC[i]]);
+        FUN_08211(name, 0, &city_list[(unsigned char)g_9ADC[i]]);
         strcat(g_C7FC, name);
         strcat(g_C7FC, " has grown into a hamlet.");
         FUN_CF636(g_C7FC);
@@ -202,12 +202,12 @@ void far FUN_A1129(int show_empty)
         FUN_0C662(2);
         if (g_9998->f_24 == 2 && g_9998->f_26 == 0) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Plague in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &g_9CBC[g_9998->f_28]);
+            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[g_9998->f_28]);
             y += 7;
         }
         if (g_9998->f_44 == 2 && g_9998->f_48 == 0) {
             x = DRAW_TEXT(0x46, g_C9D8 + g_C9DC + y, "Population Boom in ");
-            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &g_9CBC[g_9998->f_46]);
+            DRAW_UNIT(x, g_C9D8 + g_C9DC + y, &city_list[g_9998->f_46]);
             y += 7;
         }
         if (g_9998->f_4C == 2) {
@@ -281,7 +281,7 @@ void far FUN_A1129(int show_empty)
             strcat(g_C7FC, name);
             if (g_9BE8[i].f_02 >= 0) {
                 strcat(g_C7FC, "Plague in " + 6);
-                FUN_08211(name, 0, &g_9CBC[g_9BE8[i].f_02]);
+                FUN_08211(name, 0, &city_list[g_9BE8[i].f_02]);
                 strcat(g_C7FC, name);
             }
             FUN_0D400(0x46, g_C9D8 + g_C9DC + y, g_C7FC);
@@ -296,9 +296,9 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(1);
         for (i = 0; i < g_9C38; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &g_9CBC[g_9C39[i]]);
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C39[i]]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has grown to a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, g_9CBC[g_9C39[i]].f_14);
+            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[g_9C39[i]].population);
             y += 7;
         }
         y += 2;
@@ -310,9 +310,9 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9C4D; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &g_9CBC[g_9C4E[i]]);
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C4E[i]]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " now has a population of ");
-            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, g_9CBC[g_9C4E[i]].f_14);
+            FUN_0CAF1(x2 + 1, g_C9D8 + g_C9DC + y, city_list[g_9C4E[i]].population);
             y += 7;
         }
         y += 2;
@@ -324,7 +324,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9B42; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &g_9CBC[g_9B44[i].f_00]);
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9B44[i].f_00]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has lost its ");
             x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &g_938C[g_9B44[i].f_02]);
             y += 7;
@@ -350,7 +350,7 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9C77; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &g_9CBC[g_9C78[i]]);
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9C78[i]]);
             y += 7;
         }
         y += 2;

@@ -1,5 +1,5 @@
 /*
- * FUN_D89F0: gathers what the g_9CBC, g_9CC8, g_9CC4, g_9CCC and g_9CC0 records at map cell
+ * FUN_D89F0: gathers what the city_list, g_9CC8, g_9CC4, g_9CCC and g_9CC0 records at map cell
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
  *            the 3x3 g_9CB4 cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
  * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
@@ -75,13 +75,13 @@ void far FUN_D89F0(int x, int y, int plane)
         src[i] = 0;
     a = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_0F != x)
+        if (city_list[i].x != x)
             continue;
-        if (g_9CBC[i].f_10 != y)
+        if (city_list[i].y != y)
             continue;
-        if (g_9CBC[i].f_11 != plane)
+        if (city_list[i].plane != plane)
             continue;
-        n = g_9CBC[i].f_14;
+        n = city_list[i].population;
         if (n == 0) {
             a = 1;
         } else {
@@ -93,27 +93,27 @@ void far FUN_D89F0(int x, int y, int plane)
                     found = 1;
                 }
             }
-            b = g_1D86[g_9CBC[i].f_0E].f_16;
+            b = g_1D86[city_list[i].race].f_16;
             if (b == 1)
                 b = 2;
             else if (b == 2)
                 b = 1;
-            if (g_9CBC[i].f_43[8] != 0)
+            if (city_list[i].city_spells[8] != 0)
                 g = 1;
             else
                 g = 0;
             flags = 0;
-            if (g_9CBC[i].f_43[0] != 0)
+            if (city_list[i].city_spells[0] != 0)
                 flags = 1;
-            if (g_9CBC[i].f_43[0x17] != 0)
+            if (city_list[i].city_spells[0x17] != 0)
                 flags += 2;
-            if (g_9CBC[i].f_1F[0x23] >= 0)
+            if (city_list[i].buildings[0x23] >= 0)
                 j = 1;
             else
                 j = 0;
         }
-        for (src = g_9CBC[i].f_43, dst = (unsigned char far *)combat_map->city_enchantments;
-             src <= &g_9CBC[i].f_43[0x19]; src++, dst++)
+        for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
+             src <= &city_list[i].city_spells[0x19]; src++, dst++)
             *dst = *src;
     }
     combat_map->plane = plane;

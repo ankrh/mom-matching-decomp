@@ -14,7 +14,7 @@ void far FUN_D5540(int size)
     g_9D1E = FUN_07B8F(0x27B);
     seg = FUN_07B8F(g_9D1A);
     g_9D20 = seg;
-    g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(seg, 0x2CA));
+    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(seg, 0x2CA));
     g_9CDC = (unsigned (far *)[40][60])FUN_07F20(FUN_07E1C(seg, 0x25A));
     g_9CD8 = (char far *)FUN_07F20(FUN_07E1C(seg, 0xE));
     g_9CD4 = (char far *)FUN_07F20(FUN_07E1C(seg, 0xE));

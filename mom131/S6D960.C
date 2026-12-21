@@ -89,25 +89,25 @@ void far FUN_6DA79(void)
                 }
             }
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_12 == g_BD8C &&
-                    (g_9CBC[i].f_11 == p || g_9CBC[i].f_11 == 2)) {
+                if (city_list[i].owner == g_BD8C &&
+                    (city_list[i].plane == p || city_list[i].plane == 2)) {
                     range = 2;
-                    if (g_9CBC[i].f_1F[0x42 - 0x1F] != -1)
+                    if (city_list[i].buildings[0x42 - 0x1F] != -1)
                         range = 3;
-                    if (g_9CBC[i].f_43[0x51 - 0x43] != 0)
+                    if (city_list[i].city_spells[0x51 - 0x43] != 0)
                         range = 5;
-                    if (g_9CBC[i].f_1F[0x31 - 0x1F] != -1)
+                    if (city_list[i].buildings[0x31 - 0x1F] != -1)
                         range = 4;
-                    FUN_6DDF3(g_9CBC[i].f_0F, g_9CBC[i].f_10, p, range);
+                    FUN_6DDF3(city_list[i].x, city_list[i].y, p, range);
                 }
             }
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_12 != g_BD8C && g_9CBC[i].f_12 != 5 &&
-                    (g_9CBC[i].f_11 == p || g_9CBC[i].f_11 == 2) &&
-                    FUN_6D9A2(g_9CBC[i].f_0F, g_9CBC[i].f_10, p) == 1 &&
-                    g_9CBC[i].f_12 < 5) {
-                    wizard_records[g_BD8C].contacted[g_9CBC[i].f_12] = 1;
-                    wizard_records[g_9CBC[i].f_12].contacted[g_BD8C] = 1;
+                if (city_list[i].owner != g_BD8C && city_list[i].owner != 5 &&
+                    (city_list[i].plane == p || city_list[i].plane == 2) &&
+                    FUN_6D9A2(city_list[i].x, city_list[i].y, p) == 1 &&
+                    city_list[i].owner < 5) {
+                    wizard_records[g_BD8C].contacted[city_list[i].owner] = 1;
+                    wizard_records[city_list[i].owner].contacted[g_BD8C] = 1;
                 }
             }
             for (i = 0; i < g_BD92; i++)

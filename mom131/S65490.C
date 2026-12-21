@@ -1,6 +1,6 @@
 /*
  * FUN_65490: sums FUN_65BFA, wizard_records f_1A0, f_152 and a g_1FC8 bonus for entry g_C3FE and sets g_C3EC/g_C3EE by how low the total is.
- * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even g_BD90) all wizard_records f_128 pairs when unowned g_9CBC records exceed (g_BD9A+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th g_BD90), clamps it to -100..100 and mirrors it, zeroing the diagonal.
+ * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even g_BD90) all wizard_records f_128 pairs when unowned city_list records exceed (g_BD9A+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th g_BD90), clamps it to -100..100 and mirrors it, zeroing the diagonal.
  * FUN_6593A: picks the last i (1..g_BD9C-1, not g_C3FE) with wizard_records f_158 of g_C3FE/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets g_C3EC to 0x2F, wizard_records f_1A6 of g_C3FE to i and g_C3EA to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of g_C3FE by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
  * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, g_1FC8, FUN_0FFA8(100) and a FUN_650B2 ratio term, minus p, for entry g_C3FE; lowers the k value, stores the sum in g_C30E and returns 0..3 by how low it is.
  * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of wizard_records f_12E, f_146 and f_13A for entry g_C3FE.
@@ -16,7 +16,7 @@
  * FUN_66A49: stores the count FUN_A3252(b, a, c, g_C3B8) gives in g_C3C2 (0 and returns 0 when below 1), then sets each g_C3AE[i] to FUN_A312E(b, g_C3B8[i]).
  * FUN_66AB0: offers entry g_C3FE up to four gold amounts (by wizard_records f_356, those above player g_BD8C's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of g_C3FE (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_records f_1B2; ends with FUN_6423A.
  * FUN_67051: groups FUN_66A49's items for entry g_C3FE by each of their own FUN_66A49 lists (g_C320/g_C384/g_C38E), lets player g_BD8C pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, g_C3FE); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of g_C3FE at 50.
- * FUN_674E3: for each g_9CBC record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
+ * FUN_674E3: for each city_list record (g_BD94 of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
  */
 #include "MOM.H"
 unsigned char g_C320[10][10];
@@ -87,7 +87,7 @@ void far FUN_6551B(void)
         for (i = 0; i < g_BD9C; i++) {
             cnt = 0;
             for (j = 0; j < g_BD94; j++) {
-                if (g_9CBC[j].f_12 == 0) cnt++;
+                if (city_list[j].owner == 0) cnt++;
             }
             if ((g_BD9A + 1) * 3 < cnt && FUN_0FFA8(4) == 1) {
                 v = FUN_0FFA8(4) * (-(cnt - (g_BD9A + 1) * 3) / (g_BD9A + 6 - g_BD96)) / 3;
@@ -673,11 +673,11 @@ void far FUN_674E3(int a, int b)
     int j;
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == a || g_9CBC[i].f_12 == b) {
-            p = (char far *)g_9CBC[i].f_43;
+        if (city_list[i].owner == a || city_list[i].owner == b) {
+            p = (char far *)city_list[i].city_spells;
             for (j = 0; j < 26; j++) {
                 if (p[j] > 0) {
-                    if (g_9CBC[i].f_12 == a) {
+                    if (city_list[i].owner == a) {
                         if (p[j] - 1 == b) p[j] = 0;
                     } else {
                         if (p[j] - 1 == a) p[j] = 0;

@@ -319,10 +319,10 @@ int far FUN_49009(int p1, int p2, int p3)
     result = 0;
     unit = g_999E[0].f_00;
     city2 = FUN_4A496(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (city2 != -1 && g_9CBC[city2].f_11 == g_9CBC[city1].f_11
-        && g_9CBC[city2].f_12 == g_9CBC[city1].f_12
-        && g_9CBC[city2].f_43[0x52 - 0x43] == 1
-        && g_9CBC[city1].f_43[0x52 - 0x43] == 1) {
+    if (city2 != -1 && city_list[city2].plane == city_list[city1].plane
+        && city_list[city2].owner == city_list[city1].owner
+        && city_list[city2].city_spells[0x52 - 0x43] == 1
+        && city_list[city1].city_spells[0x52 - 0x43] == 1) {
         for (i = 0; i < g_999C; i++) {
             unit = g_999E[i].f_00;
             if (unit_list[unit].finished == 0 && g_999E[i].f_02 == 1
@@ -334,19 +334,19 @@ int far FUN_49009(int p1, int p2, int p3)
                 unit = g_999E[i].f_00;
                 if (unit_list[unit].finished == 0 && g_999E[i].f_02 == 1
                     && unit_list[unit].moves > 0) {
-                    unit_list[unit].x = g_9CBC[city1].f_0F;
-                    unit_list[unit].y = g_9CBC[city1].f_10;
+                    unit_list[unit].x = city_list[city1].x;
+                    unit_list[unit].y = city_list[city1].y;
                     unit_list[unit].moves = unit_list[unit].moves - 2;
                     if (unit_list[unit].moves < 1)
                         unit_list[unit].finished = 1;
                 }
             }
-            v8 = g_9CBC[city2].f_12;
+            v8 = city_list[city2].owner;
             va = FUN_4614F(v8, p1, p2, p3);
             FUN_7216E(v8, p1, p2, p3, va);
             FUN_45B1F(p1, p2, p3, va);
-            g_BD84 = g_9CBC[city1].f_0F;
-            g_BD82 = g_9CBC[city1].f_10;
+            g_BD84 = city_list[city1].x;
+            g_BD82 = city_list[city1].y;
             FUN_46F75(v8, &g_BD8A, &g_BD88, &p3);
             result = 1;
             FUN_6DA79();

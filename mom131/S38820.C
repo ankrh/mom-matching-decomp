@@ -8,7 +8,7 @@ void far FUN_38820(void)
     register int i;
     FUN_389F2();
     for (i = 0; i < g_BD94; i++)
-        g_9CBC[i].f_1F[0] = 0;
+        city_list[i].buildings[0] = 0;
     for (i = 0; i < g_BD92; i++) {
         if (unit_list[i].plane == 2) unit_list[i].plane = 0;
         if (FUN_4E426(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)

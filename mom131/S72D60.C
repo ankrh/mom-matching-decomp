@@ -39,7 +39,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             }
             break;
         case 1:
-            if (g_9CBC[g_9286].f_12 == 5) {
+            if (city_list[g_9286].owner == 5) {
                 for (i = 0; i < count; i++)
                     unit_list[units[i]].order = 0;
                 g_9286 = -1;
@@ -65,9 +65,9 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         break;
     case 1:
         wizard_records[5].banner = 5;
-        g_C480 = g_9CBC[g_9286].f_0F;
-        g_C47E = g_9CBC[g_9286].f_10;
-        g_C47C = g_9CBC[g_9286].f_11;
+        g_C480 = city_list[g_9286].x;
+        g_C47E = city_list[g_9286].y;
+        g_C47C = city_list[g_9286].plane;
         stacks = 0;
         for (i = 0; i < g_BD92; i++) {
             if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E &&
@@ -135,8 +135,8 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         g_C300 = g_C47C;
         FUN_7DAF0(attacker, l8, buf);
         g_C306 = 0;
-        if (g_9284 == 1 && g_9CBC[g_9286].f_12 != attacker) {
-            if (g_9CBC[g_9286].f_13 != 0) {
+        if (g_9284 == 1 && city_list[g_9286].owner != attacker) {
+            if (city_list[g_9286].size != 0) {
                 if (attacker < 6 && defender < 6)
                     FUN_65F71(-40, attacker, defender, 9, g_9286, 0);
                 if (attacker == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
@@ -146,7 +146,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                     if (g_C974 == 0) {
                         FUN_3E4F9(g_9286, attacker);
                         if (attacker != g_BD8C)
-                            g_9CBC[g_9286].f_1C = -4;
+                            city_list[g_9286].producing = -4;
                     }
                 }
             } else {
@@ -159,13 +159,13 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         FUN_7DAF0(defender, l8, buf);
         g_C306 = 0;
         if (g_9284 == 1) {
-            if (g_9CBC[g_9286].f_12 != defender) {
-                if (g_9CBC[g_9286].f_13 != 0) {
+            if (city_list[g_9286].owner != defender) {
+                if (city_list[g_9286].size != 0) {
                     if (g_C974 == 0)
                         FUN_3E4F9(g_9286, defender);
                 } else
                     flag = 1;
-            } else if (attacker < 6 && defender < 6 && g_9CBC[g_9286].f_13 != 0) {
+            } else if (attacker < 6 && defender < 6 && city_list[g_9286].size != 0) {
                 if (FUN_451E0(defender) == g_9286)
                     FUN_65F71(-60, attacker, defender, 9, g_9286, 0);
                 else

@@ -1,6 +1,6 @@
 /*
  * FUN_4AFA0: runs the city list screen loop: scroll buttons/keys page through the player's cities, clicking a city centers the map on it, a negative (right-click) hit opens it, OK/Esc leave.
- * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city g_9CBC[g_C0B8[g_C098]].
+ * FUN_4B4E3: calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city city_list[g_C0B8[g_C098]].
  * FUN_4B56E: allocates buffers and loads RELOAD and ARMYLIST resources.
  * FUN_4B622: draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting g_C098's) and the selected city's name and units.
  * FUN_4BDE0: collects indices of cities belonging to g_BD8C and initializes their f_1C when zero.
@@ -125,15 +125,15 @@ void far FUN_4AFA0(void)
             if (g_C0A0[i] == input) {
                 FUN_071FF();
                 g_9644 = g_C0B8[i];
-                if (g_9CBC[g_9644].f_13 == 0) {
-                    g_BD86 = g_9CBC[g_9644].f_11;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, g_9CBC[g_9644].f_0F,
-                              g_9CBC[g_9644].f_10, g_9CBC[g_9644].f_11);
+                if (city_list[g_9644].size == 0) {
+                    g_BD86 = city_list[g_9644].plane;
+                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
+                              city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 5;
                 } else {
-                    g_BD86 = g_9CBC[g_9644].f_11;
-                    FUN_4E4C0(&g_BD8A, &g_BD88, g_9CBC[g_9644].f_0F,
-                              g_9CBC[g_9644].f_10, g_9CBC[g_9644].f_11);
+                    g_BD86 = city_list[g_9644].plane;
+                    FUN_4E4C0(&g_BD8A, &g_BD88, city_list[g_9644].x,
+                              city_list[g_9644].y, city_list[g_9644].plane);
                     g_9990 = 0;
                 }
                 done = 1;
@@ -145,7 +145,7 @@ void far FUN_4AFA0(void)
                 FUN_071FF();
                 g_C09A = g_C0C8;
                 g_9644 = g_C0B8[i];
-                if (g_9CBC[g_9644].f_13 == 0) {
+                if (city_list[g_9644].size == 0) {
                     FUN_5B593(0, -1, -1);
                     FUN_224B9(FUN_4B622, 1);
                     FUN_4B56E();
@@ -190,9 +190,9 @@ void far FUN_4B4E3(void)
     int b;
     int c;
 
-    a = g_9CBC[g_C0B8[g_C098]].f_0F;
-    b = g_9CBC[g_C0B8[g_C098]].f_10;
-    c = g_9CBC[g_C0B8[g_C098]].f_11;
+    a = city_list[g_C0B8[g_C098]].x;
+    b = city_list[g_C0B8[g_C098]].y;
+    c = city_list[g_C0B8[g_C098]].plane;
     FUN_4F428(0x2A, 0xA2, 0x31, 0x21, c, a, b);
 }
 
@@ -308,12 +308,12 @@ void far FUN_4B622(void)
             FUN_0B89D(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
             FUN_0B89D(0x113, y + 1, 0x121, y + 9, 0xF, 1);
         }
-        FUN_0C863(0x1F, i * 14 + 0x1B, &g_9CBC[city]);
-        FUN_0CC63(0x57, i * 14 + 0x1B, g_1D86[g_9CBC[city].f_0E].f_00);
-        FUN_0CA4C(0x94, i * 14 + 0x1B, g_9CBC[city].f_14);
-        FUN_0CA4C(0xA8, i * 14 + 0x1B, g_9CBC[city].f_60 - g_9CBC[city].f_61);
-        FUN_0CA4C(0xBC, i * 14 + 0x1B, g_9CBC[city].f_5D);
-        bld = g_9CBC[city].f_1C;
+        FUN_0C863(0x1F, i * 14 + 0x1B, &city_list[city]);
+        FUN_0CC63(0x57, i * 14 + 0x1B, g_1D86[city_list[city].race].f_00);
+        FUN_0CA4C(0x94, i * 14 + 0x1B, city_list[city].population);
+        FUN_0CA4C(0xA8, i * 14 + 0x1B, city_list[city].gold - city_list[city].maintenance);
+        FUN_0CA4C(0xBC, i * 14 + 0x1B, city_list[city].production);
+        bld = city_list[city].producing;
         if (bld >= 100) {
             n = bld - 100;
             strcpy(g_BFBC, unit_types[n].name);
@@ -333,7 +333,7 @@ void far FUN_4B622(void)
         colors[2] = 0x81;
         FUN_0C6BD(1, colors);
         FUN_0C54E(1, 0xF, 0, 0);
-        FUN_08211(g_BFBC, 0, &g_9CBC[city]);
+        FUN_08211(g_BFBC, 0, &city_list[city]);
         FUN_10038(g_BFBC);
         FUN_0CC63(0x63, 0x9E, g_BFBC);
         FUN_3FC9A(city, g_BF9E, g_BF9C, &g_BF9A);
@@ -351,11 +351,11 @@ void far FUN_4BDE0(void)
 
     g_C09C = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == g_BD8C) {
+        if (city_list[i].owner == g_BD8C) {
             g_C0B6[g_C09C] = i;
             g_C09C++;
-            if (g_9CBC[i].f_1C == 0)
-                g_9CBC[i].f_1C = 2;
+            if (city_list[i].producing == 0)
+                city_list[i].producing = 2;
         }
     }
 }

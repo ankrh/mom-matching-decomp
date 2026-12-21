@@ -6,10 +6,10 @@
    FUN_B6C92: plays item b + 13 of the g_6C94 file, sets that screen up for a and c and redraws
    it for 130 or 40 frames (by g_BDBC) or until the key FUN_1DCC9 set up is pressed.
    FUN_B6DD9: draws picture 73 of the g_6C9A file and two captions: g_0156's text by
-   g_9CBC[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or g_6CA8) with spell_data[a]'s.
+   city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or g_6CA8) with spell_data[a]'s.
    FUN_B6F75: draws FUN_C60EB's picture for g_CA50, then labels each g_92B0 entry whose g_BF90
    value is g_CA2C: a g_0156 text (f_00 >= 100), or g_938C[f_00], with g_6CBA first if
-   g_9CBC[g_CA50].f_1F[f_00] is 2.
+   city_list[g_CA50].f_1F[f_00] is 2.
    FUN_B7148: shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws
    the FUN_B6DD9/FUN_B6F75 screen, returns 0 if g_BDBC is 0, else calls FUN_D1167 at city a's map
    position and redraws 8 frames, or for spell 0x1A 30 frames offset by FUN_0FFA8(i) / 5.
@@ -211,9 +211,9 @@ void far FUN_B6DD9(int a, int b)
     FUN_13913(53, 38, g_946C);
     FUN_0C62F(17);
     FUN_0C54E(5, 5, 0, 0);
-    strcpy(g_C7FC, g_0156[g_9CBC[g_CA50].f_13]);
+    strcpy(g_C7FC, g_0156[city_list[g_CA50].size]);
     strcat(g_C7FC, g_6CA3);
-    FUN_08211(name, 0, &g_9CBC[g_CA50]);
+    FUN_08211(name, 0, &city_list[g_CA50]);
     strcat(g_C7FC, name);
     FUN_0CA11(160, 44, g_C7FC);
     FUN_0C62F(17);
@@ -249,7 +249,7 @@ void far FUN_B6F75(void)
             FUN_0C701(8);
             if (g_92B0[i].f_00 >= 100) {
                 FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_0156[g_92B0[i].f_00 - 94]);
-            } else if (g_9CBC[g_CA50].f_1F[g_92B0[i].f_00] == 2) {
+            } else if (city_list[g_CA50].buildings[g_92B0[i].f_00] == 2) {
                 FUN_0C5D5(1, 2, 0, 0);
                 FUN_0C701(166);
                 FUN_0CA11(g_92B0[i].f_0A, g_92B0[i].f_0C, g_6CBA);
@@ -322,8 +322,8 @@ int far FUN_B7148(int a, int b, int c)
     if (g_BDBC == 0) {
         return 0;
     } else {
-        x = g_9CBC[a].f_0F;
-        y = g_9CBC[a].f_10;
+        x = city_list[a].x;
+        y = city_list[a].y;
         FUN_50C2C(g_BD8A, g_BD88, &x, &y);
         FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
         FUN_1278A();

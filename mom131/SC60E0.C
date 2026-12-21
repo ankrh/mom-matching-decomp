@@ -1,5 +1,5 @@
 /* * FUN_C60E0: clears the word g_6ED6.
-   * FUN_C60EB: draws the scene of player's record of g_9CBC at (x, y): picks g_CA82 by flags f_43[],
+   * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks g_CA82 by flags f_43[],
    *            loads g_CA88/g_92B0/g_CA7A from g_998E, seeds the random generator by map cell, sets
    *            g_CA86/g_CA84 from matching g_9CC8/wizard_records records, lays out and draws the grid, steps
    *            the animation counters g_6ED0/2/4, frames it with four lines and raises g_6ED6.
@@ -12,23 +12,23 @@
    *            header), starting at x * stride + y, the stride being FUN_07A3D(pic, 2).
    * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
    * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
-   * FUN_C8021: draws the grid g_CA7A of player's record of g_9CBC at (x, y): random scenery for
+   * FUN_C8021: draws the grid g_CA7A of player's record of city_list at (x, y): random scenery for
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
    *            adding hit boxes via FUN_CA247, plus a fixed record in g_92B0 if f_42 is 1.
-   * FUN_C8765: lays out the grid g_CA7A for player's record of g_9CBC: blocks off edges, marks -2 roads,
+   * FUN_C8765: lays out the grid g_CA7A for player's record of city_list: blocks off edges, marks -2 roads,
    *            randomly places 3x3/3x2/2x3/2x2 lots by g_938C[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
-   * FUN_C9D32: draws the backdrop of player's record of g_9CBC at (x, y) by its plane f_11, then
+   * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
    *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
    * FUN_CA247: appends 3 records to g_92B0 at g_92B4 with value v and boxes g_6EE8[n][i] offset
    *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
-   * FUN_CA3D8: draws the small view of player's record of g_9CBC at (x, y) (FUN_CA4E5) with the random
+   * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
    *            generator seeded by map cell, steps g_6ED0 mod 10, and frames it with four lines.
-   * FUN_CA4E5: draws the small view of player's record of g_9CBC at (x, y): a frame picture by
+   * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
    *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
    *            g_9324 picture of its g_1D86 kind, between FUN_0B250 and FUN_0B2A7.
-   * FUN_C9B02: for each flag byte set in player's record of g_9CBC, draws its picture at (x, y):
+   * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
 int g_CA78;
@@ -62,13 +62,13 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
 
     FUN_0F31B(7, 7);
     g_CA78 = sel;
-    if (g_9CBC[player].f_43[0x4B - 0x43] != 0) {
+    if (city_list[player].city_spells[0x4B - 0x43] != 0) {
         g_CA82 = 1;
-    } else if (g_9CBC[player].f_43[0x47 - 0x43] != 0) {
+    } else if (city_list[player].city_spells[0x47 - 0x43] != 0) {
         g_CA82 = 0;
-    } else if (g_9CBC[player].f_43[0x4A - 0x43] != 0) {
+    } else if (city_list[player].city_spells[0x4A - 0x43] != 0) {
         g_CA82 = 2;
-    } else if (g_9CBC[player].f_43[0x54 - 0x43] != 0) {
+    } else if (city_list[player].city_spells[0x54 - 0x43] != 0) {
         g_CA82 = 3;
     } else {
         g_CA82 = 4;
@@ -80,9 +80,9 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     g_CA88 = FUN_07E1C(g_998E, 0x4E2);
     g_92B0 = (struct s_92B0 far *)FUN_07F20(FUN_07E1C(g_998E, 0xB0));
     g_CA7A = (int (far *)[23])FUN_07F20(FUN_07E1C(g_998E, 0x2C));
-    wx = g_9CBC[player].f_0F;
-    wy = g_9CBC[player].f_10;
-    plane = g_9CBC[player].f_11;
+    wx = city_list[player].x;
+    wy = city_list[player].y;
+    plane = city_list[player].plane;
     FUN_0FF48((long)wx * wy + 0x2895);
     g_CA86 = 0;
     g_CA84 = 0;
@@ -91,8 +91,8 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
             if (g_9CC8[i].f_00 == wx && g_9CC8[i].f_01 == wy && g_9CC8[i].f_02 == plane) {
                 g_CA86 = 1;
             }
-            if (g_9CBC[player].f_0F == wizard_records[i].summoning_circle_x && g_9CBC[player].f_10 == wizard_records[i].summoning_circle_y
-                && g_9CBC[player].f_11 == wizard_records[i].summoning_circle_plane) {
+            if (city_list[player].x == wizard_records[i].summoning_circle_x && city_list[player].y == wizard_records[i].summoning_circle_y
+                && city_list[player].plane == wizard_records[i].summoning_circle_plane) {
                 g_CA84 = 1;
             }
         }
@@ -753,7 +753,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
     register int sy;
 
     g_92B4 = 0;
-    plane = g_1D86[g_9CBC[player].f_0E].f_16;
+    plane = g_1D86[city_list[player].race].f_16;
     for (row = 1; row < 15; row++) {
         for (col = 0; col < 23; col++) {
             sy = (row - 1) * 5;
@@ -785,7 +785,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
             }
             if (v >= 3 && v <= 0x22) {
                 FUN_CA247(sx, sy, v, g_938C[v].f_30);
-                if (g_9CBC[player].f_1F[v] == 2) {
+                if (city_list[player].buildings[v] == 2) {
                     pic = g_943A[g_938C[v].f_30];
                     FUN_13D2C(pic, g_6ED0);
                     FUN_15FD4(g_998C);
@@ -797,7 +797,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                     FUN_15FD4(g_998C);
                 }
                 FUN_152D2(sx, sy - 0x20, g_998C);
-                if (v >= 0x16 && v <= 0x18 && g_9CBC[player].f_43[0x46 - 0x43] != 0) {
+                if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
                     FUN_13D2C(g_930E, g_6ED0);
                     FUN_13BBB(g_930E, g_998C);
                     if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
@@ -864,7 +864,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
             }
         }
     }
-    if (g_9CBC[player].f_1F[0x42 - 0x1F] == 1) {
+    if (city_list[player].buildings[0x42 - 0x1F] == 1) {
         FUN_13D2C(g_930A, 0);
         FUN_13BBB(g_930A, g_998C);
         if (v == g_CA78) FUN_17775(g_998C, g_6ED6);
@@ -951,7 +951,7 @@ void far FUN_C8765(int player, int extra)
     cnt1 = 0;
     cnt3 = 0;
     for (k = 3; k <= 0x22; k++) {
-        v = g_9CBC[player].f_1F[k];
+        v = city_list[player].buildings[k];
         if ((v >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
             switch (g_938C[k].f_30) {
             case 0: cnt0++; break;
@@ -962,13 +962,13 @@ void far FUN_C8765(int player, int extra)
         }
     }
     if (g_CA84 != 0 || extra == 0x64) cnt1++;
-    if (g_9CBC[player].f_43[0x52 - 0x43] != 0 || extra == 0x65) cnt0++;
-    if (g_9CBC[player].f_43[0x53 - 0x43] != 0 || extra == 0x66) cnt0++;
-    if (g_9CBC[player].f_43[0x57 - 0x43] != 0 || extra == 0x67) cnt0++;
-    if (g_9CBC[player].f_43[0x45 - 0x43] != 0 || extra == 0x69) cnt1++;
-    if (g_9CBC[player].f_43[0x5B - 0x43] != 0 || extra == 0x6A) cnt1++;
+    if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) cnt0++;
+    if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) cnt0++;
+    if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) cnt0++;
+    if (city_list[player].city_spells[0x45 - 0x43] != 0 || extra == 0x69) cnt1++;
+    if (city_list[player].city_spells[0x5B - 0x43] != 0 || extra == 0x6A) cnt1++;
     for (k = 12; k <= 14; k++) {
-        if (g_9CBC[player].f_1F[k] >= 1 || k == extra) {
+        if (city_list[player].buildings[k] >= 1 || k == extra) {
             for (i = 6; i < 9; i++)
                 for (j = 2; j < 4; j++)
                     g_CA7A[i][j] = 1;
@@ -1081,7 +1081,7 @@ void far FUN_C8765(int player, int extra)
         if (spread < 30 && FUN_0FFA8(3) == 1) spread++;
     }
 
-    count0 = g_9CBC[player].f_14 << 3;
+    count0 = city_list[player].population << 3;
     if (count0 == 0) count0 = 1;
     spread = 3;
     for (k = 0; k < count0; k++) {
@@ -1095,14 +1095,14 @@ void far FUN_C8765(int player, int extra)
         }
     }
 
-    if (FUN_ED62B(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1
-        || g_1D86[g_9CBC[player].f_0E].f_16 == 1) {
+    if (FUN_ED62B(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
+        || g_1D86[city_list[player].race].f_16 == 1) {
         count1 = FUN_0FFA8(20) + 80;
     } else {
         count1 = FUN_0FFA8(8) + FUN_0FFA8(8) + 5;
     }
-    if (FUN_ED904(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1
-        || FUN_ED8B7(g_9CBC[player].f_0F, g_9CBC[player].f_10, g_9CBC[player].f_11) == 1) {
+    if (FUN_ED904(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
+        || FUN_ED8B7(city_list[player].x, city_list[player].y, city_list[player].plane) == 1) {
         count2 = FUN_0FFA8(10) + 20;
     } else {
         count2 = FUN_0FFA8(8) + FUN_0FFA8(8);
@@ -1140,49 +1140,49 @@ void far FUN_C8765(int player, int extra)
         if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x64;
         n1++;
     }
-    if (g_9CBC[player].f_43[0x52 - 0x43] != 0 || extra == 0x65) {
+    if (city_list[player].city_spells[0x52 - 0x43] != 0 || extra == 0x65) {
         if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x65;
         n0++;
     }
-    if (g_9CBC[player].f_43[0x53 - 0x43] != 0 || extra == 0x66) {
+    if (city_list[player].city_spells[0x53 - 0x43] != 0 || extra == 0x66) {
         if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x66;
         n0++;
     }
-    if (g_9CBC[player].f_43[0x57 - 0x43] != 0 || extra == 0x67) {
+    if (city_list[player].city_spells[0x57 - 0x43] != 0 || extra == 0x67) {
         if (n0 < cnt0) g_CA7A[y0[n0] + 1][x0[n0]] = 0x67;
         n0++;
     }
-    if (g_9CBC[player].f_43[0x5B - 0x43] != 0 || extra == 0x6A) {
+    if (city_list[player].city_spells[0x5B - 0x43] != 0 || extra == 0x6A) {
         if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x6A;
         n1++;
     }
-    if (g_9CBC[player].f_43[0x45 - 0x43] != 0 || extra == 0x69) {
+    if (city_list[player].city_spells[0x45 - 0x43] != 0 || extra == 0x69) {
         if (n1 < cnt1) g_CA7A[y1[n1] + 1][x1[n1]] = 0x69;
         n1++;
     }
     for (k = 3; k <= 0x22; k++) {
-        if ((g_9CBC[player].f_1F[k] >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
+        if ((city_list[player].buildings[k] >= 1 || k == extra) && k != 13 && k != 12 && k != 14) {
             switch (g_938C[k].f_30) {
             case 0:
-                if (n0 < cnt0 && g_9CBC[player].f_1F[k] >= 1) {
+                if (n0 < cnt0 && city_list[player].buildings[k] >= 1) {
                     g_CA7A[y0[n0] + 1][x0[n0]] = k;
                     n0++;
                 }
                 break;
             case 2:
-                if (n2 < cnt2 && g_9CBC[player].f_1F[k] >= 1) {
+                if (n2 < cnt2 && city_list[player].buildings[k] >= 1) {
                     g_CA7A[y2[n2] + 2][x2[n2]] = k;
                     n2++;
                 }
                 break;
             case 1:
-                if (n1 < cnt1 && g_9CBC[player].f_1F[k] >= 1) {
+                if (n1 < cnt1 && city_list[player].buildings[k] >= 1) {
                     g_CA7A[y1[n1] + 1][x1[n1]] = k;
                     n1++;
                 }
                 break;
             case 3:
-                if (n3 < cnt3 && g_9CBC[player].f_1F[k] >= 1) {
+                if (n3 < cnt3 && city_list[player].buildings[k] >= 1) {
                     g_CA7A[y3[n3] + 2][x3[n3]] = k;
                     n3++;
                 }
@@ -1192,27 +1192,27 @@ void far FUN_C8765(int player, int extra)
     }
     if (g_CA86 != 0) g_CA7A[8][10] = 0x68;
     for (k = 12; k <= 14; k++) {
-        if (g_9CBC[player].f_1F[k] >= 1 || k == extra) g_CA7A[8][2] = k;
+        if (city_list[player].buildings[k] >= 1 || k == extra) g_CA7A[8][2] = k;
     }
 }
 
 void far FUN_C9B02(int player, int x, int y)
 {
-    if (g_9CBC[player].f_43[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, g_935C);
-    if (g_9CBC[player].f_43[0x4E - 0x43] != 0) FUN_13913(x + 0x1D, y + 0x53, g_935A);
-    if (g_9CBC[player].f_43[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, g_9358);
-    if (g_9CBC[player].f_43[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, g_9356);
-    if (g_9CBC[player].f_43[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, g_9354);
-    if (g_9CBC[player].f_43[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, g_9352);
-    if (g_9CBC[player].f_43[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, g_9350);
-    if (g_9CBC[player].f_43[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, g_934E);
-    if (g_9CBC[player].f_43[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, g_934C);
-    if (g_9CBC[player].f_43[0x5A - 0x43] != 0) {
+    if (city_list[player].city_spells[0x50 - 0x43] != 0) FUN_13913(x + 8, y + 0x53, g_935C);
+    if (city_list[player].city_spells[0x4E - 0x43] != 0) FUN_13913(x + 0x1D, y + 0x53, g_935A);
+    if (city_list[player].city_spells[0x4C - 0x43] != 0) FUN_13913(x + 0x32, y + 0x53, g_9358);
+    if (city_list[player].city_spells[0x4F - 0x43] != 0) FUN_13913(x + 0x47, y + 0x53, g_9356);
+    if (city_list[player].city_spells[0x4D - 0x43] != 0) FUN_13913(x + 0x5C, y + 0x53, g_9354);
+    if (city_list[player].city_spells[0x51 - 0x43] != 0) FUN_13913(x + 0x71, y + 0x53, g_9352);
+    if (city_list[player].city_spells[0x55 - 0x43] != 0) FUN_13913(x + 0x86, y + 0x53, g_9350);
+    if (city_list[player].city_spells[0x56 - 0x43] != 0) FUN_13913(x + 0x9B, y + 0x53, g_934E);
+    if (city_list[player].city_spells[0x59 - 0x43] != 0) FUN_13913(x + 0xB0, y + 0x53, g_934C);
+    if (city_list[player].city_spells[0x5A - 0x43] != 0) {
         FUN_13D2C(g_9346, g_6ED4);
         FUN_13BBB(g_9346, g_CA88);
         FUN_152D2(x, y + 0x54, g_CA88);
     }
-    if (g_9CBC[player].f_43[0x43 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x43 - 0x43] != 0) {
         FUN_13D2C(g_934A, g_6ED4);
         FUN_13BBB(g_934A, g_CA88);
         FUN_152D2(x, y + 0x54, g_CA88);
@@ -1223,7 +1223,7 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
 {
     int i;
 
-    if (g_9CBC[player].f_11 == 0) {
+    if (city_list[player].plane == 0) {
         FUN_13D2C(g_9376, g_CA82);
         FUN_13913(x, y, g_9376);
     } else {
@@ -1255,19 +1255,19 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
             for (i = 0; i <= g_6ED2 / 2; i++) FUN_13913(x, y, g_937A);
         }
     }
-    if (g_9CBC[player].f_43[0x4B - 0x43] == 0) {
-        if (g_9CBC[player].f_43[0x49 - 0x43] != 0) {
-            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9364);
+    if (city_list[player].city_spells[0x4B - 0x43] == 0) {
+        if (city_list[player].city_spells[0x49 - 0x43] != 0) {
+            if (city_list[player].plane == 0) FUN_13913(x, y, g_9364);
             else FUN_13913(x, y, g_9380);
-        } else if (g_9CBC[player].f_43[0x58 - 0x43] != 0) {
-            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9362);
+        } else if (city_list[player].city_spells[0x58 - 0x43] != 0) {
+            if (city_list[player].plane == 0) FUN_13913(x, y, g_9362);
             else FUN_13913(x, y, g_9382);
-        } else if (g_9CBC[player].f_43[0x44 - 0x43] != 0) {
-            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_9360);
+        } else if (city_list[player].city_spells[0x44 - 0x43] != 0) {
+            if (city_list[player].plane == 0) FUN_13913(x, y, g_9360);
             else FUN_13913(x, y, g_937E);
         } else if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
             || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
-            if (g_9CBC[player].f_11 == 0) {
+            if (city_list[player].plane == 0) {
                 FUN_13D92(g_9366);
                 FUN_13913(x, y, g_9366);
             } else {
@@ -1276,7 +1276,7 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
             }
         } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
             || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
-            if (g_9CBC[player].f_11 == 0) {
+            if (city_list[player].plane == 0) {
                 FUN_13D92(g_9368);
                 FUN_13913(x, y, g_9368);
             } else {
@@ -1284,7 +1284,7 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
                 FUN_13913(x, y, g_9388);
             }
         } else {
-            if (g_9CBC[player].f_11 == 0) FUN_13913(x, y, g_937C);
+            if (city_list[player].plane == 0) FUN_13913(x, y, g_937C);
             else FUN_13913(x, y, g_9384);
         }
     }
@@ -1320,9 +1320,9 @@ void far FUN_CA3D8(int player, int x, int y)
     long seed;
 
     seed = FUN_0FF59();
-    wx = g_9CBC[player].f_0F;
-    wy = g_9CBC[player].f_10;
-    plane = g_9CBC[player].f_11;
+    wx = city_list[player].x;
+    wy = city_list[player].y;
+    plane = city_list[player].plane;
     FUN_0FF48((long)wx * wy + 0x2895);
     FUN_CA4E5(player, x, y);
     g_6ED0 = (g_6ED0 + 1) % 10;
@@ -1341,29 +1341,29 @@ void far FUN_CA4E5(int player, int x, int y)
     int i;
     int k;
 
-    wx = g_9CBC[player].f_0F;
-    wy = g_9CBC[player].f_10;
-    plane = g_9CBC[player].f_11;
+    wx = city_list[player].x;
+    wy = city_list[player].y;
+    plane = city_list[player].plane;
     FUN_0B250(x, y, x + 0x47, y + 0x41);
-    if (g_9CBC[player].f_43[0x54 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x54 - 0x43] != 0) {
         FUN_13D2C(g_9372, 0);
         FUN_13A01(x - 0x41, y, g_9372);
-    } else if (g_9CBC[player].f_43[0x4B - 0x43] != 0) {
+    } else if (city_list[player].city_spells[0x4B - 0x43] != 0) {
         FUN_13D2C(g_9374, 0);
         FUN_13A01(x - 0x41, y, g_9374);
     } else {
         FUN_13D2C(g_9376, 0);
         FUN_13A01(x - 0x41, y, g_9376);
     }
-    if (g_9CBC[player].f_43[0x4A - 0x43] != 0) {
+    if (city_list[player].city_spells[0x4A - 0x43] != 0) {
         FUN_13D2C(g_935E, 0);
         ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_935E, 0);
     }
-    if (g_9CBC[player].f_43[0x47 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x47 - 0x43] != 0) {
         FUN_13D2C(g_936E, 0);
         ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, g_936E, 0);
     }
-    if (g_9CBC[player].f_43[0x4B - 0x43] == 0) {
+    if (city_list[player].city_spells[0x4B - 0x43] == 0) {
         if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
             || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
             FUN_13D2C(g_9366, 0);
@@ -1374,19 +1374,19 @@ void far FUN_CA4E5(int player, int x, int y)
             FUN_13A01(x - 0x41, y, g_9368);
         }
     }
-    if (g_9CBC[player].f_43[0x49 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x49 - 0x43] != 0) {
         FUN_13D2C(g_9364, 0);
         for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9364);
     }
-    if (g_9CBC[player].f_43[0x58 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x58 - 0x43] != 0) {
         FUN_13D2C(g_9362, 0);
         for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9362);
     }
-    if (g_9CBC[player].f_43[0x44 - 0x43] != 0) {
+    if (city_list[player].city_spells[0x44 - 0x43] != 0) {
         FUN_13D2C(g_9360, 0);
         for (i = 0; i <= g_6ED0; i++) FUN_13A01(x - 0x41, y, g_9360);
     }
-    k = g_1D86[g_9CBC[player].f_0E].f_16;
+    k = g_1D86[city_list[player].race].f_16;
     FUN_13D2C(g_9324[k][1], 0);
     FUN_13A01(x + 0x1E, y + 0x1E, g_9324[k][1]);
     FUN_0B2A7();

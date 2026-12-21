@@ -3,7 +3,7 @@
    FUN_73F83 finds the first record matching three fields.
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
    FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
-   FUN_740F9 flags each of five city defences (g_9CBC f_4C..f_50) that a listed unit's type triggers, dropping some units, and returns whether any did.
+   FUN_740F9 flags each of five city defences (city_list f_4C..f_50) that a listed unit's type triggers, dropping some units, and returns whether any did.
    FUN_7433F displays the reasons troops cannot enter the city.
    FUN_743C3 formats a half-unit value and draws it at the given coordinates.
  */
@@ -53,14 +53,14 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                     r6 = i;
                     r12 = 1;
                     r1A = 0;
-                } else if (g_9CBC[city].f_12 != p1) {
+                } else if (city_list[city].owner != p1) {
                     r8 = 1;
                     r6 = i;
                     r12 = 1;
                     r1A = 0;
                     r6 = i + 1;
                     r4 = 1;
-                    r2 = g_9CBC[city].f_12;
+                    r2 = city_list[city].owner;
                     g_9286 = city;
                     g_9284 = 1;
                     r1A = 0;
@@ -171,8 +171,8 @@ int far FUN_73F07(int p1, int p2, int p3, int p4)
     int found = -1;
     int i;
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CBC[i].f_12 != p4 && g_9CBC[i].f_11 == p3 &&
-            g_9CBC[i].f_0F == p1 && g_9CBC[i].f_10 == p2)
+        if (city_list[i].owner != p4 && city_list[i].plane == p3 &&
+            city_list[i].x == p1 && city_list[i].y == p2)
             found = i;
     }
     return found;
@@ -183,8 +183,8 @@ int far FUN_73F83(int p1, int p2, int p3)
     int found = -1;
     int i;
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CBC[i].f_11 == p3 && g_9CBC[i].f_0F == p1 &&
-            g_9CBC[i].f_10 == p2)
+        if (city_list[i].plane == p3 && city_list[i].x == p1 &&
+            city_list[i].y == p2)
             found = i;
     }
     return found;
@@ -237,7 +237,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
         g_C6E0[0xB4 + i] = 0;
     count = *p2;
     found = 0;
-    if ((signed char)g_9CBC[p1].f_43[0x4C - 0x43] > 0) {
+    if ((signed char)city_list[p1].city_spells[0x4C - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x10) {
@@ -247,7 +247,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             }
         }
     }
-    if ((signed char)g_9CBC[p1].f_43[0x4D - 0x43] > 0) {
+    if ((signed char)city_list[p1].city_spells[0x4D - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x11) {
@@ -257,7 +257,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             }
         }
     }
-    if ((signed char)g_9CBC[p1].f_43[0x4E - 0x43] > 0) {
+    if ((signed char)city_list[p1].city_spells[0x4E - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x12) {
@@ -274,7 +274,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             }
         }
     }
-    if ((signed char)g_9CBC[p1].f_43[0x4F - 0x43] > 0) {
+    if ((signed char)city_list[p1].city_spells[0x4F - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x13) {
@@ -284,7 +284,7 @@ int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
             }
         }
     }
-    if ((signed char)g_9CBC[p1].f_43[0x50 - 0x43] > 0) {
+    if ((signed char)city_list[p1].city_spells[0x50 - 0x43] > 0) {
         for (i = 0; i < count; i++) {
             if (units[i] != -1) {
                 if (unit_types[unit_list[units[i]].unit_type].race == 0x14) {

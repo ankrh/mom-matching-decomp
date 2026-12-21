@@ -6,7 +6,7 @@
    FUN_41F9F calls FUN_1278A followed by FUN_41FAE.
    FUN_41FAE sets g_BB7A entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each g_BFF8 entry's row with its colors and name.
    FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city g_9644: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
-   FUN_424B4 counts city `city`'s g_9CBC f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
+   FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
@@ -72,7 +72,7 @@ void far FUN_418B0(void)
     g_BFFA = 0;
     if (count == 9)
         g_BFFA = 1;
-    n = g_9CBC[g_9644].f_1C;
+    n = city_list[g_9644].producing;
     for (i = 0; i < g_C000; i++) {
         if (((int *)g_BFF8)[i] == n) {
             g_C02C = i;
@@ -133,7 +133,7 @@ void far FUN_418B0(void)
                         FUN_224B9(FUN_41F9F, 1);
                         redraw = 1;
                     } else if (g_C02C == i) {
-                        g_9CBC[g_9644].f_1C = ((int *)g_BFF8)[g_C02C];
+                        city_list[g_9644].producing = ((int *)g_BFF8)[g_C02C];
                         done = 1;
                         g_9990 = 0;
                         FUN_95BA0(g_9644);
@@ -157,7 +157,7 @@ void far FUN_418B0(void)
         }
         if (input == g_C006) {
             FUN_071FF();
-            g_9CBC[g_9644].f_1C = ((int *)g_BFF8)[g_C02C];
+            city_list[g_9644].producing = ((int *)g_BFF8)[g_C02C];
             done = 1;
             g_9990 = 0;
             FUN_95BA0(g_9644);
@@ -356,7 +356,7 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     register int i;
 
     *count = 0;
-    race = g_9CBC[g_9644].f_0E;
+    race = city_list[g_9644].race;
     for (i = 0; i < 0x24; i++) {
         found = 0;
         if (g_938C[i].f_14 == need_of || g_938C[i].f_16 == need_of) {
@@ -370,7 +370,7 @@ void far FUN_422A0(int need_of, register int *count, int *list)
                 if (g_938C[i].f_14 > 100) {
                     need = g_938C[i].f_14;
                     if (FUN_42A30(g_9644, need) == 1
-                        && g_9CBC[g_9644].f_1F[g_938C[i].f_16] != 1) {
+                        && city_list[g_9644].buildings[g_938C[i].f_16] != 1) {
                         list[*count] = i;
                         *count = *count + 1;
                     }
@@ -387,8 +387,8 @@ void far FUN_422A0(int need_of, register int *count, int *list)
     for (i = 0x23; i < 0xc6; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == 14)
             && (unit_types[i].building_1_or_portrait == need_of || unit_types[i].building_2_or_slots == need_of)
-            && (g_9CBC[g_9644].f_1F[unit_types[i].building_1_or_portrait] != -1
-                || g_9CBC[g_9644].f_1F[unit_types[i].building_2_or_slots] != -1)) {
+            && (city_list[g_9644].buildings[unit_types[i].building_1_or_portrait] != -1
+                || city_list[g_9644].buildings[unit_types[i].building_2_or_slots] != -1)) {
             list[*count] = i + 100;
             *count = *count + 1;
         }
@@ -400,23 +400,23 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
     int k, need, found, race, built, first;
     register int i, n;
 
-    race = g_9CBC[city].f_0E;
+    race = city_list[city].race;
     n = 0;
-    g_9CBC[city].f_1E = 0;
+    city_list[city].num_buildings = 0;
     built = 0;
     for (i = 1; i < 0x24; i++) {
-        if (g_9CBC[city].f_1F[i] != -1)
-            g_9CBC[city].f_1E = g_9CBC[city].f_1E + 1;
-        if (g_9CBC[city].f_1F[i] == 1)
+        if (city_list[city].buildings[i] != -1)
+            city_list[city].num_buildings = city_list[city].num_buildings + 1;
+        if (city_list[city].buildings[i] == 1)
             built++;
     }
     for (i = 0x23; i < 0xc6 && n < 12; i++) {
         if ((unit_types[i].race == race || unit_types[i].race == 14)
             && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
-            && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != -1
-            && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != 2
-            && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != -1
-            && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != 2) {
+            && city_list[city].buildings[unit_types[i].building_1_or_portrait] != -1
+            && city_list[city].buildings[unit_types[i].building_1_or_portrait] != 2
+            && city_list[city].buildings[unit_types[i].building_2_or_slots] != -1
+            && city_list[city].buildings[unit_types[i].building_2_or_slots] != 2) {
             list[n] = i + 100;
             n = n + 1;
         }
@@ -428,10 +428,10 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
         for (i = 0x23; i < 0xc6 && n < 12; i++) {
             if ((unit_types[i].race == race || unit_types[i].race == 14)
                 && unit_types[i].building_1_or_portrait != -1 && unit_types[i].building_2_or_slots != -1
-                && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != -1
-                && g_9CBC[city].f_1F[unit_types[i].building_1_or_portrait] != 2
-                && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != -1
-                && g_9CBC[city].f_1F[unit_types[i].building_2_or_slots] != 2) {
+                && city_list[city].buildings[unit_types[i].building_1_or_portrait] != -1
+                && city_list[city].buildings[unit_types[i].building_1_or_portrait] != 2
+                && city_list[city].buildings[unit_types[i].building_2_or_slots] != -1
+                && city_list[city].buildings[unit_types[i].building_2_or_slots] != 2) {
                 if (stricmp(unit_types[i].name, "Spearmen") == 0
                     || stricmp(unit_types[i].name, "Swordsmen") == 0)
                     continue;
@@ -445,7 +445,7 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
     first = n;
     for (i = 1; i < 0x24 && n < 20; i++) {
         found = 0;
-        if (g_9CBC[city].f_1F[i] == -1 || g_9CBC[city].f_1F[i] == 2) {
+        if (city_list[city].buildings[i] == -1 || city_list[city].buildings[i] == 2) {
             for (k = 0; k < g_1D86[race].f_02; k++) {
                 if (g_1D86[race].f_04[k] == i) {
                     found = 1;
@@ -456,16 +456,16 @@ void far FUN_424B4(int city, int *count, int *units, int *total, int *list)
                 if (g_938C[i].f_14 > 100) {
                     need = g_938C[i].f_14;
                     if (FUN_42A30(city, need) == 1
-                        && g_9CBC[city].f_1F[g_938C[i].f_16] != -1
-                        && g_9CBC[city].f_1F[g_938C[i].f_16] != 2) {
+                        && city_list[city].buildings[g_938C[i].f_16] != -1
+                        && city_list[city].buildings[g_938C[i].f_16] != 2) {
                         list[n] = i;
                         n = n + 1;
                     }
                 } else {
-                    if (g_9CBC[city].f_1F[g_938C[i].f_14] != -1
-                        && g_9CBC[city].f_1F[g_938C[i].f_14] != 2
-                        && g_9CBC[city].f_1F[g_938C[i].f_16] != -1
-                        && g_9CBC[city].f_1F[g_938C[i].f_16] != 2) {
+                    if (city_list[city].buildings[g_938C[i].f_14] != -1
+                        && city_list[city].buildings[g_938C[i].f_14] != 2
+                        && city_list[city].buildings[g_938C[i].f_16] != -1
+                        && city_list[city].buildings[g_938C[i].f_16] != 2) {
                         list[n] = i;
                         n = n + 1;
                     }
@@ -491,16 +491,16 @@ int far FUN_42A30(int a, int b)
     city = a;
     result = 0;
     if (b == 110) {
-        starty = g_9CBC[city].f_10 - 1;
+        starty = city_list[city].y - 1;
         if (starty < 0) starty = 0;
-        startx = g_9CBC[city].f_0F - 1;
+        startx = city_list[city].x - 1;
         if (startx < 0) startx = startx + 60;
         for (y = starty; y < starty + 3; y++) {
             if (y < 40) {
                 for (i = startx; i < startx + 3; i++) {
                     if (i >= 60) x = i - 60;
                     else x = i;
-                    if (FUN_EDDC7(x, y, g_9CBC[city].f_11) == 1) {
+                    if (FUN_EDDC7(x, y, city_list[city].plane) == 1) {
                         result = 1;
                         break;
                     }
@@ -508,11 +508,11 @@ int far FUN_42A30(int a, int b)
             }
         }
     } else {
-        count = FUN_C008C(g_9CBC[city].f_0F, g_9CBC[city].f_10, g_9CBC[city].f_11, xs, ys);
+        count = FUN_C008C(city_list[city].x, city_list[city].y, city_list[city].plane, xs, ys);
         for (i = 0; i < count && result == 0; i++) {
             x2 = xs[i];
             y2 = ys[i];
-            terrain = FUN_ED7D9(x2, y2, g_9CBC[city].f_11);
+            terrain = FUN_ED7D9(x2, y2, city_list[city].plane);
             if (terrain == b) result = 1;
         }
     }
@@ -525,13 +525,13 @@ int far FUN_42BB1(int p1, int p2)
     register int result, index;
     index = p2;
     result = 0;
-    saved = g_9CBC[index].f_1C;
-    g_9CBC[index].f_1C = p1;
+    saved = city_list[index].producing;
+    city_list[index].producing = p1;
     result = FUN_C1257(index);
-    result = result - g_9CBC[index].f_5E;
+    result = result - city_list[index].production_accumulated;
     if (result < 0)
         result = 0;
-    g_9CBC[index].f_1C = saved;
+    city_list[index].producing = saved;
     return result;
 }
 
@@ -540,14 +540,14 @@ int far FUN_42C28(int p1, int p2)
     register int result, index;
     index = p2;
     result = 0;
-    if (g_9CBC[index].f_5D > 0) {
-        result = p1 / g_9CBC[index].f_5D;
-        if (p1 % g_9CBC[index].f_5D)
+    if (city_list[index].production > 0) {
+        result = p1 / city_list[index].production;
+        if (p1 % city_list[index].production)
             result++;
         if (result == 0)
             result = 1;
     } else {
-        if (FUN_42BB1(g_9CBC[index].f_1C, index) == 0)
+        if (FUN_42BB1(city_list[index].producing, index) == 0)
             result = 1;
         else
             result = 999;
@@ -563,10 +563,10 @@ int far FUN_42CB8(int p1, int p2)
     building = p2;
     for (i = 0; i < 36; i++)
         allowed[i] = 1;
-    race = g_9CBC[g_9644].f_0E;
+    race = city_list[g_9644].race;
     result = -1;
-    if (g_9CBC[g_9644].f_1F[g_938C[building].f_14] != 1
-        || g_9CBC[g_9644].f_1F[g_938C[building].f_16] != 1) {
+    if (city_list[g_9644].buildings[g_938C[building].f_14] != 1
+        || city_list[g_9644].buildings[g_938C[building].f_16] != 1) {
         for (j = 0; j < g_1D86[race].f_02; j++)
             allowed[g_1D86[race].f_04[j]] = 0;
         for (i = 0; i < 50; i++) {

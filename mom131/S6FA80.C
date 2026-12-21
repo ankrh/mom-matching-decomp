@@ -3,7 +3,7 @@
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
- * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a g_9CBC record's name (special >= 300) or the special and its bonus.
+ * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * FUN_7090B finds a g_9CC0 site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into g_C5DA/g_C5D8/g_C5D6, and returns its type + 100, or 0.
  * FUN_70B11 finds a g_9CCC magic node at x, y, plane, copies its realm name and its warped/guardian state, or its g_9CC0 site's unit names (or "Unexplored"), into g_C5DA/g_C5D8/g_C5D6, and returns its index + 200, or 0.
  * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
@@ -320,10 +320,10 @@ void far FUN_703E4(int terrain, int special)
     FUN_70E12();
     if (special >= 300) {
         special -= 300;
-        strcpy(g_BFBC, g_0156[g_9CBC[special].f_13]);
+        strcpy(g_BFBC, g_0156[city_list[special].size]);
         strcat(g_BFBC, " of");
         FUN_0CA11(280, 114, g_BFBC);
-        FUN_08211(g_BFBC, 0, &g_9CBC[special]);
+        FUN_08211(g_BFBC, 0, &city_list[special]);
         FUN_0CA11(280, 121, g_BFBC);
         return;
     }
@@ -507,7 +507,7 @@ int far FUN_70DAA(int x, int y, int plane)
     int i;
 
     for (i = 0; i < g_BD94 && result == 0; i++)
-        if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y)
+        if (city_list[i].plane == plane && city_list[i].x == x && city_list[i].y == y)
             result = i + 300;
     return result;
 }

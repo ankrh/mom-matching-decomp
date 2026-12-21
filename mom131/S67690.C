@@ -371,8 +371,8 @@ void far FUN_682D9(int message, int player)
             case 128: g_C3E4[pos] = 0; strcat(g_C3E4, wizard_records[0].name); pos = strlen(g_C3E4); break;
             case 129: g_C3E4[pos] = 0; strcat(g_C3E4, wizard_records[player].name); pos = strlen(g_C3E4); break;
             case 130: g_C3E4[pos] = 0; strcat(g_C3E4, wizard_records[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(g_C3E4); break;
-            case 131: FUN_08211(g_C3E4 + pos, 0, &g_9CBC[wizard_records[0].diplomacy_city[player]]); pos = strlen(g_C3E4); break;
-            case 132: strcpy(g_C3E4 + pos, g_0156[g_9CBC[wizard_records[0].diplomacy_city[player]].f_13]); pos = strlen(g_C3E4); break;
+            case 131: FUN_08211(g_C3E4 + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]); pos = strlen(g_C3E4); break;
+            case 132: strcpy(g_C3E4 + pos, g_0156[city_list[wizard_records[0].diplomacy_city[player]].size]); pos = strlen(g_C3E4); break;
             case 133: g_C3E4[pos] = 0; strcat(g_C3E4, wizard_records[wizard_records[0].war_request_target[player]].name); pos = strlen(g_C3E4); break;
             case 135: g_C3E4[pos] = 0; strcat(g_C3E4, wizard_records[wizard_records[0].f_194[player]].name); pos = strlen(g_C3E4); break;
             case 136: g_C3E4[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(g_C3E4, buf); pos = strlen(g_C3E4); break;

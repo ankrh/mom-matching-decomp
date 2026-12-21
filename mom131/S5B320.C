@@ -1,10 +1,10 @@
 /*
- * FUN_5B320: founds an outpost (new g_9CBC record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
+ * FUN_5B320: founds an outpost (new city_list record) at x, y, plane for owner and race, naming it via the new outpost screen for the human player; returns 1 on success, 0 if the site is invalid or no record is free.
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (g_BFBC, g_BFBA, g_BF9E, g_BF9C, g_BFA0) and calls FUN_07D1E(g_998E, 1).
  * FUN_5BC64: calculates the bounds of a grid cell from its index.
- * FUN_5BCC9: lets the player type a name for record idx of g_9CBC, keeping the old name if the new one is empty.
+ * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
  * FUN_5BEBE: checks a proposed outpost site for terrain, occupied locations, and nearby cities.
  * FUN_5C048: updates each record's visibility for the given player.
@@ -25,12 +25,12 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             FUN_96984(unit, 1);
             city = g_BD94 - 1;
             g_9644 = city;
-            g_9CBC[city].f_18 = 3;
-            g_9CBC[city].f_0F = x;
-            g_9CBC[city].f_10 = y;
-            g_9CBC[city].f_11 = plane;
-            g_9CBC[city].f_12 = owner;
-            g_9CBC[city].f_0E = race;
+            city_list[city].population_tens = 3;
+            city_list[city].x = x;
+            city_list[city].y = y;
+            city_list[city].plane = plane;
+            city_list[city].owner = owner;
+            city_list[city].race = race;
             if (owner == g_BD8C) {
                 FUN_24A57();
                 if (g_BDA2 == 1) {
@@ -42,21 +42,21 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 FUN_45064();
                 FUN_45B1F(x, y, plane, 2);
             } else {
-                FUN_C5229(g_9CBC[city].f_0E, &g_9CBC[city]);
+                FUN_C5229(city_list[city].race, &city_list[city]);
             }
             for (i = 0; i < g_BD9C; i++) {
                 if (wizard_records[i].enchantments[23] > 0) {
                     if (i == g_BD8C)
                         FUN_45B1F(x, y, plane, 1);
                     else
-                        FUN_103D1(i, &g_9CBC[city].f_1A);
+                        FUN_103D1(i, &city_list[city].known_to_wizards);
                 }
             }
-            g_9CBC[city].f_0F = x;
-            g_9CBC[city].f_10 = y;
-            g_9CBC[city].f_11 = plane;
-            g_9CBC[city].f_12 = owner;
-            g_9CBC[city].f_0E = race;
+            city_list[city].x = x;
+            city_list[city].y = y;
+            city_list[city].plane = plane;
+            city_list[city].owner = owner;
+            city_list[city].race = race;
             FUN_BFDD7();
             FUN_95BA0(city);
             FUN_BFB90(x, y, plane);
@@ -158,9 +158,9 @@ void far FUN_5B593(int p1, int p2, int p3)
         for (i = 0; i < g_C2AA; i++) {
             if (g_C052[i] == input) {
                 FUN_071FF();
-                if (g_9CBC[g_9644].f_12 == g_BD8C) {
-                    g_BD84 = g_9CBC[g_9644].f_0F;
-                    g_BD82 = g_9CBC[g_9644].f_10;
+                if (city_list[g_9644].owner == g_BD8C) {
+                    g_BD84 = city_list[g_9644].x;
+                    g_BD82 = city_list[g_9644].y;
                     FUN_485E9(g_BD8C, &g_BD8A, &g_BD88, g_BD86, g_BD84, g_BD82);
                 }
                 done = -1;
@@ -205,7 +205,7 @@ void far FUN_5B9BC(void)
     x = 30;
     y = 50;
     FUN_0B2A7();
-    g_BB7A[0].f_00 = g_1D86[g_9CBC[g_9644].f_0E].f_16 + 0x1f8;
+    g_BB7A[0].f_00 = g_1D86[city_list[g_9644].race].f_16 + 0x1f8;
     FUN_1278A();
     FUN_13913(x, y, g_953E);
     FUN_CA3D8(g_9644, x + 185, y + 30);
@@ -216,7 +216,7 @@ void far FUN_5B9BC(void)
         FUN_5BC64(i, &x1, &y1, &x2, &y2);
         FUN_49959(x1, y1, g_C2AC[i], 1);
     }
-    race = g_1D86[g_9CBC[g_9644].f_0E].f_16;
+    race = g_1D86[city_list[g_9644].race].f_16;
     count = FUN_BFEC5(g_9644);
     for (i = 0; i < 10; i++) {
         x1 = x + i * 14 + 8;
@@ -230,7 +230,7 @@ void far FUN_5B9BC(void)
     if (g_C2A8 == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(g_BFBC, "Outpost Of ");
-        FUN_08211(g_BFBA, 0, &g_9CBC[g_9644]);
+        FUN_08211(g_BFBA, 0, &city_list[g_9644]);
         strcat(g_BFBC, g_BFBA);
         FUN_0CA11(x + 124, y + 6, g_BFBC);
     }
@@ -240,7 +240,7 @@ void far FUN_5B9BC(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(19);
     FUN_0C54E(1, 15, 0, 0);
-    FUN_0CC63(x + 6, y + 23, g_1D86[g_9CBC[g_9644].f_0E].f_00);
+    FUN_0CC63(x + 6, y + 23, g_1D86[city_list[g_9644].race].f_00);
 }
 
 void far FUN_5BC07(void)
@@ -295,8 +295,8 @@ void far FUN_5BCC9(int idx)
     FUN_127E3();
     FUN_06DC3();
     FUN_181FC(1, &standard_mouse_regions[0]);
-    FUN_C5229(g_9CBC[idx].f_0E, &g_9CBC[idx]);
-    FUN_08211(name, 0, &g_9CBC[idx]);
+    FUN_C5229(city_list[idx].race, &city_list[idx]);
+    FUN_08211(name, 0, &city_list[idx]);
     strcpy(old, name);
     FUN_22515();
     FUN_224B9(FUN_5BE73, 1);
@@ -309,7 +309,7 @@ void far FUN_5BCC9(int idx)
     if (strlen(name) < 1) {
         strcpy(name, old);
     }
-    FUN_08211(&g_9CBC[idx], name, 0);
+    FUN_08211(&city_list[idx], name, 0);
     FUN_22515();
     FUN_1E9D3();
 }
@@ -336,8 +336,8 @@ int far FUN_5BEBE(int p1, int p2, int p3)
     for (i = 0; i < 102; i++)
         if (g_9CC0[i].f_02 == p3 && g_9CC0[i].f_03 == 1 && g_9CC0[i].f_01 == p2 && g_9CC0[i].f_00 == p1) return 2;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_11 == p3) {
-            distance = FUN_10A48(p1, p2, g_9CBC[i].f_0F, g_9CBC[i].f_10, 60);
+        if (city_list[i].plane == p3) {
+            distance = FUN_10A48(p1, p2, city_list[i].x, city_list[i].y, 60);
             if (distance <= 3) return 5;
         }
     }
@@ -349,9 +349,9 @@ void far FUN_5C048(int p1)
     int i;
     for (i = 0; i < g_BD94; i++) {
         if (p1 == g_BD8C)
-            FUN_45B1F(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11, 1);
+            FUN_45B1F(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
         else
-            FUN_103D1(p1, &g_9CBC[i].f_1A);
+            FUN_103D1(p1, &city_list[i].known_to_wizards);
     }
 }
 

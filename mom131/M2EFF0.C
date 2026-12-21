@@ -11,7 +11,7 @@ struct s_9CCC far *g_9CCC;
 struct s_9CC8 far *g_9CC8;
 struct s_9CC4 far *g_9CC4;
 struct s_9CC0 far *g_9CC0;
-struct s_9CBC far *g_9CBC;
+struct City_Data far *city_list;
 unsigned char (far *g_9CB8)[40][60];
 char (far *g_9CB4)[40][60];
 char (far *g_9CB0)[40][60];
@@ -144,7 +144,7 @@ void far FUN_37F90(int p1)
     FUN_09447(g_9CC4, 4, 6, handle);
     FUN_09447(g_9CC0, 0x18, 0x66, handle);
     FUN_09447(g_9136, 0x32, 0x8a, handle);
-    FUN_09447(g_9CBC, 0x72, 100, handle);
+    FUN_09447(city_list, 0x72, 100, handle);
     FUN_09447(unit_list, 0x20, 0x3f1, handle);
     FUN_09447(g_9CB8, 0x960, 2, handle);
     FUN_09447(g_9CB0, 0x960, 2, handle);
@@ -202,7 +202,7 @@ void far FUN_38388(int p1)
     FUN_09418(g_9CC4, 4, 6, handle);
     FUN_09418(g_9CC0, 0x18, 0x66, handle);
     FUN_09418(g_9136, 0x32, 0x8a, handle);
-    FUN_09418(g_9CBC, 0x72, 100, handle);
+    FUN_09418(city_list, 0x72, 100, handle);
     FUN_09418(unit_list, 0x20, 0x3f1, handle);
     FUN_09418(g_9CB8, 0x960, 2, handle);
     FUN_09418(g_9CB0, 0x960, 2, handle);

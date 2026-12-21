@@ -18,16 +18,16 @@
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
  *   to the square's g_9CB8 byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
- *   that no g_9CBC record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
- * FUN_C5309: looks for a random g_9CBC record of `player` (f_12) and a square within two of it (corners excluded)
+ *   that no city_list record (of g_BD94) already uses (after 200 tries it loads a random record instead), and copies it to dst.
+ * FUN_C5309: looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded)
  *   whose g_9CB8 low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
  * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose g_9CB8 low nibble is 0, and sets
  *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
  * FUN_C565F: sets the low nibble of a square's g_9CB8 byte to value, keeping its top four bits.
  * FUN_C56AE: clears the low nibble of a square's g_9CB8 byte, keeping its top four bits.
- * FUN_C56FA: clears each g_9CBC record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
+ * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a g_9CB4 bit-8 square marks those squares
  *   of its g_9CD0 type in g_9CA4, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
- * FUN_C5A51: like FUN_C56FA, but only for the g_9CBC records whose g_9CD0 type equals that of square (x, y, plane).
+ * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose g_9CD0 type equals that of square (x, y, plane).
  * FUN_C5E36: if squares (x1, y1) and (x2, y2) share a nonzero g_9CD0 type, marks that type's squares in g_9CA4, runs
  *   FUN_CDC64 from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).
  */
@@ -307,7 +307,7 @@ retry:
     tries++;
     pick = FUN_0FFA8(20) - 1;
     for (i = 0; i < g_BD94; i++) {
-        FUN_08211(name, 0, &g_9CBC[i]);
+        FUN_08211(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
@@ -328,7 +328,7 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
         idx = FUN_0FFA8(g_BD94) - 1;
-        if (g_9CBC[idx].f_12 == player) {
+        if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
                 *x = FUN_0FFA8(5) - 3;
                 *y = FUN_0FFA8(5) - 3;
@@ -336,8 +336,8 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
                     || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
                     continue;
                 }
-                *x += g_9CBC[idx].f_0F;
-                *y += g_9CBC[idx].f_10;
+                *x += city_list[idx].x;
+                *y += city_list[idx].y;
                 if (*x < 0) {
                     *x += 60;
                 }
@@ -350,7 +350,7 @@ int far FUN_C5309(int player, register int *x, register int *y, int *plane, int 
                 if (*y >= 40) {
                     continue;
                 }
-                *plane = g_9CBC[idx].f_11;
+                *plane = city_list[idx].plane;
                 if ((g_9CB8[*plane][*y][*x] & 0xF) != 0) {
                     if ((g_9CB8[*plane][*y][*x] & 0xF) < 8) {
                         found = idx;
@@ -372,7 +372,7 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
     found = -1;
     for (tries = 0; tries < 100 && found == 0; tries++) {
         idx = FUN_0FFA8(g_BD94) - 1;
-        if (g_9CBC[idx].f_12 == player) {
+        if (city_list[idx].owner == player) {
             for (i = 0; i < 50 && found == -1; i++) {
                 *x = FUN_0FFA8(5) - 3;
                 *y = FUN_0FFA8(5) - 3;
@@ -380,8 +380,8 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
                     || (*x == -2 && *y == 2) || (*x == 2 && *y == 2)) {
                     continue;
                 }
-                *x += g_9CBC[idx].f_0F;
-                *y += g_9CBC[idx].f_10;
+                *x += city_list[idx].x;
+                *y += city_list[idx].y;
                 if (*x < 0) {
                     *x += 60;
                 }
@@ -394,7 +394,7 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
                 if (*y >= 40) {
                     continue;
                 }
-                *plane = g_9CBC[idx].f_11;
+                *plane = city_list[idx].plane;
                 if (FUN_C5019(*x, *y, *plane) == 4 || FUN_C5019(*x, *y, *plane) == 5) {
                     if ((g_9CB8[*plane][*y][*x] & 0xF) == 0) {
                         found = idx;
@@ -441,13 +441,13 @@ void far FUN_C56FA(void)
     stride = 0x960;
     for (n = 0; n < g_BD94; n++) {
         for (i = 0; i < g_BD94 / 8 + 1; i++) {
-            g_9CBC[n].f_65[i] = 0;
+            city_list[n].road_connections[i] = 0;
         }
     }
     for (n = 0; n < g_BD94; n++) {
-        plane = g_9CBC[n].f_11;
-        x = g_9CBC[n].f_0F;
-        y = g_9CBC[n].f_10;
+        plane = city_list[n].plane;
+        x = city_list[n].x;
+        y = city_list[n].y;
         type = g_9CD0[plane][y][x];
         flag = 0;
         for (dy = -1; dy < 2; dy++) {
@@ -462,8 +462,8 @@ void far FUN_C56FA(void)
         if (flag == 1) {
             count = 0;
             for (j = n + 1; j < g_BD94; j++) {
-                if (g_9CBC[n].f_11 == g_9CBC[j].f_11) {
-                    if (g_9CD0[g_9CBC[j].f_11][g_9CBC[j].f_10][g_9CBC[j].f_0F] == type) {
+                if (city_list[n].plane == city_list[j].plane) {
+                    if (g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                         list[count] = j;
                         count++;
                     }
@@ -483,10 +483,10 @@ void far FUN_C56FA(void)
                 }
                 FUN_CDC64(x, y, g_9CA4);
                 for (i = 0; i < count; i++) {
-                    k = g_9CBC[list[i]].f_0F + g_9CBC[list[i]].f_10 * 60;
+                    k = city_list[list[i]].x + city_list[list[i]].y * 60;
                     if (g_9CA4->f_12C0[k] != k) {
-                        FUN_103D1(list[i], g_9CBC[n].f_65);
-                        FUN_103D1(n, g_9CBC[list[i]].f_65);
+                        FUN_103D1(list[i], city_list[n].road_connections);
+                        FUN_103D1(n, city_list[list[i]].road_connections);
                     }
                 }
             }
@@ -515,20 +515,20 @@ void far FUN_C5A51(int x, int y, int plane)
     stride = 0x960;
     want = g_9CD0[plane][y][x];
     for (n = 0; n < g_BD94; n++) {
-        uplane = g_9CBC[n].f_11;
-        ux = g_9CBC[n].f_0F;
-        uy = g_9CBC[n].f_10;
+        uplane = city_list[n].plane;
+        ux = city_list[n].x;
+        uy = city_list[n].y;
         type = g_9CD0[uplane][uy][ux];
         if (type == want) {
             for (i = 0; i < 13; i++) {
-                g_9CBC[n].f_65[i] = 0;
+                city_list[n].road_connections[i] = 0;
             }
         }
     }
     for (n = 0; n < g_BD94; n++) {
-        uplane = g_9CBC[n].f_11;
-        ux = g_9CBC[n].f_0F;
-        uy = g_9CBC[n].f_10;
+        uplane = city_list[n].plane;
+        ux = city_list[n].x;
+        uy = city_list[n].y;
         type = g_9CD0[uplane][uy][ux];
         if (type == want) {
             flag = 0;
@@ -544,8 +544,8 @@ void far FUN_C5A51(int x, int y, int plane)
             if (flag == 1) {
                 count = 0;
                 for (j = n + 1; j < g_BD94; j++) {
-                    if (g_9CBC[n].f_11 == g_9CBC[j].f_11) {
-                        if (g_9CD0[g_9CBC[j].f_11][g_9CBC[j].f_10][g_9CBC[j].f_0F] == type) {
+                    if (city_list[n].plane == city_list[j].plane) {
+                        if (g_9CD0[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
                             list[count] = j;
                             count++;
                         }
@@ -565,10 +565,10 @@ void far FUN_C5A51(int x, int y, int plane)
                     }
                     FUN_CDC64(ux, uy, g_9CA4);
                     for (i = 0; i < count; i++) {
-                        k = g_9CBC[list[i]].f_0F + g_9CBC[list[i]].f_10 * 60;
+                        k = city_list[list[i]].x + city_list[list[i]].y * 60;
                         if (g_9CA4->f_12C0[k] != k) {
-                            FUN_103D1(list[i], g_9CBC[n].f_65);
-                            FUN_103D1(n, g_9CBC[list[i]].f_65);
+                            FUN_103D1(list[i], city_list[n].road_connections);
+                            FUN_103D1(n, city_list[list[i]].road_connections);
                         }
                     }
                 }

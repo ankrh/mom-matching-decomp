@@ -4,14 +4,14 @@
  * FUN_6F78B: draws g_C5D0 and g_C5CA, configures text drawing, draws g_BFBC, and advances g_C5C8.
  * FUN_6F66A: displays the Spell of Return casting animation until a key press or 40 frames pass.
  * FUN_6F3F4: updates display state, draws the indexed g_511C entry if its index is below 27, and advances g_C5C8 and g_C5BC.
- * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in g_9CBC's f_12 fields; otherwise returns 0.
+ * FUN_6EDAF: returns 1 if no entries from 1 to g_BD9C-1 have f_03 equal to 1 or occur in city_list's f_12 fields; otherwise returns 0.
  * FUN_6ED67: draws g_C5CE, g_C5D2 unless g_C5C2 is 5, and g_C5D0 at fixed positions.
  * FUN_6ED16: unless g_C5C2 is 5 (then returns 0), draws g_C5D4, calls FUN_15C35, and draws g_C5D2 and g_C5D0.
  * FUN_6E9EA: unless g_C5C2 is 5 (then returns 0), draws g_C5CE, g_C5D2 and g_C5D0 like FUN_6E90E, calls FUN_1291A, then loads the WIZLAB and CONQUEST images for the wizards g_C5C4 and g_C5C2 and, if g_BD9E is 1, the SOUNDFX sound 0x22 or 0x23 picked by g_C5C4's wizard.
  * FUN_6EBC1(mode): unless g_C5C2 is 5 (then returns 0), with mode 1 draws g_C5D4 at (0x45, 0x4B) and g_C5CC at (0xB1, 0x3E); otherwise draws g_C5CC, sets its frame to its FUN_13DA9 count - 1, and draws g_C5CA at (0x42, 0x10) 1 to 4 times by its FUN_13DA9 count (after FUN_13D2C(g_C5CA, 0) for counts 1-3); then draws g_C5D2 and g_C5D0 via FUN_13A01.
  * FUN_6E3DC(winner, loser): unless only the winner is 5 (then returns 0), plays the conquest scene: builds the "<loser> banishes/defeats <winner>" or "Raiders destroy <winner> fortress." text in g_BFBC, loads the WIZLAB/CONQUEST images and MUSIC, animates via FUN_6E80F until a key or g_C5C8 passes 30, then restores the screen.
  * FUN_6E000(loser, winner, city): eliminates wizard loser (unless they still hold 2+ cities and FUN_6F48A declines): gives city to winner, clears loser's city marks, units, g_9CCC entries, f_482 and diplomacy (f_128/f_158), hands half of loser's f_356/f_25C to winner, plays the FUN_6E3DC scene, and ends the game via FUN_6F208 (player lost) or FUN_6EE2F (all rivals gone) then FUN_076FA("MAGIC.EXE", "JENNY", "", "").
- * FUN_6EE2F(player): plays the victory scene: reloads g_9CBC, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
+ * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into g_C5BE/g_C5C0, calls FUN_15BC0("WIN", 2) and (if g_BDA0 is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or g_C5C8 passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into g_C5BE, a g_998E buffer into g_C5BA, FUN_15BC0("LOSE", 0) and (if g_BDA0 is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or g_C5C8 passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears g_9CC8 f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
  * FUN_6E90E: draws g_C5D4 at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws g_C5CE, g_C5D2 (unless g_C5C2 is 5) and g_C5D0 via FUN_13A01 at positions that shift with g_C5C8.
@@ -60,7 +60,7 @@ void far FUN_6E000(int loser, int winner, int city)
 
     count = 0;
     for (i = 0; i < g_BD94 && count < 2; i++) {
-        if (g_9CBC[i].f_12 == loser) {
+        if (city_list[i].owner == loser) {
             count++;
         }
     }
@@ -72,18 +72,18 @@ void far FUN_6E000(int loser, int winner, int city)
         return;
     }
     if (city != -1) {
-        g_9CBC[city].f_12 = winner;
+        city_list[city].owner = winner;
     }
     g_9CC8[loser].f_03 = 0;
     wizard_records[winner].fame += 5;
     for (i = 0; i < g_BD94; i++) {
-        p = (signed char far *)g_9CBC[i].f_43;
+        p = (signed char far *)city_list[i].city_spells;
         for (k = 0; k < 26; k++) {
             if (p[k] > 0 && p[k] - 1 == loser) {
                 p[k] = 0;
             }
         }
-        if (g_9CBC[i].f_12 == loser) {
+        if (city_list[i].owner == loser) {
             FUN_4533A(i, &n, units);
             for (k = 0; k < n; k++) {
                 if (unit_list[units[k]].owner == loser) {
@@ -96,8 +96,8 @@ void far FUN_6E000(int loser, int winner, int city)
                     }
                 }
             }
-            if (g_9CBC[i].f_12 != g_BD8C) {
-                g_9CBC[i].f_12 = 5;
+            if (city_list[i].owner != g_BD8C) {
+                city_list[i].owner = 5;
             }
         }
     }
@@ -172,7 +172,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_225C1();
     count = 0;
     for (i = 0; i < g_BD94 && count < 2; i++) {
-        if (g_9CBC[i].f_12 == g_C5C4) {
+        if (city_list[i].owner == g_C5C4) {
             count++;
         }
     }
@@ -448,7 +448,7 @@ int far FUN_6EDAF(void)
         } else {
             n = 0;
             for (j = 0; j < g_BD94 && n < 2; j++) {
-                if (g_9CBC[j].f_12 == i) {
+                if (city_list[j].owner == i) {
                     n++;
                 }
             }
@@ -474,7 +474,7 @@ void far FUN_6EE2F(int player)
     register int pic;
 
     FUN_DBB1E();
-    g_9CBC = (struct s_9CBC far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
+    city_list = (struct City_Data far *)FUN_07F20(FUN_07D1E(g_9D20, 0x2CA));
     FUN_24A57();
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1E9D3();

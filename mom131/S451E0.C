@@ -1,6 +1,6 @@
 /* FUN_451E0: finds the first record matching an active entry's coordinates and plane.
    FUN_452A0: finds the first record matching a player's coordinates and plane.
-   FUN_4533A: lists in p3 (up to 9) the unit_list records at city g_9CBC[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
+   FUN_4533A: lists in p3 (up to 9) the unit_list records at city city_list[p1]'s coordinates and plane owned by its owner f_12, storing the count in *p2.
    FUN_453FB: lists in p6 the unit_list records at (p1, p2) owned by p4 on plane p3 (or with f_14 == 1), storing the count in *p5.
    FUN_4548C: lists in p6 the unit_list records at (p1, p2) on plane p3 (or with f_14 == 1), excluding owner p4 and unowned records, storing the count in *p5.
    FUN_45534: lists up to 9 owned unit_list records at (p1, p2) on plane p3 (or with f_14 == 1) in p5, storing the count in *p4.
@@ -28,9 +28,9 @@ int far FUN_451E0(register int p1)
     found = -1;
     for (i = 0; i < g_BD94 && found == -1; i++) {
         if (g_9CC8[p1].f_03 == 1 &&
-            g_9CC8[p1].f_02 == g_9CBC[i].f_11 &&
-            g_9CC8[p1].f_00 == g_9CBC[i].f_0F &&
-            g_9CC8[p1].f_01 == g_9CBC[i].f_10)
+            g_9CC8[p1].f_02 == city_list[i].plane &&
+            g_9CC8[p1].f_00 == city_list[i].x &&
+            g_9CC8[p1].f_01 == city_list[i].y)
             found = i;
     }
     return found;
@@ -43,9 +43,9 @@ int far FUN_452A0(register int p1)
     if (p1 == 5) return -1;
     found = -1;
     for (i = 0; i < g_BD94 && found == -1; i++) {
-        if (g_9CBC[i].f_11 == wizard_records[p1].summoning_circle_plane &&
-            g_9CBC[i].f_0F == wizard_records[p1].summoning_circle_x &&
-            g_9CBC[i].f_10 == wizard_records[p1].summoning_circle_y)
+        if (city_list[i].plane == wizard_records[p1].summoning_circle_plane &&
+            city_list[i].x == wizard_records[p1].summoning_circle_x &&
+            city_list[i].y == wizard_records[p1].summoning_circle_y)
             found = i;
     }
     return found;
@@ -57,10 +57,10 @@ void far FUN_4533A(int p1, int * p2, int * p3)
     register int n;
     n = 0;
     for (i = 0; i < g_BD92 && n < 9; i++) {
-        if (g_9CBC[p1].f_11 == unit_list[i].plane &&
-            g_9CBC[p1].f_0F == unit_list[i].x &&
-            g_9CBC[p1].f_10 == unit_list[i].y &&
-            unit_list[i].owner == g_9CBC[p1].f_12) {
+        if (city_list[p1].plane == unit_list[i].plane &&
+            city_list[p1].x == unit_list[i].x &&
+            city_list[p1].y == unit_list[i].y &&
+            unit_list[i].owner == city_list[p1].owner) {
             p3[n] = i;
             n++;
         }
@@ -399,7 +399,7 @@ int far FUN_45E34(int p1, int plane)
                 res = FUN_74096(idx, &count, list);
                 if (res == 1) {
                     result = -2;
-                } else if (g_9CBC[idx].f_12 != unit_list[unit].owner) {
+                } else if (city_list[idx].owner != unit_list[unit].owner) {
                     result = -2;
                 } else {
                     FUN_453FB(x, y, plane, unit_list[unit].owner, &count, list);

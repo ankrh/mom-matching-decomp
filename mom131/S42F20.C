@@ -628,8 +628,8 @@ void far FUN_42F20(void)
                     g_C088 = 1;
                 } else if (val < 1100) {
                     g_9644 = val - 1000;
-                    if (g_9CBC[g_9644].f_12 == g_BD8C) {
-                        if (g_9CBC[g_9644].f_13 == 0) {
+                    if (city_list[g_9644].owner == g_BD8C) {
+                        if (city_list[g_9644].size == 0) {
                             g_9C8E = 4;
                             g_9996 = g_9750 * 20;
                             g_9994 = g_974E * 18 + 20;

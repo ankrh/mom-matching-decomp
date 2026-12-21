@@ -334,10 +334,10 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct s_5DDD5 *a, int b, i
     FUN_0C62F(0xfb);
     xoff = 0;
     if (m == 0) {
-        w = g_9CBC[g_9644].f_1C;
-        g_9CBC[g_9644].f_1C = unit;
+        w = city_list[g_9644].producing;
+        city_list[g_9644].producing = unit;
         cost = FUN_C1257(g_9644);
-        g_9CBC[g_9644].f_1C = w;
+        city_list[g_9644].producing = w;
         xoff = 4;
         FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0x22, "Cost");
         itoa(cost, g_C7FC, 10);

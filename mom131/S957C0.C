@@ -34,11 +34,11 @@ void far FUN_957C0(void)
         FUN_BEE1F();
         if (g_9D22 == 1) {
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_12 == 0) {
+                if (city_list[i].owner == 0) {
                     flag = 0;
-                    if (g_9CBC[i].f_1C == -4)
+                    if (city_list[i].producing == -4)
                         flag = 1;
-                    if (g_9CBC[i].f_1C == 2 || g_9CBC[i].f_1C == 1) {
+                    if (city_list[i].producing == 2 || city_list[i].producing == 1) {
                         if (FUN_0FFA8(4) == 1)
                             flag = 1;
                     }
@@ -102,8 +102,8 @@ void far FUN_95A5C(void)
     for (i = 0; i < g_BD94; i++) {
         FUN_95BA0(i);
         value = FUN_C1A99(i);
-        if (g_9CBC[i].f_15 < value)
-            g_9CBC[i].f_15 = value;
+        if (city_list[i].farmers < value)
+            city_list[i].farmers = value;
         FUN_C22BC(i);
     }
 }
@@ -113,11 +113,11 @@ void far FUN_95AB6(int player)
     int value;
     int i;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == player) {
+        if (city_list[i].owner == player) {
             FUN_95BA0(i);
             value = FUN_C1A99(i);
-            if (g_9CBC[i].f_15 < value)
-                g_9CBC[i].f_15 = value;
+            if (city_list[i].farmers < value)
+                city_list[i].farmers = value;
             FUN_C22BC(i);
         }
     }

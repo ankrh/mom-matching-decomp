@@ -5,13 +5,13 @@
  * FUN_CB353: counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and g_BD90 < 30, with f_2B the remainder of 100.
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
- * FUN_CB7C7: for wizard p, scores g_9CBC entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into g_9108 stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
+ * FUN_CB7C7: for wizard p, scores city_list entries (own in g_9128, allied/owner-5 in g_9126), groups p's unit_list units by location into g_9108 stacks (flags, strength, area) adding their value to g_9124, groups other units into g_9106 adding value to g_9122 for matching/nearby entries, then counts p's units with f_14 > 0 in g_9094.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
  * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  * FUN_CCB59: counts unit_list entries whose first three fields match the arguments.
  * FUN_CCBB3: rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once g_BD90 reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.
  * FUN_CD083: adjusts wizard p's f_58 based on FUN_96496, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.
- * FUN_CD1DD: for each g_9CBC entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
+ * FUN_CD1DD: for each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus FUN_CCB59 of its f_0F/f_10/f_11, capped at f_14.
  * FUN_CD376: for wizard p1's units, counts per g_9CD0 map cell (plane/y/x) those whose type has f_1E & 0x20 and, once g_BD90 exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls FUN_09720(0, g_9EC0), then points the AI work tables (g_9EB8, g_9EB0, g_9EA8, g_9EA0, g_9E9C..g_9E8C, g_9C94, g_9D42, g_9D3A, g_9D32, g_9D2A and the 80 g_9D4C rows) at FUN_07F20 of fixed offsets from the base g_760C.
@@ -137,8 +137,8 @@ void far FUN_CAE63(int p1)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        plane = g_9CBC[i].f_11;
-        area = g_9CD0[plane][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+        plane = city_list[i].plane;
+        area = g_9CD0[plane][city_list[i].y][city_list[i].x];
         if (area < 60) {
             g_90FA[plane][area] += g_9128[i];
             g_90F6[plane][area] += g_9126[i];
@@ -295,26 +295,26 @@ void far FUN_CB7C7(int p)
         g_9124[i] = 0;
         g_9126[i] = 0;
         g_9128[i] = 0;
-        owner = g_9CBC[i].f_12;
+        owner = city_list[i].owner;
         if (owner == p) {
-            g_9128[i] = g_9CBC[i].f_14;
-            if (g_9CBC[i].f_0E == 1 || g_9CBC[i].f_0E == 2 || g_9CBC[i].f_0E == 3 ||
-                g_9CBC[i].f_0E == 4 || g_9CBC[i].f_0E == 14)
+            g_9128[i] = city_list[i].population;
+            if (city_list[i].race == 1 || city_list[i].race == 2 || city_list[i].race == 3 ||
+                city_list[i].race == 4 || city_list[i].race == 14)
                 g_9128[i] *= 2;
-            g_9128[i] += g_9CBC[i].f_1E * 2;
-            if (g_9CC8[p].f_00 == g_9CBC[i].f_0F && g_9CC8[p].f_01 == g_9CBC[i].f_10 &&
-                g_9CC8[p].f_02 == g_9CBC[i].f_11)
+            g_9128[i] += city_list[i].num_buildings * 2;
+            if (g_9CC8[p].f_00 == city_list[i].x && g_9CC8[p].f_01 == city_list[i].y &&
+                g_9CC8[p].f_02 == city_list[i].plane)
                 g_9128[i] += g_BD90 * 2;
         } else if ((wizard_records[p].hostility[owner] >= 2 && wizard_records[p].peace_turns[owner] == 0) || owner == 5) {
-            g_9126[i] = g_9CBC[i].f_14;
-            if (g_9CBC[i].f_0E == 1 || g_9CBC[i].f_0E == 2 || g_9CBC[i].f_0E == 3 ||
-                g_9CBC[i].f_0E == 4 || g_9CBC[i].f_0E == 14)
+            g_9126[i] = city_list[i].population;
+            if (city_list[i].race == 1 || city_list[i].race == 2 || city_list[i].race == 3 ||
+                city_list[i].race == 4 || city_list[i].race == 14)
                 g_9126[i] *= 2;
-            g_9126[i] += g_9CBC[i].f_1E * 2;
-            if (g_9CC8[owner].f_00 == g_9CBC[i].f_0F && g_9CC8[owner].f_01 == g_9CBC[i].f_10 &&
-                g_9CC8[owner].f_02 == g_9CBC[i].f_11 && owner != 5)
+            g_9126[i] += city_list[i].num_buildings * 2;
+            if (g_9CC8[owner].f_00 == city_list[i].x && g_9CC8[owner].f_01 == city_list[i].y &&
+                g_9CC8[owner].f_02 == city_list[i].plane && owner != 5)
                 g_9126[i] += 200;
-            if (g_9CBC[unit].f_12 == 0)
+            if (city_list[unit].owner == 0)
                 g_9126[i] *= 2;
         }
     }
@@ -431,9 +431,9 @@ void far FUN_CB7C7(int p)
                         if ((g_9108[g_910C].f_03 & 0x80) == 0)
                             found = 1;
                         for (k = 0; k < g_BD94 && found == 0; k++) {
-                            if (g_9CBC[k].f_0F == g_9108[g_910C].f_00 &&
-                                g_9CBC[k].f_10 == g_9108[g_910C].f_01 &&
-                                g_9CBC[k].f_11 == g_9108[g_910C].f_02)
+                            if (city_list[k].x == g_9108[g_910C].f_00 &&
+                                city_list[k].y == g_9108[g_910C].f_01 &&
+                                city_list[k].plane == g_9108[g_910C].f_02)
                                 found = 1;
                         }
                         if (found == 0)
@@ -443,16 +443,16 @@ void far FUN_CB7C7(int p)
                     }
                 }
                 for (j = 0; j < g_BD94; j++) {
-                    if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10 &&
-                        unit_list[unit].plane == g_9CBC[j].f_11)
+                    if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
+                        unit_list[unit].plane == city_list[j].plane)
                         g_9124[j] += value;
                 }
             }
         } else if (g_910A < 240) {
             found = 0;
             for (j = 0; j < g_BD94 && found == 0; j++) {
-                if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10 &&
-                    unit_list[unit].plane == g_9CBC[j].f_11)
+                if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y &&
+                    unit_list[unit].plane == city_list[j].plane)
                     found = 1;
             }
             for (j = 0; j < g_910A && found == 0; j++) {
@@ -482,11 +482,11 @@ void far FUN_CB7C7(int p)
                 g_910A++;
             }
             for (j = 0; j < g_BD94; j++) {
-                if (unit_list[unit].plane == g_9CBC[j].f_11) {
-                    if (unit_list[unit].x == g_9CBC[j].f_0F && unit_list[unit].y == g_9CBC[j].f_10)
+                if (unit_list[unit].plane == city_list[j].plane) {
+                    if (unit_list[unit].x == city_list[j].x && unit_list[unit].y == city_list[j].y)
                         g_9122[j] += value;
-                    else if (abs(unit_list[unit].x - g_9CBC[j].f_0F) < 3 &&
-                             abs(unit_list[unit].y - g_9CBC[j].f_10) < 3)
+                    else if (abs(unit_list[unit].x - city_list[j].x) < 3 &&
+                             abs(unit_list[unit].y - city_list[j].y) < 3)
                         g_9122[j] += value / 2;
                 }
             }
@@ -642,8 +642,8 @@ void far FUN_CD083(int p1)
         deficit = -deficit;
         while (deficit > 0 && tries < 50) {
             city = FUN_0FFA8(g_BD94) - 1;
-            if (g_9CBC[city].f_12 == p && g_9CBC[city].f_15 < g_9CBC[city].f_14) {
-                g_9CBC[city].f_15 = g_9CBC[city].f_15 + 1;
+            if (city_list[city].owner == p && city_list[city].farmers < city_list[city].population) {
+                city_list[city].farmers = city_list[city].farmers + 1;
                 deficit -= 2;
             }
             tries++;
@@ -658,22 +658,22 @@ void far FUN_CD1DD(void)
     register int b;
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == 5) {
+        if (city_list[i].owner == 5) {
             a = FUN_C1A99(i);
-            b = FUN_CCB59(g_9CBC[i].f_0F, g_9CBC[i].f_10, g_9CBC[i].f_11);
-            if (g_9CBC[i].f_0E == 6 || g_9CBC[i].f_1F[0x29 - 0x1F] == 1) {
-                g_9CBC[i].f_15 = (a + b) / 3;
+            b = FUN_CCB59(city_list[i].x, city_list[i].y, city_list[i].plane);
+            if (city_list[i].race == 6 || city_list[i].buildings[0x29 - 0x1F] == 1) {
+                city_list[i].farmers = (a + b) / 3;
                 if ((a + b) % 3) {
-                    g_9CBC[i].f_15 = g_9CBC[i].f_15 + 1;
+                    city_list[i].farmers = city_list[i].farmers + 1;
                 }
             } else {
-                g_9CBC[i].f_15 = (a + b) / 2;
+                city_list[i].farmers = (a + b) / 2;
                 if ((a + b) % 2) {
-                    g_9CBC[i].f_15 = g_9CBC[i].f_15 + 1;
+                    city_list[i].farmers = city_list[i].farmers + 1;
                 }
             }
-            if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
-                g_9CBC[i].f_15 = g_9CBC[i].f_14;
+            if (city_list[i].farmers > city_list[i].population) {
+                city_list[i].farmers = city_list[i].population;
             }
         }
     }

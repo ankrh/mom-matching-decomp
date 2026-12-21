@@ -31,12 +31,12 @@
    FUN_DFCE5: returns 1 if any of the first g_BD9C players has wizard_records[i].f_482[1] set, else 0 (same as FUN_DFC46).
    FUN_DFD0E: returns unit type 0x34 if player p has it (f_236 == 2), else 0xCC if it has that, else 0.
    FUN_DFD3D: returns unit type 0x3D if player p has it (f_236 == 2), else 0xD2 if it has that, else 0.
-   FUN_DFD6C: of the first g_BD94 g_9CBC records owned by owner with f_42 == -1, stores in *out the
+   FUN_DFD6C: of the first g_BD94 city_list records owned by owner with f_42 == -1, stores in *out the
    one with the highest g_9128[i] (> 0) and returns 1; returns 0 if there is none.
-   FUN_DFDED: of owner's g_9CBC records with a g_9CB8 square (flag 1 or 2) within 2 of it, takes the
+   FUN_DFDED: of owner's city_list records with a g_9CB8 square (flag 1 or 2) within 2 of it, takes the
    one with the highest g_9128[i] (> 0), stores that square's x, y and plane and returns 1; else 0.
    FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
-   FUN_E01B9: finds the last of the first g_BD94 g_9CBC records at g_9CC8[p]'s x, y and plane; if its
+   FUN_E01B9: finds the last of the first g_BD94 city_list records at g_9CC8[p]'s x, y and plane; if its
    f_4B is set, stores its index in *out and returns 1, else returns 0.
    FUN_E0279: as FUN_DFD6C, but takes owner's records with f_52 == 0.
    FUN_E02FA: as FUN_DFD6C, but takes owner's records with f_54 == 0.
@@ -63,13 +63,13 @@
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
    FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
-   kind 6 takes the g_9CBC record with the highest g_9126[i] that FUN_103A4 accepts and whose flags
+   kind 6 takes the city_list record with the highest g_9126[i] that FUN_103A4 accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
-   FUN_E12F1: returns 1 if FUN_103A4(p, &f_1A) accepts any of the first g_BD94 g_9CBC records, else 0.
+   FUN_E12F1: returns 1 if FUN_103A4(p, &f_1A) accepts any of the first g_BD94 city_list records, else 0.
    FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
    and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
-   FUN_E1708: takes the g_9108 site with the highest f_04 that no g_9CBC record stands on (else
+   FUN_E1708: takes the g_9108 site with the highest f_04 that no city_list record stands on (else
    player p's g_9CC8 site), then of the unit_list units there that pass the a/b/c/mask filters and
    unit_types type checks, stores the one with the highest f_0C (d: x20 / 0) in *out and returns 1; else 0.
    FUN_E1AEB: for spell 0xBA with g_911A set, picks owner 0 (1 in 2) or FUN_0FFA8(g_911A), stores in
@@ -80,25 +80,25 @@
    FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
    FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
    FUN_E26C4: of the g_9106 sites, takes the one with the highest f_04 that FUN_10A48 puts near an
-   owner's g_9CBC or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
+   owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
    its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2904: picks a random g_9CBC record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
+   FUN_E2904: picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r
    around its square for r up to 9 until FUN_E3861 returns 1 there, stores that x, y and the plane in
    *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2AC4: of the first g_BD94 g_9CBC records, takes the one with the highest g_9124[i] (> 0) whose
+   FUN_E2AC4: of the first g_BD94 city_list records, takes the one with the highest g_9124[i] (> 0) whose
    own g_9CB4 square has flag 8 but not 0x10 (tested once per dx, dy, a quirk of the code), stores its
    x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
-   FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a g_9CBC record of owner 0 with f_4B (1 in 2
-   each), else owner's best f_2E-bit-1 g_9CCC node, else owner's g_9CBC record with f_44/46/47/4A and
+   FUN_E2C5F: stores in *out_x, *out_y, *out_plane the square of a city_list record of owner 0 with f_4B (1 in 2
+   each), else owner's best f_2E-bit-1 g_9CCC node, else owner's city_list record with f_44/46/47/4A and
    the highest g_9128[i], else (if an owner-0 unit stands on g_9CC8[owner]'s terrain) unit_list at that
    last index (a quirk of the code), and returns 1; else 0.
-   FUN_E3016: of the g_9CBC records not owned by owner or 5, with g_9126[i] above the best so far and
+   FUN_E3016: of the city_list records not owned by owner or 5, with g_9126[i] above the best so far and
    FUN_103A4(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
    FUN_EDD57 and fail FUN_EDAB1/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
    FUN_E3269: as FUN_E3016 with no mode, testing FUN_103A4 before g_9126[i] and always requiring the
    square to fail FUN_ED8B7/ED904/EC85C (not FUN_ECC94).
-   FUN_E34A0: of the plane-0 g_9108 sites with f_03 bit 0x80 and no g_9CBC record on their x, y, takes
+   FUN_E34A0: of the plane-0 g_9108 sites with f_03 bit 0x80 and no city_list record on their x, y, takes
    the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E3652: of owner's unit_list units, stores the x, y and plane of the one with the highest f_11 (> 0)
@@ -107,17 +107,17 @@
    (1 in 2) or g_910E[FUN_0FFA8(g_911A) - 1] and returns 1 if that player's f_52 is set and
    spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls FUN_E0C7A(type).
    FUN_E37BE: returns FUN_E08AD(p, out, kind_out).
-   FUN_E37D5: counts the first g_BD94 g_9CBC records by plane (f_11 0 or not), those of owner 0 and
+   FUN_E37D5: counts the first g_BD94 city_list records by plane (f_11 0 or not), those of owner 0 and
    those of owner; returns 1 if owner has more off plane 0 than owner 0 (whose counts start unset).
    FUN_E3861: takes g_9CDC[plane][y][x] % 762 and returns 0 for 1, 18, 162..200, 233..451,
    468..472 and 602 and up, else 1.
-   FUN_E38DE: finds the g_9CBC record on g_9CC8[owner]'s square (returns 0 if none); if it is not also
+   FUN_E38DE: finds the city_list record on g_9CC8[owner]'s square (returns 0 if none); if it is not also
    on wizard_records[owner]'s f_2E/f_30/f_32 square, sets g_8F98[owner] to 2d50 and stores it in *out; else
    sets g_8F98[owner] to 20 + d30, picks owner's g_9CD0 region with the most other-owner minus own
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
-   FUN_E3CA0: returns 1 if the last g_9CBC record on g_9CC8[owner]'s square is also the last on
+   FUN_E3CA0: returns 1 if the last city_list record on g_9CC8[owner]'s square is also the last on
    wizard_records[owner]'s f_2E/f_30/f_32 square, else 0 (0 if either has none).
-   FUN_E00BD: finds the g_9CBC record at player's g_9CC8 x, y, plane (home), stores in *out player's
+   FUN_E00BD: finds the city_list record at player's g_9CC8 x, y, plane (home), stores in *out player's
    other record with g_9124[i] above home's and highest, and returns 1; returns 0 if there is none. */
 #include "MOM.H"
 int g_D386[50];
@@ -320,8 +320,8 @@ int far FUN_DCE25(int p)
     region = g_9CD0[plane][wizard_records[p].summoning_circle_y][wizard_records[p].summoning_circle_x];
     found = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_0F == wizard_records[p].summoning_circle_x && g_9CBC[i].f_10 == wizard_records[p].summoning_circle_y
-            && g_9CBC[i].f_11 == wizard_records[p].summoning_circle_plane)
+        if (city_list[i].x == wizard_records[p].summoning_circle_x && city_list[i].y == wizard_records[p].summoning_circle_y
+            && city_list[i].plane == wizard_records[p].summoning_circle_plane)
             found = i;
     w[1] = 100;
     w[1] += (6 - FUN_982E9(p)) * 10;
@@ -352,19 +352,19 @@ int far FUN_DCE25(int p)
         w[1] *= 5;
     if (has[0xCC] == 2 || has[0x34] == 2) {
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_12 == p) {
-                if (g_9CBC[i].f_43[0x44 - 0x43])
+            if (city_list[i].owner == p) {
+                if (city_list[i].city_spells[0x44 - 0x43])
                     w[4] += 40;
-                if (g_9CBC[i].f_43[0x46 - 0x43])
+                if (city_list[i].city_spells[0x46 - 0x43])
                     w[4] += 40;
-                if (g_9CBC[i].f_43[0x47 - 0x43])
+                if (city_list[i].city_spells[0x47 - 0x43])
                     w[4] += 40;
-                if (g_9CBC[i].f_43[0x48 - 0x43])
+                if (city_list[i].city_spells[0x48 - 0x43])
                     w[4] += 40;
-                if (g_9CBC[i].f_43[0x4A - 0x43])
+                if (city_list[i].city_spells[0x4A - 0x43])
                     w[4] += 40;
             }
-            if (g_9CBC[i].f_12 == 0 && g_9CBC[i].f_43[0x4B - 0x43])
+            if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43])
                 w[4] += 300;
         }
         for (i = 0; i < 30; i++)
@@ -543,7 +543,7 @@ int far FUN_DCE25(int p)
     if (has[0xCB] == 2 && g_8F98[p] < 0) {
         count = 0;
         for (i = 0; i < g_BD94; i++)
-            if (g_9CBC[i].f_12 == p)
+            if (city_list[i].owner == p)
                 count++;
         if (count > 0)
             w[6] = 100;
@@ -1405,7 +1405,7 @@ int far FUN_DFD6C(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_1F[0x42 - 0x1F] == -1 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].buildings[0x42 - 0x1F] == -1 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1432,17 +1432,17 @@ int far FUN_DFDED(int owner, int *outX, int *outY, int *outPlane)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 != owner)
+        if (city_list[i].owner != owner)
             continue;
-        plane = g_9CBC[i].f_11;
+        plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
-            y = dy + g_9CBC[i].f_10;
+            y = dy + city_list[i].y;
             if (y < 0)
                 continue;
             if (y >= 40)
                 continue;
             for (dx = -2; dx < 3; dx++) {
-                x = g_9CBC[i].f_0F + dx;
+                x = city_list[i].x + dx;
                 if (x < 0)
                     x += 60;
                 if (x >= 60)
@@ -1483,17 +1483,17 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 != owner)
+        if (city_list[i].owner != owner)
             continue;
-        plane = g_9CBC[i].f_11;
+        plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
-            y = dy + g_9CBC[i].f_10;
+            y = dy + city_list[i].y;
             if (y < 0)
                 continue;
             if (y >= 40)
                 continue;
             for (dx = -2; dx < 3; dx++) {
-                x = g_9CBC[i].f_0F + dx;
+                x = city_list[i].x + dx;
                 if (x < 0)
                     x += 60;
                 if (x >= 60)
@@ -1525,13 +1525,13 @@ int far FUN_E00BD(int player, int *out)
     int i;
 
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_0F == g_9CC8[player].f_00 && g_9CBC[i].f_10 == g_9CC8[player].f_01
-            && g_9CBC[i].f_11 == g_9CC8[player].f_02)
+        if (city_list[i].x == g_9CC8[player].f_00 && city_list[i].y == g_9CC8[player].f_01
+            && city_list[i].plane == g_9CC8[player].f_02)
             home = i;
     best = -1;
     max = g_9124[home];
     for (i = 0; i < g_BD94; i++)
-        if (i != home && g_9CBC[i].f_12 == player && g_9124[i] > max) {
+        if (i != home && city_list[i].owner == player && g_9124[i] > max) {
             best = i;
             max = g_9124[i];
         }
@@ -1548,10 +1548,10 @@ int far FUN_E01B9(int p, int *out)
     int i;
 
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_0F == g_9CC8[p].f_00 && g_9CBC[i].f_10 == g_9CC8[p].f_01
-            && g_9CBC[i].f_11 == g_9CC8[p].f_02)
+        if (city_list[i].x == g_9CC8[p].f_00 && city_list[i].y == g_9CC8[p].f_01
+            && city_list[i].plane == g_9CC8[p].f_02)
             found = i;
-    if (g_9CBC[found].f_43[0x4B - 0x43] == 0)
+    if (city_list[found].city_spells[0x4B - 0x43] == 0)
         r = -1;
     else
         r = found;
@@ -1569,7 +1569,7 @@ int far FUN_E0279(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x52 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x52 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1587,7 +1587,7 @@ int far FUN_E02FA(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x54 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x54 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1605,7 +1605,7 @@ int far FUN_E037B(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1623,7 +1623,7 @@ int far FUN_E03FC(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x5A - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x5A - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1642,7 +1642,7 @@ int far FUN_E047D(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x58 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x58 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1661,7 +1661,7 @@ int far FUN_E04FE(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x5B - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x5B - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1680,7 +1680,7 @@ int far FUN_E057F(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x53 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x53 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1699,7 +1699,7 @@ int far FUN_E0600(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x55 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x55 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1718,7 +1718,7 @@ int far FUN_E0681(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x56 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x56 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1737,7 +1737,7 @@ int far FUN_E0702(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x57 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x57 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1756,8 +1756,8 @@ int far FUN_E0783(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x45 - 0x43] == 0
-            && (g_9CBC[i].f_1F[0x36 - 0x1F] == 1 || g_9CBC[i].f_1F[0x36 - 0x1F] == 0)
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x45 - 0x43] == 0
+            && (city_list[i].buildings[0x36 - 0x1F] == 1 || city_list[i].buildings[0x36 - 0x1F] == 0)
             && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
@@ -1777,7 +1777,7 @@ int far FUN_E082C(int owner, int *out)
     best = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_43[0x49 - 0x43] == 0 && g_9128[i] > max) {
+        if (city_list[i].owner == owner && city_list[i].city_spells[0x49 - 0x43] == 0 && g_9128[i] > max) {
             best = i;
             max = g_9128[i];
         }
@@ -1801,47 +1801,47 @@ int far FUN_E08AD(int owner, int *out, int *kind_out)
     first = wizard_records[0].primary_realm;
     second = wizard_records[0].secondary_realm;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 != owner)
+        if (city_list[i].owner != owner)
             continue;
         if (g_9128[i] <= max)
             continue;
-        if (first == 0 && g_9CBC[i].f_43[0x4C - 0x43] == 0) {
+        if (first == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 0;
-        } else if (first == 2 && g_9CBC[i].f_43[0x4E - 0x43] == 0) {
+        } else if (first == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 2;
-        } else if (first == 1 && g_9CBC[i].f_43[0x4D - 0x43] == 0) {
+        } else if (first == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 1;
-        } else if (first == 4 && g_9CBC[i].f_43[0x50 - 0x43] == 0) {
+        } else if (first == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 4;
-        } else if (first == 3 && g_9CBC[i].f_43[0x4F - 0x43] == 0) {
+        } else if (first == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 3;
-        } else if (second == 0 && g_9CBC[i].f_43[0x4C - 0x43] == 0) {
+        } else if (second == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 0;
-        } else if (second == 2 && g_9CBC[i].f_43[0x4E - 0x43] == 0) {
+        } else if (second == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 2;
-        } else if (second == 1 && g_9CBC[i].f_43[0x4D - 0x43] == 0) {
+        } else if (second == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 1;
-        } else if (second == 4 && g_9CBC[i].f_43[0x50 - 0x43] == 0) {
+        } else if (second == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 4;
-        } else if (second == 3 && g_9CBC[i].f_43[0x4F - 0x43] == 0) {
+        } else if (second == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
             best = i;
             max = g_9128[i];
             kind = 3;
@@ -1872,7 +1872,7 @@ int far FUN_E0B51(int owner, int *out)
     second = wizard_records[0].secondary_realm;
     if (first == 4 || second == 4 || first == 2 || second == 2 || FUN_0FFA8(10) == 1)
         for (i = 0; i < g_BD94; i++)
-            if (g_9CBC[i].f_12 == owner && g_9128[i] > max && g_9CBC[i].f_43[0x59 - 0x43] == 0) {
+            if (city_list[i].owner == owner && g_9128[i] > max && city_list[i].city_spells[0x59 - 0x43] == 0) {
                 best = i;
                 max = g_9128[i];
             }
@@ -1992,33 +1992,33 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
         best = -1;
         max = 0;
         for (i = 0; i < g_BD94; i++) {
-            if (g_9126[i] > max && g_9CBC[i].f_12 != 5 && g_9CBC[i].f_43[0x59 - 0x43] == 0
-                && ((mode == 0 && g_9CBC[i].f_43[0x4E - 0x43] == 0)
-                    || (mode == 1 && g_9CBC[i].f_43[0x50 - 0x43] == 0))
-                && (type != 0xB7 || wizard_records[g_9CBC[i].f_12].spell_books[4] != 0)
-                && FUN_103A4(p, &g_9CBC[i].f_1A) != 0) {
+            if (g_9126[i] > max && city_list[i].owner != 5 && city_list[i].city_spells[0x59 - 0x43] == 0
+                && ((mode == 0 && city_list[i].city_spells[0x4E - 0x43] == 0)
+                    || (mode == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))
+                && (type != 0xB7 || wizard_records[city_list[i].owner].spell_books[4] != 0)
+                && FUN_103A4(p, &city_list[i].known_to_wizards) != 0) {
             blocked = 0;
             switch (type) {
             case 0x1A: break;
             case 0x6E:
-                if (g_9CBC[i].f_43[0x44 - 0x43] != 0)
+                if (city_list[i].city_spells[0x44 - 0x43] != 0)
                     blocked = 1;
                 break;
             case 0x77: break;
             case 0xB7:
-                if (g_9CBC[i].f_43[0x46 - 0x43] != 0)
+                if (city_list[i].city_spells[0x46 - 0x43] != 0)
                     blocked = 1;
                 break;
             case 0xBE:
-                if (g_9CBC[i].f_43[0x47 - 0x43] != 0)
+                if (city_list[i].city_spells[0x47 - 0x43] != 0)
                     blocked = 1;
                 break;
             case 0xC4:
-                if (g_9CBC[i].f_43[0x48 - 0x43] != 0)
+                if (city_list[i].city_spells[0x48 - 0x43] != 0)
                     blocked = 1;
                 break;
             case 0xBD:
-                if (g_9CBC[i].f_43[0x4A - 0x43] != 0)
+                if (city_list[i].city_spells[0x4A - 0x43] != 0)
                     blocked = 1;
                 break;
             }
@@ -2041,7 +2041,7 @@ int far FUN_E12F1(int p)
     int i;
 
     for (i = 0; i < g_BD94; i++)
-        if (FUN_103A4(p, &g_9CBC[i].f_1A) != 0)
+        if (FUN_103A4(p, &city_list[i].known_to_wizards) != 0)
             return 1;
     return 0;
 }
@@ -2107,8 +2107,8 @@ int far FUN_E1708(int p, long mask, int *out, int a, int b, int c, int d, int e)
         found = 0;
         /* The code compares these as ints (cwde on both sides), the unit_list ones below as bytes. */
         for (j = 0; j < g_BD94 && found == 0; j++)
-            if (g_9108[i].f_00 == (int)g_9CBC[j].f_0F && g_9108[i].f_01 == (int)g_9CBC[j].f_10
-                && g_9108[i].f_02 == (int)g_9CBC[j].f_11)
+            if (g_9108[i].f_00 == (int)city_list[j].x && g_9108[i].f_01 == (int)city_list[j].y
+                && g_9108[i].f_02 == (int)city_list[j].plane)
                 found = 1;
         if (found == 0 && g_9108[i].f_04 > max) {
             site = i;
@@ -2410,7 +2410,7 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
         FUN_E0C7A(type);
     k = kind;
 }
-/* The distance checks index g_9CBC and unit_list by i, not j, as the code does. */
+/* The distance checks index city_list and unit_list by i, not j, as the code does. */
 int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int best_x;
@@ -2434,16 +2434,16 @@ int far FUN_E26C4(int owner, int *out_x, int *out_y, int *out_plane)
             y = g_9106[i].f_01;
             plane = g_9106[i].f_02;
             for (j = 0; j < g_BD94 && found == 0; j++) {
-                if (g_9CBC[j].f_12 != owner)
+                if (city_list[j].owner != owner)
                     continue;
-                if (g_9CBC[j].f_11 != plane)
+                if (city_list[j].plane != plane)
                     continue;
                 lim = 2;
-                if (g_9CBC[j].f_1F[0x42 - 0x1F] == 1)
+                if (city_list[j].buildings[0x42 - 0x1F] == 1)
                     lim = 3;
-                if (g_9CBC[j].f_1F[0x31 - 0x1F] == 1)
+                if (city_list[j].buildings[0x31 - 0x1F] == 1)
                     lim = 5;
-                if (FUN_10A48(x, y, g_9CBC[i].f_0F, g_9CBC[i].f_10, 0x3C) <= lim) {
+                if (FUN_10A48(x, y, city_list[i].x, city_list[i].y, 0x3C) <= lim) {
                     best = g_9106[i].f_04;
                     best_x = x;
                     best_y = y;
@@ -2491,11 +2491,11 @@ int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
     found = 0;
     for (tries = 0; tries < 200 && found == 0; tries++) {
         idx = FUN_0FFA8(g_BD94) - 1;
-        if (g_9CBC[idx].f_12 == owner) {
+        if (city_list[idx].owner == owner) {
             found = 1;
-            plane = g_9CBC[idx].f_11;
-            x = g_9CBC[idx].f_0F;
-            y = g_9CBC[idx].f_10;
+            plane = city_list[idx].plane;
+            x = city_list[idx].x;
+            y = city_list[idx].y;
         }
     }
     if (found == 0)
@@ -2574,9 +2574,9 @@ int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
                 for (dx = -2; dx < 3; dx++) {
                     if (dx == 0 && dy == 0)
                         continue;
-                    if (g_9CB4[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] & 8) {
+                    if (g_9CB4[city_list[i].plane][city_list[i].y][city_list[i].x] & 8) {
                         has_8 = 1;
-                        if (g_9CB4[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] & 0x10)
+                        if (g_9CB4[city_list[i].plane][city_list[i].y][city_list[i].x] & 0x10)
                             has_10 = 1;
                     }
                 }
@@ -2589,9 +2589,9 @@ int far FUN_E2AC4(int owner, int *out_x, int *out_y, int *out_plane)
     }
     if (best_i == -1)
         return 0;
-    *out_x = g_9CBC[best_i].f_0F;
-    *out_y = g_9CBC[best_i].f_10;
-    *out_plane = g_9CBC[best_i].f_11;
+    *out_x = city_list[best_i].x;
+    *out_y = city_list[best_i].y;
+    *out_plane = city_list[best_i].plane;
     return 1;
 }
 /* The unit result reads unit_list at best_stack, not best_unit, as the code does. */
@@ -2605,10 +2605,10 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     register int i;
 
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == 0 && g_9CBC[i].f_43[0x4B - 0x43] != 0 && FUN_0FFA8(2) == 1) {
-            *out_x = g_9CBC[i].f_0F;
-            *out_y = g_9CBC[i].f_10;
-            *out_plane = g_9CBC[i].f_11;
+        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && FUN_0FFA8(2) == 1) {
+            *out_x = city_list[i].x;
+            *out_y = city_list[i].y;
+            *out_plane = city_list[i].plane;
             return 1;
         }
     best_node = -1;
@@ -2627,17 +2627,17 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     best_stack = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == owner
-            && (g_9CBC[i].f_43[0x47 - 0x43] != 0 || g_9CBC[i].f_43[0x4A - 0x43] != 0
-                || g_9CBC[i].f_43[0x44 - 0x43] != 0 || g_9CBC[i].f_43[0x46 - 0x43] != 0)
+        if (city_list[i].owner == owner
+            && (city_list[i].city_spells[0x47 - 0x43] != 0 || city_list[i].city_spells[0x4A - 0x43] != 0
+                || city_list[i].city_spells[0x44 - 0x43] != 0 || city_list[i].city_spells[0x46 - 0x43] != 0)
             && g_9128[i] > max) {
             best_stack = i;
             max = g_9128[i];
         }
     if (best_stack != -1) {
-        *out_x = g_9CBC[best_stack].f_0F;
-        *out_y = g_9CBC[best_stack].f_10;
-        *out_plane = g_9CBC[best_stack].f_11;
+        *out_x = city_list[best_stack].x;
+        *out_y = city_list[best_stack].y;
+        *out_plane = city_list[best_stack].plane;
         return 1;
     }
     terrain = g_9CD0[g_9CC8[owner].f_02][g_9CC8[owner].f_01][g_9CC8[owner].f_00];
@@ -2684,15 +2684,15 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
     found = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == owner)
+        if (city_list[i].owner == owner)
             continue;
-        if (g_9CBC[i].f_12 == 5)
+        if (city_list[i].owner == 5)
             continue;
         if (g_9126[i] <= max)
             continue;
-        if (FUN_103A4(owner, &g_9CBC[i].f_1A) == 0)
+        if (FUN_103A4(owner, &city_list[i].known_to_wizards) == 0)
             continue;
-        plane = g_9CBC[i].f_11;
+        plane = city_list[i].plane;
         for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
             dx = FUN_0FFA8(5) - 3;
             dy = FUN_0FFA8(5) - 3;
@@ -2700,8 +2700,8 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
                 corner = 1;
             else
                 corner = 0;
-            x = dx + g_9CBC[i].f_0F;
-            y = dy + g_9CBC[i].f_10;
+            x = dx + city_list[i].x;
+            y = dy + city_list[i].y;
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
                 && FUN_EDD57(x, y, plane) == 1 && FUN_EDAB1(x, y, plane) == 0
                 && FUN_EDAF6(x, y, plane) == 0
@@ -2746,15 +2746,15 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
     found = -1;
     max = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == owner)
+        if (city_list[i].owner == owner)
             continue;
-        if (g_9CBC[i].f_12 == 5)
+        if (city_list[i].owner == 5)
             continue;
-        if (FUN_103A4(owner, &g_9CBC[i].f_1A) == 0)
+        if (FUN_103A4(owner, &city_list[i].known_to_wizards) == 0)
             continue;
         if (g_9126[i] <= max)
             continue;
-        plane = g_9CBC[i].f_11;
+        plane = city_list[i].plane;
         for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
             dx = FUN_0FFA8(5) - 3;
             dy = FUN_0FFA8(5) - 3;
@@ -2762,8 +2762,8 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
                 corner = 1;
             else
                 corner = 0;
-            x = dx + g_9CBC[i].f_0F;
-            y = dy + g_9CBC[i].f_10;
+            x = dx + city_list[i].x;
+            y = dy + city_list[i].y;
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
                 && FUN_EDD57(x, y, plane) == 1 && FUN_EDAB1(x, y, plane) == 0
                 && FUN_EDAF6(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
@@ -2801,7 +2801,7 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
         if ((g_9108[i].f_03 & 0x80) == 0)
             val = 0;
         for (j = 0; j < g_BD94; j++)
-            if (g_9108[i].f_00 == g_9CBC[j].f_0F && g_9108[i].f_01 == g_9CBC[j].f_10)
+            if (g_9108[i].f_00 == city_list[j].x && g_9108[i].f_01 == city_list[j].y)
                 val = 0;
         if (g_9108[i].f_02 != 0)
             continue;
@@ -2878,13 +2878,13 @@ int far FUN_E37D5(int owner)
     own_0 = 0;
     own_1 = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == 0) {
-            if (g_9CBC[i].f_11 == 0)
+        if (city_list[i].owner == 0) {
+            if (city_list[i].plane == 0)
                 other_0++;
             else
                 other_1++;
-        } else if (g_9CBC[i].f_12 == owner) {
-            if (g_9CBC[i].f_11 == 0)
+        } else if (city_list[i].owner == owner) {
+            if (city_list[i].plane == 0)
                 own_0++;
             else
                 own_1++;
@@ -2939,11 +2939,11 @@ int far FUN_E38DE(int owner, int *out)
     at_site = -1;
     at_home = -1;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_0F == g_9CC8[owner].f_00 && g_9CBC[i].f_10 == g_9CC8[owner].f_01
-            && g_9CBC[i].f_11 == g_9CC8[owner].f_02)
+        if (city_list[i].x == g_9CC8[owner].f_00 && city_list[i].y == g_9CC8[owner].f_01
+            && city_list[i].plane == g_9CC8[owner].f_02)
             at_site = i;
-        if (g_9CBC[i].f_0F == wizard_records[owner].summoning_circle_x && g_9CBC[i].f_10 == wizard_records[owner].summoning_circle_y
-            && g_9CBC[i].f_11 == wizard_records[owner].summoning_circle_plane)
+        if (city_list[i].x == wizard_records[owner].summoning_circle_x && city_list[i].y == wizard_records[owner].summoning_circle_y
+            && city_list[i].plane == wizard_records[owner].summoning_circle_plane)
             at_home = i;
     }
     if (at_site == -1)
@@ -2958,18 +2958,18 @@ int far FUN_E38DE(int owner, int *out)
         best_terrain = -1;
         best_plane = 0;
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_12 != owner)
+            if (city_list[i].owner != owner)
                 continue;
             others = 0;
             own = 0;
-            plane = g_9CBC[i].f_11;
-            terrain = g_9CD0[plane][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+            plane = city_list[i].plane;
+            terrain = g_9CD0[plane][city_list[i].y][city_list[i].x];
             if (terrain == best_terrain)
                 continue;
             for (j = 0; j < g_BD94; j++) {
-                if (g_9CBC[j].f_11 == plane
-                    && g_9CD0[plane][g_9CBC[j].f_10][g_9CBC[j].f_0F] == terrain) {
-                    if (g_9CBC[j].f_12 == owner)
+                if (city_list[j].plane == plane
+                    && g_9CD0[plane][city_list[j].y][city_list[j].x] == terrain) {
+                    if (city_list[j].owner == owner)
                         own++;
                     else
                         others++;
@@ -2989,10 +2989,10 @@ int far FUN_E38DE(int owner, int *out)
         for (i = 0; i < g_BD94; i++) {
             if (i == at_site)
                 continue;
-            if (g_9CD0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == best_terrain
-                && g_9CBC[i].f_11 == best_plane && g_9CBC[i].f_12 == owner
-                && g_9CBC[i].f_14 > best) {
-                best = g_9CBC[i].f_14;
+            if (g_9CD0[city_list[i].plane][city_list[i].y][city_list[i].x] == best_terrain
+                && city_list[i].plane == best_plane && city_list[i].owner == owner
+                && city_list[i].population > best) {
+                best = city_list[i].population;
                 best_unit = i;
             }
         }
@@ -3012,11 +3012,11 @@ int far FUN_E3CA0(int owner)
     at_site = -1;
     at_home = -1;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_0F == g_9CC8[owner].f_00 && g_9CBC[i].f_10 == g_9CC8[owner].f_01
-            && g_9CBC[i].f_11 == g_9CC8[owner].f_02)
+        if (city_list[i].x == g_9CC8[owner].f_00 && city_list[i].y == g_9CC8[owner].f_01
+            && city_list[i].plane == g_9CC8[owner].f_02)
             at_site = i;
-        if (g_9CBC[i].f_0F == wizard_records[owner].summoning_circle_x && g_9CBC[i].f_10 == wizard_records[owner].summoning_circle_y
-            && g_9CBC[i].f_11 == wizard_records[owner].summoning_circle_plane)
+        if (city_list[i].x == wizard_records[owner].summoning_circle_x && city_list[i].y == wizard_records[owner].summoning_circle_y
+            && city_list[i].plane == wizard_records[owner].summoning_circle_plane)
             at_home = i;
     }
     if (at_site == -1 || at_home == -1 || at_home != at_site)

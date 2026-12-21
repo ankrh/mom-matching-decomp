@@ -14,7 +14,7 @@
    FUN_EEE4F: if FUN_F0909 allows it, gives units at g_9108[n]'s x, y, plane whose type has f_16 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EEF72: gives units at g_9108[n]'s x, y, plane whose type has f_14 zero f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF07A: if FUN_F0909 allows it, sends eligible units to a, b up to the remaining capacity of nine after subtracting matching g_9108 records' counts, then sets g_9108[n].f_04 to -1.
-   FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a g_9CBC city is there and g_9108[n].f_07 < 3, then sets g_9108[n].f_04 to -1.
+   FUN_EF1F6: if FUN_F0909 allows it, gives every unit with type flag 0x400 at g_9108[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, and also one unit whose type has f_14 zero unless a city_list city is there and g_9108[n].f_07 < 3, then sets g_9108[n].f_04 to -1.
    FUN_EF413: if FUN_F0909 allows it, gives matching units whose type has f_16 positive f_0B 2, f_1D/f_1E from their location and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF55F: if FUN_F0909 allows it, gives up to count matching units whose type lacks flag 0x20 f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
    FUN_EF68C: gives matching units whose type has f_14 positive f_0B 3 and f_09/f_0A from a, b, then sets g_9108[n].f_04 to -1.
@@ -22,20 +22,20 @@
    FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
    FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
    FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
-   FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's g_9CBC cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
+   FUN_EFB62: marks regions used by g_8FB4 bits, g_9108/g_9106 records and the owner's city_list cities on plane p, then finds the free (g_9C94 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus FUN_987FF / 10 times the low-nibble counts of both guard groups of each f_03 == 1 g_9CC0 site there.
    FUN_EFF3A: returns whether any g_9106 record has f_03 equal to the argument.
-   FUN_EFF69: finds a matching g_9CBC record and checks it with FUN_F0046, returning the selected index on success.
-   FUN_F0046: returns 1 if some g_9CCC record on g_9CBC[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
+   FUN_EFF69: finds a matching city_list record and checks it with FUN_F0046, returning the selected index on success.
+   FUN_F0046: returns 1 if some g_9CCC record on city_list[b]'s plane, not owned by a, on the same terrain, is free of g_9CC0 and g_9106 records and of a's units with type flag 0x400 on that terrain.
    FUN_F034B: marks regions used by g_9108 records with a positive g_90F2 count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when g_9108[n] has flag 0x80, and free in g_9C94, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a g_9108 record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
-   FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 g_9CC0 site or a g_9CBC city there, storing it in *p4, *p5 and returning 1, else returning 0.
+   FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 g_9CC0 site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
-   FUN_F0909: returns 1 if no g_9CBC city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's g_9CC8 home is that city and g_BD90 > 120, else 1.
-   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from g_9CBC and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
-   FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every g_9CBC, occupied g_9CC0 and g_9CCC tile, adding 1 for g_9CBC records not p's.
-   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy g_9CBC presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
+   FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by g_BD96) units there lack type flag 0x20 and f_16/f_14, or the last unit's g_9CC8 home is that city and g_BD90 > 120, else 1.
+   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's g_8890 per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the g_9EA0 and g_9D2A tile lists.
+   FUN_F1A3B: rebuilds the g_9C94 tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each g_9CC0 site, sets 0x8000 on every city_list, occupied g_9CC0 and g_9CCC tile, adding 1 for city_list records not p's.
+   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its g_8890 status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free g_9EA0 tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -408,7 +408,7 @@ int far FUN_EF1F6(int n, int a, int b)
     v = g_9108[n].f_07;
     found = 0;
     for (j = 0; j < g_BD94; j++) {
-        if (g_9CBC[j].f_0F == x && g_9CBC[j].f_10 == y && g_9CBC[j].f_11 == p) {
+        if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == p) {
             found = 1;
         }
     }
@@ -624,8 +624,8 @@ int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
             used[g_9106[i].f_03] = 1;
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == owner && g_9CBC[i].f_11 == p) {
-            region = g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+        if (city_list[i].owner == owner && city_list[i].plane == p) {
+            region = g_9CD0[p][city_list[i].y][city_list[i].x];
             if (region < 60)
                 used[region] = 1;
         }
@@ -694,9 +694,9 @@ int far FUN_EFF69(int value, int *result)
     int found, i;
     found = value;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_0F == wizard_records[value].summoning_circle_x &&
-            g_9CBC[i].f_10 == wizard_records[value].summoning_circle_y &&
-            g_9CBC[i].f_11 == wizard_records[value].summoning_circle_plane)
+        if (city_list[i].x == wizard_records[value].summoning_circle_x &&
+            city_list[i].y == wizard_records[value].summoning_circle_y &&
+            city_list[i].plane == wizard_records[value].summoning_circle_plane)
             found = i;
     }
     if (FUN_F0046(value, found) == 1) {
@@ -705,7 +705,7 @@ success:
         return 1;
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == value && FUN_F0046(value, i) == 1)
+        if (city_list[i].owner == value && FUN_F0046(value, i) == 1)
             goto success;
     }
     return 0;
@@ -722,8 +722,8 @@ int far FUN_F0046(int a, int b)
     int m;
     int i;
 
-    plane = g_9CBC[b].f_11;
-    terrain = g_9CD0[plane][g_9CBC[b].f_10][g_9CBC[b].f_0F];
+    plane = city_list[b].plane;
+    terrain = g_9CD0[plane][city_list[b].y][city_list[b].x];
     unused = 0;
     for (i = 0; i < 30; i++) {
         if (g_9CCC[i].f_02 != plane) continue;
@@ -859,9 +859,9 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_11 == p3) {
-            x = g_9CBC[i].f_0F;
-            y = g_9CBC[i].f_10;
+        if (city_list[i].plane == p3) {
+            x = city_list[i].x;
+            y = city_list[i].y;
             if (abs(x - p1) < 2 && abs(y - p2) < 2) {
                 grid[y - p2 + 1][x - p1 + 1] = 0;
             }
@@ -907,7 +907,7 @@ int far FUN_F0909(int n, int x, int y, int p)
 
     found = 0;
     for (i = 0; i < g_BD94 && !found; i++) {
-        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
             found = 1;
         }
     }
@@ -991,12 +991,12 @@ int far FUN_F0AB2(int n)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == n) {
-            p = g_9CBC[i].f_11;
-            j = g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+        if (city_list[i].owner == n) {
+            p = city_list[i].plane;
+            j = g_9CD0[p][city_list[i].y][city_list[i].x];
             if (j < 60) {
-                a[p][j] += g_9CBC[i].f_0F;
-                c[p][j] += g_9CBC[i].f_10;
+                a[p][j] += city_list[i].x;
+                c[p][j] += city_list[i].y;
                 g_8890[p].f_78[n * 180 + j] = g_8890[p].f_78[n * 180 + j] + 1;
             }
         }
@@ -1044,10 +1044,10 @@ int far FUN_F0AB2(int n)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 != n && g_9CBC[i].f_12 != 5 &&
-            wizard_records[n].treaty[g_9CBC[i].f_12] == 2) {
-            p = g_9CBC[i].f_11;
-            j = g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F];
+        if (city_list[i].owner != n && city_list[i].owner != 5 &&
+            wizard_records[n].treaty[city_list[i].owner] == 2) {
+            p = city_list[i].plane;
+            j = g_9CD0[p][city_list[i].y][city_list[i].x];
             if (g_8890[p].f_78[n * 180 + j] == 3)
                 g_8890[p].f_78[n * 180 + j] = 4;
         }
@@ -1226,10 +1226,10 @@ void far FUN_F1A3B(int p)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        plane = g_9CBC[i].f_11;
-        idx = g_9CBC[i].f_10 * 60 + g_9CBC[i].f_0F;
+        plane = city_list[i].plane;
+        idx = city_list[i].y * 60 + city_list[i].x;
         g_9C94[plane][idx] = g_9C94[plane][idx] | 0x8000;
-        if (g_9CBC[i].f_12 != p)
+        if (city_list[i].owner != p)
             g_9C94[plane][idx]++;
     }
     for (i = 0; i < 102; i++) {
@@ -1291,9 +1291,9 @@ void far FUN_F1EA4(int n)
                 for (i = 0; i < 6; i++)
                     cnt[i] = 0;
                 for (i = 0; i < g_BD94; i++) {
-                    if (g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F] == region &&
-                        g_9CBC[i].f_12 != n) {
-                        t = g_9CBC[i].f_12;
+                    if (g_9CD0[p][city_list[i].y][city_list[i].x] == region &&
+                        city_list[i].owner != n) {
+                        t = city_list[i].owner;
                         cnt[t]++;
                     }
                 }
@@ -1325,19 +1325,19 @@ void far FUN_F1EA4(int n)
             sy = 0;
             d = 0;
             for (i = 0; i < g_BD94; i++) {
-                if (g_9CBC[i].f_11 == p) {
-                    t = g_9CBC[i].f_12;
+                if (city_list[i].plane == p) {
+                    t = city_list[i].owner;
                     if (t == n) {
-                        sx += g_9CBC[i].f_0F;
-                        sy += g_9CBC[i].f_10;
+                        sx += city_list[i].x;
+                        sy += city_list[i].y;
                         d++;
                     } else if (target > -1) {
                         if (t == target)
-                            cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]] += 10;
+                            cnt[g_9CD0[p][city_list[i].y][city_list[i].x]] += 10;
                         else if (t == 5)
-                            cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]]++;
+                            cnt[g_9CD0[p][city_list[i].y][city_list[i].x]]++;
                     } else if (t == 5) {
-                        cnt[g_9CD0[p][g_9CBC[i].f_10][g_9CBC[i].f_0F]]++;
+                        cnt[g_9CD0[p][city_list[i].y][city_list[i].x]]++;
                     }
                 }
             }

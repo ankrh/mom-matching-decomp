@@ -50,7 +50,7 @@ void far FUN_M45943(void)
     FUN_M45C46();
     FUN_BC4B9();
     for (i = 0; i < g_BD9C; i++)
-        wizard_records[i].capital_race = g_9CBC[i].f_0E;
+        wizard_records[i].capital_race = city_list[i].race;
     FUN_M459EA();
     wizard_records[0].gold = (5 - g_BD96) * 25;
     for (i = 1; i < g_BD9C; i++) {

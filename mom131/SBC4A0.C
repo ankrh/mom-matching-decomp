@@ -1,13 +1,13 @@
 /* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to g_BD94.
    * FUN_BC4B9: clears ten byte globals (the counts g_9B42, g_9B94, g_9BE6 and seven others).
-   * FUN_BC4F0: adds a g_9CBC record's f_5D to its progress f_5E and, once that reaches the
+   * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
    *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
    * FUN_BCA91: adds to each wizard_records record's f_356 (clamped to 0..32000) 10 per qualifying hero,
-   *            its g_9CBC records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
+   *            its city_list records' f_60 - f_61, and half of their f_64 - f_14 less FUN_963F8's.
    * FUN_BCD27: for each wizard_records record not f_52 == 0xD6, takes FUN_971E3's three amounts and
    *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
    *            third, times 1.5 if f_6E > 0, to the long f_25E.
-   * FUN_BCE47: for each player, runs FUN_BD06D if its g_9CBC records' f_64 - f_14 fall short
+   * FUN_BCE47: for each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short
    *            of FUN_96380, and takes FUN_9632E from f_356 and FUN_966A2 from f_25C (to 0),
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
    * FUN_BD06D: from the last unit_list record down, while count > limit, calls FUN_96984 on each of
@@ -21,7 +21,7 @@
    * FUN_BD4A9: from g_BD92 down, while the player's wizard_records f_25C < count, calls FUN_96984 on
    *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
    *            FUN_96718 (halved if f_6C > 0) from count, which it returns.
-   * FUN_BD63C: for each g_9CBC record while the player's wizard_records f_25C < count, subtracts its
+   * FUN_BD63C: for each city_list record while the player's wizard_records f_25C < count, subtracts its
    *            FUN_9687A (halved if f_6C > 0) from count when positive, clears the player's
    *            marks in its f_43, logs it in g_9C78 for player 0, and returns count.
    * FUN_BD713: subtracts the player's FUN_968CA (halved if f_6C > 0) from count when positive,
@@ -32,10 +32,10 @@
    *            positive, subtracts it from count, clears the record's f_18, logs it in g_9C63
    *            for player 0, and returns count.
    * FUN_BD8DE: returns how far player 0's FUN_9632E exceeds wizard_records[0].f_356 plus the f_60 of its
-   *            g_9CBC records, or 0.
+   *            city_list records, or 0.
    * FUN_BD94A: after FUN_95E3B, returns how far player 0's FUN_966A2 exceeds wizard_records[0].f_25C plus its
    *            wizard_records f_2B percent of f_26, or 0.
-   * FUN_BD98D: grows each g_9CBC record's f_18 by FUN_C0EF0, raising or lowering its size f_14
+   * FUN_BD98D: grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14
    *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
    *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
    * FUN_BDED6: sums half of battle_unit's f_3F, as FUN_8EAB9 fills it, over the player's six hero
@@ -53,7 +53,7 @@
    *            the cast (f_25A, f_262) via FUN_A2C70, then reports to player 0 via FUN_93B00.
    * FUN_BE9A3: takes FUN_8E668 times unit_types's f_15 from a unit_list record's f_11 (clamped at 0),
    *            a fifth of it and marking g_CA66 0x42 if flag, else one per amount plus a roll.
-   * FUN_BEAC2: fills a new g_CA66 per unit_list record (20, or 10/6 inside a g_9CBC record, whose
+   * FUN_BEAC2: fills a new g_CA66 per unit_list record (20, or 10/6 inside a city_list record, whose
    *            other players' records go to FUN_96984), runs FUN_BE9A3 on each record, and with
    *            flag on the stack (thinned past 9 via FUN_96984) of each unit_types f_1E 0x10 record.
    * FUN_BEE1F: for each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52
@@ -61,7 +61,7 @@
    *            for f_482[12]/[13]/[14]).
    * FUN_BF5BF: on both planes, calls FUN_C489E on each g_9CDC square whose value % 0x2FA is
    *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
-   * FUN_BF643: from turn 100 (g_BD90), marks the unit_list records in other players' g_9CBC records
+   * FUN_BF643: from turn 100 (g_BD90), marks the unit_list records in other players' city_list records
    *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
    *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
    *            with unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
@@ -107,77 +107,77 @@ void far FUN_BC4F0(int unit)
     int limit;
 
     limit = FUN_C1257(unit);
-    if (g_9CBC[unit].f_14 > 0) {
-        if (g_9CBC[unit].f_1C < 100) {
-            if (g_9CBC[unit].f_1C < 3) {
-                if (g_9CBC[unit].f_12 != 0) {
-                    g_9CBC[unit].f_1C = -4;
+    if (city_list[unit].population > 0) {
+        if (city_list[unit].producing < 100) {
+            if (city_list[unit].producing < 3) {
+                if (city_list[unit].owner != 0) {
+                    city_list[unit].producing = -4;
                 }
             } else {
-                g_9CBC[unit].f_5E = g_9CBC[unit].f_5E + (g_9CBC[unit].f_12 == 5 ?
-                    g_9CBC[unit].f_5D / 2 : g_9CBC[unit].f_5D);
-                if (g_9CBC[unit].f_5E >= limit) {
-                    if (g_9CBC[unit].f_1F[g_9CBC[unit].f_1C] < 0) {
-                        g_9CBC[unit].f_1F[g_9CBC[unit].f_1C] = 1;
-                        if (g_938C[g_9CBC[unit].f_1C].f_18 != -1) {
-                            g_9CBC[unit].f_1F[g_938C[g_9CBC[unit].f_1C].f_18] = 0;
+                city_list[unit].production_accumulated = city_list[unit].production_accumulated + (city_list[unit].owner == 5 ?
+                    city_list[unit].production / 2 : city_list[unit].production);
+                if (city_list[unit].production_accumulated >= limit) {
+                    if (city_list[unit].buildings[city_list[unit].producing] < 0) {
+                        city_list[unit].buildings[city_list[unit].producing] = 1;
+                        if (g_938C[city_list[unit].producing].f_18 != -1) {
+                            city_list[unit].buildings[g_938C[city_list[unit].producing].f_18] = 0;
                         }
                     } else {
-                        g_9CBC[unit].f_1F[g_9CBC[unit].f_1C] =
-                            g_9CBC[unit].f_1F[g_9CBC[unit].f_1C] + 1;
+                        city_list[unit].buildings[city_list[unit].producing] =
+                            city_list[unit].buildings[city_list[unit].producing] + 1;
                     }
-                    if (g_9CBC[unit].f_1C == 18 && g_9CBC[unit].f_12 == 0) {
-                        FUN_45B1F(g_9CBC[unit].f_0F, g_9CBC[unit].f_10,
-                                  g_9CBC[unit].f_11, 6);
+                    if (city_list[unit].producing == 18 && city_list[unit].owner == 0) {
+                        FUN_45B1F(city_list[unit].x, city_list[unit].y,
+                                  city_list[unit].plane, 6);
                     }
-                    g_9CBC[unit].f_1E++;
-                    g_9CBC[unit].f_5E = 0;
-                    if (g_9CBC[unit].f_12 == 0) {
+                    city_list[unit].num_buildings++;
+                    city_list[unit].production_accumulated = 0;
+                    if (city_list[unit].owner == 0) {
                         if (g_9AF0 < 20) {
                             g_9AF2[g_9AF0].f_00 = unit;
-                            g_9AF2[g_9AF0].f_02 = g_9CBC[unit].f_1C;
+                            g_9AF2[g_9AF0].f_02 = city_list[unit].producing;
                             g_9AF0++;
                         }
                         if (g_9D22 == 1) {
-                            g_9CBC[unit].f_1C = -4;
+                            city_list[unit].producing = -4;
                         } else {
-                            g_9CBC[unit].f_1C = 2;
+                            city_list[unit].producing = 2;
                         }
                     } else {
-                        g_9CBC[unit].f_1C = -4;
+                        city_list[unit].producing = -4;
                     }
                 }
             }
         } else {
-            g_9CBC[unit].f_5E = g_9CBC[unit].f_5E + g_9CBC[unit].f_5D;
-            if (g_9CBC[unit].f_5E >= limit) {
+            city_list[unit].production_accumulated = city_list[unit].production_accumulated + city_list[unit].production;
+            if (city_list[unit].production_accumulated >= limit) {
                 if (g_BD92 + 1 < 1000) {
-                    FUN_97B30(g_9CBC[unit].f_1C - 100, g_9CBC[unit].f_12,
-                              g_9CBC[unit].f_0F, g_9CBC[unit].f_10,
-                              g_9CBC[unit].f_11, unit);
+                    FUN_97B30(city_list[unit].producing - 100, city_list[unit].owner,
+                              city_list[unit].x, city_list[unit].y,
+                              city_list[unit].plane, unit);
                     FUN_979A2(g_BD92 - 1);
                     FUN_4533A(unit, &b, a);
-                    if (g_9CBC[unit].f_12 != 0 || g_9D22 == 1) {
-                        g_9CBC[unit].f_1C = -4;
+                    if (city_list[unit].owner != 0 || g_9D22 == 1) {
+                        city_list[unit].producing = -4;
                     }
-                } else if (g_9CBC[unit].f_12 == 0) {
+                } else if (city_list[unit].owner == 0) {
                     FUN_08C3F(g_6E4C, 0, g_C7FC, 0x42, 1, 0x96);
-                    FUN_08211(name, 0, &g_9CBC[unit]);
+                    FUN_08211(name, 0, &city_list[unit]);
                     strcat(g_C7FC, name);
                     strcat(g_C7FC, g_6E54);
                     FUN_CF636(g_C7FC);
-                    if (g_9CBC[unit].f_12 == 0 && g_9D22 == 0) {
-                        g_9CBC[unit].f_1C = 1;
+                    if (city_list[unit].owner == 0 && g_9D22 == 0) {
+                        city_list[unit].producing = 1;
                     } else {
-                        g_9CBC[unit].f_1C = -4;
+                        city_list[unit].producing = -4;
                     }
                 } else {
-                    g_9CBC[unit].f_1C = -4;
+                    city_list[unit].producing = -4;
                 }
-                g_9CBC[unit].f_5E = 0;
+                city_list[unit].production_accumulated = 0;
             }
         }
-        if (g_9CBC[unit].f_12 == 0 && g_9D22 == 1 && g_9CBC[unit].f_1C == -4) {
+        if (city_list[unit].owner == 0 && g_9D22 == 1 && city_list[unit].producing == -4) {
             FUN_E4ACD(unit);
         }
     }
@@ -204,14 +204,14 @@ void far FUN_BCA91(void)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 > -1) {
-            heroGain[g_9CBC[i].f_12] = heroGain[g_9CBC[i].f_12] + g_9CBC[i].f_60 -
-                g_9CBC[i].f_61;
-            extra = g_9CBC[i].f_64 - g_9CBC[i].f_14;
+        if (city_list[i].owner > -1) {
+            heroGain[city_list[i].owner] = heroGain[city_list[i].owner] + city_list[i].gold -
+                city_list[i].maintenance;
+            extra = city_list[i].food - city_list[i].population;
             if (extra < 0) {
                 extra = 0;
             }
-            cityGain[g_9CBC[i].f_12] = cityGain[g_9CBC[i].f_12] + extra;
+            cityGain[city_list[i].owner] = cityGain[city_list[i].owner] + extra;
         }
     }
     FUN_963F8(upkeep);
@@ -270,8 +270,8 @@ void far FUN_BCE47(void)
         surplus[i] = 0;
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 > -1 && g_9CBC[i].f_64 > g_9CBC[i].f_14) {
-            surplus[g_9CBC[i].f_12] += g_9CBC[i].f_64 - g_9CBC[i].f_14;
+        if (city_list[i].owner > -1 && city_list[i].food > city_list[i].population) {
+            surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
         }
     }
     for (i = 0; i < g_BD9C; i++) {
@@ -482,7 +482,7 @@ int far FUN_BD63C(int player, int count)
         value = FUN_9687A(j, player) / div;
         if (value > 0) {
             count -= value;
-            p = (char far *)g_9CBC[j].f_43;
+            p = (char far *)city_list[j].city_spells;
             for (k = 0; k < 26; k++) {
                 if (p[k] == player + 1) {
                     p[k] = 0;
@@ -570,8 +570,8 @@ int far FUN_BD8DE(void)
 
     sum = 0;
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == 0) {
-            sum += g_9CBC[i].f_60;
+        if (city_list[i].owner == 0) {
+            sum += city_list[i].gold;
         }
     }
     gold = FUN_9632E(0);
@@ -605,85 +605,85 @@ void far FUN_BD98D(void)
     int change;
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_14 == 0) {
-            if (g_9CBC[i].f_18 <= 0) {
-                if (g_9CBC[i].f_12 == 0 && g_99C2 < 20) {
-                    FUN_08211(g_99C3[g_99C2], 0, &g_9CBC[i]);
+        if (city_list[i].population == 0) {
+            if (city_list[i].population_tens <= 0) {
+                if (city_list[i].owner == 0 && g_99C2 < 20) {
+                    FUN_08211(g_99C3[g_99C2], 0, &city_list[i]);
                     g_99C2 = g_99C2 + 1;
                 }
                 FUN_3E82A(i);
             }
-            if (g_9CBC[i].f_18 >= 10) {
-                g_9CBC[i].f_14 = 1;
-                g_9CBC[i].f_13 = 1;
-                g_9CBC[i].f_15 = FUN_C1A99(i);
+            if (city_list[i].population_tens >= 10) {
+                city_list[i].population = 1;
+                city_list[i].size = 1;
+                city_list[i].farmers = FUN_C1A99(i);
                 FUN_95BA0(i);
-                if (g_9CBC[i].f_12 == 0 && g_9ADB < 20) {
+                if (city_list[i].owner == 0 && g_9ADB < 20) {
                     g_9ADC[g_9ADB] = i;
                     g_9ADB = g_9ADB + 1;
                 }
             }
         } else {
             growth = FUN_C0EF0(i);
-            g_9CBC[i].f_18 += growth;
-            if (g_9CBC[i].f_18 >= 100 && g_9CBC[i].f_14 < 25) {
+            city_list[i].population_tens += growth;
+            if (city_list[i].population_tens >= 100 && city_list[i].population < 25) {
                 change = FUN_C1A99(i);
-                change = g_9CBC[i].f_15 - change;
-                g_9CBC[i].f_14 = g_9CBC[i].f_14 + 1;
-                g_9CBC[i].f_18 = 0;
+                change = city_list[i].farmers - change;
+                city_list[i].population = city_list[i].population + 1;
+                city_list[i].population_tens = 0;
                 size = FUN_C1A99(i);
-                g_9CBC[i].f_15 = size + change;
-                if (g_9CBC[i].f_15 > g_9CBC[i].f_14) {
-                    g_9CBC[i].f_15 = g_9CBC[i].f_14;
+                city_list[i].farmers = size + change;
+                if (city_list[i].farmers > city_list[i].population) {
+                    city_list[i].farmers = city_list[i].population;
                 }
-                g_9CBC[i].f_13 = (g_9CBC[i].f_14 + 3) / 4;
-                if (g_9CBC[i].f_13 > 5) {
-                    g_9CBC[i].f_13 = 5;
+                city_list[i].size = (city_list[i].population + 3) / 4;
+                if (city_list[i].size > 5) {
+                    city_list[i].size = 5;
                 }
-                if (g_9CBC[i].f_12 == 5 && g_9CBC[i].f_14 > 8) {
-                    g_9CBC[i].f_14 = 8;
+                if (city_list[i].owner == 5 && city_list[i].population > 8) {
+                    city_list[i].population = 8;
                 }
-                if (g_9CBC[i].f_12 == 0 && g_9C38 < 20) {
+                if (city_list[i].owner == 0 && g_9C38 < 20) {
                     g_9C39[g_9C38] = i;
                     g_9C38 = g_9C38 + 1;
                 }
             }
-            if (g_9CBC[i].f_18 < 0) {
-                if (g_9CBC[i].f_14 > 1) {
-                    g_9CBC[i].f_14 = g_9CBC[i].f_14 - 1;
-                    g_9CBC[i].f_13 = (g_9CBC[i].f_14 + 3) / 4;
-                    if (g_9CBC[i].f_12 == 0 && g_9C4D < 20) {
+            if (city_list[i].population_tens < 0) {
+                if (city_list[i].population > 1) {
+                    city_list[i].population = city_list[i].population - 1;
+                    city_list[i].size = (city_list[i].population + 3) / 4;
+                    if (city_list[i].owner == 0 && g_9C4D < 20) {
                         g_9C4E[g_9C4D] = i;
                         g_9C4D++;
                     }
-                    g_9CBC[i].f_18 = g_9CBC[i].f_18 + 100;
+                    city_list[i].population_tens = city_list[i].population_tens + 100;
                 } else {
-                    g_9CBC[i].f_18 = 5;
+                    city_list[i].population_tens = 5;
                 }
             }
-            if ((signed char)g_9CBC[i].f_43[0x48 - 0x43] > 0 &&
-                g_9CBC[i].f_14 > FUN_0FFA8(10)) {
-                g_9CBC[i].f_14 = g_9CBC[i].f_14 - 1;
-                if (g_9CBC[i].f_12 == 0 && g_9C4D < 20) {
+            if ((signed char)city_list[i].city_spells[0x48 - 0x43] > 0 &&
+                city_list[i].population > FUN_0FFA8(10)) {
+                city_list[i].population = city_list[i].population - 1;
+                if (city_list[i].owner == 0 && g_9C4D < 20) {
                     g_9C4E[g_9C4D] = i;
                     g_9C4D++;
                 }
             }
             FUN_BC4F0(i);
         }
-        if ((signed char)g_9CBC[i].f_43[0x59 - 0x43] > 0) {
+        if ((signed char)city_list[i].city_spells[0x59 - 0x43] > 0) {
             FUN_A8CC9(i);
         }
-        if ((signed char)g_9CBC[i].f_43[0x53 - 0x43] > 0) {
+        if ((signed char)city_list[i].city_spells[0x53 - 0x43] > 0) {
             FUN_AC22E(i);
         }
-        if ((signed char)g_9CBC[i].f_43[0x44 - 0x43] > 0) {
+        if ((signed char)city_list[i].city_spells[0x44 - 0x43] > 0) {
             FUN_ABD91(i);
         }
-        if ((signed char)g_9CBC[i].f_43[0x54 - 0x43] > 0) {
+        if ((signed char)city_list[i].city_spells[0x54 - 0x43] > 0) {
             FUN_AD240(i);
         }
-        if ((signed char)g_9CBC[i].f_43[0x5C - 0x43] > 0) {
+        if ((signed char)city_list[i].city_spells[0x5C - 0x43] > 0) {
             FUN_AD71F(i);
         }
     }
@@ -1013,14 +1013,14 @@ void far FUN_BEAC2(void)
     for (i = 0; i < g_BD94; i++) {
         FUN_4533A(i, &n, list);
         for (k = 0; k < n; k++) {
-            if (unit_list[list[k]].owner != g_9CBC[i].f_12) {
+            if (unit_list[list[k]].owner != city_list[i].owner) {
                 FUN_96984(list[k], 2);
             }
         }
         for (k = 0; k < n; k++) {
             g_CA66[list[k]] = 10;
         }
-        if (g_9CBC[i].f_1F[0x29 - 0x1F] > 0) {
+        if (city_list[i].buildings[0x29 - 0x1F] > 0) {
             for (k = 0; k < n; k++) {
                 g_CA66[list[k]] = 6;
             }
@@ -1270,10 +1270,10 @@ int far FUN_BF643(void)
     if (g_BD90 % 25 == 0) {
         FUN_BF8B1();
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_12 == 5) {
+            if (city_list[i].owner == 5) {
                 continue;
             }
-            if (g_9CBC[i].f_12 == 0) {
+            if (city_list[i].owner == 0) {
                 continue;
             }
             FUN_4533A(i, &n, list);
@@ -1283,7 +1283,7 @@ int far FUN_BF643(void)
             flag = 0;
             for (k = 0; k < n && flag == 0; k++) {
                 if (unit_types[unit_list[list[k]].unit_type].cost <
-                    wizard_records[g_9CBC[i].f_12].average_unit_cost / 2) {
+                    wizard_records[city_list[i].owner].average_unit_cost / 2) {
                     FUN_96984(list[k], 0);
                     flag = 1;
                 }
@@ -1291,7 +1291,7 @@ int far FUN_BF643(void)
         }
     } else {
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_12 != 5 && g_9CBC[i].f_12 != 0) {
+            if (city_list[i].owner != 5 && city_list[i].owner != 0) {
                 FUN_4533A(i, &n, list);
                 for (k = 0; k < n; k++) {
                     marks[list[k]] = 1;

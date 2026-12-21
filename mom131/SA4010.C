@@ -195,12 +195,12 @@ int far FUN_A471B(int p)
     else r = FUN_E0F89(6, &c, 0x77, p);
     if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
     if (r == 1) {
-        if (p == 0 || g_9CBC[c].f_12 == 0 ||
-            g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0) {
+        if (p == 0 || city_list[c].owner == 0 ||
+            g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
             g_C9F0 = 1;
             FUN_B1D29(0x77);
             FUN_B1A03(0x77);
-            FUN_B1D9F(g_9CBC[c].f_0F, g_9CBC[c].f_10, g_9CBC[c].f_11);
+            FUN_B1D9F(city_list[c].x, city_list[c].y, city_list[c].plane);
         }
         FUN_07CF0(g_998E);
         FUN_A48A2(c);
@@ -219,22 +219,22 @@ int far FUN_A48A2(int c)
     int i;
     int j;
 
-    for (i = g_9CBC[c].f_0F - 2; i <= g_9CBC[c].f_0F + 2; i++) {
+    for (i = city_list[c].x - 2; i <= city_list[c].x + 2; i++) {
         if (i < 0) wx = i + 60;
         else if (i > 60) wx = i - 60;
         else wx = i;
-        for (j = g_9CBC[c].f_10 - 2; j <= g_9CBC[c].f_10 + 2; j++) {
+        for (j = city_list[c].y - 2; j <= city_list[c].y + 2; j++) {
             if (j < 0 || j > 40) continue;
             if (FUN_0FFA8(2) != 1) continue;
-            if (FUN_ED6A5(wx, j, g_9CBC[c].f_11) != 1)
-                g_9CB4[g_9CBC[c].f_11][j][wx] = g_9CB4[g_9CBC[c].f_11][j][wx] | 0x20;
+            if (FUN_ED6A5(wx, j, city_list[c].plane) != 1)
+                g_9CB4[city_list[c].plane][j][wx] = g_9CB4[city_list[c].plane][j][wx] | 0x20;
         }
     }
     FUN_4533A(c, &count, list);
     if (count > 0) FUN_A40CE(list[0], 0x77);
     for (i = 0; i < 36; i++) a[i] = 0;
     j = 0;
-    for (i = 0; i < g_9CBC[c].f_14 - 1; i++) {
+    for (i = 0; i < city_list[c].population - 1; i++) {
         if (FUN_0FFA8(2) == 1) j++;
     }
     FUN_3E6F2(c, j, 50, a);
@@ -242,7 +242,7 @@ int far FUN_A48A2(int c)
     for (i = 0; i < 36; i++) {
         if (a[i] > 0) n++;
     }
-    if (g_9CBC[c].f_12 == 0) {
+    if (city_list[c].owner == 0) {
         for (j = 0; j < 36; j++) {
             if (a[j] > 0 && g_9B42 < 20) {
                 g_9B44[g_9B42].f_00 = c;
@@ -260,37 +260,37 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
     int chance;
 
     ok = 1;
-    if ((signed char)g_9CBC[c].f_43[0x59 - 0x43] > 0 &&
+    if ((signed char)city_list[c].city_spells[0x59 - 0x43] > 0 &&
         (spell_data[spell].realm == 4 || spell_data[spell].realm == 2)) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Consecration");
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Consecration");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Death Ward");
+    if ((signed char)city_list[c].city_spells[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Death Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Life Ward");
+    if ((signed char)city_list[c].city_spells[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Life Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Nature Ward");
+    if ((signed char)city_list[c].city_spells[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Nature Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Chaos Ward");
+    if ((signed char)city_list[c].city_spells[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Chaos Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
-        if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Sorcery Ward");
+    if ((signed char)city_list[c].city_spells[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
+        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Sorcery Ward");
         ok = 0;
     }
-    if ((signed char)g_9CBC[c].f_43[0x5C - 0x43] > 0) {
+    if ((signed char)city_list[c].city_spells[0x5C - 0x43] > 0) {
         chance = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
-                 (signed char)g_9CBC[c].f_43[0x5C - 0x43] * 100;
-        chance = 25000L * (signed char)g_9CBC[c].f_43[0x5C - 0x43] / chance;
+                 (signed char)city_list[c].city_spells[0x5C - 0x43] * 100;
+        chance = 25000L * (signed char)city_list[c].city_spells[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {
-            if (show) FUN_B16E5(p, g_9CBC[c].f_12, spell, "Nightshade");
+            if (show) FUN_B16E5(p, city_list[c].owner, spell, "Nightshade");
             ok = 0;
         }
     }
@@ -457,7 +457,7 @@ int far FUN_A52C7(int p)
     }
     if (r == 1) {
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == plane)
+            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
                 r = FUN_A4AEA(0x44, i, p, 1);
         }
         if (r == 1) {
@@ -536,8 +536,8 @@ int far FUN_A57CE(int p)
         while (done == 0 && r == 1) {
             r = FUN_50200(5, &c, &a, &b, &d, &e, "Move Fortress");
             if (r == 1) {
-                if (g_9CBC[c].f_0F == g_9CC8->f_00 && g_9CC8->f_01 == g_9CBC[c].f_10 &&
-                    g_9CC8->f_02 == g_9CBC[c].f_11) {
+                if (city_list[c].x == g_9CC8->f_00 && g_9CC8->f_01 == city_list[c].y &&
+                    g_9CC8->f_02 == city_list[c].plane) {
                     FUN_08C3F("message", 0, g_C7FC, 0x21, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
@@ -549,26 +549,26 @@ int far FUN_A57CE(int p)
         r = FUN_E0F89(5, &c, 0x1C, p);
     }
     if (r == 1) {
-        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+        if (p == 0 || city_list[c].owner == 0 ||
             (g_BDB8 == 1 &&
-             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_B7148(c, 0x1C, p);
         }
         if (g_9CC8[p].f_00 == wizard_records[p].summoning_circle_x && g_9CC8[p].f_01 == wizard_records[p].summoning_circle_y &&
             g_9CC8[p].f_02 == wizard_records[p].summoning_circle_plane) {
-            wizard_records[p].summoning_circle_x = g_9CBC[c].f_0F;
-            wizard_records[p].summoning_circle_y = g_9CBC[c].f_10;
-            wizard_records[p].summoning_circle_plane = g_9CBC[c].f_11;
+            wizard_records[p].summoning_circle_x = city_list[c].x;
+            wizard_records[p].summoning_circle_y = city_list[c].y;
+            wizard_records[p].summoning_circle_plane = city_list[c].plane;
         }
-        g_9CC8[p].f_00 = g_9CBC[c].f_0F;
-        g_9CC8[p].f_01 = g_9CBC[c].f_10;
-        g_9CC8[p].f_02 = g_9CBC[c].f_11;
-        wizard_records[p].capital_race = g_9CBC[c].f_0E;
-        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+        g_9CC8[p].f_00 = city_list[c].x;
+        g_9CC8[p].f_01 = city_list[c].y;
+        g_9CC8[p].f_02 = city_list[c].plane;
+        wizard_records[p].capital_race = city_list[c].race;
+        if (p == 0 || city_list[c].owner == 0 ||
             (g_BDB8 == 1 &&
-             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1C, p);
             FUN_07CF0(g_998E);
@@ -593,33 +593,33 @@ int far FUN_A5B60(int p)
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Earthquake");
     else r = FUN_E0F89(6, &c, 0x1A, p);
     if (r == 1) {
-        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+        if (p == 0 || city_list[c].owner == 0 ||
             (g_BDB8 == 1 &&
-             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             g_C9F0 = 1;
             FUN_4A5D0();
             FUN_07CC2(g_998E);
             FUN_B7148(c, 0x1A, p);
         }
-        pop = g_9CBC[c].f_14;
+        pop = city_list[c].population;
         FUN_A5DDF(c, &count, list);
-        left = g_9CBC[c].f_14;
-        g_9CBC[c].f_14 = pop;
+        left = city_list[c].population;
+        city_list[c].population = pop;
         FUN_A33CE(p, 0x1A, c);
-        if (p == 0 || g_9CBC[c].f_12 == 0 ||
+        if (p == 0 || city_list[c].owner == 0 ||
             (g_BDB8 == 1 &&
-             g_9CB0[g_9CBC[c].f_11][g_9CBC[c].f_10][g_9CBC[c].f_0F] != 0 &&
+             g_9CB0[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1A, p);
             FUN_07CF0(g_998E);
         }
-        g_9CBC[c].f_14 = left;
+        city_list[c].population = left;
         g_C306 = 1;
-        g_C304 = g_9CBC[c].f_0F;
-        g_C302 = g_9CBC[c].f_10;
-        g_C300 = g_9CBC[c].f_11;
-        FUN_7DAF0(g_9CBC[c].f_12, count, list);
+        g_C304 = city_list[c].x;
+        g_C302 = city_list[c].y;
+        g_C300 = city_list[c].plane;
+        FUN_7DAF0(city_list[c].owner, count, list);
     }
     return r;
 }
@@ -662,7 +662,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     for (i = 0; i < 36; i++) {
         if (a[i] > 0) k++;
     }
-    if (g_9CBC[c].f_12 == 0) {
+    if (city_list[c].owner == 0) {
         for (j = 0; j < 36; j++) {
             if (a[j] > 0 && g_9B42 < 20) {
                 g_9B44[g_9B42].f_00 = c;
@@ -726,7 +726,7 @@ void far FUN_A6061(int p)
     }
     for (i = 0; i < g_BD94; i++) {
         n = 0;
-        if (g_9CBC[i].f_12 == p) {
+        if (city_list[i].owner == p) {
             FUN_4533A(i, &count, units);
             for (k = 0; k < count; k++) {
                 FUN_8EAB9(units[k], battle_units);
@@ -745,7 +745,7 @@ void far FUN_A6061(int p)
             }
             for (k = 0; k < 36; k++) a[k] = 0;
             FUN_3E6F2(i, 0, 5, a);
-            if (g_9CBC[i].f_12 == 0) {
+            if (city_list[i].owner == 0) {
                 for (j = 0; j < 36; j++) {
                     if (a[j] > 0 && g_9B42 < 20) {
                         g_9B44[g_9B42].f_00 = i;
@@ -756,9 +756,9 @@ void far FUN_A6061(int p)
             }
         }
         g_C306 = 1;
-        g_C304 = g_9CBC[i].f_0F;
-        g_C302 = g_9CBC[i].f_10;
-        g_C300 = g_9CBC[i].f_11;
+        g_C304 = city_list[i].x;
+        g_C302 = city_list[i].y;
+        g_C300 = city_list[i].plane;
         FUN_7DAF0(p, n, list);
     }
     FUN_24A57();

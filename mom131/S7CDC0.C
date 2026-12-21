@@ -149,7 +149,7 @@ void far FUN_7D1A1(void)
     }
     value = 0;
     for (i = 0; i < g_BD94; i++)
-        if (g_9CBC[i].f_12 == g_BD8C) value = value + g_9CBC[i].f_14;
+        if (city_list[i].owner == g_BD8C) value = value + city_list[i].population;
     itoa(value, g_BFBA, 10);
     strcpy(g_BFBC, g_BFBA);
     strcat(g_BFBC, space);

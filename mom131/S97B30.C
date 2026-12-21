@@ -1,5 +1,5 @@
 /*
-   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in g_9CBC it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
+   FUN_97B30: adds record g_BD92 to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a g_9CC8 entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by FUN_9761F; for src < -1 f_0E is g_1D74[abs(src) - 1]; on success counts g_BD92 up and returns 1.
    FUN_9801A: returns the least n for which 2 + 4 + ... + 2n reaches player p's long at wizard_records offset 0x25E, plus 10 if p's f_6E is positive.
    FUN_9807C: returns player p's cost for a spell: spell_data f_1A, times 3/2 for realms 0/3 if any player has wizard_records f_482[1] positive, times 5 for f_18 of 0/2/3 unless flag is set, then reduced by FUN_98189's percentage.
    FUN_98189: returns player p's percentage bonus for a spell: 10 per wizard_records f_5A count above 7 for the spell's realm (spell_data f_17, none for realm 5), plus 15 for realms 0/1/2 with f_67/f_68/f_66, 50 for f_75 with f_15 == 11, 25 for f_73 with f_15 == 0, and 25 for realm 5 with f_72.
@@ -46,23 +46,23 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
     unit_list[g_BD92].f_10 = 0;
     unit_list[g_BD92].road_turns_left = -1;
     if (src >= 0 && src < 2000) {
-        if (g_9CBC[src].f_1F[5] == 1 || g_9CBC[src].f_1F[5] == 0)
+        if (city_list[src].buildings[5] == 1 || city_list[src].buildings[5] == 0)
             unit_list[g_BD92].experience = g_1D74[1];
-        if (g_9CBC[src].f_1F[7] == 1 || g_9CBC[src].f_1F[7] == 0)
+        if (city_list[src].buildings[7] == 1 || city_list[src].buildings[7] == 0)
             unit_list[g_BD92].experience = g_1D74[2];
-        if ((signed char)g_9CBC[src].f_43[0x18] > 0)
+        if ((signed char)city_list[src].city_spells[0x18] > 0)
             unit_list[g_BD92].experience = g_1D74[3];
         unit_list[g_BD92].mutations = FUN_ED297(src);
         if (unit_types[type].abilities & 0x20) {
-            g_9CBC[src].f_14 = g_9CBC[src].f_14 - 1;
-            if (g_9CBC[src].f_14 == 0) {
-                g_9CBC[src].f_18 = 3;
-                if (g_9CBC[src].f_12 < g_BD9C) {
+            city_list[src].population = city_list[src].population - 1;
+            if (city_list[src].population == 0) {
+                city_list[src].population_tens = 3;
+                if (city_list[src].owner < g_BD9C) {
                     for (i = 0; i < g_BD9C; i++) {
-                        if (g_9CBC[src].f_0F == g_9CC8[i].f_00
-                            && g_9CBC[src].f_10 == g_9CC8[i].f_01
-                            && g_9CBC[src].f_11 == g_9CC8[i].f_02) {
-                            g_9CBC[src].f_14 = g_9CBC[src].f_14 + 1;
+                        if (city_list[src].x == g_9CC8[i].f_00
+                            && city_list[src].y == g_9CC8[i].f_01
+                            && city_list[src].plane == g_9CC8[i].f_02) {
+                            city_list[src].population = city_list[src].population + 1;
                             if (i == 0) {
                                 FUN_08C3F("message", 0, g_C7FC, 0xB, 1, 0x96);
                                 FUN_CF636(g_C7FC);

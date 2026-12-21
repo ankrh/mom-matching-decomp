@@ -210,9 +210,9 @@ int far FUN_6911D(int a, int b)
         if (unit_types[unit_list[i].unit_type].abilities & 0x20) continue;
         if (unit_types[unit_list[i].unit_type].construction >= 1) continue;
         for (k = 0; k < g_BD94 && !found; k++) {
-            if (g_9CBC[k].f_12 != a) continue;
-            if (unit_list[i].plane == g_9CBC[k].f_11 || unit_list[i].in_tower == 1) {
-                dist = FUN_10A48(unit_list[i].x, unit_list[i].y, g_9CBC[k].f_0F, g_9CBC[k].f_10, 60);
+            if (city_list[k].owner != a) continue;
+            if (unit_list[i].plane == city_list[k].plane || unit_list[i].in_tower == 1) {
+                dist = FUN_10A48(unit_list[i].x, unit_list[i].y, city_list[k].x, city_list[k].y, 60);
                 if (dist < 3) {
                     unit = k;
                     found = 1;

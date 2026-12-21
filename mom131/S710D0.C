@@ -5,7 +5,7 @@
    FUN_719EF: moves a player's stack of units along a path (g_C6E0, g_C668), animating each step
    on the map when it can be seen and calling FUN_7216E for contacts at each square.
    FUN_7216E: for a player at (x, y, plane), finds the other players' units (unit_list) and
-   cities (g_9CBC) within range, marks each pair of players as having met (wizard_records f_128), calls
+   cities (city_list) within range, marks each pair of players as having met (wizard_records f_128), calls
    FUN_103D1 on each city in range, and returns the index of the last unit found, or -1.
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, g_9CC0 sites or other players' cities stand, and as 2 where an own
@@ -480,19 +480,19 @@ int far FUN_7216E(int a, int x, int y, int plane, int range)
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_12 == a)
+        if (city_list[i].owner == a)
             continue;
-        if (g_9CBC[i].f_12 == 5)
+        if (city_list[i].owner == 5)
             continue;
-        if (g_9CBC[i].f_11 != plane && g_9CBC[i].f_11 != 2)
+        if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
-        dist = FUN_10A48(x, y, g_9CBC[i].f_0F, g_9CBC[i].f_10, 60);
+        dist = FUN_10A48(x, y, city_list[i].x, city_list[i].y, 60);
         if (dist > lim && dist > 3)
             continue;
-        FUN_103D1(a, &g_9CBC[i].f_1A);
-        if (a != g_BD8C && g_9CBC[i].f_12 != g_BD8C) {
-            wizard_records[a].contacted[g_9CBC[i].f_12] = 1;
-            wizard_records[g_9CBC[i].f_12].contacted[a] = 1;
+        FUN_103D1(a, &city_list[i].known_to_wizards);
+        if (a != g_BD8C && city_list[i].owner != g_BD8C) {
+            wizard_records[a].contacted[city_list[i].owner] = 1;
+            wizard_records[city_list[i].owner].contacted[a] = 1;
         }
     }
     return found;
@@ -599,11 +599,11 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
         }
     }
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_11 == plane && g_9CBC[i].f_12 != player) {
-            if (g_9CBC[i].f_10 == y && g_9CBC[i].f_0F == x)
+        if (city_list[i].plane == plane && city_list[i].owner != player) {
+            if (city_list[i].y == y && city_list[i].x == x)
                 ;
             else
-                map[g_9CBC[i].f_10][g_9CBC[i].f_0F] = -1;
+                map[city_list[i].y][city_list[i].x] = -1;
         }
     }
 }

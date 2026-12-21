@@ -125,16 +125,16 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         id = id - 1000;
                         switch (g_C164) {
                         case 5:
-                            if (g_9CBC[id].f_12 == g_BD8C)
+                            if (city_list[id].owner == g_BD8C)
                                 ok = 1;
                             break;
                         case 6:
-                            if (g_9CBC[id].f_12 != g_BD8C)
+                            if (city_list[id].owner != g_BD8C)
                                 ok = 1;
                             break;
                         case 0:
                         case 1:
-                            if (g_9CBC[id].f_12 == g_BD8C) {
+                            if (city_list[id].owner == g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
@@ -144,7 +144,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             break;
                         case 2:
                         case 3:
-                            if (g_9CBC[id].f_12 != g_BD8C) {
+                            if (city_list[id].owner != g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0) {
                                     id = list[0];
@@ -292,21 +292,21 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                     id = id - 1000;
                     switch (g_C164) {
                     case 5:
-                        if (g_9CBC[id].f_12 == g_BD8C)
+                        if (city_list[id].owner == g_BD8C)
                             ok = 1;
                         break;
                     case 6:
-                        if (g_9CBC[id].f_12 != g_BD8C)
+                        if (city_list[id].owner != g_BD8C)
                             ok = 1;
                         break;
                     case 0:
                     case 1:
-                        if (g_9CBC[id].f_12 == g_BD8C)
+                        if (city_list[id].owner == g_BD8C)
                             ok = 1;
                         break;
                     case 2:
                     case 3:
-                        if (g_9CBC[id].f_12 != g_BD8C)
+                        if (city_list[id].owner != g_BD8C)
                             ok = 1;
                         break;
                     }
@@ -570,16 +570,16 @@ void far FUN_50F0A(void)
                         id = id - 1000;
                         switch (g_C164) {
                         case 5:
-                            if (g_9CBC[id].f_12 == g_BD8C)
+                            if (city_list[id].owner == g_BD8C)
                                 spell_target_mouse_regions[i].cursor = g_C16C;
                             break;
                         case 6:
-                            if (g_9CBC[id].f_12 != g_BD8C)
+                            if (city_list[id].owner != g_BD8C)
                                 spell_target_mouse_regions[i].cursor = g_C16C;
                             break;
                         case 0:
                         case 1:
-                            if (g_9CBC[id].f_12 == g_BD8C) {
+                            if (city_list[id].owner == g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = g_C16C;
@@ -587,7 +587,7 @@ void far FUN_50F0A(void)
                             break;
                         case 2:
                         case 3:
-                            if (g_9CBC[id].f_12 != g_BD8C) {
+                            if (city_list[id].owner != g_BD8C) {
                                 FUN_4533A(id, &count, list);
                                 if (count > 0)
                                     spell_target_mouse_regions[i].cursor = g_C16C;

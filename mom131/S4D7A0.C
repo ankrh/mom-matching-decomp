@@ -8,7 +8,7 @@
  * FUN_4DA0B: unless g_9442 is -2 or the current unit (unit_list[g_999E[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the g_9442 counter mod 8, and once it passes 3 (or is -1 over an empty g_964C cell) draws the first g_999E entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * FUN_4DB8C stores its arguments in g_C11E and g_C11C.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
- * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then g_9CBC entries with a g_9CB0 flag as index + 1000.
+ * FUN_4DCE7 fills the 12x10 g_964C view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a g_9CB0 flag as index + 1000.
  * FUN_4E10C adds visible g_9CCC entries on the given plane to the g_964C view grid as index + 1100, wrapping x by 60.
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
@@ -264,18 +264,18 @@ void far FUN_4DCE7(int p1, int p2, int plane)
     }
 
     for (i = 0; i < g_BD94; i++) {
-        if (g_9CBC[i].f_11 != plane && g_9CBC[i].f_11 != 2)
+        if (city_list[i].plane != plane && city_list[i].plane != 2)
             continue;
-        if (g_9CB0[g_9CBC[i].f_11][g_9CBC[i].f_10][g_9CBC[i].f_0F] == 0)
+        if (g_9CB0[city_list[i].plane][city_list[i].y][city_list[i].x] == 0)
             continue;
-        y = g_9CBC[i].f_10;
+        y = city_list[i].y;
         if (y < p2)
             continue;
         if (p2 + 10 <= y)
             continue;
         found = 0;
-        y = g_9CBC[i].f_10 - p2;
-        x = g_9CBC[i].f_0F;
+        y = city_list[i].y - p2;
+        x = city_list[i].x;
         if (x >= p1 && p1 + 12 > x) {
             x -= p1;
             found = 1;

@@ -1,6 +1,6 @@
 /*
  * FUN_61010: shows event g_C2E6 (if it concerns player g_BD8C or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.
- * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from g_9CBC/g_9136/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
+ * FUN_6118C: loads event message record (g_C2E6-1)*7+g_C2E8 of EVENTMSG into g_C2EC and expands its 0x80-0x94 codes (names from city_list/g_9136/wizard_records records, numbers, "no", " thousand", plural "s") into g_C2EE.
  * FUN_61475: randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.
  * FUN_615C4: searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.
  */
@@ -66,19 +66,19 @@ void far FUN_6118C(void)
         g_C2EE[out] = g_C2EC[in];
         switch ((unsigned char)g_C2EE[out]) {
         case 0x80:
-            FUN_08211(g_C2EE + out, 0, &g_9CBC[g_C2E4]);
+            FUN_08211(g_C2EE + out, 0, &city_list[g_C2E4]);
             out = strlen(g_C2EE);
             break;
         case 0x8B:
-            strcpy(g_C2EE + out, g_0156[g_9CBC[g_C2E4].f_13]);
+            strcpy(g_C2EE + out, g_0156[city_list[g_C2E4].size]);
             out = strlen(g_C2EE);
             break;
         case 0x81:
-            FUN_08211(g_C2EE + out, 0, &g_9CBC[g_C2E2]);
+            FUN_08211(g_C2EE + out, 0, &city_list[g_C2E2]);
             out = strlen(g_C2EE);
             break;
         case 0x82:
-            strcpy(g_C2EE + out, g_0156[g_9CBC[g_C2E2].f_13]);
+            strcpy(g_C2EE + out, g_0156[city_list[g_C2E2].size]);
             out = strlen(g_C2EE);
             break;
         case 0x8C:
@@ -217,9 +217,9 @@ int far FUN_615C4(int player)
     index = FUN_0FFA8(g_BD94) - 1;
     found = -1;
     for (count = 0; count < g_BD94 && found == -1; count++) {
-        if (g_9CBC[index].f_12 == player)
+        if (city_list[index].owner == player)
             found = index;
-        if (found != -1 && g_9CE0[wizard_records[player].capital_race][g_9CBC[index].f_0E] > 1)
+        if (found != -1 && g_9CE0[wizard_records[player].capital_race][city_list[index].race] > 1)
             found = -1;
         index = (index + 1) % g_BD94;
     }

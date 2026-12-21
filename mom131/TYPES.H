@@ -285,30 +285,30 @@ struct s_1D86 {
     int f_14;
     int f_16;
 };
-struct s_9CBC {
+struct City_Data {
     char pad0[0x0E];
-    char f_0E;
-    char f_0F, f_10, f_11, f_12;
-    char f_13;
-    signed char f_14;
-    signed char f_15;
-    char f_16;
+    char race;
+    char x, y, plane, owner;    /* the last is a wizard index, 5 neutral */
+    char size;                      /* 0 outpost .. 5 capital */
+    signed char population;               /* in thousands; 0 for an outpost */
+    signed char farmers;
+    char sold_building;                      /* 1 once a building is sold this turn */
     char pad17;
-    int f_18;
-    char f_1A;
+    int population_tens;                       /* tens of people beyond the thousands; 100 adds a thousand */
+    char known_to_wizards;                      /* one bit per wizard that knows of the city */
     char pad1B;
-    int f_1C;
-    char f_1E;
-    signed char f_1F[0x43 - 0x1F];
-    unsigned char f_43[0x5D - 0x43];
-    unsigned char f_5D;
-    int f_5E;
-    unsigned char f_60;
-    unsigned char f_61;
-    unsigned char f_62;
-    unsigned char f_63;
-    unsigned char f_64;
-    char f_65[0x72 - 0x65];
+    int producing;                       /* building index, unit type + 100, or -4 for the computer to choose */
+    char num_buildings;
+    signed char buildings[0x43 - 0x1F]; /* per building: -1 none, 0 replaced, 1 built, 2 sold this turn */
+    unsigned char city_spells[0x5D - 0x43]; /* per city spell: 0 none, else its caster's wizard index + 1 */
+    unsigned char production;             /* per turn */
+    int production_accumulated;                       /* toward the building or unit under way */
+    unsigned char gold;             /* per turn */
+    unsigned char maintenance;             /* per turn, the upkeep of what is built */
+    unsigned char power;             /* per turn */
+    unsigned char research;             /* per turn */
+    unsigned char food;             /* per turn */
+    char road_connections[0x72 - 0x65];         /* one bit per city joined to this one by road */
 };
 struct s_9CA4 {
     char f_0[40][60];

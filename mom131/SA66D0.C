@@ -2,19 +2,19 @@
    FUN_A66D0: fills three ints for record n of unit_types by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
    FUN_A6741: for each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
    FUN_A697D: for each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
-   FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each g_9CBC unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
+   FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(FUN_B207C(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
-   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two g_9CBC units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls FUN_A33CE on the noted units; returns ok.
+   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls FUN_A33CE on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, wizard_records[0].f_482[22] > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
-   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two g_9CBC units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
+   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or g_BDB8 1 and g_9CB0 set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores g_BD86/g_BD8A/g_BD88; returns ok.
-   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose g_9CBC f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
+   FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or g_BDB8 1, g_9CB0 set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8C53: clears the 0x800000 f_18 flag of every city (unit_list) owned by player.
-   FUN_A8CC9: clears g_9CBC record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
+   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets g_9C8E to 3.
    FUN_A8E11: for each wizard i below g_BD9C other than 0 and player, with wizard_records[i] f_128[player] set to 1, lowers its f_152[player] by 25 (to no less than -100), copies it to player's f_152[i], and clears both f_4B0 entries between them.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(g_998E).
  */
@@ -167,8 +167,8 @@ int far FUN_A6BD1(int player)
     }
     if (ok == 1) {
         for (i = 0; i < g_BD94; i++) {
-            if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
-                ok = FUN_A4AEA(0xBB, i, player, (g_9CBC[i].f_12 == 0 || player == 0) ? 1 : 0);
+            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+                ok = FUN_A4AEA(0xBB, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
             }
         }
     }
@@ -464,19 +464,19 @@ int far FUN_A7607(int player)
     if (ok == 1) {
         count = 0;
         for (i = 0; i < g_BD94 && stop == 0; i++) {
-            if ((abs(g_9CBC[i].f_0F - x) <= 2 || abs(g_9CBC[i].f_0F - x) >= 0x3A) &&
-                abs(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
+            if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
+                abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
                 list[count] = i;
-                if (g_9CBC[i].f_12 == 0) {
+                if (city_list[i].owner == 0) {
                     stop = 1;
                 }
                 count++;
             }
-            if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
-                ok = FUN_A4AEA(0x62, i, player, (g_9CBC[i].f_12 == 0 || player == 0) ? 1 : 0);
+            if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+                ok = FUN_A4AEA(0x62, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
                     FUN_3E6F2(i, 0, 0xF, found);
-                    if (g_9CBC[i].f_12 == 0) {
+                    if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
                             if (found[j] > 0 && g_9B42 < 20) {
                                 g_9B44[g_9B42].f_00 = x;
@@ -641,16 +641,16 @@ int far FUN_A8017(int player)
     }
     count = 0;
     for (i = 0; i < g_BD94; i++) {
-        if ((abs(g_9CBC[i].f_0F - x) <= 2 || abs(g_9CBC[i].f_0F - x) >= 0x3A) &&
-            abs(g_9CBC[i].f_10 - y) <= 2 && g_9CBC[i].f_11 == p) {
+        if ((abs(city_list[i].x - x) <= 2 || abs(city_list[i].x - x) >= 0x3A) &&
+            abs(city_list[i].y - y) <= 2 && city_list[i].plane == p) {
             list[count] = i;
-            if (g_9CBC[i].f_12 == 0) {
+            if (city_list[i].owner == 0) {
                 stop = 1;
             }
             count++;
         }
-        if (g_9CBC[i].f_0F == x && g_9CBC[i].f_10 == y && g_9CBC[i].f_11 == p) {
-            ok = FUN_A4AEA(0x55, i, player, (g_9CBC[i].f_12 == 0 || player == 0) ? 1 : 0);
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
+            ok = FUN_A4AEA(0x55, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
         }
     }
     if (ok == 1) {
@@ -838,11 +838,11 @@ int far FUN_A889C(int player)
         while (done == 0 && ok == 1) {
             ok = FUN_50200(5, &city, &v2, &v3, &v4, &v5, "Spell Ward");
             if (ok == 1) {
-                if (((signed char far *)g_9CBC[city].f_43)[9] > 0 &&
-                    ((signed char far *)g_9CBC[city].f_43)[10] > 0 &&
-                    ((signed char far *)g_9CBC[city].f_43)[11] > 0 &&
-                    ((signed char far *)g_9CBC[city].f_43)[12] > 0 &&
-                    ((signed char far *)g_9CBC[city].f_43)[13] > 0) {
+                if (((signed char far *)city_list[city].city_spells)[9] > 0 &&
+                    ((signed char far *)city_list[city].city_spells)[10] > 0 &&
+                    ((signed char far *)city_list[city].city_spells)[11] > 0 &&
+                    ((signed char far *)city_list[city].city_spells)[12] > 0 &&
+                    ((signed char far *)city_list[city].city_spells)[13] > 0) {
                     FUN_08C3F("message", 0, g_C7FC, 0x2C, 1, 0x96);
                     FUN_CF636(g_C7FC);
                 } else {
@@ -851,27 +851,27 @@ int far FUN_A889C(int player)
                         kinds[i] = -1;
                     }
                     n = 0;
-                    if (g_9CBC[city].f_43[9] == 0) {
+                    if (city_list[city].city_spells[9] == 0) {
                         list[n] = names[0];
                         kinds[n] = 0;
                         n++;
                     }
-                    if (g_9CBC[city].f_43[10] == 0) {
+                    if (city_list[city].city_spells[10] == 0) {
                         list[n] = names[1];
                         kinds[n] = 1;
                         n++;
                     }
-                    if (g_9CBC[city].f_43[11] == 0) {
+                    if (city_list[city].city_spells[11] == 0) {
                         list[n] = names[2];
                         kinds[n] = 2;
                         n++;
                     }
-                    if (g_9CBC[city].f_43[12] == 0) {
+                    if (city_list[city].city_spells[12] == 0) {
                         list[n] = names[3];
                         kinds[n] = 3;
                         n++;
                     }
-                    if (g_9CBC[city].f_43[13] == 0) {
+                    if (city_list[city].city_spells[13] == 0) {
                         list[n] = names[4];
                         kinds[n] = 4;
                         n++;
@@ -889,14 +889,14 @@ int far FUN_A889C(int player)
         choice += 9;
     }
     if (ok == 1) {
-        if (player == 0 || g_9CBC[city].f_12 == 0 ||
-            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && wizard_records[0].enchantments[22] > 0)) {
+        if (player == 0 || city_list[city].owner == 0 ||
+            (g_BDB8 == 1 && g_9CB0[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
             FUN_B7148(city, 0x48, player);
         }
-        fp = g_9CBC[city].f_43;
+        fp = city_list[city].city_spells;
         fp[choice] = player + 1;
-        if (player == 0 || g_9CBC[city].f_12 == 0 ||
-            (g_BDB8 == 1 && g_9CB0[g_9CBC[city].f_11][g_9CBC[city].f_10][g_9CBC[city].f_0F] && wizard_records[0].enchantments[22] > 0)) {
+        if (player == 0 || city_list[city].owner == 0 ||
+            (g_BDB8 == 1 && g_9CB0[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(city, 0x48, player);
         }
     }
@@ -920,13 +920,13 @@ void far FUN_A8CC9(int n)
     int wx;
     int x;
 
-    g_9CBC[n].f_43[1] = 0;
-    g_9CBC[n].f_43[3] = 0;
-    g_9CBC[n].f_43[4] = 0;
-    g_9CBC[n].f_43[7] = 0;
-    g_9CBC[n].f_43[5] = 0;
-    p = g_9CBC[n].f_11;
-    for (x = g_9CBC[n].f_0F - 2; x <= g_9CBC[n].f_0F + 2; x++) {
+    city_list[n].city_spells[1] = 0;
+    city_list[n].city_spells[3] = 0;
+    city_list[n].city_spells[4] = 0;
+    city_list[n].city_spells[7] = 0;
+    city_list[n].city_spells[5] = 0;
+    p = city_list[n].plane;
+    for (x = city_list[n].x - 2; x <= city_list[n].x + 2; x++) {
         if (x < 0) {
             wx = x + 60;
         } else if (x > 60) {
@@ -934,7 +934,7 @@ void far FUN_A8CC9(int n)
         } else {
             wx = x;
         }
-        for (y = g_9CBC[n].f_10 - 2; y <= g_9CBC[n].f_10 + 2; y++) {
+        for (y = city_list[n].y - 2; y <= city_list[n].y + 2; y++) {
             if (y < 0 || y > 40) continue;
             if (FUN_EDAF6(wx, y, p)) {
                 FUN_EC810(wx, y, p);
