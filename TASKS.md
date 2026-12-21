@@ -9,11 +9,6 @@ The rest in this order: each starts when the one before it is done, unless it sa
 
 ## Readability (AGENTS.md: Names)
 
-- **UNCONTORT** Undo the forms written only to make the bytes match (AGENTS.md: Purpose): a global
-  reached through a base inside another one, a string named where a literal says it, a wrong or
-  punned type, two names for one global, a bare expression statement and the like. An instrument
-  lists the candidates in each file; each fix is verified, and a form the compiler needs for the
-  bytes keeps a comment saying so. Before NAMES-DATA, since such forms shape declarations and types.
 - **NAMES-DATA** Name the data before the code: `TYPES.H`'s record types and fields and the globals,
   from evidence outside the code first (the save-file layout as MoMwiki and the save editors give
   it, the LBX file and strings a table is loaded from or printed with), and give fields the types
