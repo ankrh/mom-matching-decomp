@@ -1506,6 +1506,7 @@
     {"file": "SCAAF0.C", "routine": "_FUN_CB742", "target": "0xCB742"},
     {"file": "SCAAF0.C", "routine": "_FUN_CB787", "target": "0xCB787"},
     {"file": "SCAAF0.C", "routine": "_FUN_CCA7A", "target": "0xCCA7A"},
+    {"file": "SCAAF0.C", "routine": "_FUN_CCACF", "target": "0xCCACF"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC30", "target": "0xCDC30"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC35", "target": "0xCDC35"},
     {"file": "SCDC30.C", "routine": "_FUN_CDC3A", "target": "0xCDC3A"},

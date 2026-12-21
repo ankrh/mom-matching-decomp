@@ -4,6 +4,7 @@
  * FUN_CB742: tests whether a nonzero index selects value 2 in a wizard's f_264 array.
  * FUN_CB787: counts entries equal to 2 in a wizard's f_264 array.
  * FUN_CCA7A: lists other wizards whose f_49E entry is at least 2 and f_4B0 entry is zero.
+ * FUN_CCACF: finds the plane and area with nonzero g_90FA and the lowest g_90F2 below 10000.
  */
 #include "MOM.H"
 int far FUN_CAAF0(int p1, int p2)
@@ -146,9 +147,24 @@ void far FUN_CCA7A(int p1)
     }
 }
 
-void far FUN_CCACF(void)
+int far FUN_CCACF(int *p1, int *p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int best, min;
+    register int plane, i, selected;
+    best = -1;
+    selected = -1;
+    min = 10000;
+    for (plane = 0; plane < 2; plane++)
+        for (i = 0; i < 60; i++)
+            if (g_90FA[plane][i] != 0 && g_90F2[plane][i] < min) {
+                best = i;
+                selected = plane;
+                min = g_90F2[plane][i];
+            }
+    *p1 = best;
+    *p2 = selected;
+    if (selected != -1) return 1;
+    return 0;
 }
 
 int far FUN_CCB59(int p1, int p2, int p3)
