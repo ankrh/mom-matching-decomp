@@ -2461,6 +2461,7 @@ int far FUN_51C9B(int);
 int far FUN_51D11(int);
 int far FUN_51D4D(int);
 int far FUN_51DB8(int);
+int far FUN_51F32(int);
 int far FUN_51E11(int);
 void far FUN_58D6D(int, int *);
 int far FUN_61F20(int, int, int);

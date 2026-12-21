@@ -11,6 +11,7 @@
  * FUN_51E11: returns whether an active unit's computed f_2C has any flag in 0x30000 set.
  * FUN_51E69: returns whether the unit's computed or stored flags have 0x8000 set, or its type has f_1E flag 0x40.
  * FUN_51F04: returns whether the unit's f_18 has flag 0x2000 set.
+ * FUN_51F32: returns whether an active unit's computed f_2C has flag 0x10000000 set.
  */
 #include "MOM.H"
 void far FUN_51540(int * p1)
@@ -224,9 +225,17 @@ int far FUN_51F04(int p1)
     return 0;
 }
 
-void far FUN_51F32(void)
+int far FUN_51F32(int p1)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0);
+    long flags;
+    register int unit;
+
+    unit = p1;
+    if (g_9EC2[unit].f_06 != -1) {
+        flags = FUN_8DBD0(unit, g_9226);
+        if (g_9226->f_2C & 0x10000000L) return 1;
+    }
+    return 0;
 }
 
 void far FUN_51F8A(void)
