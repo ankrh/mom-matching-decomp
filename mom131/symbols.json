@@ -3844,7 +3844,7 @@
   "g_D152": {"WIZARDS.EXE": "ds:0xD152"},
   "combat_missiles": {"WIZARDS.EXE": "ds:0xD154"},
   "g_D158": {"WIZARDS.EXE": "ds:0xD158"},
-  "g_D15A": {"WIZARDS.EXE": "ds:0xD15A"},
+  "combat_draw_entries": {"WIZARDS.EXE": "ds:0xD15A"},
   "g_D15E": {"WIZARDS.EXE": "ds:0xD15E"},
   "g_D160": {"WIZARDS.EXE": "ds:0xD160"},
   "g_D188": {"WIZARDS.EXE": "ds:0xD188"},

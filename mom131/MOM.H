@@ -3095,7 +3095,7 @@ extern int g_CC2E[];
 /* SD5A00.C */
 extern unsigned char g_D280[];
 extern int g_D27E, g_D27C, g_D18C[][8], g_D18A, g_D188, g_D160[], g_D15E;
-extern struct s_D15A far *g_D15A;
+extern struct Combat_Draw_Entry far *combat_draw_entries;
 extern int g_D158;
 extern struct Combat_Missile far *combat_missiles;
 extern int g_D152;

@@ -642,21 +642,21 @@ struct Combat_Missile {
     int progress;   /* percent of the way from start to target, 10 to 100 */
     int facing;   /* 0-7, the way it flies, from the start-to-target angle */
 };
-struct s_D15A {
-    int f_00;
-    int f_02;
-    int f_04;
-    int f_06;
-    int f_08;
-    int f_0A;
-    int f_0C;
-    int f_0E;
-    int f_10;
-    int f_12;
-    int f_14;
-    int f_16;
-    int f_18;
-    long f_1A;
+struct Combat_Draw_Entry {
+    int x;
+    int y;
+    int picture;     /* for a unit figure, its g_C550 index */
+    int frame;     /* for a unit figure, 1 while it walks, instead */
+    int anchor_y;     /* pixels up from the point to the image's top */
+    int anchor_x;     /* pixels left from the point to the image's left edge */
+    int kind;     /* 0 still, 1 unit figure, 2 cycling (g_7090), 3 missile (g_7086), 4 recoloured decoration */
+    int owner;
+    int facing;     /* 0-7, from the start to the target tile */
+    int enchantment_outline;
+    int moving;
+    int hit_frame;     /* step of the g_CFBC hit animation: below 0 not begun, 3 figure gone */
+    int hit_severity;     /* g_CFBC index, 0 none */
+    long sort_key;    /* draw order, from the tile and in-tile position */
 };
 struct s_E8AC {
     int f_00;
