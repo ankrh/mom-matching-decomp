@@ -2716,7 +2716,7 @@ extern struct s_9BE8 g_9BE8[];
 extern char g_9BE6;
 extern struct s_9B96 g_9B96[];
 extern signed char g_9B94;
-extern struct s_9B44 g_9B44[];
+extern struct Destroyed_Building destroyed_buildings[];
 extern char g_9B42;
 extern struct Production_Report production_reports[];
 extern signed char g_9AF0;

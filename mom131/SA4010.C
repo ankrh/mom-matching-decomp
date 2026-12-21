@@ -13,7 +13,7 @@
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, FUN_A33CE.
    FUN_A48A2: sets bit 0x20 in g_9CB4 on a random half of the tiles within 2 of city c (x
    wrapping) that fail FUN_ED6A5, hits FUN_4533A's first unit with FUN_A40CE(.., 0x77), fills 36
-   counts via FUN_3E6F2, queues the nonzero ones in g_9B44 (up to 20) unless f_12, returns how many.
+   counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
@@ -245,8 +245,8 @@ int far FUN_A48A2(int c)
     if (city_list[c].owner == 0) {
         for (j = 0; j < 36; j++) {
             if (a[j] > 0 && g_9B42 < 20) {
-                g_9B44[g_9B42].f_00 = c;
-                g_9B44[g_9B42].f_02 = a[j];
+                destroyed_buildings[g_9B42].city = c;
+                destroyed_buildings[g_9B42].building = a[j];
                 g_9B42++;
             }
         }
@@ -665,8 +665,8 @@ int far FUN_A5DDF(int c, int *count, int *list)
     if (city_list[c].owner == 0) {
         for (j = 0; j < 36; j++) {
             if (a[j] > 0 && g_9B42 < 20) {
-                g_9B44[g_9B42].f_00 = c;
-                g_9B44[g_9B42].f_02 = a[j];
+                destroyed_buildings[g_9B42].city = c;
+                destroyed_buildings[g_9B42].building = a[j];
                 g_9B42++;
             }
         }
@@ -748,8 +748,8 @@ void far FUN_A6061(int p)
             if (city_list[i].owner == 0) {
                 for (j = 0; j < 36; j++) {
                     if (a[j] > 0 && g_9B42 < 20) {
-                        g_9B44[g_9B42].f_00 = i;
-                        g_9B44[g_9B42].f_02 = a[j];
+                        destroyed_buildings[g_9B42].city = i;
+                        destroyed_buildings[g_9B42].building = a[j];
                         g_9B42++;
                     }
                 }

@@ -4,9 +4,9 @@
    FUN_ABC11: like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.
    FUN_ABD91: runs FUN_A41C0 on up to 5 random records of city_list[arg]'s FUN_4533A list, passes
    the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to g_9BE8 (f_03 = 110)
-   and FUN_3E6F2's positive counts to g_9B44.
+   and FUN_3E6F2's positive counts to destroyed_buildings.
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
-   with f_12 == 0 to g_9B44, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
+   with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to g_9BE8.
    FUN_AC22E: clears f_11 of each unit_list record FUN_4533A lists for an entry, unless its f_05's
    unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
@@ -206,8 +206,8 @@ void far FUN_ABD91(int arg)
     if (city_list[arg].owner == 0) {
         for (k = 0; k < 36; k++) {
             if (arr[k] > 0 && g_9B42 < 20) {
-                g_9B44[g_9B42].f_00 = arg;
-                g_9B44[g_9B42].f_02 = arr[k];
+                destroyed_buildings[g_9B42].city = arg;
+                destroyed_buildings[g_9B42].building = arr[k];
                 g_9B42++;
             }
         }
@@ -242,8 +242,8 @@ void far FUN_ABFDD(int arg)
         if (city_list[i].owner == 0) {
             for (j = 0; j < 36; j++) {
                 if (list[j] > 0 && g_9B42 < 20) {
-                    g_9B44[g_9B42].f_00 = i;
-                    g_9B44[g_9B42].f_02 = list[j];
+                    destroyed_buildings[g_9B42].city = i;
+                    destroyed_buildings[g_9B42].building = list[j];
                     g_9B42++;
                 }
             }

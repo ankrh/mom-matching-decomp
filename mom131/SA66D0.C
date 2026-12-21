@@ -7,7 +7,7 @@
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls FUN_4E9B0 and FUN_BFDD2 on each tile of the 12x10 view at g_BD8A,g_BD88 (x wrapping at 60, rows past 39 skipped); returns the pick result.
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(FUN_B207C(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its g_9CDC terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and g_BDBC is 1; restores g_BD8A/g_BD88/g_BD86 if moved; returns ok.
-   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in g_9B44; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls FUN_A33CE on the noted units; returns ok.
+   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its g_9CDC terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls FUN_A33CE on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its g_9CB8 low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or g_BDB8 1, wizard_records[0].f_482[22] > 0 and g_9CB0 set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
    FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its g_9CDC terrain % 0x2FA is 0xA8-0xAA, its g_9CB4 bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's g_9CB4 bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls FUN_A33CE on the noted units; restores g_BD8A/g_BD88/g_BD86; returns ok.
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
@@ -479,8 +479,8 @@ int far FUN_A7607(int player)
                     if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
                             if (found[j] > 0 && g_9B42 < 20) {
-                                g_9B44[g_9B42].f_00 = x;
-                                g_9B44[g_9B42].f_02 = found[j];
+                                destroyed_buildings[g_9B42].city = x;
+                                destroyed_buildings[g_9B42].building = found[j];
                                 g_9B42++;
                             }
                         }

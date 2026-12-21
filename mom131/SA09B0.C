@@ -4,7 +4,7 @@
    FUN_A09F7: calls FUN_4A5D0 and loads three Scroll resources into g_C9D0, g_C9CE and g_C9CC.
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at g_C9D8 + g_C9DC, section by section (random
-   events from g_9998, then the g_9B96, g_9BE8, g_9C39, g_9C4E, g_9B44, g_9C63, g_9C78 and
+   events from g_9998, then the g_9B96, g_9BE8, g_9C39, g_9C4E, destroyed_buildings, g_9C63, g_9C78 and
    g_9C8C logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
  */
 #include "MOM.H"
@@ -324,9 +324,9 @@ void far FUN_A1129(int show_empty)
         FUN_0C6BD(1, txt);
         FUN_0C662(2);
         for (i = 0; i < g_9B42; i++) {
-            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[g_9B44[i].f_00]);
+            x2 = DRAW_UNIT(0x46, g_C9D8 + g_C9DC + y, &city_list[destroyed_buildings[i].city]);
             x2 = DRAW_TEXT(x2 + 1, g_C9D8 + g_C9DC + y, " has lost its ");
-            x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &building_data[g_9B44[i].f_02]);
+            x2 = DRAW_UNIT(x2 + 1, g_C9D8 + g_C9DC + y, &building_data[destroyed_buildings[i].building]);
             y += 7;
         }
         y += 2;

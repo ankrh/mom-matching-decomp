@@ -262,10 +262,10 @@ struct Combat_Map {
     signed char city_enchantments[26];         /* the city's, owner + 1 or 0 */
     char pad1598[0x15F8 - 0x1598];
 };
-struct s_9B44 {
-    char f_00;
+struct Destroyed_Building {
+    char city;
     char pad1;
-    int f_02;
+    int building;
 };
 struct s_9B96 {
     int f_00;

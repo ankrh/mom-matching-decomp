@@ -34,7 +34,7 @@ char g_9ADC[20];
 signed char g_9AF0;
 struct Production_Report production_reports[20];
 char g_9B42;
-struct s_9B44 g_9B44[20];
+struct Destroyed_Building destroyed_buildings[20];
 signed char g_9B94;
 struct s_9B96 g_9B96[20];
 char g_9BE6;
