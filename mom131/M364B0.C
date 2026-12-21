@@ -6,7 +6,8 @@
    FUN_M38026(plane): converts g_9CDC map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
    FUN_M38F59(plane, x, y): gathers the nonzero g_9CD0 region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region g_M9040++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
    * FUN_C5229 selects a random city name, retrying names already in use.
-   * FUN_M3EE54 builds two block grids for a map plane. */
+   * FUN_M3EE54 builds two block grids for a map plane.
+   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each g_9CCC record; joins each square's regions on both planes and sets it to 0xA2 there. */
 #include "MOM.H"
 void far FUN_M364B0(void)
 {
@@ -34,8 +35,34 @@ void far FUN_M367F4(void)
 
 void far FUN_M36BC5(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
+    int x, y, dist, tries;
+    int i, n;
+    dist = 10;
+    for (n = 0; n < 6; n++) {
+    retry:
+        tries++;
+        if (tries > 500) {
+            tries = 450;
+            dist--;
+        }
+        x = FUN_0FFA8(54) + 2;
+        y = FUN_0FFA8(34) + 2;
+        if (g_9CDC[0][y][x] == 0 && g_9CDC[1][y][x] == 0 && FUN_0FFA8(40) > 1)
+            goto retry;
+        for (i = 0; i < n; i++)
+            if (FUN_10A48(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01, 60) < dist)
+                goto retry;
+        for (i = 0; i < 30; i++)
+            if (FUN_10A48(x, y, g_9CCC[i].f_00, g_9CCC[i].f_01, 60) < 4)
+                goto retry;
+        g_9CC4[n].f_00 = x;
+        g_9CC4[n].f_01 = y;
+        g_9CC4[n].f_02 = -1;
+        FUN_M38F59(0, x, y);
+        FUN_M38F59(1, x, y);
+        g_9CDC[0][y][x] = 0xA2;
+        g_9CDC[1][y][x] = 0xA2;
+    }
 }
 
 void far FUN_M36D7F(void)
@@ -355,7 +382,6 @@ void far FUN_M3A177(void)
 
 void far FUN_M3A1F7(void)
 {
-    "TERRTYPE";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
