@@ -19,7 +19,7 @@
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads g_998E's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
    g_C4FE, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
-   FUN_7AF70: allocates the buffers g_D148, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
+   FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
    FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
    FUN_831CB for g_BD8C + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
@@ -488,9 +488,9 @@ void far FUN_7A50E(int unit)
     f50 = battle_units[unit].enchantment_outline;
     f60 = battle_units[unit].picture_effect;
     if (battle_units[unit].always_animated == 1) {
-        mode = g_7096;
+        mode = animated_unit_frame;
     } else if (battle_units[unit].moving == 1) {
-        mode = (battle_units[unit].f_62 == 1) ? g_7096 : g_7094;
+        mode = (battle_units[unit].f_62 == 1) ? animated_unit_frame : walk_frame;
     } else {
         mode = 1;
     }
@@ -759,7 +759,7 @@ void far FUN_7AF70(void)
 {
     register int i;
 
-    g_D148 = FUN_07AD2(0x1F8);
+    combat_move_costs = FUN_07AD2(0x1F8);
     combat_path_costs = FUN_07B09(0x1F8);
     combat_path_from_cells = FUN_07B09(0x3F0);
     combat_path_x = FUN_07B09(0x3C);

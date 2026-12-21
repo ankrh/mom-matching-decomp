@@ -55,7 +55,7 @@ void far FUN_858B0(void)
             mouse_tile_shown = 1;
             mouse_tile_x = x;
             mouse_tile_y = y;
-            g_7080 = (g_7080 + 1) % 3;
+            tile_cursor_frame = (tile_cursor_frame + 1) % 3;
             unit = g_C524[y][x];
             g_C58A = unit;
             if (battle_units[unit].owner != 0) {
@@ -85,7 +85,7 @@ void far FUN_858B0(void)
             combat_mouse_region->cursor = 2;
     }
     if (spell_target_mode == 30) {
-        for (i = 0; i < g_D152; i++) {
+        for (i = 0; i < num_vortexes; i++) {
             if (vortexes[i].x == x && vortexes[i].y == y)
                 combat_mouse_region->cursor = 2;
         }
@@ -209,7 +209,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                 done = 1;
             } else {
                 if (spell_target_mode == 30) {
-                    for (i = 0; i < g_D152; i++) {
+                    for (i = 0; i < num_vortexes; i++) {
                         if (vortexes[i].x == *px && vortexes[i].y == *py)
                             done = 1;
                     }
@@ -506,29 +506,29 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
                   battle_units[target].x, battle_units[target].y, fig);
     else
         FUN_F2BC2(battle_units[unit].figures, 1, battle_units[unit].x, battle_units[unit].y, x, y, fig);
-    g_7086 = 0;
+    missile_frame = 0;
     g_7084 = 0;
     if (width != -1)
         FUN_2467B(width);
     for (i = 0; i < 100; i += step) {
         if (i + step > 99) {
-            g_7086 = 4;
+            missile_frame = 4;
             g_7084 = 4;
             if (target != 99)
                 FUN_9EE85(target, arg);
         } else {
-            g_7086 = (g_7086 + 1) % 3;
+            missile_frame = (missile_frame + 1) % 3;
             g_7084 = (g_7084 + 1) % 3;
         }
         FUN_767A0();
         FUN_06DC3();
-        for (j = 0; j < g_D158; j++) {
+        for (j = 0; j < num_combat_missiles; j++) {
             combat_missiles[j].progress += step;
             if (combat_missiles[j].progress > 100)
                 combat_missiles[j].progress = 100;
         }
     }
-    g_D158 = 0;
+    num_combat_missiles = 0;
     if (target != 99)
         FUN_9EFB5(target);
     if (sound_effects == 1)

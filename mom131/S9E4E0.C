@@ -1,11 +1,11 @@
 /*
    FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
    equal to the given value and FUN_9BB03 true, or 0 if there is none.
-   FUN_9E544: sets to 0xFF g_D148 grid cells from combat_map's 4x4 f_1558 flags and byte 0x1586
+   FUN_9E544: sets to 0xFF combat_move_costs grid cells from combat_map's 4x4 f_1558 flags and byte 0x1586
    (the ring around the block if FUN_9EFE3 of the unit, else the block cells) unless the
    unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
    FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
-   block at rows 10-13, columns 5-8 of the 21-byte-row grid at g_D148.
+   block at rows 10-13, columns 5-8 of the 21-byte-row grid at combat_move_costs.
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
    and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
@@ -25,7 +25,7 @@
    FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
-   f_0D, 0 if value <= 0), filling g_D160[20] with FUN_0FFA8(4) - 1.
+   f_0D, 0 if value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
    FUN_9EFB5: clears fields 0x4E and 0x58 of a battle_units record.
    FUN_9EFE3: returns 1 if a battle_units record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
    FUN_9F046: returns 1 if combat_map f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
@@ -73,20 +73,20 @@ void far FUN_9E544(int unit)
 
     if (combat_map->city_walls == 1) {
         if (combat_map->wall_sections[0][0] == 1) {
-            g_D148[10 * 21 + 5] = 0xFF;
+            combat_move_costs[10 * 21 + 5] = 0xFF;
         }
         if (combat_map->wall_sections[0][3] == 1) {
-            g_D148[10 * 21 + 8] = 0xFF;
+            combat_move_costs[10 * 21 + 8] = 0xFF;
         }
         if (combat_map->wall_sections[3][0] == 1) {
-            g_D148[13 * 21 + 5] = 0xFF;
+            combat_move_costs[13 * 21 + 5] = 0xFF;
         }
         if (combat_map->wall_sections[3][3] == 1) {
-            g_D148[13 * 21 + 8] = 0xFF;
+            combat_move_costs[13 * 21 + 8] = 0xFF;
         }
     }
     if (combat_map->structure != 2) {
-        g_D148[11 * 21 + 6] = 0xFF;
+        combat_move_costs[11 * 21 + 6] = 0xFF;
     }
     if ((battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
@@ -99,28 +99,28 @@ void far FUN_9E544(int unit)
                     }
                     if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
                         if (i == 0) {
-                            g_D148[(j + 10) * 21 + 4] = 0xFF;
+                            combat_move_costs[(j + 10) * 21 + 4] = 0xFF;
                             if (j == 0) {
-                                g_D148[9 * 21 + 4] = 0xFF;
+                                combat_move_costs[9 * 21 + 4] = 0xFF;
                             }
                             if (j == 3) {
-                                g_D148[14 * 21 + 4] = 0xFF;
+                                combat_move_costs[14 * 21 + 4] = 0xFF;
                             }
                         }
                         if (j == 0) {
-                            g_D148[9 * 21 + 5 + i] = 0xFF;
+                            combat_move_costs[9 * 21 + 5 + i] = 0xFF;
                         }
                         if (i == 3) {
-                            g_D148[(j + 10) * 21 + 9] = 0xFF;
+                            combat_move_costs[(j + 10) * 21 + 9] = 0xFF;
                             if (j == 0) {
-                                g_D148[9 * 21 + 9] = 0xFF;
+                                combat_move_costs[9 * 21 + 9] = 0xFF;
                             }
                             if (j == 3) {
-                                g_D148[14 * 21 + 9] = 0xFF;
+                                combat_move_costs[14 * 21 + 9] = 0xFF;
                             }
                         }
                         if (j == 3) {
-                            g_D148[14 * 21 + 5 + i] = 0xFF;
+                            combat_move_costs[14 * 21 + 5 + i] = 0xFF;
                         }
                     }
                 }
@@ -132,7 +132,7 @@ void far FUN_9E544(int unit)
                         continue;
                     }
                     if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
-                        g_D148[(j + 10) * 21 + i + 5] = 0xFF;
+                        combat_move_costs[(j + 10) * 21 + i + 5] = 0xFF;
                     }
                 }
             }
@@ -143,7 +143,7 @@ void far FUN_9E544(int unit)
         && !FUN_9EFE3(unit)) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                g_D148[(j + 10) * 21 + i + 5] = 0xFF;
+                combat_move_costs[(j + 10) * 21 + i + 5] = 0xFF;
             }
         }
     }
@@ -156,28 +156,28 @@ void far FUN_9E81B(void)
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
             if (i == 0) {
-                g_D148[(j + 10) * 21 + 4] = 0xFF;
+                combat_move_costs[(j + 10) * 21 + 4] = 0xFF;
                 if (j == 0) {
-                    g_D148[9 * 21 + 4] = 0xFF;
+                    combat_move_costs[9 * 21 + 4] = 0xFF;
                 }
                 if (j == 3) {
-                    g_D148[14 * 21 + 4] = 0xFF;
+                    combat_move_costs[14 * 21 + 4] = 0xFF;
                 }
             }
             if (j == 0) {
-                g_D148[9 * 21 + 5 + i] = 0xFF;
+                combat_move_costs[9 * 21 + 5 + i] = 0xFF;
             }
             if (i == 3) {
-                g_D148[(j + 10) * 21 + 9] = 0xFF;
+                combat_move_costs[(j + 10) * 21 + 9] = 0xFF;
                 if (j == 0) {
-                    g_D148[9 * 21 + 9] = 0xFF;
+                    combat_move_costs[9 * 21 + 9] = 0xFF;
                 }
                 if (j == 3) {
-                    g_D148[14 * 21 + 9] = 0xFF;
+                    combat_move_costs[14 * 21 + 9] = 0xFF;
                 }
             }
             if (j == 3) {
-                g_D148[14 * 21 + 5 + i] = 0xFF;
+                combat_move_costs[14 * 21 + 5 + i] = 0xFF;
             }
         }
     }
@@ -370,7 +370,7 @@ void far FUN_9EE85(int unit, int value)
         }
     }
     for (i = 0; i < 20; i++) {
-        g_D160[i] = FUN_0FFA8(4) - 1;
+        figure_hit_frames[i] = FUN_0FFA8(4) - 1;
     }
     battle_units[unit].figures_hit = count;
     battle_units[unit].hit_severity = rate;

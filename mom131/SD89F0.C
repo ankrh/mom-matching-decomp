@@ -1,7 +1,7 @@
 /*
  * FUN_D89F0: gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell
  *            (x, y, plane) set, a kind from the FUN_ED62B..FUN_ED9BC tests and the bit-8 mask of
- *            the 3x3 square_flags cells around it, reseeds from the cell and, unless g_709C, calls FUN_D8FC8.
+ *            the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls FUN_D8FC8.
  * FUN_D8FC8: sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells
  *            with f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e)
  *            and the tile, cost and decoration grids through the routines below.
@@ -146,10 +146,10 @@ void far FUN_D89F0(int x, int y, int plane)
         e = 2;
     else if (FUN_ED904(x, y, plane) == 1) {
         e = 4;
-        g_706E = 0;
+        city_walls_style = 0;
     } else if (FUN_ED95D(x, y, plane) == 1) {
         e = 3;
-        g_706E = 0;
+        city_walls_style = 0;
     } else if (FUN_EDA0F(x, y, plane) == 1 || FUN_EDA5A(x, y, plane) == 1)
         e = 1;
     else if (FUN_ECC94(x, y, plane) == 1)
@@ -161,13 +161,13 @@ void far FUN_D89F0(int x, int y, int plane)
     if (a == 6)
         e = 6;
     if (plane == 1)
-        g_706E = 1;
+        city_walls_style = 1;
     saved = FUN_0FF59();
     FUN_0FF48((long)x * y * (plane + 5) + 10039);
     FUN_F2710(e, plane);
-    if (g_709C == 0)
+    if (skip_combat_map_build == 0)
         FUN_D8FC8(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
-    g_D152 = 0;
+    num_vortexes = 0;
     FUN_0FF48(saved);
     FUN_F2840();
 }

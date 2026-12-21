@@ -706,7 +706,7 @@ struct Combat_Draw_Entry {
     int frame;     /* for a unit figure, 1 while it walks, instead */
     int anchor_y;     /* pixels up from the point to the image's top */
     int anchor_x;     /* pixels left from the point to the image's left edge */
-    int kind;     /* 0 still, 1 unit figure, 2 cycling (g_7090), 3 missile (g_7086), 4 recoloured decoration */
+    int kind;     /* 0 still, 1 unit figure, 2 cycling (combat_spell_frame), 3 missile (missile_frame), 4 recoloured decoration */
     int owner;
     int facing;     /* 0-7, from the start to the target tile */
     int enchantment_outline;

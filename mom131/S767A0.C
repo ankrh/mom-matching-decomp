@@ -168,21 +168,21 @@ void far FUN_767A0(void)
     } else {
         FUN_76D57();
     }
-    g_7088 = g_7088 + 1;
-    if (g_7088 > 5) {
-        g_7088 = 0;
+    vortex_frame = vortex_frame + 1;
+    if (vortex_frame > 5) {
+        vortex_frame = 0;
     }
-    g_708A = g_708A + 1;
-    if (g_708A > 7) {
-        g_708A = 0;
+    tile_spell_frame = tile_spell_frame + 1;
+    if (tile_spell_frame > 7) {
+        tile_spell_frame = 0;
     }
-    g_7080 = g_7080 + 1;
-    if (g_7080 > 2) {
-        g_7080 = 0;
+    tile_cursor_frame = tile_cursor_frame + 1;
+    if (tile_cursor_frame > 2) {
+        tile_cursor_frame = 0;
     }
-    g_707A = g_707A + 1;
-    if (g_707A > 4) {
-        g_707A = 0;
+    mud_frame = mud_frame + 1;
+    if (mud_frame > 4) {
+        mud_frame = 0;
     }
 }
 void far FUN_76D57(void)
@@ -234,7 +234,7 @@ void far FUN_76D57(void)
     } else {
         FUN_13D2C(vortex_picture, 1);
         FUN_13BBB(vortex_picture, g_998C);
-        FUN_13D2C(vortex_picture, g_7088);
+        FUN_13D2C(vortex_picture, vortex_frame);
         x = 0x52;
         y = 0xAA;
         FUN_16368(g_998C, &left, &top, &width, &height);

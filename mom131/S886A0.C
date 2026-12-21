@@ -280,12 +280,12 @@ int far FUN_89505(int unit, int *x, int *y)
     FUN_6CB64(unit);
     for (i = 0; i < g_C588; i++) {
         if (battle_units[unit].target_idx == i)
-            g_D148[battle_units[i].y * 21 + battle_units[i].x] = 2;
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 2;
         else if (battle_units[i].status == 0)
-            g_D148[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
-    for (i = 0; i < g_D152; i++)
-        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
     for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
@@ -326,8 +326,8 @@ void far FUN_8972C(int player)
     if (player == g_C584) {
         if (ai_defend_walls == 1) {
             blockers = 0;
-            if (g_D152 > 0) {
-                for (i = 0; i < g_D152; i++) {
+            if (num_vortexes > 0) {
+                for (i = 0; i < num_vortexes; i++) {
                     if (vortexes[i].owner == g_C586)
                         blockers++;
                 }
@@ -606,17 +606,17 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
     FUN_6CB64(unit);
     for (i = 0; i < g_C588; i++) {
         if (i != target && battle_units[i].status == 0)
-            g_D148[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
     FUN_9E544(unit);
     if (battle_units[unit].owner == g_C584 && ai_defend_walls == 1
         && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
-    for (i = 0; i < g_D152; i++)
-        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
-    if (((target > -1 && g_D148[y * 21 + x] == 0xFF) || target == -1)
+    if (((target > -1 && combat_move_costs[y * 21 + x] == 0xFF) || target == -1)
         && battle_units[unit].owner == g_C586) {
         best = 999;
         for (try_x = 5; try_x < 9; try_x++) {
@@ -664,15 +664,15 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
     FUN_6CB64(unit);
     for (i = 0; i < g_C588; i++) {
         if (i != target && battle_units[i].status == 0)
-            g_D148[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
+            combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
     FUN_9E544(unit);
     if (battle_units[unit].owner == g_C584 && ai_defend_walls == 1
         && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
         && FUN_9EFE3(unit) == 1)
         FUN_9E81B();
-    for (i = 0; i < g_D152; i++)
-        g_D148[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
+    for (i = 0; i < num_vortexes; i++)
+        combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
     if (combat_path_length == 0)
         return 0;

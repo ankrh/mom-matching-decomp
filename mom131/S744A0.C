@@ -468,7 +468,7 @@ void far FUN_755BB(void)
             mouse_tile_shown = 1;
             mouse_tile_x = tx;
             mouse_tile_y = ty;
-            g_7080 = (g_7080 + 1) % 3;
+            tile_cursor_frame = (tile_cursor_frame + 1) % 3;
             target = g_C524[ty][tx];
             dist_x = abs(tx - battle_units[g_C582].x);
             dist_y = abs(ty - battle_units[g_C582].y);
@@ -487,7 +487,7 @@ void far FUN_755BB(void)
             mouse_tile_shown = 1;
             mouse_tile_x = tx;
             mouse_tile_y = ty;
-            g_7080 = (g_7080 + 1) % 3;
+            tile_cursor_frame = (tile_cursor_frame + 1) % 3;
             target = g_C524[ty][tx];
             g_C58A = target;
             if (g_C406 == 1 && g_C432 == 0) {

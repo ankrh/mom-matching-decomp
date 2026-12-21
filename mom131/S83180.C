@@ -445,7 +445,7 @@ int far FUN_846C8(int spell)
         return 1;
     if (spell <= 0)
         return 0;
-    if (spell == 0x69 && g_D152 == 10) {
+    if (spell == 0x69 && num_vortexes == 10) {
         FUN_08C3F("message", 0, message_buffer, 0x4c, 1, 0x96);
         FUN_CF622(message_buffer);
         ret = 1;

@@ -601,7 +601,7 @@ void far FUN_396EF(void)
     register int j;
     for (i = 0; i < 15; i++)
         for (j = 0; j < 8; j++)
-            g_D18C[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, picture_space);
+            missile_pictures[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, picture_space);
     vortex_picture = FUN_08283("CMBMAGIC", 120, picture_space);
     for (i = 0; i < 5; i++)
         hit_pictures[i + 1] = FUN_08283("CMBTCITY", i + 24, picture_space);
@@ -621,8 +621,8 @@ void far FUN_396EF(void)
     combat_fallen_temple_picture = FUN_08283("CMBTCITY", 121, picture_space);
     combat_nature_node_picture = FUN_08283("CMBTCITY", 65, picture_space);
     combat_sorcery_node_picture = FUN_08283("CMBTCITY", 66, picture_space);
-    g_D18A = FUN_08283("CMBTCITY", 67, picture_space);
-    g_D188 = FUN_08283("CMBTCITY", 68, picture_space);
+    mouse_tile_cursor_picture = FUN_08283("CMBTCITY", 67, picture_space);
+    active_tile_cursor_picture = FUN_08283("CMBTCITY", 68, picture_space);
     mud_picture = FUN_08283("CMBTCITY", 118, picture_space);
     floating_island_picture = FUN_08283("CMBTCITY", 117, picture_space);
     flying_fortress_pictures[0] = FUN_08283("CMBTCITY", 113, picture_space);

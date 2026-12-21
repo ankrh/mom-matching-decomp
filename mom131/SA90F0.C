@@ -112,14 +112,14 @@ void far FUN_A90F0(int c, int d)
         }
     }
 
-    for (i = 0; i < g_D152; i++) {
+    for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].owner != side) {
             chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
-                FUN_101C2(i, vortexes, 12, g_D152);
+                FUN_101C2(i, vortexes, 12, num_vortexes);
                 i--;
-                g_D152--;
+                num_vortexes--;
             }
         }
     }
@@ -228,15 +228,15 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     side = c > 19 ? c - 20 : battle_units[u].owner;
     other = side == g_C586 ? g_C584 : g_C586;
 
-    for (i = 0; i < g_D152; i++) {
+    for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x != x) continue;
         if (vortexes[i].y != y) continue;
         chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
         chance = 250L * d / chance;
         if (FUN_0FFA8(250) <= chance) {
-            FUN_101C2(i, vortexes, 12, g_D152);
+            FUN_101C2(i, vortexes, 12, num_vortexes);
             i--;
-            g_D152--;
+            num_vortexes--;
         }
     }
 
