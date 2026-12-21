@@ -2990,7 +2990,7 @@ extern int g_C79A;
 extern int g_C7A8, g_C7A6, g_C7A4, g_C7A2, g_C7A0, g_C79E, g_C79C;
 /* S799B0.C */
 extern int g_C7E6, g_C7E4;
-extern struct s_C7C8 *g_C7C8[];
+extern struct Combat_Effect *combat_effects[];
 extern int g_C7C6, g_C7C4, g_C7C2, g_C7C0, g_C7BE, g_C7BC, g_C7BA, g_C7B8;
 extern signed char g_C7B6, g_C7B5, g_C7B4;
 extern int g_C7B2, g_C7B0, g_C7AA[];

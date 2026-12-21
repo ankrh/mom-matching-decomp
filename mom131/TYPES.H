@@ -580,10 +580,10 @@ struct Spell_Book_Page {
     signed char num_spells;
     char pad1D;
 };
-struct s_C7C8 {
-    int f_00;
-    int f_02;
-    char f_04[1];
+struct Combat_Effect {
+    int picture;   /* COMPIX.LBX image; -1 for an empty slot */
+    int help_entry;   /* record of HELP.LBX entry 2 to show */
+    char name[0x1A];
 };
 struct Building_Type {
     char pad0[0x14];

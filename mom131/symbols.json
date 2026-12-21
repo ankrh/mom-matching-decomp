@@ -3490,7 +3490,7 @@
   "g_C7C2": {"WIZARDS.EXE": "ds:0xC7C2"},
   "g_C7C4": {"WIZARDS.EXE": "ds:0xC7C4"},
   "g_C7C6": {"WIZARDS.EXE": "ds:0xC7C6"},
-  "g_C7C8": {"WIZARDS.EXE": "ds:0xC7C8"},
+  "combat_effects": {"WIZARDS.EXE": "ds:0xC7C8"},
   "g_C7E4": {"WIZARDS.EXE": "ds:0xC7E4"},
   "g_C7E6": {"WIZARDS.EXE": "ds:0xC7E6"},
   "g_C7E8": {"WIZARDS.EXE": "ds:0xC7E8"},
