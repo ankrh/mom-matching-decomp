@@ -10,6 +10,7 @@
    FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
    FUN_07D1E: checks space and initializes a new block header after the given segment.
    FUN_07DE7: reads index 8 and sets index 10 to 1 for the given argument.
+   FUN_07E1C: checks space and initializes a new block header at the current position.
    FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
    FUN_07F20: returns a far pointer with the given segment and offset zero.
    FUN_07F43: combines a segment word and offset word into a long value.
@@ -144,7 +145,21 @@ void far FUN_07DE7(int p1)
 
 int far FUN_07E1C(int p1, int p2)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int value = p1;
+    register unsigned size = p2;
+    int next;
+    size = size + 1;
+    if (!FUN_07A02(value))
+        FUN_07F93(3, size);
+    if (FUN_07EED(value) < size)
+        FUN_07F93(2, size - FUN_07EED(value));
+    next = FUN_07A3D(value, 10) + value;
+    FUN_07A7D(value, 10, FUN_07A3D(value, 10) + size);
+    FUN_07A7D(next, 4, 0x12fa);
+    FUN_07A7D(next, 6, 0x4ecf);
+    FUN_07A7D(next, 8, size - 1);
+    FUN_07A7D(next, 10, 1);
+    return next + 1;
 }
 
 unsigned far FUN_07EED(int p1)
