@@ -1,64 +1,64 @@
 /*
    FUN_23F14: seeks an open file's 6-byte index entries for the pair (b, a), reads the record it
-   points to (a size word, then the rest) into the buffer g_E8E8 and returns that buffer, or 0.
+   points to (a size word, then the rest) into the buffer timbre_buffer and returns that buffer, or 0.
    FUN_23FD3: starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks
-   types 4/5), sets mode g_82BE, applies optional port/IRQ/DMA overrides, reports failures through
-   FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in g_E908 and returns 1.
+   types 4/5), sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
+   FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and returns 1.
    FUN_2467B: plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors
-   9..16): in mode 2 (g_82BE) its type 1 starts it through FUN_232CC and feeds it entries read
-   from file g_E908, its type 2 goes through g_82B0; mode 1 plays type 2 only; returns 1 if off.
-   FUN_249D8: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, clamps its argument to
-   0..100 and passes it with g_82AE and g_82B2 to FUN_23326 (the original returns no value there).
-   FUN_24A20: returns 0 if g_82AC is clear or g_82B2 is -2, else FUN_2331A(g_82AE, g_82B2).
-   FUN_24A57: returns 0 if g_82AC is clear; otherwise, unless g_82B2 is -2, calls FUN_23326(g_82AE,
-   g_82B2, 0, 1000) when FUN_23314(g_82AE, g_82B2) is 1, then calls FUN_2329C(g_82B0) if g_82B0
-   is not -1 and g_82AA is positive (the original returns no value on that path).
-   FUN_24ABB: returns 2 if g_82AC is clear or g_82BE is below 2, else FUN_23314(g_82AE, g_82B2).
-   FUN_24AEF: returns 0 if g_82AC, g_82A8 or g_82BE is clear; unless g_82A8 is 1 or g_82B2 is -2,
-   calls FUN_23308(g_82AE, g_82B2) when FUN_23314 gives 1, then FUN_232D2, and sets g_82B2 to -2
-   (its tests of g_82B0 and g_82AA have empty bodies; the original returns no value there).
-   FUN_24B6C: calls FUN_22D28("") when g_82AC is set and g_82A8 or g_82AA is nonzero, then
-   sets g_82AE and g_82B0 to -1 and clears g_82AC.
-   FUN_24BA4: sets g_82BE by mode: 0 calls FUN_24AEF and clears it if g_82A8 is set; 1 calls
-   FUN_24AEF and sets it to 1 if g_82A8 is set and g_82AA positive, else 0; 2 sets it to 2, 1 or
-   0 as g_82A8 is above 1, 1 or neither.
+   9..16): in mode 2 (playback_mode) its type 1 starts it through FUN_232CC and feeds it entries read
+   from file timbre_file_name, its type 2 goes through digi_driver_handle; mode 1 plays type 2 only; returns 1 if off.
+   FUN_249D8: returns 0 if sound_initialized is clear; otherwise, unless music_sequence is -2, clamps its argument to
+   0..100 and passes it with music_driver_handle and music_sequence to FUN_23326 (the original returns no value there).
+   FUN_24A20: returns 0 if sound_initialized is clear or music_sequence is -2, else FUN_2331A(music_driver_handle, music_sequence).
+   FUN_24A57: returns 0 if sound_initialized is clear; otherwise, unless music_sequence is -2, calls FUN_23326(music_driver_handle,
+   music_sequence, 0, 1000) when FUN_23314(music_driver_handle, music_sequence) is 1, then calls FUN_2329C(digi_driver_handle) if digi_driver_handle
+   is not -1 and digi_driver is positive (the original returns no value on that path).
+   FUN_24ABB: returns 2 if sound_initialized is clear or playback_mode is below 2, else FUN_23314(music_driver_handle, music_sequence).
+   FUN_24AEF: returns 0 if sound_initialized, music_driver or playback_mode is clear; unless music_driver is 1 or music_sequence is -2,
+   calls FUN_23308(music_driver_handle, music_sequence) when FUN_23314 gives 1, then FUN_232D2, and sets music_sequence to -2
+   (its tests of digi_driver_handle and digi_driver have empty bodies; the original returns no value there).
+   FUN_24B6C: calls FUN_22D28("") when sound_initialized is set and music_driver or digi_driver is nonzero, then
+   sets music_driver_handle and digi_driver_handle to -1 and clears sound_initialized.
+   FUN_24BA4: sets playback_mode by mode: 0 calls FUN_24AEF and clears it if music_driver is set; 1 calls
+   FUN_24AEF and sets it to 1 if music_driver is set and digi_driver positive, else 0; 2 sets it to 2, 1 or
+   0 as music_driver is above 1, 1 or neither.
    FUN_24C1B: parses the BLASTER environment variable, storing each A, I, D and T setting (hex for
-   A, decimal for the rest, per g_82C0/g_82C6) through g_82CE; returns 0 if it is missing, empty
-   or has no T, else the T value g_E8CA capped at 4.
+   A, decimal for the rest, per blaster_setting_letters/blaster_setting_bases) through blaster_settings; returns 0 if it is missing, empty
+   or has no T, else the T value blaster_type capped at 4.
  */
 #include "MOM.H"
-unsigned g_E8B0;
+unsigned timbre_size;
 char g_E8B2[12];
-int g_E8BE;
-int g_E8C0;
-int g_E8C2;
+int blaster_io_port;
+int blaster_irq;
+int blaster_dma_channel;
 char g_E8C4[6];
-int g_E8CA;
+int blaster_type;             /* the BLASTER T setting, capped at 4 */
 struct Timbre_Entry timbre_entry;
-char g_E8D2[22];
-int far *g_E8E8;
-int far *g_E8EC;
-int far *g_E8F0;
-int far *g_E8F4;
-struct Driver_Description far *g_E8F8;
+char timbre_file_suffix[22];
+int far *timbre_buffer;
+int far *cur_timbre;
+int far *digi_driver_image;
+int far *music_driver_image;
+struct Driver_Description far *digi_driver_description;
 struct Driver_Description far *music_driver_description;
-int far *g_E900;
-int far *g_E904;
-char g_E908[16];
-int g_E918;
-int g_82A8 = 0;
-int g_82AA = 0;
-int g_82AC = 0;
-int g_82AE = -1;
-int g_82B0 = -1;
-int g_82B2 = -2;
+int far *sound_data;
+int far *music_data;
+char timbre_file_name[16];
+int timbre_file;
+int music_driver = 0;         /* SNDDRV.LBX driver number; 0 none, 1 none but digitised sound */
+int digi_driver = 0;         /* SNDDRV.LBX driver number; 0 none */
+int sound_initialized = 0;
+int music_driver_handle = -1;        /* -1 none */
+int digi_driver_handle = -1;        /* -1 none */
+int music_sequence = -2;        /* -2 none */
 char g_82B4[2] = {-2, -1};
-long g_82B6 = 0;
+long sequence_state_table = 0;
 char g_82BA[4] = {0, 0, 0, 0};
-int g_82BE = 0;
-char g_82C0[6] = "AIDT\000";
-int g_82C6[4] = {16, 10, 10, 10};
-int *g_82CE[4] = {&g_E8BE, &g_E8C0, &g_E8C2, &g_E8CA};
+int playback_mode = 0;         /* 0 silent, 1 digitised sound only, 2 music and digitised sound */
+char blaster_setting_letters[6] = "AIDT\000";
+int blaster_setting_bases[4] = {16, 10, 10, 10};   /* number base of each setting */
+int *blaster_settings[4] = {&blaster_io_port, &blaster_irq, &blaster_dma_channel, &blaster_type};
 
 int far *far FUN_23F14(int handle, int b, int a)
 {
@@ -74,10 +74,10 @@ int far *far FUN_23F14(int handle, int b, int a)
         }
     } while (timbre_entry.bank != b || timbre_entry.patch != a);
     FUN_09476(handle, timbre_entry.offset, 0, 0);
-    ((void (far *)())FUN_09418)((int)&g_E8B0, 0, 2, 1, handle, 0);
-    *g_E8E8 = g_E8B0;
-    ((void (far *)())FUN_09418)(g_E8E8 + 1, g_E8B0 - 2, 1, handle);
-    return g_E8E8;
+    ((void (far *)())FUN_09418)((int)&timbre_size, 0, 2, 1, handle, 0);
+    *timbre_buffer = timbre_size;
+    ((void (far *)())FUN_09418)(timbre_buffer + 1, timbre_size - 2, 1, handle);
+    return timbre_buffer;
 }
 
 int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,
@@ -111,9 +111,9 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     set1 = 0;
     set2 = 0;
     unused;     /* BCC drops a never-named local; the frame keeps this one's word at bp-0xC */
-    g_82A8 = drv;
-    g_82AA = drv2;
-    if (g_82AC != 0) {
+    music_driver = drv;
+    digi_driver = drv2;
+    if (sound_initialized != 0) {
         return 1;
     }
     if (x1 != -1 || y1 != -1 || z1 != -1) {
@@ -129,88 +129,88 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         newZ2 = z2;
     }
     if (drv == 0 && drv2 == 0) {
-        g_82BE = 0;
+        playback_mode = 0;
         return 1;
     } else if (drv == 1) {
-        g_82BE = 1;
+        playback_mode = 1;
     } else {
         if (mode == 1 && drv2 == 0) {
-            g_82BE = 0;
+            playback_mode = 0;
             return 1;
         } else {
-            g_82BE = 1;
+            playback_mode = 1;
         }
-        if (mode == 2 && g_82A8 > 1) {
-            g_82BE = 2;
+        if (mode == 2 && music_driver > 1) {
+            playback_mode = 2;
         } else if (drv2 == 0) {
-            g_82BE = 0;
+            playback_mode = 0;
             return 1;
         } else {
-            g_82BE = 1;
+            playback_mode = 1;
         }
     }
-    if (g_82A8 == 4 || g_82A8 == 5) {
+    if (music_driver == 4 || music_driver == 5) {
         blaster = FUN_24C1B();
         if (blaster == 0) {
             FUN_24D5D(0);
         }
         switch (blaster) {
         case 1:
-            g_82A8 = 3;
+            music_driver = 3;
             drv = 3;
             break;
         case 3:
-            g_82A8 = 3;
+            music_driver = 3;
             drv = 3;
             break;
         case 2:
-            g_82A8 = 4;
+            music_driver = 4;
             drv = 4;
             break;
         case 4:
-            g_82A8 = 5;
+            music_driver = 5;
             drv = 5;
             break;
         }
     }
-    if (g_82A8 > 1) {
-        g_E8F4 = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
+    if (music_driver > 1) {
+        music_driver_image = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
     }
-    if (g_82AA > 0) {
-        g_E8F0 = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
-                                                                    (g_82AA - 1) * 2 + 1));
+    if (digi_driver > 0) {
+        digi_driver_image = FUN_07F20(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
+                                                                    (digi_driver - 1) * 2 + 1));
     }
     FUN_22CDD();
-    if (g_82A8 > 1) {
-        g_82AE = FUN_23031(g_E8F4);
+    if (music_driver > 1) {
+        music_driver_handle = FUN_23031(music_driver_image);
     }
-    if (g_82AA > 0) {
-        g_82B0 = FUN_23031(g_E8F0);
+    if (digi_driver > 0) {
+        digi_driver_handle = FUN_23031(digi_driver_image);
     }
-    if (g_82AE == -1 && g_82A8 > 1) {
+    if (music_driver_handle == -1 && music_driver > 1) {
         FUN_22D28(0L);
-        g_82BE = 0;
+        playback_mode = 0;
         FUN_24D5D(1);
     }
-    if (g_82B0 == -1 && g_82AA > 0) {
+    if (digi_driver_handle == -1 && digi_driver > 0) {
         FUN_22D28(0L);
-        g_82BE = 0;
+        playback_mode = 0;
         FUN_24D5D(2);
     }
-    if (g_82A8 > 1) {
-        music_driver_description = FUN_2315B(g_82AE);
+    if (music_driver > 1) {
+        music_driver_description = FUN_2315B(music_driver_handle);
     }
-    if (g_82AA > 0) {
-        g_E8F8 = FUN_2315B(g_82B0);
+    if (digi_driver > 0) {
+        digi_driver_description = FUN_2315B(digi_driver_handle);
     }
-    if (music_driver_description->driver_type != 3 && g_82A8 > 1) {
+    if (music_driver_description->driver_type != 3 && music_driver > 1) {
         FUN_22D28(0L);
-        g_82BE = 0;
+        playback_mode = 0;
         FUN_24D5D(3);
     }
-    if (g_E8F8->driver_type != 2 && g_82AA > 0) {
+    if (digi_driver_description->driver_type != 2 && digi_driver > 0) {
         FUN_22D28(0L);
-        g_82BE = 0;
+        playback_mode = 0;
         FUN_24D5D(4);
     }
     if (set1) {
@@ -229,87 +229,87 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     }
     if (set2) {
         if (z2 != -1) {
-            oldZ2 = g_E8F8->dma_channel;
-            g_E8F8->dma_channel = newZ2;
+            oldZ2 = digi_driver_description->dma_channel;
+            digi_driver_description->dma_channel = newZ2;
         }
         if (x2 != -1) {
-            oldX2 = g_E8F8->io_port;
-            g_E8F8->io_port = newX2;
+            oldX2 = digi_driver_description->io_port;
+            digi_driver_description->io_port = newX2;
         }
         if (y2 != -1) {
-            oldY2 = g_E8F8->irq;
-            g_E8F8->irq = newY2;
+            oldY2 = digi_driver_description->irq;
+            digi_driver_description->irq = newY2;
         }
     }
-    if (g_82A8 > 1) {
-        if (FUN_23181(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
+    if (music_driver > 1) {
+        if (FUN_23181(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq) == 0) {
             if (set1) {
                 music_driver_description->dma_channel = oldZ1;
                 music_driver_description->io_port = oldX1;
                 music_driver_description->irq = oldY1;
-                if (FUN_23181(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
+                if (FUN_23181(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel,
                               music_driver_description->drq) == 0) {
                     FUN_22D28(0L);
-                    g_82BE = 0;
+                    playback_mode = 0;
                     FUN_24D5D(5);
                 }
             } else {
                 FUN_22D28(0L);
-                g_82BE = 0;
+                playback_mode = 0;
                 FUN_24D5D(6);
             }
         }
     }
-    if (g_82AA > 0) {
-        if (FUN_23181(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel, g_E8F8->drq) == 0) {
+    if (digi_driver > 0) {
+        if (FUN_23181(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq) == 0) {
             if (set2) {
-                g_E8F8->dma_channel = oldZ2;
-                g_E8F8->io_port = oldX2;
-                g_E8F8->irq = oldY2;
-                if (FUN_23181(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel,
-                              g_E8F8->drq) == 0) {
+                digi_driver_description->dma_channel = oldZ2;
+                digi_driver_description->io_port = oldX2;
+                digi_driver_description->irq = oldY2;
+                if (FUN_23181(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel,
+                              digi_driver_description->drq) == 0) {
                     FUN_22D28(0L);
-                    g_82BE = 0;
+                    playback_mode = 0;
                     FUN_24D5D(7);
                 }
             } else {
                 FUN_22D28(0L);
-                g_82BE = 0;
+                playback_mode = 0;
                 FUN_24D5D(8);
             }
         }
     }
-    if (g_82AA > 0) {
-        FUN_23187(g_82B0, g_E8F8->io_port, g_E8F8->irq, g_E8F8->dma_channel, g_E8F8->drq);
+    if (digi_driver > 0) {
+        FUN_23187(digi_driver_handle, digi_driver_description->io_port, digi_driver_description->irq, digi_driver_description->dma_channel, digi_driver_description->drq);
     }
-    if (g_82A8 > 1) {
-        FUN_23187(g_82AE, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
+    if (music_driver > 1) {
+        FUN_23187(music_driver_handle, music_driver_description->io_port, music_driver_description->irq, music_driver_description->dma_channel, music_driver_description->drq);
     }
-    size = FUN_232C6(g_82AE);
+    size = FUN_232C6(music_driver_handle);
     handle2 = FUN_07B8F((size >> 4) + 1);
-    g_82B6 = (long)FUN_07F20(handle2);
-    strcpy(g_E908, "FAT.");
-    FUN_08211(g_E8D2, 0, music_driver_description->data_suffix);
-    strcat(g_E908, g_E8D2);
-    len = FUN_232D8(g_82AE);
+    sequence_state_table = (long)FUN_07F20(handle2);
+    strcpy(timbre_file_name, "FAT.");
+    FUN_08211(timbre_file_suffix, 0, music_driver_description->data_suffix);
+    strcat(timbre_file_name, timbre_file_suffix);
+    len = FUN_232D8(music_driver_handle);
     if (len > 2000) {
         len = 2000;
     }
     if (len != 0) {
         handle = FUN_07B8F(((unsigned long)len >> 4) + 1);
         buf = FUN_07F20(handle);
-        FUN_232DE(g_82AE, buf, len);
+        FUN_232DE(music_driver_handle, buf, len);
     }
-    g_82AC = 1;
+    sound_initialized = 1;
     handle3 = FUN_07B8F(20);
-    g_E8E8 = FUN_07F20(handle3);
-    if (g_82A8 == 9) {
+    timbre_buffer = FUN_07F20(handle3);
+    if (music_driver == 9) {
         pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
         FUN_2467B(pic1);
         while (FUN_24ABB() != 2) {
         }
     }
-    if (g_82A8 == 10) {
+    if (music_driver == 10) {
         pic2 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 21);
         FUN_2467B(pic2);
         while (FUN_24ABB() != 2) {
@@ -322,10 +322,10 @@ int far FUN_2467B(int pic)
     int type;
     unsigned entry;
 
-    if (g_82AC == 0 || g_82BE == 0) {
+    if (sound_initialized == 0 || playback_mode == 0) {
         return 1;
     }
-    if (g_82BE == 2) {
+    if (playback_mode == 2) {
         if (FUN_07A3D(pic, 0) != 0xDEAF) {
             FUN_22D28(0L);
             FUN_24D5D(9);
@@ -333,58 +333,58 @@ int far FUN_2467B(int pic)
         type = FUN_07A3D(pic, 2);
         pic++;
         if (type == 1) {
-            if (g_82A8 < 2) {
+            if (music_driver < 2) {
                 return 1;
             }
             FUN_24AEF();
-            g_E904 = FUN_07F20(pic);
-            if (g_E904 == 0) {
+            music_data = FUN_07F20(pic);
+            if (music_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(10);
             }
-            if ((g_82B2 = FUN_232CC(g_82AE, g_E904, 0, g_82B6, 0L)) == -1) {
+            if ((music_sequence = FUN_232CC(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
                 FUN_24D5D(11);
             }
-            if (g_82A8 != 10) {
-                g_E918 = FUN_093A1(g_E908, "rb");
-                while ((entry = FUN_232E4(g_82AE, g_82B2)) != 0xFFFF) {
-                    g_E8EC = FUN_23F14(g_E918, entry >> 8, entry & 0xFF);
-                    if (g_E8EC != 0) {
-                        FUN_232EA(g_82AE, entry >> 8, entry & 0xFF, g_E8EC);
+            if (music_driver != 10) {
+                timbre_file = FUN_093A1(timbre_file_name, "rb");
+                while ((entry = FUN_232E4(music_driver_handle, music_sequence)) != 0xFFFF) {
+                    cur_timbre = FUN_23F14(timbre_file, entry >> 8, entry & 0xFF);
+                    if (cur_timbre != 0) {
+                        FUN_232EA(music_driver_handle, entry >> 8, entry & 0xFF, cur_timbre);
                     } else {
                         FUN_22D28(0L);
                         FUN_24D5D(12);
                     }
                 }
-                if (g_E918 != 0) {
-                    FUN_0948C(g_E918);
+                if (timbre_file != 0) {
+                    FUN_0948C(timbre_file);
                 }
             }
-            FUN_23302(g_82AE, g_82B2);
+            FUN_23302(music_driver_handle, music_sequence);
         } else if (type == 2) {
-            if (g_82AA == 0) {
+            if (digi_driver == 0) {
                 return 1;
             }
-            g_E900 = FUN_07F20(pic);
-            if (g_E900 == 0) {
+            sound_data = FUN_07F20(pic);
+            if (sound_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(13);
             }
             if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
-                if (g_82B0 != -1 && g_82AA > 0) {
-                    FUN_2329C(g_82B0);
+                if (digi_driver_handle != -1 && digi_driver > 0) {
+                    FUN_2329C(digi_driver_handle);
                 }
                 FUN_07A7D(pic - 1, 4, 0xDEAD);
-                FUN_2328A(g_82B0, g_E900, -1);
+                FUN_2328A(digi_driver_handle, sound_data, -1);
             }
-            FUN_23284(g_82B0, g_E900, -1);
-            FUN_23296(g_82B0);
+            FUN_23284(digi_driver_handle, sound_data, -1);
+            FUN_23296(digi_driver_handle);
         } else {
             FUN_24D5D(14);
         }
     }
-    if (g_82BE == 1) {
-        if (g_82AA == 0) {
+    if (playback_mode == 1) {
+        if (digi_driver == 0) {
             return 1;
         }
         if (FUN_07A3D(pic, 0) != 0xDEAF) {
@@ -394,20 +394,20 @@ int far FUN_2467B(int pic)
         type = FUN_07A3D(pic, 2);
         pic++;
         if (type == 2) {
-            g_E900 = FUN_07F20(pic);
-            if (g_E900 == 0) {
+            sound_data = FUN_07F20(pic);
+            if (sound_data == 0) {
                 FUN_22D28(0L);
                 FUN_24D5D(16);
             }
             if (FUN_07A3D(pic - 1, 4) != 0xDEAD) {
-                if (g_82B0 != -1 && g_82AA > 0) {
-                    FUN_2329C(g_82B0);
+                if (digi_driver_handle != -1 && digi_driver > 0) {
+                    FUN_2329C(digi_driver_handle);
                 }
-                FUN_2328A(g_82B0, g_E900, -1);
+                FUN_2328A(digi_driver_handle, sound_data, -1);
                 FUN_07A7D(pic - 1, 4, 0xDEAD);
             }
-            FUN_23284(g_82B0, g_E900, -1);
-            FUN_23296(g_82B0);
+            FUN_23284(digi_driver_handle, sound_data, -1);
+            FUN_23296(digi_driver_handle);
         }
     }
 }
@@ -415,10 +415,10 @@ int far FUN_249D8(int level)
 {
     int clamped;
 
-    if (g_82AC == 0) {
+    if (sound_initialized == 0) {
         return 0;
     }
-    if (g_82B2 != -2) {
+    if (music_sequence != -2) {
         if (level < 0) {
             level = 0;
         }
@@ -426,7 +426,7 @@ int far FUN_249D8(int level)
             level = 100;
         }
         clamped = level;
-        FUN_23326(g_82AE, g_82B2, clamped, 0);
+        FUN_23326(music_driver_handle, music_sequence, clamped, 0);
     }
 }
 
@@ -434,11 +434,11 @@ int far FUN_24A20(void)
 {
     int result;
 
-    if (g_82AC == 0) {
+    if (sound_initialized == 0) {
         return 0;
     }
-    if (g_82B2 != -2) {
-        result = FUN_2331A(g_82AE, g_82B2);
+    if (music_sequence != -2) {
+        result = FUN_2331A(music_driver_handle, music_sequence);
         return result;
     } else {
         return 0;
@@ -449,17 +449,17 @@ int far FUN_24A57(void)
 {
     int volume;
 
-    if (g_82AC == 0) {
+    if (sound_initialized == 0) {
         return 0;
     }
-    if (g_82B2 != -2) {
+    if (music_sequence != -2) {
         volume = 0;
-        if (FUN_23314(g_82AE, g_82B2) == 1) {
-            FUN_23326(g_82AE, g_82B2, volume, 1000);
+        if (FUN_23314(music_driver_handle, music_sequence) == 1) {
+            FUN_23326(music_driver_handle, music_sequence, volume, 1000);
         }
     }
-    if (g_82B0 != -1 && g_82AA > 0) {
-        FUN_2329C(g_82B0);
+    if (digi_driver_handle != -1 && digi_driver > 0) {
+        FUN_2329C(digi_driver_handle);
     }
 }
 
@@ -467,72 +467,72 @@ int far FUN_24ABB(void)
 {
     int result;
 
-    if (g_82AC == 0 || g_82BE < 2) {
+    if (sound_initialized == 0 || playback_mode < 2) {
         return 2;
     }
-    result = FUN_23314(g_82AE, g_82B2);
+    result = FUN_23314(music_driver_handle, music_sequence);
     return result;
 }
 
 int far FUN_24AEF(void)
 {
-    if (g_82AC == 0) {
+    if (sound_initialized == 0) {
         return 0;
     }
-    if (g_82A8 == 0 || g_82BE == 0) {
+    if (music_driver == 0 || playback_mode == 0) {
         return 0;
     }
-    if (g_82A8 == 1) {
-        if (g_82B0 != -1 && g_82AA > 0) {
+    if (music_driver == 1) {
+        if (digi_driver_handle != -1 && digi_driver > 0) {
         }
     } else {
-        if (g_82B2 != -2) {
-            if (FUN_23314(g_82AE, g_82B2) == 1) {
-                FUN_23308(g_82AE, g_82B2);
+        if (music_sequence != -2) {
+            if (FUN_23314(music_driver_handle, music_sequence) == 1) {
+                FUN_23308(music_driver_handle, music_sequence);
             }
-            FUN_232D2(g_82AE, g_82B2);
-            g_82B2 = -2;
+            FUN_232D2(music_driver_handle, music_sequence);
+            music_sequence = -2;
         }
-        if (g_82B0 != -1) {
+        if (digi_driver_handle != -1) {
         }
     }
 }
 
 void far FUN_24B6C(void)
 {
-    if ((g_82A8 != 0 || g_82AA != 0) && g_82AC != 0) {
+    if ((music_driver != 0 || digi_driver != 0) && sound_initialized != 0) {
         FUN_22D28("");
     }
-    g_82AE = -1;
-    g_82B0 = -1;
-    g_82AC = 0;
+    music_driver_handle = -1;
+    digi_driver_handle = -1;
+    sound_initialized = 0;
 }
 
 void far FUN_24BA4(int mode)
 {
     switch (mode) {
     case 0:
-        if (g_82A8 != 0) {
+        if (music_driver != 0) {
             FUN_24AEF();
-            g_82BE = 0;
+            playback_mode = 0;
         }
         break;
     case 1:
-        if (g_82A8 != 0 && g_82AA > 0) {
+        if (music_driver != 0 && digi_driver > 0) {
             FUN_24AEF();
-            g_82BE = 1;
+            playback_mode = 1;
         } else {
             FUN_24AEF();
-            g_82BE = 0;
+            playback_mode = 0;
         }
         break;
     case 2:
-        if (g_82A8 > 1) {
-            g_82BE = 2;
-        } else if (g_82A8 == 1) {
-            g_82BE = 1;
+        if (music_driver > 1) {
+            playback_mode = 2;
+        } else if (music_driver == 1) {
+            playback_mode = 1;
         } else {
-            g_82BE = 0;
+            playback_mode = 0;
         }
         break;
     }
@@ -564,31 +564,31 @@ int far FUN_24C1B(void)
             i += buf[i] == ' ' ? 1 : 0;
             key = buf[i];
             for (j = 0; j < 4; j++) {
-                if (g_82C0[j] == key) {
+                if (blaster_setting_letters[j] == key) {
                     pos = i + 1;
                     value = 0;
                     do {
                         ch = buf[pos];
                         pos++;
-                        for (digit = 0; digit < g_82C6[j]; digit++) {
+                        for (digit = 0; digit < blaster_setting_bases[j]; digit++) {
                             if (toupper(ch) == "0123456789ABCDEF"[digit]) {
-                                value = g_82C6[j] * value + digit;
+                                value = blaster_setting_bases[j] * value + digit;
                             }
                         }
                     } while (isalnum(ch));
-                    *g_82CE[j] = value;
+                    *blaster_settings[j] = value;
                     break;
                 }
             }
         }
     }
-    if (g_E8CA == 0) {
+    if (blaster_type == 0) {
         return 0;
     }
-    if (g_E8CA > 4) {
-        g_E8CA = 4;
+    if (blaster_type > 4) {
+        blaster_type = 4;
     }
-    return g_E8CA;
+    return blaster_type;
 }
 
 #pragma option -a
