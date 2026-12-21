@@ -2319,7 +2319,7 @@
   "casting_ability_points_text": {"WIZARDS.EXE": "ds:0x6D6F"},
   "unit_limit_message_lbx": {"WIZARDS.EXE": "ds:0x6E4C"},
   "must_disband_units_text": {"WIZARDS.EXE": "ds:0x6E54"},
-  "g_6E9E": {"WIZARDS.EXE": "ds:0x6E9E"},
+  "tax_rate_unrest": {"WIZARDS.EXE": "ds:0x6E9E"},
   "grasslands_terrains": {"WIZARDS.EXE": "ds:0x6EAA"},
   "forest_terrains": {"WIZARDS.EXE": "ds:0x6EB0"},
   "desert_terrains": {"WIZARDS.EXE": "ds:0x6EB6"},

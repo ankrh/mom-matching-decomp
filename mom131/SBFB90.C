@@ -25,7 +25,7 @@
    FUN_C21C1: sums FUN_961F3(u) plus twice FUN_96718(u) over the player's unit_list units (of g_BD92, f_03 the player) as a long, and returns a fifth of it.
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of wizard_records record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the city_list records (of g_BD94) whose f_12 is the player, and returns a tenth of it.
-   FUN_C22BC: for city_list record i takes f_14 times (g_6E9E[owner's wizard_records f_58] + 10 * racial_unrest[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
+   FUN_C22BC: for city_list record i takes f_14 times (tax_rate_unrest[owner's wizard_records f_58] + 10 * racial_unrest[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
    FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which FUN_ED6A5 is nonzero.
    FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of g_BD94) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if FUN_103A4 finds it already set in city_area_squares, then sets it in city_area_squares.
    FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
@@ -37,7 +37,7 @@
    FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the FUN_C008C tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
  */
 #include "MOM.H"
-int g_6E9E[6] = {0, 10, 20, 30, 45, 60};
+int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by tax_rate */
 
 void far FUN_BFB90(int x, int y, int p)
 {
@@ -1086,7 +1086,7 @@ int far FUN_C22BC(int i)
     x = city_list[i].x;
     y = city_list[i].y;
     p = city_list[i].plane;
-    pct = g_6E9E[wizard_records[owner].tax_rate]
+    pct = tax_rate_unrest[wizard_records[owner].tax_rate]
         + racial_unrest[wizard_records[owner].capital_race][city_list[i].race] * 10;
     if (city_list[i].city_spells[0x07] != 0) {
         pct += 25;

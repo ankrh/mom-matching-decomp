@@ -869,7 +869,7 @@ int far FUN_4A278(void);
 int far FUN_4A356(void);
 int far FUN_4A496(int, int, int);
 int far FUN_4A4FB(void);
-extern int g_6E9E[];
+extern int tax_rate_unrest[];
 int far FUN_109FD(int, int, int, int);
 extern int ai_at_war_with_human;
 void far FUN_52040(int, int, int, int, int, int, int, int);
