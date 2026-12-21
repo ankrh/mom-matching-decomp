@@ -4,7 +4,8 @@
    FUN_M31442 computes a value and fills six arrays with random values from 0 to 2.
    FUN_M32EF4 draws icons for the positive entries in a selected record.
    FUN_06E38 runs four updates with values from 25 through 100 in steps of 25.
-   FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25. */
+   FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
+   FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -372,7 +373,37 @@ void far FUN_06E70(void)
 
 void far FUN_M35D28(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    /* Strings belonging to earlier placeholder routines. */
+    "NEWGAME.LBX";
+    "MAGIC.SET";
+    "rb";
+    "wb";
+    "Select Wizard";
+    "Select Picture";
+    ".";
+    "Wizard's Name";
+    "Select Banner";
+    "You can not select a Myrran race unless you have the Myrran special.";
+    "Select Race";
+    "Arcanian Races:";
+    "Myrran Races:";
+    "You need to make all your picks before you can continue";
+    "You may not select more than 6 special abilities";
+    "To select ";
+    " you need:   ";
+    " picks in ";
+    " Magic";
+    " pick";
+    "s in any ";
+    " Realms of Magic";
+    "Realm of Magic";
+    ", ";
+    " pick in ";
+    "You can not select both Life and Death magic";
+    "You have already made all your picks";
+    "You don't have enough picks left to make this selection. You need 2 picks";
+    FUN_08C3F("hlpentry.lbx", 26, (char *)g_BB7A, 0, 4, 10);
+    FUN_1A130(g_BB7A, 4);
 }
 
 void far FUN_M35D5B(void)
