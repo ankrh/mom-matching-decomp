@@ -2819,7 +2819,7 @@ void far FUN_6423A(int, int);
 void far FUN_63CC5(void);
 void far FUN_646A2(void);
 void far FUN_6A2A4(void);
-void far FUN_6AEA4(int, int *, int *);
+int far FUN_6AEA4(int, int *, int *);
 void far FUN_6D18C(int);
 void far FUN_6D1AB(int, int, int);
 void far FUN_6C5C7(void);

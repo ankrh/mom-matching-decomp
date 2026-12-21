@@ -7,6 +7,7 @@
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a g_9EC2 record's f_18.
  * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the FUN_51C3C/FUN_51DAF tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the FUN_51C9B/51DB8/51BBC/51E11 tests.
+ * FUN_6AEA4: if a unit passes the FUN_51C3C/FUN_51DAF tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of FUN_51BBC/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct s_922A far *p)
@@ -290,9 +291,49 @@ void far FUN_6ABAE(int unit)
     if (doit == 1) FUN_45A73(unit);
 }
 
-void far FUN_6AEA4(int p1, int * p2, int * p3)
+int far FUN_6AEA4(int unit, int *count_out, int *out)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    int count;
+    int ok;
+    int other;
+    int self;
+    int doit;
+    int n;
+    int list[9];
+    register int i;
+
+    n = 0;
+    *count_out = 0;
+    if (g_9EC2[unit].f_03 == -1)
+        return 0;
+    doit = 0;
+    if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) {
+        ok = FUN_ED6A5(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+        if (g_019C[g_9EC2[unit].f_05].f_14 > 0)
+            ok = 0;
+        if (ok == 1) {
+            self = 0;
+            if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+                self = 1;
+            other = 0;
+            for (i = 0; i < count; i++) {
+                if (list[i] != unit) {
+                    if (FUN_51C3C(list[i]) == 1 || FUN_51DAF(list[i]) == 1)
+                        other = 1;
+                }
+            }
+            if (other == 0 && self == 1)
+                doit = 1;
+        }
+    }
+    if (doit == 1) {
+        for (i = 0; i < count; i++) {
+            if (FUN_51BBC(list[i]) != 1 && FUN_51E11(list[i]) != 1 && FUN_51C9B(list[i]) != 1 && FUN_51DB8(list[i]) != 1) {
+                out[n] = list[i];
+                n++;
+            }
+        }
+    }
+    *count_out = n;
 }
 
