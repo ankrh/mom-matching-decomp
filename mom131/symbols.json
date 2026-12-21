@@ -2243,7 +2243,7 @@
   "g_4EBE": {"WIZARDS.EXE": "ds:0x4EBE"},
   "g_50AC": {"WIZARDS.EXE": "ds:0x50AC"},
   "defeat_frames": {"WIZARDS.EXE": "ds:0x511C"},
-  "g_56E8": {"WIZARDS.EXE": "ds:0x56E8"},
+  "banner_font_colors": {"WIZARDS.EXE": "ds:0x56E8"},
   "compix_lbx": {"WIZARDS.EXE": "ds:0x5852"},
   "empty_text": {"WIZARDS.EXE": "ds:0x5858"},
   "escape_hotkey": {"WIZARDS.EXE": "ds:0x5859"},

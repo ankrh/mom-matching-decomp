@@ -2518,7 +2518,7 @@ extern int g_M3350[], g_M335A[];
 extern int g_M3334[], g_M333E[];
 extern int g_M3348[];
 extern struct Mouse_Region building_worlds_mouse_region;
-extern char g_56E8[];
+extern char banner_font_colors[];
 void far FUN_3A8F0(void);
 void far FUN_3A8F5(void);
 extern char g_I00AA[];

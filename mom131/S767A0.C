@@ -20,7 +20,7 @@
               color by length.
  */
 #include "MOM.H"
-char g_56E8[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";
+char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034\033\032\031";  /* [banner * 4 + n]: font colours 1-4 for a name in the combat status bar; banner 5 neutral */
 
 void far FUN_767A0(void)
 {
@@ -85,7 +85,7 @@ void far FUN_767A0(void)
     }
     if (combat_target_type == 0) {
         for (i = 1; i < 5; i++) {
-            colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
+            colors[i] = banner_font_colors[wizard_records[g_C43E].banner * 4 + i - 1];
         }
         FUN_0C6BD(4, colors);
         FUN_0C54E(4, 0x0F, 0, 0);
@@ -101,7 +101,7 @@ void far FUN_767A0(void)
         switch (combat_target_type) {
         case 1:
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E8[wizard_records[g_C43E].banner * 4 + i - 1];
+                colors[i] = banner_font_colors[wizard_records[g_C43E].banner * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
@@ -132,7 +132,7 @@ void far FUN_767A0(void)
             }
             text_buf[pos] = text_buf[pos] - 0x20;
             for (i = 1; i < 5; i++) {
-                colors[i] = g_56E8[g_C43E * 4 + i - 1];
+                colors[i] = banner_font_colors[g_C43E * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
@@ -142,7 +142,7 @@ void far FUN_767A0(void)
         }
     }
     for (i = 1; i < 5; i++) {
-        colors[i] = g_56E8[wizard_records[g_BD8C].banner * 4 + i - 1];
+        colors[i] = banner_font_colors[wizard_records[g_BD8C].banner * 4 + i - 1];
     }
     FUN_0C6BD(4, colors);
     FUN_0C54E(4, 0x0F, 0, 0);
