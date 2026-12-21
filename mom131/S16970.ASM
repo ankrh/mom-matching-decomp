@@ -17,8 +17,8 @@
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
-        PUBLIC  _g_78A8
-_g_78A8 db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
+        PUBLIC  _ems_picture_plane_masks
+_ems_picture_plane_masks db      1, 2, 4, 8                      ; SC_MAP_MASK bit of planes 0 to 3
         EXTRN   _emm_page_frame:WORD                    ; segment of the EMS page frame
         EXTRN   _draw_page_seg:WORD                    ; segment of the page drawn to
         EXTRN   _remap_tables_seg:WORD                    ; segment of the 24 colour-remap tables, 256 bytes each
@@ -208,7 +208,7 @@ L16A43:
         shr     bx, 1
         mov     di, bx
         and     ax, VGA_PLANES - 1
-        mov     bx, offset DGROUP:_g_78A8
+        mov     bx, offset DGROUP:_ems_picture_plane_masks
         add     bx, ax
         mov     ah, byte ptr [bx]
 
@@ -640,7 +640,7 @@ _FUN_16CA4 PROC FAR
         shl     bl, 1
         shl     bl, 1
         mov     cx, si
-        mov     si, offset DGROUP:_g_78A8
+        mov     si, offset DGROUP:_ems_picture_plane_masks
         add     si, ax
         lodsb
         mov     ah, al
