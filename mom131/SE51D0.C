@@ -17,6 +17,7 @@
  * FUN_E90C2: picks a g_9D4C entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the g_D454 lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the g_D442 lists), each sorted by cost.
  * FUN_E956F: for each g_9D4C unit whose type has g_019C f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 g_9CCC sites on its plane not owned by player a, on a g_9C94 0x8000 tile, whose g_9CD0 region has a's g_8890 status 1 or 5+ or where a g_9EC2 unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 g_9E90 stack is empty; otherwise, for each g_9D4C unit whose type has g_019C f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, g_BD90 < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the g_9EA0/g_9EA8 list of region `region`, or hands it to FUN_EA86D if there is none.
+ * FUN_E9BF0: walks the g_9EA0/g_9EA8 list of region `region` on plane `plane` for a tile with g_9CB4 bit 0x20 and no g_9C94 owner bits (0x3FFF) that has a g_9C94 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each g_019C f_1E 0x4000 unit of each type-0 g_9E90 stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
  * FUN_E9DF8: for each g_9D4C stack's units whose type has g_019C f_16 > 0, finds the nearest g_9CBC site on the unit's plane (in g_9CD0 region `land` unless the stack's g_9108 f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a g_9D4C slot.
  * FUN_EA259: for an index from 0 to 999, sets its g_9EC2 field f_0B to 10 and clears a g_9D4C entry to -1; otherwise returns 0.
@@ -1468,11 +1469,59 @@ int far FUN_E9831(int player, int region)
     }
 }
 
-void far FUN_E9BF0(void)
+int far FUN_E9BF0(int region, register int plane)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0);
+    int x;
+    int y;
+    int found;
+    int k;
+    int fx;
+    int fy;
+    int b;
+    int a;
+    int tx;
+    int ty;
+    int count;
+    int j;
+    int unit;
+    int i;
+
+    found = 0;
+    for (k = g_9EA0[plane][region]; k != -1 && found == 0; k = g_9EA8[plane][k]) {
+        tx = g_9EB8[plane][k];
+        ty = g_9EB0[plane][k];
+        if ((g_9CB4[plane][ty][tx] & 0x20) && !(g_9C94[plane][ty * 60 + tx] & 0x3fff)) {
+            for (a = -2; a < 3; a++) {
+                for (b = -2; b < 3; b++) {
+                    if (g_9C94[plane][(a + ty) * 60 + b + tx] == 0x8000) {
+                        found = 1;
+                        fx = tx;
+                        fy = ty;
+                    }
+                }
+            }
+        }
+    }
+    if (found == 0)
+        return 0;
+    for (i = 0; i < g_9D4A; i++) {
+        if (g_9E90[i] != 0)
+            continue;
+        count = g_9E8C[i];
+        for (j = 0; j < count; j++) {
+            unit = g_9D4C[i][j];
+            if (unit == -1)
+                continue;
+            if (g_019C[g_9EC2[unit].f_05].f_1E & 0x4000) {
+                x = g_9EC2[unit].f_00;
+                y = g_9EC2[unit].f_01;
+                if (g_9CB4[plane][y][x] & 0x20)
+                    FUN_EA3CA(unit, i, j);
+                else
+                    FUN_EA19B(unit, fx, fy, i, j);
+            }
+        }
+    }
 }
 
 void far FUN_E9DF8(int land)

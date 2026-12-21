@@ -1138,6 +1138,7 @@ extern unsigned char (far *g_9CD0)[40][60];
 extern unsigned (far *g_9CDC)[40][60];
 extern int far *g_9D4C[];
 extern unsigned far *g_9C94[];
+int far FUN_E9BF0(int, int);
 void far FUN_E9DF8(int);
 int far FUN_EA19B(int, int, int, int, int);
 int far FUN_E8AAE(int);
