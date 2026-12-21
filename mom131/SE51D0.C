@@ -1,5 +1,6 @@
 /*
  * FUN_E54D2: for player a on plane b and map region c, lists the player's g_9CBC sites and the plane's free g_9CCC sites (g_9C94 tile 0x8000) in the region with their remaining capacity, then sends the units of each g_9E90 type 0 or 1 entry not at g_D3F0/g_D3EE[c] to the nearest site with room by FUN_EA19B, skipping unit types with g_019C f_16 set or f_1E & 0x420.
+ * FUN_E6B00: for each g_9E90 type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (g_9C94 0) region-a tile on plane b nearest the centre of player c's (&g_8FB0)[b][c] region and sets it as c's g_8890 region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
  * FUN_E7D55: while g_9092 < 25, appends (a, b, c, d) to g_905E/g_902C/g_8FFA/g_8FC8 and counts it in g_9092.
  * FUN_E7D99: sums FUN_98918(v) / 10 over the g_9E8C[idx] entries v of g_9D4C[idx]; among the g_9092 targets with g_8FC8 > 0 and g_8FFA * 3 / 4 below that sum, picks the one with the highest g_8FC8 / (4 * FUN_10A48 distance from (a, b)), checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its g_905E/g_902C in *outA/*outB, clears its g_8FC8 and returns 1, or returns 0 if none.
@@ -191,12 +192,89 @@ void far FUN_E60B6(void)
     __emit__(PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0);
 }
 
-void far FUN_E6B00(void)
+void far FUN_E6B00(int a, int plane, int c)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    register int b = plane;
+    int x;
+    int y;
+    int outA;
+    int outB;
+    int j;
+    int blocked;
+    int count;
+    int v;
+    int empty;
+    int sx;
+    int sy;
+    int k;
+    int bestX;
+    int tx;
+    int ty;
+    int ok;
+    int bestY;
+    int best;
+    int n;
+    int big;
+    register int i;
+
+    big = 0;
+    ok = 1;
+    for (i = 0; i < g_9D4A; i++) {
+        if (g_9E90[i] == 1) {
+            count = g_9E8C[i];
+            x = g_9E9C[i];
+            y = g_9E98[i];
+            if (count >= 8) big = 1;
+            blocked = 0;
+            empty = 0;
+            for (j = 0; j < count; j++) {
+                v = g_9D4C[i][j];
+                if (v != -1) {
+                    if (FUN_51BBC(v) == 0 && FUN_51C9B(v) == 0) blocked = 1;
+                } else {
+                    empty = 1;
+                }
+            }
+            if (empty == 0 && FUN_E7D99(x, y, &outA, &outB, i, j) == 1) {
+                ok = 0;
+                for (j = 0; j < count; j++) {
+                    v = g_9D4C[i][j];
+                    FUN_EA19B(v, outA, outB, i, j);
+                }
+            }
+            g_D490 = 0;
+        }
+    }
+    if (big == 1 && ok == 1 && (&g_8FB0)[b][c] != 0 && (&g_8FB0)[b][c] != a) {
+        sx = 0;
+        sy = 0;
+        n = 0;
+        for (k = g_9D2A[b][(&g_8FB0)[b][c]]; k != -1; k = g_9D32[b][k]) {
+            sx += g_9D42[b][k];
+            sy += g_9D3A[b][k];
+            n++;
+        }
+        sx /= n;
+        sy /= n;
+        best = 1000;
+        for (k = g_9D2A[b][a]; k != -1; k = g_9D32[b][k]) {
+            tx = g_9D42[b][k];
+            ty = g_9D3A[b][k];
+            if (g_9C94[b][ty * 60 + tx] == 0) {
+                n = FUN_10A48(sx, sy, tx, ty, 60);
+                if (n < best) {
+                    best = n;
+                    bestX = tx;
+                    bestY = ty;
+                }
+            }
+        }
+        if (best != 1000) {
+            g_8890[b].f_78[c * 180 + a] = 5;
+            g_8890[b].f_00[c * 180 + a] = bestX;
+            g_8890[b].f_3C[c * 180 + a] = bestY;
+        }
+    }
 }
 
 void far FUN_E6E11(int a, int b, int c)
