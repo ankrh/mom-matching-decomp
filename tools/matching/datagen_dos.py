@@ -1,4 +1,4 @@
-"""Gives a version's initialized data to the source files that own it (TASKS.md: DATA).
+"""Gives a version's data to the source files that own it.
 
     datagen_dos.py plan|try|apply [FILE...] [--bss] [--version DIR] [--exe EXE]
 
@@ -19,7 +19,8 @@ names through a global only it names become literals there (the global goes), th
 point to become literals in the tables' initializers, each table defined where the compiler
 meets its strings in the executable's order; the rest become definitions with initializers
 from the executable's bytes, typed as MOM.H declares them, and bytes no global names get one.
-Assembly files are left.
+An assembly file's data is written as it lies, a
+PUBLIC label for each named global.
 
 With --bss the same is done for the uninitialized data, which no file had defined: it is given
 to the files in link order, each taking the globals it references, and each file defines its
@@ -331,9 +332,14 @@ class Version:
         self.drop, self.new, self.bss = set(), {}, []
         self.extents, self._targets = {}, None
 
+    def file(self, stem):
+        """stem's file name: its .C file, else its .ASM file."""
+        c = stem + '.C'
+        return c if os.path.exists(os.path.join(self.dir, c)) else stem + '.ASM'
+
     def source(self, stem):
         if stem not in self.src:
-            self.src[stem] = open(os.path.join(self.dir, stem + '.C'), encoding='latin1',
+            self.src[stem] = open(os.path.join(self.dir, self.file(stem)), encoding='latin1',
                                   newline='').read()
         return self.src[stem]
 
@@ -651,6 +657,95 @@ def write_file(v, stem, runs, refs):
 ESCAPES = {'n': 10, 't': 9, 'r': 13, 'a': 7, 'b': 8, 'f': 12, 'v': 11, '0': 0}
 
 
+UNIT = {1: ('db', 'BYTE'), 2: ('dw', 'WORD'), 4: ('dd', 'DWORD')}
+
+
+def asm_number(x):
+    return str(x) if x < 10 else ('0' if f'{x:X}'[0] in 'ABCDEF' else '') + f'{x:X}h'
+
+
+def asm_values(bs, unit):
+    """The operands that give bs in units of unit bytes, a run of 8 or more zero units, or
+    of 2 or more at the end, as one dup: [str], one per line."""
+    vals = [int.from_bytes(bs[i:i + unit], 'little') for i in range(0, len(bs), unit)]
+    parts, plain = [], []
+
+    def flush():
+        parts.extend(', '.join(asm_number(x) for x in plain[k:k + 12])
+                     for k in range(0, len(plain), 12))
+        plain.clear()
+
+    i = 0
+    while i < len(vals):
+        j = i
+        while j < len(vals) and not vals[j]:
+            j += 1
+        if j - i >= 8 or (j == len(vals) and j - i >= 2):
+            flush()
+            parts.append(f'{j - i} dup (0)')
+        else:
+            plain.extend(vals[i:j + 1])
+            j += 1
+        i = j
+    flush()
+    return parts
+
+
+def write_asm(v, stem, runs, _refs):
+    """Edit the assembly file stem (in v) to define its data runs, laid out as written: a
+    PUBLIC label for each named global, as long as the type its EXTRN gave it or MOM.H's (an
+    array of unknown length reaching the next name), the bytes after it unlabeled; returns
+    (lo, hi)."""
+    runs = sorted(runs)
+    for (_l1, e1, _n1), (s2, _e2, _n2) in zip(runs, runs[1:]):
+        if e1 != s2:
+            raise Unwritable(f'its data is not contiguous: a gap at ds:0x{e1:04X}..0x{s2:04X}')
+    lo, hi = runs[0][0], runs[-1][1]
+    if lo % 2 and not v.byte(lo):
+        lo += 1                                     # the file before's pad
+    text = v.source(stem)
+    nl = '\r\n' if '\r\n' in text else '\n'
+    m = re.search(r'^_DATA\s+SEGMENT\b[^\n]*\n(.*?)^_DATA\s+ENDS', text, re.M | re.S)
+    if not m:
+        raise Unwritable('it has no _DATA segment')
+    names = sorted({n for _l, _h, ns in runs for n in ns}, key=lambda n: int(n[2:], 16))
+    kinds = dict(re.findall(r'^\s*EXTRN\s+_(g_[0-9A-F]{4}):(\w+)', m.group(1), re.M))
+    keep = [ln for ln in m.group(1).splitlines()
+            if not re.match(r'\s*EXTRN\s+_(\w+):', ln) or
+            re.match(r'\s*EXTRN\s+_(\w+):', ln).group(1) not in names]
+    pubs = ['_' + n for n in names]
+    lines = keep + [' ' * 8 + 'PUBLIC  ' + ', '.join(pubs[k:k + 5]) for k in range(0, len(pubs), 5)]
+    starts = [(lo, None)] if not names or int(names[0][2:], 16) > lo else []
+    starts += [(int(n[2:], 16), n) for n in names]
+    for (a, n), e in zip(starts, [s for s, _n in starts[1:]] + [hi]):
+        unit, size = 1, 1
+        if n in v.types:
+            t = v.types[n]
+            size = size_of(t, v.layout) or e - a
+            while t[0] == 'array':
+                t = t[1]
+            unit = size_of(t, v.layout) if size_of(t, v.layout) in (2, 4) else 1
+        elif n in kinds:
+            unit = size = {'BYTE': 1, 'WORD': 2, 'DWORD': 4}.get(kinds[n].upper(), 1)
+        if n and a + size > e:
+            raise Unwritable(f'{n}: {e - a} bytes, its type {size}')
+        size = size if n else e - a
+        if unit == 4 and any(v.d[v.ds + a:v.ds + e]):
+            raise Unwritable(f'{n}: a nonzero DWORD, which may be a pointer')
+        whole = size // unit * unit
+        label = '_' + n if n else ''
+        for k, ops in enumerate(asm_values(v.d[v.ds + a:v.ds + a + whole], unit)):
+            lines.append(f'{label if not k else "":<8}{UNIT[unit][0]:<8}{ops}')
+        if not whole and label:
+            lines.append(f'{label:<8}label   {UNIT[unit][1]}')
+        if e - a > whole:
+            lines += [f'{"":<8}db      {ops}' for ops in
+                      asm_values(v.d[v.ds + a + whole:v.ds + e], 1)]
+    v.src[stem] = text[:m.start(1)] + nl.join(ln.rstrip('\r') for ln in lines) + nl + \
+        text[m.end(1):]
+    return lo, hi
+
+
 def literals(text):
     """{bytes of each string literal in C text: the line it is first used on}."""
     out = {}
@@ -822,7 +917,7 @@ def compiled_data(v, stem, cfg):
 
 def _compiled(v, stem, cfg, tmp):
     os.makedirs(os.path.join(tmp, 'src'))
-    open(os.path.join(tmp, 'src', stem + '.C'), 'w', encoding='latin1', newline='').write(
+    open(os.path.join(tmp, 'src', v.file(stem)), 'w', encoding='latin1', newline='').write(
         v.source(stem))
     open(os.path.join(tmp, 'src', 'MOM.H'), 'w', encoding='latin1', newline='').write(
         header_text(v))
@@ -904,7 +999,7 @@ def check(v, stem, lo, hi, cfg):
 def save(v):
     """Write v's edited sources, MOM.H and symbols.json."""
     for stem, text in v.src.items():
-        open(os.path.join(v.dir, stem + '.C'), 'w', encoding='latin1', newline='').write(text)
+        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
     open(os.path.join(v.dir, 'MOM.H'), 'w', encoding='latin1', newline='').write(header_text(v))
     syms = {k: n for k, n in v.syms.items() if n not in v.drop}
     syms.update({f'ds:0x{int(n[2:], 16):X}': n for n in v.new})
@@ -958,7 +1053,7 @@ def main():
                   f'{len(names)} named')
         return 0
     man = json.load(open(os.path.join(a.version, 'matches.json'), encoding='utf-8'))
-    cfg = {'bcc': man['bcc']}
+    cfg = {'bcc': man['bcc'], 'tasm': man['tasm']}
     v = Version(a.version, got)
     refs = references(got['objs'])
     owners = {}
@@ -969,12 +1064,10 @@ def main():
         return bss_main(a, v, owners, cfg)
     done = 0
     for stem in a.files or list(owners):
-        if not os.path.exists(os.path.join(a.version, stem + '.C')):
-            print(f'{stem}: not a C file, left')
-            continue
         keep = (dict(v.src), set(v.drop), dict(v.new), dict(v.types), dict(v.texts))
         try:
-            lo, hi = write_file(v, stem, owners.get(stem, []), refs)
+            write = write_asm if v.file(stem).endswith('.ASM') else write_file
+            lo, hi = write(v, stem, owners.get(stem, []), refs)
             problems = check(v, stem, lo, hi, cfg)
         except Unwritable as e:
             problems = [(0, str(e))]

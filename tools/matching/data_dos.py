@@ -1,5 +1,5 @@
 """Instrument: maps a version's data segment (DGROUP) against WIZARDS.EXE's, read by the user and
-by agents working on the data (TASKS.md: DATA).
+by agents working on the data.
 
     data_dos.py DIR [EXE] [--gaps N]
 
