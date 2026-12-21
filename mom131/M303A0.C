@@ -8,7 +8,8 @@
    FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
    FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
    FUN_M35A14 sets up player 0 from preset wizard p of g_M2ADA: name, realm book counts, the one
-   special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts. */
+   special ability, and the g_M8A42 spell picks copied from g_M2C6A by the g_M2C2C/C40/C54 counts.
+   FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30. */
 #include "MOM.H"
 void far FUN_M303A0(void)
 {
@@ -482,7 +483,8 @@ void far FUN_M35D5B(void)
 
 void far FUN_M35D8E(void)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_08C3F("hlpentry.lbx", 30, (char *)g_BB7A, 0, 1, 10);
+    FUN_1A130(g_BB7A, 1);
 }
 
 void far FUN_M35DC1(void)
