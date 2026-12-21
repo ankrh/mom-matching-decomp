@@ -30,6 +30,7 @@
  * FUN_EDA0F: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
  * FUN_EDA5A: checks whether the tile's g_9CDC value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
  * FUN_EDAB1: checks whether the tile's g_9CDC value modulo 0x2FA is 0xAA or 0xB3.
+ * FUN_EDAF6: returns whether bit 0x20 is set for the tile in g_9CB4.
  */
 #include "MOM.H"
 void far FUN_EC810(int x, int y, int p)
@@ -484,7 +485,10 @@ int far FUN_EDAB1(int p1, int p2, int p3)
 
 int far FUN_EDAF6(int p1, int p2, int p3)
 {
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (g_9CB4[p3][p2][p1] & 0x20)
+        return 1;
+    else
+        return 0;
 }
 
 void far FUN_EDB27(void)
