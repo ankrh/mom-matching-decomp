@@ -1,5 +1,6 @@
 /*
  * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (g_BD8C) sets f_188[i] to 1 and clears f_158 both ways.
+ * FUN_6885B: unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
  * FUN_68EE4: when g_9ECA[a].f_158[b] is 1 or 2 (returns 0 if g_BD96 < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
@@ -22,10 +23,61 @@ void far FUN_687F0(void)
     }
 }
 
-void far FUN_6885B(void)
+int far FUN_6885B(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0);
+    int t, v;
+    register int i;
+    register int chance;
+
+    if (g_9ECA[g_BD8C].f_52 == 214) return 0;
+    FUN_65C47();
+    for (i = 1; i < g_BD9C; i++) {
+        if (g_9CC8[i].f_03 == 0) {
+            g_9ECA[0].f_16A[i] = 0;
+            continue;
+        }
+        if (g_9ECA[0].f_158[i] == 4) {
+            g_9ECA[0].f_16A[i] = 0;
+        } else if (g_9ECA[0].f_188[i] == 1) {
+            g_9ECA[0].f_188[i] = 2;
+            g_9ECA[0].f_16A[i] = g_9ECA[i].f_18 + 15;
+        } else if (g_9ECA[0].f_248[i] != 0) {
+            g_9ECA[0].f_16A[i] = 2;
+        } else if (g_9ECA[0].f_16A[i] == 39 || g_9ECA[0].f_16A[i] == 30 ||
+                   g_9ECA[0].f_16A[i] == 40 || g_9ECA[0].f_16A[i] == 41) {
+        } else {
+            g_C3FE = i;
+            t = FUN_65BFA();
+            v = g_9ECA[0].f_1A0[g_C3FE] + g_9ECA[0].f_152[g_C3FE] + t + g_1FC8[g_9ECA[g_C3FE].f_18];
+            if (v + g_9ECA[0].f_152[g_C3FE] >= -100) {
+                g_9ECA[0].f_16A[i] = 0;
+            } else {
+                chance = g_9ECA[0].f_15E[i] * 2;
+                if (g_9ECA[0].f_15E[i] < 0) {
+                    if (g_9ECA[0].f_24E[i] > 0 || FUN_0FFA8(75) < FUN_02CC8(chance)) {
+                        FUN_69AFD(i);
+                    } else {
+                        g_9ECA[0].f_16A[i] = 0;
+                    }
+                } else if (g_9ECA[0].f_158[i] == 3 && FUN_0FFA8(100) + 30 < g_9ECA[0].f_13A[i]) {
+                    FUN_69AFD(i);
+                } else {
+                    if (g_9ECA[0].f_24E[i] == 0) chance += 3;
+                    if (FUN_0FFA8(100) < chance && FUN_0FFA8(4) == 1) {
+                        if (g_9ECA[0].f_24E[i] > 0) {
+                            g_9ECA[0].f_24E[i] = 0;
+                        } else {
+                            FUN_695A0(0, i);
+                        }
+                    } else {
+                        FUN_6903C(i);
+                    }
+                }
+            }
+        }
+        if (g_9ECA[0].f_16A[i] == 0) FUN_68A41(0, i);
+        if (g_9ECA[0].f_16A[i] == 0) FUN_6911D(i, 0);
+    }
 }
 
 int far FUN_68A41(int a, int b)
