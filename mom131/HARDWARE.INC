@@ -2,6 +2,8 @@
 ; function numbers, and the video memory's segment. Each has one name here, which every file that
 ; needs it includes (INCLUDE HARDWARE.INC).
 
+; BIOS palette subfunctions (INT_VIDEO, AH = VIDEO_PALETTE, number in AL)
+VIDEO_READ_DAC_BLOCK EQU 17h    ; read CX DAC entries from entry BX on into ES:DX, 3 bytes
 ; Low memory: interrupt vectors and the BIOS data area
 LOW_MEM_SEGMENT EQU 0000h       ; segment of the interrupt vectors and the BIOS data area
 BIOS_TICKS_LO   EQU 046Ch       ; (LOW_MEM_SEGMENT) timer ticks since midnight, low word, 18.2/s
@@ -15,6 +17,7 @@ INT_EMS         EQU 67h         ; expanded memory manager (LIM EMS)
 
 ; BIOS video functions (INT_VIDEO, number in AH)
 VIDEO_SET_MODE  EQU 00h         ; set video mode: AL = mode
+VIDEO_PALETTE   EQU 10h         ; palette and DAC services: subfunction in AL
 
 ; BIOS video modes
 VIDEO_MODE_TEXT EQU 03h         ; 80x25 colour text, the DOS prompt's mode
@@ -41,6 +44,8 @@ ASCII_LF        EQU 0Ah         ; line feed
 
 ; Video memory
 VGA_SEGMENT     EQU 0A000h      ; the VGA's graphics memory
+VGA_PLANES      EQU 4           ; planes of unchained 256-colour mode: pixel x is in plane x mod 4
+VGA_ROW_BYTES   EQU 80          ; bytes per screen row in each plane, 320 pixels unchained
 
 ; VGA ports
 SC_INDEX        EQU 3C4h        ; sequencer: register index
@@ -57,6 +62,7 @@ INPUT_STATUS_1  EQU 3DAh        ; bit 3: vertical retrace, bit 0: display disabl
 ; VGA registers (written to the port's *_INDEX, then read or written at its *_DATA)
 SC_MAP_MASK     EQU 02h         ; sequencer: planes that CPU writes reach, bit per plane
 SC_MEMORY_MODE  EQU 04h         ; sequencer: how CPU addresses map to planes
+GC_READ_MAP     EQU 04h         ; graphics controller: the plane (0-3) that CPU reads come from
 CRTC_UNDERLINE  EQU 14h         ; CRT controller: underline location
 CRTC_MODE_CTRL  EQU 17h         ; CRT controller: mode control
 
