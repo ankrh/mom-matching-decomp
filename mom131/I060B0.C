@@ -19,7 +19,8 @@
    * FUN_I08EAD: draws the item picture g_I1D56[g_I1BDA] into a 19x19 picture and, when a g_I1BEA power flag is set, outlines it in the colour category of the first flag found (g_I014A, frame g_I1D42).
    * FUN_071F5: returns without doing anything.
    * FUN_071FA: returns without doing anything.
-   * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number. */
+   * FUN_I0676A: draws the item editor's three columns of powers (selected or not), its cost and item number.
+   * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from g_I1D3A on, and the "Charges" label beside the selected entry g_I1D1E. */
 #include "MOM.H"
 void far FUN_I060BB(void)
 {
@@ -343,6 +344,8 @@ void far FUN_I07364(void)
 
 void far FUN_I0765C(void)
 {
+    "\033";
+    "Only four powers may be enchanted into an item";
     __emit__(PAD256);
     __emit__(PAD256);
     __emit__(PAD256);
@@ -470,9 +473,51 @@ int far FUN_I084D9(void)
 
 void far FUN_I08635(void)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int y, col, row;
+    char colors[5];
+    char name[20];
+    register int i, x;
+    x = 28;
+    y = 12;
+    FUN_I0676A();
+    FUN_13D92(g_I1D26);
+    FUN_13913(281, 180, g_I1D26);
+    FUN_0B89D(0, 0, 319, 199, 3);
+    FUN_13913(7, 6, g_I1D56[g_I1D24]);
+    FUN_13913(x, y, g_I1F88);
+    FUN_13913(42, 16, g_I1F84);
+    FUN_13913(286, 16, g_I1F82);
+    colors[1] = 0xb1;
+    colors[2] = 0xb2;
+    colors[3] = 0xb3;
+    colors[4] = 0xb3;
+    FUN_0C62F(19);
+    FUN_0C6BD(4, colors);
+    FUN_0C54E(4, 15);
+    FUN_0C701(19);
+    FUN_0CA11(160, 2, "Choose a spell to embed in this item");
+    for (i = 1; i < 5; i++)
+        colors[i] = 0x27;
+    FUN_0C62F(192);
+    FUN_0C6BD(3, colors);
+    FUN_0C54E(3, 15);
+    for (i = g_I1D3A; g_I1D3A + 26 > i && i < g_I1C6C; i++) {
+        FUN_08211(name, 0, &g_I1D52[((unsigned char *)g_I1BFC)[i]]);
+        FUN_0CC63(x + (i - g_I1D3A) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
+    }
+    if (g_I1D1E >= 0) {
+        if (g_I1D1E > 12) {
+            row = g_I1D1E - 13;
+            col = 1;
+        } else {
+            row = g_I1D1E;
+            col = 0;
+        }
+        if (g_I1D1E == 0)
+            row = 1;
+        FUN_13913(x + 155 - col * 140, y + row * 10 - 4, g_I1BFA);
+        FUN_0CA11(x + 204 - col * 140, y + row * 10 + 1, "Charges");
+    }
 }
 
 void far FUN_I08875(void)
@@ -487,10 +532,6 @@ void far FUN_I08BCC(int n)
 {
     char record[0x38];
     register int i = n;
-    "\033";
-    "Only four powers may be enchanted into an item";
-    "Choose a spell to embed in this item";
-    "Charges";
     g_I1D4E[i] = 1;
     FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
     FUN_10336(&g_I1D3E[0x84], record, 0x38);
