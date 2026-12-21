@@ -2,6 +2,7 @@
    FUN_48ACF adjusts a viewport to keep a position inside it and updates its pixel offsets.
    FUN_48B72 returns zero for any argument.
    FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected g_999E units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
+   FUN_49009 moves the selected ready g_999E units from g_999E's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them.
    FUN_49323 resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
@@ -182,10 +183,63 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
 
 int far FUN_49009(int p1, int p2, int p3)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, 0, 0, 0, 0, 0);
+    int city2;
+    int result;
+    int city1;
+    int v8;
+    int va;
+    int cnt;
+    int count;
+    int buf[9];
+    register int unit;
+    register int i;
+
+    if (g_999C < 1)
+        return 0;
+    city1 = FUN_4A496(p1, p2, p3);
+    if (city1 == -1)
+        return 0;
+    FUN_453FB(p1, p2, p3, g_BD8C, &cnt, buf);
+    if (cnt >= 9)
+        return 0;
+    count = 0;
+    result = 0;
+    unit = g_999E;
+    city2 = FUN_4A496(g_9EC2[unit].f_00, g_9EC2[unit].f_01, g_9EC2[unit].f_02);
+    if (city2 != -1 && g_9CBC[city2].f_11 == g_9CBC[city1].f_11
+        && g_9CBC[city2].f_12 == g_9CBC[city1].f_12
+        && g_9CBC[city2].f_43[0x52 - 0x43] == 1
+        && g_9CBC[city1].f_43[0x52 - 0x43] == 1) {
+        for (i = 0; i < g_999C; i++) {
+            unit = ((struct s_999E *)&g_999E)[i].f_00;
+            if (g_9EC2[unit].f_07 == 0 && ((struct s_999E *)&g_999E)[i].f_02 == 1
+                && g_9EC2[unit].f_08 > 0)
+                count++;
+        }
+        if (count + cnt <= 9) {
+            for (i = 0; i < g_999C; i++) {
+                unit = ((struct s_999E *)&g_999E)[i].f_00;
+                if (g_9EC2[unit].f_07 == 0 && ((struct s_999E *)&g_999E)[i].f_02 == 1
+                    && g_9EC2[unit].f_08 > 0) {
+                    g_9EC2[unit].f_00 = g_9CBC[city1].f_0F;
+                    g_9EC2[unit].f_01 = g_9CBC[city1].f_10;
+                    g_9EC2[unit].f_08 = g_9EC2[unit].f_08 - 2;
+                    if (g_9EC2[unit].f_08 < 1)
+                        g_9EC2[unit].f_07 = 1;
+                }
+            }
+            v8 = g_9CBC[city2].f_12;
+            va = FUN_4614F(v8, p1, p2, p3);
+            FUN_7216E(v8, p1, p2, p3, va);
+            FUN_45B1F(p1, p2, p3, va);
+            g_BD84 = g_9CBC[city1].f_0F;
+            g_BD82 = g_9CBC[city1].f_10;
+            FUN_46F75(v8, &g_BD8A, &g_BD88, &p3);
+            result = 1;
+            FUN_6DA79();
+        }
+    }
+    return result;
 }
 
 void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
