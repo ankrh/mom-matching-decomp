@@ -27,6 +27,7 @@
  * FUN_3A64E initializes a block and loads special, item and city graphics.
  * FUN_3A663 initializes a block and loads unit and special graphics.
  * FUN_3A674 initializes a block after g_9D1E with size 1.
+ * FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -383,6 +384,8 @@ void far FUN_3A674(void)
 
 void far FUN_3A681(void)
 {
-    __emit__(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_39665();
+    FUN_396EF();
+    FUN_3A5A6();
 }
 
