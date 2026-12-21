@@ -446,13 +446,51 @@ def merge(ours, base, theirs, tmp):
 
 DECL = re.compile(r'\b(FUN_[MI]?[0-9A-F]{5})\s*\(|^extern\b.*?\b(g_[MI]?[0-9A-F]{4})\b')
 DEFN = re.compile(r'^[A-Za-z].*\b(FUN_[MI]?[0-9A-F]{5})\s*\([^;]*$')
+GNAME = re.compile(r'\bg_[MI]?[0-9A-F]{4}\b')
+EXTERNS = re.compile(r'^extern\s[^(){}=;/]*;\s*$')       # globals only: `extern int g_A, *g_B[];`
+DATA = re.compile(r'^(?:static\s+)?[A-Za-z_][\w\s*]*?\b(g_[MI]?[0-9A-F]{4})\b')
+
+
+class Part(str):
+    """One global of an `extern` line: its text, prefix and declarator, as the merge compares it,
+    and the line it came from (lineno, line), so the merge can rebuild that line."""
+    def __new__(cls, prefix, decl, lineno, line):
+        s = super().__new__(cls, prefix + ' ' + decl)
+        s.prefix, s.decl, s.lineno, s.line = prefix, decl, lineno, line
+        return s
+
+
+def extern_parts(ln):
+    """An `extern` line of globals as [(name, prefix, declarator)], or None if it is not one."""
+    if not EXTERNS.match(ln):
+        return None
+    pieces = [x.strip() for x in ln.strip()[:-1].split(',')]
+    m = GNAME.search(pieces[0])
+    if not m:
+        return None
+    j = m.start()
+    while j > 0 and pieces[0][j - 1] in ' *':
+        j -= 1
+    prefix, decls = pieces[0][:j].rstrip(), [pieces[0][j:].strip()] + pieces[1:]
+    names = [GNAME.search(d) for d in decls]
+    if not prefix or not all(names):
+        return None
+    return [(n.group(0), prefix, d) for n, d in zip(names, decls)]
+
+
+def braces(ln):
+    """The braces ln opens less those it closes, string and character literals aside."""
+    ln = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '', ln)
+    return ln.count('{') - ln.count('}')
 
 
 def elements(text, source):
-    """A file as [(key, text)]. MOM.H: a struct block keyed by its tag, a declaration line by the
-    routine or global it declares. A segment's source: its top comment, and a routine's
-    definition keyed by the routine, with the comment and #pragma lines just above it and the
-    #pragma lines just after it, so they move with it. Any other line is keyed by its own text."""
+    """A file as [(key, text)]. MOM.H: a struct block keyed by its tag, a routine's declaration
+    line by the routine, and each global of an `extern` line by the global (a Part), so two edits
+    of one line that declare different globals merge. A segment's source: its top comment, a
+    routine's definition keyed by the routine, with the comment and #pragma lines just above it
+    and the #pragma lines just after it, so they move with it, and a global's definition, all its
+    lines, keyed by the global. Any other line is keyed by its own text."""
     out, seen, lines, i = [], {}, text.split('\n'), 0
     attached = re.compile(r'#pragma\b|/\*.*\*/\s*$')
 
@@ -488,9 +526,62 @@ def elements(text, source):
                 '\n'.join(head + lines[i:j + 1]))
             i = j + 1
             continue
+        g = DATA.match(ln) if source else None
+        if g:
+            j, depth = i, braces(ln)
+            while (depth > 0 or not lines[j].rstrip().endswith(';')) and j + 1 < len(lines):
+                j += 1
+                depth += braces(lines[j])
+            add('data ' + g.group(1), '\n'.join(lines[i:j + 1]))
+            i = j + 1
+            continue
+        parts = None if source else extern_parts(ln)
+        if parts:
+            for name, prefix, decl in parts:
+                add('decl ' + name, Part(prefix, decl, i, ln))
+            i += 1
+            continue
         d = None if source else DECL.search(ln)
         add('decl ' + (d.group(1) or d.group(2)) if d else 'line ' + ln, ln)
         i += 1
+    return out
+
+
+def joined(final, result, sides):
+    """The merged file's lines: each run of globals (Parts) that share a prefix and stood on one
+    line on either side is one `extern` line again, as that side wrote it if it holds just them."""
+    out, run = [], []
+
+    def flush():
+        if run:
+            vals = [result[k] for k in run]
+            for side in sides:                  # a line of either side that holds just these
+                ln = {side[k].lineno for k in run if isinstance(side.get(k), Part)}
+                if len(ln) == 1 and all(isinstance(side.get(k), Part) and side[k] == v
+                                        for k, v in zip(run, vals)):
+                    line = side[run[0]].line
+                    if [p for p in extern_parts(line) or []] == \
+                            [(k[0][5:], v.prefix, v.decl) for k, v in zip(run, vals)]:
+                        out.append(line)
+                        break
+            else:
+                out.append(f'{vals[0].prefix} {", ".join(v.decl for v in vals)};')
+            run.clear()
+
+    def together(a, b):
+        return result[a].prefix == result[b].prefix and any(
+            isinstance(s.get(a), Part) and isinstance(s.get(b), Part)
+            and s[a].lineno == s[b].lineno for s in sides)
+    for k in final:
+        v = result[k]
+        if isinstance(v, Part):
+            if run and not together(run[-1], k):
+                flush()
+            run.append(k)
+            continue
+        flush()
+        out.append(v)
+    flush()
     return out
 
 
@@ -614,12 +705,21 @@ def merge_struct(ours, base, theirs):
     return '\n'.join(lines + [tail])
 
 
+def same(a, b):
+    """Whether two elements' texts are the same but for whitespace outside literals."""
+    if a is None or b is None:
+        return a is b
+    lit = re.compile(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')|\s+')
+    return a == b or lit.sub(lambda m: m.group(1) or '', a) == lit.sub(lambda m: m.group(1) or '', b)
+
+
 def merge_elements(ours, base, theirs, tmp, source, target):
-    """A 3-way merge by element: an element one side changed takes that side's text, one both
-    changed alike takes it. When both changed it differently, a top comment takes the union of
-    their lines, a struct merges by field (merge_struct, else git merge-file), the target
-    routine's definition takes theirs and another routine's ours; anything else conflicts. A new
-    element goes after the element before it on its side; then a source's routine definitions
+    """A 3-way merge by element (elements()): an element one side changed takes that side's
+    text, one both changed alike (but for whitespace) takes it. When both changed it differently,
+    a top comment takes the union of their lines, a struct merges by field (merge_struct, else git
+    merge-file), the target routine's definition takes theirs and another routine's ours; anything
+    else conflicts. A new element goes after the element before it on its side; then MOM.H's
+    globals are joined into `extern` lines again (joined()), and a source's routine definitions
     are put in address order in the places routine definitions hold."""
     if source:                                  # layout filler is not merged but laid out again
         ours, base, theirs = ('\n'.join(l for l in x.split('\n') if not FILL.match(l))
@@ -630,11 +730,11 @@ def merge_elements(ours, base, theirs, tmp, source, target):
     conflicts, result = 0, {}
     for k in set(o) | set(t):
         ov, bv, tv = o.get(k), b.get(k), t.get(k)
-        if ov == tv or tv == bv:
+        if same(ov, tv) or same(tv, bv):
             v = ov
         elif tv is None and k[0].startswith(('decl ', 'struct ')):
             v = ov                              # an agent's deletion of a declaration is ignored
-        elif ov == bv:
+        elif same(ov, bv):
             v = tv
         elif k[0] == 'comment' and ov and tv:
             v = merge_comment(ov, bv or '', tv)
@@ -658,6 +758,8 @@ def merge_elements(ours, base, theirs, tmp, source, target):
             prev = next((p for p in reversed(t_order[:i]) if p in order), None)
             order.insert(order.index(prev) + 1 if prev else 0, k)
     final = [k for k in order if k in result]
+    if not source:
+        return '\n'.join(joined(final, result, (o, t))), conflicts
     if source:                                  # routine definitions in address order
         slots = [i for i, k in enumerate(final) if k[0].startswith('fn ')]
         for i, k in zip(slots, sorted((final[i] for i in slots), key=lambda k: at_of(k[0][3:]))):
