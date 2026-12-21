@@ -8,7 +8,7 @@
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
    FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
    FUN_7510F(a, b, c, d): index of the first of g_BD94 city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
-   FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a g_9CC4 entry is at (a, b);
+   FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (g_C524 grid: 3, 7, or by
@@ -337,7 +337,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
     }
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (g_9CC4[i].f_00 == a && g_9CC4[i].f_01 == b)
+        if (tower_sites[i].x == a && tower_sites[i].y == b)
             return 0;
     }
     placed = 0;

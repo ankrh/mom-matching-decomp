@@ -330,7 +330,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
     int i;
     if (FUN_ED6A5(p1, p2, p3) == 1) return 1;
     for (i = 0; i < 6; i++)
-        if (g_9CC4[i].f_00 == p1 && g_9CC4[i].f_01 == p2) return 3;
+        if (tower_sites[i].x == p1 && tower_sites[i].y == p2) return 3;
     for (i = 0; i < 30; i++)
         if (magic_nodes[i].plane == p3 && magic_nodes[i].y == p2 && magic_nodes[i].x == p1) return 4;
     for (i = 0; i < 102; i++)

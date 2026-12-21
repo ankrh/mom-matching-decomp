@@ -1,5 +1,5 @@
 /* FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
-   FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, g_9CC4 positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
+   FUN_M3EEC3 clears a plane's g_9CB8/g_9CB4 maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in g_9CDC and terrain-dependent values in g_9CB8.
    FUN_M40465 does nothing.
    FUN_M40272(x, y, plane) returns a value (0, 1, 3 or 4) for the g_9CDC terrain tile at the square, by tile ranges and a switch over tiles 0xA2-0xB8.
    FUN_M40378 sums FUN_M40272 over the surrounding coordinates and returns half the sum.
@@ -23,7 +23,7 @@
    * FUN_C5229 selects a random city name, retrying names already in use.
    FUN_M3D872(plane): gives each g_9CD0 region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via FUN_M3FA85, and a name via FUN_C5229.
    * FUN_M3EE54 builds two block grids for a map plane.
-   FUN_M36BC5: places 6 g_9CC4 sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it to 0xA2 there.
+   FUN_M36BC5: places 6 tower_sites sites at random squares (2-55, 2-35), preferring land on either g_9CDC plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it to 0xA2 there.
    FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on g_9CDC, joining regions with FUN_M38F59.
    FUN_M382B9(plane): clears g_9CDC map plane, then until the land count passes 360/480/720 (by g_BD9A) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the g_M3334/g_M333E tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
    FUN_M38CF9(count, xs, ys, plane, kind): counts the g_9CDC plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
@@ -38,10 +38,10 @@
    * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
    FUN_M3E983(plane): clears g_9CB4 map plane, then for each pair of city_list records on the plane with f_12 5, in the same g_9CD0 region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
    * FUN_M3FEBC checks whether any of the 30 magic_nodes records has the given coordinates and plane.
-   * FUN_M3FF18 checks whether any of six g_9CC4 records has the given coordinates.
-   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a g_9CC4 site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
+   * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
+   FUN_M367F4(plane): for each inner square of g_9CDC plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
-   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the g_9CC4 sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
+   FUN_M39336: sets up the g_9CC0 records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and g_BD98, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 g_9CAC layers of the plane from each g_9CDC tile's 6-byte g_M5BAC (TERRSTAT) record; where g_9CB4 has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
@@ -50,7 +50,7 @@
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
    FUN_M3C03F(plane): on each g_9CDC square of the plane that FUN_M3FFA6 accepts, sets a random g_M3386 tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, g_9CC4 and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and g_9CC0 records, with a FUN_M40378 score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from g_M8EA4 for the first, else random by f_6D/g_BD96, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
    FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in g_9CB8 and away from FUN_D3F24 squares, walks up to 30 steps by the g_M3334/g_M333E tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per g_M3348), avoiding g_9CB8-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on g_9CDC and returns 1. */
 #include "MOM.H"
 int g_M8EB0[200];
@@ -167,7 +167,7 @@ void far FUN_M367F4(int plane)
             tile = g_9CDC[plane][y][x];
             found = 0;
             for (i = 0; i < 6; i++)
-                if (g_9CC4[i].f_01 == y && g_9CC4[i].f_00 == x)
+                if (tower_sites[i].y == y && tower_sites[i].x == x)
                     found = 1;
             if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || found == 1) {
                 if (FUN_D3F24(x, y - 1, plane) == 1 && FUN_D3F24(x - 1, y, plane) == 1 &&
@@ -251,14 +251,14 @@ void far FUN_M36BC5(void)
         if (g_9CDC[0][y][x] == 0 && g_9CDC[1][y][x] == 0 && FUN_0FFA8(40) > 1)
             goto retry;
         for (i = 0; i < n; i++)
-            if (FUN_10A48(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01, 60) < dist)
+            if (FUN_10A48(x, y, tower_sites[i].x, tower_sites[i].y, 60) < dist)
                 goto retry;
         for (i = 0; i < 30; i++)
             if (FUN_10A48(x, y, magic_nodes[i].x, magic_nodes[i].y, 60) < 4)
                 goto retry;
-        g_9CC4[n].f_00 = x;
-        g_9CC4[n].f_01 = y;
-        g_9CC4[n].f_02 = -1;
+        tower_sites[n].x = x;
+        tower_sites[n].y = y;
+        tower_sites[n].owner = -1;
         FUN_M38F59(0, x, y);
         FUN_M38F59(1, x, y);
         g_9CDC[0][y][x] = 0xA2;
@@ -304,7 +304,7 @@ again:
                 FUN_10A48(x, y, magic_nodes[k].x, magic_nodes[k].y, 60) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 6; k++)
-            if (FUN_109FD(x, y, g_9CC4[k].f_00, g_9CC4[k].f_01) < dist2 / 2)
+            if (FUN_109FD(x, y, tower_sites[k].x, tower_sites[k].y) < dist2 / 2)
                 bad = 1;
         for (k = 0; k < 102; k++)
             if (g_9CC0[k].f_02 == plane &&
@@ -1000,7 +1000,7 @@ void far FUN_M39336(void)
 
     n = 25;
     for (i = 0; i < 6; i++)
-        FUN_M396D7(i, 0, g_9CC4[i].f_00, g_9CC4[i].f_01, 3, 0, FUN_0FFA8(11) * 50 + 650);
+        FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, FUN_0FFA8(11) * 50 + 650);
     for (i = 6; i < 12; i++) {
         FUN_10336(&g_9CC0[i], &g_9CC0[i - 6], 24);
         g_9CC0[i].f_02 = 1;
@@ -2195,7 +2195,7 @@ int far FUN_M3D872(int plane)
                 FUN_109FD(x, y, magic_nodes[i].x, magic_nodes[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 6; i++)
-            if (FUN_109FD(x, y, g_9CC4[i].f_00, g_9CC4[i].f_01) < 4)
+            if (FUN_109FD(x, y, tower_sites[i].x, tower_sites[i].y) < 4)
                 bad = 1;
         for (i = 0; i < 102; i++)
             if (g_9CC0[i].f_02 == plane &&
@@ -2525,7 +2525,7 @@ void far FUN_M3EEC3(int plane)
                 if (g_9CC0[k].f_02 == plane && g_9CC0[k].f_00 == x && g_9CC0[k].f_01 == y)
                     near_city = 1;
             for (k = 0; k < 6; k++)
-                if (g_9CC4[k].f_00 == x && g_9CC4[k].f_01 == y)
+                if (tower_sites[k].x == x && tower_sites[k].y == y)
                     near_city = 1;
             for (k = 0; k < g_BD94; k++)
                 if (city_list[k].plane == plane && city_list[k].x == x && city_list[k].y == y)
@@ -2848,7 +2848,7 @@ int far FUN_M3FF18(int x, int y)
 {
     register int i;
     for (i = 0; i < 6; i++)
-        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+        if (tower_sites[i].x == x && tower_sites[i].y == y)
             return 1;
     return 0;
 }

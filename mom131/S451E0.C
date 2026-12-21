@@ -10,8 +10,8 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    FUN_457A2: finds the first magic_nodes record matching coordinates and plane.
-   FUN_45805: if the first of p1 units in p2 stands on one of the six g_9CC4 records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for g_BD8C; otherwise moves flagged units to plane p3 and clears their flag.
-   FUN_459C4: updates unit plane flags for coordinates matching the six g_9CC4 records.
+   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and FUN_4A4FB() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via FUN_4E9B0 for g_BD8C; otherwise moves flagged units to plane p3 and clears their flag.
+   FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
    FUN_45B1A: returns without doing anything.
@@ -204,7 +204,7 @@ int far FUN_45805(int count, int *units, int plane)
     y = unit_list[units[0]].y;
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y) {
+        if (tower_sites[i].x == x && tower_sites[i].y == y) {
             found = 1;
             idx = i;
         }
@@ -216,10 +216,10 @@ int far FUN_45805(int count, int *units, int plane)
             unit_list[unit].in_tower = 1;
         }
         unit = units[0];
-        g_9CC4[idx].f_02 = unit_list[unit].owner;
+        tower_sites[idx].owner = unit_list[unit].owner;
         if (unit_list[unit].owner == g_BD8C) {
-            FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 0);
-            FUN_4E9B0(g_9CC4[idx].f_00, g_9CC4[idx].f_01, 1);
+            FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 0);
+            FUN_4E9B0(tower_sites[idx].x, tower_sites[idx].y, 1);
         }
     } else {
         for (i = 0; i < count; i++) {
@@ -240,8 +240,8 @@ void far FUN_459C4(void)
     for (i = 0; i < g_BD92; i++) {
         unit_list[i].in_tower = 0;
         for (j = 0; j < 6; j++) {
-            if (unit_list[i].x == g_9CC4[j].f_00 &&
-                unit_list[i].y == g_9CC4[j].f_01) {
+            if (unit_list[i].x == tower_sites[j].x &&
+                unit_list[i].y == tower_sites[j].y) {
                 if (status == 1)
                     unit_list[i].in_tower = 0;
                 else
@@ -357,7 +357,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             for (i = 0; i < 6 && found == 0; i++) {
-                if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+                if (tower_sites[i].x == x && tower_sites[i].y == y)
                     found = 1;
             }
             if (found == 1) {

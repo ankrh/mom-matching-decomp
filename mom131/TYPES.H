@@ -328,9 +328,9 @@ struct s_9CC0 {
     int f_14;
     int f_16;
 };
-struct s_9CC4 {
-    signed char f_00, f_01;
-    char f_02;
+struct Tower_Site {
+    signed char x, y;
+    signed char owner;                   /* wizard who cleared it, -1 none */
     char pad3;
 };
 struct Fortress_Site {

@@ -200,7 +200,7 @@ int far FUN_77EB7(int x, int y, int plane, int owner)
         allowed = 1;
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y)
+        if (tower_sites[i].x == x && tower_sites[i].y == y)
             found = 1;
     }
     if (found == 1)
@@ -271,7 +271,7 @@ int far FUN_7813D(int x, int y, int plane, int owner, int unit)
     }
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (g_9CC4[i].f_00 == x && g_9CC4[i].f_01 == y) return 0;
+        if (tower_sites[i].x == x && tower_sites[i].y == y) return 0;
     }
     allowed = 0;
     result = 0;

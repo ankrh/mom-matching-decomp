@@ -13,7 +13,7 @@
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
  * FUN_4E3F2 clears f_12 of each unit_list entry indexed by the g_999E list.
- * FUN_4E426 finds a matching pair in g_9CC4 unless FUN_4A4FB returns 1.
+ * FUN_4E426 finds a matching pair in tower_sites unless FUN_4A4FB returns 1.
  */
 #include "MOM.H"
 int g_C11C;
@@ -375,7 +375,7 @@ int far FUN_4E426(int p1, int p2, int p3)
     register int i, found;
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (g_9CC4[i].f_00 == p1 && g_9CC4[i].f_01 == p2)
+        if (tower_sites[i].x == p1 && tower_sites[i].y == p2)
             found = 1;
     }
     if (found == 1 && FUN_4A4FB() == 1)
