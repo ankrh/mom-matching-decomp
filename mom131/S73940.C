@@ -3,6 +3,7 @@
    FUN_73F83 finds the first record matching three fields.
    FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
    FUN_74096 calls FUN_740F9 with unit data and sets a flag when it succeeds.
+   FUN_740F9 flags each of five city defences (g_9CBC f_4C..f_50) that a listed unit's type triggers, dropping some units, and returns whether any did.
    FUN_7433F displays the reasons troops cannot enter the city.
    FUN_743C3 formats a half-unit value and draws it at the given coordinates.
  */
@@ -229,9 +230,78 @@ int far FUN_74096(int p1, int *p2, int *p3)
 
 int far FUN_740F9(int p1, int *p2, int *p3, int *p4, int *p5)
 {
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, 0);
+    int count, found, flags;
+    register int i;
+    register int *units = p3;
+    for (i = 0; i < 5; i++)
+        g_C6E0[0xB4 + i] = 0;
+    count = *p2;
+    found = 0;
+    if ((signed char)g_9CBC[p1].f_43[0x4C - 0x43] > 0) {
+        for (i = 0; i < count; i++) {
+            if (units[i] != -1) {
+                if (g_019C[g_9EC2[units[i]].f_05].f_0D == 0x10) {
+                    g_C6E0[0xB4] = 1;
+                    found = 1;
+                }
+            }
+        }
+    }
+    if ((signed char)g_9CBC[p1].f_43[0x4D - 0x43] > 0) {
+        for (i = 0; i < count; i++) {
+            if (units[i] != -1) {
+                if (g_019C[g_9EC2[units[i]].f_05].f_0D == 0x11) {
+                    g_C6E0[0xB5] = 1;
+                    found = 1;
+                }
+            }
+        }
+    }
+    if ((signed char)g_9CBC[p1].f_43[0x4E - 0x43] > 0) {
+        for (i = 0; i < count; i++) {
+            if (units[i] != -1) {
+                if (g_019C[g_9EC2[units[i]].f_05].f_0D == 0x12) {
+                    units[i] = -1;
+                    g_C6E0[0xB6] = 1;
+                    found = 1;
+                } else {
+                    flags = g_9EC2[units[i]].f_17;
+                    if (flags & 0x1C) {
+                        g_C6E0[0xB6] = 1;
+                        found = 1;
+                    }
+                }
+            }
+        }
+    }
+    if ((signed char)g_9CBC[p1].f_43[0x4F - 0x43] > 0) {
+        for (i = 0; i < count; i++) {
+            if (units[i] != -1) {
+                if (g_019C[g_9EC2[units[i]].f_05].f_0D == 0x13) {
+                    g_C6E0[0xB7] = 1;
+                    found = 1;
+                }
+            }
+        }
+    }
+    if ((signed char)g_9CBC[p1].f_43[0x50 - 0x43] > 0) {
+        for (i = 0; i < count; i++) {
+            if (units[i] != -1) {
+                if (g_019C[g_9EC2[units[i]].f_05].f_0D == 0x14) {
+                    units[i] = -1;
+                    g_C6E0[0xB8] = 1;
+                    found = 1;
+                } else {
+                    flags = g_9EC2[units[i]].f_17;
+                    if (flags & 0x20) {
+                        g_C6E0[0xB8] = 1;
+                        found = 1;
+                    }
+                }
+            }
+        }
+    }
+    return found;
 }
 
 void far FUN_7433F(void)
