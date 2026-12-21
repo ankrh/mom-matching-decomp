@@ -1,10 +1,9 @@
-/*
- * FUN_4F4F0: road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.
- * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
- * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
- * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
- * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
- */
+/* * FUN_4F4F0: road-building screen: computes turns to build from the stack's builders, then runs the input loop until OK or Cancel.
+   * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
+   * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
+   * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
+   * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
+   * FUN_4F98D: prepares and draws the road construction screen and its controls. */
 #include "MOM.H"
 int far FUN_4F4F0(void)
 {
@@ -143,7 +142,16 @@ void far FUN_4F897(void)
 
 void far FUN_4F98D(void)
 {
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    FUN_0B2A7();
+    FUN_1278A();
+    FUN_D24E0();
+    FUN_4D7A0(0, 20, 12, 10, &g_BD8A, &g_BD88, g_BD86, g_974C, g_974A, g_BD8C);
+    FUN_13913(0, 0, g_9922);
+    FUN_4DB9D(251, 21, 58, 30);
+    FUN_447D4();
+    FUN_493B0();
+    FUN_4FA0E();
+    FUN_4FBBF();
 }
 
 void far FUN_4FA0E(void)
