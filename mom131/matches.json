@@ -1183,6 +1183,7 @@
     {"file": "S77930.C", "routine": "_FUN_77DBA", "target": "0x77DBA"},
     {"file": "S77930.C", "routine": "_FUN_77EB7", "target": "0x77EB7"},
     {"file": "S77930.C", "routine": "_FUN_77F8D", "target": "0x77F8D"},
+    {"file": "S77930.C", "routine": "_FUN_7813D", "target": "0x7813D"},
     {"file": "S77930.C", "routine": "_FUN_782C4", "target": "0x782C4"},
     {"file": "S77930.C", "routine": "_FUN_783B3", "target": "0x783B3"},
     {"file": "S77930.C", "routine": "_FUN_785E8", "target": "0x785E8"},
