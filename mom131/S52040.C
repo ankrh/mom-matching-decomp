@@ -3,6 +3,7 @@
  * FUN_520E4: prepares the unit portrait and displays its information screen with the alternate screen setup.
  * FUN_5219F: displays a unit information screen and handles ability selection and unit dismissal.
  * FUN_529D6: draws the unit information screen and its available buttons.
+ * FUN_52AB9: draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_53E02: selects an output value from the first matching bit in a flag word.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
@@ -258,38 +259,266 @@ void far FUN_529D6()
     }
 }
 
-void far FUN_52AB9(void)
+void far FUN_52AB9(int x, int y, int mode, int unit, int a, int b, int c)
 {
-    "Cost";
-    "(";
-    ")";
-    "The";
-    "Moves";
-    "Heads";
-    "Damage";
-    "Upkeep";
-    "Melee";
-    "Range";
-    "Armor";
-    "Resist";
-    "Hits";
-    "Maintenance";
-    "Allows";
-    ".";
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD256);
-    __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    int i, k, icon;
+    unsigned w;
+    int ax, ay, cost, owner, u, u2, count, kind, race, n, px, py;
+    char colors[5];
+    int color, type, t, off, pw, ph, pic;
+    int list[9];
+    char buf[20];
+    register int xoff;
+    register int m = mode;
+    g_C1E8 = x;
+    g_C1E6 = y;
+    u = unit;
+    u2 = unit;
+    FUN_1278A();
+    if (g_C17A == 1)
+        FUN_0B9E0(g_C1E8, g_C1E6, g_C1E8 + 0x119, g_C1E6 + 0xb7, 0);
+    if (m == 0)
+        FUN_13913(g_C1E8, g_C1E6, g_97BA);
+    else {
+        FUN_13913(g_C1E8, g_C1E6, g_97B8);
+        if (m != 2)
+            FUN_13913(g_C1E8 + 0xd5, g_C1E6 + 0x85, g_9540);
+    }
+    kind = m;
+    if (m == 0) {
+        if (u >= 100) {
+            u = u - 100;
+            type = u;
+            kind = 1;
+        } else
+            kind = 0;
+    } else
+        type = g_9EC2[u].f_05;
+    g_C178 = 0;
+    if (m != 0 && g_9EC2[u].f_06 != -1)
+        g_C178 = 1;
+    colors[0] = 0xc5;
+    colors[1] = 0xff;
+    FUN_0C6BD(1, colors);
+    FUN_0C5D5(1, 0xf, 0, 0);
+    FUN_0C62F(0xfb);
+    xoff = 0;
+    if (m == 0) {
+        w = g_9CBC[g_9644].f_1C;
+        g_9CBC[g_9644].f_1C = unit;
+        cost = FUN_C1257(g_9644);
+        g_9CBC[g_9644].f_1C = w;
+        xoff = 4;
+        FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0x22, "Cost");
+        FUN_05CD0(cost, g_C7FC, 10);
+        if (kind == 1) {
+            FUN_065FE(g_C7FC, "(");
+            FUN_05CD0(g_019C[type].f_0A, buf, 10);
+            FUN_065FE(g_C7FC, buf);
+            FUN_065FE(g_C7FC, ")");
+        }
+        FUN_0CC63(xoff + g_C1E8 + 0x49, g_C1E6 + 0x22, g_C7FC);
+    }
+    switch (kind) {
+    case 1:
+    case 2:
+        colors[0] = 0xc5;
+        colors[1] = 0x0e;
+        colors[2] = 0xff;
+        colors[3] = 0x50;
+        colors[4] = 0xff;
+        FUN_0C6BD(4, colors);
+        FUN_0C5D5(4, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        if (m != 0 && g_9EC2[u].f_06 != -1) {
+            owner = g_9EC2[u].f_03;
+            FUN_13913(g_C1E8 + 9, g_C1E6 + 7, g_C79E);
+            FUN_13913(g_C1E8 + 8, g_C1E6 + 6, g_979E);
+            FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 6, g_9ECA[owner].f_76[g_9EC2[u].f_06].f_02);
+            FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x11, "The");
+            FUN_0CC63(g_C1E8 + 0x4b, g_C1E6 + 0x11, g_019C[type].f_00);
+        } else {
+            if (g_9226->f_12 > 0 || (m == 1 &&
+                FUN_ED6A5(g_9EC2[u].f_00, g_9EC2[u].f_01, g_9EC2[u].f_02) == 1))
+                FUN_13913(xoff + g_C1E8 + 6, g_C1E6 + 0x12, g_979C);
+            else {
+                FUN_13D2C(g_92B6, 0);
+                FUN_13913(xoff + g_C1E8 + 5, g_C1E6 + 5, g_92B6);
+            }
+            FUN_6A454(xoff + g_C1E8 + 0xb, g_C1E6 - 3, u, m);
+            if (m != 0 && (g_9226->f_18 & 0x8000)) {
+                race = g_9226->f_0B;
+                t = type;
+                if (race >= 15) {
+                    FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1EE4[race - 21]);
+                    w = FUN_0E26A(g_1EE4[race - 21]);
+                } else {
+                    FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_1D9C[race - 1].f_02);
+                    w = FUN_0E26A(g_1D9C[race - 1].f_02);
+                }
+                FUN_0CC63(xoff + g_C1E8 + w + 0x38, g_C1E6 + 0xb, g_019C[t].f_00);
+            } else {
+                w = type;
+                if (m != 0) {}
+                off = 0;
+                if (m == 0)
+                    off = -4;
+                FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0xb, g_019C[w].f_00);
+            }
+        }
+        colors[0] = 0xc5;
+        colors[1] = 0xff;
+        FUN_0C6BD(1, colors);
+        FUN_0C5D5(1, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        off = 0;
+        if (m == 0)
+            off = -7;
+        FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0x1b, "Moves");
+        FUN_53E02((signed char)g_9226->f_16, &w);
+        t = 0;
+        for (i = 0; i < g_9226->f_07 / 2; i++) {
+            FUN_13913(xoff + g_C1E8 + t + 0x54, g_C1E6 + off + 0x19, g_97DA[w]);
+            t += 8;
+        }
+        if (m != 0) {
+            w = type;
+            if (g_912C[111].f_20.w == w) {
+                FUN_0CC63(xoff + g_C1E8 + 0x79, g_C1E6 + 0x1b, "Heads");
+                FUN_0CA4C(xoff + g_C1E8 + 0x99, g_C1E6 + 0x1b, g_9226->f_0D);
+            }
+        }
+        switch (m) {
+        case 2:
+            FUN_0CC63(g_C1E8 + 0x33, g_C1E6 + 0x22, "Damage");
+            FUN_0CA4C(g_C1E8 + 0x5a, g_C1E6 + 0x22, g_9226->f_39);
+            break;
+        case 0:
+        case 1:
+            off = 0;
+            if (m == 0)
+                off = -7;
+            FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + off + 0x22, "Upkeep");
+            if (m == 0)
+                FUN_538A9(xoff + g_C1E8 + 0x55, g_C1E6 + off + 0x21, -type);
+            else
+                FUN_538A9(xoff + g_C1E8 + 0x55, g_C1E6 + off + 0x21, u);
+            break;
+        }
+        colors[0] = 0xc5;
+        colors[1] = 0x0e;
+        colors[2] = 0xff;
+        colors[3] = 0x50;
+        colors[4] = 0xff;
+        FUN_0C6BD(4, colors);
+        FUN_0C5D5(4, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x2f, "Melee");
+        FUN_544B9(g_9226->f_27, &icon);
+        color = 0xf;
+        if (m == 0)
+            color = 10;
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x2f, icon, g_9226->f_00, color,
+                  g_9226->f_64, g_9226->f_69);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x3a, "Range");
+        if (g_9226->f_02 != -1 && (g_9226->f_02 / 10 == 1 ||
+            g_9226->f_02 / 10 == 2 || g_9226->f_02 / 10 == 3)) {
+            FUN_544FB(g_9226->f_02, &icon);
+            FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x3a, icon, g_9226->f_01, color,
+                      g_9226->f_65, g_9226->f_6A);
+        }
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x44, "Armor");
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x44, 9, g_9226->f_05, color,
+                  g_9226->f_66, g_9226->f_6B);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x4f, "Resist");
+        FUN_539B1(xoff + g_C1E8 + 0x31, g_C1E6 + 0x4f, 0xe, g_9226->f_06, color,
+                  g_9226->f_67, g_9226->f_6C);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x5a, "Hits");
+        FUN_53B82(xoff + g_C1E8 + 0x31, g_C1E6 + 0x5a, 10, g_9226->f_10, g_9226->f_39,
+                  color, g_9226->f_68);
+        FUN_53E75(xoff + g_C1E8 + 8, g_C1E6 + 0x6c, a, b, g_C18C, c);
+        break;
+    case 0:
+        px = g_C1E8 + 6;
+        py = g_C1E6 + 4;
+        FUN_07CC2(g_998E);
+        pic = FUN_07E1C(g_998E, 500);
+        FUN_07CF0(g_998E);
+        FUN_3CCCF(g_9644, u2, &t, &off, &pw, &ph, pic);
+        px = px + ((0x2c - pw) / 2 - t);
+        py = py + ((0x24 - ph) / 2 - off);
+        FUN_15FD4(pic);
+        FUN_152D2(px, py, pic);
+        colors[0] = 0xc5;
+        colors[1] = 0x0e;
+        colors[2] = 0xff;
+        colors[3] = 0x50;
+        colors[4] = 0xff;
+        FUN_0C6BD(4, colors);
+        FUN_0C5D5(4, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        FUN_0C662(1);
+        FUN_08211(g_C7FC, 0, &g_938C[u2]);
+        if (FUN_0E26A(g_C7FC) > 100)
+            FUN_0E3D1(xoff + g_C1E8 + 0x33, g_C1E6 + 7, 100, g_C7FC, 0);
+        else
+            FUN_0CC63(xoff + g_C1E8 + 0x33, g_C1E6 + 0xb, g_C7FC);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x2f, "Maintenance");
+        colors[0] = 0xc5;
+        colors[1] = 0xff;
+        FUN_0C6BD(2, colors);
+        FUN_0C5D5(2, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        if (g_938C[u2].f_20 == 0)
+            FUN_0CA4C(xoff + g_C1E8 + 0x5c, g_C1E6 + 0x30, g_938C[u2].f_20);
+        else {
+            n = FUN_02CC8(g_938C[u2].f_20);
+            for (i = 0; i < n; i++)
+                FUN_13913(xoff + g_C1E8 + i * 9 + 0x59, g_C1E6 + 0x31, g_97A0);
+        }
+        FUN_422A0(u2, &count, list);
+        colors[0] = 0xc5;
+        colors[1] = 0x0e;
+        colors[2] = 0xff;
+        colors[3] = 0x50;
+        colors[4] = 0xff;
+        FUN_0C6BD(4, colors);
+        FUN_0C5D5(4, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        FUN_0CC63(xoff + g_C1E8 + 8, g_C1E6 + 0x3a, "Allows");
+        ax = xoff + g_C1E8 + 0x3c;
+        ay = g_C1E6 + 0x3b;
+        colors[0] = 0xc5;
+        colors[1] = 0xff;
+        FUN_0C6BD(2, colors);
+        FUN_0C5D5(2, 0xf, 0, 0);
+        FUN_0C662(1);
+        FUN_0C63A(1);
+        FUN_06637(g_C7FC, "");
+        k = 0;
+        for (i = 0; i < count; i++) {
+            FUN_62B5C(&k, count, g_C7FC);
+            if (list[i] < 100) {
+                FUN_08211(buf, 0, &g_938C[list[i]]);
+                FUN_065FE(g_C7FC, buf);
+            } else
+                FUN_065FE(g_C7FC, g_019C[list[i] - 100].f_00);
+        }
+        if (count > 0)
+            FUN_065FE(g_C7FC, ".");
+        FUN_0E3D1(ax, ay, 100, g_C7FC, 0);
+        colors[0] = 0xc5;
+        colors[1] = 0x0e;
+        colors[2] = 0xff;
+        colors[3] = 0x50;
+        colors[4] = 0xff;
+        FUN_0C6BD(4, colors);
+        FUN_0C5D5(4, 0xf, 0, 0);
+        FUN_0C62F(0xfb);
+        FUN_0C662(2);
+        FUN_0E3D1(xoff + g_C1E8 + 9, g_C1E6 + 0x6b, 0x93, g_BFF2, 0);
+        break;
+    }
 }
 
 void far FUN_538A9(int x, int y, int unit)
@@ -319,13 +548,13 @@ void far FUN_538A9(int x, int y, int unit)
     FUN_3FA07(&xpos, ypos, total, bonus, g_94A0[0], g_94E6[0]);
 }
 
-void far FUN_539B1(void)
+void far FUN_539B1(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void far FUN_53B82(void)
+void far FUN_53B82(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
 {
     __emit__(PAD256);
     __emit__(PAD256);
@@ -347,7 +576,7 @@ void far FUN_53E02(int flags, register int *out)
     *out = value;
 }
 
-void far FUN_53E75(void)
+void far FUN_53E75(int p1, int p2, int p3, int p4, int p5, int p6)
 {
     __emit__(PAD256);
     __emit__(PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0, 0);

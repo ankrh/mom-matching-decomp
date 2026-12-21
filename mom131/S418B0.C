@@ -318,7 +318,7 @@ void far FUN_41FAE(void)
     }
 }
 
-void far FUN_422A0(void)
+void far FUN_422A0(int p1, int * p2, int * p3)
 {
     __emit__(PAD256);
     __emit__(PAD256);

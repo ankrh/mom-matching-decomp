@@ -2558,7 +2558,14 @@ void far FUN_616D0(int, int, int);
 void far FUN_6179D(void);
 void far FUN_54033();
 void far FUN_529D6();
+/* FUN_52AB9(x, y, mode, unit, list, count, c): no prototype, as FUN_54033, because its
+   callers pass the list buffer both as an int (g_C192) and as a pointer (g_BFF6). */
 void far FUN_52AB9();
+void far FUN_539B1(int, int, int, int, int, int, int);
+void far FUN_53B82(int, int, int, int, int, int, int);
+void far FUN_53E75(int, int, int, int, int, int);
+void far FUN_422A0(int, int *, int *);
+extern int g_9540, g_979E, g_97A0;
 void far FUN_541D9();
 void far FUN_7B484(int);
 void far FUN_5C1E0();
