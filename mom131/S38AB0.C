@@ -14,6 +14,7 @@
  * FUN_395E5 does nothing.
  * FUN_395EA does nothing.
  * FUN_395EF loads the SPELLDAT.LBX records into g_912C.
+ * FUN_3961C loads the BUILDDAT.LBX records into g_938C.
  */
 #include "MOM.H"
 void far FUN_38AB0(void)
@@ -244,8 +245,7 @@ void far FUN_395EF(void)
 
 void far FUN_3961C(void)
 {
-    "BUILDDAT.LBX";
-    __emit__(PAD16, PAD16, 0, 0, 0, 0, 0, 0, 0, 0);
+    g_938C = (struct s_938C far *)FUN_07F20(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
 void far FUN_39649(void)
