@@ -1965,7 +1965,7 @@ int far Cast_Transmute(int);
 int far Cast_Corruption(int);
 int far Cast_Word_Of_Recall(int);
 int far Cast_Enchant_Road(int);
-int far FUN_A889C(int);
+int far Cast_Spell_Ward(int);
 void far Apply_Subversion(int);
 void far Remove_Holy_Weapon_Enchantments(int);
 void far Apply_Consecration(int);

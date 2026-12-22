@@ -633,7 +633,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x37)
                     ok = Cast_Enchant_Road(p);
                 if (id == 0x48)
-                    ok = FUN_A889C(p);
+                    ok = Cast_Spell_Ward(p);
                 if (id == 0x4c)
                     ok = Cast_Spell_Binding(p);
                 if (id == 0x5d)

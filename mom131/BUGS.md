@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (189)
+## Bugs (190)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -92,6 +92,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Corruption`](ROUTINES.md#cast_corruption) in `SA66D0.C`: nothing stops a third city within 2 squares (cities 4 squares apart can stand at three or four corners of the 5x5 area) from going past nearby_cities, over another of this routine's locals
 - [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_x >= 60; column 60, past the east edge, is column 0 of the next row, so for a square in columns 58-59 the area's column 0 lies one row too far south: its top square stays plain and the one below its bottom is enchanted
 - [`Cast_Enchant_Road`](ROUTINES.md#cast_enchant_road) in `SA66D0.C`: should be square_y >= 40; row 40 lies past the plane, so for a square in rows 38-39 of Arcanus a road on Myrror's north edge zeroes movement costs on Arcanus's north edge, and on Myrror memory past the map is read and written
+- [`Cast_Spell_Ward`](ROUTINES.md#cast_spell_ward) in `SA66D0.C`: items has no room for the empty string that ends the list, so for a city with no ward at all Show_List_Box counts on past it into this routine's other locals and can size the box to whatever they point at
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: for a unit caster (a hero) the side is read through unit, not yet set, instead of caster: the side of whichever unit it happens to name, so a hero may dispel its own side's spells
 - [`Apply_Dispel_Magic`](ROUTINES.md#apply_dispel_magic) in `SA90F0.C`: j stops at 30, though enchantment_spells[31] holds Invulnerability's spell (and the signed "> 0" would fail its top bit anyway): Invulnerability is never dispelled, here or in the loop below
@@ -194,7 +195,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (63)
+## Latent bugs (64)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -233,6 +234,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: 0 is an item, not an empty slot (-1); were the Chosen fantastic, Remove_Unit would destroy its "items" and so wipe out item 0
 - [`Cast_Great_Unsummoning`](ROUTINES.md#cast_great_unsummoning) in `SA66D0.C`: returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone
 - [`Cast_Spell_Binding`](ROUTINES.md#cast_spell_binding) in `SA66D0.C`: the computer's path returns no value, so the caster's ok is whatever is left in AX; harmless only because the caller uses ok for Chaos and Death spells alone
+- [`Cast_Spell_Ward`](ROUTINES.md#cast_spell_ward) in `SA66D0.C`: no return ok, so the caller's ok, whether the spell was cast, is whatever the last call left in AX; the caller tests it only for Nature's Wrath, which a Sorcery spell such as Spell Ward does not set off.
 - [`Cast_Spell_On_All_Units`](ROUTINES.md#cast_spell_on_all_units) in `SA90F0.C`: frame and num_frames are read here before they are set, so unseen, the spell takes effect only if their leftover values happen to agree; every caller animates
 - [`Apply_Animate_Dead`](ROUTINES.md#apply_animate_dead) in `SA90F0.C`: unlike Apply_Raise_Dead this asks whatever side casts; the computer never casts Animate Dead (Pick_Combat_Spell_Target finds it no target), but if it did, the player would pick the unit the enemy gets, or waste the enemy's spell with Esc.
 - [`Cast_Summon_Hero_Or_Champion`](ROUTINES.md#cast_summon_hero_or_champion) in `SAB9F0.C`: no value is returned on success, so the caster's check of the result reads whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath), and both summonings are Arcane.

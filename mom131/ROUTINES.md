@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2128 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2129 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -122,7 +122,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 9 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 11 named
 - [`SA4010.C`](#sa4010c): 16 routines, 16 named
-- [`SA66D0.C`](#sa66d0c): 18 routines, 17 named
+- [`SA66D0.C`](#sa66d0c): 18 routines, 18 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 18 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
@@ -7706,8 +7706,8 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA8690  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation), [`Pick_Spell_Target`](#pick_spell_target) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via Pick_Spell_Target(5), re-asking until Show_List_Box picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
-  `int far FUN_A889C(int player)`  
+- <a id="cast_spell_ward"></a>**`Cast_Spell_Ward`**: Spell Ward: the player picks one of their cities and a realm whose ward it lacks (the computer player as AI_Pick_Spell_Ward_Target), and the city gets that realm's ward.  
+  `int far Cast_Spell_Ward(int player)`  
   WIZARDS.EXE 0xA889C  
   Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Pick_Spell_Target`](#pick_spell_target), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_List_Box`](#show_list_box), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8171,12 +8171,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Open_City_Spell_View(int city, int spell, int player)`  
   WIZARDS.EXE 0xB7148  
   Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_City_Spell_View`](#load_city_spell_view), [`Load_Spell_Music`](#load_spell_music), [`Load_Spell_Sound`](#load_spell_sound), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
-  Called by [`Cast_Earthquake`](#cast_earthquake), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Spell_Of_Return`](#cast_spell_of_return), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`FUN_A889C`](#fun_a889c), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Earthquake`](#cast_earthquake), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Spell_Of_Return`](#cast_spell_of_return), [`Cast_Spell_Ward`](#cast_spell_ward), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`FUN_B29D4`](#fun_b29d4).
 - <a id="run_city_spell_view"></a>**`Run_City_Spell_View`**: After Open_City_Spell_View, shows city with the spell's result dissolving in, to the spell's sound (Earthquake's already played), naming the building pointed at, for 250 frames or any input.  
   `void far Run_City_Spell_View(int city, int spell, int player)`  
   WIZARDS.EXE 0xB73AF  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Time`](#mark_time), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Background_Music`](#play_background_music) and 8 more.  
-  Called by [`Cast_Earthquake`](#cast_earthquake), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Spell_Of_Return`](#cast_spell_of_return), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`FUN_A889C`](#fun_a889c), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Earthquake`](#cast_earthquake), [`Cast_Move_Fortress`](#cast_move_fortress), [`Cast_Spell_Of_Return`](#cast_spell_of_return), [`Cast_Spell_Ward`](#cast_spell_ward), [`Cast_Wall_Of_Stone`](#cast_wall_of_stone), [`FUN_B29D4`](#fun_b29d4).
 - <a id="load_global_spell_pictures"></a>**`Load_Global_Spell_Pictures`**: Loads the pictures of the screen of player casting a global spell, for stage g_CA12: the wizard's portrait and frame, the background (stages 0-19) or the spell's picture, and the dissolve mask.  
   `void far Load_Global_Spell_Pictures(register int spell, int player)`  
   WIZARDS.EXE 0xB753F  
@@ -8974,7 +8974,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_List_Box(int rows, char **items, int scrolling, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Advisor`](#run_advisor), [`Run_Tax_Collector`](#run_tax_collector).
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Spell_Ward`](#cast_spell_ward), [`FUN_7AFEE`](#fun_7afee), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Advisor`](#run_advisor), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  
@@ -9640,7 +9640,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)`  
   WIZARDS.EXE 0xE37BE  
   Calls [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city).  
-  Called by [`FUN_A889C`](#fun_a889c).
+  Called by [`Cast_Spell_Ward`](#cast_spell_ward).
 - <a id="more_myrror_cities_than_human"></a>**`More_Myrror_Cities_Than_Human`**: Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0.  
   `int far More_Myrror_Cities_Than_Human(int owner)`  
   WIZARDS.EXE 0xE37D5  

@@ -1566,7 +1566,7 @@
   "Cast_Corruption": {"WIZARDS.EXE": "0xA8017"},
   "Cast_Word_Of_Recall": {"WIZARDS.EXE": "0xA8518"},
   "Cast_Enchant_Road": {"WIZARDS.EXE": "0xA8690"},
-  "FUN_A889C": {"WIZARDS.EXE": "0xA889C"},
+  "Cast_Spell_Ward": {"WIZARDS.EXE": "0xA889C"},
   "Remove_Holy_Weapon_Enchantments": {"WIZARDS.EXE": "0xA8C53"},
   "Apply_Consecration": {"WIZARDS.EXE": "0xA8CC9"},
   "Apply_Subversion": {"WIZARDS.EXE": "0xA8E11"},

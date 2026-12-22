@@ -291,7 +291,7 @@
       "Cast_Earthquake", "Apply_Earthquake", "Apply_Natures_Wrath"],
     "SA66D0.C": ["Set_Hero_Item_Slots", "Cast_Death_Wish", "Cast_Great_Unsummoning", "Cast_Black_Wind", "Apply_Drain_Power", "Cast_Earth_Lore",
       "Cast_Spell_Binding", "Cast_Change_Terrain", "Cast_Raise_Volcano", "Cast_Transmute", "Cast_Corruption", "Cast_Word_Of_Recall", "Cast_Enchant_Road",
-      "FUN_A889C", "Remove_Holy_Weapon_Enchantments", "Apply_Consecration", "Apply_Subversion", "Cast_Nature_Awareness"],
+      "Cast_Spell_Ward", "Remove_Holy_Weapon_Enchantments", "Apply_Consecration", "Apply_Subversion", "Cast_Nature_Awareness"],
     "SA90F0.C": ["Apply_Disenchant_Area", "Apply_Dispel_Magic", "Apply_Cracks_Call", "Cast_Spell_On_All_Units", "Apply_Flame_Strike", "Apply_Holy_Word",
       "Apply_Death_Spell", "Animate_Combat_Spell", "Apply_Raise_Dead", "Apply_Animate_Dead"],
     "SAB9F0.C": ["Cast_Summon_Hero_Or_Champion", "Cast_Incarnation", "Chaos_Rift_Strike_City", "Meteor_Storm_Strike", "Stream_Of_Life_Heal_Garrison", "Add_Hero",

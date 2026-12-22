@@ -883,104 +883,106 @@ int far Cast_Enchant_Road(int player)
     return ok;
 }
 
-/*
- * Spell 0x48: picks a city (player 0 via Pick_Spell_Target(5), re-asking until Show_List_Box picks one of the
- * five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player
- * 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0)
- * around setting f_43[9+kind] to player + 1.
- */
-int far FUN_A889C(int player)
+/* Spell Ward: the player picks one of their cities and a realm whose ward it lacks (the computer
+   player as AI_Pick_Spell_Ward_Target), and the city gets that realm's ward. */
+int far Cast_Spell_Ward(int player)
 {
     int i;
     int city;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
+    int target_y;       /* Pick_Spell_Target's other results, not used */
+    int target_plane;
+    int left;
+    int top;
     int ok;
     int done;
-    int choice;
-    char *names[5];
-    char *list[5];
-    signed char kinds[5];
-    unsigned char far *fp;
-    register int n;
+    int ward;           /* the list row picked, then the ward's index in city_spells (9 + realm) */
+    char *ward_names[5];
+    char *items[5];
+    signed char item_realms[5];
+    unsigned char far *city_spells;
+    register int num_items;
 
-    names[0] = "Nature Ward";
-    names[1] = "Sorcery Ward";
-    names[2] = "Chaos Ward";
-    names[3] = "Life Ward";
-    names[4] = "Death Ward";
+    ward_names[0] = "Nature Ward";
+    ward_names[1] = "Sorcery Ward";
+    ward_names[2] = "Chaos Ward";
+    ward_names[3] = "Life Ward";
+    ward_names[4] = "Death Ward";
     Reset_Screen_Space();
     Mark_Space(screen_space);
     if (player == 0) {
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
-            ok = Pick_Spell_Target(5, &city, &v2, &v3, &v4, &v5, "Spell Ward");
+            ok = Pick_Spell_Target(5, &city, &target_y, &target_plane, &left, &top, "Spell Ward");
             if (ok == 1) {
-                if (((signed char far *)city_list[city].city_spells)[9] > 0 &&
-                    ((signed char far *)city_list[city].city_spells)[10] > 0 &&
-                    ((signed char far *)city_list[city].city_spells)[11] > 0 &&
-                    ((signed char far *)city_list[city].city_spells)[12] > 0 &&
-                    ((signed char far *)city_list[city].city_spells)[13] > 0) {
+                if ((signed char)city_list[city].city_spells[9] > 0 &&
+                    (signed char)city_list[city].city_spells[10] > 0 &&
+                    (signed char)city_list[city].city_spells[11] > 0 &&
+                    (signed char)city_list[city].city_spells[12] > 0 &&
+                    (signed char)city_list[city].city_spells[13] > 0) {
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2C, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else {
+                    /* BUG: items has no room for the empty string that ends the list, so for a
+                       city with no ward at all Show_List_Box counts on past it into this
+                       routine's other locals and can size the box to whatever they point at */
                     for (i = 0; i < 5; i++) {
-                        list[i] = "";
-                        kinds[i] = -1;
+                        items[i] = "";
+                        item_realms[i] = -1;
                     }
-                    n = 0;
+                    num_items = 0;
                     if (city_list[city].city_spells[9] == 0) {
-                        list[n] = names[0];
-                        kinds[n] = 0;
-                        n++;
+                        items[num_items] = ward_names[0];
+                        item_realms[num_items] = 0;
+                        num_items++;
                     }
                     if (city_list[city].city_spells[10] == 0) {
-                        list[n] = names[1];
-                        kinds[n] = 1;
-                        n++;
+                        items[num_items] = ward_names[1];
+                        item_realms[num_items] = 1;
+                        num_items++;
                     }
                     if (city_list[city].city_spells[11] == 0) {
-                        list[n] = names[2];
-                        kinds[n] = 2;
-                        n++;
+                        items[num_items] = ward_names[2];
+                        item_realms[num_items] = 2;
+                        num_items++;
                     }
                     if (city_list[city].city_spells[12] == 0) {
-                        list[n] = names[3];
-                        kinds[n] = 3;
-                        n++;
+                        items[num_items] = ward_names[3];
+                        item_realms[num_items] = 3;
+                        num_items++;
                     }
                     if (city_list[city].city_spells[13] == 0) {
-                        list[n] = names[4];
-                        kinds[n] = 4;
-                        n++;
+                        items[num_items] = ward_names[4];
+                        item_realms[num_items] = 4;
+                        num_items++;
                     }
-                    choice = Show_List_Box(n, list, 0, "Select a Spell Ward To Cast");
-                    if (choice != -1) {
+                    ward = Show_List_Box(num_items, items, 0, "Select a Spell Ward To Cast");
+                    if (ward != -1) {
                         done = 1;
-                        choice = kinds[choice] + 9;
+                        ward = item_realms[ward] + 9;
                     }
                 }
             }
         }
     } else {
-        ok = AI_Pick_Spell_Ward_Target(&city, &choice, player);
-        choice += 9;
+        ok = AI_Pick_Spell_Ward_Target(&city, &ward, player);
+        ward += 9;
     }
     if (ok == 1) {
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
             Open_City_Spell_View(city, 0x48, player);
         }
-        fp = city_list[city].city_spells;
-        fp[choice] = player + 1;
+        city_spells = city_list[city].city_spells;
+        city_spells[ward] = player + 1;
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
             Run_City_Spell_View(city, 0x48, player);
         }
     }
+    /* LATENT BUG: no return ok, so the caller's ok, whether the spell was cast, is whatever the
+       last call left in AX; the caller tests it only for Nature's Wrath, which a Sorcery spell
+       such as Spell Ward does not set off. */
 }
 
 /* Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player,
