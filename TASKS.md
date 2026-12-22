@@ -19,8 +19,13 @@ The rest in this order: each starts when the one before it is done, unless it sa
   `switch` says it better; clearer conditions and expressions), a second agent judging whether it
   does. A form the compiler needs for the bytes keeps a comment saying so. Batches as in matching,
   one agent per source file, each change verified against the routine's present bytes.
+- **SRC-LAYOUT** Once NAMES-CODE's rounds are done: the source moves to `mom131/src/`, beside the
+  version's documents and data, with the headers at its top and a folder per kind of file by
+  the programs that build it (`engine/` for those built into two or three, then `magic/`,
+  `wizards/`, `itemmake/`); the tools find it through one path function.
 - **NAMES-FILES** Name each source file (8.3) for what its routines do, once they are named, and
-  the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools.
+  the headers `MOM.H` and `TYPES.H` for what they hold, each name first given one home in the tools;
+  subsystem folders within the program folders where they help a reader.
 - **ASM-GAME** The same for the rest of the assembly, using the names NAMES-DATA and NAMES-CODE
   gave, with record fields by name through TASM `STRUC`s that a tool generates from `TYPES.H`.
 - **README-FINAL** Bring `README.md` up to date with the finished project: how far it came,
