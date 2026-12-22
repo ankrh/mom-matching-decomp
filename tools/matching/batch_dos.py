@@ -516,8 +516,9 @@ def elements(text, source):
         i = j + 1
     while i < len(lines):
         ln = lines[i]
+        code = re.sub(r'/\*.*?(?:\*/|$)', '', ln)     # a name in a comment is no definition
         s = None if source else re.match(r'(?:struct|union)\s+(\w+)\s*\{', ln)
-        f = DEFN.match(ln) if source else None
+        f = DEFN.match(code) if source else None
         if s or f:
             j = i
             if s:
@@ -538,7 +539,7 @@ def elements(text, source):
                 '\n'.join(head + lines[i:j + 1]))
             i = j + 1
             continue
-        g = DATA.match(ln) if source else None
+        g = DATA.match(code) if source else None
         if g:
             j, depth = i, braces(ln)
             while (depth > 0 or not lines[j].rstrip().endswith(';')) and j + 1 < len(lines):
@@ -725,14 +726,13 @@ def same(a, b):
     return a == b or lit.sub(lambda m: m.group(1) or '', a) == lit.sub(lambda m: m.group(1) or '', b)
 
 
-def merge_elements(ours, base, theirs, tmp, source, target, strict=False):
+def merge_elements(ours, base, theirs, tmp, source, target):
     """A 3-way merge by element (elements()): an element one side changed takes that side's
     text, one both changed alike (but for whitespace) takes it. When both changed it differently,
     a top comment takes the union of their lines, a struct merges by field (merge_struct, else git
     merge-file), the target routine's definition takes theirs and another routine's ours; anything
     else conflicts. A run's deletion of a declaration is ignored, as matching runs drop what they
-    should not. strict (a run that may change any routine and declaration, as UNCONTORT's): a
-    deletion counts, and a routine both changed conflicts. A new element goes after the element before it on its side; then a header's
+    should not. A new element goes after the element before it on its side; then a header's
     globals are joined into `extern` lines again (joined()), and a source's routine definitions
     are put in address order in the places routine definitions hold."""
     if source:                                  # layout filler is not merged but laid out again
@@ -746,7 +746,7 @@ def merge_elements(ours, base, theirs, tmp, source, target, strict=False):
         ov, bv, tv = o.get(k), b.get(k), t.get(k)
         if same(ov, tv) or same(tv, bv):
             v = ov
-        elif tv is None and k[0].startswith(('decl ', 'struct ')) and not strict:
+        elif tv is None and k[0].startswith(('decl ', 'struct ')):
             v = ov                              # an agent's deletion of a declaration is ignored
         elif same(ov, bv):
             v = tv
@@ -754,7 +754,7 @@ def merge_elements(ours, base, theirs, tmp, source, target, strict=False):
             v = merge_comment(ov, bv or '', tv)
         elif k[0] == 'fn ' + target and tv:
             v = tv
-        elif k[0].startswith('fn ') and ov and not strict:
+        elif k[0].startswith('fn ') and ov:
             v = ov
         elif k[0].startswith('struct ') and ov and bv and tv:
             v = merge_struct(ov, bv, tv)
@@ -1593,8 +1593,8 @@ def merge_symbols(ours, base, theirs):
 
 def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
-    still the one the run started from, else merged (merge_elements; symbols.json by name); then
-    a naming run's names.txt."""
+    still the one the run started from, else merged: line by line (git merge-file), symbols.json
+    by name, an assembly include by merge_include; then a naming run's names.txt."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
     nf = os.path.join(run_dir, 'names.txt')
@@ -1615,8 +1615,10 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
             merged[f], c = merge_symbols(saved[f], was, theirs)
         elif f.upper().endswith('.INC'):
             merged[f], c = merge_include(saved[f], was, theirs), 0
-        else:
-            merged[f], c = merge_elements(saved[f], was, theirs, tmp, f not in HEADERS, '', strict=True)
+        else:                                   # a sweep moves no routine: lines merge exactly
+            merged[f], c = merge(saved[f] + '\n', was + '\n', theirs + '\n', tmp)
+            merged[f] = merged[f][:-1] if merged[f].endswith('\n') else merged[f]
+            c = c if c >= 0 else 1
         conflicts += c
     if conflicts:
         return 'conflict', f'{conflicts} conflicts'
@@ -1625,6 +1627,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     if names:
         ok, out = apply_names(run_dir, VERSION)
         if not ok:
+            write_lf(os.path.join(run_dir, 'integrate_names.txt'), out + '\n')
             restore(saved)
             return 'bad_names', out.splitlines()[-1][:200] if out else ''
     return settle(run_dir, saved, exe_path, commit, message, trailer=MATCHERS[agent])
