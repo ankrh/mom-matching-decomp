@@ -48,7 +48,7 @@ void far FUN_578B0(void)
     FUN_1E9D3();
     FUN_1278A();
     FUN_138DC(hero_items_background_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1291A();
     FUN_1A147();
     FUN_224B9(FUN_57E27, 1);

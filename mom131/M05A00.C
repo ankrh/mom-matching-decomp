@@ -210,7 +210,7 @@ void far main(int argc, char **argv)
     FUN_D5540(0x17d4);
     FUN_1A104();
     FUN_0F19E(0, -1);
-    FUN_0F818();
+    Apply_Palette();
     if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
         argv[1][4] == 'Y') {
     } else {
@@ -229,7 +229,7 @@ void far main(int argc, char **argv)
     if (background_music == 1)
         FUN_2467B(music);
     FUN_0F19E(0, -1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_M05E3F();
     FUN_37F90(8);
     FUN_07552();

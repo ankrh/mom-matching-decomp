@@ -463,7 +463,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     FUN_0C6BD(0, message_text_colors);
     FUN_127E3();
     FUN_138DC(p4);
-    FUN_0F818();
+    Apply_Palette();
     message_box_text = p3;
     treasure_box_has_buttons = p7;
     notice_picture1 = p4;
@@ -550,7 +550,7 @@ void far FUN_63138(void)
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
     FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     if (notice_color_cycle == 1) {
-        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
 }

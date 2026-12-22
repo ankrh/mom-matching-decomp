@@ -2,8 +2,8 @@
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
    FUN_06CCF: loops until cur_screen is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by screen_transition, then resets it to zero.
-   FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
-   FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
+   FUN_06E38: repeats four timed updates, calling Apply_Faded_Palette with 25, 50, 75 and 100.
+   FUN_06E70: repeats four timed updates, calling Apply_Faded_Palette with 75, 50, 25 and 0.
    FUN_06EA7: resets state, calls initialization routines, clears per-player and table entries, and records the last active player.
    FUN_06F96: selects an index by weight, halving the weights until their sum is below 512.
    FUN_0702B: selects an index by long weight, halving the weights until their sum is below 512.
@@ -215,7 +215,7 @@ void far main(void)
     FUN_0F29D();
     FUN_1D9DE(1, 1);
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_06E70();
     cur_screen = 5;
     neutral_banner = 5;
@@ -303,17 +303,17 @@ void far FUN_06DC3(void)
         FUN_06E70();
         break;
     case 3:
-        FUN_0F818();
+        Apply_Palette();
         FUN_11964();
         break;
     case 5:
-        FUN_0F818();
+        Apply_Palette();
         break;
     case 4:
         FUN_10731(transition_zoom_x, transition_zoom_y, transition_zoom_steps, screen_space + 0x190);
         break;
     default:
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         break;
     }
@@ -326,7 +326,7 @@ void far FUN_06E38(void)
     for (i = 25; i < 101; i += 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }
@@ -337,7 +337,7 @@ void far FUN_06E70(void)
     for (i = 75; i >= 0; i -= 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }

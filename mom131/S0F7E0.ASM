@@ -37,28 +37,28 @@ _DATA   ENDS
 
 S0F7E0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0F7E0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_0F818, _FUN_0F878, _FUN_0F95C, _FUN_0FA92, _FUN_0FB64
+        PUBLIC  _Apply_Palette, _Apply_Faded_Palette, _Apply_Tinted_Palette, _Apply_Rotated_Palette, _FUN_0FB64
         PUBLIC  _FUN_0FBF9, _FUN_0FE29
 
 ; Variables in the code segment, which the routines use while DS points at the shadow palette
 L0F7EC LABEL BYTE
-        db      0, 0                            ; FUN_0F95C: tint red; FUN_0FBF9: target red
+        db      0, 0                            ; Apply_Tinted_Palette: tint red; FUN_0FBF9: target red
 L0F7EE LABEL BYTE
-        db      0, 0                            ; FUN_0F95C: tint blue; FUN_0FBF9: target blue
+        db      0, 0                            ; Apply_Tinted_Palette: tint blue; FUN_0FBF9: target blue
 L0F7F0 LABEL BYTE
-        db      0, 0                            ; FUN_0F95C: tint green; FUN_0FBF9: target green
+        db      0, 0                            ; Apply_Tinted_Palette: tint green; FUN_0FBF9: target green
 L0F7F2 LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: first DAC entry of the upper part
+        db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the upper part
 L0F7F4 LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: entries in the upper part
+        db      0, 0                            ; Apply_Rotated_Palette: entries in the upper part
 L0F7F6 LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: its first colour in the shadow
+        db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
 L0F7F8 LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: first DAC entry of the lower part
+        db      0, 0                            ; Apply_Rotated_Palette: first DAC entry of the lower part
 L0F7FA LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: entries in the lower part
+        db      0, 0                            ; Apply_Rotated_Palette: entries in the lower part
 L0F7FC LABEL BYTE
-        db      0, 0                            ; FUN_0FA92: its first colour in the shadow
+        db      0, 0                            ; Apply_Rotated_Palette: its first colour in the shadow
 L0F7FE LABEL BYTE
         db      0, 0                            ; FUN_0FB64: first entry of the range
 L0F800 LABEL BYTE
@@ -100,17 +100,17 @@ cs_range_shift  EQU     <cs:L0F802>
 cs_keep         EQU     <cs:L0F80E>
 
 ; Stack slots, after push bp; mov bp, sp (far call: [bp+2] return offset, [bp+4] segment)
-fade_percent    EQU     <word ptr [bp+6]>       ; FUN_0F878, FUN_0F95C: how far to fade, 0-100
-tint_red        EQU     <word ptr [bp+8]>       ; FUN_0F95C: colour faded toward, 0-63 each
+fade_percent    EQU     <word ptr [bp+6]>       ; Apply_Faded_Palette, Apply_Tinted_Palette: how far to fade, 0-100
+tint_red        EQU     <word ptr [bp+8]>       ; Apply_Tinted_Palette: colour faded toward, 0-63 each
 tint_green      EQU     <word ptr [bp+0Ah]>
 tint_blue       EQU     <word ptr [bp+0Ch]>
-cycle_first     EQU     <word ptr [bp+6]>       ; FUN_0FA92, FUN_0FB64: first entry cycled
+cycle_first     EQU     <word ptr [bp+6]>       ; Apply_Rotated_Palette, FUN_0FB64: first entry cycled
 cycle_count     EQU     <word ptr [bp+8]>       ; entries cycled
 cycle_step      EQU     <word ptr [bp+0Ah]>     ; how far the cycle has moved
 pal_pic         EQU     <word ptr [bp+6]>       ; FUN_0FE29: segment of the picture's header
 pal_frame       EQU     <word ptr [bp+8]>       ; FUN_0FE29: frame being drawn, from 0
 
-; void far FUN_0F818(void)
+; void far Apply_Palette(void)
 ;
 ; Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most
 ; PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not
@@ -118,7 +118,7 @@ pal_frame       EQU     <word ptr [bp+8]>       ; FUN_0FE29: frame being drawn, 
 ;
 ; No arguments. Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS.
 ; Turns interrupts off for each entry's four writes. Expects the direction flag clear.
-_FUN_0F818 PROC FAR
+_Apply_Palette PROC FAR
         push    si
         push    di
         push    es
@@ -186,18 +186,18 @@ L0F85D:
         pop     di
         pop     si
         ret
-_FUN_0F818 ENDP
+_Apply_Palette ENDP
 
-; void far FUN_0F878(int percent)
+; void far Apply_Faded_Palette(int percent)
 ;
 ; Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its
 ; colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.
 ; The shadow palette keeps its colours. percent ([bp+6]) 0 or less loads the palette as it is
-; (FUN_0F818); 100 or more (unsigned, so a negative percent too) writes the entries black.
+; (Apply_Palette); 100 or more (unsigned, so a negative percent too) writes the entries black.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Turns
 ; interrupts off for each entry's four writes. Expects the direction flag clear.
-_FUN_0F878 PROC FAR
+_Apply_Faded_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -283,7 +283,7 @@ L0F8E5:
 
         ; No fade: load the shadow palette as it is
 L0F8F6:
-        call    _FUN_0F818
+        call    _Apply_Palette
         pop     ds
         pop     es
         pop     di
@@ -354,23 +354,23 @@ L0F947:
         pop     si
         pop     bp
         ret
-_FUN_0F878 ENDP
+_Apply_Faded_Palette ENDP
 
-; void far FUN_0F95C(int percent, int red, int green, int blue)
+; void far Apply_Tinted_Palette(int percent, int red, int green, int blue)
 ;
 ; Fades the DAC toward a colour: writes entries 1 to 255 of the shadow palette (palette_seg) as their
 ; colour times (100 - percent) / 100 plus red, green, blue times percent / 100, 128 entries per
 ; vertical retrace, and clears all the flags. The shadow palette keeps its colours. Entry n is
 ; written if entry n + 2's flag is set (n = 254 and 255 test the two bytes after the flags).
 ; percent at [bp+6], red at [bp+8], green at [bp+0Ah], blue at [bp+0Ch], each 0-63.
-; percent 0 or less loads the palette as it is (FUN_0F818). At 100 or more (unsigned) it writes
+; percent 0 or less loads the palette as it is (Apply_Palette). At 100 or more (unsigned) it writes
 ; every flagged entry, entry 0 too, as the tint kept in the code segment by the last call that
 ; blended, not as red, green, blue, which it never reads then.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the words at L0F7EC to L0F7F0 and
 ; L0F80E; saves SI, DI, ES and DS. Turns interrupts off for each entry's four writes. Expects the
 ; direction flag clear.
-_FUN_0F95C PROC FAR
+_Apply_Tinted_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -486,7 +486,7 @@ L0FA1A:
 
         ; No fade: load the shadow palette as it is
 L0FA25:
-        call    _FUN_0F818
+        call    _Apply_Palette
         pop     ds
         pop     es
         pop     di
@@ -558,9 +558,9 @@ L0FA7D:
         pop     si
         pop     bp
         ret
-_FUN_0F95C ENDP
+_Apply_Tinted_Palette ENDP
 
-; void far FUN_0FA92(int first, int count, int step)
+; void far Apply_Rotated_Palette(int first, unsigned count, unsigned step)
 ;
 ; Colour cycling: writes the shadow palette's (palette_seg) entries first to first + count - 1 to the
 ; DAC rotated up by step: the colour of entry first + i goes to DAC entry
@@ -572,7 +572,7 @@ _FUN_0F95C ENDP
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, step's stack slot (to step mod count) and
 ; the words at L0F7F2 to L0F7FC; saves SI, DI, ES and DS. Turns interrupts off for each entry's
 ; four writes. Expects the direction flag clear.
-_FUN_0FA92 PROC FAR
+_Apply_Rotated_Palette PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -699,7 +699,7 @@ L0FB4F:
         pop     si
         pop     bp
         ret
-_FUN_0FA92 ENDP
+_Apply_Rotated_Palette ENDP
 
 ; void far FUN_0FB64(int first, int count, int step)
 ;
@@ -1065,7 +1065,7 @@ _FUN_0FBF9 ENDP
 ; void far FUN_0FE29(unsigned pic, int frame)
 ;
 ; Copies a picture's palette into the shadow palette (palette_seg) and flags the entries it sets, for
-; FUN_0F818 to load. Called for pictures whose header has a palette record (PIC_PALETTE nonzero).
+; Apply_Palette to load. Called for pictures whose header has a palette record (PIC_PALETTE nonzero).
 ; pic ([bp+6]) is the segment of the picture's header; frame ([bp+8]), from 0, picks the colours:
 ; frame 0, or any frame of a picture without per-frame colours, takes the record's own colours,
 ; and frame n of one with them takes frame record n, which may change no colours at all.

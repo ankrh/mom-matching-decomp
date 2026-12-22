@@ -28,7 +28,7 @@ void far FUN_B8A10(int p1)
     background_picture = FUN_08266("spellose", 0x1C, screen_space);
     familiar_picture = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
     FUN_138DC(background_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1278A();
     FUN_13913(0, 0, background_picture);
     FUN_1291A();

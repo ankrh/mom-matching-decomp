@@ -69,7 +69,7 @@ void far FUN_4C040(void)
     army_mana_upkeep = FUN_966A2(human_player);
     army_food_upkeep = FUN_96380(human_player);
     FUN_138DC(army_list_up_arrow_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3DE(0, 0xF3);
     FUN_0F3BB(0, 0xFF);
     FUN_0F31B(0, 1);

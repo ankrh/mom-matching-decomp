@@ -572,7 +572,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     FUN_0F3BB(0xE0, 0xFF);
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
-    FUN_0F818();
+    Apply_Palette();
     done = 0;
     if (notice_draw_mode == 1) {
         FUN_1278A();
@@ -597,11 +597,11 @@ void far FUN_D0967(void)
     else
         off = 0;
     if (notice_color_cycle == 1) {
-        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     if (notice_color_cycle == 2) {
-        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
     FUN_1295D();
@@ -642,11 +642,11 @@ void far FUN_D0967(void)
     }
     FUN_0E3D1(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
-        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     if (notice_color_cycle == 2) {
-        FUN_0FA92(0xF7, 8, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;
     }
 }
@@ -716,7 +716,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     FUN_138DC(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         FUN_138DC(pic1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3BB(0, 0xF3);
     FUN_0F3DE(0xC6, 0xC6);
     FUN_0F280();
@@ -741,7 +741,7 @@ void far FUN_D0EFB(void)
     int x;
 
     if (notice_color_cycle == 1) {
-        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
     FUN_1295D();
@@ -773,7 +773,7 @@ void far FUN_D0EFB(void)
     FUN_0C6BD(4, notice_text_colors[notice_style]);
     FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
-        FUN_0FA92(0xF4, 11, notice_color_cycle_step);
+        Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
     }
 }

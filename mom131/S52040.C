@@ -111,7 +111,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (mode == 2)
         flag = 0;
     FUN_138DC(unit_view_background_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3BB(0xf4, 0xff);
     FUN_0F29D();
     FUN_1278A();

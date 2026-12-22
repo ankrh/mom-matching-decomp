@@ -28,7 +28,7 @@ void far FUN_7CDC0(void)
     FUN_1278A();
     i = FUN_08266("HALOFAM", 0, screen_space);
     FUN_13913(0, 0, i);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3DE(0, 255);
     FUN_0F3BB(0, 255);
     FUN_0F29D();
@@ -99,7 +99,7 @@ void far FUN_7CDC0(void)
     FUN_1278A();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
-    FUN_0F818();
+    Apply_Palette();
     FUN_181FC(1, &standard_mouse_regions[0]);
 }
 

@@ -8,8 +8,8 @@
    FUN_222C8(n, x, y): for an on-screen point, makes control n of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4); with mouse_input clear, draws n highlighted once between FUN_12778 and FUN_1278A.
    FUN_225C1: reads two coordinates and passes them through three routines, then calls cleanup routines.
    FUN_225AF: resets the control table and sets input_delay to 1 via FUN_1FC82.
-   FUN_22575: calls FUN_0F818 and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
-   FUN_2253B: calls FUN_0F818 and FUN_225C1, with additional calls when redraw_on is set.
+   FUN_22575: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using redraw_ticks.
+   FUN_2253B: calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set.
    FUN_2252B: calls the far function at redraw_routine if redraw_on is set.
    FUN_22520: sets redraw_on to 1.
    FUN_22515: clears redraw_on.
@@ -1945,7 +1945,7 @@ void far FUN_1CC21(int n, char *text)
     FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
     FUN_0D04E();
     FUN_0CC63(control_table[n].x1, control_table[n].y1, buf);
-    FUN_0F818();
+    Apply_Palette();
     FUN_225C1();
     Wait_Ticks_After_Mark(redraw_ticks);
 }
@@ -2703,7 +2703,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
         }
         list_scroll = 0;
         FUN_2252B();
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         if (flag == 0) {
             FUN_127E3();
@@ -2795,7 +2795,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
             hit = FUN_1BDB9();
             if (hit > 0) *sel = control_table[hit].f_18;
         }
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         if (flag == 0) {
             FUN_127E3();
@@ -3552,11 +3552,11 @@ void far FUN_2253B(void)
         Mark_Time();
         FUN_1278A();
         FUN_2252B();
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         Wait_Ticks_After_Mark(1);
     } else {
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
     }
 }
@@ -3567,11 +3567,11 @@ void far FUN_22575(void)
         Mark_Time();
         FUN_1278A();
         FUN_2252B();
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         Wait_Ticks_After_Mark(redraw_ticks);
     } else {
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
     }
 }

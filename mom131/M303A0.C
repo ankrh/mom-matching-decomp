@@ -613,7 +613,7 @@ int far FUN_M31510(void)
         }
         if (done == 0) {
             FUN_M31741();
-            FUN_0F818();
+            Apply_Palette();
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
@@ -759,7 +759,7 @@ int far FUN_M31D36(void)
         }
         if (done == 0) {
             FUN_M31741();
-            FUN_0F818();
+            Apply_Palette();
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
@@ -782,7 +782,7 @@ int far FUN_M31F20(void)
     FUN_1E9D3();
     FUN_224B9(FUN_M3202F, 1);
     FUN_M3202F();
-    FUN_0F818();
+    Apply_Palette();
     FUN_225C1();
     FUN_0DE88(3, 8, 8);
     strcpy(name, wizard_records[0].name);
@@ -876,7 +876,7 @@ int far FUN_M32148(void)
         }
         if (done == 0) {
             FUN_M3237C();
-            FUN_0F818();
+            Apply_Palette();
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
@@ -992,7 +992,7 @@ int far FUN_M32550(void)
         }
         if (done == 0) {
             FUN_M329A7();
-            FUN_0F818();
+            Apply_Palette();
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
@@ -1027,7 +1027,7 @@ int far FUN_M32550(void)
                 j = 14;
             }
         }
-        FUN_0F818();
+        Apply_Palette();
         FUN_225C1();
         if (faded == 0) {
             faded = 1;
@@ -1385,7 +1385,7 @@ int far FUN_M32FED(void)
         }
         if (done == 0) {
             FUN_M33830();
-            FUN_0F818();
+            Apply_Palette();
             FUN_225C1();
             if (faded == 0) {
                 faded = 1;
@@ -1871,7 +1871,7 @@ int far FUN_M343CF(void)
             }
             if (done == 0) {
                 FUN_M34E2B();
-                FUN_0F818();
+                Apply_Palette();
                 FUN_225C1();
                 if (faded == 0) {
                     faded = 1;
@@ -2296,7 +2296,7 @@ void far FUN_06E38(void)
     for (i = 25; i < 101; i += 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }
@@ -2307,7 +2307,7 @@ void far FUN_06E70(void)
     for (i = 75; i >= 0; i -= 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }

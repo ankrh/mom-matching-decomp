@@ -16,7 +16,7 @@
    FUN_AACBE: for each unit not of the side given, with f_34 0, flags lacking 0x20 and f_18 lacking
    0x40, makes f_0D rolls of FUN_98FCB at -2 (arg 4), each success FUN_87389ing f_10 as args[0].
    FUN_AAE11: casts a combat spell's effect: by spell, FUN_AEB40/AF5D2/AEAD6/AED48 for ordinary
-   ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps FUN_0F95C from 0 to 38 and 40 to 0 in
+   ones, FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0 in
    an RGB chosen by the spell's f_17.
    FUN_AB04D: brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02
    not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free
@@ -673,11 +673,11 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         FUN_06DC3();
         for (i = 0; i < 20; i++) {
             FUN_0F3BB(0, 0xFF);
-            FUN_0F95C(i * 2, r, g, bl);
+            Apply_Tinted_Palette(i * 2, r, g, bl);
         }
         for (i = 20; i > -1; i--) {
             FUN_0F3BB(0, 0xFF);
-            FUN_0F95C(i * 2, r, g, bl);
+            Apply_Tinted_Palette(i * 2, r, g, bl);
         }
     }
 }

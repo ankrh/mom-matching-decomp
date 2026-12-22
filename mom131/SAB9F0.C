@@ -504,7 +504,7 @@ int far FUN_ACA3D(register int a)
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
-                    FUN_0F818();
+                    Apply_Palette();
                     FUN_06DC3();
                 }
             }
@@ -542,7 +542,7 @@ int far FUN_ACA3D(register int a)
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
-                    FUN_0F818();
+                    Apply_Palette();
                     FUN_06DC3();
                 }
             }
@@ -554,7 +554,7 @@ int far FUN_ACA3D(register int a)
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
-                    FUN_0F818();
+                    Apply_Palette();
                     FUN_06DC3();
                 }
             }
@@ -594,7 +594,7 @@ int far FUN_ACA3D(register int a)
                 FUN_44927();
                 FUN_17775(h, i);
                 FUN_152D2(sx, sy, h);
-                FUN_0F818();
+                Apply_Palette();
                 FUN_06DC3();
             }
             FUN_2467B(hdl);

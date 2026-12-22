@@ -177,7 +177,7 @@ int far FUN_6E3DC(int winner, int loser)
         }
     }
     FUN_0F19E(3, -1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1278A();
     i = FUN_08266("WIZLAB", 0x13, screen_space);
     FUN_13913(0, 0, i);
@@ -483,7 +483,7 @@ void far FUN_6EE2F(int player)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(5, -1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1278A();
     pic = FUN_08266("WIN", 0, screen_space);
     FUN_13913(0, 0, pic);
@@ -608,7 +608,7 @@ void far FUN_6F208(int player)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(6, -1);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1278A();
     defeat_frame_idx = 0;
     ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);

@@ -44,7 +44,7 @@ int far FUN_63790(void)
     cur_music_mode = -1;
     drawn_portrait_mood = -1;
     portrait_mood = 0;
-    FUN_0F818();
+    Apply_Palette();
     done = 0;
     FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);
@@ -633,7 +633,7 @@ void far FUN_64C83(void)
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_1E9D3();
-    FUN_0F818();
+    Apply_Palette();
     FUN_225C1();
     FUN_1278A();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);

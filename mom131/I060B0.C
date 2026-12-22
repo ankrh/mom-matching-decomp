@@ -283,7 +283,7 @@ void far FUN_I06594(void)
     temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
     FUN_1278A();
     FUN_13913(0, 0, temp);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1291A();
     FUN_12778();
     done_button_picture = FUN_08266("SPELLSCR.LBX", 24, screen_space);
@@ -1018,10 +1018,10 @@ void far FUN_I08D54(void)
 void far FUN_06DC3(void)
 {
     switch (itemmake_screen_transition) {
-    case 0: FUN_0F818(); FUN_225C1(); break;
+    case 0: Apply_Palette(); FUN_225C1(); break;
     case 1: FUN_11C93(); break;
     case 2: FUN_225C1(); FUN_06E70(); break;
-    case 3: FUN_0F818(); FUN_11964(); break;
+    case 3: Apply_Palette(); FUN_11964(); break;
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
     itemmake_screen_transition = 0;
@@ -1034,7 +1034,7 @@ void far FUN_06E38(void)
     for (i = 25; i < 101; i += 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }
@@ -1045,7 +1045,7 @@ void far FUN_06E70(void)
     for (i = 75; i >= 0; i -= 25) {
         Mark_Time();
         FUN_0F3BB(0, 255);
-        FUN_0F878(i);
+        Apply_Faded_Palette(i);
         Wait_Ticks_After_Mark(1);
     }
 }

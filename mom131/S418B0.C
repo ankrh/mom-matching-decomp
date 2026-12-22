@@ -102,7 +102,7 @@ void far FUN_418B0(void)
     FUN_1278A();
     FUN_127E3();
     FUN_138DC(build_view_background_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3DE(0, 0xff);
     FUN_0F3BB(0, 0xff);
     FUN_0F31B(0, 1);

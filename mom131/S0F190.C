@@ -4,7 +4,7 @@
  *
  * The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue (0-63 each) for the
  * 256 DAC entries, then one flag byte per entry, 1 where the entry has changed since the DAC was
- * last loaded (palette_flags_seg = palette_seg + 30h addresses the flags from offset 0). FUN_0F818 (0xF7E0)
+ * last loaded (palette_flags_seg = palette_seg + 30h addresses the flags from offset 0). Apply_Palette (0xF7E0)
  * writes the flagged entries to the DAC during vertical retrace and clears the flags, so most
  * routines here only change the shadow and flag what they changed. saved_palette_seg holds a saved copy of
  * the 300h colour bytes.
@@ -161,7 +161,7 @@ void far FUN_0F31B(int first, int last)
 }
 
 /*
- * FUN_0F3BB: palette. Flags shadow palette entries first..last as changed, so that FUN_0F818
+ * FUN_0F3BB: palette. Flags shadow palette entries first..last as changed, so that Apply_Palette
  * writes them to the DAC at the next retrace. Arguments on the stack: first at [bp+6], last at
  * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
@@ -174,7 +174,7 @@ void far FUN_0F3BB(int first, int last)
 
 /*
  * FUN_0F3DE: palette. Clears the changed flags of shadow palette entries first..last, so that
- * FUN_0F818 leaves those DAC entries as they are. Arguments on the stack: first at [bp+6], last at
+ * Apply_Palette leaves those DAC entries as they are. Arguments on the stack: first at [bp+6], last at
  * [bp+8]. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_0F3DE(int first, int last)

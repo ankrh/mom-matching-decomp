@@ -105,7 +105,7 @@ int far FUN_A0A45(int show_empty)
         FUN_13A01(62, 29, report_scroll_pic);
         FUN_A1129(show_empty);
         Reset_Window(); FUN_15C35();
-        if (i == 0) { FUN_0F818(); FUN_11964(); }
+        if (i == 0) { Apply_Palette(); FUN_11964(); }
         else FUN_06DC3();
     }
     FUN_127E3();

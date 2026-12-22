@@ -22,7 +22,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     register int i, done;
     FUN_3A663();
     FUN_138DC(group_list_top_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_1278A();
     FUN_127E3();
     FUN_1291A();

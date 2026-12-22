@@ -117,7 +117,7 @@ void far FUN_B6960(int a, int b)
     casting_wizard_picture = FUN_08283(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
     handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
     FUN_138DC(handle);
-    FUN_0F818();
+    Apply_Palette();
 }
 
 void far FUN_B6AFF(void)

@@ -43,7 +43,7 @@ int far FUN_67690(void)
     cur_music_mode = -1;
     drawn_portrait_mood = -1;
     portrait_mood = 0;
-    FUN_0F818();
+    Apply_Palette();
     done = 0;
     FUN_224B9(FUN_6395A, 3);
     FUN_1FC82(1);

@@ -38,7 +38,7 @@ void far FUN_4AFA0(void)
 
     FUN_4B56E();
     FUN_138DC(cities_screen_background_picture);
-    FUN_0F818();
+    Apply_Palette();
     FUN_0F3DE(0, 0xF3);
     FUN_0F3BB(0, 0xFF);
     FUN_0F31B(0, 1);
