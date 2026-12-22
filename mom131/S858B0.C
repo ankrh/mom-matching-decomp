@@ -5,16 +5,16 @@
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
    FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
-   FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls Set_Sees_Invisible.
+   FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by Get_Combat_Winner, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls Set_Sees_Invisible.
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
-   FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (combat_defender, combat_attacker, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
+   Apply_Mana_Leak: Mana Leak at the start of a combat turn: the units of the side it was cast against lose 5 mana and a shot of a magical ranged attack, and their wizard 5 mana.
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
    FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, VGA_Draw_Line, FUN_0CA11).
-   FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
-   FUN_88470: counts combat units with f_34 0 on sides combat_attacker and combat_defender into two tallies (a combat_attacker unit with f_56 2, or a combat_defender unit with f_56 other than 2, counts for combat_attacker; the rest for combat_defender), and returns combat_defender if combat_defender's tally is 0, else combat_attacker if combat_attacker's is 0, else -1.
+   Get_Free_Figure_Pictures_Idx: returns the first of the 18 figure picture sets that no battle unit in play is using (no return value if all are).
+   Get_Combat_Winner: returns the side that has won the combat, the other having no units left in play (counting Confusion's turned units for the enemy), or -1.
  */
 #include "MOM.H"
 int spell_target_mode; /* 1 empty square, 2 any unit or empty square, 3 standing city wall section, 4/5 empty square on left/right half, 10 enemy unit, 11 enemy normal unit, 20 own unit, 21 own normal unit, 23 own hero, 30 any unit or vortex */
@@ -707,7 +707,7 @@ void far FUN_87389(int unit, int *dmg)
     if (battle_units[unit].figures > 0)
         return;
     battle_units[unit].figures = 0;
-    combat_winner = FUN_88470();
+    combat_winner = Get_Combat_Winner();
     if (FUN_9F0B2(unit) != 0)
         unit_list[battle_units[unit].unit_idx].plane = 9;
     if (battle_units[unit].damage[2] >= battle_units[unit].damage[1]
@@ -898,30 +898,33 @@ int far FUN_87D2D(int unit, int other)
         return 1;
 }
 
-void far FUN_87E1D(void)
+/* Mana Leak at the start of a combat turn: each unit in play on the side it was cast against
+   loses 5 mana and one shot of a magical ranged attack (losing that attack with no shots and
+   under 3 mana left), and that side's wizard loses 5 mana; 0x29A stands for both sides. */
+void far Apply_Mana_Leak(void)
 {
-    int side;
+    int leaking_side;
     int i;
 
-    side = -1;
-    if (combat_wide_enchantments[0x1A] > 0) {
-        side = combat_defender;
+    leaking_side = -1;
+    if (combat_wide_enchantments[0x1A] > 0) {  /* the attacker's Mana Leak */
+        leaking_side = combat_defender;
         if (combat_wide_enchantments[0x1B] > 0)
-            side = 0x29A;
-    } else if (combat_wide_enchantments[0x1B] > 0) {
-        side = combat_attacker;
+            leaking_side = 0x29A;
+    } else if (combat_wide_enchantments[0x1B] > 0) {  /* the defender's */
+        leaking_side = combat_attacker;
     }
-    if (side < 0)
+    if (leaking_side < 0)
         return;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && (battle_units[i].owner == side || side == 0x29A)) {
+        if (battle_units[i].status == 0 && (battle_units[i].owner == leaking_side || leaking_side == 0x29A)) {
             if (battle_units[i].mana >= 5)
-                battle_units[i].mana = battle_units[i].mana - 5;
+                battle_units[i].mana -= 5;
             else
                 battle_units[i].mana = 0;
-            if (battle_units[i].ranged_attack_type / 10 == 3) {
+            if (battle_units[i].ranged_attack_type / 10 == 3) {  /* a magical ranged attack */
                 if (battle_units[i].ammo > 0)
-                    battle_units[i].ammo = battle_units[i].ammo - 1;
+                    battle_units[i].ammo = battle_units[i].ammo - 1;  /* not --: that compiles otherwise */
                 if (battle_units[i].ammo == 0 && battle_units[i].mana < 3) {
                     battle_units[i].ranged_attack_type = -1;
                     battle_units[i].range = 0;
@@ -929,11 +932,11 @@ void far FUN_87E1D(void)
             }
         }
     }
-    if (side < num_players) {
-        wizard_records[side].mana -= 5;
-        if (wizard_records[side].mana < 0)
-            wizard_records[side].mana = 0;
-    } else if (side != 5) {
+    if (leaking_side < num_players) {
+        wizard_records[leaking_side].mana -= 5;
+        if (wizard_records[leaking_side].mana < 0)
+            wizard_records[leaking_side].mana = 0;
+    } else if (leaking_side != 5) {  /* both sides; only the clamp, not the loss, reaches a neutral side */
         if (combat_attacker < num_players)
             wizard_records[combat_attacker].mana -= 5;
         if (wizard_records[combat_attacker].mana < 0)
@@ -1020,49 +1023,53 @@ void far FUN_88174(int unit, int spell)
     FUN_0CA11(0xA0, 8, message_buffer);
 }
 
-int far FUN_883E4(void)
+/* Returns the first of the 18 figure picture sets that no battle unit in play is using. */
+int far Get_Free_Figure_Pictures_Idx(void)
 {
-    int used[18];
+    int in_use[18];
     int i;
 
     for (i = 0; i < 18; i++)
-        used[i] = 0;
+        in_use[i] = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].figure_pictures_idx > -1 && battle_units[i].status == 0)
-            used[battle_units[i].figure_pictures_idx] = 1;
+            in_use[battle_units[i].figure_pictures_idx] = 1;
     }
     for (i = 0; i < 18; i++) {
-        if (used[i] == 0)
+        if (in_use[i] == 0)
             return i;
     }
+    /* the original falls off the end, with no return value, when all 18 are in use */
 }
 
-int far FUN_88470(void)
+/* Returns the side that has won the combat, the other having no units left in play (a unit
+   Confusion has turned to the enemy counts for the enemy), or -1 while both still fight. */
+int far Get_Combat_Winner(void)
 {
-    int a;
-    int b;
+    int attacker_units;
+    int defender_units;
     int i;
 
-    a = 0;
-    b = 0;
+    attacker_units = 0;
+    defender_units = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             if (battle_units[i].owner == combat_attacker) {
                 if (battle_units[i].confusion == 2)
-                    b++;
+                    defender_units++;
                 else
-                    a++;
+                    attacker_units++;
             } else if (battle_units[i].owner == combat_defender) {
                 if (battle_units[i].confusion == 2)
-                    a++;
+                    attacker_units++;
                 else
-                    b++;
+                    defender_units++;
             }
         }
     }
-    if (a == 0)
+    if (attacker_units == 0)
         return combat_defender;
-    if (b == 0)
+    if (defender_units == 0)
         return combat_attacker;
     return -1;
 }

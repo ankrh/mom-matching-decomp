@@ -751,7 +751,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         battle_units[u].figures_hit = 0;
         battle_units[u].moving = 0;
         battle_units[u].action = 0;
-        battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, FUN_883E4());
+        battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
         battle_units[u].status = 0;
         FUN_8EDFD(&battle_units[u]);
         FUN_8FF09(&battle_units[u]);
@@ -819,7 +819,7 @@ void far FUN_AB474(int side, int c)
     unit_list[battle_units[u].unit_idx].mutations = unit_list[battle_units[u].unit_idx].mutations | 0x20;
     battle_units[u].x = x;
     battle_units[u].y = y;
-    battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, FUN_883E4());
+    battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
     battle_units[u].status = 0;
     FUN_8EDFD(&battle_units[u]);
     FUN_8FF09(&battle_units[u]);

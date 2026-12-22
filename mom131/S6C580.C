@@ -36,7 +36,7 @@ void far FUN_6C5C7(void)
     wizard_can_cast = 1;
     mouse_battle_unit = -1;
     computer_side_moved = 0;
-    FUN_87E1D();
+    Apply_Mana_Leak();
     if (combat_wide_enchantments[0x12])
         FUN_AE3E9(combat_attacker);
     if (combat_wide_enchantments[0x13])
