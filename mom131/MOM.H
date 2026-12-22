@@ -1378,7 +1378,7 @@ void far FUN_13913(int, int, int);
 int far FUN_13A01(int, int, int);
 void far Draw_Clipped_Frame(int, int, int, int, int, int, unsigned, unsigned);
 void far Draw_Clipped_Remap_Frame(int, int, int, int, int, int, unsigned, unsigned);
-void far FUN_16980(int, int, int, int, int, int, int, int);
+void far Draw_Clipped_EMM_Frame(int, int, int, int, int, int, unsigned, int);
 void far FUN_1387D(int, int);
 void far FUN_138DC(int);
 void far FUN_13BBB(int, int);

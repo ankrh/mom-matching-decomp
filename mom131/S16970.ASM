@@ -26,7 +26,7 @@ _DATA   ENDS
 
 S16970_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16970_TEXT, DS:DGROUP
-        PUBLIC  _FUN_16980, _FUN_16C78, _Draw_Clipped_EMM_Remap_Frame
+        PUBLIC  _Draw_Clipped_EMM_Frame, _Advance_Clipped_EMM_Pages, _Draw_Clipped_EMM_Remap_Frame
 
 ; Variables in the code segment, which the routines use while DS points at the page frame
 L16972 LABEL BYTE
@@ -48,7 +48,7 @@ cs_ems_page     EQU     <word ptr cs:L1697A>
 cs_ems_handle   EQU     <word ptr cs:L1697C>
 cs_pic_width    EQU     <word ptr cs:L1697E>
 
-; Stack slots of FUN_16980 and Draw_Clipped_EMM_Remap_Frame, after their push bp; mov bp, sp
+; Stack slots of Draw_Clipped_EMM_Frame and Draw_Clipped_EMM_Remap_Frame, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 pic_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
 pic_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
@@ -56,10 +56,10 @@ pic_width       EQU     <word ptr [bp+0Ah]>     ; columns to draw
 pic_height      EQU     <word ptr [bp+0Ch]>     ; rows to draw
 skip_columns    EQU     <word ptr [bp+0Eh]>     ; frame columns clipped off at the left
 skip_rows       EQU     <word ptr [bp+10h]>     ; frame rows clipped off at the top
-pic_header      EQU     <word ptr [bp+12h]>     ; FUN_16980 only: segment of the picture's header
-pic_frame       EQU     <word ptr [bp+14h]>     ; FUN_16980 only: number of the frame to draw
+pic_header      EQU     <word ptr [bp+12h]>     ; Draw_Clipped_EMM_Frame only: segment of the picture's header
+pic_frame       EQU     <word ptr [bp+14h]>     ; Draw_Clipped_EMM_Frame only: number of the frame to draw
 
-; void far FUN_16980(int x, int y, int width, int height, int skip_columns, int skip_rows,
+; void far Draw_Clipped_EMM_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
 ;                    unsigned header, int frame)
 ;
 ; Draws frame frame ([bp+14h]) of a picture in EMS, whose header in conventional memory is at
@@ -67,13 +67,13 @@ pic_frame       EQU     <word ptr [bp+14h]>     ; FUN_16980 only: number of the 
 ; segment draw_page_seg: width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame. Maps the frame's pages
 ; into the page frame, then draws as Draw_Clipped_Frame does, moving the mapping on by three pages
-; (FUN_16C78) whenever a column starts past the third; a picture with remap colours goes to
+; (Advance_Clipped_EMM_Pages) whenever a column starts past the third; a picture with remap colours goes to
 ; Draw_Clipped_EMM_Remap_Frame instead. FUN_13A01 clips and calls it for pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's
 ; index at SC_MAP_MASK and the map mask at the last column's plane.
-_FUN_16980 PROC FAR
+_Draw_Clipped_EMM_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -244,7 +244,7 @@ L16AA8:
         jmp     short L16ABE
         db      90h                             ; TASM's pad after a short forward jump
 L16AB3:
-        call    _FUN_16C78
+        call    _Advance_Clipped_EMM_Pages
         loop    L16A9C
         jmp     short L16ABE
         db      90h                             ; TASM's pad after a short forward jump
@@ -259,7 +259,7 @@ L16AC0:
         push    di
         cmp     si, 3 * EMS_PAGE_SIZE
         jb      L16ACA
-        call    _FUN_16C78
+        call    _Advance_Clipped_EMM_Pages
 
         ; Enable writes to this column's plane only
 L16ACA:
@@ -556,11 +556,11 @@ L16C6E:
         cmp     dx, 1
         jns     L16BF7
         jmp     near ptr L16B41
-_FUN_16980 ENDP
+_Draw_Clipped_EMM_Frame ENDP
 
-; FUN_16C78 (near, no arguments)
+; Advance_Clipped_EMM_Pages (near, no arguments)
 ;
-; Moves FUN_16980's EMS mapping on by three pages, for a column that starts past the third
+; Moves Draw_Clipped_EMM_Frame's EMS mapping on by three pages, for a column that starts past the third
 ; page of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle cs_ems_handle,
 ; and moves SI, the offset in the page frame (C000h or more), back by three pages. It then
 ; adds one more to cs_ems_page, which holds the old page + 4, so a second move in one frame
@@ -568,7 +568,7 @@ _FUN_16980 ENDP
 ;
 ; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX, BX and DX
 ; (EMM_Map_Four_Pages_Multiple saves the rest).
-_FUN_16C78 PROC NEAR
+_Advance_Clipped_EMM_Pages PROC NEAR
         push    bx
         push    ax
         push    dx
@@ -592,18 +592,18 @@ _FUN_16C78 PROC NEAR
         pop     ax
         pop     bx
         ret
-_FUN_16C78 ENDP
+_Advance_Clipped_EMM_Pages ENDP
 
 ; void far Draw_Clipped_EMM_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows)
 ;
 ; Draws a clipped frame of a picture in EMM that has remap colours, as Draw_Clipped_Remap_Frame does. The
-; frame's first column is at DS:SI, which FUN_16980 has mapped into the EMS page frame. It
+; frame's first column is at DS:SI, which Draw_Clipped_EMM_Frame has mapped into the EMS page frame. It
 ; goes at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame; a pixel of colour E8h-FFh
 ; recolours the pixel already on the page through colour-remap table (colour - E8h), at
 ; segment remap_tables_seg + 16 * that number. It never moves the EMS mapping, so the frame must lie in
-; the four pages FUN_16980 mapped. FUN_16980 calls it for pictures with remap colours.
+; the four pages Draw_Clipped_EMM_Frame mapped. Draw_Clipped_EMM_Frame calls it for pictures with remap colours.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
