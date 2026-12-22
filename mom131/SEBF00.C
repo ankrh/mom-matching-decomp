@@ -1,18 +1,18 @@
 #include "MOM.H"
 int save_game_button;
 /*
- * Runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens
- * settings or starts a new game.
+ * Runs the in-game load/save screen (the Game button): the 8 save slots, named by the player, with
+ * Load, Save, Quit (to MAGIC.EXE), Settings and OK. A game loaded here is set up by Init_Game_After_Load.
  */
-void far FUN_EBF00(void)
+void far Run_Load_Save_Screen(void)
 {
-    int done, j, esc, input, x, drawn, load;
-    int fields[8];
-    char name[16];
-    char num[16];
-    char ffblk[20];
+    int done, j, escape_hotkey, input, x, page_copied, loaded;
+    int slot_fields[8];
+    char file_name[16];
+    char slot_number[16];
+    char found_file[20];
     int i, y;
-    load = 0;
+    loaded = 0;
     load_screen_fade_in = 1;
     if (settings_screen_state != 3) {
         Fade_Out_4_Steps();
@@ -21,7 +21,11 @@ void far FUN_EBF00(void)
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Back_Page();
         Load_Palette(1, -1);
-    } else if (settings_screen_state != 3) settings_screen_state = -1;
+    }
+    /* LATENT BUG: this test repeats the one above and can never be true here, so coming back from
+       the settings screen never resets settings_screen_state; harmless, as every way off this
+       screen sets it. */
+    else if (settings_screen_state != 3) settings_screen_state = -1;
     load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 0, screen_space);
     quit_game_button = Append_LBX_Entry_To_Space("LOAD.LBX", 2, screen_space);
     load_game_button = Append_LBX_Entry_To_Space("LOAD.LBX", 1, screen_space);
@@ -34,11 +38,11 @@ void far FUN_EBF00(void)
     settings_button = Append_LBX_Entry_To_Space("LOAD.LBX", 12, screen_space);
     num_saved_game_slots = 0;
     for (i = 1; i < 9; i++) {
-        strcpy(name, "SAVE");
-        itoa(i, num, 10);
-        strcat(name, num);
-        strcat(name, ".GAM");
-        if (Find_File(name, ffblk) != 0) {
+        strcpy(file_name, "SAVE");
+        itoa(i, slot_number, 10);
+        strcat(file_name, slot_number);
+        strcat(file_name, ".GAM");
+        if (Find_File(file_name, found_file) != 0) {
             saved_game_slots[num_saved_game_slots] = i - 1;
             num_saved_game_slots++;
         } else saved_game_slots[num_saved_game_slots] = -1;
@@ -46,20 +50,22 @@ void far FUN_EBF00(void)
     done = 0;
     selected_saved_game = -1;
     selected_save_slot = -1;
-    drawn = 0;
+    page_copied = 0;
     x = 0x2b;
     y = 0xab;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
-    esc = Add_Hotkey("\033");
+    escape_hotkey = Add_Hotkey("\033");
     quit_game_control = Add_Click_Area(x, y, x + 0x27, y + 0xd, "", -1);
     load_game_control = Add_Click_Area(x + 0x28, y, x + 0x4e, y + 0xd, "", -1);
     save_game_control = Add_Click_Area(0x7a, y, 0x9f, y + 0xd, "", -1);
     ok_control = Add_Click_Area(0xe7, y, 0x10e, y + 0xd, "", -1);
     settings_control = Add_Click_Area(0xac, y, 0xe5, y + 0xd, "", -1);
     Set_Font(3, 1, 3);
+    /* BUG: passes no font style, Add_Text_Field's last parameter, so each slot's name field takes
+       as its style (plain or shadowed) whatever word lies above the arguments on the stack. */
     for (i = 0; i < 8; i++)
-        fields[i] = Add_Text_Field(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
+        slot_fields[i] = Add_Text_Field(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
     Set_Redraw_Routine(Draw_Load_Save_Screen, 1);
@@ -68,7 +74,7 @@ void far FUN_EBF00(void)
         input = Get_Input();
         Mark_Time();
         for (i = 0; i < 8; i++) {
-            if (fields[i] == input) {
+            if (slot_fields[i] == input) {
                 selected_save_slot = i;
                 selected_saved_game = -1;
                 for (j = 0; j < num_saved_game_slots; j++)
@@ -82,7 +88,7 @@ void far FUN_EBF00(void)
             Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
             done = 1;
         }
-        if (input == ok_control || input == esc) {
+        if (input == ok_control || input == escape_hotkey) {
             settings_screen_state = -1;
             done = 1;
         }
@@ -90,7 +96,7 @@ void far FUN_EBF00(void)
             settings_screen_state = -1;
             Clear_Help_Regions();
             Load_Game(selected_saved_game);
-            load = 1;
+            loaded = 1;
             done = 1;
         }
         if (input == save_game_control && selected_save_slot >= 0) {
@@ -106,10 +112,10 @@ void far FUN_EBF00(void)
         if (done == 0) {
             Draw_Load_Save_Screen();
             Draw_Controls_And_Flip();
-            if (load_screen_fade_in != 0 && drawn == 0) {
+            if (load_screen_fade_in != 0 && page_copied == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 if (settings_screen_state != 3) Fade_In_4_Steps();
-                drawn = 1;
+                page_copied = 1;
             }
             Wait_Ticks_After_Mark(1);
         }
@@ -130,11 +136,11 @@ void far FUN_EBF00(void)
         Build_Remap_Tables();
         Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     }
-    if (load == 1) FUN_EC67E();
+    if (loaded == 1) Init_Game_After_Load();
 }
 
 /*
- * Draws the in-game load/save screen (FUN_EBF00's redraw routine): the used save slots' boxes, the
+ * Draws the in-game load/save screen (Run_Load_Save_Screen's redraw routine): the used save slots' boxes, the
  * buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.
  */
 void far Draw_Load_Save_Screen(void)
@@ -182,8 +188,10 @@ void far Set_Load_Save_Screen_Help(void)
     Set_Help_Regions(help_regions, 27);
 }
 
-/* Initializes game state and clears per-player and record entries. */
-void far FUN_EC67E(void)
+/* Sets up a game loaded on the load/save screen, as Init_Resumed_Game does at startup: recomputes what
+   the save does not keep, clears the path cache and the computer wizards' plans, and finds whose Time
+   Stop is in effect. */
+void far Init_Game_After_Load(void)
 {
     int i;
     human_player = 0;
@@ -210,6 +218,6 @@ void far FUN_EC67E(void)
     for (i = 0; i < num_players; i++) ai_landmass_plan_countdown[i] = 0;
     time_stop_player = 0;
     for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[6] > 0) time_stop_player = i + 1;
+        if (wizard_records[i].enchantments[6] > 0) time_stop_player = i + 1; /* Time Stop */
 }
 

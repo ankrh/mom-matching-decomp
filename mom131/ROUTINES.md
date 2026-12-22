@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2124 of 2221 routines are named, 2205 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2126 of 2221 routines are named, 2205 described.
 
 ## Files
 
@@ -152,7 +152,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SE3F00.C`](#se3f00c): 5 routines, 5 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 3 named
-- [`SEBF00.C`](#sebf00c): 4 routines, 2 named
+- [`SEBF00.C`](#sebf00c): 4 routines, 4 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 6 named
@@ -178,10 +178,10 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far main(void)`  
   WIZARDS.EXE 0x68C7, MAGIC.EXE 0x5A09, ITEMMAKE.EXE 0x60BB; also in `M05A00.C`, `I060B0.C`  
   Calls [`Allocate_Game_Data`](#allocate_game_data), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Cancel`](#disable_cancel), [`Disable_Debug`](#disable_debug), [`DOS_Print_String`](#dos_print_string), [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Release_Handle`](#emm_release_handle), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Find_File`](#find_file) and 15 more.
-- <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
+- <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after Run_Load_Save_Screen it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
   `void far FUN_06CCF(void)`  
   WIZARDS.EXE 0x6CCF  
-  Calls [`Clear_Controls`](#clear_controls), [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen) and 5 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Load_Save_Screen`](#run_load_save_screen) and 5 more.  
   Called by [`main`](#main).
 - <a id="show_back_page"></a>**`Show_Back_Page`**: Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none.  
   `void far Show_Back_Page(void)`  
@@ -192,12 +192,12 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 5 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 5 more.
 - <a id="fade_in_4_steps"></a>**`Fade_In_4_Steps`**: Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each; it starts at 75%, as if the screen were already black.  
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).
 - <a id="init_resumed_game"></a>**`Init_Resumed_Game`**: Sets up the game WIZARDS.EXE resumes from SAVE9.GAM at startup: recomputes what the save does not keep, clears the path cache and the computer wizards' plans, and finds whose Time Stop is in effect.  
   `void far Init_Resumed_Game(void)`  
   WIZARDS.EXE 0x6EA7  
@@ -247,7 +247,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`FUN_EBF00`](#fun_ebf00), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`main`](#main).
+  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen).
 
 ## S07240.ASM
 
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -337,7 +337,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Run_Game_Program(char *name, char *arg1, char *arg2, char *arg3)`  
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`FUN_EBF00`](#fun_ebf00), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6E000`](#fun_6e000), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="update_worst_free"></a>**`Update_Worst_Free`**: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -1456,7 +1456,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
   Calls [`Build_Remap_Table`](#build_remap_table), [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Unit_View`](#run_unit_view), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`FUN_6B110`](#fun_6b110), [`main`](#main), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Unit_View`](#run_unit_view), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="build_remap_table_range"></a>**`Build_Remap_Table_Range`**: Builds colour-remap tables first..last (either order) as Build_Remap_Tables does.  
   `void far Build_Remap_Table_Range(int first, int last)`  
   WIZARDS.EXE 0xF31B, MAGIC.EXE 0xE7F7, ITEMMAKE.EXE 0x14645  
@@ -1495,7 +1495,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
   Calls [`Step_Color_Cycle`](#step_color_cycle).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Show_Learned_Spell`](#show_learned_spell).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`FUN_6B110`](#fun_6b110), [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Show_Learned_Spell`](#show_learned_spell).
 - <a id="step_color_cycle"></a>**`Step_Color_Cycle`**: Moves color_cycle_pos by color_cycle_step toward the gradient's second end while color_cycle_dir is 0, back toward the first while it is 1, turning round just inside either end (one component's ends).  
   `void far Step_Color_Cycle(register int *first_end, register int *second_end)`  
   WIZARDS.EXE 0xF69F, MAGIC.EXE 0xEB7B, ITEMMAKE.EXE 0x149C9  
@@ -1865,7 +1865,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_EBF00`](#fun_ebf00), [`Highlight_Control`](#highlight_control), [`Init_Item_Editor`](#init_item_editor), [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Load_Merchant_Screen`](#load_merchant_screen), [`Load_New_Item_Screen`](#load_new_item_screen), [`Load_Spell_Of_Mastery_Screen`](#load_spell_of_mastery_screen), [`Load_Target_Wizard_Screen`](#load_target_wizard_screen) and 10 more.
+  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Highlight_Control`](#highlight_control), [`Init_Item_Editor`](#init_item_editor), [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Load_Merchant_Screen`](#load_merchant_screen), [`Load_New_Item_Screen`](#load_new_item_screen), [`Load_Spell_Of_Mastery_Screen`](#load_spell_of_mastery_screen), [`Load_Target_Wizard_Screen`](#load_target_wizard_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
@@ -2581,7 +2581,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Army_List_Screen`](#run_army_list_screen) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2678,7 +2678,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int background, int active_picture,`  
   WIZARDS.EXE 0x1D1D7, MAGIC.EXE 0x1B719, ITEMMAKE.EXE 0x21C2D; also in `I1DB90.C`  
   Calls [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1), [`Get_Font_Height`](#get_font_height).  
-  Called by [`FUN_EBF00`](#fun_ebf00).
+  Called by [`Run_Load_Save_Screen`](#run_load_save_screen).
 - <a id="shorten_control"></a>**`Shorten_Control`**: Moves the bottom edge of control `control` up one pixel.  
   `void far Shorten_Control(int control)`  
   WIZARDS.EXE 0x1D33A, MAGIC.EXE 0x1B87C, ITEMMAKE.EXE 0x21D90; also in `I1DB90.C`
@@ -2737,7 +2737,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_hotkey"></a>**`Add_Hotkey`**: Adds a click area off screen, so that only the key *key picks it.  
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen) and 15 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_6B110`](#fun_6b110), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Play_Intro_Animation`](#play_intro_animation) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Play_Intro_Animation`](#play_intro_animation), [`Redraw_Screen`](#redraw_screen) and 25 more.
 
 ## S22610.ASM
 
@@ -3302,12 +3302,12 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
   `void far Save_Game(int slot)`  
   WIZARDS.EXE 0x37F90, MAGIC.EXE 0x2EFF0; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`FUN_EBF00`](#fun_ebf00), [`Run_Main_Screen`](#run_main_screen), [`Run_New_Game_Screens`](#run_new_game_screens), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_New_Game_Screens`](#run_new_game_screens), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="load_game"></a>**`Load_Game`**: Loads the game saved in SAVE<slot + 1>.GAM (slot as in Save_Game).  
   `void far Load_Game(int slot)`  
   WIZARDS.EXE 0x38388, MAGIC.EXE 0x2F3E8; also in `M2EFF0.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Read_File`](#dos_read_file), [`Far_Clear`](#far_clear), [`Get_File_Size`](#get_file_size), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`main`](#main), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Start_Game_From_Save`](#start_game_from_save).
 
 ## S38820.C
 
@@ -3317,7 +3317,7 @@ Setting up the overland game once a saved game is loaded: the per-game values it
   `void far Init_Loaded_Game(void)`  
   WIZARDS.EXE 0x38820  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="recompute_loaded_game_values"></a>**`Recompute_Loaded_Game_Values`**: Recomputes the loaded game's unsaved values: the random seed, every city's economy, the wizards' power and researchable spells; turns the spell books back to their first page.  
   `void far Recompute_Loaded_Game_Values(void)`  
   WIZARDS.EXE 0x389F2  
@@ -3461,7 +3461,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Load_Pictures_For_Overland(void)`  
   WIZARDS.EXE 0x3A631  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_Screen_Pictures`](#load_city_screen_pictures), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures), [`Load_Unit_Pictures`](#load_unit_pictures).  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_EC67E`](#fun_ec67e), [`Init_Loaded_Game`](#init_loaded_game), [`Init_Resumed_Game`](#init_resumed_game), [`Run_Build_Screen`](#run_build_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
+  Called by [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Loaded_Game`](#init_loaded_game), [`Init_Resumed_Game`](#init_resumed_game), [`Run_Build_Screen`](#run_build_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
 - <a id="load_pictures_for_unit_view"></a>**`Load_Pictures_For_Unit_View`**: Empties picture_space and loads the unit view's pictures into it, with the items and the city view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers.  
   `void far Load_Pictures_For_Unit_View(void)`  
   WIZARDS.EXE 0x3A64E  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4026,7 +4026,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Delete_Dead_Units(void)`  
   WIZARDS.EXE 0x46070  
   Calls [`Far_Delete_Record`](#far_delete_record).  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="group_scouting_range"></a>**`Group_Scouting_Range`**: Returns the longest scouting range among the player's units on the square (x, y, plane), counting units in a tower on either plane; at least 1.  
   `int far Group_Scouting_Range(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0x4614F  
@@ -4043,7 +4043,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Reset_Computer_Unit_Turns(void)`  
   WIZARDS.EXE 0x46509  
   Calls [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Update_Wizard_Contacts`](#update_wizard_contacts).  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="reset_unit_turns"></a>**`Reset_Unit_Turns`**: Starts every unit's turn: full moves, wait and done orders cleared, units on patrol, building a road, casting or in Stasis finished; then runs Update_Wizard_Contacts.  
   `void far Reset_Unit_Turns(void)`  
   WIZARDS.EXE 0x4663C  
@@ -6127,7 +6127,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Reset_Overland_View(void)`  
   WIZARDS.EXE 0x788C0  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_485E0`](#fun_485e0), [`Update_Visible_Squares`](#update_visible_squares).  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 
 ## S78920.C
 
@@ -7009,7 +7009,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_All_Cities(void)`  
   WIZARDS.EXE 0x95A5C  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="update_wizard_cities"></a>**`Update_Wizard_Cities`**: As Update_All_Cities, for the cities of one wizard only.  
   `void far Update_Wizard_Cities(int wizard)`  
   WIZARDS.EXE 0x95AB6  
@@ -7186,7 +7186,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="set_unit_type_upkeep_and_sounds"></a>**`Set_Unit_Type_Upkeep_And_Sounds`**: Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one, 0x9A) to cost / 50 rounded up, none for each race's Spearmen, and every unit type's sounds.  
   `void far Set_Unit_Type_Upkeep_And_Sounds(void)`  
   WIZARDS.EXE 0x98A30  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="remove_city_production_reports"></a>**`Remove_City_Production_Reports`**: Removes the production reports of city, which is leaving city_list, and renumbers those of the cities after it.  
   `void far Remove_City_Production_Reports(int city)`  
   WIZARDS.EXE 0x98EAF  
@@ -7408,7 +7408,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Run_Settings_Screen(void)`  
   WIZARDS.EXE 0x9FE90, MAGIC.EXE 0x2F880  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
-  Called by [`FUN_EBF00`](#fun_ebf00), [`Run_Load_Screen`](#run_load_screen).
+  Called by [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Load_Screen`](#run_load_screen).
 - <a id="draw_settings_screen"></a>**`Draw_Settings_Screen`**: Draws the settings screen: each option's on or off mark and name, the group headings, and the OK button, drawn pressed while it is held.  
   `void far Draw_Settings_Screen(void)`  
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
@@ -8465,7 +8465,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far FUN_BFDD7(void)`  
   WIZARDS.EXE 0xBFDD7  
   Calls [`FUN_BFDD2`](#fun_bfdd2).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="outpost_population"></a>**`Outpost_Population`**: Returns the city's population_tens, which the outpost screen draws as full houses.  
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
@@ -8535,7 +8535,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_c1a08"></a>**`FUN_C1A08`**: Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C.  
   `void far FUN_C1A08(void)`  
   WIZARDS.EXE 0xC1A08  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="city_minimum_farmers"></a>**`City_Minimum_Farmers`**: Returns the fewest farmers whose food, with the Granary, Farmers Market and Wild Game, feeds the city's population (at most all of it), as City_Food reckons food.  
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
@@ -8581,7 +8581,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="square_is_shared"></a>**`Square_Is_Shared`**: Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so that the cities share its food and production; else 0.  
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
@@ -8699,7 +8699,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_Road_Connections(void)`  
   WIZARDS.EXE 0xC56FA  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="update_landmass_road_connections"></a>**`Update_Landmass_Road_Connections`**: As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been built, and, as planes are not compared, on the other plane's landmass of the same number.  
   `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  
@@ -8860,12 +8860,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="build_coastal_square_lists"></a>**`Build_Coastal_Square_Lists`**: Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea on one of the eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and coastal_square_y.  
   `void far Build_Coastal_Square_Lists(void)`  
   WIZARDS.EXE 0xCD965  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Square_Is_Sea`](#square_is_sea).  
-  Called by [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 
 ## SCDC30.C
 
@@ -9889,26 +9889,26 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SEBF00.C
 
-- <a id="fun_ebf00"></a>**`FUN_EBF00`**: Runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens settings or starts a new game.  
-  `void far FUN_EBF00(void)`  
+- <a id="run_load_save_screen"></a>**`Run_Load_Save_Screen`**: Runs the in-game load/save screen (the Game button): the 8 save slots, named by the player, with Load, Save, Quit (to MAGIC.EXE), Settings and OK.  
+  `void far Run_Load_Save_Screen(void)`  
   WIZARDS.EXE 0xEBF00  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Save_Screen`](#draw_load_save_screen) and 22 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="draw_load_save_screen"></a>**`Draw_Load_Save_Screen`**: Draws the in-game load/save screen (FUN_EBF00's redraw routine): the used save slots' boxes, the buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.  
+- <a id="draw_load_save_screen"></a>**`Draw_Load_Save_Screen`**: Draws the in-game load/save screen (Run_Load_Save_Screen's redraw routine): the used save slots' boxes, the buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.  
   `void far Draw_Load_Save_Screen(void)`  
   WIZARDS.EXE 0xEC474  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_EBF00`](#fun_ebf00).
+  Called by [`Run_Load_Save_Screen`](#run_load_save_screen).
 - <a id="set_load_save_screen_help"></a>**`Set_Load_Save_Screen_Help`**: Sets the in-game load/save screen's help: its 6 regions from HLPENTRY.LBX entry 27.  
   `void far Set_Load_Save_Screen_Help(void)`  
   WIZARDS.EXE 0xEC64B  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_EBF00`](#fun_ebf00).
-- <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
-  `void far FUN_EC67E(void)`  
+  Called by [`Run_Load_Save_Screen`](#run_load_save_screen).
+- <a id="init_game_after_load"></a>**`Init_Game_After_Load`**: Sets up a game loaded on the load/save screen, as Init_Resumed_Game does at startup: recomputes what the save does not keep, clears the path cache and the computer wizards' plans, and finds whose Time Stop is in effect.  
+  `void far Init_Game_After_Load(void)`  
   WIZARDS.EXE 0xEC67E  
   Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Init_Loaded_Game`](#init_loaded_game), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
-  Called by [`FUN_EBF00`](#fun_ebf00).
+  Called by [`Run_Load_Save_Screen`](#run_load_save_screen).
 
 ## SEC810.C
 

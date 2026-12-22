@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (185)
+## Bugs (186)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -160,6 +160,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Replan_Landmass`](ROUTINES.md#ai_replan_landmass) in `SE51D0.C`: `plane` is overwritten with each city's plane here and each unit's plane below, so the rest rates and retargets the landmass of this number on the plane of the last unit in the list (often the wrong one), counting cities and units of both planes' landmasses
 - [`AI_Replan_Landmass`](ROUTINES.md#ai_replan_landmass) in `SE51D0.C`: the sums of the cities' x and y are not cleared first (AI_Update_Landmass_Plans clears them), so each city's column counts toward the player's strength and its row toward the enemy's
 - [`AI_Replan_Landmass`](ROUTINES.md#ai_replan_landmass) in `SE51D0.C`: with no target landmass on the plane (0, the sea, has no coastal squares) the count is 0 and this divides by zero, ending the game with a divide error
+- [`Run_Load_Save_Screen`](ROUTINES.md#run_load_save_screen) in `SEBF00.C`: passes no font style, Add_Text_Field's last parameter, so each slot's name field takes as its style (plain or shadowed) whatever word lies above the arguments on the stack.
 - [`Set_Load_Save_Screen_Help`](ROUTINES.md#set_load_save_screen_help) in `SEBF00.C`: passes the entry number, 27, as the region count instead of 6: the 21 records after the screen's own are left over from an earlier screen's help, so right-clicking where one of those lay shows that screen's help text on the load/save screen.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: plane is 2 here, left over from the loop above, so this reads past the two planes' ai_square_threats into city_area_squares: which units keep their orders depends on unrelated bytes, not on the threat at their destination.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: status was cleared above and now counts the player's cities, so this test for 6 (no targets) only catches a landmass with exactly six of the player's cities and no other units, which then stays 6 instead of becoming held.
@@ -190,7 +191,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (62)
+## Latent bugs (63)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -250,6 +251,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: every group holds at least the unit that made it, so this test is never true and the settlers are never held back for it
 - [`Show_Help`](ROUTINES.md#show_help) in `SEB900.C`: nothing checks record_count against the 10 entries of pictures; a help chain of more than 10 records would write past it.
+- [`Run_Load_Save_Screen`](ROUTINES.md#run_load_save_screen) in `SEBF00.C`: this test repeats the one above and can never be true here, so coming back from the settings screen never resets settings_screen_state; harmless, as every way off this screen sets it.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: as for Wall of Fire, the 14th frame goes into hit_pictures[0]
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.

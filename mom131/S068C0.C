@@ -212,7 +212,7 @@ void far main(void)
 /*
  * Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1,
  * &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after
- * FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed,
+ * Run_Load_Save_Screen it resets spell_of_mastery_winner and city_razed and, if background_music changed,
  * calls Play_Background_Music (now 1) or Stop_Music.
  */
 void far FUN_06CCF(void)
@@ -230,7 +230,7 @@ void far FUN_06CCF(void)
             break;
         case 1:
             old = background_music;
-            FUN_EBF00();
+            Run_Load_Save_Screen();
             spell_of_mastery_winner = -1;
             city_razed = 0;
             if (old != background_music) {
