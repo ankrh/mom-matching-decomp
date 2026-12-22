@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1965 of 2221 routines are named, 2184 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1967 of 2221 routines are named, 2186 described.
 
 ## Files
 
@@ -75,7 +75,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
-- [`S61F20.C`](#s61f20c): 14 routines, 8 named
+- [`S61F20.C`](#s61f20c): 14 routines, 10 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item) and 39 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Build_Overland_Spell_Book`](#build_overland_spell_book) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book) and 26 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_623EE`](#fun_623ee) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Cartographer_Map`](#draw_cartographer_map) and 83 more.
+  Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -1062,12 +1062,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
   Calls [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`FUN_62F3C`](#fun_62f3c), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_text_background_colors"></a>**`Restore_Text_Background_Colors`**: Restores the background colours that Save_Text_Background_Colors saved.  
   `void far Restore_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC7E6, MAGIC.EXE 0xBCC2, ITEMMAKE.EXE 0x11B10  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`FUN_62F3C`](#fun_62f3c), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="draw_far_string"></a>**`Draw_Far_String`**: Draws the far string text at (x, y) (Draw_String), copied first into near_buffer; callers pass a record whose name comes first (a spell, building or city).  
   `int far Draw_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC863, MAGIC.EXE 0xBD3F, ITEMMAKE.EXE 0x11B8D  
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_62F3C`](#fun_62f3c), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6) and 4 more.
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6), [`FUN_9FACE`](#fun_9face) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -1403,11 +1403,11 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="clear_wrap_boxes"></a>**`Clear_Wrap_Boxes`**: Removes every box that Wrap_Text lays text out around.  
   `void far Clear_Wrap_Boxes(void)`  
   WIZARDS.EXE 0xEE34, MAGIC.EXE 0xE310, ITEMMAKE.EXE 0x1415E  
-  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_62F3C`](#fun_62f3c).
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`Show_Treasure_Box`](#show_treasure_box).
 - <a id="add_wrap_box"></a>**`Add_Wrap_Box`**: Adds a box (screen corners left, top, right, bottom) for Wrap_Text to lay text out around; up to 4 are kept and more are ignored.  
   `void far Add_Wrap_Box(int left, int top, int right, int bottom)`  
   WIZARDS.EXE 0xEE3F, MAGIC.EXE 0xE31B, ITEMMAKE.EXE 0x14169  
-  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_62F3C`](#fun_62f3c).
+  Called by [`Draw_Treasure_Box`](#draw_treasure_box), [`Show_Treasure_Box`](#show_treasure_box).
 - <a id="add_picture_wrap_box"></a>**`Add_Picture_Wrap_Box`**: Adds, as Add_Wrap_Box does, a box for a picture drawn at (left, top), sized by the width and height at the start of the picture's segment.  
   `void far Add_Picture_Wrap_Box(int left, int top, int picture)`  
   WIZARDS.EXE 0xEE83, MAGIC.EXE 0xE35F, ITEMMAKE.EXE 0x141AD  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_62F3C`](#fun_62f3c), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_62F3C`](#fun_62f3c), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures) and 8 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0), [`FUN_585CC`](#fun_585cc) and 44 more.
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_578B0`](#fun_578b0) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -5159,7 +5159,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5176,12 +5176,12 @@ FUN_623EE builds the "You have found ..." text for a lair_sites record (adding t
 - <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
-  Calls [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_623EE`](#fun_623ee), [`FUN_62BF2`](#fun_62bf2), [`FUN_9545B`](#fun_9545b), [`FUN_A2144`](#fun_a2144) and 13 more.  
+  Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_62BF2`](#fun_62bf2), [`FUN_9545B`](#fun_9545b), [`FUN_A2144`](#fun_a2144) and 13 more.  
   Called by [`FUN_62050`](#fun_62050), [`FUN_710D0`](#fun_710d0).
-- <a id="fun_623ee"></a>**`FUN_623EE`**: (no description yet)  
-  `int far FUN_623EE(int p1)`  
+- <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
+  `int far Ask_Enter_Lair(int lair)`  
   WIZARDS.EXE 0x623EE  
-  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_62F3C`](#fun_62f3c), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Treasure_Box`](#show_treasure_box).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="show_lair_treasure"></a>**`Show_Lair_Treasure`**: Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top: its gold, mana, prisoner, spell, spell books and retorts and items, alike ones counted together. prisoner and spell are -1 for none; books_and_retorts holds realms, or 100 + a retort; total_entries is the count of entries FUN_62BF2 gives.  
   `void far Show_Lair_Treasure(int lair, int top, int *items, int spell, int prisoner, int total_entries,`  
@@ -5200,22 +5200,22 @@ FUN_623EE builds the "You have found ..." text for a lair_sites record (adding t
 - <a id="indefinite_article"></a>**`Indefinite_Article`**: Returns the article for the name at name_address (a string's address, as the callers pass it), "an" before a vowel, else "a".  
   `char *far Indefinite_Article(int name_address)`  
   WIZARDS.EXE 0x62B9B  
-  Called by [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_46209`](#fun_46209), [`FUN_623EE`](#fun_623ee), [`Show_Lair_Treasure`](#show_lair_treasure).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_46209`](#fun_46209), [`Show_Lair_Treasure`](#show_lair_treasure).
 - <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
   `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
   WIZARDS.EXE 0x62BF2  
   Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero), [`Random_Treasure_Spell`](#random_treasure_spell).  
   Called by [`FUN_62084`](#fun_62084).
-- <a id="fun_62f3c"></a>**`FUN_62F3C`**: (no description yet)  
-  `int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)`  
+- <a id="show_treasure_box"></a>**`Show_Treasure_Box`**: Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with Yes/No buttons when has_buttons is 1, until a pick.  
+  `int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, int picture_y, int has_buttons,`  
   WIZARDS.EXE 0x62F3C  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Treasure_Box`](#draw_treasure_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_Picture_Base_Palette`](#load_picture_base_palette) and 7 more.  
-  Called by [`FUN_623EE`](#fun_623ee).
-- <a id="draw_treasure_box"></a>**`Draw_Treasure_Box`**: Draws the treasure box of FUN_62F3C: its frame cut to the text's height, the picture, the bottom with or without Yes/No buttons, the shadowed text, and a step of its color cycling.  
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair).
+- <a id="draw_treasure_box"></a>**`Draw_Treasure_Box`**: Draws the treasure box of Show_Treasure_Box: its frame cut to the text's height, the picture, the bottom with or without Yes/No buttons, the shadowed text, and a step of its color cycling.  
   `void far Draw_Treasure_Box(void)`  
   WIZARDS.EXE 0x63138  
   Calls [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
-  Called by [`FUN_62F3C`](#fun_62f3c).
+  Called by [`Show_Treasure_Box`](#show_treasure_box).
 - <a id="fun_6334b"></a>**`FUN_6334B`**: (no description yet)  
   `void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)`  
   WIZARDS.EXE 0x6334B  
@@ -9043,12 +9043,12 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_screen_space_from_emm"></a>**`Restore_Screen_Space_From_EMM`**: Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages.  
   `void far Restore_Screen_Space_From_EMM(void)`  
   WIZARDS.EXE 0xD20F0, MAGIC.EXE 0x43580, ITEMMAKE.EXE 0xC12B; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_623EE`](#fun_623ee), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_9FACE`](#fun_9face), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
 
 ## SD24E0.C
 

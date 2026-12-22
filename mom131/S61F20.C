@@ -1,7 +1,5 @@
-/* FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
-   FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
+/* FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
-   FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape.
    Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
@@ -86,7 +84,7 @@ int far FUN_62084(int p1, int p2)
             h = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
             Play_Music_Or_Sound(h);
         }
-        result = FUN_623EE(idx);
+        result = Ask_Enter_Lair(idx);
         Far_Set_Bit(1, &lair_sites[idx].flags);
         Play_Background_Music();
         if (result == 0)
@@ -162,50 +160,53 @@ int far FUN_62084(int p1, int p2)
     return result;
 }
 
-int far FUN_623EE(int p1)
+/* Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's
+   picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.
+   Returns 1 to enter (always for an unguarded lair), 0 to stay out. */
+int far Ask_Enter_Lair(int lair)
 {
-    register int kind;
-    register int idx = p1;
-    int h;
-    char *buf;
+    register int lair_type;
+    register int lair_idx = lair;   /* copied: a register parameter takes another register */
+    int picture;
+    char *unused_text;      /* allocated, but never used */
     int guarded;
-    int anim;
-    int result;
+    int color_cycle;        /* 1 for a node: its picture's colors cycle */
+    int enter;
 
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    kind = lair_sites[idx].type;
+    lair_type = lair_sites[lair_idx].type;
     treasure_text = Near_Allocate_First(500);
-    buf = Near_Allocate_Next(100);
+    unused_text = Near_Allocate_Next(100);
     strcpy(treasure_text, "You have found ");
-    strcat(treasure_text, lair_site_articles[kind]);
+    strcat(treasure_text, lair_site_articles[lair_type]);
     strcat(treasure_text, " ");
-    strcat(treasure_text, lair_site_names[kind]);
+    strcat(treasure_text, lair_site_names[lair_type]);
     strcat(treasure_text, ".");
     guarded = 0;
-    if ((lair_sites[idx].guard1_count & 15) > 0) {
+    if ((lair_sites[lair_idx].guard1_count & 15) > 0) {
         guarded = 1;
         strcat(treasure_text, "  Scouts have spotted ");
-        if (unit_types[lair_sites[idx].guard1_unit_type].figures == 1) {
-            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[idx].guard1_unit_type].name));
+        if (unit_types[lair_sites[lair_idx].guard1_unit_type].figures == 1) {
+            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[lair_idx].guard1_unit_type].name));
             strcat(treasure_text, " ");
         }
-        strcat(treasure_text, unit_types[lair_sites[idx].guard1_unit_type].name);
+        strcat(treasure_text, unit_types[lair_sites[lair_idx].guard1_unit_type].name);
         strcat(treasure_text, " within the ");
-        strcat(treasure_text, lair_site_names[kind]);
+        strcat(treasure_text, lair_site_names[lair_type]);
         strcat(treasure_text, ".  Do you wish to enter?");
     }
-    anim = 0;
-    if (kind > 0 && kind < 4)
-        anim = 1;
+    color_cycle = 0;
+    if (lair_type > 0 && lair_type < 4)     /* chaos, nature or sorcery node */
+        color_cycle = 1;
     Save_Screen_Space_To_EMM();
-    h = Load_LBX_Entry_Into_Space("RELOAD", kind + 9, screen_space);
+    picture = Load_LBX_Entry_Into_Space("RELOAD", lair_type + 9, screen_space);
     confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
     confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
-    result = FUN_62F3C(0xA0, 0x3C, treasure_text, h, 0, 0, guarded, anim);
+    enter = Show_Treasure_Box(160, 60, treasure_text, picture, 0, 0, guarded, color_cycle);
     Restore_Screen_Space_From_EMM();
     if (guarded == 0)
-        result = 1;
-    return result;
+        enter = 1;
+    return enter;
 }
 
 /* Shows the human player the treasure of lair_sites[lair], "Inside you find ...", in a notice at top:
@@ -458,62 +459,69 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     *p7 = total;
 }
 
-int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)
+/* Shows text in the treasure box beside picture (with its colors cycling when color_cycle is 1), with
+   Yes/No buttons when has_buttons is 1, until a pick. Returns 1 for Yes, 0 for No or a click elsewhere.
+   x and y are never used; picture_x and picture_y are stored but Draw_Treasure_Box draws at a fixed place. */
+int far Show_Treasure_Box(int x, int y, char *text, int picture, int picture_x, int picture_y, int has_buttons,
+                  int color_cycle)
 {
-    register int y;
-    register int key;
-    int w;
-    int h;
+    register int bottom_y;
+    register int picked;
+    int text_height;
+    int box_height;
     int done;
-    int yes;
-    int no;
-    int esc;
-    int box;
-    int result;
+    int yes_button;
+    int no_button;
+    int anywhere;
+    int box_area;
+    int answer;
 
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
     Copy_Shown_Page_To_Back_Page();
-    Load_Picture_Base_Palette(p4);
+    Load_Picture_Base_Palette(picture);
     Apply_Palette();
-    message_box_text = p3;
-    treasure_box_has_buttons = p7;
-    notice_picture1 = p4;
-    notice_picture1_x = p5;
-    notice_picture1_y = p6;
-    notice_color_cycle = p8;
+    message_box_text = text;
+    treasure_box_has_buttons = has_buttons;
+    notice_picture1 = picture;
+    notice_picture1_x = picture_x;
+    notice_picture1_y = picture_y;
+    notice_color_cycle = color_cycle;
     Set_Font(4, 4, 15);
-    Add_Wrap_Box(0, 0, 0x39, 0x2D);
-    w = Get_Wrapped_Text_Height(0xA6, message_box_text);
-    h = w + 0x22;
-    message_box_x = 0x44;
-    message_box_y = (200 - h) / 2;
-    y = w;
-    if (y < 70)
-        y = 75;
-    y += message_box_y + 6;
+    Add_Wrap_Box(0, 0, 57, 45);
+    text_height = Get_Wrapped_Text_Height(166, message_box_text);
+    box_height = text_height + 34;
+    message_box_x = 68;
+    message_box_y = (200 - box_height) / 2;
+    bottom_y = text_height;
+    if (bottom_y < 70)   /* a short text gets 75, as in Draw_Treasure_Box */
+        bottom_y = 75;
+    bottom_y += message_box_y + 6;
     Clear_Controls();
-    yes = -1000;
-    no = -1000;
-    box = -1000;
+    yes_button = -1000;
+    no_button = -1000;
+    box_area = -1000;
     if (treasure_box_has_buttons == 1) {
-        yes = Add_Button(message_box_x + 100, y + 5, "", confirm_yes_button, "Y", -1);
-        no = Add_Button(message_box_x + 0x11, y + 5, "", confirm_no_button, "N", -1);
-        box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB8, y + 0x1C, "", -1);
+        yes_button = Add_Button(message_box_x + 100, bottom_y + 5, "", confirm_yes_button, "Y", -1);
+        no_button = Add_Button(message_box_x + 17, bottom_y + 5, "", confirm_no_button, "N", -1);
+        box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 184, bottom_y + 28, "", -1);
     }
-    esc = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    anywhere = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     Set_Redraw_Routine(Draw_Treasure_Box, 1);
-    result = 1;
+    answer = 1;
     done = 0;
     while (done == 0) {
-        key = abs(Get_Input());
-        if (key == -1 || key == no || key == esc) {
+        picked = abs(Get_Input());
+        /* BUG: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the Yes button
+           when there are buttons, so the test for -1 is never true: Esc enters the lair instead of
+           turning back */
+        if (picked == -1 || picked == no_button || picked == anywhere) {
             done = 1;
-            result = 0;
+            answer = 0;
         }
-        if (key == yes) {
+        if (picked == yes_button) {
             done = 1;
-            result = 1;
+            answer = 1;
         }
         Draw_Treasure_Box();
         Show_Back_Page();
@@ -523,10 +531,10 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     Restore_Text_Background_Colors();
     Reset_Window();
     Clear_Wrap_Boxes();
-    return result;
+    return answer;
 }
 
-/* Draws the treasure box of FUN_62F3C: its frame cut to the text's height, the picture, the
+/* Draws the treasure box of Show_Treasure_Box: its frame cut to the text's height, the picture, the
    bottom with or without Yes/No buttons, the shadowed text, and a step of its color cycling. */
 void far Draw_Treasure_Box(void)
 {
@@ -539,7 +547,7 @@ void far Draw_Treasure_Box(void)
     Clear_Wrap_Boxes();
     Set_Draw_To_Back_Page();
     bottom_y = text_height;
-    if (bottom_y < 70)   /* a short text gets 75, as in FUN_62F3C */
+    if (bottom_y < 70)   /* a short text gets 75, as in Show_Treasure_Box */
         bottom_y = 75;
     bottom_y += message_box_y + 6;
     Set_Window(0, 0, 319, bottom_y);
