@@ -217,7 +217,7 @@
       "FUN_6F48A", "Show_Spell_Of_Return_Scene", "Draw_Spell_Of_Return_Frame"],
     "S6FA80.C": ["Run_Surveyor_Screen", "Add_Surveyor_Controls", "Draw_Surveyor_Screen", "Draw_Surveyor_Panel", "Draw_Surveyor_Square", "Surveyor_Lair_At",
       "Surveyor_Node_At", "Surveyor_City_At", "Set_Surveyor_Title_Font", "Set_Surveyor_Detail_Font", "Square_Next_To_Ocean_Or_Shore"],
-    "S710D0.C": ["FUN_710D0", "Move_Group_Along_Path", "Make_Contacts_In_Scouting_Range", "Block_Path_Map_Squares", "List_Units_Needing_Transport", "Patrol_Transported_Units"],
+    "S710D0.C": ["Move_Group_Toward", "Move_Group_Along_Path", "Make_Contacts_In_Scouting_Range", "Block_Path_Map_Squares", "List_Units_Needing_Transport", "Patrol_Transported_Units"],
     "S72D60.C": ["FUN_72D60", "Create_Lair_Guards", "Attack_Lair", "FUN_73718", "Provoke_Hostility", "Show_Combat_Square_Briefly"],
     "S73940.C": ["Cut_Group_Path", "Find_Enemy_City_At", "Find_City_On_Square", "Listed_Units_Moves", "Spell_Ward_Bars_Group", "Find_Barring_Spell_Wards",
       "Show_Spell_Ward_Warning", "Draw_Half_Moves"],

@@ -1,6 +1,6 @@
 /* Moving groups on the overland map: selecting a group's units, sending them off or on along
    their orders, picking the next unit to move, and the group's special actions.
-   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws.
+   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with Move_Group_Toward unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
    * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
@@ -88,7 +88,7 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     }
     if (g_C044 == 0)
         FUN_44F2E();
-    FUN_710D0(player, x, y, mode, px, py, *plane, count, list);
+    Move_Group_Toward(player, x, y, mode, px, py, *plane, count, list);
     unit = cur_unit;
     sx = unit_list[unit].x;
     sy = unit_list[unit].y;
@@ -134,10 +134,10 @@ int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, i
             num_building_road++;
     }
     if (num_building_road == num_units)
-        path_mode = 2;  /* FUN_710D0: follow the road being built */
+        path_mode = 2;  /* Move_Group_Toward: follow the road being built */
     start_x = unit_list[lead_unit].x;
     start_y = unit_list[lead_unit].y;
-    moved = FUN_710D0(player, dest_x, dest_y, path_mode, view_x, view_y, plane, num_units, units);
+    moved = Move_Group_Toward(player, dest_x, dest_y, path_mode, view_x, view_y, plane, num_units, units);
     /* units that could not leave their square give up their orders */
     for (i = 0; i < num_units; i++) {
         if (unit_list[units[i]].x == start_x && unit_list[units[i]].y == start_y &&

@@ -10,194 +10,216 @@ signed char path_y[120];
 signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
 
 /*
- * Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with Move_Group_Along_Path,
- * settles any encounter at the destination, charges each unit the path's move costs
- * (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
+ * Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode
+ * 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city
+ * or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map
+ * view. Returns 1 if the group moved, else 0.
  */
-int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,
-                  int *units)
+int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,
+                  int num_units, int *units)
 {
-    int lead;
-    int n;
-    int ux;
-    int uy;
-    int tx;
-    int ty;
-    int idx;
-    int flag;
-    int found;
-    int cnt;
-    int keep;
-    int cost;
-    int uplane;
-    int forced;
-    int nmov;
-    int last;
-    int div;
-    int stats[9];
-    int list[9];
+    int lead_unit;
+    int num_steps;
+    int start_x;
+    int start_y;
+    int road_from_x;
+    int road_from_y;
+    int step;
+    int combat;
+    int defender;
+    int group_moves;
+    int keep_going;
+    int total_cost;
+    int start_plane;    /* never read */
+    int forced_combat;  /* never set but to 0 */
+    int num_to_carry;
+    int last_builder;   /* never read */
+    int total_construction;
+    int move_types[9];
+    int need_transport[9];
     int unit;
     int i;
 
     unit = units[0];
-    ux = unit_list[unit].x;
-    uy = unit_list[unit].y;
-    uplane = unit_list[unit].plane;
-    forced = 0;
+    start_x = unit_list[unit].x;
+    start_y = unit_list[unit].y;
+    start_plane = unit_list[unit].plane;
+    forced_combat = 0;
     Stop_Group_Blink();
     Reset_Map_Draw();
-    cnt = Listed_Units_Moves(units, count);
-    if (cnt < 1) {
-fail:
+    group_moves = Listed_Units_Moves(units, num_units);
+    if (group_moves < 1) {
         Start_Group_Blink();
         return 0;
     }
     for (i = 0; i < 8; i++)
-        stats[i] = 0;
-    Get_Group_Move_Types(stats, units, count);
-    nmov = List_Units_Needing_Transport(count, units, list);
-    switch (mode) {
+        move_types[i] = 0;
+    Get_Group_Move_Types(move_types, units, num_units);
+    num_to_carry = List_Units_Needing_Transport(num_units, units, need_transport);
+    /* LATENT BUG: any other path_mode leaves num_steps unset; no caller passes one */
+    switch (path_mode) {
     case 0:
     case 3:
-        n = Find_Group_Path(stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], ux, uy, x, y,
-                      plane, path_x, path_y, path_move_costs, 1, cnt, nmov, count, player);
+        num_steps = Find_Group_Path(move_types[0], move_types[1], move_types[2], move_types[3],
+                      move_types[4], move_types[5], start_x, start_y, dest_x, dest_y, plane, path_x,
+                      path_y, path_move_costs, 1, group_moves, num_to_carry, num_units, player);
         break;
     case 2:
-        tx = unit_list[unit].road_from_x;
-        ty = unit_list[unit].road_from_y;
+        /* the road's whole path, cut to the squares after the one the group stands on */
+        road_from_x = unit_list[unit].road_from_x;
+        road_from_y = unit_list[unit].road_from_y;
         if (player == human_player)
-            n = Get_Wrapped_Line_Path(tx, ty, x, y, path_x, path_y, 60);
+            num_steps = Get_Wrapped_Line_Path(road_from_x, road_from_y, dest_x, dest_y, path_x, path_y, 60);
         else
-            n = Find_Road_Building_Path(tx, ty, x, y, plane, path_x, path_y);
-        idx = -1;
-        for (i = 0; i < n; i++) {
-            if (path_x[i] == ux && path_y[i] == uy) {
-                idx = i;
+            num_steps = Find_Road_Building_Path(road_from_x, road_from_y, dest_x, dest_y, plane, path_x,
+                                                path_y);
+        step = -1;
+        for (i = 0; i < num_steps; i++) {
+            if (path_x[i] == start_x && path_y[i] == start_y) {
+                step = i;
                 break;
             }
         }
-        if (idx != -1) {
-            n = n - idx - 1;
-            for (i = 0; i < n; i++) {
-                path_x[i] = path_x[idx + i + 1];
-                path_y[i] = path_y[idx + i + 1];
+        if (step != -1) {
+            num_steps = num_steps - step - 1;
+            for (i = 0; i < num_steps; i++) {
+                path_x[i] = path_x[step + i + 1];
+                path_y[i] = path_y[step + i + 1];
             }
         }
-        div = 0;
-        for (i = 0; i < count; i++) {
+        /* each square's cost is the turns its road takes, shared among the group's Construction
+           (one more for each builder with Endurance), at least 1; here and below, a = a + b
+           and a = a - 1, not += and --, give the original's bytes */
+        total_construction = 0;
+        for (i = 0; i < num_units; i++) {
             unit = units[i];
             if (unit_types[unit_list[unit].unit_type].construction > 0) {
-                div = div + unit_types[unit_list[unit].unit_type].construction;
-                last = unit;
+                total_construction = total_construction + unit_types[unit_list[unit].unit_type].construction;
+                last_builder = unit;
                 if (Unit_Has_Endurance(unit) == 1) {
-                    last = unit;
-                    div++;
+                    last_builder = unit;
+                    total_construction++;
                 }
             }
         }
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < num_steps; i++) {
             path_move_costs[i] = Road_Building_Turns(path_x[i], path_y[i], plane);
-            if (div > 0)
-                path_move_costs[i] = path_move_costs[i] / div;
+            if (total_construction > 0)
+                path_move_costs[i] = path_move_costs[i] / total_construction;
             if (path_move_costs[i] == 0)
                 path_move_costs[i] = 1;
         }
-        idx = 1;
-        for (i = 0; i < count; i++) {
+        /* a unit still building waits a turn; at the road's end the road is finished and the order
+           ends; else the unit moves one square and starts on that square's road (step: 1 if it moves).
+           BUG: num_steps, the path's length, is overwritten for each unit, so after a unit that stays
+           the next one takes the road to have ended: in a group whose units have different turns
+           left, a unit listed after one still building finishes its road there and drops its order */
+        step = 1;
+        for (i = 0; i < num_units; i++) {
             if (unit_list[units[i]].road_turns_left > 0) {
-                idx = 0;
+                step = 0;
                 unit_list[units[i]].finished = 1;
                 unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left - 1;
-            } else if (n == 0) {
-                idx = 0;
+            } else if (num_steps == 0) {
+                step = 0;
                 unit_list[units[i]].road_turns_left = -1;
                 unit_list[units[i]].order = 0;
                 Build_Road(unit_list[units[i]].x, unit_list[units[i]].y, plane);
                 Update_Landmass_Road_Connections(unit_list[units[i]].x, unit_list[units[i]].y, plane);
             } else {
                 unit_list[units[i]].road_turns_left = path_move_costs[0];
-                idx = 1;
+                step = 1;
             }
-            if (idx == 1)
-                n = 1;
+            if (step == 1)
+                num_steps = 1;
             else
-                n = 0;
+                num_steps = 0;
         }
         break;
     }
-    if (n < 1)
-        goto fail;
-    keep = 0;
-    flag = 0;
+    if (num_steps < 1) {
+        Start_Group_Blink();
+        return 0;
+    }
+    keep_going = 0;
+    combat = 0;
     spell_ward_blocked = 0;
-    Cut_Group_Path(player, path_x, path_y, plane, path_move_costs, cnt, &found, &flag, &n, &keep, units,
-              count);
-    cost = 0;
-    for (i = 0; i < n; i++)
-        cost = cost + path_move_costs[i];
-    attack_from_y = n > 1 ? (attack_from_x = path_x[n - 2], path_y[n - 2]) : (attack_from_x = ux, uy);
-    if (n > 0)
-        Move_Group_Along_Path(player, plane, n, px, py, units, count);
+    Cut_Group_Path(player, path_x, path_y, plane, path_move_costs, group_moves, &defender, &combat,
+                   &num_steps, &keep_going, units, num_units);
+    total_cost = 0;
+    for (i = 0; i < num_steps; i++)
+        total_cost = total_cost + path_move_costs[i];
+    /* the square the group attacks from: the one before its last, else the one it started on */
+    if (num_steps > 1) {
+        attack_from_x = path_x[num_steps - 2];
+        attack_from_y = path_y[num_steps - 2];
+    } else {
+        attack_from_x = start_x;
+        attack_from_y = start_y;
+    }
+    if (num_steps > 0)
+        Move_Group_Along_Path(player, plane, num_steps, view_x, view_y, units, num_units);
     else {
-        cost = 0;
-        keep = 0;
+        total_cost = 0;
+        keep_going = 0;
     }
     if (spell_ward_blocked == 1 && player == human_player)
         Show_Spell_Ward_Warning();
-    if (flag == 1 || forced == 1) {
-        lead = unit;
+    if (combat == 1 || forced_combat == 1) {
+        lead_unit = unit;
         g_C044 = 0;
-        attack_lead_unit = lead;
-        attack_defender = found;
-        if (combat_target_type == 5) {
+        attack_lead_unit = lead_unit;
+        attack_defender = defender;
+        if (combat_target_type == 5) { /* a lair */
             switch (FUN_62084(combat_target_idx, player)) {
-            case 0:
-                for (i = 0; i < count; i++) {
+            case 0: /* beaten: those left on the lair's square go back */
+                for (i = 0; i < num_units; i++) {
                     if (unit_list[units[i]].x == combat_x && unit_list[units[i]].y == combat_y) {
                         unit_list[units[i]].x = attack_from_x;
                         unit_list[units[i]].y = attack_from_y;
                     }
                 }
                 break;
-            case 1:
-                List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, units);
+            case 1: /* won: the group is the units left on the lair's square */
+                List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
                 break;
-            case 99:
-                for (i = 0; i < count; i++) {
+            case 99: /* the human player chose not to enter: all go back */
+                for (i = 0; i < num_units; i++) {
                     unit_list[units[i]].x = attack_from_x;
                     unit_list[units[i]].y = attack_from_y;
                 }
                 break;
             }
-        } else if (FUN_72D60(player, found, count, units) == 1)
-            List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &count, units);
+        } else if (FUN_72D60(player, defender, num_units, units) == 1)
+            List_Owner_Units_At(combat_x, combat_y, combat_plane, player, &num_units, units);
     }
     combat_x = -1;
     combat_y = -1;
-    Enter_Or_Leave_Tower(count, units, plane);
-    for (i = 0; i < count; i++) {
+    Enter_Or_Leave_Tower(num_units, units, plane);
+    /* charge the moves; a group stopped by its moves keeps a go-to order to (dest_x, dest_y) */
+    for (i = 0; i < num_units; i++) {
         unit = units[i];
         if (unit_list[unit].road_turns_left == 99)
             unit_list[unit].road_turns_left = -1;
         if (unit_list[unit].finished != 0)
             continue;
-        if (unit_list[unit].order == 1)
+        if (unit_list[unit].order == 1) /* patrol */
             continue;
-        unit_list[unit].moves = unit_list[unit].moves - cost;
+        unit_list[unit].moves = unit_list[unit].moves - total_cost;
         if (unit_list[unit].moves < 1) {
             unit_list[unit].finished = 1;
             unit_list[unit].moves = 0;
         }
-        if (unit_list[unit].order == 3 && flag == 1 && unit_list[unit].owner == human_player) {
+        if (unit_list[unit].order == 3 && combat == 1 && unit_list[unit].owner == human_player) {
             unit_list[unit].order = 0;
             unit_list[unit].dest_x = 0;
             unit_list[unit].dest_y = 0;
-            keep = 0;
+            keep_going = 0;
         }
-        if (keep == 1 && unit_list[unit].order != 0x10) {
-            unit_list[unit].order = 3;
-            unit_list[unit].dest_x = x;
-            unit_list[unit].dest_y = y;
+        if (keep_going == 1 && unit_list[unit].order != 0x10) {
+            unit_list[unit].order = 3; /* go to */
+            unit_list[unit].dest_x = dest_x;
+            unit_list[unit].dest_y = dest_y;
             unit_list[unit].finished = 1;
         }
         if (unit_list[unit].order == 3 && unit_list[unit].x == unit_list[unit].dest_x
@@ -209,12 +231,12 @@ fail:
                 if (unit_list[unit].moves > 0)
                     unit_list[unit].finished = 0;
             }
-            keep = 0;
+            keep_going = 0;
         }
         if (unit_list[unit].order == 3)
             unit_list[unit].finished = 1;
     }
-    Patrol_Transported_Units(count, units);
+    Patrol_Transported_Units(num_units, units);
     Start_Group_Blink();
     if (player == human_player)
         Update_Visible_Squares();

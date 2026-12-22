@@ -2040,7 +2040,7 @@ int far Attack_Lair(int, int);
 void far Provoke_Hostility(int, int);
 int far FUN_73718(int, int, int);
 void far Show_Combat_Square_Briefly(void);
-int far FUN_710D0(int, int, int, int, int *, int *, int, int, int *);
+int far Move_Group_Toward(int, int, int, int, int *, int *, int, int, int *);
 void far Move_Group_Along_Path(int, int, int, int *, int *, int *, int);
 int far Make_Contacts_In_Scouting_Range(int, int, int, int, int);
 void far Block_Path_Map_Squares(char (far *)[60], int, int, int, int, int, int, int, int);

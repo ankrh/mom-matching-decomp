@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1977 of 2221 routines are named, 2190 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1978 of 2221 routines are named, 2190 described.
 
 ## Files
 
@@ -87,7 +87,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 14 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 11 named
-- [`S710D0.C`](#s710d0c): 6 routines, 5 named
+- [`S710D0.C`](#s710d0c): 6 routines, 6 named
 - [`S72D60.C`](#s72d60c): 6 routines, 4 named
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 20 named
@@ -1691,7 +1691,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="get_wrapped_line_path"></a>**`Get_Wrapped_Line_Path`**: As Get_Line_Path, but going the shorter way round a map that wraps east-west every width squares (60 overland), with the x values brought back into 0..width-1.  
   `int far Get_Wrapped_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys, int width)`  
   WIZARDS.EXE 0x10C2A, MAGIC.EXE 0x10106  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Find_Map_Path`](#find_map_path), [`FUN_710D0`](#fun_710d0), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path).
+  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Find_Go_To_Path`](#find_go_to_path), [`Find_Map_Path`](#find_map_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs), [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Trace_Cheapest_Path`](#trace_cheapest_path).
 
 ## S10E60.C
 
@@ -3983,7 +3983,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `int far Enter_Or_Leave_Tower(int count, int *units, int plane)`  
   WIZARDS.EXE 0x45805  
   Calls [`Explore_Square`](#explore_square), [`Planar_Seal_In_Effect`](#planar_seal_in_effect).  
-  Called by [`FUN_710D0`](#fun_710d0), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Select_Group_At_Square`](#select_group_at_square).
+  Called by [`Move_Group_Toward`](#move_group_toward), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="update_units_in_towers"></a>**`Update_Units_In_Towers`**: Sets in_tower for every unit: 1 on a tower's square (on either plane), 0 elsewhere, and 0 everywhere while Planar Seal is in effect.  
   `void far Update_Units_In_Towers(void)`  
   WIZARDS.EXE 0x459C4  
@@ -4057,7 +4057,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 
 ## S46890.C
 
-Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
+Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with Move_Group_Toward unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (Advance_To_Next_Unit), then redraws. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
 
 - <a id="toggle_group_unit"></a>**`Toggle_Group_Unit`**: Selects or deselects group unit index (its button clicked in the group window).  
   `int far Toggle_Group_Unit(int index)`  
@@ -4067,12 +4067,12 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 - <a id="fun_46aac"></a>**`FUN_46AAC`**: (no description yet)  
   `int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plane)`  
   WIZARDS.EXE 0x46AAC  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F2E`](#fun_44f2e), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_710D0`](#fun_710d0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink), [`Update_Group_Moves`](#update_group_moves).  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F2E`](#fun_44f2e), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`Move_Group_Toward`](#move_group_toward), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink), [`Update_Group_Moves`](#update_group_moves).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
 - <a id="continue_group_move"></a>**`Continue_Group_Move`**: Moves the units of lead_unit's group that are ordered (go to or move) to (dest_x, dest_y) on along their path, along the road when all build one; units left standing lose the order, the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved.  
   `int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)`  
   WIZARDS.EXE 0x46C43  
-  Calls [`Cache_Group_Path`](#cache_group_path), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Free_Cached_Path`](#free_cached_path), [`FUN_485E0`](#fun_485e0), [`FUN_710D0`](#fun_710d0), [`List_Units_Ordered_To`](#list_units_ordered_to), [`Map_EMM_Data`](#map_emm_data), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
+  Calls [`Cache_Group_Path`](#cache_group_path), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Free_Cached_Path`](#free_cached_path), [`FUN_485E0`](#fun_485e0), [`List_Units_Ordered_To`](#list_units_ordered_to), [`Map_EMM_Data`](#map_emm_data), [`Move_Group_Toward`](#move_group_toward), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
   Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Unit_Move`](#continue_unit_move), [`Run_Road_Building_Screen`](#run_road_building_screen).
 - <a id="advance_to_next_unit"></a>**`Advance_To_Next_Unit`**: Moves on to the player's next unit to move (Select_Next_Unit) and centres the map view (*view_x, *view_y, *plane) on its group, first carrying each unit with a go to order (3) on along its path; when none is left, sets all_units_moved and redraws the map.  
   `void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)`  
@@ -4440,7 +4440,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 - <a id="stop_group_blink"></a>**`Stop_Group_Blink`**: Stops the active group blinking: it is drawn steadily on the map view (group_blink_frame -1).  
   `void far Stop_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9D7  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`Move_Group_Toward`](#move_group_toward), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
 - <a id="hide_active_group"></a>**`Hide_Active_Group`**: Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2).  
   `void far Hide_Active_Group(void)`  
   WIZARDS.EXE 0x4D9E2  
@@ -4449,7 +4449,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
-  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_62084`](#fun_62084), [`FUN_710D0`](#fun_710d0), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
+  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_62084`](#fun_62084), [`Move_Group_Toward`](#move_group_toward), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
 - <a id="draw_group_blink"></a>**`Draw_Group_Blink`**: Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7, or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it.  
   `void far Draw_Group_Blink(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DA0B  
@@ -4666,7 +4666,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Group_Move_Types(int *move_types, int *units, int num_units)`  
   WIZARDS.EXE 0x515F8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Check_Plane_Shift`](#check_plane_shift), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Find_Go_To_Path`](#find_go_to_path), [`FUN_710D0`](#fun_710d0), [`Get_Selected_Move_Types`](#get_selected_move_types).
+  Called by [`Check_Plane_Shift`](#check_plane_shift), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`Find_Go_To_Path`](#find_go_to_path), [`Get_Selected_Move_Types`](#get_selected_move_types), [`Move_Group_Toward`](#move_group_toward).
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
@@ -4709,7 +4709,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
-  Called by [`FUN_710D0`](#fun_710d0), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
+  Called by [`Move_Group_Toward`](#move_group_toward), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
 - <a id="items_give_planar_travel"></a>**`Items_Give_Planar_Travel`**: 1 if the unit is a hero whose items give it Planar Travel (0x10000000); else 0.  
   `int far Items_Give_Planar_Travel(register int unit)`  
   WIZARDS.EXE 0x51F32  
@@ -5177,7 +5177,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
   Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_62BF2`](#fun_62bf2), [`FUN_9545B`](#fun_9545b), [`FUN_A2144`](#fun_a2144) and 13 more.  
-  Called by [`FUN_62050`](#fun_62050), [`FUN_710D0`](#fun_710d0).
+  Called by [`FUN_62050`](#fun_62050), [`Move_Group_Toward`](#move_group_toward).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
   `int far Ask_Enter_Lair(int lair)`  
   WIZARDS.EXE 0x623EE  
@@ -5649,7 +5649,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Change_Planes`](#change_planes), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Reset_Overland_View`](#reset_overland_view), [`Update_Wizard_Contacts`](#update_wizard_contacts).
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Change_Planes`](#change_planes), [`FUN_54860`](#fun_54860), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Move_Group_Toward`](#move_group_toward), [`Reset_Overland_View`](#reset_overland_view), [`Update_Wizard_Contacts`](#update_wizard_contacts).
 - <a id="set_squares_visible_in_range"></a>**`Set_Squares_Visible_In_Range`**: Puts in the human player's sight the explored squares of a plane within range squares of (x, y), wrapping east-west; the map's edges cut it north and south.  
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
@@ -5808,8 +5808,8 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 
 ## S710D0.C
 
-- <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with Move_Group_Along_Path, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
-  `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
+- <a id="move_group_toward"></a>**`Move_Group_Toward`**: Moves a player's group of num_units units toward (dest_x, dest_y) as far as its moves go (path_mode 0 or 3: the cheapest path; 2: one square along the road its Engineers build), fighting the lair, city or units met at the end, charging the moves and setting go-to orders; *view_x, *view_y: the map view.  
+  `int far Move_Group_Toward(int player, int dest_x, int dest_y, int path_mode, int *view_x, int *view_y, int plane,`  
   WIZARDS.EXE 0x710D0  
   Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_72D60`](#fun_72d60), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_46AAC`](#fun_46aac).
@@ -5817,7 +5817,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,`  
   WIZARDS.EXE 0x719EF  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Hide_Active_Group`](#hide_active_group), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking) and 17 more.  
-  Called by [`FUN_710D0`](#fun_710d0).
+  Called by [`Move_Group_Toward`](#move_group_toward).
 - <a id="make_contacts_in_scouting_range"></a>**`Make_Contacts_In_Scouting_Range`**: A player's units at (x, y, plane) see within scouting_range squares: each other wizard's unit or city seen makes the two computer wizards contacted, and each city seen (or within 3 squares) becomes known to the player.  
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
   WIZARDS.EXE 0x7216E  
@@ -5832,12 +5832,12 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `int far List_Units_Needing_Transport(int num_units, int *units, int *need_transport)`  
   WIZARDS.EXE 0x72A63  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`Find_Go_To_Path`](#find_go_to_path), [`FUN_710D0`](#fun_710d0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Ordered_To`](#list_units_ordered_to).
+  Called by [`Find_Go_To_Path`](#find_go_to_path), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Ordered_To`](#list_units_ordered_to), [`Move_Group_Toward`](#move_group_toward).
 - <a id="patrol_transported_units"></a>**`Patrol_Transported_Units`**: After a stack moves: if a transport with moves left stands with it, every unit of the stack that is no transport goes on patrol, its turn over.  
   `int far Patrol_Transported_Units(int num_units, int *units)`  
   WIZARDS.EXE 0x72B0D  
   Calls [`List_Owner_Units_At`](#list_owner_units_at).  
-  Called by [`FUN_710D0`](#fun_710d0).
+  Called by [`Move_Group_Toward`](#move_group_toward).
 
 ## S72D60.C
 
@@ -5845,7 +5845,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_6B110`](#fun_6b110), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9) and 8 more.  
-  Called by [`Attack_Lair`](#attack_lair), [`FUN_710D0`](#fun_710d0), [`FUN_73718`](#fun_73718).
+  Called by [`Attack_Lair`](#attack_lair), [`FUN_73718`](#fun_73718), [`Move_Group_Toward`](#move_group_toward).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
   WIZARDS.EXE 0x734F2  
@@ -5878,7 +5878,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   `void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, int plane,`  
   WIZARDS.EXE 0x73940  
   Calls [`Find_City_On_Square`](#find_city_on_square), [`Find_Lair_At`](#find_lair_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Enemy_Units_At`](#list_enemy_units_at), [`List_Owner_Units_At`](#list_owner_units_at), [`Spell_Ward_Bars_Group`](#spell_ward_bars_group), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_710D0`](#fun_710d0).
+  Called by [`Move_Group_Toward`](#move_group_toward).
 - <a id="find_enemy_city_at"></a>**`Find_Enemy_City_At`**: Returns the index in city_list of the city at x, y on plane that player does not own, or -1.  
   `int far Find_Enemy_City_At(int x, int y, int plane, int player)`  
   WIZARDS.EXE 0x73F07
@@ -5890,7 +5890,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   `int far Listed_Units_Moves(int *units, int num_units)`  
   WIZARDS.EXE 0x73FE8  
   Calls [`Unit_Has_Wind_Walking`](#unit_has_wind_walking).  
-  Called by [`FUN_710D0`](#fun_710d0).
+  Called by [`Move_Group_Toward`](#move_group_toward).
 - <a id="spell_ward_bars_group"></a>**`Spell_Ward_Bars_Group`**: Returns 1, and sets spell_ward_blocked, if a Spell Ward of city bars any of the *num_units units from entering it, else 0.  
   `int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)`  
   WIZARDS.EXE 0x74096  
@@ -5904,7 +5904,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   `void far Show_Spell_Ward_Warning(void)`  
   WIZARDS.EXE 0x7433F  
   Calls [`Add_List_Separator`](#add_list_separator), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_710D0`](#fun_710d0).
+  Called by [`Move_Group_Toward`](#move_group_toward).
 - <a id="draw_half_moves"></a>**`Draw_Half_Moves`**: Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x.  
   `void far Draw_Half_Moves(int x, int y, int half_moves, int align)`  
   WIZARDS.EXE 0x743C3  
@@ -8451,7 +8451,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Build_Road(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFB90  
   Calls [`Enchant_Road_Square`](#enchant_road_square), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_5B320`](#fun_5b320), [`FUN_710D0`](#fun_710d0), [`Move_Group_Along_Path`](#move_group_along_path).
+  Called by [`FUN_5B320`](#fun_5b320), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Toward`](#move_group_toward).
 - <a id="enchant_road_square"></a>**`Enchant_Road_Square`**: Enchant Road on one square: a road there becomes an enchanted road, costing no movement.  
   `void far Enchant_Road_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFCC7  
@@ -8704,12 +8704,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_710D0`](#fun_710d0), [`Move_Group_Along_Path`](#move_group_along_path).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Toward`](#move_group_toward).
 - <a id="find_road_building_path"></a>**`Find_Road_Building_Path`**: Finds the path along which a computer player's units build a road from one square to another of the same landmass, a square with a road costing half as much as one without.  
   `int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,`  
   WIZARDS.EXE 0xC5E36  
   Calls [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_710D0`](#fun_710d0), [`Start_Road_Building`](#start_road_building).
+  Called by [`Move_Group_Toward`](#move_group_toward), [`Start_Road_Building`](#start_road_building).
 
 ## SC60E0.C
 
@@ -8914,7 +8914,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)`  
   WIZARDS.EXE 0xCE51E  
   Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).  
-  Called by [`AI_Pick_Group_Target`](#ai_pick_group_target), [`Find_Go_To_Path`](#find_go_to_path), [`FUN_710D0`](#fun_710d0).
+  Called by [`AI_Pick_Group_Target`](#ai_pick_group_target), [`Find_Go_To_Path`](#find_go_to_path), [`Move_Group_Toward`](#move_group_toward).
 - <a id="get_path_search_box"></a>**`Get_Path_Search_Box`**: Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps.  
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0xCEA78  
@@ -10010,7 +10010,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="road_building_turns"></a>**`Road_Building_Turns`**: Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8), -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8).  
   `int far Road_Building_Turns(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED393  
-  Called by [`FUN_710D0`](#fun_710d0), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
+  Called by [`Move_Group_Toward`](#move_group_toward), [`Order_Road_Building`](#order_road_building), [`Plot_Road_Path`](#plot_road_path), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Start_Road_Building`](#start_road_building).
 - <a id="fun_ed4c4"></a>**`FUN_ED4C4`**: A value by the square's terrain: 0 for ocean, shore and Grasslands, 2 Desert and rivers, 4 Forest, Swamp and Tundra, 6 Hills, 12 Mountain; no routine calls it.  
   `int far FUN_ED4C4(int x, int y, int plane)`  
   WIZARDS.EXE 0xED4C4
