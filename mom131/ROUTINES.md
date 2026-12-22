@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1416 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1423 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -142,7 +142,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 7 named
 - [`SCF300.C`](#scf300c): 22 routines, 10 named
-- [`SD24E0.C`](#sd24e0c): 18 routines, 8 named
+- [`SD24E0.C`](#sd24e0c): 18 routines, 15 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 5 named
@@ -866,7 +866,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_List_Box`](#draw_list_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_Cities`](#draw_map_cities) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
@@ -2014,7 +2014,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
   Calls [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Decode_Frame_To_Bitmap`](#decode_frame_to_bitmap), [`Far_Copy`](#far_copy), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette), [`Prepare_Frame_Bitmap`](#prepare_frame_bitmap).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Map_View_Cities`](#draw_map_view_cities) and 23 more.
 - <a id="set_picture_frame"></a>**`Set_Picture_Frame`**: sets the frame picture draws next (bit 15 of frame ignored); a frame past the last wraps round into the loop from the loop frame to the last.  
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
@@ -2068,12 +2068,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`FUN_53E75`](#fun_53e75), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`FUN_53E75`](#fun_53e75), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_AEDF4`](#fun_aedf4) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -2256,7 +2256,7 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
 - <a id="replace_bitmap_color"></a>**`Replace_Bitmap_Color`**: Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.  
   `void far Replace_Bitmap_Color(unsigned bitmap, int from, int to)`  
   WIZARDS.EXE 0x173E7, MAGIC.EXE 0x15929, ITEMMAKE.EXE 0x1BF0F  
-  Called by [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps), [`Set_Banner_Colors`](#set_banner_colors), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Highlight_Mouse_Battle_Unit`](#highlight_mouse_battle_unit), [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps), [`Set_Banner_Colors`](#set_banner_colors), [`Zoom_To_Back_Page`](#zoom_to_back_page).
 - <a id="get_bitmap_color_brightness"></a>**`Get_Bitmap_Color_Brightness`**: Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).  
   `void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *table)`  
   WIZARDS.EXE 0x1741E, MAGIC.EXE 0x15960, ITEMMAKE.EXE 0x1BF46  
@@ -9066,10 +9066,10 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   `void far Restore_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD250E  
   Called by [`FUN_4E247`](#fun_4e247).
-- <a id="fun_d2525"></a>**`FUN_D2525`**: Draws the map window, w x h squares of 20 x 18 pixels whose top left square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain (Draw_Map_Terrain), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182), roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units (FUN_D3724), node auras   
+- <a id="fun_d2525"></a>**`FUN_D2525`**: Draws the map window, w x h squares of 20 x 18 pixels whose top left square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain (Draw_Map_Terrain), terrain specials (Draw_Map_Minerals), the square flags of square_flags and square_terrain_specials (Draw_Map_Corruption_And_Specials), roads (Draw_Map_Roads), cities (Draw_Map_Cities), fortresses (Draw_Map_Towers), l  
   `void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
   WIZARDS.EXE 0xD2525  
-  Calls [`Advance_Map_Animation`](#advance_map_animation), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_D2877`](#fun_d2877), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`FUN_D2D04`](#fun_d2d04), [`FUN_D2E21`](#fun_d2e21), [`FUN_D3182`](#fun_d3182), [`FUN_D330B`](#fun_d330b), [`FUN_D3452`](#fun_d3452), [`FUN_D3724`](#fun_d3724).  
+  Calls [`Advance_Map_Animation`](#advance_map_animation), [`Draw_Map_Cities`](#draw_map_cities), [`Draw_Map_Corruption_And_Specials`](#draw_map_corruption_and_specials), [`Draw_Map_Lairs`](#draw_map_lairs), [`Draw_Map_Minerals`](#draw_map_minerals), [`Draw_Map_Roads`](#draw_map_roads), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Map_Unexplored_Edges`](#draw_map_unexplored_edges), [`FUN_D2E21`](#fun_d2e21), [`FUN_D3724`](#fun_d3724).  
   Called by [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247).
 - <a id="draw_map_terrain"></a>**`Draw_Map_Terrain`**: Draws the terrain of the map window, width x height squares from (map_x, map_y) on plane at (screen_x, screen_y): each explored square's tile picture out of EMS (only animated tiles unless redraw_all_squares), each unexplored one black; debug_landmasses also prints landmass and x.  
   `void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
@@ -9080,23 +9080,23 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   `void far Advance_Map_Animation(void)`  
   WIZARDS.EXE 0xD2837  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d2877"></a>**`FUN_D2877`**: Draws the edges of unexplored land over the map window: for each square whose square_explored value t is 1-14 (0 unexplored, 15 fully explored), the edge picture unexplored_edge_pictures[t] at 20 x 18 pixel steps, skipping squares of tiles that do not animate unless redraw_all_squares asks for every square.  
-  `void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_unexplored_edges"></a>**`Draw_Map_Unexplored_Edges`**: Draws the edges of unexplored land over the map window: on each partly explored square (square_explored 1-14; 0 unexplored, 15 fully explored) its edge picture, only on animated tiles unless redraw_all_squares.  
+  `void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD2877  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d2954"></a>**`FUN_D2954`**: Draws the cities (city_list records) on explored squares in or touching the map window: picture walled_city_picture or unwalled_city_picture (by the record's byte 0x42) at size frame (f_14 - 1) / 4, at most 4, copied to scratch_picture with colours 0xD6-0xDA recoloured to the owner's banner colours (from 0x33 for the neutral owner 5, else banner_city_colors by wizard_records[owner].f_16), 6 pixels  
-  `void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_cities"></a>**`Draw_Map_Cities`**: Draws the cities on explored squares in or beside the map window, clipped to it: walled or not, larger with population, their colours 0xD6-0xDA turned to the owner's banner shades (0x33-0x37 for neutral).  
+  `void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD2954  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d2bc3"></a>**`FUN_D2BC3`**: Draws the wizards' fortresses (the 6 tower_sites records) on explored squares in the map window: picture tower_picture for owner -1, else owned_tower_picture with colours 0xE0-0xE4 recoloured to the owner's banner colour (wizard_records[owner].f_16 * 5 + 0xAA), through scratch_picture.  
-  `void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_towers"></a>**`Draw_Map_Towers`**: Draws the six towers on explored squares of the map window, on either plane: a cleared one with its colours 0xE0-0xE4 turned to the banner colour of the wizard who cleared it.  
+  `void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD2BC3  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d2d04"></a>**`FUN_D2D04`**: Draws the lairs (the 0x66 lair_sites records) that are active (f_03 == 1), of a kind above 3 (f_04) and on explored squares in the map window, as picture road_sw_picture[f_04].  
-  `void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_lairs"></a>**`Draw_Map_Lairs`**: Draws the lairs still standing on explored squares of the map window, each by its type, from Mysterious Cave to Fallen Temple; towers and nodes (types 0-3) have their own pictures.  
+  `void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD2D04  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_D2525`](#fun_d2525).
@@ -9105,18 +9105,18 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD2E21  
   Calls [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Random_Seed`](#get_random_seed), [`Mask_Bitmap`](#mask_bitmap), [`Roll_Die`](#roll_die), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Random_Seed`](#set_random_seed), [`Shift_Bitmap_Columns`](#shift_bitmap_columns), [`Shift_Bitmap_Rows`](#shift_bitmap_rows).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d3182"></a>**`FUN_D3182`**: Draws the square flags over each explored square of the map window: corruption_picture for square_flags bit 0x20; for square_terrain_specials bit 0x40, unless a city (city_list record) stands there, wild_game_picture and, with bit 0x10 too, wild_game_overlay_picture; and nightshade_picture for square_terrain_specials bit 0x80.  
-  `void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_corruption_and_specials"></a>**`Draw_Map_Corruption_And_Specials`**: Draws Corruption, Wild Game (not under a city; bit 0x10 adds a second picture) and Nightshade on the explored squares of the map window.  
+  `void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD3182  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d330b"></a>**`FUN_D330B`**: Draws the terrain specials: on each explored square of the map window whose square_terrain_specials low nibble t is not 0 and where no city (city_list record) stands, picture terrain_special_pictures[t].  
-  `void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_minerals"></a>**`Draw_Map_Minerals`**: Draws the minerals, the terrain specials Iron Ore to Crysx Crystals (square_terrain_specials' low nibble, 1-9), on the explored squares of the map window where no city stands.  
+  `void far Draw_Map_Minerals(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD330B  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d3452"></a>**`FUN_D3452`**: Draws the roads: on each explored square of the map window with a road (square_flags bit 0x08), one picture for each of its 8 neighbours that also has one, road_n_picture-road_nw_picture for a plain road, or enchanted_road_n_picture-enchanted_road_nw_picture at frame enchanted_road_frame for an enchanted one (bit 0x10).  
-  `void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_roads"></a>**`Draw_Map_Roads`**: Draws the roads on the explored squares of the map window: from each square with a road, one picture toward each neighbour with a road too; enchanted roads (Enchant Road) animate.  
+  `void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD3452  
   Calls [`Draw_Picture`](#draw_picture), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_D2525`](#fun_d2525).

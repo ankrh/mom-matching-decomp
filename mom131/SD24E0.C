@@ -112,9 +112,9 @@ void far Restore_Map_Draw_State(void)
 /*
  * FUN_D2525: game logic. Draws the map window, w x h squares of 20 x 18 pixels whose top left
  * square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain
- * (Draw_Map_Terrain), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182),
- * roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units
- * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (FUN_D2877); then it
+ * (Draw_Map_Terrain), terrain specials (Draw_Map_Minerals), the square flags of square_flags and square_terrain_specials (Draw_Map_Corruption_And_Specials),
+ * roads (Draw_Map_Roads), cities (Draw_Map_Cities), fortresses (Draw_Map_Towers), lairs (Draw_Map_Lairs), units
+ * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (Draw_Map_Unexplored_Edges); then it
  * advances the animation counters (Advance_Map_Animation).
  * redraw_all_squares tells the terrain layers whether to redraw every square (1) or only animated ones (0):
  * every square in the call that moves the window and in the call after it, by the countdown
@@ -137,15 +137,15 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     last_map_x = x0;
     last_map_y = y0;
     Draw_Map_Terrain(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D330B(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D3182(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D3452(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D2954(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D2BC3(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D2D04(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Minerals(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Corruption_And_Specials(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Roads(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Cities(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Towers(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Lairs(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D3724(scr_x, scr_y, w, h, x0, y0);
     FUN_D2E21(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D2877(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Unexplored_Edges(scr_x, scr_y, w, h, x0, y0, plane);
     Advance_Map_Animation();
 }
 
@@ -241,64 +241,56 @@ void far Advance_Map_Animation(void)
 }
 
 /*
- * FUN_D2877: game logic. Draws the edges of unexplored land over the map window: for each square
- * whose square_explored value t is 1-14 (0 unexplored, 15 fully explored), the edge picture unexplored_edge_pictures[t] at
- * 20 x 18 pixel steps, skipping squares of tiles that do not animate unless redraw_all_squares asks for every
- * square.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the edges of unexplored land over the map window: on each partly explored square (square_explored
+ * 1-14; 0 unexplored, 15 fully explored) its edge picture, only on animated tiles unless redraw_all_squares.
  */
-void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Unexplored_Edges(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    int t;
-    int wx;
+    int explored;
+    int wrapped_x;
     int tile;
-    int sy;
-    int sx;
+    int draw_y;
+    int draw_x;
     int x;
     int y;
 
-    sy = scr_y;
-    for (y = y0; y < y0 + h; y++) {
-        sx = scr_x;
-        for (x = x0; x < x0 + w; x++) {
+    draw_y = screen_y;
+    for (y = map_y; y < map_y + height; y++) {
+        draw_x = screen_x;
+        for (x = map_x; x < map_x + width; x++) {
             if (x >= 60)
-                wx = x - 60;
+                wrapped_x = x - 60;
             else
-                wx = x;
-            tile = square_terrain[plane][y][wx];
+                wrapped_x = x;
+            tile = square_terrain[plane][y][wrapped_x];
             if (redraw_all_squares == 1 || (terrain_picture_table[tile][0] & 0x80)) {
-                t = (unsigned char)square_explored[plane][y][wx];
-                if (t != 0 && t != 15)
-                    Draw_Picture(sx, sy, unexplored_edge_pictures[t]);
+                explored = (unsigned char)square_explored[plane][y][wrapped_x];
+                if (explored != 0 && explored != 15)
+                    Draw_Picture(draw_x, draw_y, unexplored_edge_pictures[explored]);
             }
-            sx += 20;
+            draw_x += 20;
         }
-        sy += 18;
+        draw_y += 18;
     }
 }
 
 /*
- * FUN_D2954: game logic. Draws the cities (city_list records) on explored squares in or touching the
- * map window: picture walled_city_picture or unwalled_city_picture (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
- * at most 4, copied to scratch_picture with colours 0xD6-0xDA recoloured to the owner's banner colours
- * (from 0x33 for the neutral owner 5, else banner_city_colors by wizard_records[owner].f_16), 6 pixels up and left of
- * the square. First calls Set_Window with one of two screen rectangles, by cur_screen.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the cities on explored squares in or beside the map window, clipped to it: walled or not, larger
+ * with population, their colours 0xD6-0xDA turned to the owner's banner shades (0x33-0x37 for neutral).
  */
-void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Cities(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
     int x;
     int y;
-    int kind;
-    int pic;
-    int sx;
-    int sy;
+    int owner;
+    int picture;
+    int draw_x;
+    int draw_y;
     int frame;
     int i;
     int j;
 
+    /* The city screen's map (cur_screen 0) or the overland map window. */
     if (cur_screen == 0)
         Set_Window(0xD7, 4, 0x1C6, 0xB7);
     else
@@ -310,99 +302,96 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         y = city_list[i].y;
         if (square_explored[plane][y][x] == 0)
             continue;
-        x = x - x0;
+        x = x - map_x;
         if (x < 0)
             x += 60;
-        y = y - y0;
-        if (y + 1 >= 0 && y - 1 < h && x + 1 >= 0 && x - 1 < w) {
-            kind = city_list[i].owner;
-            sx = x * 20 + scr_x - 6;
-            sy = y * 18 + scr_y - 6;
-            if (kind == 5) {
-                if (city_list[i].buildings[0x42 - 0x1F])
-                    pic = walled_city_picture;
+        y = y - map_y;
+        /* A city's picture overlaps its neighbours by 6 pixels, so one just outside shows too. */
+        if (y + 1 >= 0 && y - 1 < height && x + 1 >= 0 && x - 1 < width) {
+            owner = city_list[i].owner;
+            draw_x = x * 20 + screen_x - 6;
+            draw_y = y * 18 + screen_y - 6;
+            /* The two branches repeat the picture's choice, as the original does. */
+            if (owner == 5) {
+                if (city_list[i].buildings[0x42 - 0x1F])    /* City Walls */
+                    picture = walled_city_picture;
                 else
-                    pic = unwalled_city_picture;
+                    picture = unwalled_city_picture;
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
-                Set_Picture_Frame(pic, frame);
-                Draw_Picture_To_Bitmap(pic, scratch_picture);
+                Set_Picture_Frame(picture, frame);
+                Draw_Picture_To_Bitmap(picture, scratch_picture);
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
             } else {
-                if (city_list[i].buildings[0x42 - 0x1F])
-                    pic = walled_city_picture;
+                if (city_list[i].buildings[0x42 - 0x1F])    /* City Walls */
+                    picture = walled_city_picture;
                 else
-                    pic = unwalled_city_picture;
+                    picture = unwalled_city_picture;
                 frame = (city_list[i].population - 1) / 4;
                 if (frame > 4)
                     frame = 4;
-                Set_Picture_Frame(pic, frame);
-                Draw_Picture_To_Bitmap(pic, scratch_picture);
+                Set_Picture_Frame(picture, frame);
+                Draw_Picture_To_Bitmap(picture, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[owner].banner][j] - 1);
             }
-            Draw_Bitmap_Clipped(sx, sy, scratch_picture);
+            Draw_Bitmap_Clipped(draw_x, draw_y, scratch_picture);
         }
     }
 }
 
 /*
- * FUN_D2BC3: game logic. Draws the wizards' fortresses (the 6 tower_sites records) on explored squares
- * in the map window: picture tower_picture for owner -1, else owned_tower_picture with colours 0xE0-0xE4 recoloured
- * to the owner's banner colour (wizard_records[owner].f_16 * 5 + 0xAA), through scratch_picture.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the six towers on explored squares of the map window, on either plane: a cleared one with its
+ * colours 0xE0-0xE4 turned to the banner colour of the wizard who cleared it.
  */
-void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Towers(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
     int i;
     int x;
     int y;
-    int kind;
+    int owner;
     int j;
-    int sx;
-    int sy;
+    int draw_x;
+    int draw_y;
 
     for (i = 0; i < 6; i++) {
         x = tower_sites[i].x;
         y = tower_sites[i].y;
         if (square_explored[plane][y][x] == 0)
             continue;
-        x = x - x0;
+        x = x - map_x;
         if (x < 0)
             x += 60;
-        y = y - y0;
-        if (y >= 0 && y < h && x >= 0 && x < w) {
-            kind = tower_sites[i].owner;
-            sx = x * 20 + scr_x;
-            sy = y * 18 + scr_y;
-            if (kind == -1) {
+        y = y - map_y;
+        if (y >= 0 && y < height && x >= 0 && x < width) {
+            owner = tower_sites[i].owner;
+            draw_x = x * 20 + screen_x;
+            draw_y = y * 18 + screen_y;
+            if (owner == -1) {
                 Draw_Picture_To_Bitmap(tower_picture, scratch_picture);
             } else {
                 Draw_Picture_To_Bitmap(owned_tower_picture, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[owner].banner * 5 + 0xAA);
             }
-            Draw_Bitmap(sx, sy, scratch_picture);
+            Draw_Bitmap(draw_x, draw_y, scratch_picture);
         }
     }
 }
 
 /*
- * FUN_D2D04: game logic. Draws the lairs (the 0x66 lair_sites records) that are active (f_03 == 1),
- * of a kind above 3 (f_04) and on explored squares in the map window, as picture road_sw_picture[f_04].
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the lairs still standing on explored squares of the map window, each by its type, from Mysterious
+ * Cave to Fallen Temple; towers and nodes (types 0-3) have their own pictures.
  */
-void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Lairs(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
     int i;
     int x;
     int y;
-    int sx;
-    int sy;
+    int draw_x;
+    int draw_y;
 
     for (i = 0; i < 0x66; i++) {
         if (lair_sites[i].plane != plane)
@@ -414,14 +403,15 @@ void far FUN_D2D04(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
         x = lair_sites[i].x;
         y = lair_sites[i].y;
         if (square_explored[plane][y][x] != 0) {
-            x = x - x0;
+            x = x - map_x;
             if (x < 0)
                 x += 60;
-            y = y - y0;
-            if (y >= 0 && y < h && x >= 0 && x < w) {
-                sx = x * 20 + scr_x;
-                sy = y * 18 + scr_y;
-                Draw_Picture(sx, sy, road_sw_picture[lair_sites[i].type]);
+            y = y - map_y;
+            if (y >= 0 && y < height && x >= 0 && x < width) {
+                draw_x = x * 20 + screen_x;
+                draw_y = y * 18 + screen_y;
+                /* road_sw_picture[4-10] runs on into cave_picture-fallen_temple_picture, by lair type. */
+                Draw_Picture(draw_x, draw_y, road_sw_picture[lair_sites[i].type]);
             }
         }
     }
@@ -523,194 +513,188 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D3182: game logic. Draws the square flags over each explored square of the map window:
- * corruption_picture for square_flags bit 0x20; for square_terrain_specials bit 0x40, unless a city (city_list record) stands there,
- * wild_game_picture and, with bit 0x10 too, wild_game_overlay_picture; and nightshade_picture for square_terrain_specials bit 0x80.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws Corruption, Wild Game (not under a city; bit 0x10 adds a second picture) and Nightshade on the
+ * explored squares of the map window.
  */
-void far FUN_D3182(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Corruption_And_Specials(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    int wx;
+    int wrapped_x;
     int x;
-    int sy;
-    int sx;
-    int found;
-    char a;
-    char b;
+    int draw_y;
+    int draw_x;
+    int has_city;
+    char flags;
+    char specials;
     register int y;
     register int i;
 
-    sy = scr_y;
-    for (y = y0; y < y0 + h; y++) {
-        sx = scr_x;
-        for (x = x0; x < x0 + w; x++) {
+    draw_y = screen_y;
+    for (y = map_y; y < map_y + height; y++) {
+        draw_x = screen_x;
+        for (x = map_x; x < map_x + width; x++) {
             if (x >= 60)
-                wx = x - 60;
+                wrapped_x = x - 60;
             else
-                wx = x;
-            if (square_explored[plane][y][wx] != 0) {
-                a = square_flags[plane][y][wx];
-                if (a & 0x20)
-                    Draw_Picture(sx, sy, corruption_picture);
-                b = square_terrain_specials[plane][y][wx];
-                if (b & 0x40) {
-                    found = 0;
+                wrapped_x = x;
+            if (square_explored[plane][y][wrapped_x] != 0) {
+                flags = square_flags[plane][y][wrapped_x];
+                if (flags & 0x20)       /* Corruption */
+                    Draw_Picture(draw_x, draw_y, corruption_picture);
+                specials = square_terrain_specials[plane][y][wrapped_x];
+                if (specials & 0x40) {      /* Wild Game */
+                    has_city = 0;
                     for (i = 0; i < city_count; i++) {
-                        if (city_list[i].x == wx && city_list[i].y == y
+                        if (city_list[i].x == wrapped_x && city_list[i].y == y
                             && city_list[i].plane == plane)
-                            found = 1;
+                            has_city = 1;
                     }
-                    if (found == 0) {
-                        Draw_Picture(sx, sy, wild_game_picture);
-                        if (b & 0x10)
-                            Draw_Picture(sx, sy, wild_game_overlay_picture);
+                    if (has_city == 0) {
+                        Draw_Picture(draw_x, draw_y, wild_game_picture);
+                        if (specials & 0x10)
+                            Draw_Picture(draw_x, draw_y, wild_game_overlay_picture);
                     }
                 }
-                if (b & 0x80)
-                    Draw_Picture(sx, sy, nightshade_picture);
+                if (specials & 0x80)        /* Nightshade */
+                    Draw_Picture(draw_x, draw_y, nightshade_picture);
             }
-            sx += 20;
+            draw_x += 20;
         }
-        sy += 18;
+        draw_y += 18;
     }
 }
 
 /*
- * FUN_D330B: game logic. Draws the terrain specials: on each explored square of the map window
- * whose square_terrain_specials low nibble t is not 0 and where no city (city_list record) stands, picture terrain_special_pictures[t].
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the minerals, the terrain specials Iron Ore to Crysx Crystals (square_terrain_specials' low
+ * nibble, 1-9), on the explored squares of the map window where no city stands.
  */
-void far FUN_D330B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Minerals(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    int wx;
-    int found;
+    int wrapped_x;
+    int has_city;
     int y;
-    int sy;
-    int sx;
-    int t;
-    unsigned char far *row8;
-    char far *row0;
+    int draw_y;
+    int draw_x;
+    int mineral;
+    unsigned char far *specials_row;
+    char far *explored_row;
     register int i;
     register int x;
 
-    sy = scr_y;
-    for (y = y0; y < y0 + h; y++) {
-        sx = scr_x;
-        row8 = square_terrain_specials[plane][y];
-        row0 = square_explored[plane][y];
-        for (x = x0; x < x0 + w; x++) {
+    draw_y = screen_y;
+    for (y = map_y; y < map_y + height; y++) {
+        draw_x = screen_x;
+        specials_row = square_terrain_specials[plane][y];
+        explored_row = square_explored[plane][y];
+        for (x = map_x; x < map_x + width; x++) {
             if (x >= 60)
-                wx = x - 60;
+                wrapped_x = x - 60;
             else
-                wx = x;
-            if (row0[wx] != 0) {
-                t = row8[wx] & 0xF;
-                if (t != 0) {
-                    found = 0;
+                wrapped_x = x;
+            if (explored_row[wrapped_x] != 0) {
+                mineral = specials_row[wrapped_x] & 0xF;
+                if (mineral != 0) {
+                    has_city = 0;
                     for (i = 0; i < city_count; i++) {
-                        if (city_list[i].x == wx && city_list[i].y == y
+                        if (city_list[i].x == wrapped_x && city_list[i].y == y
                             && city_list[i].plane == plane)
-                            found = 1;
+                            has_city = 1;
                     }
-                    if (found == 0)
-                        Draw_Picture(sx, sy, terrain_special_pictures[t]);
+                    if (has_city == 0)
+                        Draw_Picture(draw_x, draw_y, terrain_special_pictures[mineral]);
                 }
             }
-            sx += 20;
+            draw_x += 20;
         }
-        sy += 18;
+        draw_y += 18;
     }
 }
 
 /*
- * FUN_D3452: game logic. Draws the roads: on each explored square of the map window with a road
- * (square_flags bit 0x08), one picture for each of its 8 neighbours that also has one, road_n_picture-road_nw_picture
- * for a plain road, or enchanted_road_n_picture-enchanted_road_nw_picture at frame enchanted_road_frame for an enchanted one (bit 0x10).
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing.
+ * Draws the roads on the explored squares of the map window: from each square with a road, one picture
+ * toward each neighbour with a road too; enchanted roads (Enchant Road) animate.
  */
-void far FUN_D3452(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Roads(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    int wx;
+    int wrapped_x;
     int x;
     int y;
-    char a;
-    char b;
+    char road;
+    char enchanted;
     char far *p;
-    register int sy;
-    register int sx;
+    register int draw_y;
+    register int draw_x;
 
-    sy = scr_y;
-    for (y = y0; y < y0 + h; y++) {
-        sx = scr_x;
-        for (x = x0; x < x0 + w; x++) {
+    draw_y = screen_y;
+    for (y = map_y; y < map_y + height; y++) {
+        draw_x = screen_x;
+        for (x = map_x; x < map_x + width; x++) {
             if (x >= 60)
-                wx = x - 60;
+                wrapped_x = x - 60;
             else
-                wx = x;
-            if (square_explored[plane][y][wx] != 0) {
-                p = &square_flags[plane][y - 1][wx - 1];
-                a = p[61] & 8;
-                if (a != 0) {
-                    b = p[61] & 0x10;
-                    if (b == 0) {
+                wrapped_x = x;
+            if (square_explored[plane][y][wrapped_x] != 0) {
+                /* p points at the north-west neighbour's square_flags: rows are 60 squares apart, so
+                   p[61] is the square itself and p[0]-p[122] its 3 x 3 block. */
+                p = &square_flags[plane][y - 1][wrapped_x - 1];
+                road = p[61] & 8;
+                if (road != 0) {
+                    enchanted = p[61] & 0x10;
+                    if (enchanted == 0) {
                         if (p[1] & 8)
-                            Draw_Picture(sx, sy, road_n_picture);
+                            Draw_Picture(draw_x, draw_y, road_n_picture);
                         if (p[2] & 8)
-                            Draw_Picture(sx, sy, road_ne_picture);
+                            Draw_Picture(draw_x, draw_y, road_ne_picture);
                         if (p[62] & 8)
-                            Draw_Picture(sx, sy, road_e_picture);
+                            Draw_Picture(draw_x, draw_y, road_e_picture);
                         if (p[122] & 8)
-                            Draw_Picture(sx, sy, road_se_picture);
+                            Draw_Picture(draw_x, draw_y, road_se_picture);
                         if (p[121] & 8)
-                            Draw_Picture(sx, sy, road_s_picture);
+                            Draw_Picture(draw_x, draw_y, road_s_picture);
                         if (p[120] & 8)
-                            Draw_Picture(sx, sy, road_sw_picture[0]);
+                            Draw_Picture(draw_x, draw_y, road_sw_picture[0]);
                         if (p[60] & 8)
-                            Draw_Picture(sx, sy, road_w_picture);
+                            Draw_Picture(draw_x, draw_y, road_w_picture);
                         if (p[0] & 8)
-                            Draw_Picture(sx, sy, road_nw_picture);
+                            Draw_Picture(draw_x, draw_y, road_nw_picture);
                     } else {
                         if (p[1] & 8) {
                             Set_Picture_Frame(enchanted_road_n_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_n_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_n_picture);
                         }
                         if (p[2] & 8) {
                             Set_Picture_Frame(enchanted_road_ne_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_ne_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_ne_picture);
                         }
                         if (p[62] & 8) {
                             Set_Picture_Frame(enchanted_road_e_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_e_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_e_picture);
                         }
                         if (p[122] & 8) {
                             Set_Picture_Frame(enchanted_road_se_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_se_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_se_picture);
                         }
                         if (p[121] & 8) {
                             Set_Picture_Frame(enchanted_road_s_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_s_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_s_picture);
                         }
                         if (p[120] & 8) {
                             Set_Picture_Frame(enchanted_road_sw_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_sw_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_sw_picture);
                         }
                         if (p[60] & 8) {
                             Set_Picture_Frame(enchanted_road_w_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_w_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_w_picture);
                         }
                         if (p[0] & 8) {
                             Set_Picture_Frame(enchanted_road_nw_picture, enchanted_road_frame);
-                            Draw_Picture(sx, sy, enchanted_road_nw_picture);
+                            Draw_Picture(draw_x, draw_y, enchanted_road_nw_picture);
                         }
                     }
                 }
             }
-            sx += 20;
+            draw_x += 20;
         }
-        sy += 18;
+        draw_y += 18;
     }
 }
 
