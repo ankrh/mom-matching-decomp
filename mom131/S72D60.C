@@ -145,7 +145,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                     if (attacker < 6 && defender < 6)
                         Declare_War(attacker, defender);
                     if (city_razed == 0) {
-                        FUN_3E4F9(combat_target_idx, attacker);
+                        Change_City_Owner(combat_target_idx, attacker);
                         if (attacker != human_player)
                             city_list[combat_target_idx].producing = -4;
                     }
@@ -163,7 +163,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             if (city_list[combat_target_idx].owner != defender) {
                 if (city_list[combat_target_idx].size != 0) {
                     if (city_razed == 0)
-                        FUN_3E4F9(combat_target_idx, defender);
+                        Change_City_Owner(combat_target_idx, defender);
                 } else
                     flag = 1;
             } else if (attacker < 6 && defender < 6 && city_list[combat_target_idx].size != 0) {
@@ -176,12 +176,12 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     }
     Provoke_Hostility(attacker, defender);
     if (flag == 1) {
-        FUN_3E4F9(combat_target_idx, attacker);
+        Change_City_Owner(combat_target_idx, attacker);
         Remove_City(combat_target_idx);
         city_razed = 0;
     }
     if (city_razed == 1) {
-        FUN_3E4F9(combat_target_idx, attacker);
+        Change_City_Owner(combat_target_idx, attacker);
         Remove_City(combat_target_idx);
         city_razed = 0;
     }

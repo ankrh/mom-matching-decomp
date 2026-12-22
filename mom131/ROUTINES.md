@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2140 of 2221 routines are named, 2207 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2141 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -47,7 +47,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38AB0.C`](#s38ab0c): 34 routines, 22 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 17 named
-- [`S3D460.C`](#s3d460c): 40 routines, 39 named
+- [`S3D460.C`](#s3d460c): 40 routines, 40 named
 - [`S418B0.C`](#s418b0c): 12 routines, 12 named
 - [`S42F20.C`](#s42f20c): 10 routines, 10 named
 - [`S44E70.C`](#s44e70c): 9 routines, 7 named
@@ -3608,8 +3608,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `int far Add_City(void)`  
   WIZARDS.EXE 0x3E165  
   Called by [`Found_Outpost`](#found_outpost).
-- <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via Defeat_Wizard/Explore_Scouting_Range/Update_City_Economy.  
-  `void far FUN_3E4F9(int a, int b)`  
+- <a id="change_city_owner"></a>**`Change_City_Owner`**: Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the old owner's city spells on it end, losing their fortress or last city defeats them, a summoning circle there returns to their fortress, and the city starts over on Trade Goods.  
+  `void far Change_City_Owner(int city, int new_owner)`  
   WIZARDS.EXE 0x3E4F9  
   Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
@@ -3935,11 +3935,11 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="find_fortress_city"></a>**`Find_Fortress_City`**: The city_list index of the city where wizard player's fortress stands; -1 if it has fallen, or for the neutral player (5).  
   `int far Find_Fortress_City(register int player)`  
   WIZARDS.EXE 0x451E0  
-  Called by [`FUN_3E4F9`](#fun_3e4f9), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`Change_City_Owner`](#change_city_owner), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087), [`Roll_Random_Event`](#roll_random_event).
 - <a id="find_summoning_circle_city"></a>**`Find_Summoning_Circle_City`**: The city_list index of the city where wizard player's summoning circle stands; -1 if none, or for the neutral player (5).  
   `int far Find_Summoning_Circle_City(register int player)`  
   WIZARDS.EXE 0x452A0  
-  Called by [`FUN_3E4F9`](#fun_3e4f9), [`Run_Magic_Screen`](#run_magic_screen).
+  Called by [`Change_City_Owner`](#change_city_owner), [`Run_Magic_Screen`](#run_magic_screen).
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
@@ -4006,7 +4006,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_Planes`](#change_planes), [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`Advance_City_Production`](#advance_city_production), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_City_Owner`](#change_city_owner), [`Change_Planes`](#change_planes), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="change_planes"></a>**`Change_Planes`**: The Plane button: turns the map view to the other plane, *plane, taking player's selected units along if they can change planes; the view stays if they cannot cross at their square, or if Planar Seal is in effect and they could cross or stand on a Tower.  
   `void far Change_Planes(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x45BD4  
@@ -5088,7 +5088,7 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_BFDD7`](#fun_bfdd7) and 16 more.  
+  Calls [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Change_City_Owner`](#change_city_owner), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_BFDD7`](#fun_bfdd7) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -5671,7 +5671,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Defeat_Wizard(int defeated, int conqueror, int city)`  
   WIZARDS.EXE 0x6E000  
   Calls [`Add_Gold`](#add_gold), [`Add_Mana`](#add_mana), [`All_Opponents_Defeated`](#all_opponents_defeated), [`Banish_Wizard`](#banish_wizard), [`Change_Relations`](#change_relations), [`FUN_07241`](#fun_07241), [`List_City_Garrison`](#list_city_garrison), [`Remove_Unit`](#remove_unit), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Game_Program`](#run_game_program), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.  
-  Called by [`FUN_3E4F9`](#fun_3e4f9).
+  Called by [`Change_City_Owner`](#change_city_owner).
 - <a id="show_conquest_scene"></a>**`Show_Conquest_Scene`**: Shows the conquest scene of conqueror (5: raiders) taking defeated's fortress: "X banishes Y" if defeated holds more than one city, else "X defeats Y"; a click, Esc or 31 frames end it.  
   `int far Show_Conquest_Scene(int defeated, int conqueror)`  
   WIZARDS.EXE 0x6E3DC  
@@ -5844,7 +5844,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_73718`](#fun_73718), [`Move_Group_Toward`](#move_group_toward).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
@@ -7021,7 +7021,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Advance_Cities`](#advance_cities), [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Advance_Cities`](#advance_cities), [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -7297,7 +7297,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9e087"></a>**`FUN_9E087`**: Returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving combat_target_idx; else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).  
   `int far FUN_9E087(void)`  
   WIZARDS.EXE 0x9E087  
-  Calls [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
+  Calls [`Change_City_Owner`](#change_city_owner), [`Find_Fortress_City`](#find_fortress_city), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
 
 ## S9E4E0.C
@@ -8465,7 +8465,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far FUN_BFDD7(void)`  
   WIZARDS.EXE 0xBFDD7  
   Calls [`FUN_BFDD2`](#fun_bfdd2).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
 - <a id="outpost_population"></a>**`Outpost_Population`**: Returns the city's population_tens, which the outpost screen draws as full houses.  
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
@@ -8581,7 +8581,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="square_is_shared"></a>**`Square_Is_Shared`**: Returns 1 if the square lies in more than one city's area (shared_city_area_squares), so that the cities share its food and production; else 0.  
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
@@ -8699,7 +8699,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_Road_Connections(void)`  
   WIZARDS.EXE 0xC56FA  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
+  Called by [`Change_City_Owner`](#change_city_owner), [`Found_Outpost`](#found_outpost), [`FUN_600E7`](#fun_600e7), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Remove_City`](#remove_city).
 - <a id="update_landmass_road_connections"></a>**`Update_Landmass_Road_Connections`**: As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been built, and, as planes are not compared, on the other plane's landmass of the same number.  
   `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  

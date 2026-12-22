@@ -399,7 +399,7 @@ void far FUN_600E7(void)
                 Disband_Unit(units[i]);
             else unit_list[units[i]].owner = 5;
         }
-        FUN_3E4F9(event_city, 5);
+        Change_City_Owner(event_city, 5);
         Show_Random_Event();
     }
     if (random_events->donation_status == 1 || random_events->donation_status == 2) {

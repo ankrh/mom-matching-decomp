@@ -389,50 +389,51 @@ int far Add_City(void)
 }
 
 /*
- * Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner,
- * updating the old owner's wizard_records record and refreshing via
- * Defeat_Wizard/Explore_Scouting_Range/Update_City_Economy.
+ * Hands a city to new_owner (captured, rebelling to the neutral player 5, or about to be destroyed): the
+ * old owner's city spells on it end, losing their fortress or last city defeats them, a summoning
+ * circle there returns to their fortress, and the city starts over on Trade Goods.
  */
-void far FUN_3E4F9(int a, int b)
+void far Change_City_Owner(int city, int new_owner)
 {
-    int old;
-    signed char far *p;
-    int x;
-    int y;
-    int n;
+    int old_owner;
+    signed char far *city_spells;
+    int fortress_city;
+    int circle_city;
+    int cities_held;
     int i;
 
-    old = city_list[a].owner;
-    p = (signed char far *)city_list[a].city_spells;
+    old_owner = city_list[city].owner;
+    /* read as signed, as the bytes need */
+    city_spells = (signed char far *)city_list[city].city_spells;
     for (i = 0; i < 26; i++) {
-        if (p[i] > 0 && p[i] - 1 == old) {
-            p[i] = 0;
+        if (city_spells[i] > 0 && city_spells[i] - 1 == old_owner) {
+            city_spells[i] = 0;
         }
     }
-    x = Find_Fortress_City(old);
-    y = Find_Summoning_Circle_City(old);
-    n = 0;
-    for (i = 0; i < city_count && n < 2; i++) {
-        if (city_list[i].owner == old) {
-            n++;
+    fortress_city = Find_Fortress_City(old_owner);
+    circle_city = Find_Summoning_Circle_City(old_owner);
+    cities_held = 0;  /* counted up to 2, this city among them */
+    for (i = 0; i < city_count && cities_held < 2; i++) {
+        if (city_list[i].owner == old_owner) {
+            cities_held++;
         }
     }
-    if (old != 5 && (a == x || n < 2)) {
-        Defeat_Wizard(old, b, a);
+    if (old_owner != 5 && (city == fortress_city || cities_held < 2)) {
+        Defeat_Wizard(old_owner, new_owner, city);
     }
-    if (a == y && x != -1) {
-        wizard_records[old].summoning_circle_plane = city_list[x].plane;
-        wizard_records[old].summoning_circle_x = city_list[x].x;
-        wizard_records[old].summoning_circle_y = city_list[x].y;
+    if (city == circle_city && fortress_city != -1) {
+        wizard_records[old_owner].summoning_circle_plane = city_list[fortress_city].plane;
+        wizard_records[old_owner].summoning_circle_x = city_list[fortress_city].x;
+        wizard_records[old_owner].summoning_circle_y = city_list[fortress_city].y;
     }
-    if (b == human_player) {
-        Explore_Scouting_Range(city_list[a].x, city_list[a].y, city_list[a].plane, 2);
+    if (new_owner == human_player) {
+        Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 2);
     }
-    city_list[a].owner = b;
-    city_list[a].producing = 1;
-    city_list[a].production_accumulated = 0;
-    city_list[a].sold_building = 0;
-    Update_City_Economy(a);
+    city_list[city].owner = new_owner;
+    city_list[city].producing = 1;  /* Trade Goods */
+    city_list[city].production_accumulated = 0;
+    city_list[city].sold_building = 0;
+    Update_City_Economy(city);
     Update_Road_Connections();
     FUN_BFDD7();
     Update_City_Areas();

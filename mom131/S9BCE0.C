@@ -772,7 +772,7 @@ int far FUN_9E087(void)
         Find_Fortress_City(city_list[combat_target_idx].owner) == combat_target_idx) {
         return 0x29A;
     } else {
-        FUN_3E4F9(combat_target_idx, 5);
+        Change_City_Owner(combat_target_idx, 5);
         Remove_City(combat_target_idx);
         found = 0;
         for (i = 0; i < num_battle_units; i++) {

@@ -100,7 +100,7 @@ void far Draw_City_View_Screen(void);
 void far Allocate_City_View_Buffers(void);
 int far Draw_Hovered_Building_Label(int, int, int);
 int far Add_City(void);
-void far FUN_3E4F9(int, int);
+void far Change_City_Owner(int, int);
 void far Damage_City(int, int, int, int *);
 void far Remove_City(int);
 void far Draw_City_Spell_Columns(int, int, int *, int *, int);

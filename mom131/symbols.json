@@ -752,7 +752,7 @@
   "Allocate_City_View_Buffers": {"WIZARDS.EXE": "0x3DD5A"},
   "Draw_Hovered_Building_Label": {"WIZARDS.EXE": "0x3DDE0"},
   "Add_City": {"WIZARDS.EXE": "0x3E165"},
-  "FUN_3E4F9": {"WIZARDS.EXE": "0x3E4F9"},
+  "Change_City_Owner": {"WIZARDS.EXE": "0x3E4F9"},
   "Damage_City": {"WIZARDS.EXE": "0x3E6F2"},
   "Remove_City": {"WIZARDS.EXE": "0x3E82A"},
   "Draw_City_Spell_Columns": {"WIZARDS.EXE": "0x3E8CB"},
