@@ -1461,7 +1461,7 @@
   "Calculate_Unit_Movement": {"WIZARDS.EXE": "0x98494"},
   "Unit_Not_Fantastic_Or_Undead": {"WIZARDS.EXE": "0x986BD"},
   "Power_Cheat": {"WIZARDS.EXE": "0x98706"},
-  "FUN_987FF": {"WIZARDS.EXE": "0x987FF"},
+  "Unit_Type_Rating": {"WIZARDS.EXE": "0x987FF"},
   "FUN_98918": {"WIZARDS.EXE": "0x98918"},
   "Set_Unit_Type_Upkeep_And_Sounds": {"WIZARDS.EXE": "0x98A30"},
   "Remove_City_Production_Reports": {"WIZARDS.EXE": "0x98EAF"},

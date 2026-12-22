@@ -1900,7 +1900,7 @@ int far FUN_98369(int, int, int);
 int far Calculate_Unit_Movement(int);
 int far Unit_Not_Fantastic_Or_Undead(int);
 void far Power_Cheat(void);
-int far FUN_987FF(int);
+int far Unit_Type_Rating(int);
 int far FUN_98918(int);
 void far Set_Unit_Type_Upkeep_And_Sounds(void);
 void far Remove_City_Production_Reports(int);

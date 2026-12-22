@@ -269,7 +269,7 @@
       "Sort_Bytes_Descending", "List_Square_Units", "FUN_96F0A", "Distribute_Power", "Mana_Research_Skill_Income", "Spell_Research_Bonus", "Wizard_Fame",
       "First_Empty_Hero_Slot", "City_Building_Maintenance", "Calc_Unit_Level", "Calc_Unit_Base_Level", "FUN_97921", "FUN_979A2"],
     "S97B30.C": ["FUN_97B30", "Calculate_Wizard_Skill", "Calculate_Spell_Cost", "Spell_Cost_Reduction", "Count_Wizard_Heroes", "Count_Dead_Heroes",
-      "FUN_98369", "Calculate_Unit_Movement", "Unit_Not_Fantastic_Or_Undead", "Power_Cheat", "FUN_987FF", "FUN_98918", "Set_Unit_Type_Upkeep_And_Sounds",
+      "FUN_98369", "Calculate_Unit_Movement", "Unit_Not_Fantastic_Or_Undead", "Power_Cheat", "Unit_Type_Rating", "FUN_98918", "Set_Unit_Type_Upkeep_And_Sounds",
       "Remove_City_Production_Reports"],
     "S98F60.C": ["FUN_98F60", "FUN_98F9D", "FUN_98FCB", "Battle_Unit_Resistance", "Attack_Immunity_Flags", "FUN_99292",
       "FUN_999C9", "Battle_Unit_Defense", "Attack_Realm", "Calc_Combat_Bonuses", "FUN_9AD04", "Battle_Unit_Distance", "FUN_9B590",
