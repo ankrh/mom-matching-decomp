@@ -349,15 +349,16 @@ int far City_Site_Problem(int x, int y, int plane)
     return 0;
 }
 
-/* Updates each record's visibility for the given player. */
-void far FUN_5C048(int p1)
+/* Casting Awareness: reveals every city to the wizard, exploring each city's square for the human
+   player and marking each city known to a computer wizard. */
+void far Awareness_Reveal_Cities(int wizard)
 {
-    int i;
-    for (i = 0; i < city_count; i++) {
-        if (p1 == human_player)
-            Explore_Scouting_Range(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
+    int city;
+    for (city = 0; city < city_count; city++) {
+        if (wizard == human_player)
+            Explore_Scouting_Range(city_list[city].x, city_list[city].y, city_list[city].plane, 1);
         else
-            Far_Set_Bit(p1, &city_list[i].known_to_wizards);
+            Far_Set_Bit(wizard, &city_list[city].known_to_wizards);
     }
 }
 

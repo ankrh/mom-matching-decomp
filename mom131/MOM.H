@@ -412,7 +412,7 @@ void far Get_Outpost_Unit_Box(int, int *, int *, int *, int *);
 void far FUN_5BCC9();
 void far FUN_5BE73(void);
 int far City_Site_Problem(int, int, int);
-void far FUN_5C048(int);
+void far Awareness_Reveal_Cities(int);
 int far FUN_63790(void);
 void far FUN_6395A(void);
 int far Append_Incentive_Text(int, int);

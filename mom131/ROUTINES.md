@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1195 of 2221 routines are named, 2003 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1196 of 2221 routines are named, 2003 described.
 
 ## Files
 
@@ -69,7 +69,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 3 named
 - [`S59350.C`](#s59350c): 11 routines, 2 named
-- [`S5B320.C`](#s5b320c): 9 routines, 2 named
+- [`S5B320.C`](#s5b320c): 9 routines, 3 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
@@ -1638,7 +1638,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
-  Called by [`FUN_5B320`](#fun_5b320), [`FUN_5C048`](#fun_5c048), [`FUN_62084`](#fun_62084), [`FUN_C2D99`](#fun_c2d99), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
+  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`FUN_5B320`](#fun_5b320), [`FUN_62084`](#fun_62084), [`FUN_C2D99`](#fun_c2d99), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
 - <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit of the far bit array bits: a square no longer visible.  
   `void far Far_Clear_Bit(int bit_number, char far *bits)`  
   WIZARDS.EXE 0x103FE, MAGIC.EXE 0xF8DA, ITEMMAKE.EXE 0x15728  
@@ -4004,7 +4004,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_5B320`](#fun_5b320), [`FUN_5C048`](#fun_5c048), [`FUN_600E7`](#fun_600e7), [`FUN_719EF`](#fun_719ef), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0).
+  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45BD4`](#fun_45bd4), [`FUN_49009`](#fun_49009), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_719EF`](#fun_719ef), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0).
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
@@ -5033,8 +5033,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   WIZARDS.EXE 0x5BEBE  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`FUN_5B320`](#fun_5b320), [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
-- <a id="fun_5c048"></a>**`FUN_5C048`**: Updates each record's visibility for the given player.  
-  `void far FUN_5C048(int p1)`  
+- <a id="awareness_reveal_cities"></a>**`Awareness_Reveal_Cities`**: Casting Awareness: reveals every city to the wizard, exploring each city's square for the human player and marking each city known to a computer wizard.  
+  `void far Awareness_Reveal_Cities(int wizard)`  
   WIZARDS.EXE 0x5C048  
   Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_Set_Bit`](#far_set_bit).  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8068,7 +8068,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b29d4"></a>**`FUN_B29D4`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
   `int far FUN_B29D4(int p)`  
   WIZARDS.EXE 0xB29D4  
-  Calls [`Add_New_Item`](#add_new_item), [`Apply_Consecration`](#apply_consecration), [`Apply_Subversion`](#apply_subversion), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Cost_Against_Dispel`](#cost_against_dispel), [`Enchantment_To_Spell`](#enchantment_to_spell), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_08C3F`](#fun_08c3f), [`FUN_0FFA8`](#fun_0ffa8) and 68 more.  
+  Calls [`Add_New_Item`](#add_new_item), [`Apply_Consecration`](#apply_consecration), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Cost_Against_Dispel`](#cost_against_dispel), [`Enchantment_To_Spell`](#enchantment_to_spell), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_08C3F`](#fun_08c3f) and 68 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  

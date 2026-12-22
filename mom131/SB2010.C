@@ -595,7 +595,7 @@ int far FUN_B29D4(int p)
                     }
                 }
                 if (id == 0xd1)
-                    FUN_5C048(p);
+                    Awareness_Reveal_Cities(p);
                 FUN_A34FB(p, id, 1);
                 break;
             case 5:
