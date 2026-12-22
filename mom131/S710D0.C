@@ -397,7 +397,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
             steps = 2;
         }
         if (visible == 1) {
-            if (FUN_48ACF(px, py, cx, cy, 12, 10) == 1) {
+            if (Scroll_Map_View_At_Edge(px, py, cx, cy, 12, 10) == 1) {
                 FUN_D24E0();
                 if (player != human_player) {
                     map_view_x = *px;

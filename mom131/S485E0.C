@@ -1,16 +1,17 @@
-/* FUN_485E0 returns zero.
+/* FUN_485E0 does nothing for a player and returns zero.
    FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection.
    FUN_486FD sorts the unit list by combat strength and chooses its first selected unit.
-   FUN_48876 builds the unit list for a player and position, selecting units that can act.
+   Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
    FUN_489B8 centers or adjusts the viewport around a position and redraws the map.
-   FUN_48ACF adjusts a viewport to keep a position inside it and updates its pixel offsets.
-   FUN_48B72 returns zero for any argument.
+   Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
+   FUN_48B72 does nothing with the list of the group's selected units and returns zero.
    FUN_48B83 sets the order f_0B (with f_07, f_08, f_09/f_0A, f_1C) of the selected cur_group_units units by action p5 (0 clear, 1/2 and 5 orders, 3 move to p6, p7, 4 and 8 special), then redraws the map at *p2, *p3, *p4.
    FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them.
    FUN_49323 resets input, prepares a battle unit and displays its information screen.
  */
 #include "MOM.H"
-int far FUN_485E0(void)
+/* Does nothing and returns 0; callers pass it a player, often just before choosing that player's group. */
+int far FUN_485E0(int player)
 {
     return 0;
 }
@@ -23,7 +24,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     register int i;
     register int chosen;
     group_newly_selected = 1;
-    FUN_48876(p1, p4, p5, p6);
+    Build_Group_At_Square(p1, p4, p5, p6);
     if (num_cur_group_units == 0) return 0;
     FUN_486FD();
     path_shown = 0;
@@ -77,7 +78,9 @@ void far FUN_486FD(void)
     }
 }
 
-void far FUN_48876(int p1, int p2, int p3, int p4)
+/* Makes cur_group_units the player's units on square x, y of the plane (or in a tower there),
+   selecting those with moves left whose turn is not over, waking waiting ones; purifiers stay unselected. */
+void far Build_Group_At_Square(int player, int plane, int x, int y)
 {
     register int i;
     register int count;
@@ -87,9 +90,9 @@ void far FUN_48876(int p1, int p2, int p3, int p4)
         cur_group_units[i].selected = 0;
     for (i = 0; i < unit_count; i++) {
         unit = i;
-        if (unit_list[unit].owner == p1 && unit_list[unit].x == p3
-            && unit_list[unit].y == p4 && unit_list[unit].owner != -1
-            && (unit_list[unit].plane == p2 || unit_list[unit].in_tower == 1)) {
+        if (unit_list[unit].owner == player && unit_list[unit].x == x
+            && unit_list[unit].y == y && unit_list[unit].owner != -1
+            && (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1)) {
             cur_group_units[count].unit = unit;
             if (unit_list[unit].moves > 0 && unit_list[unit].finished == 0) {
                 cur_group_units[count].selected = 1;
@@ -141,50 +144,50 @@ void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
         map_view_pixel_x = map_view_target_x * 20;
         map_view_pixel_y = map_view_target_y * 18;
     } else {
-        FUN_48ACF(p1, p2, p3, p4, 12, 10);
+        Scroll_Map_View_At_Edge(p1, p2, p3, p4, 12, 10);
     }
     FUN_4E310();
     FUN_4E3F2();
     FUN_4DCE7(*p1, *p2, p5);
 }
 
-int far FUN_48ACF(int * a, int * b, int p3, int p4, int p5, int p6)
+/* Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square
+   wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled. */
+int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)
 {
-    register int *p1;
-    register int *p2;
-    register int changed;
-    p1 = a;
-    p2 = b;
-    changed = 0;
-    if (*p1 == p3) {
-        --*p1;
-        if (*p1 < 0) *p1 = *p1 + 60;
-        changed = 1;
+    register int scrolled;
+    /* the "*v = *v + n" and "*v = *v - 1" lines below need that form, not "+=" or "-=", for the game's bytes */
+    scrolled = 0;
+    if (*view_x == x) {
+        --*view_x;
+        if (*view_x < 0) *view_x = *view_x + 60;
+        scrolled = 1;
     }
-    if ((*p1 + p5 - 1) % 60 == p3) {
-        *p1 = (*p1 + 1) % 60;
-        changed = 1;
+    if ((*view_x + width - 1) % 60 == x) {
+        *view_x = (*view_x + 1) % 60;
+        scrolled = 1;
     }
-    if (*p2 + p6 - 1 == p4 && *p2 + p6 + 1 < 40) {
-        *p2 = *p2 + 1;
-        changed = 1;
+    if (*view_y + height - 1 == y && *view_y + height + 1 < 40) {
+        *view_y = *view_y + 1;
+        scrolled = 1;
     }
-    if (*p2 == p4 && *p2 != 0) {
-        *p2 = *p2 - 1;
-        changed = 1;
+    if (*view_y == y && *view_y != 0) {
+        *view_y = *view_y - 1;
+        scrolled = 1;
     }
-    if (changed == 1) {
-        map_view_target_x = *p1;
-        map_view_target_y = *p2;
+    if (scrolled == 1) {
+        map_view_target_x = *view_x;
+        map_view_target_y = *view_y;
         map_view_pixel_x = map_view_target_x * 20;
         map_view_pixel_y = map_view_target_y * 18;
     }
-    return changed;
+    return scrolled;
 }
 
-int far FUN_48B72(int p1)
+/* Does nothing and returns 0; FUN_485E9 passes it the count and list of the group's selected units. */
+int far FUN_48B72(int count, int * list)
 {
-    if (p1 < 1)
+    if (count < 1)
         return 0;
     return 0;
 }

@@ -776,7 +776,7 @@ struct Defeat_Frame {
     signed char scale;  /* size, percent */
     char f_07;
 };
-/* One unit of the group on the selected map square (FUN_48876). */
+/* One unit of the group on the selected map square (Build_Group_At_Square). */
 struct Group_Unit {
     int unit;      /* index into unit_list */
     int selected;  /* 1 moves with the group, 0 stays */
