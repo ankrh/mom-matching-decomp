@@ -92,14 +92,14 @@ void far FUN_B6960(int a, int b)
 }
 
 /*
- * Draws that screen's pictures (summoned_picture raised by animation_frame while it is below 30)
- * and prints a caption by g_CA2C: a unit type's name with summoned_text, or one of three fixed
- * texts.
+ * Redraws the summoning screen: the casting wizard, the summoned unit (rising for the first 30
+ * frames when the player casts it with spell animations on), and the caption "<unit> Summoned",
+ * "Item Enchanted", "Hero Summoned" or "Champion Summoned" by g_CA2C.
  */
-void far FUN_B6AFF(void)
+void far Draw_Summoning_Screen(void)
 {
-    register int x;
-    register int y;
+    register int x;     /* the screen's left edge */
+    register int y;     /* and top */
 
     x = 30;
     y = 42;
@@ -151,7 +151,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_4A5D0();
     FUN_B16B3();
     FUN_B6960(a, c);
-    Set_Redraw_Routine(FUN_B6AFF, 2);
+    Set_Redraw_Routine(Draw_Summoning_Screen, 2);
     screen_transition = 3;
     Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
@@ -168,7 +168,7 @@ void far FUN_B6C92(int a, int b, int c)
             leave_screen = 1;
         }
         Set_Draw_To_Back_Page();
-        FUN_B6AFF();
+        Draw_Summoning_Screen();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
         screen_transition = 0;
@@ -645,55 +645,55 @@ void far FUN_B7BA5(int a)
 }
 
 /*
- * Labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1]
- * (or, when cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the
- * caption choose_target_text + spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a
- * text by that unit's f_20 and g_CA12.
+ * Redraws the screen for choosing the wizard a spell such as Spell Blast or Subversion targets:
+ * each known wizard's relation (for Spell Blast the spell being cast, and the hovered one's mana
+ * cost to blast), then "Choose target for a <spell> spell" or the spell's result on the target.
  */
-void far FUN_B7D85(void)
+void far Draw_Target_Wizard_Screen(void)
 {
-    register int x;
-    register int y;
-    int i;
-    int px;
-    int py;
-    char colors[6];
-    char num[6];
-    int rel;
+    register int x;     /* the panel's left edge */
+    register int y;     /* and top */
+    int slot;
+    int slot_x;
+    int slot_y;
+    char font_colors[6];
+    char points_text[6];
+    int relation;
     char text[20];
 
     x = 50;
     y = 20;
-    colors[0] = 0xf9;
-    for (i = 1; i < 6; i++) {
-        colors[i] = i + 0xb1;
+    font_colors[0] = 0xf9;
+    for (slot = 1; slot < 6; slot++) {
+        font_colors[slot] = slot + 0xb1;
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
     Set_Text_Background_Color(0xf9);
-    for (i = 0; i < 4; i++) {
-        px = x + i % 2 * 0x4d + 0x13;
-        py = y + i / 2 * 0x3d + 0x1b;
-        if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
+    for (slot = 0; slot < 4; slot++) {
+        slot_x = x + slot % 2 * 0x4d + 0x13;
+        slot_y = y + slot / 2 * 0x3d + 0x1b;
+        if (wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
             if (cur_spell != 0x3a) {
-                rel = (wizard_records[i + 1].relations[human_player] + 100) / 20;
-                Draw_String_Centered(px + 0x15, py + 0x31, relation_treaty_names[rel]);
+                relation = (wizard_records[slot + 1].relations[human_player] + 100) / 20;
+                Draw_String_Centered(slot_x + 0x15, slot_y + 0x31, relation_treaty_names[relation]);
             } else {
-                if (opponent_wizards[i] == g_CA2C) {
+                /* Spell Blast: the mana it costs to blast the hovered wizard's spell */
+                if (opponent_wizards[slot] == g_CA2C) {
                     Set_Text_Shadow_Color(0xfe);
-                    Set_Font_Colors(4, colors);
-                    itoa(wizard_records[i + 1].casting_cost - wizard_records[i + 1].casting_cost_left, text, 10);
+                    Set_Font_Colors(4, font_colors);
+                    itoa(wizard_records[slot + 1].casting_cost - wizard_records[slot + 1].casting_cost_left, text, 10);
                     strcat(text, mp_text);
                     Draw_String_Centered(x + 0x27, y + 0x95, text);
                 }
                 ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
                 Set_Text_Background_Color(0xf9);
-                Draw_Far_String_Centered(px + 0x15, py + 0x31, &spell_data[wizard_records[i + 1].casting_spell]);
+                Draw_Far_String_Centered(slot_x + 0x15, slot_y + 0x31, &spell_data[wizard_records[slot + 1].casting_spell]);
             }
         }
     }
     Set_Text_Shadow_Color(0x97);
-    Set_Font_Colors(4, colors);
+    Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 0xf, 0, 0);
     Set_Font_Line_Spacing(1);
     if (showing_prompt == 1) {
@@ -703,20 +703,20 @@ void far FUN_B7D85(void)
         strcat(message_buffer, spell_text);
     } else {
         strcpy(message_buffer, wizard_records[g_CA50].name);
-        switch (spell_data[cur_spell].f_20.w) {
+        switch (spell_data[cur_spell].f_20.w) {    /* the spell's effect, as FUN_B8101 applies it */
         case 0:
             strcat(message_buffer, spell_blasted_text);
             break;
         case 1:
             strcat(message_buffer, loses_text);
-            itoa(g_CA12, num, 10);
-            strcat(message_buffer, num);
+            itoa(g_CA12, points_text, 10);
+            strcat(message_buffer, points_text);
             strcat(message_buffer, casting_ability_points_text);
             break;
         case 2:
             strcat(message_buffer, loses_text);
-            itoa(g_CA12, num, 10);
-            strcat(message_buffer, num);
+            itoa(g_CA12, points_text, 10);
+            strcat(message_buffer, points_text);
             strcat(message_buffer, " points of mana");
             break;
         case 3:
@@ -752,7 +752,7 @@ int far FUN_B8101(int a)
     cur_spell = a;
     showing_prompt = 1;
     FUN_B7BA5(a);
-    Set_Redraw_Routine(FUN_B7D85, 2);
+    Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
     Clear_Controls();
     for (i = 0; i < 4; i++) {
         opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -807,7 +807,7 @@ int far FUN_B8101(int a)
                 FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
                 FUN_B7BA5(a);
-                Set_Redraw_Routine(FUN_B7D85, 2);
+                Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
                 Clear_Controls();
                 for (i = 0; i < 4; i++) {
                     opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
@@ -836,7 +836,7 @@ int far FUN_B8101(int a)
         }
         if (leave_screen == 0) {
             Set_Draw_To_Back_Page();
-            FUN_B7D85();
+            Draw_Target_Wizard_Screen();
             FUN_06DC3();
         }
     }
@@ -882,7 +882,7 @@ int far FUN_B8101(int a)
             if (i == 12) {
                 showing_prompt = 0;
             }
-            FUN_B7D85();
+            Draw_Target_Wizard_Screen();
             if (i < 0x24) {
                 if (i % 6 == 0) {
                     Reset_Picture_Frame(spell_animation);
