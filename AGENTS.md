@@ -11,6 +11,7 @@
 | `tools/README.md` | REFERENCE: what the tools assume and how another project adapts them (`project.json`); agents keep it current |
 | `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
 | `mom131/ROUTINES.md` | GENERATED: every routine with what it does, its addresses, callers and callees; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
+| `mom131/BUGS.md` | GENERATED: every bug and latent bug the source's comments mark, with its routine; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
 ## Purpose
@@ -78,6 +79,10 @@ just above its definition, in assembly in the `;` comment above its `PROC`, afte
 giving its C prototype. A file's opening comment says what the file holds as a whole and
 lists no routines. The version's `ROUTINES.md`, the overview of every routine, is made from
 these comments (user, 2026-12-22).
+Where the code does what its author cannot have meant, a comment beside it begins `BUG:` if
+its effect can show in the game, or `LATENT BUG:` if nothing the game does can set it off, and
+says what goes wrong in the game's terms; the code stays as it is. The version's `BUGS.md` is
+made from these comments (user, 2026-12-22).
 
 ## Names
 
