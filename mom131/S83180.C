@@ -167,7 +167,7 @@ int far FUN_831CB(int unit)
                 v16 = combat_attacker;
             }
             if (combat_wide_enchantments[vc] > 0) {
-                if (FUN_AEA76(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
+                if (Roll_Spell_Fizzle(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
                     Show_Back_Page();
@@ -215,7 +215,7 @@ int far FUN_831CB(int unit)
                 vc = -1;
 
             if (vc > -1 && spell > -1 && spell_data[spell].realm != vc) {
-                if (FUN_AEA76(0x32, amt, pl, spell_data[spell].realm)) {
+                if (Roll_Spell_Fizzle(0x32, amt, pl, spell_data[spell].realm)) {
                     Set_Draw_To_Back_Page();
                     FUN_767A0();
                     Show_Back_Page();

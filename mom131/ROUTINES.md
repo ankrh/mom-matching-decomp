@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1629 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1631 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -125,7 +125,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 4 named
-- [`SAE020.C`](#sae020c): 21 routines, 2 named
+- [`SAE020.C`](#sae020c): 21 routines, 4 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 1 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -6538,7 +6538,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036), [`FUN_97B30`](#fun_97b30) and 14 more.  
+  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -7876,8 +7876,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 
 ## SAE020.C
 
-- <a id="fun_ae020"></a>**`FUN_AE020`**: Polls Roll_Die(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in the unit's f_22 flags for it, polling again if that bit was already set.  
-  `void far FUN_AE020(int unit)`  
+- <a id="apply_warp_creature"></a>**`Apply_Warp_Creature`**: Gives the battle unit one of Warp Creature's three effects it does not yet have, at random: melee halved (0x80), defense halved (0x100) or resistance 0 (0x200) in its combat_spells.  
+  `void far Apply_Warp_Creature(int unit)`  
   WIZARDS.EXE 0xAE020  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_B02BC`](#fun_b02bc).
@@ -7906,8 +7906,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAE73A  
   Calls [`Draw_Combat_Message`](#draw_combat_message), [`Far_String_Copy`](#far_string_copy), [`FUN_767A0`](#fun_767a0), [`FUN_CF622`](#fun_cf622), [`Mark_Time`](#mark_time), [`Play_Warning_Sound`](#play_warning_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_aea76"></a>**`FUN_AEA76`**: Returns 1 when Roll_Die(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value).  
-  `int far FUN_AEA76(int value, int a, int b, int c)`  
+- <a id="roll_spell_fizzle"></a>**`Roll_Spell_Fizzle`**: Rolls whether a combat spell of cost and realm, cast by wizard, fizzles against a counter of strength (Counter Magic, or a node's 50): 1 with chance strength / (strength + its dispel cost).  
+  `int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xAEA76  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -7975,10 +7975,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAFE51  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
+- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, Apply_Warp_Creature, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  
   WIZARDS.EXE 0xB02BC  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`FUN_AE020`](#fun_ae020), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Warp_Creature`](#apply_warp_creature), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
   Called by [`FUN_AFE51`](#fun_afe51).
 
 ## SB06C0.C
@@ -8055,7 +8055,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="cost_against_dispel"></a>**`Cost_Against_Dispel`**: (no description yet)  
   `int far Cost_Against_Dispel(int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xB207C  
-  Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_AEA76`](#fun_aea76), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells).
+  Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Roll_Spell_Fizzle`](#roll_spell_fizzle).
 - <a id="fun_b20f4"></a>**`FUN_B20F4`**: Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage.  
   `int far FUN_B20F4(int x, int y, int plane, int p, int power)`  
   WIZARDS.EXE 0xB20F4  

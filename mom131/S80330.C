@@ -849,7 +849,7 @@ apply:
         if (spell == 0x59) {
             resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
-                FUN_AE020(unit);
+                Apply_Warp_Creature(unit);
             }
             value = Calculate_Battle_Unit_Movement(unit);
             same = 0;

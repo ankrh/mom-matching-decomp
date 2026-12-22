@@ -1,34 +1,35 @@
 #include "MOM.H"
 
 /*
- * Polls Roll_Die(3) until it returns a choice 1-3 and sets bit 0x80/0x100/0x200 in the unit's
- * f_22 flags for it, polling again if that bit was already set.
+ * Gives the battle unit one of Warp Creature's three effects it does not yet have, at random:
+ * melee halved (0x80), defense halved (0x100) or resistance 0 (0x200) in its combat_spells.
  */
-void far FUN_AE020(int unit)
+void far Apply_Warp_Creature(int unit)
 {
-    int result;
+    int effect;
 
-    result = -2;
-    while (result < 0) {
-        result = Roll_Die(3);
-        switch (result) {
+    effect = -2;
+    while (effect < 0) {    /* a negative effect: already warped that way, roll again */
+        effect = Roll_Die(3);
+        switch (effect) {
         case 1:
             if (battle_units[unit].combat_spells & 0x80) {
-                result = -1;
+                effect = -1;
             } else {
+                /* not |=, which compiles differently */
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x80;
             }
             break;
         case 2:
             if (battle_units[unit].combat_spells & 0x100) {
-                result = -2;
+                effect = -2;
             } else {
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x100;
             }
             break;
         case 3:
             if (battle_units[unit].combat_spells & 0x200) {
-                result = -3;
+                effect = -3;
             } else {
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x200;
             }
@@ -328,14 +329,17 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     }
 }
 
-/* Returns 1 when Roll_Die(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value). */
-int far FUN_AEA76(int value, int a, int b, int c)
+/*
+ * Rolls whether a combat spell of cost and realm, cast by wizard, fizzles against a counter of
+ * strength (Counter Magic, or a node's 50): 1 with chance strength / (strength + its dispel cost).
+ */
+int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)
 {
     int total;
     int chance;
 
-    total = Cost_Against_Dispel(a, b, c) + value;
-    chance = (long)value * 250 / total;
+    total = Cost_Against_Dispel(cost, wizard, realm) + strength;
+    chance = (long)strength * 250 / total;
     if (Roll_Die(250) <= chance) {
         return 1;
     } else {
@@ -1057,7 +1061,7 @@ int far FUN_AFE51(int unit, int animate)
 }
 /*
  * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
- * Apply_Chaos_Channels, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
+ * Apply_Chaos_Channels, Apply_Warp_Creature, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
  * Apply_Battle_Unit_Damage).
  */
 void far FUN_B02BC(int player, int *actions)
@@ -1085,7 +1089,7 @@ void far FUN_B02BC(int player, int *actions)
         case 3:
             result = Roll_Resist(battle_units[i], -1, 2);
             if (result > 0) {
-                FUN_AE020(i);
+                Apply_Warp_Creature(i);
             }
             break;
         case 4:
