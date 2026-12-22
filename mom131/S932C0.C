@@ -299,7 +299,7 @@ int far FUN_93B00(int spell, int mode)
         Reset_Space(screen_space);
         for (i = 0; i < 16; i++)
             spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 12));
-        FUN_944E5(cur_spell_book_page);
+        Load_Spell_Descriptions(cur_spell_book_page);
         Mark_Space(screen_space);
         work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
@@ -347,7 +347,7 @@ int far FUN_93B00(int spell, int mode)
                 return 0;
             }
             if (cur_spell_book_page < research_spell_book_page) {
-                FUN_944E5(cur_spell_book_page + 2);
+                Load_Spell_Descriptions(cur_spell_book_page + 2);
                 FUN_932C0(1);
                 cur_spell_book_page += 2;
                 for (i = 0; i < 8; i++)
@@ -358,7 +358,7 @@ int far FUN_93B00(int spell, int mode)
                 Show_Back_Page();
             }
             if (cur_spell_book_page < research_spell_book_page) {
-                FUN_944E5(research_spell_book_page);
+                Load_Spell_Descriptions(research_spell_book_page);
                 FUN_932C0(0x29A);
                 cur_spell_book_page = research_spell_book_page;
                 for (i = 0; i < 8; i++)
@@ -439,39 +439,42 @@ void far Draw_Learned_Spell_Frame(void)
     }
 }
 
-/* Clears and fills sixteen description buffers for two pairs of spell rows. */
-void far FUN_944E5(int start)
+/*
+ * Loads the spells' descriptions from DESC.LBX into spell_descriptions: rows 0-7 for the open pair
+ * of pages, rows 8-15 for the pair starting at turn_to_page; rows without a spell are left empty.
+ */
+void far Load_Spell_Descriptions(int turn_to_page)
 {
-    register int i, j;
-    char buf[110];
-    for (i = 0; i < 16; i++)
-        Far_String_Copy(spell_descriptions[i], "", 0);
-    for (i = cur_spell_book_page; i <= cur_spell_book_page + 1; i++) {
-        if (i >= 0 && i < num_spell_book_pages) {
-            for (j = 0; j < 4; j++) {
-                if (j < spell_book_pages[i].num_spells) {
-                    Load_LBX_Records_To_Buffer("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], buf, 0);
+    register int page, row;
+    char description[110];
+    for (page = 0; page < 16; page++) /* page serves as the row index here */
+        Far_String_Copy(spell_descriptions[page], "", 0);
+    for (page = cur_spell_book_page; page <= cur_spell_book_page + 1; page++) {
+        if (page >= 0 && page < num_spell_book_pages) {
+            for (row = 0; row < 4; row++) {
+                if (row < spell_book_pages[page].num_spells) {
+                    Load_LBX_Records_To_Buffer("Desc", 0, description, abs(spell_book_pages[page].spells[row]), 1, 110);
+                    Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], description, 0);
                 } else
-                    Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
+                    Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], "", 0);
             }
         } else {
-            for (j = 0; j < 4; j++)
-                Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
+            for (row = 0; row < 4; row++)
+                Far_String_Copy(spell_descriptions[(page - cur_spell_book_page) * 4 + row], "", 0);
         }
     }
-    for (i = start; i <= start + 1; i++) {
-        if (i >= 0 && i < num_spell_book_pages) {
-            for (j = 0; j < 4; j++) {
-                if (j < spell_book_pages[i].num_spells) {
-                    Load_LBX_Records_To_Buffer("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], buf, 0);
+    for (page = turn_to_page; page <= turn_to_page + 1; page++) {
+        if (page >= 0 && page < num_spell_book_pages) {
+            for (row = 0; row < 4; row++) {
+                if (row < spell_book_pages[page].num_spells) {
+                    Load_LBX_Records_To_Buffer("Desc", 0, description, abs(spell_book_pages[page].spells[row]), 1, 110);
+                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], description, 0);
                 } else
-                    Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
+                    Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], "", 0);
             }
         } else {
-            for (j = 0; j < 4; j++)
-                Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
+            for (row = 0; row < 4; row++)
+                Far_String_Copy(spell_descriptions[(page - turn_to_page + 2) * 4 + row], "", 0);
         }
     }
 }
@@ -504,7 +507,7 @@ void far FUN_946DC(void)
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
-    FUN_944E5(cur_spell_book_page);
+    Load_Spell_Descriptions(cur_spell_book_page);
     Set_Redraw_Routine(FUN_93854, 2);
     Clear_Controls();
     left = Add_Click_Area(0xF, 7, 0x1E, 0x16, "", -1);
@@ -535,7 +538,7 @@ void far FUN_946DC(void)
         if (input == esc)
             done = 1;
         if (input == right && num_spell_book_pages - 2 > cur_spell_book_page) {
-            FUN_944E5(cur_spell_book_page + 2);
+            Load_Spell_Descriptions(cur_spell_book_page + 2);
             FUN_932C0(1);
             cur_spell_book_page += 2;
             for (i = 0; i < 8; i++)
@@ -545,7 +548,7 @@ void far FUN_946DC(void)
             Show_Back_Page();
         }
         if (input == left && cur_spell_book_page > 1) {
-            FUN_944E5(cur_spell_book_page - 2);
+            Load_Spell_Descriptions(cur_spell_book_page - 2);
             FUN_932C0(0);
             cur_spell_book_page -= 2;
             for (i = 0; i < 8; i++)
@@ -724,7 +727,7 @@ int far FUN_95103(void)
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(Allocate_Next_Space_Block(screen_space, 9));
     cur_spell_book_page = research_spell_book_page;
-    FUN_944E5(cur_spell_book_page);
+    Load_Spell_Descriptions(cur_spell_book_page);
     Set_Redraw_Routine(FUN_93854, 2);
     Clear_Controls();
     for (i = 0; i < 8; i++) {

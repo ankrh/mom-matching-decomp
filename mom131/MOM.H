@@ -1272,7 +1272,7 @@ void far FUN_93A35(void);
 void far Blank_Screen(void);
 int far FUN_93B00(int, int);
 void far Draw_Learned_Spell_Frame(void);
-void far FUN_944E5(int);
+void far Load_Spell_Descriptions(int);
 void far FUN_946DC(void);
 void far Draw_Spell_Book_Page(int, unsigned, int);
 int far FUN_95103(void);
