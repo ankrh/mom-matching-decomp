@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (78)
+## Bugs (79)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -25,6 +25,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth
 - [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood. With no combat summon's slot free, the summoned unit never enters the combat at all.
+- [`Warn_Combat_Spell_Not_Castable`](ROUTINES.md#warn_combat_spell_not_castable) in `S83180.C`: the target checks for Recall Hero, Star Fires and spell types 15 and 16 below count fallen battle units too, so when only fallen targets are left the spell is not refused, and the player gets a target cursor with nothing to target and must cancel
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: the right-hand page always exists, so this is always true: turning forward onto the last two pages shows the next-page corner until the turn ends
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: compares sections even when the book is ordered by realm (spell_book_ordering 0), so the title of a right-hand page starting a realm is missing while the leaf turns if its first spell is of the same section as the page before's
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: a left-hand page is always titled, but only the one turned to going forward (two pages on) is let through here: turning back, the lifting left-hand page loses its title in the first two frames unless its first spell is of another section than the page before's; a right-hand page on the leaf is tested by section as above

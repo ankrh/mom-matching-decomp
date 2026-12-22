@@ -247,7 +247,7 @@
     "S7E920.C": ["Allocate_Strategic_Combat_Tables", "FUN_7E9E9", "Heal_Battle_Unit", "Defense_Rating", "Ranged_Attack_Rating", "Melee_Attack_Rating"],
     "S80330.C": ["Pick_Combat_Spell_Target", "Pick_True_Light_Darkness_Target", "Pick_Healing_Target", "Pick_Warp_Wood_Target", "Pick_Warp_Creature_Target", "Pick_Disintegrate_Target",
       "Pick_Dispel_Magic_Target", "FUN_81DBE", "Pick_Holy_Word_Target"],
-    "S83180.C": ["Save_Combat_Spell_Book_Screen", "Draw_Combat_Spell_Book_Screen", "FUN_831CB", "FUN_83F12", "FUN_846C8", "Spell_Resistance_Modifier",
+    "S83180.C": ["Save_Combat_Spell_Book_Screen", "Draw_Combat_Spell_Book_Screen", "FUN_831CB", "FUN_83F12", "Warn_Combat_Spell_Not_Castable", "Spell_Resistance_Modifier",
       "Combat_Cost_Multiplier", "Pick_Earth_To_Mud_Target", "Pick_Disrupt_Target", "Pick_Cracks_Call_Target", "FUN_854F9", "Pick_Recall_Hero_Target"],
     "S858B0.C": ["Set_Spell_Target_Cursor", "Draw_Combat_Spell_Target_Screen", "FUN_85BF7", "Animate_Ranged_Attack", "Animate_Melee_Attack", "Roll_Spell_Damage",
       "Apply_Battle_Unit_Damage", "Target_Hidden_From_Attacker", "Deploy_Battle_Units", "FUN_87BAA", "City_Walls_Allow_Melee", "Apply_Mana_Leak", "Draw_Combat_Message",

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1919 of 2221 routines are named, 2170 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1920 of 2221 routines are named, 2171 described.
 
 ## Files
 
@@ -104,7 +104,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 8 named
-- [`S83180.C`](#s83180c): 12 routines, 8 named
+- [`S83180.C`](#s83180c): 12 routines, 9 named
 - [`S858B0.C`](#s858b0c): 16 routines, 14 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 14 named
@@ -6549,7 +6549,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
 - <a id="save_combat_spell_book_screen"></a>**`Save_Combat_Spell_Book_Screen`**: Draws the battlefield with the open spell book over it on the back page and saves it in page 2, for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open.  
   `void far Save_Combat_Spell_Book_Screen(void)`  
@@ -6564,15 +6564,15 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa) and 11 more.  
+  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa), [`FUN_AE73A`](#fun_ae73a) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
   `int far FUN_83F12(int unit, int *slot)`  
   WIZARDS.EXE 0x83F12  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 13 more.  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_846c8"></a>**`FUN_846C8`**: (no description yet)  
-  `int far FUN_846C8(int spell)`  
+- <a id="warn_combat_spell_not_castable"></a>**`Warn_Combat_Spell_Not_Castable`**: Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1 when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or vortexes, already in effect), else 0.  
+  `int far Warn_Combat_Spell_Not_Castable(int spell)`  
   WIZARDS.EXE 0x846C8  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Alt_Warning`](#show_alt_warning).  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_AE73A`](#fun_ae73a), [`FUN_B8101`](#fun_b8101), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning).
+  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_AE73A`](#fun_ae73a), [`FUN_B8101`](#fun_b8101), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  

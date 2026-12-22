@@ -3,7 +3,7 @@
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
    castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
-   FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast
+   Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast
    in this combat (no valid target, wrong place, already in effect, too many units), else 0.
    Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none.
    Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's
@@ -82,7 +82,7 @@ int far FUN_831CB(int unit)
                     screen_transition = 3;
                     Save_Combat_Spell_Book_Screen();
                 }
-            } while (FUN_846C8(spell) != 0);
+            } while (Warn_Combat_Spell_Not_Castable(spell) != 0);
             if (spell_data[spell].type < 0x11 || flag == 1) {
                 Draw_Combat_Background();
                 Set_Draw_To_Back_Page();
@@ -437,47 +437,53 @@ int far FUN_83F12(int unit, int *slot)
     Draw_Combat_Background();
     return result;
 }
-int far FUN_846C8(int spell)
+/* Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1
+   when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or
+   vortexes, already in effect), else 0. */
+int far Warn_Combat_Spell_Not_Castable(int spell)
 {
-    int i, found, ret, count;
+    int i, found, cannot_cast, num_own_units;
 
-    ret = 0;
-    if (spell == 0x29a)
+    cannot_cast = 0;
+    if (spell == 0x29a)                 /* 666, a stand-in value; the spell book never gives it */
         return 1;
-    if (spell <= 0)
+    if (spell <= 0)                     /* cancelled */
         return 0;
-    if (spell == 0x69 && num_vortexes == 10) {
+    if (spell == 0x69 && num_vortexes == 10) {          /* Magic Vortex: all 10 vortexes in play */
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
         Show_Alt_Warning(message_buffer);
-        ret = 1;
+        cannot_cast = 1;
     }
-    if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {
+    if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {    /* Word of Recall while casting Spell of Return */
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
         Show_Alt_Warning(message_buffer);
-        ret = 1;
+        cannot_cast = 1;
     }
-    if (spell == 0xcd) {
+    /* BUG: the target checks for Recall Hero, Star Fires and spell types 15 and 16 below count fallen
+       battle units too, so when only fallen targets are left the spell is not refused, and the player
+       gets a target cursor with nothing to target and must cancel */
+    if (spell == 0xcd) {                                /* Recall Hero */
         found = 0;
-        if (wizard_records[0].casting_spell == 0xd6) {
+        if (wizard_records[0].casting_spell == 0xd6) {  /* banished: casting Spell of Return */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4d, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         } else {
             for (i = 0; i < num_battle_units && found == 0; i++)
                 if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
                     found = 1;
-            if (found == 0) {
+            if (found == 0) {                           /* no hero of the player's */
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4e, 1, 0x96);
                 Show_Alt_Warning(message_buffer);
-                ret = 1;
+                cannot_cast = 1;
             }
         }
     }
-    if (spell == 0x7a) {
+    if (spell == 0x7a) {                                /* Star Fires: needs an enemy Death or Chaos unit */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
@@ -485,15 +491,17 @@ int far FUN_846C8(int spell)
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4f, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
-    if (spell == 0xc3) {
+    if (spell == 0xc3) {                                /* Animate Dead: a fallen unit to raise, room for one more */
         found = 0;
-        count = 0;
+        num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
-                count++;
+                num_own_units++;
+            /* fallen but not destroyed (6), not a Death creature, an enemy with Magic Immunity (0x20),
+               a hero or a combat summon (plane 9) */
             if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
                 ((battle_units[i].immunities & 0x20) == 0 || battle_units[i].owner == 0) &&
                 unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9)
@@ -502,19 +510,19 @@ int far FUN_846C8(int spell)
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x50, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
-        } else if (count == 9) {
+            cannot_cast = 1;
+        } else if (num_own_units == 9) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
-    if (spell == 0x89) {
+    if (spell == 0x89) {                                /* Raise Dead: an own fallen non-fantastic unit, room for one more */
         found = 0;
-        count = 0;
+        num_own_units = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
-                count++;
+                num_own_units++;
             if (battle_units[i].status > 0 && battle_units[i].owner == 0 && battle_units[i].race < 0xf &&
                 battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9)
                 found = 1;
@@ -522,26 +530,27 @@ int far FUN_846C8(int spell)
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x51, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
-        } else if (count == 9) {
+            cannot_cast = 1;
+        } else if (num_own_units == 9) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
+    /* a combat enchantment (not Holy Word, Death Spell, Flame Strike or Call Chaos) already on the player's side */
     if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
         spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
-        if (combat_attacker == 0)
+        if (combat_attacker == 0)       /* found here is the player's side: 0 attacker, 1 defender */
             found = 0;
         else
             found = 1;
         if (combat_wide_enchantments[spell_data[spell].f_20.w + found] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0xf) {
+    if (spell_data[spell].type == 0xf) {                /* for own non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
@@ -549,10 +558,10 @@ int far FUN_846C8(int spell)
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0x10) {
+    if (spell_data[spell].type == 0x10) {               /* for enemy non-fantastic units only */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
@@ -560,27 +569,27 @@ int far FUN_846C8(int spell)
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         }
     }
-    if (spell_data[spell].type == 0) {
-        if (unit_count == 1000) {
+    if (spell_data[spell].type == 0) {                  /* summoning */
+        if (unit_count == 1000) {                       /* the unit list is full */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
             Show_Alt_Warning(message_buffer);
-            ret = 1;
+            cannot_cast = 1;
         } else {
-            count = 0;
+            num_own_units = 0;
             for (i = 0; i < num_battle_units; i++)
                 if (battle_units[i].owner == 0 && battle_units[i].status == 0)
-                    count++;
-            if (count == 9) {
+                    num_own_units++;
+            if (num_own_units == 9) {
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
                 Show_Alt_Warning(message_buffer);
-                ret = 1;
+                cannot_cast = 1;
             }
         }
     }
-    return ret;
+    return cannot_cast;
 }
 /* Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder
    to resist), 0 for a spell with none. */

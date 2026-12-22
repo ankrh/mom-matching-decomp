@@ -1336,7 +1336,7 @@
   "Draw_Combat_Spell_Book_Screen": {"WIZARDS.EXE": "0x831AD"},
   "FUN_831CB": {"WIZARDS.EXE": "0x831CB"},
   "FUN_83F12": {"WIZARDS.EXE": "0x83F12"},
-  "FUN_846C8": {"WIZARDS.EXE": "0x846C8"},
+  "Warn_Combat_Spell_Not_Castable": {"WIZARDS.EXE": "0x846C8"},
   "Spell_Resistance_Modifier": {"WIZARDS.EXE": "0x84DF8"},
   "Combat_Cost_Multiplier": {"WIZARDS.EXE": "0x84EAD"},
   "Pick_Earth_To_Mud_Target": {"WIZARDS.EXE": "0x84F81"},

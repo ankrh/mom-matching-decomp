@@ -1704,7 +1704,7 @@ void far Save_Combat_Spell_Book_Screen(void);
 void far Draw_Combat_Spell_Book_Screen(void);
 int far FUN_831CB(int);
 int far FUN_83F12(int, int *);
-int far FUN_846C8(int);
+int far Warn_Combat_Spell_Not_Castable(int);
 void far FUN_A90F0(int, int);
 void far FUN_A9746(int, int, int, int, int *);
 void far Apply_Cracks_Call(int, int);
