@@ -227,7 +227,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 done = 1;
                 Disband_Unit(unit_view_unit);
                 FUN_485E0(human_player);
-                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane,
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);
                 Set_Unit_Draw_Priorities();
                 Clear_Group_Draw_Priority();

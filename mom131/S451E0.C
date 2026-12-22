@@ -353,7 +353,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
-            FUN_485E9(p1, p2, p3, *p4, x, y);
+            Select_Group_At_Square(p1, p2, p3, *p4, x, y);
             result = Group_Scouting_Range(p1, x, y, *p4);
             Explore_Scouting_Range(x, y, *p4, result);
             Make_Contacts_In_Scouting_Range(p1, x, y, *p4, result);

@@ -339,7 +339,7 @@ void far FUN_42F20(void)
             case 9:
                 FUN_47FD1();
                 FUN_485E0(human_player);
-                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                 FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 break;
@@ -358,7 +358,7 @@ void far FUN_42F20(void)
             case 1:
                 if (FUN_77BA1() == 1) {
                     FUN_485E0(human_player);
-                    FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                     Restore_Main_Screen();
                     redraw = 1;
@@ -581,7 +581,7 @@ void far FUN_42F20(void)
                         wy = unit_list[unit].y;
                         map_focus_x = unit_list[unit].x;
                         map_focus_y = unit_list[unit].y;
-                        FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                        Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                         if (all_units_moved == 1) {
                             all_units_moved = 0;
                         }

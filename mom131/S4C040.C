@@ -111,7 +111,7 @@ void far FUN_4C040(void)
             if (first == 1)
                 num_cur_group_units = 0;
             else
-                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
         if (input == info) {
             Play_Click_Sound();
@@ -140,7 +140,7 @@ void far FUN_4C040(void)
                 Play_Click_Sound();
                 cur_unit = army_list_units[i];
                 map_plane = unit_list[cur_unit].plane;
-                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 map_focus_x = unit_list[cur_unit].x;
@@ -188,7 +188,7 @@ void far FUN_4C040(void)
                 Play_Click_Sound();
                 cur_unit = wizard_records[human_player].heroes[i].unit_idx;
                 map_plane = unit_list[cur_unit].plane;
-                FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;

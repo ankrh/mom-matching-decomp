@@ -1,6 +1,6 @@
 /* Moving groups on the overland map: selecting a group's units, sending them off or on along
    their orders, picking the next unit to move, and the group's special actions.
-   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
+   * FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
    * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (Continue_Group_Move) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
    * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
    * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
@@ -99,7 +99,7 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     FUN_485E0(player);
     result = Update_Group_Moves();
     FUN_485E0(player);
-    FUN_485E9(player, px, py, *plane, sx, sy);
+    Select_Group_At_Square(player, px, py, *plane, sx, sy);
     result = Update_Group_Moves();
     if (result < 1) {
         for (i = 0; i < count; i++) {
@@ -199,7 +199,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
             unit = cur_unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
-            FUN_485E9(player, px, py, *plane, x, y);
+            Select_Group_At_Square(player, px, py, *plane, x, y);
         }
         if (done == 0) {
             done = 1;
@@ -225,7 +225,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
         unit = cur_unit;
         x = unit_list[unit].x;
         y = unit_list[unit].y;
-        FUN_485E9(player, px, py, *plane, x, y);
+        Select_Group_At_Square(player, px, py, *plane, x, y);
     } else {
         num_cur_group_units = 0;
         Stop_Group_Blink();

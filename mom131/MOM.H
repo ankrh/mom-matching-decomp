@@ -1558,7 +1558,7 @@ void far Disable_Redraw_Routine(void);
 int far Play_Music_Or_Sound(int);
 int far Fade_Music_And_Stop_Sound(void);
 int far FUN_485E0(int);
-int far FUN_485E9(int, int *, int *, int, int, int);
+int far Select_Group_At_Square(int, int *, int *, int, int, int);
 void far Sort_Group_Set_Cur_Unit(void);
 void far Build_Group_At_Square(int, int, int, int);
 void far Show_Square_In_Map_View(int *, int *, int, int, int);

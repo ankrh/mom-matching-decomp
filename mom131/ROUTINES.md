@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1734 of 2221 routines are named, 2115 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1735 of 2221 routines are named, 2116 described.
 
 ## Files
 
@@ -54,7 +54,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S451E0.C`](#s451e0c): 20 routines, 16 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
 - [`S46890.C`](#s46890c): 16 routines, 12 named
-- [`S485E0.C`](#s485e0c): 10 routines, 6 named
+- [`S485E0.C`](#s485e0c): 10 routines, 7 named
 - [`S493B0.C`](#s493b0c): 15 routines, 14 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 5 named
@@ -3920,12 +3920,12 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_450aa"></a>**`FUN_450AA`**: Selects a location from unit_list, refreshes state and displays it.  
   `void far FUN_450AA(int i)`  
   WIZARDS.EXE 0x450AA  
-  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`FUN_485E9`](#fun_485e9), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
+  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
   Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_45130"></a>**`FUN_45130`**: Selects the current player's stored location, refreshes state and displays it.  
   `void far FUN_45130(void)`  
   WIZARDS.EXE 0x45130  
-  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`FUN_485E9`](#fun_485e9), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
+  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
   Called by [`FUN_6A7C0`](#fun_6a7c0).
 
 ## S451E0.C
@@ -3981,7 +3981,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `int far Enter_Or_Leave_Tower(int count, int *units, int plane)`  
   WIZARDS.EXE 0x45805  
   Calls [`Explore_Square`](#explore_square), [`Planar_Seal_In_Effect`](#planar_seal_in_effect).  
-  Called by [`FUN_485E9`](#fun_485e9), [`FUN_710D0`](#fun_710d0), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove).
+  Called by [`FUN_710D0`](#fun_710d0), [`Move_Unit_Nearby_Or_Remove`](#move_unit_nearby_or_remove), [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="update_units_in_towers"></a>**`Update_Units_In_Towers`**: Sets in_tower for every unit: 1 on a tower's square (on either plane), 0 elsewhere, and 0 everywhere while Planar Seal is in effect.  
   `void far Update_Units_In_Towers(void)`  
   WIZARDS.EXE 0x459C4  
@@ -4008,7 +4008,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
-  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E9`](#fun_485e9), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Reset_Map_Draw`](#reset_map_draw), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities) and 1 more.  
+  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities) and 1 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80).
 - <a id="check_planar_travel"></a>**`Check_Planar_Travel`**: Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if so; -2 if water there they cannot cross, a lair, a city not theirs or Spell Warded, enemy units, or more than 9 units together bar the way.  
   `int far Check_Planar_Travel(int lead_unit, int plane)`  
@@ -4055,7 +4055,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 
 ## S46890.C
 
-Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws. FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (Continue_Group_Move) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. FUN_47FD1 collects that list and passes it and its count to FUN_47FF7. FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a Roll_Die(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies). Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
+Moving groups on the overland map: selecting a group's units, sending them off or on along their orders, picking the next unit to move, and the group's special actions. FUN_46AAC moves the selected units (List_Group_Units_To_Move) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (Select_Group_At_Square), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws. FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (Continue_Group_Move) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position. List_Selected_Group_Units lists the selected units of the group and stores how many it found. Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption. FUN_47FD1 collects that list and passes it and its count to FUN_47FF7. FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a Roll_Die(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then Remove_Unit(unit, 1) removes the spirit (0 if nothing qualifies). Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify. Select_Next_Unit makes cur_unit the player's next unit to move, the unfinished one nearest map_focus_x/y (waiting ones last), trying the other plane too; returns 1 when none is left. Check_Build_Road_Action offers Build Road (special_action 0) when a listed unit has Construction and the first is not on a sailable square. Check_Meld_Action offers Meld (special_action 9) when a listed unit has Meld With Node and the first stands on a node it can take, or guard with a Guardian Spirit. Advance_Purify_Orders advances the Purify orders at a turn's end: each group's purifiers count a turn more (dest_x), and once their turns sum to 4 the square's Corruption ends (Remove_Corruption) and they are done.
 
 - <a id="toggle_group_unit"></a>**`Toggle_Group_Unit`**: Selects or deselects group unit index (its button clicked in the group window).  
   `int far Toggle_Group_Unit(int index)`  
@@ -4065,7 +4065,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 - <a id="fun_46aac"></a>**`FUN_46AAC`**: (no description yet)  
   `int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plane)`  
   WIZARDS.EXE 0x46AAC  
-  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F2E`](#fun_44f2e), [`FUN_45798`](#fun_45798), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_485E9`](#fun_485e9), [`FUN_710D0`](#fun_710d0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink), [`Update_Group_Moves`](#update_group_moves).  
+  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F2E`](#fun_44f2e), [`FUN_45798`](#fun_45798), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_710D0`](#fun_710d0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink), [`Update_Group_Moves`](#update_group_moves).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
 - <a id="continue_group_move"></a>**`Continue_Group_Move`**: Moves the units of lead_unit's group that are ordered (go to or move) to (dest_x, dest_y) on along their path, along the road when all build one; units left standing lose the order, the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved.  
   `int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)`  
@@ -4075,7 +4075,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 - <a id="fun_46f75"></a>**`FUN_46F75`**: (no description yet)  
   `void far FUN_46F75(int player, int *px, int *py, int *plane)`  
   WIZARDS.EXE 0x46F75  
-  Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`FUN_485E9`](#fun_485e9), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
+  Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
   Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_49009`](#fun_49009), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0).
 - <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which wakes them all; then tries the other plane.  
   `int far Select_Next_Unit(int player, int *plane_ptr)`  
@@ -4086,11 +4086,11 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `void far Update_Special_Action(void)`  
   WIZARDS.EXE 0x473EA  
   Calls [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`Check_Meld_Action`](#check_meld_action), [`Check_Purify_Action`](#check_purify_action), [`List_Selected_Group_Units`](#list_selected_group_units).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_485E9`](#fun_485e9), [`Toggle_Group_Unit`](#toggle_group_unit).
+  Called by [`FUN_42F20`](#fun_42f20), [`Select_Group_At_Square`](#select_group_at_square), [`Toggle_Group_Unit`](#toggle_group_unit).
 - <a id="list_selected_group_units"></a>**`List_Selected_Group_Units`**: Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count.  
   `void far List_Selected_Group_Units(int *count, int *units)`  
   WIZARDS.EXE 0x47441  
-  Called by [`FUN_47FD1`](#fun_47fd1), [`FUN_485E9`](#fun_485e9), [`FUN_77BA1`](#fun_77ba1), [`Update_Special_Action`](#update_special_action).
+  Called by [`FUN_47FD1`](#fun_47fd1), [`FUN_77BA1`](#fun_77ba1), [`Select_Group_At_Square`](#select_group_at_square), [`Update_Special_Action`](#update_special_action).
 - <a id="list_group_units_to_move"></a>**`List_Group_Units_To_Move`**: Lists in units[] the group's units that move when it is sent off, and stores how many in num_units: the selected ones not under a go to order; but if any of them is a transport, those transports, and, off a city, the units they carry (heroes ride free) and those that fly or swim along, or, when none needs carrying, every non-transport without a go to order, selected or not.  
   `void far List_Group_Units_To_Move(int *num_units, int *units)`  
   WIZARDS.EXE 0x4747F  
@@ -4137,14 +4137,14 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 
 ## S485E0.C
 
-FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
+FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection. Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit. Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move. Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge. FUN_48B72 does nothing with the list of the group's selected units and returns zero. FUN_49009 moves the selected ready cur_group_units units from cur_group_units's city to the city at p1, p2, p3 when both share f_11, f_12 and have f_52 set and the target has room (at most 9), spending 2 of each unit's f_08, then updates the map; returns 1 if it moved them. Show_Overland_Unit_View resets input, prepares a battle unit and displays its information screen.
 
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
   WIZARDS.EXE 0x485E0  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_46F75`](#fun_46f75), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0), [`FUN_BE267`](#fun_be267).
-- <a id="fun_485e9"></a>**`FUN_485E9`**: (no description yet)  
-  `int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)`  
+- <a id="select_group_at_square"></a>**`Select_Group_At_Square`**: Selects the player's group on square x, y of the plane, strongest first; for the human player whose units all go to, finds the path to show; brings the current unit's square into the map view at view_x, *view_y, updates the special action and enters or leaves a tower.  
+  `int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)`  
   WIZARDS.EXE 0x485E9  
   Calls [`Build_Group_At_Square`](#build_group_at_square), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Go_To_Path`](#find_go_to_path), [`FUN_48B72`](#fun_48b72), [`List_Selected_Group_Units`](#list_selected_group_units), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Sort_Group_Set_Cur_Unit`](#sort_group_set_cur_unit), [`Update_Special_Action`](#update_special_action).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_45BD4`](#fun_45bd4), [`FUN_46AAC`](#fun_46aac), [`FUN_46F75`](#fun_46f75), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_5B593`](#fun_5b593).
@@ -4152,24 +4152,24 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
   `void far Sort_Group_Set_Cur_Unit(void)`  
   WIZARDS.EXE 0x486FD  
   Calls [`Near_Swap`](#near_swap).  
-  Called by [`FUN_485E9`](#fun_485e9).
+  Called by [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="build_group_at_square"></a>**`Build_Group_At_Square`**: Makes cur_group_units the player's units on square x, y of the plane (or in a tower there), selecting those with moves left whose turn is not over, waking waiting ones; purifiers stay unselected.  
   `void far Build_Group_At_Square(int player, int plane, int x, int y)`  
   WIZARDS.EXE 0x48876  
-  Called by [`FUN_485E9`](#fun_485e9).
+  Called by [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="show_square_in_map_view"></a>**`Show_Square_In_Map_View`**: Brings square x, y into the map view (top left square *view_x, *view_y, 12 by 10 squares): centres the view on it if it is out of view, else scrolls one square if it lies on the edge; redraws the plane's map.  
   `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`FUN_485E9`](#fun_485e9), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f).
+  Called by [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
   Called by [`FUN_719EF`](#fun_719ef), [`Show_Square_In_Map_View`](#show_square_in_map_view).
-- <a id="fun_48b72"></a>**`FUN_48B72`**: Does nothing and returns 0; FUN_485E9 passes it the count and list of the group's selected units.  
+- <a id="fun_48b72"></a>**`FUN_48B72`**: Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units.  
   `int far FUN_48B72(int count, int * list)`  
   WIZARDS.EXE 0x48B72  
-  Called by [`FUN_485E9`](#fun_485e9).
+  Called by [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="set_group_order"></a>**`Set_Group_Order`**: Gives the group's selected units an order: 0 none (all units), 1 Patrol, 2 build road, 3 go to square dest_x, dest_y (all units ordered 0, 3 or 4), 4 Done, 5 Wait, 8 Purify; then redraws the map at *view_x, *view_y, *plane.  
   `void far Set_Group_Order(int player, int * view_x, int * view_y, int * plane, int order, int dest_x, int dest_y)`  
   WIZARDS.EXE 0x48B83  
@@ -4311,7 +4311,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `int far Find_Go_To_Path(int unit)`  
   WIZARDS.EXE 0x4AC99  
   Calls [`Find_Group_Path`](#find_group_path), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Units_Needing_Transport`](#list_units_needing_transport).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_485E9`](#fun_485e9).
+  Called by [`FUN_42F20`](#fun_42f20), [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="draw_path_markers"></a>**`Draw_Path_Markers`**: Marks the group's path on the map view: a path marker on each of its num_steps squares that is in view.  
   `void far Draw_Path_Markers(int num_steps, signed char *steps_x, signed char *steps_y)`  
   WIZARDS.EXE 0x4AEA5  
@@ -5002,7 +5002,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x5B593  
-  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_485E9`](#fun_485e9), [`FUN_CF300`](#fun_cf300) and 17 more.  
+  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF300`](#fun_cf300), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5B320`](#fun_5b320).
 - <a id="draw_outpost_screen"></a>**`Draw_Outpost_Screen`**: Draws the outpost screen of cur_city: its view, units, houses (full ones for its population), title ("New Outpost Founded" or "Outpost Of" its name), city spells and race.  
   `void far Draw_Outpost_Screen(void)`  

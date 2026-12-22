@@ -214,7 +214,7 @@ void far FUN_3A900(void)
         empty = 1;
     x = city_list[cur_city].x;
     y = city_list[cur_city].y;
-    FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
+    Select_Group_At_Square(human_player, &city_map_x, &city_map_y, map_plane, x, y);
     Stop_Group_Blink();
     Fill_Map_View_Squares(city_map_x, city_map_y, map_plane);
     Reset_Map_Draw();
@@ -524,7 +524,7 @@ void far FUN_3A900(void)
                 FUN_3CC78();
                 x = city_list[cur_city].x;
                 y = city_list[cur_city].y;
-                FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
+                Select_Group_At_Square(human_player, &city_map_x, &city_map_y, map_plane, x, y);
                 Fill_City_Spell_List();
                 Reset_Map_Draw();
                 Clear_Help_Regions();

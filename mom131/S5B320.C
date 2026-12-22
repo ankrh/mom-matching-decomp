@@ -151,7 +151,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 if (city_list[cur_city].owner == human_player) {
                     map_focus_x = city_list[cur_city].x;
                     map_focus_y = city_list[cur_city].y;
-                    FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane, map_focus_x, map_focus_y);
+                    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, map_focus_x, map_focus_y);
                 }
                 done = -1;
                 break;

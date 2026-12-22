@@ -1,5 +1,5 @@
 /* FUN_485E0 does nothing for a player and returns zero.
-   FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection.
+   Select_Group_At_Square selects units at a position, centers the map on the lead unit, and updates the selection.
    Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit.
    Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
    Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
@@ -14,35 +14,39 @@ int far FUN_485E0(int player)
     return 0;
 }
 
-int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
+/* Selects the player's group on square x, y of the plane, strongest first; for the human player whose
+   units all go to, finds the path to show; brings the current unit's square into the map view at
+   *view_x, *view_y, updates the special action and enters or leaves a tower. Returns 0 for no units,
+   else no value, though declared int. */
+int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)
 {
     int unit;
     int count;
-    int list[9];
+    int selected_units[9];
     register int i;
-    register int chosen;
+    register int going_unit;
     group_newly_selected = 1;
-    Build_Group_At_Square(p1, p4, p5, p6);
+    Build_Group_At_Square(player, plane, x, y);
     if (num_cur_group_units == 0) return 0;
     Sort_Group_Set_Cur_Unit();
     path_shown = 0;
-    chosen = -1;
-    if (p1 == human_player) {
+    going_unit = -1;
+    if (player == human_player) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            if (unit_list[unit].order == 3) chosen = unit;
-            else { chosen = -1; break; }
+            if (unit_list[unit].order == 3) going_unit = unit;  /* go to */
+            else { going_unit = -1; break; }
         }
     }
-    if (chosen != -1) Find_Go_To_Path(chosen);
-    unit = cur_unit;
-    p5 = unit_list[cur_unit].x;
-    p6 = unit_list[cur_unit].y;
-    Show_Square_In_Map_View(p2, p3, p5, p6, p4);
+    if (going_unit != -1) Find_Go_To_Path(going_unit);
+    unit = cur_unit;  /* unused, but the game's bytes have the store */
+    x = unit_list[cur_unit].x;
+    y = unit_list[cur_unit].y;
+    Show_Square_In_Map_View(view_x, view_y, x, y, plane);
     Update_Special_Action();
-    List_Selected_Group_Units(&count, list);
-    FUN_48B72(count, list);
-    Enter_Or_Leave_Tower(count, list, p4);
+    List_Selected_Group_Units(&count, selected_units);
+    FUN_48B72(count, selected_units);
+    Enter_Or_Leave_Tower(count, selected_units, plane);
     if (num_cur_group_units < 1) path_shown = 0;
 }
 
@@ -182,7 +186,7 @@ int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, in
     return scrolled;
 }
 
-/* Does nothing and returns 0; FUN_485E9 passes it the count and list of the group's selected units. */
+/* Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units. */
 int far FUN_48B72(int count, int * list)
 {
     if (count < 1)
