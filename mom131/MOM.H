@@ -1277,7 +1277,7 @@ void far FUN_946DC(void);
 void far FUN_94AA1(int, int, int);
 int far FUN_95103(void);
 void far FUN_9545B(int);
-void far FUN_08C3F(char *, int, char *, int, int, int);
+void far Load_LBX_Records_To_Buffer(char *, int, char *, int, int, int);
 void far Set_Window(int, int, int, int);
 void far Reset_Window(void);
 int far Fill_Clipped_Rectangle(int, int, int, int, int);
@@ -2398,7 +2398,7 @@ void far EMM_Read();
 void far EMM_Write(unsigned, unsigned, long, unsigned, int);
 /* No prototype: callers pass the name as an int and only error 5 passes the fourth argument,
    which the routine reads as a plain parameter. */
-void far FUN_0919A();
+void far Quit_With_LBX_Error();
 extern char lbx_extension[];
 int far Allocate_Entry_Space(unsigned);
 int far Check_Space_Signature(unsigned);
@@ -2425,7 +2425,7 @@ void far LBX_Close(int);
 void far Load_LBX_To_EMM(char *);
 void far FUN_0991C(char *);
 int far FUN_0992F(char *, int);
-int far FUN_08F6E(char *, int, long *, long *, int);
+int far Open_LBX_Entry(char *, int, long *, long *, int);
 int far LBX_Seek(long, int);
 void far FUN_09B43(char *, int, char *);
 void far FUN_09B5C(char *, int, char *);

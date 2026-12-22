@@ -1482,7 +1482,7 @@ void far FUN_4065A(int page)
     case 1:
         base = 0;
         for (i = 0; i < 0xF; i++) {
-            FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         FUN_C308C(cur_city, breakdown_amounts);
@@ -1495,7 +1495,7 @@ void far FUN_4065A(int page)
     case 2:
         base = 0xF;
         for (i = 0; i < 0xF; i++) {
-            FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         FUN_C38C0(cur_city, breakdown_amounts);
@@ -1508,7 +1508,7 @@ void far FUN_4065A(int page)
     case 4:
         base = 0x1E;
         for (i = 0; i < 0xF; i++) {
-            FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         FUN_C33BD(cur_city, breakdown_amounts);
@@ -1521,7 +1521,7 @@ void far FUN_4065A(int page)
     case 5:
         base = 0x2D;
         for (i = 0; i < 0xF; i++) {
-            FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         FUN_C3E0C(cur_city, breakdown_amounts);
@@ -1534,7 +1534,7 @@ void far FUN_4065A(int page)
     case 6:
         base = 0x3C;
         for (i = 0; i < 0xF; i++) {
-            FUN_08C3F("LISTDAT", 0, text_buf, base + i, 1, 200);
+            Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
         City_Research_Breakdown(cur_city, breakdown_amounts);

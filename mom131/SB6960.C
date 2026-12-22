@@ -598,7 +598,7 @@ void far FUN_B79D0(int a, int b)
 /*
  * Draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one
  * lilwiz_capitalized_lbx picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx
- * 6/51 by wizard_fortresses[i + 1].f_03, then FUN_08C3F.
+ * 6/51 by wizard_fortresses[i + 1].f_03, then Load_LBX_Records_To_Buffer.
  */
 void far FUN_B7BA5(int a)
 {
@@ -641,7 +641,7 @@ void far FUN_B7BA5(int a)
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_08C3F(hlpentry_lbx, 0x25, (char *)help_regions, 0, 7, 10);
+    Load_LBX_Records_To_Buffer(hlpentry_lbx, 0x25, (char *)help_regions, 0, 7, 10);
 }
 
 /*
@@ -792,7 +792,7 @@ int far FUN_B8101(int a)
                 if (a == 0x3a) {
                     cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
                     if (cost > wizard_records[0].mana) {
-                        FUN_08C3F("message", 0, message_buffer, 0x44, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x44, 1, 0x96);
                         FUN_CF622(message_buffer);
                     } else {
                         leave_screen = 1;

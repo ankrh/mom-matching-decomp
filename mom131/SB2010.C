@@ -125,7 +125,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                                 Far_String_Copy(message_buffer, 0, spell_data + id);
                                 strcat(message_buffer, " has been dispelled.");
                             } else
-                                FUN_08C3F("message", 0, message_buffer, 0x12, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x12, 1, 0x96);
                             FUN_D0CC4(0xa0, count * 25 + 40, 2, message_buffer, 0, pic2, 0, 8, 0, 0, 0, 1, 0);
                             count++;
                         }
@@ -156,7 +156,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                                         Far_String_Copy(message_buffer, 0, spell_data + spells[j]);
                                         strcat(message_buffer, " has been dispelled.");
                                     } else
-                                        FUN_08C3F("message", 0, message_buffer, 0x13, 1, 0x96);
+                                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x13, 1, 0x96);
                                     FUN_D0CC4(0xa0, count * 25 + 40, 2, message_buffer, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
                                     count++;
                                 }
@@ -170,7 +170,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                 if (FUN_0FFA8(250) <= tmp) {
                     unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
                     if (p == 0) {
-                        FUN_08C3F("message", 0, message_buffer, 0x14, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
                         FUN_D0CC4(0xa0, count * 25 + 40, 2, message_buffer, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
                     }
                 }
@@ -297,7 +297,7 @@ int far FUN_B29D4(int p)
                     ok = 1;
                 } else {
                     if (p == 0) {
-                        FUN_08C3F("message", 0, message_buffer, 0x15, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x15, 1, 0x96);
                         FUN_CF636(message_buffer);
                     }
                     ok = 0;
@@ -348,21 +348,21 @@ int far FUN_B29D4(int p)
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x16, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 2 && (unit_list[v1].enchantments & 0x400L)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x17, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x29 && (unit_list[v1].enchantments & 0x20L)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x18, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x18, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if ((spell_data[id].type == 0xf || id == 0x5d) && !Unit_Not_Fantastic_Or_Undead(v1)) {
@@ -378,63 +378,63 @@ int far FUN_B29D4(int p)
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xa4 && (unit_types[unit_list[v1].unit_type].spell_abilities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x83 && (unit_types[unit_list[v1].unit_type].immunities & 8)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x45 && (unit_types[unit_list[v1].unit_type].immunities & 0x20)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x8a && (unit_types[unit_list[v1].unit_type].abilities & 4)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x3e && (unit_types[unit_list[v1].unit_type].abilities & 0x40)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xb5 && (unit_types[unit_list[v1].unit_type].abilities & 0x800)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x3f && (unit_types[unit_list[v1].unit_type].abilities & 0x1000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0x1f && (unit_types[unit_list[v1].unit_type].abilities & 0x2000)) {
                                 flag = 0;
                                 FUN_4A5D0();
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x57, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                             if (id == 0xaf && !Unit_Not_Fantastic_Or_Undead(v1) && (unit_list[v1].mutations & 0x20) == 0) {
@@ -478,7 +478,7 @@ int far FUN_B29D4(int p)
                                     city_list[v1].plane == wizard_records[0].summoning_circle_plane) {
                                     flag = 0;
                                     FUN_B16B3();
-                                    FUN_08C3F("message", 0, message_buffer, 0x19, 1, 0x96);
+                                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x19, 1, 0x96);
                                     FUN_CF636(message_buffer);
                                 }
                             } else {
@@ -548,7 +548,7 @@ int far FUN_B29D4(int p)
                                 FUN_CF636(message_buffer);
                             } else if (id == 0xb7 && city_list[v1].owner < num_players && wizard_records[city_list[v1].owner].spell_books[4] > 0) {
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x1a, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1a, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             } else
                                 flag = 1;
@@ -668,7 +668,7 @@ int far FUN_B29D4(int p)
                         v1 = FUN_B8101(id);
                     } else {
                         ok = 0;
-                        FUN_08C3F("message", 0, message_buffer, 0x1b, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1b, 1, 0x96);
                         Far_String_Copy(buf, 0, spell_data + id);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell has failed.");
@@ -717,7 +717,7 @@ int far FUN_B29D4(int p)
                             flag = Square_Has_Dispel_Target(v1, v2, v3);
                             if (flag == 0) {
                                 FUN_B16B3();
-                                FUN_08C3F("message", 0, message_buffer, 0x1c, 1, 0x96);
+                                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1c, 1, 0x96);
                                 FUN_CF636(message_buffer);
                             }
                         }

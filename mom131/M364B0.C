@@ -1368,7 +1368,7 @@ void far FUN_M3A1F7(void)
     register int col, row;
 
     tbl = (int *)FUN_07AD2(0xA00);
-    FUN_08C3F("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
@@ -1433,7 +1433,7 @@ void far FUN_M3A56F(void)
     register int row;
 
     tbl = (int (*)[256])FUN_07AD2(0xA00);
-    FUN_08C3F("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
@@ -1614,7 +1614,7 @@ void far FUN_M3B751(void)
     register int row;
 
     tbl = FUN_07AD2(0xA00);
-    FUN_08C3F("TERRTYPE", 0, tbl, 0, 5, 0x200);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, tbl, 0, 5, 0x200);
     for (plane = 0; plane < 2; plane++) {
         for (row = 0; row < 40; row++) {
             for (col = 0; col < 60; col++) {
@@ -2485,7 +2485,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     register char *names;
 
     names = FUN_07AD2(0x118);
-    FUN_08C3F("CITYNAME", 0, names, record, 1, 0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, record, 1, 0x118);
     tries = 0;
 retry:
     tries++;
@@ -2496,7 +2496,7 @@ retry:
             if (tries < 200) {
                 goto retry;
             } else {
-                FUN_08C3F("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
             }
         }
     }

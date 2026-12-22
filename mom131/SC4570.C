@@ -92,7 +92,7 @@ void far FUN_C4918(int x, int y, int plane)
 void far FUN_C4992(int x, int y, int plane)
 {
     terrain_type_tables = FUN_07AD2(0xA00);
-    FUN_08C3F("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
+    Load_LBX_Records_To_Buffer("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
     Fit_Terrain_To_Neighbors(x, y, plane);
     Fit_Terrain_To_Neighbors(x - 1, y - 1, plane);
     Fit_Terrain_To_Neighbors(x, y - 1, plane);
@@ -304,7 +304,7 @@ void far FUN_C5229(int record, char *dst, int dst_seg)
     register char *names;
 
     names = FUN_07AD2(0x118);
-    FUN_08C3F("CITYNAME", 0, names, record, 1, 0x118);
+    Load_LBX_Records_To_Buffer("CITYNAME", 0, names, record, 1, 0x118);
     tries = 0;
 retry:
     tries++;
@@ -315,7 +315,7 @@ retry:
             if (tries < 200) {
                 goto retry;
             } else {
-                FUN_08C3F("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
+                Load_LBX_Records_To_Buffer("CITYNAME", 0, names, FUN_0FFA8(14) - 1, 1, 0x118);
             }
         }
     }

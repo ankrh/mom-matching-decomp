@@ -583,14 +583,14 @@ int far FUN_9AD04(int a, int b, int x, int y)
             if (r1 != 0) {
                 if (r1 == 1) {
                     if (battle_units[a].owner == 0 && auto_combat == 0) {
-                        FUN_08C3F("message", 0, message_buffer, 3, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 3, 1, 0x96);
                         FUN_CF622(message_buffer);
                     }
                     return 0;
                 }
                 if (r1 == 2) {
                     if (battle_units[a].owner == 0 && auto_combat == 0) {
-                        FUN_08C3F("message", 0, message_buffer, 4, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 4, 1, 0x96);
                         FUN_CF622(message_buffer);
                     }
                     return 0;

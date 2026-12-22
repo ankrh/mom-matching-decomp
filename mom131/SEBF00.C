@@ -172,7 +172,7 @@ void far FUN_EC474(void)
 /* Loads help entry 27 of hlpentry.lbx into help_regions and shows it. */
 void far FUN_EC64B(void)
 {
-    FUN_08C3F("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 27, (char *)help_regions, 0, 6, 10);
     Set_Help_Regions(help_regions, 27);
 }
 

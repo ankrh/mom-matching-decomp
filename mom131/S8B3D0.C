@@ -44,7 +44,7 @@ void far FUN_8B3D0(void)
     item_power_fields = FUN_07B09(0x6C);
     chosen_item_type_pictures = FUN_07B09(0x14);
     known_embeddable_spells = FUN_07B09(0x78);
-    FUN_08C3F("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     entry = FUN_08266("SPELLSCR", 0xD, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, entry);
@@ -537,7 +537,7 @@ again:
             }
             if (num_chosen_item_powers == 4) {
                 Clear_Controls();
-                FUN_08C3F("message", 0, text, 0, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, text, 0, 1, 0x96);
                 FUN_CF636(text);
             } else if (toggled == 1) {
             } else if (listed_item_powers[i] == 0x41) {
@@ -638,7 +638,7 @@ again:
     percent = Spell_Cost_Reduction(0, 0xCF);
     new_item_cost -= (long)new_item_cost * percent / 100;
     if (num_chosen_item_powers == 0) {
-        FUN_08C3F("message", 0, text, 1, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, text, 1, 1, 0x96);
         done = FUN_CF300(text);
         new_item_cost = 0;
         if (done == 0) {
@@ -814,7 +814,7 @@ void far FUN_8D0D2(void)
     Set_Font_Colors(4, colors);
     /* called with two arguments; MOM.H's prototype, which another file uses, has four */
     ((void (far *)(int, int))Set_Font_Style_Outline)(4, 0xF);
-    FUN_08C3F("message", 0, message_buffer, 2, 1, 0x96);
+    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 2, 1, 0x96);
     Draw_String_Centered(0xA0, 2, message_buffer);
     for (i = 1; i < 5; i++) {
         colors[i] = 0x27;
@@ -975,7 +975,7 @@ int far FUN_8D69B(int n)
 
     if (n != -1) {
         premade_items_used[n] = 1;
-        FUN_08C3F("Itemdata", 0, (char *)&record, n, 1, 0x38);
+        Load_LBX_Records_To_Buffer("Itemdata", 0, (char *)&record, n, 1, 0x38);
         record.movement *= 2;
         Far_Copy(&item_list[0x88], (void far *)&record, 0x32);
     }
@@ -1047,7 +1047,7 @@ void far FUN_8D76F(int mode, int budget)
     item_list[0x88].type = kind;
     item_list[0x88].picture = new_item_picture;
     itempow_records = FUN_07AD2(0x7DA);
-    FUN_08C3F("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
     more = 1;
     tries = 0;
     while (more) {
@@ -1100,7 +1100,7 @@ int far FUN_8D987(int mode, int *limits, int budget)
     while (pick == -1 && tries < 50) {
         tries++;
         pick = FUN_0FFA8(0xFA) - 1;
-        FUN_08C3F("Itemdata", 0, (char *)&record, pick, 1, 0x38);
+        Load_LBX_Records_To_Buffer("Itemdata", 0, (char *)&record, pick, 1, 0x38);
         if (premade_items_used[pick] == 1) {
             pick = -1;
         }

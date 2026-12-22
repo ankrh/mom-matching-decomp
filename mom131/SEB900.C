@@ -36,7 +36,7 @@ void far FUN_EB900(int entry)
     maxW = 0;
     maxH = 0;
     for (e = entry; next != 0; count++) {
-        FUN_08C3F("HELP", 2, (char *)help_record, e, 1, 0x418);
+        Load_LBX_Records_To_Buffer("HELP", 2, (char *)help_record, e, 1, 0x418);
         next = help_record->next_record;
         if (next == -1) e++;
         else e = next;
@@ -69,7 +69,7 @@ void far FUN_EB900(int entry)
     e = entry;
     for (i = 0; i < count; i++) {
         Set_Font_Colors(1, help_text_colors);
-        FUN_08C3F("help", 2, (char *)help_record, e, 1, 0x418);
+        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, e, 1, 0x418);
         if (help_record->text[0] == 0) y += lineH + 4;
         else y += lineH + Get_Wrapped_Text_Height(0xb4, help_record->text) + 6;
         next = help_record->next_record;
@@ -93,7 +93,7 @@ void far FUN_EB900(int entry)
     e = entry;
     for (i = 0; i < count; i++) {
         cur = e;
-        FUN_08C3F("help", 2, (char *)help_record, e, 1, 0x418);
+        Load_LBX_Records_To_Buffer("help", 2, (char *)help_record, e, 1, 0x418);
         next = help_record->next_record;
         if (next == -1) e++;
         else e = next;

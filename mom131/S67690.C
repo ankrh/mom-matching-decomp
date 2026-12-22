@@ -379,11 +379,11 @@ void far FUN_682D9(int message, int player)
     unused = 0;
     entry = message;
     if (message_variant == -1) {
-        FUN_08C3F("DIPLOMSG", 0, (char *)&message_music, message, 1, 6);
+        Load_LBX_Records_To_Buffer("DIPLOMSG", 0, (char *)&message_music, message, 1, 6);
         if (num_players == 2) message_variant = FUN_0FFA8(num_message_variants) - 2;
         else message_variant = FUN_0FFA8(num_message_variants) - 1;
         if (message_variant < 0) message_variant = 0;
-        FUN_08C3F("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
+        Load_LBX_Records_To_Buffer("DIPLOMSG", 1, message_cache, message_variant + entry * 15, 1, 200);
         for (i = 0; i < 200 && message_cache[i] != 0; i++) {
             message_text[pos] = message_cache[i];
             switch ((unsigned char)message_text[pos]) {

@@ -1708,7 +1708,7 @@ int far FUN_M343CF(void)
         starting_spells[0].life_common_spells[i] = 0;
         starting_spells[0].death_common_spells[i] = 0;
     }
-    FUN_08C3F("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
     for (r = 0; r < 5; r++) {
         done = 1;
         spell_pick_realm = order[r];
@@ -2321,31 +2321,31 @@ void far Fade_In_4_Steps(void)
 
 void far FUN_M35D28(void)
 {
-    FUN_08C3F("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 26, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);
 }
 
 void far FUN_M35D5B(void)
 {
-    FUN_08C3F("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 29, (char *)help_regions, 0, 6, 10);
     Set_Help_Regions(help_regions, 6);
 }
 
 void far FUN_M35D8E(void)
 {
-    FUN_08C3F("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 30, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
 void far FUN_M35DC1(void)
 {
-    FUN_08C3F("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 31, (char *)help_regions, 0, 1, 10);
     Set_Help_Regions(help_regions, 1);
 }
 
 void far FUN_M35DF4(int p)
 {
-    FUN_08C3F("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 32, (char *)help_regions, 0, 15, 10);
     if (p)
         help_regions[14].help_entry = 0x2A1;
     Set_Help_Regions(help_regions, 15);
@@ -2353,13 +2353,13 @@ void far FUN_M35DF4(int p)
 
 void far FUN_M35E33(void)
 {
-    FUN_08C3F("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 33, (char *)help_regions, 0, 25, 10);
     Set_Help_Regions(help_regions, 25);
 }
 
 void far FUN_M35E66(void)
 {
-    FUN_08C3F("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 35, (char *)help_regions, 0, 14, 10);
     Set_Help_Regions(help_regions, 14);
 }
 

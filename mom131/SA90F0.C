@@ -66,7 +66,7 @@ void far FUN_A90F0(int c, int d)
                             Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, message_buffer, 0x2D, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2D, 1, 150);
                         }
                         FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1,
                                   0);
@@ -123,7 +123,7 @@ void far FUN_A90F0(int c, int d)
                         Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                         strcat(message_buffer, has_been_dispelled_text);
                     } else {
-                        FUN_08C3F(message_lbx, 0, message_buffer, 0x2E, 1, 150);
+                        Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x2E, 1, 150);
                     }
                     FUN_D0CC4(160, count * 25 + 40, 3, message_buffer, 0, pic, 0, 8, 0, 0, 0, 1, 0);
                     count++;
@@ -254,7 +254,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
                                 FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
@@ -291,7 +291,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
-                                    FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                    Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                                 }
                                 FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0,
                                           pic, 0, 8, 0, 0, 0, 1, 0);
@@ -314,7 +314,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             Far_String_Copy(message_buffer, 0, &spell_data[70]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
                         FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -340,7 +340,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             Far_String_Copy(message_buffer, 0, &spell_data[46]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
-                            FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                            Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                         }
                         FUN_D0CC4(*count * 10 + 160, *count * 25 + 20, 3, message_buffer, 0, pic, 0,
                                   8, 0, 0, 0, 1, 0);
@@ -369,7 +369,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 Far_String_Copy(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
                                 strcat(message_buffer, has_been_dispelled_text);
                             } else {
-                                FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
+                                Load_LBX_Records_To_Buffer(message_lbx, 0, message_buffer, 0x13, 1, 150);
                             }
                             chance = *count * 10 + 160;
                             FUN_D0CC4(chance, *count * 25 + 20, 3, message_buffer, 0, pic, 0, 8, 0, 0,

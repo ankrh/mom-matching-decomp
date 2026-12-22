@@ -248,7 +248,7 @@ void far FUN_I06594(void)
     type_pictures = FUN_07B09(0x14);
     selected_type_pictures = FUN_07B09(0x14);
     embeddable_spells = FUN_07B09(0x82);
-    FUN_08C3F("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
+    Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
     temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, temp);
@@ -968,7 +968,7 @@ void far FUN_I08BCC(int n)
     char record[0x38];
     register int i = n;
     itemmake_premade_items_used[i] = 1;
-    FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
+    Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, record, i, 1, 0x38);
     Far_Copy(&item_data[0x84], record, 0x38);
     Add_Item(0x84);
     return;
@@ -1000,7 +1000,7 @@ int far FUN_I08C8D(int unused, int *limits, int cost)
     else maximum = cost;
     while (item == -1) {
         item = FUN_0FFA8(250) - 1;
-        FUN_08C3F("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
+        Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
         if (itemmake_premade_items_used[item] == 1) item = -1;
         for (i = 0; i < 5; i++)
             if (record.required_spell_books[i] > limits[i]) item = -1;

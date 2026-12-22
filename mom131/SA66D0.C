@@ -333,13 +333,13 @@ int far FUN_A70B8(int player)
                     Square_Is_Swamp(x, y, p)) {
                     tile = square_terrain[p][y][x] % 0x2FA;
                     if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
-                        FUN_08C3F("message", 0, message_buffer, 0x22, 1, 0x96);
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x22, 1, 0x96);
                         FUN_CF636(message_buffer);
                     } else {
                         done = 1;
                     }
                 } else {
-                    FUN_08C3F("message", 0, message_buffer, 0x23, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x23, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
             }
@@ -457,28 +457,28 @@ int far FUN_A7607(int player)
             if (ok == 1) {
                 if (Square_Is_Sailable(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x24, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x24, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
                 if (Square_Is_Mountain(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x25, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x25, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
                 if (Square_Is_Hills(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x26, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x26, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
                 if (Square_Is_River(x, y, p)) {
                     done = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x56, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x56, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
                 i = square_terrain[p][y][x] % 0x2FA;
                 if (i == 0xAA || i == 0xA8 || i == 0xA9) {
                     done = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x27, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x27, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
             }
@@ -569,7 +569,7 @@ int far FUN_A7AA2(int player)
                     (square_terrain_specials[p][y][x] & 0xF) == 4 || (square_terrain_specials[p][y][x] & 0xF) == 6) {
                     done = 1;
                 } else {
-                    FUN_08C3F("message", 0, message_buffer, 0x28, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x28, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
             }
@@ -662,13 +662,13 @@ int far FUN_A8017(int player)
             if (ok == 1) {
                 tile = square_terrain[p][y][x] % 0x2FA;
                 if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
-                    FUN_08C3F("message", 0, message_buffer, 0x29, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x29, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else if (square_flags[p][y][x] & 0x20) {
-                    FUN_08C3F("message", 0, message_buffer, 0x2A, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2A, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else if (Square_Is_Sailable(x, y, p)) {
-                    FUN_08C3F("message", 0, message_buffer, 0x2B, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2B, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else {
                     done = 1;
@@ -899,7 +899,7 @@ int far FUN_A889C(int player)
                     ((signed char far *)city_list[city].city_spells)[11] > 0 &&
                     ((signed char far *)city_list[city].city_spells)[12] > 0 &&
                     ((signed char far *)city_list[city].city_spells)[13] > 0) {
-                    FUN_08C3F("message", 0, message_buffer, 0x2C, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2C, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else {
                     for (i = 0; i < 5; i++) {

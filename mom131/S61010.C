@@ -66,7 +66,7 @@ void far FUN_6118C(void)
 
     out = 0;
     rec = (event_type - 1) * 7 + event_message_variant;
-    FUN_08C3F("EVENTMSG", 0, event_message_record, rec, 1, 200);
+    Load_LBX_Records_To_Buffer("EVENTMSG", 0, event_message_record, rec, 1, 200);
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
         switch ((unsigned char)event_message_text[out]) {

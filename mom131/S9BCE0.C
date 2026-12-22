@@ -603,15 +603,15 @@ int far FUN_9D9FC(void)
     Set_Font_Colors(4, color4);
     switch (combat_report_heading) {
     case 1:
-        FUN_08C3F("message", 0, buf, 5, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 5, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 2:
-        FUN_08C3F("message", 0, buf, 6, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 6, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 3:
-        FUN_08C3F("message", 0, buf, 7, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 7, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         if (message_buffer[0] != 0) {
             Set_Font_Colors(1, color1);
@@ -621,11 +621,11 @@ int far FUN_9D9FC(void)
         }
         break;
     case 4:
-        FUN_08C3F("message", 0, buf, 8, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 8, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 5:
-        FUN_08C3F("message", 0, buf, 9, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 9, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 12:
@@ -634,17 +634,17 @@ int far FUN_9D9FC(void)
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, message_buffer);
         break;
     case 6:
-        FUN_08C3F("message", 0, buf, 5, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 5, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 7:
-        FUN_08C3F("message", 0, buf, 6, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 6, 1, 150);
         Draw_String_Centered(0xA0, report_scroll_y + 0x19, buf);
         break;
     }
     if (active_battle_unit == 0x29A) {
         Set_Font_Colors(1, color1);
-        FUN_08C3F("message", 0, buf, 10, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, buf, 10, 1, 150);
         Draw_Wrapped_Text(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += Get_Wrapped_Text_Height(0xAF, buf, 2) + 2;
     }

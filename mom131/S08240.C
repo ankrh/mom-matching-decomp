@@ -81,7 +81,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
     char path[60];
 
     if (entry < 0) {
-        FUN_0919A(name, 1, entry);
+        Quit_With_LBX_Error(name, 1, entry);
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
@@ -106,13 +106,13 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             lbx_file_handle = LBX_Open(file);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
                 strcat(path, file);
                 lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
             }
             if (lbx_second_header) {
@@ -121,49 +121,49 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
                 pos = 0;
             }
             if (!LBX_Seek(pos, lbx_file_handle)) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             } else {
                 LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
             if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
-                FUN_0919A(name, 7, entry);
+                Quit_With_LBX_Error(name, 7, entry);
             }
             lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
-            FUN_0919A(name, 8, entry);
+            Quit_With_LBX_Error(name, 8, entry);
         }
         offs = entry * 4 + 8;
         start = Far_Peek_Dword(lbx_header_seg, offs);
         end = Far_Peek_Dword(lbx_header_seg, offs + 4);
         size = end - start;
         if (!LBX_Seek(start, lbx_file_handle)) {
-            FUN_0919A(lbx_open_name, 2, entry);
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
         paras = size / 16 + 1;
         switch (mode) {
         case 0:
             result = Allocate_Entry_Space(paras);
             if (result == 0) {
-                FUN_0919A(name, 3, entry);
+                Quit_With_LBX_Error(name, 3, entry);
             }
             break;
         case 1:
             if (!Check_Space_Signature(seg)) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             if (Far_Peek_Word(seg, 8) - 1 < paras) {
-                FUN_0919A(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
+                Quit_With_LBX_Error(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
             }
             result = seg + 1;
             Far_Poke_Word(seg, 10, paras + 1);
             break;
         case 2:
             if (!Check_Space_Signature(seg)) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             if (Space_Free_Blocks(seg) < paras) {
-                FUN_0919A(name, 5, entry, paras - Space_Free_Blocks(seg));
+                Quit_With_LBX_Error(name, 5, entry, paras - Space_Free_Blocks(seg));
             }
             result = seg + Far_Peek_Word(seg, 10);
             Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
@@ -174,14 +174,14 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         while (size >= 0x8000L) {
             size -= 0x8000L;
             if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             dst += 0x800;
         }
         if (size > 0) {
             chunk = size;
             if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
         }
     }
@@ -213,7 +213,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     char path[80];
 
     if (entry < 0) {
-        FUN_0919A(name, 1, entry);
+        Quit_With_LBX_Error(name, 1, entry);
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
@@ -234,50 +234,50 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             lbx_file_handle = LBX_Open(base);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
                 strcat(path, base);
                 lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
             }
             if (lbx_file_handle == 0) {
-                FUN_0919A(name, 1, entry);
+                Quit_With_LBX_Error(name, 1, entry);
             }
             pos = 0;
             if (LBX_Seek(pos, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             } else {
                 LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
             if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
-                FUN_0919A(name, 7, entry);
+                Quit_With_LBX_Error(name, 7, entry);
             }
             lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
-            FUN_0919A(name, 8, entry);
+            Quit_With_LBX_Error(name, 8, entry);
         }
         off = entry * 4 + 8;
         start = Far_Peek_Dword(lbx_header_seg, off);
         end = Far_Peek_Dword(lbx_header_seg, off + 4);
         size = end - start;
         if (LBX_Seek(start, lbx_file_handle) == 0) {
-            FUN_0919A(lbx_open_name, 2, entry);
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
         LBX_Read_Buffer(&nrec, 2, lbx_file_handle);
         LBX_Read_Buffer(&recsz, 2, lbx_file_handle);
         if (recsz == 0 || recsize != recsz) {
-            FUN_0919A(lbx_open_name, 9, entry);
+            Quit_With_LBX_Error(lbx_open_name, 9, entry);
         }
         if (first + count > nrec) {
-            FUN_0919A(lbx_open_name, 10, entry);
+            Quit_With_LBX_Error(lbx_open_name, 10, entry);
         }
         start += (long)first * recsz + 4;
         if (LBX_Seek(start, lbx_file_handle) == 0) {
-            FUN_0919A(lbx_open_name, 2, entry);
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
         size = (long)count * recsz;
         paras = size / 16 + 1;
@@ -285,25 +285,25 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         case 0:
             result = Allocate_Entry_Space(paras);
             if (result == 0) {
-                FUN_0919A(name, 3, entry);
+                Quit_With_LBX_Error(name, 3, entry);
             }
             break;
         case 1:
             if (Check_Space_Signature(seg) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             if (Far_Peek_Word(seg, 8) - 1 < paras) {
-                FUN_0919A(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
+                Quit_With_LBX_Error(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
             }
             result = seg + 1;
             Far_Poke_Word(seg, 10, paras + 1);
             break;
         case 2:
             if (Check_Space_Signature(seg) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             if (Space_Free_Blocks(seg) < paras) {
-                FUN_0919A(name, 5, entry, paras - Space_Free_Blocks(seg));
+                Quit_With_LBX_Error(name, 5, entry, paras - Space_Free_Blocks(seg));
             }
             result = seg + Far_Peek_Word(seg, 10);
             Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
@@ -314,14 +314,14 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         while (size >= 0x8000L) {
             size -= 0x8000L;
             if (LBX_Read_Segment(dseg, chunk, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
             dseg += 0x800;
         }
         if (size > 0) {
             chunk = size;
             if (LBX_Read_Segment(dseg, chunk, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+                Quit_With_LBX_Error(name, 2, entry);
             }
         }
     }
@@ -329,165 +329,169 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
     return result;
 }
 /*
- * Like FUN_08777, but reads records first..first+count-1 of an LBX entry into the given near
- * buffer (count * record size, modulo 60000 bytes), unless Read_EMM_LBX_Records handles it.
+ * Reads records first..first+count-1 of an LBX entry into the given near buffer (their size taken
+ * modulo 60000), from EMM if Read_EMM_LBX_Records has them; quits via Quit_With_LBX_Error on any error.
  */
-void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int recsize)
+void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)
 {
-    int result;
-    int off;
-    int index;
-    unsigned nrec;
-    unsigned nbytes;
-    unsigned recsz;
-    long pos;
-    long start;
-    long end;
-    long size;
-    char base[20];
+    int emm_result;
+    int header_offset;
+    int second_header;
+    unsigned num_records;
+    unsigned num_bytes;
+    unsigned file_record_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long entry_size;
+    char file_name[20];
     char path[80];
 
     if (entry < 0) {
-        FUN_0919A(name, 1, entry);
+        Quit_With_LBX_Error(name, 1, entry);
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    result = Read_EMM_LBX_Records((int)name, entry, (int)buf, first, count, recsize);
-    index = 0;
-    if (result == 0) {
-        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
-            lbx_second_header = index;
+    emm_result = Read_EMM_LBX_Records((int)name, entry, (int)buffer, first, count, record_size);
+    second_header = 0;  /* always the header at 0; a variable, as in FUN_08361, for the bytes */
+    if (emm_result == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != second_header) {
+            lbx_second_header = second_header;
             if (lbx_file_handle != -1) {
                 LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
-            strcpy(base, name);
-            strcat(base, lbx_extension);
-            lbx_file_handle = LBX_Open(base);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
-                strcat(path, base);
+                strcat(path, file_name);
                 lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
-                    FUN_0919A(name, 1, entry);
+                    Quit_With_LBX_Error(name, 1, entry);
                 }
             }
-            pos = 0;
-            if (LBX_Seek(pos, lbx_file_handle) == 0) {
-                FUN_0919A(name, 2, entry);
+            header_pos = 0;
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
+                Quit_With_LBX_Error(name, 2, entry);
             } else {
                 LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
-                FUN_0919A(name, 7, entry);
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+                Quit_With_LBX_Error(name, 7, entry);
             }
             lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
         }
         if (entry >= lbx_num_entries) {
-            FUN_0919A(name, 8, entry);
+            Quit_With_LBX_Error(name, 8, entry);
         }
-        off = entry * 4 + 8;
-        start = Far_Peek_Dword(lbx_header_seg, off);
-        end = Far_Peek_Dword(lbx_header_seg, off + 4);
-        size = end - start;
-        if (LBX_Seek(start, lbx_file_handle) == 0) {
-            FUN_0919A(lbx_open_name, 2, entry);
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        entry_size = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
-        LBX_Read_Buffer(&nrec, 2, lbx_file_handle);
-        LBX_Read_Buffer(&recsz, 2, lbx_file_handle);
-        if (recsz == 0 || recsize != recsz) {
-            FUN_0919A(lbx_open_name, 9, entry);
+        LBX_Read_Buffer(&num_records, 2, lbx_file_handle);
+        LBX_Read_Buffer(&file_record_size, 2, lbx_file_handle);
+        if (file_record_size == 0 || record_size != file_record_size) {
+            Quit_With_LBX_Error(lbx_open_name, 9, entry);
         }
-        if (first + count > nrec) {
-            FUN_0919A(lbx_open_name, 10, entry);
+        if (first + count > num_records) {
+            Quit_With_LBX_Error(lbx_open_name, 10, entry);
         }
-        start += (long)first * recsz + 4;
-        if (LBX_Seek(start, lbx_file_handle) == 0) {
-            FUN_0919A(lbx_open_name, 2, entry);
+        entry_start += (long)first * file_record_size + 4;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
+            Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
-        size = (long)count * recsz;
-        nbytes = size % 60000L;
-        if (LBX_Read_Buffer(buf, nbytes, lbx_file_handle) == 0) {
-            FUN_0919A(name, 2, entry);
+        entry_size = (long)count * file_record_size;
+        num_bytes = entry_size % 60000L;
+        if (!LBX_Read_Buffer(buffer, num_bytes, lbx_file_handle)) {
+            Quit_With_LBX_Error(name, 2, entry);
         }
     }
     Update_Worst_Free();
 }
 /*
- * Opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and g_7392 is not 2)
- * if needed, stores an entry's file offset and size in *start and *size, and returns the file
- * handle lbx_file_handle.
+ * Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when
+ * second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns
+ * the file handle.
  */
-int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
+int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)
 {
-    int index;
-    int off;
-    long end;
-    long pos;
-    char base[20];
+    int use_second_header;
+    int header_offset;
+    long entry_end;
+    long header_pos;
+    char file_name[20];
     char path[80];
 
     if (entry < 0) {
-        FUN_0919A(name, 1, entry);
+        Quit_With_LBX_Error(name, 1, entry);
     }
     if (lbx_header_allocated == 0) {
         lbx_header_allocated = 1;
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    if (flag == 0 || g_7392 == 2) {
-        index = 0;
+    if (second_header == 0 || g_7392 == 2) {
+        use_second_header = 0;
     } else {
-        index = 1;
+        use_second_header = 1;
     }
-    if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
-        lbx_second_header = index;
+    if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+        || lbx_second_header != use_second_header) {
+        lbx_second_header = use_second_header;
         if (lbx_file_handle != -1) {
             LBX_Close(lbx_file_handle);
         }
         strcpy(lbx_open_name, name);
-        strcpy(base, name);
-        strcat(base, lbx_extension);
-        lbx_file_handle = LBX_Open(base);
+        strcpy(file_name, name);
+        strcat(file_name, lbx_extension);
+        lbx_file_handle = LBX_Open(file_name);
         if (lbx_file_handle == 0) {
             if (lbx_fallback_path[0] == 0) {
-                FUN_0919A(name, 1, entry);
+                Quit_With_LBX_Error(name, 1, entry);
             }
             strcpy(path, lbx_fallback_path);
-            strcat(path, base);
+            strcat(path, file_name);
             lbx_file_handle = LBX_Open(path);
             if (lbx_file_handle == 0) {
-                FUN_0919A(name, 1, entry);
+                Quit_With_LBX_Error(name, 1, entry);
             }
         }
-        if (lbx_second_header != 0) {
-            pos = 0x200;
+        if (lbx_second_header) {
+            header_pos = 0x200;
         } else {
-            pos = 0;
+            header_pos = 0;
         }
-        if (LBX_Seek(pos, lbx_file_handle) == 0) {
-            FUN_0919A(name, 2, entry);
+        if (!LBX_Seek(header_pos, lbx_file_handle)) {
+            Quit_With_LBX_Error(name, 2, entry);
         } else {
             LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
         }
-        if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
-            FUN_0919A(name, 7, entry);
+        if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
+            Quit_With_LBX_Error(name, 7, entry);
         }
         lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
     }
     if (entry >= lbx_num_entries) {
-        FUN_0919A(name, 8, entry);
+        Quit_With_LBX_Error(name, 8, entry);
     }
-    off = entry * 4 + 8;
-    *start = Far_Peek_Dword(lbx_header_seg, off);
-    end = Far_Peek_Dword(lbx_header_seg, off + 4);
-    *size = end - *start;
+    /* the header's table of entry offsets starts at byte 8 */
+    header_offset = entry * 4 + 8;
+    *entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+    entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+    *entry_size = entry_end - *entry_start;
     return lbx_file_handle;
 }
 /* Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current
@@ -497,76 +501,77 @@ void far Set_LBX_Fallback_Path(char *path)
     strcpy(lbx_fallback_path, path);
 }
 /*
- * Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with
- * free memory or missing pages) and exits with it via Quit_With_Message.
+ * Quits the game with the message for an LBX error ("NAME.LBX [entry N] " and the text for
+ * error_code 1..16); pages_short is how many pages too small a block was, for error 5.
  */
-void far FUN_0919A(char *name, int code, int entry, int extra)
+void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)
 {
-    char msg[120];
-    char num[20];
+    char message[120];
+    char number[20];
 
-    strcpy(msg, name);
-    itoa(entry, num, 10);
-    strcat(msg, ".LBX [entry ");
-    strcat(msg, num);
-    strcat(msg, "] ");
-    switch (code) {
+    strcpy(message, name);
+    itoa(entry, number, 10);
+    strcat(message, ".LBX [entry ");
+    strcat(message, number);
+    strcat(message, "] ");
+    switch (error_code) {
     case 1:
-        strcat(msg, " could not be found.");
+        strcat(message, " could not be found.");
         break;
     case 2:
-        strcat(msg, " has been corrupted.");
+        strcat(message, " has been corrupted.");
         break;
     case 3:
-        strcpy(msg, "Insufficient memory. You need at least ");
-        itoa(required_free_memory, num, 10);
-        strcat(msg, num);
-        strcat(msg, "K free. Try removing all TSR's.");
+        strcpy(message, "Insufficient memory. You need at least ");
+        itoa(required_free_memory, number, 10);
+        strcat(message, number);
+        strcat(message, "K free. Try removing all TSR's.");
         break;
     case 4:
-        strcat(msg, " was not properly allocated or has been corrupted.");
+        strcat(message, " was not properly allocated or has been corrupted.");
         break;
     case 5:
-        strcat(msg, " failed to reload. Allocation too small by ");
-        itoa(extra, num, 10);
-        strcat(msg, num);
-        strcat(msg, " pages");
+        strcat(message, " failed to reload. Allocation too small by ");
+        itoa(pages_short, number, 10);
+        strcat(message, number);
+        strcat(message, " pages");
         break;
     case 7:
-        strcat(msg, " is not an LBX file");
+        strcat(message, " is not an LBX file");
         break;
     case 8:
-        strcat(msg, " exceeds number of LBX entries");
+        strcat(message, " exceeds number of LBX entries");
         break;
     case 9:
-        strcat(msg, " has an incorrect record size");
+        strcat(message, " has an incorrect record size");
         break;
     case 10:
-        strcat(msg, " exceeds number of defined records");
+        strcat(message, " exceeds number of defined records");
         break;
     case 11:
-        strcpy(msg, name);
-        strcat(msg, lbx_extension);
-        strcat(msg, " cannot be reloaded into EMS w/o being first released.");
+        strcpy(message, name);
+        strcat(message, lbx_extension);
+        strcat(message, " cannot be reloaded into EMS w/o being first released.");
         break;
     case 12:
-        strcat(msg, " EMM loading error. Insufficient EMM.");
+        strcat(message, " EMM loading error. Insufficient EMM.");
         break;
     case 13:
-        strcat(msg, " Only pictures may be loaded into reserved EMM");
+        strcat(message, " Only pictures may be loaded into reserved EMM");
         break;
     case 14:
-        strcat(msg, " EMM loading error. Insufficient EMM.");
-        strcat(msg, " (Reserved EMM) ");
+        strcat(message, " EMM loading error. Insufficient EMM.");
+        strcat(message, " (Reserved EMM) ");
+        /* no break, as in the original: falls through into error 15's text */
     case 15:
-        strcat(msg, " LBX to");
-        strcat(msg, " EMM loading error. Insufficient EMM.");
-        strcat(msg, " (Reserved EMM) ");
+        strcat(message, " LBX to");
+        strcat(message, " EMM loading error. Insufficient EMM.");
+        strcat(message, " (Reserved EMM) ");
         break;
     case 16:
-        strcat(msg, " Vga file animation frames cannot exceed 65536 bytes");
+        strcat(message, " Vga file animation frames cannot exceed 65536 bytes");
     }
-    Quit_With_Message(msg);
+    Quit_With_Message(message);
 }
 
 /* Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60,

@@ -15,7 +15,7 @@ int far FUN_AB9F0(register int a, int b)
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x2F, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2F, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         return 0;
@@ -24,7 +24,7 @@ int far FUN_AB9F0(register int a, int b)
     if (j == -1 || (unit_count >= 950 && a != 0) || unit_count >= 980) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x30, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x30, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         return 0;
@@ -72,7 +72,7 @@ int far FUN_ABC11(register int a)
     if (slot == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x31, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x31, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         return 0;
@@ -84,7 +84,7 @@ int far FUN_ABC11(register int a)
     if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         return 0;
@@ -92,7 +92,7 @@ int far FUN_ABC11(register int a)
     if (j == -1) {
         if (a == 0) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x33, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x33, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         return 0;
@@ -275,12 +275,12 @@ int far FUN_AC2B6(int a, int b, int c, int d)
             unit_list[unit_count - 1].experience = player_heroes[b].experience;
             unit_list[unit_count - 1].level = Calc_Unit_Level(unit_count - 1);
         } else {
-            FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
+            Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
             unit_list[unit_count - 1].level = abs(hero_stats[a][b].level) - 1;
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
     } else {
-        FUN_08C3F("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
+        Load_LBX_Records_To_Buffer("NAMES", 0, wizard_records[a].heroes[c].name, a * 35 + b, 1, 13);
         if (hero_stats[a][b].level > 6)
             hero_stats[a][b].level = 6;
         unit_list[unit_count - 1].level = hero_stats[a][b].level;
@@ -305,7 +305,7 @@ int far FUN_AC5A0(register int a)
     count = 0;
     if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
         FUN_B16B3();
-        FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
         FUN_CF636(message_buffer);
         return 0;
     }
@@ -318,11 +318,11 @@ int far FUN_AC5A0(register int a)
     slot = First_Empty_Hero_Slot(a);
     if (a == 0) {
         if (count == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x34, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x34, 1, 0x96);
             FUN_CF636(message_buffer);
             return 0;
         } else if (slot == -1) {
-            FUN_08C3F("message", 0, message_buffer, 0x35, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x35, 1, 0x96);
             FUN_CF636(message_buffer);
             return 0;
         } else {
@@ -459,7 +459,7 @@ int far FUN_ACA3D(register int a)
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[20] > 0) {
             if (a == 0) {
-                FUN_08C3F("message", 0, message_buffer, 0x36, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x36, 1, 0x96);
                 FUN_CF636(message_buffer);
             }
             return 0;
@@ -557,15 +557,15 @@ int far FUN_ACA3D(register int a)
             if (a == 0) {
                 switch (kind) {
                 case 1:
-                    FUN_08C3F("message", 0, message_buffer, 0x37, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x37, 1, 0x96);
                     FUN_CF636(message_buffer);
                     break;
                 case 2:
-                    FUN_08C3F("message", 0, message_buffer, 0x38, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x38, 1, 0x96);
                     FUN_CF636(message_buffer);
                     break;
                 case 3:
-                    FUN_08C3F("message", 0, message_buffer, 0x39, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x39, 1, 0x96);
                     FUN_CF636(message_buffer);
                     break;
                 }
@@ -757,18 +757,18 @@ void far FUN_AD52E(int arg)
             ok = 1;
             if (Square_Is_Sailable(x, y, z) == 0) {
                 ok = 0;
-                FUN_08C3F("message", 0, message_buffer, 0x3A, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3A, 1, 0x96);
                 FUN_CF636(message_buffer);
             }
             List_Square_Units(x, y, z, &n, list);
             if (n > 0) {
                 if (unit_list[list[0]].owner != a) {
                     ok = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x3B, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3B, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else if (n == 9) {
                     ok = 0;
-                    FUN_08C3F("message", 0, message_buffer, 0x3C, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3C, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
             }
@@ -843,15 +843,15 @@ int far FUN_AD83C(register int a)
                 continue;
             if (unit_list[u].unit_type < 0x23) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, message_buffer, 0x3E, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3E, 1, 0x96);
                 FUN_CF636(message_buffer);
             } else if (unit_types[unit_list[u].unit_type].abilities & 1) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, message_buffer, 0x3F, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3F, 1, 0x96);
                 FUN_CF636(message_buffer);
             } else if (unit_list[u].mutations & 0x3C) {
                 FUN_B16B3();
-                FUN_08C3F("message", 0, message_buffer, 0x40, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x40, 1, 0x96);
                 FUN_CF636(message_buffer);
             } else
                 ok = 1;
@@ -898,7 +898,7 @@ int far FUN_ADA97(register int a)
             r = FUN_50200(5, &u, &x, &y, &z, &sx, "Wall of Stone");
             if (r == 1) {
                 if (city_list[u].buildings[0x42 - 0x1F] > 0) {
-                    FUN_08C3F("message", 0, message_buffer, 0x41, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x41, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else
                     ok = 1;

@@ -9,7 +9,7 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
         if (a == 0) {
             FUN_4A5D0();
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x43, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x43, 1, 150);
             FUN_CF636(message_buffer);
             FUN_B16CC();
             Hero_Items_Place_New_Items(b, p3);

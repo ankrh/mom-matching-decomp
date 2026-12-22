@@ -315,7 +315,7 @@ int far FUN_83F12(int unit, int *slot)
     spell_book_mode = 1;
     cur_spell_book_page = combat_spell_book_page;
     Set_Redraw_Routine(FUN_831AD, 2);
-    FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
     Set_Help_Regions(help_regions, 15);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(0, 3, 0, 0);
@@ -444,23 +444,23 @@ int far FUN_846C8(int spell)
     if (spell <= 0)
         return 0;
     if (spell == 0x69 && num_vortexes == 10) {
-        FUN_08C3F("message", 0, message_buffer, 0x4c, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4c, 1, 0x96);
         FUN_CF622(message_buffer);
         ret = 1;
     }
     if (spell == 0x2f && wizard_records[0].casting_spell == 0xd6) {
-        FUN_08C3F("message", 0, message_buffer, 0x55, 1, 0x96);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
         FUN_CF622(message_buffer);
         ret = 1;
     }
     if (spell == 0xcd) {
         found = 0;
         if (wizard_records[0].casting_spell == 0xd6) {
-            FUN_08C3F("message", 0, message_buffer, 0x55, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x55, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
-            FUN_08C3F("message", 0, message_buffer, 0x4d, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4d, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else {
@@ -468,7 +468,7 @@ int far FUN_846C8(int spell)
                 if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
                     found = 1;
             if (found == 0) {
-                FUN_08C3F("message", 0, message_buffer, 0x4e, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4e, 1, 0x96);
                 FUN_CF622(message_buffer);
                 ret = 1;
             }
@@ -480,7 +480,7 @@ int far FUN_846C8(int spell)
             if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x4f, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4f, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
@@ -497,11 +497,11 @@ int far FUN_846C8(int spell)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x50, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x50, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else if (count == 9) {
-            FUN_08C3F("message", 0, message_buffer, 0x54, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
@@ -517,11 +517,11 @@ int far FUN_846C8(int spell)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x51, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x51, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else if (count == 9) {
-            FUN_08C3F("message", 0, message_buffer, 0x54, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
@@ -533,7 +533,7 @@ int far FUN_846C8(int spell)
         else
             found = 1;
         if (combat_wide_enchantments[spell_data[spell].f_20.w + found] > 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x52, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x52, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
@@ -544,7 +544,7 @@ int far FUN_846C8(int spell)
             if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x53, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
@@ -555,14 +555,14 @@ int far FUN_846C8(int spell)
             if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
                 found = 1;
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 0x53, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x53, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         }
     }
     if (spell_data[spell].type == 0) {
         if (unit_count == 1000) {
-            FUN_08C3F("message", 0, message_buffer, 0x32, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else {
@@ -571,7 +571,7 @@ int far FUN_846C8(int spell)
                 if (battle_units[i].owner == 0 && battle_units[i].status == 0)
                     count++;
             if (count == 9) {
-                FUN_08C3F("message", 0, message_buffer, 0x54, 1, 0x96);
+                Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x54, 1, 0x96);
                 FUN_CF622(message_buffer);
                 ret = 1;
             }

@@ -86,7 +86,7 @@ void far FUN_418B0(void)
         Load_Battle_Unit_From_Unit_Type(n, battle_unit);
         List_Unit_Type_Abilities(n, build_abilities, &num_abilities);
     } else {
-        FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
+        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
     }
     first_shown_ability = 0;
     abilities_scroll = 0;
@@ -143,7 +143,7 @@ void far FUN_418B0(void)
                         redraw = 1;
                         FUN_41D9F();
                         if (value < 100)
-                            FUN_08C3F("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
+                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");

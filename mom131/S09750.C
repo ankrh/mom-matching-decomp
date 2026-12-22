@@ -114,7 +114,7 @@ int far FUN_0992F(char *name, int kind)
             found = 1;
     }
     if (found != 0)
-        FUN_0919A((int)base, 11, 0);
+        Quit_With_LBX_Error((int)base, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
         strcpy(lbx_name, base);
         strcat(lbx_name, ".LBX");
@@ -150,7 +150,7 @@ int far FUN_0992F(char *name, int kind)
                     }
                 }
             } else if (kind == 1) {
-                FUN_0919A((int)name, 15, 0);
+                Quit_With_LBX_Error((int)name, 15, 0);
             }
         }
     }
@@ -167,9 +167,9 @@ void far FUN_09B5C(char *name, int entry, char *base_name)
     FUN_09B76(name, entry, 1, base_name);
 }
 /*
- * Loads entry b of LBX file a into EMM under name d: opens it via FUN_08F6E, seeks to its offset,
+ * Loads entry b of LBX file a into EMM under name d: opens it via Open_LBX_Entry, seeks to its offset,
  * reserves its 16K pages via Allocate_EMM_Handle and reads it in page by page (the tail as size % 16 bytes,
- * as the code has it), reporting errors through FUN_0919A.
+ * as the code has it), reporting errors through Quit_With_LBX_Error.
  */
 void far FUN_09B76(char *name, int entry, int mode, char *base_name)
 {
@@ -201,17 +201,17 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
             found = 1;
     }
     if (found != 0)
-        FUN_0919A((int)lbx_name, 11, 0);
+        Quit_With_LBX_Error((int)lbx_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
-        fh = FUN_08F6E(lbx_name, entry, &offset, &size, mode);
+        fh = Open_LBX_Entry(lbx_name, entry, &offset, &size, mode);
         if (LBX_Seek(offset, fh) == 0)
-            FUN_0919A((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error((int)lbx_name, 2, entry);
         pages = size / 0x4000L;
         if (size % 0x4000L)
             pages++;
         handle = Allocate_EMM_Handle(pages, base, 0);
         if (handle == 0)
-            FUN_0919A((int)lbx_name, 12, 0);
+            Quit_With_LBX_Error((int)lbx_name, 12, 0);
         dst = EMM_Get_Page_Frame();
         page = 0;
         left = size;
@@ -270,23 +270,23 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
             found = 1;
     }
     if (found != 0)
-        FUN_0919A((int)lbx_name, 11, 0);
+        Quit_With_LBX_Error((int)lbx_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
-        fh = FUN_08F6E(lbx_name, entry, &offset, &size, mode);
+        fh = Open_LBX_Entry(lbx_name, entry, &offset, &size, mode);
         offset += skip;
         size -= skip;
         if (size <= 0)
-            FUN_0919A((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error((int)lbx_name, 2, entry);
         if (max_size < size)
             size = max_size;
         if (LBX_Seek(offset, fh) == 0)
-            FUN_0919A((int)lbx_name, 2, entry);
+            Quit_With_LBX_Error((int)lbx_name, 2, entry);
         pages = size / 0x4000L;
         if (size % 0x4000L)
             pages++;
         handle = ((int (far *)(int, char *))Allocate_EMM_Handle)(pages, base);
         if (handle == 0)
-            FUN_0919A((int)lbx_name, 12, 0);
+            Quit_With_LBX_Error((int)lbx_name, 12, 0);
         dst = EMM_Get_Page_Frame();
         page = 0;
         left = size;
@@ -328,7 +328,7 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
     if (found_emm_reserved == 1) {
         EMM_Read(&flag, 0, 6L, 2, h);
         if (flag != 0)
-            FUN_0919A(a, 13, b);
+            Quit_With_LBX_Error(a, 13, b);
         else
             result = FUN_0A269(h, a, b, s, d, e);
         goto done;
@@ -389,7 +389,7 @@ done:
     return result;
 }
 /*
- * Reads record b's offset from open file h, allocates one paragraph by mode d (calling FUN_0919A
+ * Reads record b's offset from open file h, allocates one paragraph by mode d (calling Quit_With_LBX_Error
  * on error), reads a 16-byte header there and stores h and the offset's 16K page and remainder in
  * it; returns the segment.
  */
@@ -406,7 +406,7 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
 
     EMM_Read(&n, 0, 0, 0, 2, h);
     if (b >= n)
-        FUN_0919A(a, 8, b);
+        Quit_With_LBX_Error(a, 8, b);
     pos = ((long)b << 2) + 8;
     EMM_Read(&start, 0, pos, 4, h);
     paras = 1;
@@ -414,21 +414,21 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     case 0:
         result = Allocate_Entry_Space(paras);
         if (result == 0)
-            FUN_0919A(a, 3, b);
+            Quit_With_LBX_Error(a, 3, b);
         break;
     case 1:
         if (Check_Space_Signature(s) == 0)
-            FUN_0919A(a, 4, b);
+            Quit_With_LBX_Error(a, 4, b);
         if (Far_Peek_Word(s, 8) - 1 < paras)
-            FUN_0919A(a, 5, b, 1);
+            Quit_With_LBX_Error(a, 5, b, 1);
         result = s + 1;
         Far_Poke_Word(s, 10, paras + 1);
         break;
     case 2:
         if (Check_Space_Signature(s == 0 ? 1 : 0) != 0)
-            FUN_0919A(a, 4, b);
+            Quit_With_LBX_Error(a, 4, b);
         if (Space_Free_Blocks(s) < paras)
-            FUN_0919A(a, 5, b, 1);
+            Quit_With_LBX_Error(a, 5, b, 1);
         result = s + Far_Peek_Word(s, 10);
         Far_Poke_Word(s, 10, paras + Far_Peek_Word(s, 10));
         break;
@@ -841,7 +841,7 @@ void far FUN_0AEDC(char *name, int handle)
     strcat(lbx_name, ".LBX");
     size = Get_File_Size(lbx_name);
     if (size == 0)
-        FUN_0919A((int)name, 15, 0);
+        Quit_With_LBX_Error((int)name, 15, 0);
     pages = size / 0x4000L;
     if (size % 0x4000L)
         pages++;

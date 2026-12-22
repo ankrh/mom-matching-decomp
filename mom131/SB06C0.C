@@ -2,7 +2,7 @@
 
 /*
  * Runs a fixed sequence of calls, passing Draw_Rectangle_Effect the full-screen rectangle
- * 0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
+ * 0,0-319,199 with 3 and Load_LBX_Records_To_Buffer "hlpentry" and the help_regions table.
  */
 void far FUN_B06C0(void)
 {
@@ -14,7 +14,7 @@ void far FUN_B06C0(void)
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
 /* Calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10. */
@@ -319,7 +319,7 @@ int far FUN_B0F84(int player, int spell, int arg)
 }
 /*
  * Checks a spell against its preconditions; when one fails, loads message 12-17 into
- * message_buffer with FUN_08C3F, shows it and replaces *result with its answer (with 0 for spell
+ * message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell
  * 0x7C).
  */
 void far FUN_B1427(int spell, int *result)
@@ -338,14 +338,14 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 1) {
-            FUN_08C3F("message", 0, message_buffer, 12, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 12, 1, 150);
             value = FUN_CF300(message_buffer);
         }
     }
     if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
         found = First_Empty_Hero_Slot(0);
         if (found == -1) {
-            FUN_08C3F("message", 0, message_buffer, 13, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 13, 1, 150);
             value = FUN_CF300(message_buffer);
         }
     }
@@ -359,7 +359,7 @@ void far FUN_B1427(int spell, int *result)
             }
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 14, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 14, 1, 150);
             value = FUN_CF300(message_buffer);
         }
     }
@@ -370,19 +370,19 @@ void far FUN_B1427(int spell, int *result)
                 found = 1;
         }
         if (found == 0) {
-            FUN_08C3F("message", 0, message_buffer, 15, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 15, 1, 150);
             value = FUN_CF300(message_buffer);
         }
     }
     if (spell_data[spell].type == 9) {
         p = (unsigned char far *)wizard_records[0].enchantments;
         if (p[spell_data[spell].f_20.w] > 0) {
-            FUN_08C3F("message", 0, message_buffer, 16, 1, 150);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
             value = FUN_CF300(message_buffer);
         }
     }
     if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {
-        FUN_08C3F("message", 0, message_buffer, 17, 1, 150);
+        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 17, 1, 150);
         FUN_CF636(message_buffer);
         value = 0;
     }

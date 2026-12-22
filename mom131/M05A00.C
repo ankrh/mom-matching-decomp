@@ -528,7 +528,7 @@ void far FUN_395EF(void)
 
 void far FUN_M066EE(void)
 {
-    FUN_08C3F("hlpentry", 25, (char *)help_regions, 0, 4, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 25, (char *)help_regions, 0, 4, 10);
     Set_Help_Regions(help_regions, 4);
 }
 

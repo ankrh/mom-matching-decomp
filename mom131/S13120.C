@@ -1565,7 +1565,7 @@ void far FUN_15BC0(char * p1, int p2)
  * FUN_15BC0 opened and moves emm_animation_seg's frame (word 4) on, back to the loop frame after the last;
  * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
  * from the frame table in EMS handle vga_file_handle (EMM_Read), loads the frame's bytes from the LBX
- * entry into EMS from page 1 (FUN_15DA3; error 16 through FUN_0919A if over 64K), points the
+ * entry into EMS from page 1 (FUN_15DA3; error 16 through Quit_With_LBX_Error if over 64K), points the
  * frame's table entry at 4000h, the start of page 1, while Draw_EMM_Animation_Frame draws it at (0, 0), and
  * then restores the entry (EMM_Write). No arguments. Returns nothing. Changes AX, BX, CX, DX,
  * ES (C convention).
@@ -1591,7 +1591,7 @@ void far FUN_15C35(void)
     EMM_Read(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
     size = end - start;
     if (size > 0x10000L)
-        FUN_0919A(emm_animation_lbx_name, 16, emm_animation_entry);
+        Quit_With_LBX_Error(emm_animation_lbx_name, 16, emm_animation_entry);
     page = 0x4000L;
     EMM_Write((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
     FUN_15DA3(start, size, 1);
@@ -1604,8 +1604,8 @@ void far FUN_15C35(void)
  * emm_animation_lbx_name into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
  * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
  * ([bp+0Eh]) on, mapping each into the page frame (EMM_Get_Page_Frame, EMM_Map_Four_Pages) and reading the file
- * into it (FUN_08F6E opens, LBX_Seek seeks, LBX_Read_Segment reads). Reports
- * error 12 through FUN_0919A if there is no EMS handle and error 2 if nothing is left after the
+ * into it (Open_LBX_Entry opens, LBX_Seek seeks, LBX_Read_Segment reads). Reports
+ * error 12 through Quit_With_LBX_Error if there is no EMS handle and error 2 if nothing is left after the
  * skip or the seek fails; those reports name the local name, which is never filled in, not
  * emm_animation_lbx_name. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
  * convention).
@@ -1623,16 +1623,16 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     register int fh;
 
     if (vga_file_handle == 0)
-        FUN_0919A(emm_animation_lbx_name, 12, 0);
-    fh = FUN_08F6E(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
+        Quit_With_LBX_Error(emm_animation_lbx_name, 12, 0);
+    fh = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
     if (size <= 0)
-        FUN_0919A(name, 2, emm_animation_entry);
+        Quit_With_LBX_Error(name, 2, emm_animation_entry);
     if (max_size < size)
         size = max_size;
     if (LBX_Seek(offset, fh) == 0)
-        FUN_0919A(name, 2, emm_animation_entry);
+        Quit_With_LBX_Error(name, 2, emm_animation_entry);
     pages = size / 0x4000L;
     if (size % 0x4000L)
         pages++;

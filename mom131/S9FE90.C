@@ -290,7 +290,7 @@ void far Reset_Settings_And_Hall_Of_Fame(void)
 /* Loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them. */
 void far FUN_A08C3(void)
 {
-    FUN_08C3F("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);
+    Load_LBX_Records_To_Buffer("hlpentry.lbx", 0x22, (char *)help_regions, 0, 21, 10);
     Set_Help_Regions(help_regions, 21);
 }
 

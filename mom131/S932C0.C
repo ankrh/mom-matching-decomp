@@ -451,7 +451,7 @@ void far FUN_944E5(int start)
         if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
-                    FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
+                    Load_LBX_Records_To_Buffer("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
                     Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], buf, 0);
                 } else
                     Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
@@ -465,7 +465,7 @@ void far FUN_944E5(int start)
         if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
-                    FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
+                    Load_LBX_Records_To_Buffer("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
                     Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], buf, 0);
                 } else
                     Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
@@ -501,7 +501,7 @@ void far FUN_946DC(void)
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
@@ -736,7 +736,7 @@ int far FUN_95103(void)
     FUN_93854();
     FUN_06DC3();
     done = 0;
-    FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
+    Load_LBX_Records_To_Buffer("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
     Set_Help_Regions(help_regions, 10);
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;

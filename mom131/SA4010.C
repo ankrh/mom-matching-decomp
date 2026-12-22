@@ -338,7 +338,7 @@ int far FUN_A4EEE(int p)
     retry:
         if (again == 1) {
             FUN_B16B3();
-            FUN_08C3F("message", 0, message_buffer, 0x1D, 1, 0x96);
+            Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
             FUN_CF636(message_buffer);
         }
         again = 1;
@@ -390,13 +390,13 @@ int far FUN_A5052(int p)
             r = FUN_50200(7, &node, &d, &c, &b, &a, "Warp Node");
             if (r == 1) {
                 if (magic_nodes[node].f_2E & 1) {
-                    FUN_08C3F("message", 0, message_buffer, 0x1E, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1E, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else if (magic_nodes[node].owner == -1) {
-                    FUN_08C3F("message", 0, message_buffer, 0x1F, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1F, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else if (magic_nodes[node].owner == 0) {
-                    FUN_08C3F("message", 0, message_buffer, 0x20, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x20, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else {
                     done = 1;
@@ -562,7 +562,7 @@ int far FUN_A57CE(int p)
             if (r == 1) {
                 if (city_list[c].x == wizard_fortresses->x && wizard_fortresses->y == city_list[c].y &&
                     wizard_fortresses->plane == city_list[c].plane) {
-                    FUN_08C3F("message", 0, message_buffer, 0x21, 1, 0x96);
+                    Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x21, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else {
                     done = 1;
