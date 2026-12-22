@@ -170,7 +170,7 @@
       "Lowest_Group_Movement", "List_Group_Road_Builders", "Order_Road_Building"],
     "S50200.C": ["FUN_50200", "FUN_50AB2", "FUN_50B84", "Square_To_Map_View_Position", "FUN_50CC9", "Build_Spell_Target_Prompt",
       "Clamp_Spell_Target_Cell", "Clear_Spell_Target", "Set_Spell_Target_Friendly_Group", "Set_Spell_Target_City", "Set_Spell_Target_Enemy_Group", "Set_Spell_Target_Node", "Set_Spell_Target_Square",
-      "FUN_50F0A", "FUN_512D5"],
+      "Set_Spell_Target_Mouse_Regions", "Draw_Casting_Panel"],
     "S51540.C": ["Get_Selected_Move_Types", "Get_Group_Move_Types", "Unit_Is_Flying", "Unit_Has_Wind_Walking", "Unit_Can_Cross_Water", "Unit_Is_Sailing",
       "Unit_Can_Swim", "Items_Give_Wind_Walking", "Items_Give_Water_Walking", "Items_Give_Flight", "Unit_Has_Invisibility", "Unit_Has_Endurance", "Items_Give_Planar_Travel",
       "Unit_Is_Non_Corporeal"],

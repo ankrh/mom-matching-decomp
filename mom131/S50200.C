@@ -11,8 +11,8 @@
    Set_Spell_Target_Enemy_Group targets an enemy group.
    Set_Spell_Target_Node targets a magic node.
    Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore.
-   FUN_50F0A builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind.
-   FUN_512D5 draws the casting prompt and advances its animation counters.
+   Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind.
+   Draw_Casting_Panel draws the casting prompt and advances its animation counters.
  */
 #include "MOM.H"
 int spell_target_spell;
@@ -68,7 +68,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Build_Spell_Target_Prompt(spell_target_kind, spell);
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-    FUN_50F0A();
+    Set_Spell_Target_Mouse_Regions();
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
     Clear_Help_Regions();
@@ -96,7 +96,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_50B84, 1);
-            FUN_50F0A();
+            Set_Spell_Target_Mouse_Regions();
         }
         if (input == map_grid_control) {
             ok = 0;
@@ -189,7 +189,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50CC9();
                                 Build_Spell_Target_Prompt(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
-                                FUN_50F0A();
+                                Set_Spell_Target_Mouse_Regions();
                                 Clear_Help_Regions();
                                 FUN_7B57E();
                                 Reset_Map_Draw();
@@ -213,7 +213,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50CC9();
                                 Build_Spell_Target_Prompt(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
-                                FUN_50F0A();
+                                Set_Spell_Target_Mouse_Regions();
                                 Reset_Map_Draw();
                                 Build_Main_Screen_Minimap();
                                 Clear_Help_Regions();
@@ -244,7 +244,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             Clamp_Map_View_Target();
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             Build_Main_Screen_Minimap();
-            FUN_50F0A();
+            Set_Spell_Target_Mouse_Regions();
             Reset_Map_Draw();
             redraw = 1;
         }
@@ -263,7 +263,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
-                            FUN_50F0A();
+                            Set_Spell_Target_Mouse_Regions();
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
@@ -279,7 +279,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
-                            FUN_50F0A();
+                            Set_Spell_Target_Mouse_Regions();
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
                             Clear_Help_Regions();
@@ -317,7 +317,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         Set_Redraw_Routine(FUN_50B84, 1);
                         FUN_50CC9();
                         Build_Spell_Target_Prompt(spell_target_kind, spell);
-                        FUN_50F0A();
+                        Set_Spell_Target_Mouse_Regions();
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
                         Clear_Help_Regions();
@@ -379,8 +379,8 @@ void far FUN_50B84(void)
     Draw_Disabled_Order_Buttons();
     Draw_Menu_Bar_Buttons();
     Draw_Gold_And_Mana();
-    FUN_512D5();
-    FUN_50F0A();
+    Draw_Casting_Panel();
+    Set_Spell_Target_Mouse_Regions();
     Set_Picture_Frame(panel_cancel_button_picture, 0);
     Draw_Picture(263, 181, panel_cancel_button_picture);
 }
@@ -522,12 +522,14 @@ int far Set_Spell_Target_Square(int col, int row)
     return result;
 }
 
-void far FUN_50F0A(void)
+/* Gives each cell of the 12 by 10 map view a mouse region: the animated target cursor over a valid target
+   for spell_target_kind (a space must be explored, unless for Earth Lore), else cursor 3; cursor 1 outside. */
+void far Set_Spell_Target_Mouse_Regions(void)
 {
-    int col, row, mx, my, x, y, x2, y2;
-    int count;
-    int list[9];
-    register int i, id;
+    int col, row, square_x, square_y, left, top, right, bottom;
+    int garrison_count;
+    int garrison[9];
+    register int region, occupant; /* occupant: unit, 1000 + city or 1100 + node, as in map_view_squares */
 
     if (spell_target_kind == 7)
         Add_Nodes_To_Map_View_Squares(map_view_x, map_view_y, map_plane);
@@ -538,115 +540,117 @@ void far FUN_50F0A(void)
     spell_target_mouse_regions[0].x2 = 319;
     spell_target_mouse_regions[0].y2 = 199;
     spell_target_cursor = spell_target_cursor_frame + 9;
-    i = 1;
+    region = 1;
     for (row = 0; row < 10; row++) {
         for (col = 0; col < 12; col++) {
-            x = col * 20;
-            y = row * 18 + 20;
-            x2 = x + 19;
-            y2 = y + 17;
-            spell_target_mouse_regions[i].hotspot = 0;
-            spell_target_mouse_regions[i].x1 = x;
-            spell_target_mouse_regions[i].y1 = y;
-            spell_target_mouse_regions[i].x2 = x2;
-            spell_target_mouse_regions[i].y2 = y2;
+            left = col * 20;
+            top = row * 18 + 20;
+            right = left + 19;
+            bottom = top + 17;
+            spell_target_mouse_regions[region].hotspot = 0;
+            spell_target_mouse_regions[region].x1 = left;
+            spell_target_mouse_regions[region].y1 = top;
+            spell_target_mouse_regions[region].x2 = right;
+            spell_target_mouse_regions[region].y2 = bottom;
             if (spell_target_kind == 4) {
-                spell_target_mouse_regions[i].cursor = spell_target_cursor;
-                mx = map_view_x + col;
-                if (mx >= 60) mx = mx - 60;
-                my = map_view_y + row;
-                if (square_explored[map_plane][my][mx] == 0 && spell_target_spell != 10)
-                    spell_target_mouse_regions[i].cursor = 3;
+                spell_target_mouse_regions[region].cursor = spell_target_cursor;
+                square_x = map_view_x + col;
+                if (square_x >= 60) square_x = square_x - 60;
+                square_y = map_view_y + row;
+                if (square_explored[map_plane][square_y][square_x] == 0 && spell_target_spell != 10)
+                    spell_target_mouse_regions[region].cursor = 3;
             } else {
-                spell_target_mouse_regions[i].cursor = 3;
-                id = map_view_squares[row][col];
-                if (id != -1) {
-                    id = abs(id);
-                    if (id < 1000) {
+                spell_target_mouse_regions[region].cursor = 3;
+                occupant = map_view_squares[row][col];
+                if (occupant != -1) {
+                    occupant = abs(occupant);
+                    if (occupant < 1000) {
                         switch (spell_target_kind) {
                         case 0:
                         case 1:
-                            if (unit_list[id].owner == human_player)
-                                spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (unit_list[occupant].owner == human_player)
+                                spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             else
-                                spell_target_mouse_regions[i].cursor = 3;
+                                spell_target_mouse_regions[region].cursor = 3;
                             break;
                         case 2:
                         case 3:
-                            if (unit_list[id].owner != human_player)
-                                spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (unit_list[occupant].owner != human_player)
+                                spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             else
-                                spell_target_mouse_regions[i].cursor = 3;
+                                spell_target_mouse_regions[region].cursor = 3;
                             break;
                         }
-                    } else if (id < 1100) {
-                        id = id - 1000;
+                    } else if (occupant < 1100) {
+                        occupant = occupant - 1000;
                         switch (spell_target_kind) {
                         case 5:
-                            if (city_list[id].owner == human_player)
-                                spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (city_list[occupant].owner == human_player)
+                                spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             break;
                         case 6:
-                            if (city_list[id].owner != human_player)
-                                spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (city_list[occupant].owner != human_player)
+                                spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             break;
                         case 0:
                         case 1:
-                            if (city_list[id].owner == human_player) {
-                                List_City_Garrison(id, &count, list);
-                                if (count > 0)
-                                    spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (city_list[occupant].owner == human_player) {
+                                List_City_Garrison(occupant, &garrison_count, garrison);
+                                if (garrison_count > 0)
+                                    spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             }
                             break;
                         case 2:
                         case 3:
-                            if (city_list[id].owner != human_player) {
-                                List_City_Garrison(id, &count, list);
-                                if (count > 0)
-                                    spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                            if (city_list[occupant].owner != human_player) {
+                                List_City_Garrison(occupant, &garrison_count, garrison);
+                                if (garrison_count > 0)
+                                    spell_target_mouse_regions[region].cursor = spell_target_cursor;
                             }
                         }
                     } else if (spell_target_kind == 7) {
-                        spell_target_mouse_regions[i].cursor = spell_target_cursor;
+                        spell_target_mouse_regions[region].cursor = spell_target_cursor;
                     }
                 }
             }
-            i++;
+            region++;
         }
     }
-    Set_Mouse_Regions(i, spell_target_mouse_regions);
+    Set_Mouse_Regions(region, spell_target_mouse_regions);
     if (spell_target_kind == 7)
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     spell_target_cursor_frame = (spell_target_cursor_frame + 1) % 5;
 }
 
-void far FUN_512D5(void)
+/* Draws the casting panel at the right of the map view: "Casting" over the casting prompt, with the
+   Cancel panel below; steps casting_cycle_down and casting_cycle_up on through 0..3. */
+void far Draw_Casting_Panel(void)
 {
-    char colors[8];
-    int base, i;
-    char font[4];
-    register int count;
+    char cycle_colors[8]; /* filled but never used */
+    int first_color, i;
+    char font_colors[4];
+    register int cycle_length;
 
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
-    base = 124;
-    count = 4;
-    for (i = 0; i < count; i++)
-        colors[i] = base + i;
+    first_color = 124;
+    cycle_length = 4;
+    for (i = 0; i < cycle_length; i++)
+        cycle_colors[i] = first_color + i;
     Draw_Picture(240, 76, casting_panel_picture);
     Draw_Picture(240, 173, cancel_panel_picture);
-    font[0] = 8;
-    font[1] = 0xa1;
-    font[2] = 0xa1;
-    Set_Font_Colors(1, font);
+    font_colors[0] = 8;
+    font_colors[1] = 0xa1;
+    font_colors[2] = 0xa1;
+    Set_Font_Colors(1, font_colors);
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
     Draw_String_Centered(280, 80, "Casting");
     Set_Font_Style_Shadow_Down(1, 0, 15, 15);
     Set_Text_Shadow_Color(0x94);
     casting_cycle_down--;
-    if (casting_cycle_down < 0) casting_cycle_down = count - 1;
+    if (casting_cycle_down < 0) casting_cycle_down = cycle_length - 1;
     casting_cycle_up++;
-    if (casting_cycle_up == count) casting_cycle_up = 0;
+    if (casting_cycle_up == cycle_length) casting_cycle_up = 0;
     Draw_Wrapped_Text(249, 114, 60, spell_target_prompt, 0);
     Set_Text_Shadow_Color(0);
 }
