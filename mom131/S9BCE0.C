@@ -169,7 +169,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     }
                 }
             } else if (player < num_players) {
-                city_razed = FUN_9F89B(player, combat_target_idx);
+                city_razed = Computer_Should_Raze_City(player, combat_target_idx);
             }
             if (city_razed == 0) {
                 gold_looted = city_list[combat_target_idx].size - 2;

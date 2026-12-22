@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1618 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1620 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -116,7 +116,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S97B30.C`](#s97b30c): 14 routines, 13 named
 - [`S98F60.C`](#s98f60c): 15 routines, 11 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
-- [`S9E4E0.C`](#s9e4e0c): 21 routines, 13 named
+- [`S9E4E0.C`](#s9e4e0c): 21 routines, 15 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -6622,15 +6622,15 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   WIZARDS.EXE 0x85BF7  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`FUN_1FC38`](#fun_1fc38), [`FUN_767A0`](#fun_767a0), [`FUN_85B59`](#fun_85b59), [`FUN_CF622`](#fun_cf622), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Time`](#mark_time), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y) and 4 more.  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_86989"></a>**`FUN_86989`**: Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, Clear_Figures_Hit).  
+- <a id="fun_86989"></a>**`FUN_86989`**: Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (Start_Battle_Unit_Hit_Animation, Clear_Figures_Hit).  
   `void far FUN_86989(int unit, int target, int arg, int x, int y)`  
   WIZARDS.EXE 0x86989  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_9EE85`](#fun_9ee85), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_9AD04`](#fun_9ad04).
-- <a id="fun_86e69"></a>**`FUN_86E69`**: Calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.  
+- <a id="fun_86e69"></a>**`FUN_86E69`**: Calls Start_Battle_Unit_Hit_Animation on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.  
   `void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)`  
   WIZARDS.EXE 0x86E69  
-  Calls [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_767A0`](#fun_767a0), [`FUN_9ECB2`](#fun_9ecb2), [`FUN_9EE85`](#fun_9ee85), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_767A0`](#fun_767a0), [`FUN_9ECB2`](#fun_9ecb2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_9AD04`](#fun_9ad04).
 - <a id="fun_87036"></a>**`FUN_87036`**: Works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].  
   `int far FUN_87036(int spell, int unit, int *out, int strength)`  
@@ -7266,7 +7266,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face), [`FUN_B990D`](#fun_b990d), [`Get_City_Loot_Gold`](#get_city_loot_gold) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9FACE`](#fun_9face), [`FUN_B990D`](#fun_b990d), [`Get_City_Loot_Gold`](#get_city_loot_gold) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
@@ -7349,12 +7349,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9EDAA  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_87036`](#fun_87036).  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_99292`](#fun_99292).
-- <a id="fun_9ee85"></a>**`FUN_9EE85`**: Sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most f_0D, 0 if value <= 0), filling figure_hit_frames[20] with Roll_Die(4) - 1.  
-  `void far FUN_9EE85(int unit, int value)`  
+- <a id="start_battle_unit_hit_animation"></a>**`Start_Battle_Unit_Hit_Animation`**: Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in Hit Points per figure rounded up (at most its figures), its hit severity half the damage per figure (1-5 if hit).  
+  `void far Start_Battle_Unit_Hit_Animation(int unit, int damage)`  
   WIZARDS.EXE 0x9EE85  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69).
-- <a id="clear_figures_hit"></a>**`Clear_Figures_Hit`**: Clears a battle unit's figures hit and hit severity once its damage has been shown (FUN_9EE85 sets them).  
+- <a id="clear_figures_hit"></a>**`Clear_Figures_Hit`**: Clears a battle unit's figures hit and hit severity once its damage has been shown (Start_Battle_Unit_Hit_Animation sets them).  
   `void far Clear_Figures_Hit(int unit)`  
   WIZARDS.EXE 0x9EFB5  
   Called by [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69).
@@ -7374,18 +7374,18 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Calculate_Battle_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x9F12D  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04).
-- <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner 5's units if uni  
+- <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner   
   `void far FUN_9F3E7(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
-  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_44927`](#fun_44927), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
+  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_44927`](#fun_44927), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`FUN_9FACE`](#fun_9face), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 - <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
   `int far Computer_Should_Flee_Combat(int player)`  
   WIZARDS.EXE 0x9F7B8  
   Calls [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`Check_Combat_End`](#check_combat_end).
-- <a id="fun_9f89b"></a>**`FUN_9F89B`**: Returns 1 if Roll_Die(100) <= a chance for the wizard against a city_list record (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 + field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.  
-  `int far FUN_9F89B(int wizard, int city)`  
+- <a id="computer_should_raze_city"></a>**`Computer_Should_Raze_City`**: Returns 1 if a computer wizard razes a city it has conquered, rolling a percent chance set by its personality, fewer than 3 battle units left and its units against the old owner's on the city's landmass; never a neutral city.  
+  `int far Computer_Should_Raze_City(int wizard, int city)`  
   WIZARDS.EXE 0x9F89B  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).

@@ -408,7 +408,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
  * Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and
  * caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it
  * to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit
- * (FUN_9EE85, Clear_Figures_Hit).
+ * (Start_Battle_Unit_Hit_Animation, Clear_Figures_Hit).
  */
 void far FUN_86989(int unit, int target, int arg, int x, int y)
 {
@@ -518,7 +518,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
             missile_frame = 4;
             g_7084 = 4;
             if (target != 99)
-                FUN_9EE85(target, arg);
+                Start_Battle_Unit_Hit_Animation(target, arg);
         } else {
             missile_frame = (missile_frame + 1) % 3;
             g_7084 = (g_7084 + 1) % 3;
@@ -539,7 +539,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
 }
 
 /*
- * Calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
+ * Calls Start_Battle_Unit_Hit_Animation on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
  * square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and
  * FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
  * movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
@@ -554,9 +554,9 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         count = 5;
     else
         count = 1;
-    FUN_9EE85(unit, arg);
+    Start_Battle_Unit_Hit_Animation(unit, arg);
     if (target != 99) {
-        FUN_9EE85(target, arg2);
+        Start_Battle_Unit_Hit_Animation(target, arg2);
         battle_units[target].melee_animation = 2;
         battle_units[target].facing_x = battle_units[unit].x;
         battle_units[target].facing_y = battle_units[unit].y;

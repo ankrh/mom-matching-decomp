@@ -331,42 +331,39 @@ void far FUN_9EDAA(int unit)
         Apply_Battle_Unit_Damage(unit, buf);
     }
 }
-/*
- * Sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D is 0, at
- * most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most f_0D, 0 if
- * value <= 0), filling figure_hit_frames[20] with Roll_Die(4) - 1.
- */
-void far FUN_9EE85(int unit, int value)
+/* Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in
+   Hit Points per figure rounded up (at most its figures), its hit severity half the damage per figure (1-5 if hit). */
+void far Start_Battle_Unit_Hit_Animation(int unit, int damage)
 {
-    int rate;
-    int count;
+    int hit_severity;
+    int figures_hit;
     int i;
 
-    count = 0;
+    figures_hit = 0;
     if (battle_units[unit].figures == 0) {
-        rate = 3;
+        hit_severity = 3;
     } else {
-        rate = (value + battle_units[unit].figures / 2) / (battle_units[unit].figures * 2);
+        hit_severity = (damage + battle_units[unit].figures / 2) / (battle_units[unit].figures * 2);
     }
-    if (rate > 5) {
-        rate = 5;
+    if (hit_severity > 5) {
+        hit_severity = 5;
     }
-    if (value > 0 && rate == 0) {
-        rate = 1;
+    if (damage > 0 && hit_severity == 0) {
+        hit_severity = 1;
     }
-    if (value > 0) {
-        count = (value + battle_units[unit].hit_points - 1) / battle_units[unit].hit_points;
-        if (battle_units[unit].figures < count) {
-            count = battle_units[unit].figures;
+    if (damage > 0) {
+        figures_hit = (damage + battle_units[unit].hit_points - 1) / battle_units[unit].hit_points;
+        if (battle_units[unit].figures < figures_hit) {
+            figures_hit = battle_units[unit].figures;
         }
     }
     for (i = 0; i < 20; i++) {
         figure_hit_frames[i] = Roll_Die(4) - 1;
     }
-    battle_units[unit].figures_hit = count;
-    battle_units[unit].hit_severity = rate;
+    battle_units[unit].figures_hit = figures_hit;
+    battle_units[unit].hit_severity = hit_severity;
 }
-/* Clears a battle unit's figures hit and hit severity once its damage has been shown (FUN_9EE85 sets them). */
+/* Clears a battle unit's figures hit and hit severity once its damage has been shown (Start_Battle_Unit_Hit_Animation sets them). */
 void far Clear_Figures_Hit(int unit)
 {
     battle_units[unit].figures_hit = 0;
@@ -490,7 +487,7 @@ int far Calculate_Battle_Unit_Movement(int unit)
 /*
  * Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
  * f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you
- * wish to completely destroy this city?" refused or FUN_9F89B) the new owner gains f_13 - 2, else
+ * wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else
  * loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner 5's
  * units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
  */
@@ -528,7 +525,7 @@ void far FUN_9F3E7(int count, int *units)
                 }
             }
         } else if (attacker < num_players) {
-            city_razed = FUN_9F89B(attacker, combat_target_idx);
+            city_razed = Computer_Should_Raze_City(attacker, combat_target_idx);
         }
     }
     if (city_razed == 0) {
@@ -638,19 +635,16 @@ int far Computer_Should_Flee_Combat(int player)
     }
     return 0;
 }
-/*
- * Returns 1 if Roll_Die(100) <= a chance for the wizard against a city_list record (0 if field
- * 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 + field
- * 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list
- * records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
- */
-int far FUN_9F89B(int wizard, int city)
+/* Returns 1 if a computer wizard razes a city it has conquered, rolling a percent chance set by its
+   personality, fewer than 3 battle units left and its units against the old owner's on the city's landmass;
+   never a neutral city. */
+int far Computer_Should_Raze_City(int wizard, int city)
 {
     int i;
-    int count;
-    int terrain;
-    int ours;
-    int theirs;
+    int num_active_units;
+    int landmass;
+    int own_units;
+    int enemy_units;
     int chance;
 
     chance = 0;
@@ -658,56 +652,57 @@ int far FUN_9F89B(int wizard, int city)
         return 0;
     }
     switch (wizard_records[wizard].personality) {
-    case 0:
+    case 0:  /* Maniacal */
         chance += 25;
         break;
-    case 1:
+    case 1:  /* Ruthless */
         chance += 10;
         break;
-    case 2:
+    case 2:  /* Aggressive: no change; the empty statement is needed for the bytes */
         if (0) {
             chance += 0;
         }
-    case 3:
+    case 3:  /* Chaotic */
         break;
-    case 4:
+    case 4:  /* Lawful: only if its hidden relation to the old owner is not 0 */
         if (wizard_records[wizard].hidden_relations[city_list[city].owner]) {
             chance += 25;
         } else {
             chance -= 200;
         }
         break;
-    case 5:
+    case 5:  /* Peaceful */
         chance -= 200;
         break;
     }
-    count = 0;
+    num_active_units = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
-            count++;
+            num_active_units++;
         }
     }
-    if (count < 3) {
+    if (num_active_units < 3) {
         chance += 10;
     }
-    terrain = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
-    ours = 0;
-    theirs = 0;
+    landmass = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
+    own_units = 0;
+    enemy_units = 0;
     for (i = 0; i < unit_count; i++) {
-        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
             if (unit_list[i].owner == wizard) {
-                ours++;
+                own_units++;
             } else if (unit_list[i].owner == city_list[city].owner) {
-                theirs++;
+                enemy_units++;
             }
         }
     }
-    if (theirs == 0) {
+    /* the old owner has no units left on the landmass */
+    if (enemy_units == 0) {
         chance -= 200;
     } else {
-        chance += ours * 50 / theirs - 50;
+        chance += own_units * 50 / enemy_units - 50;
     }
-    if (wizard_records[wizard].personality == 3 && chance < 10) {
+    if (wizard_records[wizard].personality == 3 && chance < 10) {  /* Chaotic: at least 10% */
         chance = 10;
     }
     if (Roll_Die(100) <= chance) {
