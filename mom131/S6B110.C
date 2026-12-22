@@ -164,7 +164,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Show_Back_Page();
     computer_side_moved = 0;
     if (combat_defender == computer_side) {
-        FUN_7464F(combat_defender);
+        AI_Cast_Then_Take_Combat_Turn(combat_defender);
         Start_Combat_Turn();
         computer_side_moved = 1;
     }
@@ -196,12 +196,12 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 auto_combat = 0;
                 computer_side_moved = 0;
                 g_C79C = 1;
-                FUN_74699();
+                End_Combat_Turn();
                 End_Auto_Combat();
                 g_C79C = 1;
                 units_immobilized = 0;
             } else {
-                FUN_74699();
+                End_Combat_Turn();
             }
             winner = Check_Combat_End();
             if (winner != -1) {
@@ -239,7 +239,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 no_unit_can_move = 0;
                 Clear_Controls();
                 key = 0;
-                FUN_7464F(human_side);
+                AI_Cast_Then_Take_Combat_Turn(human_side);
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
@@ -492,7 +492,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (done == 0 && no_unit_can_move == 1 && units_immobilized == 0) {
                 no_unit_can_move = 0;
-                FUN_74699();
+                End_Combat_Turn();
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 key = -1;

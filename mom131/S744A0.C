@@ -1,10 +1,6 @@
 /* Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell,
    Summon Demons or Caster); else 0.
    Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
-   FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if
-   Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and AI_Take_Combat_Turn(idx).
-   FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
-   computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
    (under 9); else 0.
@@ -83,23 +79,30 @@ int far Side_With_Greater_Leadership(void)
     return combat_defender;
 }
 
-void far FUN_7464F(int player_idx)
+/* Plays the player's side's combat turn for the computer: its wizard may cast a combat spell (not the
+   human's on Auto), then, while the combat goes on, its units act. */
+void far AI_Cast_Then_Take_Combat_Turn(int player)
 {
-    int r;
+    int winner;
 
-    if (player_idx == human_side) {
+    if (player == human_side) {
+        /* empty branch: the compiler needs it for the bytes */
     } else
-        ((int (far *)(int, int, int, int))Cast_Combat_Spell)(player_idx + 20, combat_x, combat_y, combat_plane);
-    r = Check_Combat_End();
-    if (r == -1) {
+        /* the call passes the combat square too, which Cast_Combat_Spell does not take */
+        ((int (far *)(int, int, int, int))Cast_Combat_Spell)(player + 20, combat_x, combat_y, combat_plane);
+    winner = Check_Combat_End();
+    if (winner == -1) {
         List_Combat_Enchantment_Icons();
-        AI_Take_Combat_Turn(player_idx);
+        AI_Take_Combat_Turn(player);
     }
 }
 
-void far FUN_74699(void)
+/* Ends the combat turn when the human's side has moved: the computer's side moves if it has not yet,
+   then, while the combat goes on, the next turn starts, a computer defender moves first, and on Auto the
+   computer moves the human's side too. */
+void far End_Combat_Turn(void)
 {
-    int r;
+    int winner;
 
     mouse_battle_unit = -1;
     active_tile_shown = 0;
@@ -109,18 +112,18 @@ void far FUN_74699(void)
     if (computer_side_moved == 0) {
         active_tile_shown = 0;
         mouse_tile_shown = 0;
-        FUN_7464F(computer_side);
+        AI_Cast_Then_Take_Combat_Turn(computer_side);
     }
-    r = Check_Combat_End();
-    if (r == -1) {
+    winner = Check_Combat_End();
+    if (winner == -1) {
         Start_Combat_Turn();
         if (combat_defender == computer_side) {
-            FUN_7464F(combat_defender);
+            AI_Cast_Then_Take_Combat_Turn(combat_defender);
             computer_side_moved = 1;
         }
         combat_turn_started = 1;
         if (auto_combat == 1)
-            FUN_7464F(human_side);
+            AI_Cast_Then_Take_Combat_Turn(human_side);
     }
 }
 

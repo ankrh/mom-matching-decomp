@@ -221,7 +221,7 @@
     "S72D60.C": ["FUN_72D60", "Create_Lair_Guards", "Attack_Lair", "FUN_73718", "Provoke_Hostility", "Show_Combat_Square_Briefly"],
     "S73940.C": ["Cut_Group_Path", "Find_Enemy_City_At", "Find_City_On_Square", "Listed_Units_Moves", "Spell_Ward_Bars_Group", "Find_Barring_Spell_Wards",
       "Show_Spell_Ward_Warning", "Draw_Half_Moves"],
-    "S744A0.C": ["List_Combat_Enchantment_Icons", "Battle_Unit_Can_Cast_Spells", "Side_With_Greater_Leadership", "FUN_7464F", "FUN_74699", "Resolve_Fleeing_Units",
+    "S744A0.C": ["List_Combat_Enchantment_Icons", "Battle_Unit_Can_Cast_Spells", "Side_With_Greater_Leadership", "AI_Cast_Then_Take_Combat_Turn", "End_Combat_Turn", "Resolve_Fleeing_Units",
       "Find_Owned_City_At", "Move_Fleeing_Units_To_Square", "Move_Unit_If_Room", "Set_Combat_Move_Cursor", "Get_Ranged_Attack_Cursor", "Add_Combat_Enchantment_Controls", "Get_Move_Kind",
       "Add_Summoned_Battle_Unit", "Load_Summoned_Battle_Unit", "Set_Up_Battle_Units", "Battle_Unit_Has_Flying_Movement", "Battle_Unit_Is_Flying", "Attacker_Can_Reach_Target", "Get_Battle_Unit_Move_Sound",
       "End_Auto_Combat", "Build_Flee_Losses_Message"],
