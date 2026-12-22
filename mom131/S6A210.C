@@ -108,7 +108,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
             FUN_1387D(unit_picture_buf, 0xE9);
         Set_Bitmap_Remap_Flag(unit_picture_buf);
         Get_Figure_Position(count, n, &x, &y);
-        FUN_152D2(p1 + x, p2 + y, unit_picture_buf);
+        Draw_Bitmap(p1 + x, p2 + y, unit_picture_buf);
     }
     Step_Unit_Glow();
 }

@@ -103,7 +103,7 @@ int far FUN_M499B0(void)
             credits_scroll_y = 0x5F;
         }
     }
-    FUN_1530B(0x55, 0x23, credits_bitmap);
+    Draw_Bitmap_Clipped(0x55, 0x23, credits_bitmap);
     Reset_Window();
 }
 

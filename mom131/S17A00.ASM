@@ -2,7 +2,7 @@
 ; Whole-degree trigonometry by table (Vector_Angle the angle of a vector, Scale_By_Cosine and Scale_By_Sine
 ; a length times its cosine and sine), and the drawing of a bitmap mapped onto a four-sided shape
 ; on the off-screen page of the unchained 256-colour screen (Draw_Quad_Strip, and Draw_Quad_Remap_Strip, which
-; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for FUN_13E7D.
+; also draws colours E8h-FFh as remaps of the pixels beneath, for remap pictures), for Draw_Bitmap_Quad.
 
         INCLUDE HARDWARE.INC
 

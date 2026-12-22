@@ -541,7 +541,7 @@ void far FUN_7A50E(int unit)
     FUN_7B90E(f60);
     for (i = 0; i < count; i++) {
         Get_Combat_Figure_Position(frames, i, &x, &y);
-        FUN_15438(x, y - 4, unit_figures_picture, work_picture_buf);
+        Draw_Bitmap_To_Bitmap(x, y - 4, unit_figures_picture, work_picture_buf);
     }
 }
 

@@ -497,7 +497,7 @@ int far FUN_ACA3D(register int a)
                     Set_Draw_To_Back_Page();
                     FUN_44927();
                     Dissolve_Bitmap(h, i);
-                    FUN_152D2(sx, sy, h);
+                    Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
                     FUN_06DC3();
                 }
@@ -535,7 +535,7 @@ int far FUN_ACA3D(register int a)
                     Reset_Map_Draw();
                     FUN_44927();
                     Dissolve_Bitmap(h, i);
-                    FUN_152D2(sx, sy, h);
+                    Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
                     FUN_06DC3();
                 }
@@ -547,7 +547,7 @@ int far FUN_ACA3D(register int a)
                     Reset_Map_Draw();
                     FUN_44927();
                     Dissolve_Bitmap(h, i);
-                    FUN_152D2(sx, sy, h);
+                    Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
                     FUN_06DC3();
                 }
@@ -587,7 +587,7 @@ int far FUN_ACA3D(register int a)
                 Reset_Map_Draw();
                 FUN_44927();
                 Dissolve_Bitmap(h, i);
-                FUN_152D2(sx, sy, h);
+                Draw_Bitmap(sx, sy, h);
                 Apply_Palette();
                 FUN_06DC3();
             }

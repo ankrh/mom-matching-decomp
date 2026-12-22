@@ -140,8 +140,8 @@ void far FUN_B4D64(void)
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     FUN_13BBB(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
-    FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
-    FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
+    Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
+    Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     Reset_Window();
 }
@@ -264,8 +264,8 @@ void far FUN_B525C(void)
     }
     FUN_13BBB(g_CA40, work_picture_buf2);
     Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
-    FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
-    FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
+    Draw_Bitmap_Clipped(x + animation_frame + 8, y + 0x17, work_picture_buf2);
+    Draw_Bitmap_Clipped(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
     Reset_Window();
 }
@@ -655,7 +655,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
                 ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
                 Draw_String_To_Bitmap(3, 2, name, work_picture_buf2);
                 Scale_Bitmap(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
-                FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
+                Draw_Bitmap(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
             }
         }
         Reset_Window();
@@ -724,7 +724,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
             if ((i - 11) * 10 < 100) {
                 Dissolve_Bitmap(work_picture_buf1, (i - 11) * 10);
             }
-            FUN_152D2(x2, y2, work_picture_buf1);
+            Draw_Bitmap(x2, y2, work_picture_buf1);
         }
         FUN_13913(x2 - 4, y2 - 0xC, spell_animation);
         FUN_06DC3();

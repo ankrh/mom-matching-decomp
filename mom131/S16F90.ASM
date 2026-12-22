@@ -511,7 +511,7 @@ bmp_skip        EQU     <word ptr [bp+12h]>     ; bitmap bytes from a column's l
 ; rows ([bp+10h]) pixels, from offset start ([bp+0Ah]) in the bitmap, skipping skip ([bp+12h])
 ; bitmap bytes after each column, so that a clipped part of the bitmap can be drawn. Colour 0
 ; is transparent. A bitmap with the remap flag goes to Draw_Remap_Bitmap_Part, which also draws colours
-; PIC_REMAP and up as remaps. FUN_152D2 calls it for a whole bitmap, FUN_1530B clips one and
+; PIC_REMAP and up as remaps. Draw_Bitmap calls it for a whole bitmap, Draw_Bitmap_Clipped clips one and
 ; calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
@@ -786,7 +786,7 @@ _Draw_Remap_Bitmap_Part ENDP
 ; Game logic (no hardware). Copies part of bitmap src ([bp+0Ch], a segment) onto bitmap dst
 ; ([bp+8]), colour 0 transparent: columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from
 ; offset src_off ([bp+0Ah]) to offset dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and
-; dst_skip ([bp+0Eh]) bytes to the next column of each. FUN_15438 clips and calls it.
+; dst_skip ([bp+0Eh]) bytes to the next column of each. Draw_Bitmap_To_Bitmap clips and calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
 ; DS. Expects the direction flag clear.
@@ -845,7 +845,7 @@ _Copy_Bitmap_Part ENDP
 ; Game logic (no hardware). Takes the same arguments as FUN_1735A: dst ([bp+8]) and src
 ; ([bp+0Ch]) are segments; columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from offset
 ; src_off ([bp+0Ah]) and dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and dst_skip
-; ([bp+0Eh]) bytes to the next column of each. FUN_155A0 clips and calls it.
+; ([bp+0Eh]) bytes to the next column of each. Mask_Bitmap clips and calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Flip_Bitmap_Horizontally PROC FAR
@@ -898,7 +898,7 @@ _Flip_Bitmap_Horizontally ENDP
 ; Game logic (no hardware). Bitmap ([bp+6], a segment), from (low byte of [bp+8]), to (low
 ; byte of [bp+0Ah]).
 ;
-; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6]. FUN_1576E and FUN_15896
+; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6]. Clear_Bitmap_Outside_Rectangle and Clear_Bitmap_Rectangle
 ; clear parts of a bitmap with it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.

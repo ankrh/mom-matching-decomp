@@ -301,7 +301,7 @@ void far FUN_D612C(void)
         if (combat_draw_entries[n].kind == 1) {
             if (combat_draw_entries[n].hit_severity != 0) {
                 if (combat_draw_entries[n].hit_frame != 3) {
-                    FUN_1530B(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+                    Draw_Bitmap_Clipped(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                               figure_pictures[combat_draw_entries[n].picture]);
                     if (combat_draw_entries[n].hit_frame >= 0) {
                         FUN_13D2C(hit_pictures[combat_draw_entries[n].hit_severity], combat_draw_entries[n].hit_frame);
@@ -312,7 +312,7 @@ void far FUN_D612C(void)
                     }
                 }
             } else {
-                FUN_1530B(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
+                Draw_Bitmap_Clipped(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
                           figure_pictures[combat_draw_entries[n].picture]);
             }
         } else if (combat_draw_entries[n].kind == 0) {

@@ -387,29 +387,29 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 if (limit >= val) {
                     if (spell_data[abs(unit)].type == 11) {
                         w = Get_String_Width("Special");
-                        FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
+                        Clear_Bitmap_Rectangle(9, i * 22 + 7, w + 12, i * 22 + 12, color);
                         Draw_String_To_Bitmap(9, i * 22 + 7, "Special", color);
                     } else {
                         w = Get_String_Width("Instant");
-                        FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
+                        Clear_Bitmap_Rectangle(9, i * 22 + 7, w + 12, i * 22 + 12, color);
                         Draw_String_To_Bitmap(9, i * 22 + 7, "Instant", color);
                     }
                 }
-                FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
-                FUN_15438(1, i * 22 + 7, color, realm_bar_pictures[spell_data[abs(unit)].realm]);
+                Clear_Bitmap_Rectangle(0, i * 22 + 7, 8, i * 22 + 12, color);
+                Draw_Bitmap_To_Bitmap(1, i * 22 + 7, color, realm_bar_pictures[spell_data[abs(unit)].realm]);
             } else {
                 if (bars < 20) {
-                    FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
                 } else {
-                    FUN_15896(0, i * 22 + 7, 0x79, i * 22 + 12, color);
-                    FUN_15896(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 7, 0x79, i * 22 + 12, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
                 }
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
-                        FUN_15438(j * 6 + 1, i * 22 + 7, color,
+                        Draw_Bitmap_To_Bitmap(j * 6 + 1, i * 22 + 7, color,
                                   realm_bar_pictures[spell_data[abs(unit)].realm]);
                     else
-                        FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
+                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, i * 22 + 13, color,
                                   realm_bar_pictures[spell_data[abs(unit)].realm]);
                 }
             }
@@ -424,7 +424,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             Set_Font_Colors(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
-            FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
+            Clear_Bitmap_Rectangle(0, i * 22, w + 3, i * 22 + 5, color);
             Draw_String_To_Bitmap(0, i * 22, name, color);
             val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
             if (val < 0)
@@ -435,10 +435,10 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                 itoa(val, num, 10);
             strcat(num, " MP");
             w = Get_String_Width(num);
-            FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
+            Clear_Bitmap_Rectangle(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             Draw_String_Right_To_Bitmap(0x79, i * 22, num, color);
         } else {
-            FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
+            Clear_Bitmap_Rectangle(0, i * 22, 0x79, i * 22 + 17, color);
         }
     }
 }
@@ -506,17 +506,17 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                     marks[j] = 0x1A;
             } else {
                 if (bars < 20) {
-                    FUN_15896(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 7, bars * 6 + 3, i * 22 + 12, color);
                 } else {
-                    FUN_15896(0, i * 22 + 7, 0x79, i * 22 + 12, color);
-                    FUN_15896(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 7, 0x79, i * 22 + 12, color);
+                    Clear_Bitmap_Rectangle(0, i * 22 + 13, (bars - 20) * 6 + 3, i * 22 + 19, color);
                 }
                 for (j = 0; j < bars; j++) {
                     if (j < 20)
-                        FUN_15438(j * 6 + 1, i * 22 + 7, color,
+                        Draw_Bitmap_To_Bitmap(j * 6 + 1, i * 22 + 7, color,
                                   realm_bar_pictures[spell_data[abs(unit)].realm]);
                     else
-                        FUN_15438(j % 20 * 6 + 1, i * 22 + 13, color,
+                        Draw_Bitmap_To_Bitmap(j % 20 * 6 + 1, i * 22 + 13, color,
                                   realm_bar_pictures[spell_data[abs(unit)].realm]);
                 }
                 marks[0] = 0xB8;
@@ -526,7 +526,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
             Set_Font_Colors(1, marks);
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
-            FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
+            Clear_Bitmap_Rectangle(0, i * 22, w + 3, i * 22 + 5, color);
             Draw_String_To_Bitmap(0, i * 22, name, color);
             if (val == 0) {
                 strcpy(num, "?");
@@ -537,10 +537,10 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                 strcat(num, " MP");
             }
             w = Get_String_Width(num);
-            FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
+            Clear_Bitmap_Rectangle(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
             Draw_String_Right_To_Bitmap(0x78, i * 22, num, color);
         } else {
-            FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
+            Clear_Bitmap_Rectangle(0, i * 22, 0x79, i * 22 + 17, color);
         }
     }
 }
@@ -573,7 +573,7 @@ void far FUN_921A7(int px, int y)
             FUN_13913(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
     FUN_917E0(spell_book_pages[cur_spell_book_page], color);
-    FUN_152D2(x + 0x10, y + 0x15, color);
+    Draw_Bitmap(x + 0x10, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
@@ -581,7 +581,7 @@ void far FUN_921A7(int px, int y)
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(spell_book_page_picture, color);
     FUN_917E0(spell_book_pages[cur_spell_book_page + 1], color);
-    FUN_152D2(x + 0x94, y + 0x15, color);
+    Draw_Bitmap(x + 0x94, y + 0x15, color);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
@@ -606,7 +606,7 @@ void far FUN_923B5(int px, int y, int p)
             FUN_13913(x + 0x102, y + 4, realm_bar_segment_pictures[10]);
     }
     FUN_91CB6(spell_book_pages[cur_spell_book_page], work_picture_buf1, p);
-    FUN_152D2(x + 0x10, y + 0x15, work_picture_buf1);
+    Draw_Bitmap(x + 0x10, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
@@ -614,7 +614,7 @@ void far FUN_923B5(int px, int y, int p)
     Draw_String_Centered(x + 0x46, y + 6, spell_book_pages[cur_spell_book_page].title);
     FUN_13BBB(spell_book_page_picture, work_picture_buf1);
     FUN_91CB6(spell_book_pages[cur_spell_book_page + 1], work_picture_buf1, p);
-    FUN_152D2(x + 0x94, y + 0x15, work_picture_buf1);
+    Draw_Bitmap(x + 0x94, y + 0x15, work_picture_buf1);
     marks[0] = 0x35;
     for (i = 1; i < 5; i++)
         marks[i] = 0x2E;
@@ -667,7 +667,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_917E0(spell_book_pages[n], color);
         else
             FUN_91CB6(spell_book_pages[n], color, p);
-        FUN_152D2(x + 0x10, y + 0x15, color);
+        Draw_Bitmap(x + 0x10, y + 0x15, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
@@ -680,7 +680,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_917E0(spell_book_pages[n], color);
         else
             FUN_91CB6(spell_book_pages[n], color, p);
-        FUN_152D2(x + 0x94, y + 0x15, color);
+        Draw_Bitmap(x + 0x94, y + 0x15, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
@@ -703,7 +703,7 @@ void far FUN_92548(int dir, int mode, int p)
         else
             FUN_91CB6(spell_book_pages[n], color, p);
         FUN_13176(0x7A, 0xAF, color2);
-        FUN_15438(0, 0x30, color2, color);
+        Draw_Bitmap_To_Bitmap(0, 0x30, color2, color);
         marks[0] = 0x35;
         for (j = 1; j < 5; j++)
             marks[j] = 0x2E;
@@ -720,7 +720,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_131FA(0x21, -0x13, 0x28, -0x13, color2);
             FUN_131FA(0x29, -0x12, 0x3E, -0xD, color2);
             FUN_131FA(0x3F, -0xC, 0x65, 5, color2);
-            FUN_1530B(x + 0x94, y - 0x1C, color2);
+            Draw_Bitmap_Clipped(x + 0x94, y - 0x1C, color2);
         }
         if ((dir == 1 && k == 1) || (dir == 0 && k == 2)) {
             FUN_131FA(0, 0, 5, -8, color2);
@@ -730,7 +730,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_131FA(0x27, -0x1D, 0x31, -0x1B, color2);
             FUN_131FA(0x32, -0x1A, 0x3D, -0x15, color2);
             FUN_131FA(0x3E, -0x14, 0x46, -0xC, color2);
-            FUN_1530B(x + 0x94, y - 0x1E, color2);
+            Draw_Bitmap_Clipped(x + 0x94, y - 0x1E, color2);
         }
         if ((dir == 1 && k == 2) || (dir == 0 && k == 1)) {
             FUN_131FA(0, -0x10, 9, -0x19, color2);
@@ -740,7 +740,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_131FA(0x29, -0x1D, 0x34, -0x19, color2);
             FUN_131FA(0x35, -0x18, 0x3F, -0xE, color2);
             FUN_131FA(0x40, -0xC, 0x46, 0, color2);
-            FUN_1530B(x + 0x47, y - 0x1C, color2);
+            Draw_Bitmap_Clipped(x + 0x47, y - 0x1C, color2);
         }
         if ((dir == 1 && k == 3) || (dir == 0 && k == 0)) {
             FUN_131FA(0, 0, 0x1F, -0x10, color2);
@@ -749,7 +749,7 @@ void far FUN_92548(int dir, int mode, int p)
             FUN_131FA(0x45, -0x1B, 0x52, -0x17, color2);
             FUN_131FA(0x53, -0x17, 0x5C, -0x12, color2);
             FUN_131FA(0x5D, -0x12, 0x65, -0xA, color2);
-            FUN_1530B(x + 0x23, y - 0x16, color2);
+            Draw_Bitmap_Clipped(x + 0x23, y - 0x16, color2);
         }
         FUN_06DC3();
     }

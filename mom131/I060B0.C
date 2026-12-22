@@ -373,7 +373,7 @@ void far FUN_I0676A(void)
     Draw_String_Centered(85, 23, text);
     Far_Copy(shown_item_name, &item_data[cur_item], 50);
     FUN_I08EAD(item_picture_buf);
-    FUN_152D2(6, 5, item_picture_buf);
+    Draw_Bitmap(6, 5, item_picture_buf);
     Step_Item_Glow();
 }
 
@@ -1081,7 +1081,7 @@ void far FUN_I08EAD(int p1)
     register int category;
     FUN_13BBB(itemmake_item_pictures[shown_item_picture], work_picture_buf);
     FUN_13176(19, 19, p1);
-    FUN_15438(2, 2, p1, work_picture_buf);
+    Draw_Bitmap_To_Bitmap(2, 2, p1, work_picture_buf);
     flags = shown_item_powers;
     category = -1;
     if (flags != 0) {

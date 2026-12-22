@@ -209,7 +209,7 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     int x, y;
     color = 13;
     Reset_Window();
-    FUN_152D2(p1, p2, minimap_picture);
+    Draw_Bitmap(p1, p2, minimap_picture);
     x = p3 / 2;
     y = p4 / 2;
     x -= 6;

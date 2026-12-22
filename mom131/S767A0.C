@@ -204,7 +204,7 @@ void far FUN_76D57(void)
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
         Set_Bitmap_Remap_Flag(work_picture_buf);
-        FUN_152D2(x, y, work_picture_buf);
+        Draw_Bitmap(x, y, work_picture_buf);
         FUN_77379();
         colors[0] = 0xE3;
         colors[1] = 0xF3;
@@ -231,7 +231,7 @@ void far FUN_76D57(void)
         Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
-        FUN_1530B(x, y, work_picture_buf);
+        Draw_Bitmap_Clipped(x, y, work_picture_buf);
         colors[0] = 0xE3;
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);

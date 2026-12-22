@@ -197,7 +197,7 @@ void far FUN_57E31(void)
             for (j = 0; j < 3; j++) {
                 if (hero->items[j] > -1) {
                     FUN_61AD4(hero->items[j], hero_items_picture_buf);
-                    FUN_152D2(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
+                    Draw_Bitmap(x1 + j * 29 + 40, y1 + 15, hero_items_picture_buf);
                 } else {
                     FUN_13913(x1 + j * 29 + 41, y1 + 17, item_slot_pictures[hero->item_slots[j]]);
                     help_regions[5 + i * 3 + j].help_entry = hero->item_slots[j] + 0x246;
@@ -223,7 +223,7 @@ void far FUN_57E31(void)
             x = hero_items_x + i * 21 + 52;
             y = hero_items_y + 170;
             FUN_61AD4(wizard_records[human_player].vault_items[i], hero_items_picture_buf);
-            FUN_152D2(x, y, hero_items_picture_buf);
+            Draw_Bitmap(x, y, hero_items_picture_buf);
         }
     }
     if (wizard_records[human_player].gold > 19999 || wizard_records[human_player].mana > 19999)
@@ -307,7 +307,7 @@ int far Same_Location_As_Item_Source(int source, int destination)
 void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, hero_items_picture_buf);
-    FUN_1530B(x, y, hero_items_picture_buf);
+    Draw_Bitmap_Clipped(x, y, hero_items_picture_buf);
     Far_String_Copy(text_buf, 0, &item_list[item]);
     Draw_Clipped_String_Centered(x + 12, y + 19, text_buf);
 }

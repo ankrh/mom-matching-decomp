@@ -55,7 +55,7 @@ void far FUN_6179D(void)
     FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
     Advance_Item_Glow();
     FUN_D1F53(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
-    FUN_152D2(x, y, item_popup_picture);
+    Draw_Bitmap(x, y, item_popup_picture);
 }
 
 void far FUN_617FC(int p1, int p2, int p3)
@@ -71,7 +71,7 @@ void far FUN_617FC(int p1, int p2, int p3)
 
     FUN_13BBB(item_popup_background_picture, p2);
     FUN_61AD4(p1, p3);
-    FUN_15438(9, 6, p2, p3);
+    Draw_Bitmap_To_Bitmap(9, 6, p2, p3);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0x2E);
     Set_Font_Space_Width(1);
@@ -95,7 +95,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
     for (i = 0; i < count; i++) {
-        FUN_15438(0xB, i * step + 0x22, p2, p3);
+        Draw_Bitmap_To_Bitmap(0xB, i * step + 0x22, p2, p3);
         Draw_String_To_Bitmap(0x14, y0 + i * step, names[i], p2);
         width = Get_String_Width(names[i]);
         Draw_String_To_Bitmap(width + 0x15, y0 + i * step, values[i], p2);
@@ -135,7 +135,7 @@ void far FUN_61A99(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     FUN_617FC(pending_item, item_popup_picture, hero_items_picture_buf);
-    FUN_152D2(0x32, 0x32, item_popup_picture);
+    Draw_Bitmap(0x32, 0x32, item_popup_picture);
     Advance_Item_Glow();
 }
 
@@ -145,7 +145,7 @@ void far FUN_61AD4(int p1, int p2)
     int category;
     FUN_13BBB(((int *)0x913E)[item_list[p1].picture], work_picture_buf);
     FUN_13176(19, 19, p2);
-    FUN_15438(2, 2, p2, work_picture_buf);
+    Draw_Bitmap_To_Bitmap(2, 2, p2, work_picture_buf);
     flags = item_list[p1].powers;
     category = -1;
     if (flags != 0) {

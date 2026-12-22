@@ -103,7 +103,7 @@ void far FUN_EB900(int entry)
             FUN_13BBB(pics[i], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);
             if (cur < 0xfa) Set_Bitmap_Remap_Flag(pic);
-            FUN_152D2(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
+            Draw_Bitmap(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
         }
         Set_Font_Colors(4, help_title_colors);
         Draw_String(textX + x + 0x12, y + textDy, (char *)help_record);

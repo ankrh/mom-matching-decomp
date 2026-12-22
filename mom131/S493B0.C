@@ -226,7 +226,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     } else {
     }
     Set_Bitmap_Remap_Flag(unit_picture_buf);
-    FUN_152D2(p1 + 1, p2 + 1, unit_picture_buf);
+    Draw_Bitmap(p1 + 1, p2 + 1, unit_picture_buf);
     if (player == human_player && (p4 == 1 || p4 == 0)) {
         colors[0] = 10;
         colors[1] = 15;

@@ -735,7 +735,7 @@ int far FUN_13DE7(int p1)
 /*
  * FUN_13DFC: game logic. Draws bitmap p4 ([bp+0Ch], kept in SI) with its top left corner at
  * screen column p1 ([bp+6]), row p2 ([bp+8]), rotated by angle p3 ([bp+0Ah]) about its centre:
- * FUN_15073 turns the corners, FUN_13E7D draws the quadrilateral. Returns nothing. Changes AX,
+ * Rotate_Box_Corners turns the corners, Draw_Bitmap_Quad draws the quadrilateral. Returns nothing. Changes AX,
  * BX, CX, DX, ES (C convention).
  */
 void far FUN_13DFC(int p1, int p2, int p3, int p4)
@@ -745,609 +745,648 @@ void far FUN_13DFC(int p1, int p2, int p3, int p4)
     picture = p4;
     width = Far_Peek_Word(picture, 0);
     height = Far_Peek_Word(picture, 2);
-    FUN_15073(p3, width, height, &p1, &p2, &a, &b, &c, &d, &e, &f);
-    FUN_13E7D(p1, p2, a, b, c, d, e, f, picture, height, width);
+    Rotate_Box_Corners(p3, width, height, &p1, &p2, &a, &b, &c, &d, &e, &f);
+    Draw_Bitmap_Quad(p1, p2, a, b, c, d, e, f, picture, height, width);
 }
 
 /*
- * FUN_13E7D: game logic. Draws bitmap p9 ([bp+16h]), of height p10 ([bp+18h]) and
- * width p11 ([bp+1Ah]), mapped onto the quadrilateral with corners (p1, p2), (p3, p4), (p5, p6),
- * (p7, p8) ([bp+6] to [bp+14h]; corner 1 takes the bitmap's top left, then clockwise): sorts the
- * corners by x and draws up to three vertical strips between them in 8.8 fixed-point steps,
- * clipped to columns clip_left to clip_right, with Draw_Quad_Strip, or Draw_Quad_Remap_Strip if the bitmap has the remap
- * flag (byte 8). Returns 0 if the quadrilateral lies wholly outside the window clip_left, clip_top to
- * clip_right, clip_bottom; otherwise AX is left from the last strip. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Draw_Bitmap_Quad: draws bitmap mapped onto the four-sided shape with corners (x1, y1) to (x4, y4),
+ * clockwise from the bitmap's top left, in up to three vertical strips (Draw_Quad_Strip, or
+ * Draw_Quad_Remap_Strip for a remap bitmap), clipped to columns clip_left to clip_right.
+ * Returns 0 if the shape lies wholly outside the window; otherwise nothing.
  */
-int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9,
-                  unsigned p10, unsigned p11)
+int far Draw_Bitmap_Quad(int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4, unsigned bitmap,
+                  unsigned bitmap_height, unsigned bitmap_width)
 {
     int i, j;
-    unsigned x[4], y[4];
-    int k[4];
-    int col, row, dstep, dstepi, ymin, ymax, dfrac, drow, u0, ub, u, ua, v0, v, va, w, wb;
-    int width;
-    int sa, sb, mono, skip;
-    unsigned h2, h1;
-    int src;
-    register unsigned h;
-    register int t;
+    unsigned corner_x[4], corner_y[4];
+    int corner[4];  /* which corner of the bitmap, 1 to 4, each sorted corner is */
+    int strip_x, strip_y, col_rows_step, col_dst_step, min_y, max_y, col_dst_frac, col_dst_extra,
+        col_src_step, col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+        row_src_extra1, row_src_frac2, row_src_extra2;
+    int columns;
+    int src_extra2, src_extra1, remap, skip_columns;
+    unsigned tall_rows, strip_rows;
+    int src_off;
+    register unsigned height;
+    register int col_src_frac1;
 
-    h = p10;
-    mono = Far_Peek_Byte(p9, 8);
-    x[0] = p1;
-    x[1] = p3;
-    x[2] = p5;
-    x[3] = p7;
-    y[0] = p2;
-    y[1] = p4;
-    y[2] = p6;
-    y[3] = p8;
-    k[0] = 1;
-    k[1] = 2;
-    k[2] = 3;
-    k[3] = 4;
-    ymax = 10000;
-    ymin = 0;
+    height = bitmap_height;
+    remap = Far_Peek_Byte(bitmap, 8);
+    corner_x[0] = x1;
+    corner_x[1] = x2;
+    corner_x[2] = x3;
+    corner_x[3] = x4;
+    corner_y[0] = y1;
+    corner_y[1] = y2;
+    corner_y[2] = y3;
+    corner_y[3] = y4;
+    corner[0] = 1;
+    corner[1] = 2;
+    corner[2] = 3;
+    corner[3] = 4;
+    /* A quirk of the original: the bounds start at 10000 and 0, not the other way round, so
+       the rows never put the shape outside the window. */
+    max_y = 10000;
+    min_y = 0;
+    /* Sort the corners from left to right. */
     for (i = 0; i < 4; i++) {
-        if (y[i] < ymin) ymin = y[i];
-        if (y[i] > ymax) ymax = y[i];
+        if (corner_y[i] < min_y) min_y = corner_y[i];
+        if (corner_y[i] > max_y) max_y = corner_y[i];
         for (j = 0; j < 3; j++) {
-            if (x[j] > x[j + 1]) {
-                Swap_Ints(&x[j], &x[j + 1]);
-                Swap_Ints(&y[j], &y[j + 1]);
-                Swap_Ints(&k[j], &k[j + 1]);
+            if (corner_x[j] > corner_x[j + 1]) {
+                Swap_Ints(&corner_x[j], &corner_x[j + 1]);
+                Swap_Ints(&corner_y[j], &corner_y[j + 1]);
+                Swap_Ints(&corner[j], &corner[j + 1]);
             }
         }
     }
-    if (x[0] > clip_right || x[3] < clip_left || ymin > clip_bottom || ymax < clip_top) return 0;
-    if (x[0] == x[1]) {
-        if (y[0] > y[1]) {
-            Swap_Ints(&x[0], &x[1]);
-            Swap_Ints(&y[0], &y[1]);
-            Swap_Ints(&k[0], &k[1]);
+    if (corner_x[0] > clip_right || corner_x[3] < clip_left || min_y > clip_bottom || max_y < clip_top) return 0;
+    if (corner_x[0] == corner_x[1]) {
+        /* The left edge is upright: one strip, from it to the third corner. */
+        if (corner_y[0] > corner_y[1]) {
+            Swap_Ints(&corner_x[0], &corner_x[1]);
+            Swap_Ints(&corner_y[0], &corner_y[1]);
+            Swap_Ints(&corner[0], &corner[1]);
         }
-        col = x[0];
-        row = y[0];
-        h1 = y[1] - y[0] + 1;
-        dstep = 0;
-        width = x[2] - x[0] + 1;
-        dstepi = 0;
-        dfrac = 0;
-        drow = 0;
-        switch (k[0]) {
+        strip_x = corner_x[0];
+        strip_y = corner_y[0];
+        strip_rows = corner_y[1] - corner_y[0] + 1;
+        col_rows_step = 0;
+        columns = corner_x[2] - corner_x[0] + 1;
+        col_dst_step = 0;
+        col_dst_frac = 0;
+        col_dst_extra = 0;
+        switch (corner[0]) {
         case 1:
-            src = 0;
-            sb = 1;
-            sa = h;
-            t = 0;
-            u = ((long)p11 << 8) / (x[2] - x[0] + 1);
-            v = ((long)h << 8) / (y[1] - y[0] + 1);
-            w = 0;
+            src_off = 0;
+            src_extra1 = 1;
+            src_extra2 = height;
+            col_src_frac1 = 0;
+            col_src_frac2 = ((long)bitmap_width << 8) / (corner_x[2] - corner_x[0] + 1);
+            row_src_frac1 = ((long)height << 8) / (corner_y[1] - corner_y[0] + 1);
+            row_src_frac2 = 0;
             break;
         case 2:
-            src = (p11 - 1) * h;
-            sb = -h;
-            sa = 1;
-            u = ((long)h << 8) / (x[2] - x[0] + 1);
-            t = 0;
-            w = 0;
-            v = ((long)p11 << 8) / (y[1] - y[0] + 1);
+            src_off = (bitmap_width - 1) * height;
+            src_extra1 = -height;
+            src_extra2 = 1;
+            col_src_frac2 = ((long)height << 8) / (corner_x[2] - corner_x[0] + 1);
+            col_src_frac1 = 0;
+            row_src_frac2 = 0;
+            row_src_frac1 = ((long)bitmap_width << 8) / (corner_y[1] - corner_y[0] + 1);
             break;
         case 3:
-            src = p11 * h - 1;
-            sb = -1;
-            sa = -h;
-            u = ((long)p11 << 8) / (x[2] - x[0] + 1);
-            t = 0;
-            w = 0;
-            v = ((long)h << 8) / (y[1] - y[0] + 1);
+            src_off = bitmap_width * height - 1;
+            src_extra1 = -1;
+            src_extra2 = -height;
+            col_src_frac2 = ((long)bitmap_width << 8) / (corner_x[2] - corner_x[0] + 1);
+            col_src_frac1 = 0;
+            row_src_frac2 = 0;
+            row_src_frac1 = ((long)height << 8) / (corner_y[1] - corner_y[0] + 1);
             break;
         case 4:
-            src = h - 1;
-            sb = h;
-            sa = -1;
-            t = 0;
-            u = ((long)h << 8) / (x[2] - x[0] + 1);
-            v = ((long)p11 << 8) / (y[1] - y[0] + 1);
-            w = 0;
+            src_off = height - 1;
+            src_extra1 = height;
+            src_extra2 = -1;
+            col_src_frac1 = 0;
+            col_src_frac2 = ((long)height << 8) / (corner_x[2] - corner_x[0] + 1);
+            row_src_frac1 = ((long)bitmap_width << 8) / (corner_y[1] - corner_y[0] + 1);
+            row_src_frac2 = 0;
             break;
         }
-        u0 = 0;
-        if (t >= 256) {
-            u0 = t / 256 * sb;
-            t = t % 256;
+        /* A step of a whole pixel or more moves into the step's whole part. */
+        col_src_step = 0;
+        if (col_src_frac1 >= 256) {
+            col_src_step = col_src_frac1 / 256 * src_extra1;
+            col_src_frac1 = col_src_frac1 % 256;
         }
-        if (u >= 256) {
-            u0 += u / 256 * sa;
-            u = u % 256;
+        if (col_src_frac2 >= 256) {
+            col_src_step += col_src_frac2 / 256 * src_extra2;
+            col_src_frac2 = col_src_frac2 % 256;
         }
-        v0 = 0;
-        if (v >= 256) {
-            v0 = v / 256 * sb;
-            v = v % 256;
+        row_src_step = 0;
+        if (row_src_frac1 >= 256) {
+            row_src_step = row_src_frac1 / 256 * src_extra1;
+            row_src_frac1 = row_src_frac1 % 256;
         }
-        if (w >= 256) {
-            v0 += w / 256 * sa;
-            w = w % 256;
+        if (row_src_frac2 >= 256) {
+            row_src_step += row_src_frac2 / 256 * src_extra2;
+            row_src_frac2 = row_src_frac2 % 256;
         }
-        if (x[2] >= clip_left && x[0] <= clip_right) {
-            skip = clip_left - x[0] - 1;
-            if (clip_right < x[2]) width = clip_right - x[0] + 1;
-            if (mono == 0)
-                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
-                          u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
+        if (corner_x[2] >= clip_left && corner_x[0] <= clip_right) {
+            skip_columns = clip_left - corner_x[0] - 1;
+            if (clip_right < corner_x[2]) columns = clip_right - corner_x[0] + 1;
+            if (remap == 0)
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          src_extra1, col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1,
+                          row_src_frac2, src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
             else
-                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, sb,
-                          u, sa, v0, v, sb, w, sa, skip, clip_left * 80, (clip_right + 1) * 80);
+                Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          src_extra1, col_src_frac2, src_extra2, row_src_step, row_src_frac1, src_extra1,
+                          row_src_frac2, src_extra2, skip_columns, clip_left * 80, (clip_right + 1) * 80);
         }
     } else {
-        col = x[0];
-        row = y[0];
-        width = x[1] - x[0] + 1;
-        if (y[1] < y[0]) {
-            h2 = (y[2] - y[0]) * (x[1] - x[0]) / (x[2] - x[0]) + y[0] - y[1] + 1;
-            if (h1 < 1) h1 = 1;
+        /* Turned: three strips, from each sorted corner's column to the next. The first widens
+           from one row to tall_rows, the second keeps tall_rows, the third narrows again. */
+        strip_x = corner_x[0];
+        strip_y = corner_y[0];
+        columns = corner_x[1] - corner_x[0] + 1;
+        if (corner_y[1] < corner_y[0]) {
+            tall_rows = (corner_y[2] - corner_y[0]) * (corner_x[1] - corner_x[0]) / (corner_x[2] - corner_x[0])
+                        + corner_y[0] - corner_y[1] + 1;
+            if (strip_rows < 1) strip_rows = 1;  /* not yet set: a slip of the original */
         } else {
-            h2 = (y[0] - y[2]) * (x[1] - x[0]) / (x[2] - x[0]) + y[1] - y[0] + 1;
+            tall_rows = (corner_y[0] - corner_y[2]) * (corner_x[1] - corner_x[0]) / (corner_x[2] - corner_x[0])
+                        + corner_y[1] - corner_y[0] + 1;
         }
-        h1 = 1;
-        dstep = ((h2 - h1) << 8) / (width - 1);
-        drow = -80;
-        if (y[1] < y[2])
-            dfrac = ((y[0] - y[1]) << 8) / (x[1] - x[0]);
+        strip_rows = 1;
+        col_rows_step = ((tall_rows - strip_rows) << 8) / (columns - 1);
+        col_dst_extra = -80;  /* one screen row up */
+        if (corner_y[1] < corner_y[2])
+            col_dst_frac = ((corner_y[0] - corner_y[1]) << 8) / (corner_x[1] - corner_x[0]);
         else
-            dfrac = ((y[0] - y[2]) << 8) / (x[2] - x[0]);
-        if (dfrac < 256) {
-            dstepi = 0;
+            col_dst_frac = ((corner_y[0] - corner_y[2]) << 8) / (corner_x[2] - corner_x[0]);
+        if (col_dst_frac < 256) {
+            col_dst_step = 0;
         } else {
-            dstepi = dfrac / 256 * -80;
-            dfrac = dfrac % 256;
+            col_dst_step = col_dst_frac / 256 * -80;
+            col_dst_frac = col_dst_frac % 256;
         }
-        if (k[0] == 1 || k[0] == 3) {
-            if (y[1] < y[2]) {
-                w = ((long)(p11 - 1) << 8) / (h2 - 1);
-                v = (int)(((long)(h - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
+        if (corner[0] == 1 || corner[0] == 3) {
+            if (corner_y[1] < corner_y[2]) {
+                row_src_frac2 = ((long)(bitmap_width - 1) << 8) / (tall_rows - 1);
+                row_src_frac1 = (int)(((long)(height - 1) << 8) * (corner_x[1] - corner_x[0]) / (tall_rows - 1))
+                                / (long)(corner_x[2] - corner_x[0]);
             } else {
-                w = (int)(((long)(p11 - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
-                v = ((long)(h - 1) << 8) / (h2 - 1);
+                row_src_frac2 = (int)(((long)(bitmap_width - 1) << 8) * (corner_x[1] - corner_x[0]) / (tall_rows - 1))
+                                / (long)(corner_x[2] - corner_x[0]);
+                row_src_frac1 = ((long)(height - 1) << 8) / (tall_rows - 1);
             }
         } else {
-            if (y[1] < y[2]) {
-                w = (int)(((long)(p11 - 1) << 8) * (x[3] - x[2]) / (h2 - 1)) / (long)(x[3] - x[1]);
-                v = ((long)(h - 1) << 8) / (h2 - 1);
+            if (corner_y[1] < corner_y[2]) {
+                row_src_frac2 = (int)(((long)(bitmap_width - 1) << 8) * (corner_x[3] - corner_x[2]) / (tall_rows - 1))
+                                / (long)(corner_x[3] - corner_x[1]);
+                row_src_frac1 = ((long)(height - 1) << 8) / (tall_rows - 1);
             } else {
-                w = ((long)(p11 - 1) << 8) / (h2 - 1);
-                v = (int)(((long)(h - 1) << 8) * (x[1] - x[0]) / (h2 - 1)) / (long)(x[2] - x[0]);
+                row_src_frac2 = ((long)(bitmap_width - 1) << 8) / (tall_rows - 1);
+                row_src_frac1 = (int)(((long)(height - 1) << 8) * (corner_x[1] - corner_x[0]) / (tall_rows - 1))
+                                / (long)(corner_x[2] - corner_x[0]);
             }
         }
-        switch (k[0]) {
+        switch (corner[0]) {
         case 1:
-            src = 0;
-            ub = 1;
-            ua = h;
-            va = 1;
-            wb = -h;
-            t = 0;
-            if (y[1] < y[2])
-                u = ((long)(p11 - 1) << 8) / (x[1] - x[0]);
+            src_off = 0;
+            col_src_extra1 = 1;
+            col_src_extra2 = height;
+            row_src_extra1 = 1;
+            row_src_extra2 = -height;
+            col_src_frac1 = 0;
+            if (corner_y[1] < corner_y[2])
+                col_src_frac2 = ((long)(bitmap_width - 1) << 8) / (corner_x[1] - corner_x[0]);
             else
-                u = ((long)(p11 - 1) << 8) / (x[2] - x[0]);
+                col_src_frac2 = ((long)(bitmap_width - 1) << 8) / (corner_x[2] - corner_x[0]);
             break;
         case 2:
-            src = (p11 - 1) * h;
-            ub = 1;
-            ua = -h;
-            va = -1;
-            wb = -h;
-            u = 0;
-            if (y[1] < y[2])
-                t = ((long)(h - 1) << 8) / (x[1] - x[0]);
+            src_off = (bitmap_width - 1) * height;
+            col_src_extra1 = 1;
+            col_src_extra2 = -height;
+            row_src_extra1 = -1;
+            row_src_extra2 = -height;
+            col_src_frac2 = 0;
+            if (corner_y[1] < corner_y[2])
+                col_src_frac1 = ((long)(height - 1) << 8) / (corner_x[1] - corner_x[0]);
             else
-                t = ((long)(h - 1) << 8) / (x[2] - x[0]);
+                col_src_frac1 = ((long)(height - 1) << 8) / (corner_x[2] - corner_x[0]);
             break;
         case 3:
-            src = p11 * h - 1;
-            ub = -1;
-            ua = -h;
-            va = -1;
-            wb = h;
-            t = 0;
-            if (y[1] < y[2])
-                u = ((long)(p11 - 1) << 8) / (x[1] - x[0]);
+            src_off = bitmap_width * height - 1;
+            col_src_extra1 = -1;
+            col_src_extra2 = -height;
+            row_src_extra1 = -1;
+            row_src_extra2 = height;
+            col_src_frac1 = 0;
+            if (corner_y[1] < corner_y[2])
+                col_src_frac2 = ((long)(bitmap_width - 1) << 8) / (corner_x[1] - corner_x[0]);
             else
-                u = ((long)(p11 - 1) << 8) / (x[2] - x[0]);
+                col_src_frac2 = ((long)(bitmap_width - 1) << 8) / (corner_x[2] - corner_x[0]);
             break;
         case 4:
-            src = h - 1;
-            ub = -1;
-            ua = h;
-            va = 1;
-            wb = h;
-            u = 0;
-            if (y[1] < y[2])
-                t = ((long)(h - 1) << 8) / (x[1] - x[0]);
+            src_off = height - 1;
+            col_src_extra1 = -1;
+            col_src_extra2 = height;
+            row_src_extra1 = 1;
+            row_src_extra2 = height;
+            col_src_frac2 = 0;
+            if (corner_y[1] < corner_y[2])
+                col_src_frac1 = ((long)(height - 1) << 8) / (corner_x[1] - corner_x[0]);
             else
-                t = ((long)(h - 1) << 8) / (x[2] - x[0]);
+                col_src_frac1 = ((long)(height - 1) << 8) / (corner_x[2] - corner_x[0]);
             break;
         }
-        u0 = 0;
-        if (t >= 256) {
-            u0 = t / 256 * ub;
-            t = t % 256;
+        col_src_step = 0;
+        if (col_src_frac1 >= 256) {
+            col_src_step = col_src_frac1 / 256 * col_src_extra1;
+            col_src_frac1 = col_src_frac1 % 256;
         }
-        if (u >= 256) {
-            u0 += u / 256 * ua;
-            u = u % 256;
+        if (col_src_frac2 >= 256) {
+            col_src_step += col_src_frac2 / 256 * col_src_extra2;
+            col_src_frac2 = col_src_frac2 % 256;
         }
-        v0 = 0;
-        if (v >= 256) {
-            v0 = v / 256 * va;
-            v = v % 256;
+        row_src_step = 0;
+        if (row_src_frac1 >= 256) {
+            row_src_step = row_src_frac1 / 256 * row_src_extra1;
+            row_src_frac1 = row_src_frac1 % 256;
         }
-        if (w >= 256) {
-            v0 += w / 256 * wb;
-            w = w % 256;
+        if (row_src_frac2 >= 256) {
+            row_src_step += row_src_frac2 / 256 * row_src_extra2;
+            row_src_frac2 = row_src_frac2 % 256;
         }
-        if (x[1] >= clip_left && x[0] <= clip_right) {
-            skip = clip_left - x[0] - 1;
-            if (clip_right < x[1]) width = clip_right - x[0] + 1;
-            if (mono == 0)
-                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
+        if (corner_x[1] >= clip_left && corner_x[0] <= clip_right) {
+            skip_columns = clip_left - corner_x[0] - 1;
+            if (clip_right < corner_x[1]) columns = clip_right - corner_x[0] + 1;
+            if (remap == 0)
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
             else
-                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
+                Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
         }
-        col = x[1];
-        width = x[2] - x[1] + 1;
-        h1 = h2;
-        dstep = 0;
-        if (y[1] < y[2]) {
-            row = y[1];
-            drow = 80;
-            dfrac = ((y[3] - y[1]) << 8) / (x[3] - x[1]);
-            if (dfrac < 256) {
-                dstepi = 0;
+        /* The second strip. */
+        strip_x = corner_x[1];
+        columns = corner_x[2] - corner_x[1] + 1;
+        strip_rows = tall_rows;
+        col_rows_step = 0;
+        if (corner_y[1] < corner_y[2]) {
+            strip_y = corner_y[1];
+            col_dst_extra = 80;  /* one screen row down */
+            col_dst_frac = ((corner_y[3] - corner_y[1]) << 8) / (corner_x[3] - corner_x[1]);
+            if (col_dst_frac < 256) {
+                col_dst_step = 0;
             } else {
-                dstepi = dfrac / 256 * 80;
-                dfrac = dfrac % 256;
+                col_dst_step = col_dst_frac / 256 * 80;
+                col_dst_frac = col_dst_frac % 256;
             }
         } else {
-            row = y[0] - (y[0] - y[2]) * (x[1] - x[0]) / (x[2] - x[0]);
+            strip_y = corner_y[0] - (corner_y[0] - corner_y[2]) * (corner_x[1] - corner_x[0])
+                      / (corner_x[2] - corner_x[0]);
         }
-        switch (k[0]) {
+        switch (corner[0]) {
         case 1:
-            if (y[1] < y[2]) {
-                src = (p11 - 1) * h;
-                u = 0;
-                t = ((h - 1) << 8) / (x[3] - x[1]);
+            if (corner_y[1] < corner_y[2]) {
+                src_off = (bitmap_width - 1) * height;
+                col_src_frac2 = 0;
+                col_src_frac1 = ((height - 1) << 8) / (corner_x[3] - corner_x[1]);
             } else {
-                src = (int)((long)(p11 - 1) * (x[1] - x[0]) / (x[2] - x[0])) * h;
-            }
-            break;
-        case 2:
-            if (y[1] < y[2]) {
-                src = p11 * h - 1;
-                u = ((p11 - 1) << 8) / (x[3] - x[1]);
-                t = 0;
-            } else {
-                src = (p11 - 1) * h + (int)((long)(h - 1) * (x[1] - x[0]) / (x[2] - x[0]));
-            }
-            break;
-        case 3:
-            if (y[1] < y[2]) {
-                src = h - 1;
-                u = 0;
-                t = ((h - 1) << 8) / (x[3] - x[1]);
-            } else {
-                src = p11 * h - 1 - (int)((long)(p11 - 1) * (x[1] - x[0]) / (x[2] - x[0])) * h;
-            }
-            break;
-        case 4:
-            if (y[1] < y[2]) {
-                src = 0;
-                u = ((p11 - 1) << 8) / (x[3] - x[1]);
-                t = 0;
-            } else {
-                src = h - 1 - (int)((long)(h - 1) * (x[1] - x[0]) / (x[2] - x[0]));
-            }
-            break;
-        }
-        if (y[1] < y[2]) {
-            u0 = 0;
-            if (t >= 256) {
-                u0 = t / 256 * ub;
-                t = t % 256;
-            }
-            if (u >= 256) {
-                u0 += u / 256 * ua;
-                u = u % 256;
-            }
-        }
-        if (x[2] >= clip_left && x[1] <= clip_right) {
-            skip = clip_left - x[1] - 1;
-            if (clip_right < x[2]) width = clip_right - x[1] + 1;
-            if (mono == 0)
-                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
-            else
-                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
-        }
-        col = x[2];
-        width = x[3] - x[2] + 1;
-        dstep = -(((h2 - 1) << 8) / (width - 1));
-        if (y[1] < y[2]) {
-            row = y[3] - (y[3] - y[1]) * (x[3] - x[2]) / (x[3] - x[1]);
-        } else {
-            row = y[2];
-            drow = 80;
-            dfrac = ((y[3] - y[2]) << 8) / (x[3] - x[2]);
-            if (dfrac < 256) {
-                dstepi = 0;
-            } else {
-                dstepi = dfrac / 256 * 80;
-                dfrac = dfrac % 256;
-            }
-        }
-        switch (k[0]) {
-        case 1:
-            if (y[1] < y[2]) {
-                src = (int)((long)(h - 1) * (x[2] - x[1]) / (x[3] - x[1])) + (p11 - 1) * h;
-            } else {
-                src = (p11 - 1) * h;
-                u = 0;
-                t = ((h - 1) << 8) / (x[3] - x[2]);
+                src_off = (int)((long)(bitmap_width - 1) * (corner_x[1] - corner_x[0])
+                                / (corner_x[2] - corner_x[0])) * height;
             }
             break;
         case 2:
-            if (y[1] < y[2]) {
-                src = p11 * h - 1 - (int)((long)(p11 - 1) * (x[2] - x[1]) / (x[3] - x[1])) * h;
+            if (corner_y[1] < corner_y[2]) {
+                src_off = bitmap_width * height - 1;
+                col_src_frac2 = ((bitmap_width - 1) << 8) / (corner_x[3] - corner_x[1]);
+                col_src_frac1 = 0;
             } else {
-                src = p11 * h - 1;
-                u = ((p11 - 1) << 8) / (x[3] - x[2]);
-                t = 0;
+                src_off = (bitmap_width - 1) * height + (int)((long)(height - 1) * (corner_x[1] - corner_x[0])
+                                                             / (corner_x[2] - corner_x[0]));
             }
             break;
         case 3:
-            if (y[1] < y[2]) {
-                src = h - 1 - (int)((long)(h - 1) * (x[2] - x[1]) / (x[3] - x[1]));
+            if (corner_y[1] < corner_y[2]) {
+                src_off = height - 1;
+                col_src_frac2 = 0;
+                col_src_frac1 = ((height - 1) << 8) / (corner_x[3] - corner_x[1]);
             } else {
-                src = h - 1;
-                u = 0;
-                t = ((h - 1) << 8) / (x[3] - x[2]);
+                src_off = bitmap_width * height - 1 - (int)((long)(bitmap_width - 1) * (corner_x[1] - corner_x[0])
+                                                            / (corner_x[2] - corner_x[0])) * height;
             }
             break;
         case 4:
-            if (y[1] < y[2]) {
-                src = (int)((long)(p11 - 1) * (x[2] - x[1]) / (x[3] - x[1])) * h;
+            if (corner_y[1] < corner_y[2]) {
+                src_off = 0;
+                col_src_frac2 = ((bitmap_width - 1) << 8) / (corner_x[3] - corner_x[1]);
+                col_src_frac1 = 0;
             } else {
-                src = 0;
-                u = ((p11 - 1) << 8) / (x[3] - x[2]);
-                t = 0;
+                src_off = height - 1 - (int)((long)(height - 1) * (corner_x[1] - corner_x[0])
+                                             / (corner_x[2] - corner_x[0]));
             }
             break;
         }
-        if (y[1] >= y[2]) {
-            u0 = 0;
-            if (t >= 256) {
-                u0 = t / 256 * ub;
-                t = t % 256;
+        if (corner_y[1] < corner_y[2]) {
+            col_src_step = 0;
+            if (col_src_frac1 >= 256) {
+                col_src_step = col_src_frac1 / 256 * col_src_extra1;
+                col_src_frac1 = col_src_frac1 % 256;
             }
-            if (u >= 256) {
-                u0 += u / 256 * ua;
-                u = u % 256;
+            if (col_src_frac2 >= 256) {
+                col_src_step += col_src_frac2 / 256 * col_src_extra2;
+                col_src_frac2 = col_src_frac2 % 256;
             }
         }
-        if (x[3] >= clip_left && x[2] <= clip_right) {
-            skip = clip_left - x[2] - 1;
-            if (clip_right < x[3]) width = clip_right - x[2] + 1;
-            if (mono == 0)
-                Draw_Quad_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
+        if (corner_x[2] >= clip_left && corner_x[1] <= clip_right) {
+            skip_columns = clip_left - corner_x[1] - 1;
+            if (clip_right < corner_x[2]) columns = clip_right - corner_x[1] + 1;
+            if (remap == 0)
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
             else
-                Draw_Quad_Remap_Strip(col, row, width, h1, dstep, dstepi, dfrac, drow, src, p9 + 1, u0, t, ub,
-                          u, ua, v0, v, va, w, wb, skip, clip_left * 80, (clip_right + 1) * 80);
+                Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
+        }
+        /* The third strip. */
+        strip_x = corner_x[2];
+        columns = corner_x[3] - corner_x[2] + 1;
+        col_rows_step = -(((tall_rows - 1) << 8) / (columns - 1));
+        if (corner_y[1] < corner_y[2]) {
+            strip_y = corner_y[3] - (corner_y[3] - corner_y[1]) * (corner_x[3] - corner_x[2])
+                      / (corner_x[3] - corner_x[1]);
+        } else {
+            strip_y = corner_y[2];
+            col_dst_extra = 80;
+            col_dst_frac = ((corner_y[3] - corner_y[2]) << 8) / (corner_x[3] - corner_x[2]);
+            if (col_dst_frac < 256) {
+                col_dst_step = 0;
+            } else {
+                col_dst_step = col_dst_frac / 256 * 80;
+                col_dst_frac = col_dst_frac % 256;
+            }
+        }
+        switch (corner[0]) {
+        case 1:
+            if (corner_y[1] < corner_y[2]) {
+                src_off = (int)((long)(height - 1) * (corner_x[2] - corner_x[1]) / (corner_x[3] - corner_x[1]))
+                          + (bitmap_width - 1) * height;
+            } else {
+                src_off = (bitmap_width - 1) * height;
+                col_src_frac2 = 0;
+                col_src_frac1 = ((height - 1) << 8) / (corner_x[3] - corner_x[2]);
+            }
+            break;
+        case 2:
+            if (corner_y[1] < corner_y[2]) {
+                src_off = bitmap_width * height - 1 - (int)((long)(bitmap_width - 1) * (corner_x[2] - corner_x[1])
+                                                            / (corner_x[3] - corner_x[1])) * height;
+            } else {
+                src_off = bitmap_width * height - 1;
+                col_src_frac2 = ((bitmap_width - 1) << 8) / (corner_x[3] - corner_x[2]);
+                col_src_frac1 = 0;
+            }
+            break;
+        case 3:
+            if (corner_y[1] < corner_y[2]) {
+                src_off = height - 1 - (int)((long)(height - 1) * (corner_x[2] - corner_x[1])
+                                             / (corner_x[3] - corner_x[1]));
+            } else {
+                src_off = height - 1;
+                col_src_frac2 = 0;
+                col_src_frac1 = ((height - 1) << 8) / (corner_x[3] - corner_x[2]);
+            }
+            break;
+        case 4:
+            if (corner_y[1] < corner_y[2]) {
+                src_off = (int)((long)(bitmap_width - 1) * (corner_x[2] - corner_x[1])
+                                / (corner_x[3] - corner_x[1])) * height;
+            } else {
+                src_off = 0;
+                col_src_frac2 = ((bitmap_width - 1) << 8) / (corner_x[3] - corner_x[2]);
+                col_src_frac1 = 0;
+            }
+            break;
+        }
+        if (corner_y[1] >= corner_y[2]) {
+            col_src_step = 0;
+            if (col_src_frac1 >= 256) {
+                col_src_step = col_src_frac1 / 256 * col_src_extra1;
+                col_src_frac1 = col_src_frac1 % 256;
+            }
+            if (col_src_frac2 >= 256) {
+                col_src_step += col_src_frac2 / 256 * col_src_extra2;
+                col_src_frac2 = col_src_frac2 % 256;
+            }
+        }
+        if (corner_x[3] >= clip_left && corner_x[2] <= clip_right) {
+            skip_columns = clip_left - corner_x[2] - 1;
+            if (clip_right < corner_x[3]) columns = clip_right - corner_x[2] + 1;
+            if (remap == 0)
+                Draw_Quad_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
+            else
+                Draw_Quad_Remap_Strip(strip_x, strip_y, columns, strip_rows, col_rows_step, col_dst_step,
+                          col_dst_frac, col_dst_extra, src_off, bitmap + 1, col_src_step, col_src_frac1,
+                          col_src_extra1, col_src_frac2, col_src_extra2, row_src_step, row_src_frac1,
+                          row_src_extra1, row_src_frac2, row_src_extra2, skip_columns, clip_left * 80,
+                          (clip_right + 1) * 80);
         }
     }
 }
 
 /*
- * FUN_14F38: game logic. Draws bitmap p5 ([bp+0Eh]) stretched along the line from (p1, p2)
- * ([bp+6], kept in SI; [bp+8]) to (p3, p4) ([bp+0Ah], [bp+0Ch]), its height across the line and
- * centred on it, through FUN_13E7D. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Draw_Bitmap_Along_Line: draws bitmap stretched along the line from (x1, y1) to (x2, y2), its height
+ * across the line and centred on it (Draw_Bitmap_Quad), x scaled by 12/10 for the screen's aspect.
  */
-void far FUN_14F38(register int p1, int p2, int p3, int p4, int p5)
+void far Draw_Bitmap_Along_Line(register int x1, int y1, int x2, int y2, unsigned bitmap)
 {
-    int a, b, c, d, dy, dx, width, angle, flag, turn, ox, oy;
+    int x3, y3, x4, y4, dy, dx, width, angle, remap, across, half_x, half_y;
     register int height;
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    flag = Far_Peek_Word(p5, 8);
-    dx = p3 - p1;
-    dy = p4 - p2;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    remap = Far_Peek_Word(bitmap, 8);  /* read but never used */
+    dx = x2 - x1;
+    dy = y2 - y1;
     angle = Vector_Angle(dx, dy);
-    turn = 90 - angle;
-    if (turn < 0) turn += 360;
-    ox = Scale_By_Cosine(turn, height) / 2;
-    oy = Scale_By_Sine(turn, height) / 2;
-    p1 += ox;
-    p2 -= oy;
-    p3 += ox;
-    p4 -= oy;
-    a = p3 - Scale_By_Sine(angle, height * 12) / 10;
-    b = p4 + Scale_By_Cosine(angle, height);
-    c = p1 - Scale_By_Sine(angle, height * 12) / 10;
-    d = p2 + Scale_By_Cosine(angle, height);
-    FUN_13E7D(p1, p2, p3, p4, a, b, c, d, p5, height, width);
+    across = 90 - angle;
+    if (across < 0) across += 360;
+    half_x = Scale_By_Cosine(across, height) / 2;
+    half_y = Scale_By_Sine(across, height) / 2;
+    x1 += half_x;
+    y1 -= half_y;
+    x2 += half_x;
+    y2 -= half_y;
+    x3 = x2 - Scale_By_Sine(angle, height * 12) / 10;
+    y3 = y2 + Scale_By_Cosine(angle, height);
+    x4 = x1 - Scale_By_Sine(angle, height * 12) / 10;
+    y4 = y1 + Scale_By_Cosine(angle, height);
+    Draw_Bitmap_Quad(x1, y1, x2, y2, x3, y3, x4, y4, bitmap, height, width);
 }
 
 /*
- * FUN_15073: game logic. Turns the four corners of a p2 ([bp+8]) by p3 ([bp+0Ah]) box with its
- * top left at (*p4, *p5) by angle p1 ([bp+6]) about the box's centre (Scale_By_Cosine and Scale_By_Sine,
- * with x scaled by 12/10 and y by 22/25 for the screen's aspect). The near pointers p4 to p11
- * ([bp+0Ch] to [bp+1Ah]) receive the corners: top left, top right, bottom right, bottom left, x
- * then y. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Rotate_Box_Corners: turns the corners of a width by height box, its top left at (*x1, *y1), by angle
+ * degrees about its centre, x scaled by 12/10 and y by 22/25 for the screen's aspect; returns
+ * the corners clockwise from the top left in *x1, *y1 to *x4, *y4.
  */
-void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9, int *p10, int *p11)
+void far Rotate_Box_Corners(int angle, int width, int height, int *x1, int *y1, int *x2, int *y2, int *x3, int *y3,
+                   int *x4, int *y4)
 {
-    int cx;
-    int cy;
-    int t;
+    int center_x;
+    int center_y;
+    int old_x;
 
-    cx = *p4 + p2 / 2;
-    cy = *p5 + p3 / 2;
-    *p6 = *p4 + p2 - 1;
-    *p7 = *p5;
-    *p8 = *p4 + p2 - 1;
-    *p9 = *p5 + p3 - 1;
-    *p10 = *p4;
-    *p11 = *p5 + p3 - 1;
-    t = *p4;
-    *p4 = cx + Scale_By_Cosine(p1, *p4 - cx) - Scale_By_Sine(p1, (*p5 - cy) * 12) / 10;
-    *p5 = cy + Scale_By_Cosine(p1, *p5 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
-    t = *p6;
-    *p6 = cx + Scale_By_Cosine(p1, *p6 - cx) - Scale_By_Sine(p1, (*p7 - cy) * 12) / 10;
-    *p7 = cy + Scale_By_Cosine(p1, *p7 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
-    t = *p8;
-    *p8 = cx + Scale_By_Cosine(p1, *p8 - cx) - Scale_By_Sine(p1, (*p9 - cy) * 12) / 10;
-    *p9 = cy + Scale_By_Cosine(p1, *p9 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
-    t = *p10;
-    *p10 = cx + Scale_By_Cosine(p1, *p10 - cx) - Scale_By_Sine(p1, (*p11 - cy) * 12) / 10;
-    *p11 = cy + Scale_By_Cosine(p1, *p11 - cy) + Scale_By_Sine(p1, (t - cx) * 22) / 25;
+    center_x = *x1 + width / 2;
+    center_y = *y1 + height / 2;
+    *x2 = *x1 + width - 1;
+    *y2 = *y1;
+    *x3 = *x1 + width - 1;
+    *y3 = *y1 + height - 1;
+    *x4 = *x1;
+    *y4 = *y1 + height - 1;
+    old_x = *x1;
+    *x1 = center_x + Scale_By_Cosine(angle, *x1 - center_x) - Scale_By_Sine(angle, (*y1 - center_y) * 12) / 10;
+    *y1 = center_y + Scale_By_Cosine(angle, *y1 - center_y) + Scale_By_Sine(angle, (old_x - center_x) * 22) / 25;
+    old_x = *x2;
+    *x2 = center_x + Scale_By_Cosine(angle, *x2 - center_x) - Scale_By_Sine(angle, (*y2 - center_y) * 12) / 10;
+    *y2 = center_y + Scale_By_Cosine(angle, *y2 - center_y) + Scale_By_Sine(angle, (old_x - center_x) * 22) / 25;
+    old_x = *x3;
+    *x3 = center_x + Scale_By_Cosine(angle, *x3 - center_x) - Scale_By_Sine(angle, (*y3 - center_y) * 12) / 10;
+    *y3 = center_y + Scale_By_Cosine(angle, *y3 - center_y) + Scale_By_Sine(angle, (old_x - center_x) * 22) / 25;
+    old_x = *x4;
+    *x4 = center_x + Scale_By_Cosine(angle, *x4 - center_x) - Scale_By_Sine(angle, (*y4 - center_y) * 12) / 10;
+    *y4 = center_y + Scale_By_Cosine(angle, *y4 - center_y) + Scale_By_Sine(angle, (old_x - center_x) * 22) / 25;
 }
 
 /*
- * FUN_152D2: game logic. Draws bitmap p3 ([bp+0Ah], kept in SI) whole, unclipped, at screen
- * column p1 ([bp+6]), row p2 ([bp+8]) of the page at draw_page_seg (Draw_Bitmap_Part). Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Draw_Bitmap: draws bitmap whole, unclipped, with its top left at screen column x, row y of the
+ * page at draw_page_seg (Draw_Bitmap_Part).
  */
-void far FUN_152D2(int p1, int p2, register int p3)
+void far Draw_Bitmap(int x, int y, register unsigned bitmap)
 {
-    Draw_Bitmap_Part(p1, p2, 16, p3, Far_Peek_Word(p3, 0), Far_Peek_Word(p3, 2), 0);
+    Draw_Bitmap_Part(x, y, 16, bitmap, Far_Peek_Word(bitmap, 0), Far_Peek_Word(bitmap, 2), 0);
 }
 
 /*
- * FUN_1530B: game logic. Draws bitmap p3 ([bp+0Ah]) at screen column p1 ([bp+6], kept in SI),
- * row p2 ([bp+8], kept in DI) of the page at draw_page_seg, clipped to the window clip_left, clip_top to
- * clip_right, clip_bottom (Draw_Bitmap_Part). Returns 0 if it lies wholly outside the window; otherwise AX is
- * left from Draw_Bitmap_Part. Changes AX, BX, CX, DX, ES (C convention).
+ * Draw_Bitmap_Clipped: draws bitmap with its top left at screen column x, row y of the page at
+ * draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom
+ * (Draw_Bitmap_Part). Returns 0 if it lies wholly outside the window; otherwise nothing.
  */
-int far FUN_1530B(register int p1, register int p2, int p3)
+int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)
 {
-    int x2, y2, skip, width, height, skipx, skipy, x, y, h, w, start;
-    if (p1 > clip_right) return 0;
-    if (p2 > clip_bottom) return 0;
-    width = Far_Peek_Word(p3, 0);
-    height = Far_Peek_Word(p3, 2);
-    x2 = p1 + width - 1;
-    if (x2 < clip_left) return 0;
-    y2 = p2 + height - 1;
-    if (y2 < clip_top) return 0;
-    if (p1 >= clip_left) { skipx = 0; x = p1; }
-    else { skipx = clip_left - p1; x = clip_left; }
-    if (p2 >= clip_top) { skipy = 0; y = p2; }
-    else { skipy = clip_top - p2; y = clip_top; }
-    w = (x2 < clip_right ? x2 : clip_right) - x + 1;
-    if (w > width) w = width;
-    h = (y2 < clip_bottom ? y2 : clip_bottom) - y + 1;
-    if (h > height) h = height;
-    start = skipx * height + skipy + 16;
-    skip = height - h;
-    Draw_Bitmap_Part(x, y, start, p3, w, h, skip);
+    int right, bottom, skip_rows, width, height, first_column, first_row, draw_x, draw_y, rows, columns,
+        start;
+    if (x > clip_right) return 0;
+    if (y > clip_bottom) return 0;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    right = x + width - 1;
+    if (right < clip_left) return 0;
+    bottom = y + height - 1;
+    if (bottom < clip_top) return 0;
+    if (x >= clip_left) { first_column = 0; draw_x = x; }
+    else { first_column = clip_left - x; draw_x = clip_left; }
+    if (y >= clip_top) { first_row = 0; draw_y = y; }
+    else { first_row = clip_top - y; draw_y = clip_top; }
+    columns = (right < clip_right ? right : clip_right) - draw_x + 1;
+    if (columns > width) columns = width;
+    rows = (bottom < clip_bottom ? bottom : clip_bottom) - draw_y + 1;
+    if (rows > height) rows = height;
+    start = first_column * height + first_row + 16;
+    skip_rows = height - rows;  /* the rows each column skips below the part drawn and above the next */
+    Draw_Bitmap_Part(draw_x, draw_y, start, bitmap, columns, rows, skip_rows);
 }
 
 /*
- * FUN_15438: game logic. Copies the solid (nonzero) pixels of bitmap p4 ([bp+0Ch]) onto bitmap
- * p3 ([bp+0Ah]) with p4's top left at column p1 ([bp+6]), row p2 ([bp+8]) of p3, clipped to p3
- * (Copy_Bitmap_Part). Returns 0 if they do not overlap; otherwise AX is left from Copy_Bitmap_Part. Changes
- * AX, BX, CX, DX, ES (C convention).
+ * Draw_Bitmap_To_Bitmap: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at
+ * column x, row y of dst, clipped to dst (Copy_Bitmap_Part). Returns 0 if they do not
+ * overlap; otherwise nothing.
  */
-int far FUN_15438(int p1, int p2, int p3, int p4)
+int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)
 {
-    int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
-    register int height, h;
-    width = Far_Peek_Word(p3, 0);
-    height = Far_Peek_Word(p3, 2);
-    if (width - 1 < p1) return 0;
-    if (height - 1 < p2) return 0;
-    x2 = p1 + Far_Peek_Word(p4, 0) - 1;
-    if (x2 < 0) return 0;
-    y2 = p2 + Far_Peek_Word(p4, 2) - 1;
-    if (y2 < 0) return 0;
-    if (p1 >= 0) { sx = 0; dx = p1; }
-    else { sx = -p1; dx = 0; }
-    if (p2 >= 0) { sy = 0; dy = p2; }
-    else { sy = -p2; dy = 0; }
-    w = (width - 1 > x2 ? x2 - dx + 1 : width - dx);
-    if (w > width) w = width;
-    h = (height - 1 > y2 ? y2 : height - 1) - dy + 1;
-    if (h > height) h = height;
-    dstoff = dx * height + dy + 16;
-    dstskip = height - h;
-    srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
-    srcskip = Far_Peek_Word(p4, 2) - h;
-    Copy_Bitmap_Part(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
+    int right, bottom, src_skip, dst_skip, width, src_x, src_y, dst_x, dst_y, columns, src_off, dst_off;
+    register int height, rows;
+    width = Far_Peek_Word(dst, 0);
+    height = Far_Peek_Word(dst, 2);
+    if (width - 1 < x) return 0;
+    if (height - 1 < y) return 0;
+    right = x + Far_Peek_Word(src, 0) - 1;
+    if (right < 0) return 0;
+    bottom = y + Far_Peek_Word(src, 2) - 1;
+    if (bottom < 0) return 0;
+    if (x >= 0) { src_x = 0; dst_x = x; }
+    else { src_x = -x; dst_x = 0; }
+    if (y >= 0) { src_y = 0; dst_y = y; }
+    else { src_y = -y; dst_y = 0; }
+    columns = (width - 1 > right ? right - dst_x + 1 : width - dst_x);
+    if (columns > width) columns = width;
+    rows = (height - 1 > bottom ? bottom : height - 1) - dst_y + 1;
+    if (rows > height) rows = height;
+    dst_off = dst_x * height + dst_y + 16;
+    dst_skip = height - rows;
+    src_off = Far_Peek_Word(src, 2) * src_x + src_y + 16;
+    src_skip = Far_Peek_Word(src, 2) - rows;
+    Copy_Bitmap_Part(dst_off, dst, src_off, src, dst_skip, src_skip, columns, rows);
 }
 
 /*
- * FUN_155A0: game logic. Masks bitmap p3 ([bp+0Ah]) by bitmap p4 ([bp+0Ch]) placed at column p1
- * ([bp+6]), row p2 ([bp+8]) of p3, clipped as FUN_15438 clips: Mask_Bitmap_Columns sets to 0 each pixel of
- * p3 under a transparent (0) pixel of p4. Returns 0 if they do not overlap; otherwise AX is
- * left from Mask_Bitmap_Columns. Changes AX, BX, CX, DX, ES (C convention).
+ * Mask_Bitmap: masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as
+ * Draw_Bitmap_To_Bitmap clips: clears (to 0) each pixel of dst under a transparent pixel of mask
+ * (Mask_Bitmap_Columns). Returns 0 if they do not overlap; otherwise nothing.
  */
-int far FUN_155A0(int p1, int p2, int p3, int p4)
+int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)
 {
-    int x2, y2, srcskip, dstskip, width, sx, sy, dx, dy, w, srcoff, dstoff;
-    register int height, h;
-    width = Far_Peek_Word(p3, 0);
-    height = Far_Peek_Word(p3, 2);
-    if (width - 1 < p1) return 0;
-    if (height - 1 < p2) return 0;
-    x2 = p1 + Far_Peek_Word(p4, 0) - 1;
-    if (x2 < 0) return 0;
-    y2 = p2 + Far_Peek_Word(p4, 2) - 1;
-    if (y2 < 0) return 0;
-    if (p1 >= 0) { sx = 0; dx = p1; }
-    else { sx = -p1; dx = 0; }
-    if (p2 >= 0) { sy = 0; dy = p2; }
-    else { sy = -p2; dy = 0; }
-    w = (width - 1 > x2 ? x2 - dx + 1 : width - dx);
-    if (w > width) w = width;
-    h = (height - 1 > y2 ? y2 : height - 1) - dy + 1;
-    if (h > height) h = height;
-    dstoff = dx * height + dy + 16;
-    dstskip = height - h;
-    srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
-    srcskip = Far_Peek_Word(p4, 2) - h;
-    Mask_Bitmap_Columns(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
+    int right, bottom, mask_skip, dst_skip, width, mask_x, mask_y, dst_x, dst_y, columns, mask_off, dst_off;
+    register int height, rows;
+    width = Far_Peek_Word(dst, 0);
+    height = Far_Peek_Word(dst, 2);
+    if (width - 1 < x) return 0;
+    if (height - 1 < y) return 0;
+    right = x + Far_Peek_Word(mask, 0) - 1;
+    if (right < 0) return 0;
+    bottom = y + Far_Peek_Word(mask, 2) - 1;
+    if (bottom < 0) return 0;
+    if (x >= 0) { mask_x = 0; dst_x = x; }
+    else { mask_x = -x; dst_x = 0; }
+    if (y >= 0) { mask_y = 0; dst_y = y; }
+    else { mask_y = -y; dst_y = 0; }
+    columns = (width - 1 > right ? right - dst_x + 1 : width - dst_x);
+    if (columns > width) columns = width;
+    rows = (height - 1 > bottom ? bottom : height - 1) - dst_y + 1;
+    if (rows > height) rows = height;
+    dst_off = dst_x * height + dst_y + 16;
+    dst_skip = height - rows;
+    mask_off = Far_Peek_Word(mask, 2) * mask_x + mask_y + 16;
+    mask_skip = Far_Peek_Word(mask, 2) - rows;
+    Mask_Bitmap_Columns(dst_off, dst, mask_off, mask, dst_skip, mask_skip, columns, rows);
 }
 
 /*
- * FUN_15708: game logic. Makes transparent (0) every pixel of bitmap p1 ([bp+6]) whose colour
- * lies in p2 ([bp+8]) to p3 ([bp+0Ah]) inclusive. Returns nothing. Changes AX, BX, CX, DX (C
- * convention); the assembly saves DS, ES, SI and DI.
+ * Clear_Bitmap_Color_Range: makes transparent (0) every pixel of bitmap whose colour lies in first_color to
+ * last_color inclusive. The assembly saves DS, ES, SI and DI.
  */
-void far FUN_15708(int p1, int p2, int p3)
+void far Clear_Bitmap_Color_Range(unsigned bitmap, int first_color, int last_color)
 {
     int count, width, height;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     count = width * height;
     /* Assembly: DS switched, ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push es
     asm push si
     asm push di
-    /* DS:SI and ES:DI = the first pixel, p1:10h; CX = count pixels, BL = the lowest colour,
-       DL = the highest. */
+    /* DS:SI and ES:DI = the first pixel, bitmap:10h; CX = count pixels, BL = first_color,
+       DL = last_color. */
     asm mov si, 16
     asm mov di, 16
     asm mov cx, count
-    asm mov bx, p2
-    asm mov dx, p3
-    asm mov ax, p1
+    asm mov bx, first_color
+    asm mov dx, last_color
+    asm mov ax, bitmap
     asm mov es, ax
     asm mov ds, ax
     /* For each pixel: if BL <= it <= DL (unsigned), write 0 over it; DI follows SI. */
@@ -1370,70 +1409,69 @@ clear_range_next:
 }
 
 /*
- * FUN_1576E: game logic. Clears (to 0) every pixel of bitmap p5 ([bp+0Eh]) outside the
- * rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah], kept in SI), row
- * p4 ([bp+0Ch]) inclusive, clipped to the bitmap, with Far_Zero_Bytes; the last clear starts at
- * column p3 itself, so that column is cleared too. Clears the whole bitmap and returns 0 if
- * the rectangle lies outside it; otherwise AX is left from Far_Zero_Bytes. Changes AX, BX, CX, DX,
- * ES (C convention).
+ * Clear_Bitmap_Outside_Rectangle: clears (to 0) every pixel of bitmap outside the rectangle from (left, top) to
+ * (right, bottom) inclusive, clipped to the bitmap; the last clear starts at column right
+ * itself, so that column is cleared too. Clears the whole bitmap and returns 0 if the
+ * rectangle lies outside it; otherwise nothing.
  */
-int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
+int far Clear_Bitmap_Outside_Rectangle(int left, int top, register int right, int bottom, unsigned bitmap)
 {
-    int width, x, remaining;
+    int width, x, rows_below;
     register int height;
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
-        Far_Zero_Bytes(16, p5, height * width);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    if (left >= width || top >= height || right < 0 || bottom < 0) {
+        Far_Zero_Bytes(16, bitmap, height * width);
         return 0;
     }
-    if (p1 < 0) p1 = 0;
-    if (p2 < 0) p2 = 0;
-    if (p3 > width - 1) p3 = width - 1;
-    if (p4 > height - 1) p4 = height - 1;
-    if (p1 > 0) Far_Zero_Bytes(16, p5, p1 * height);
-    remaining = height - 1 - p4;
-    for (x = p1; x <= p3; x++) {
-        if (p2) Far_Zero_Bytes(x * height + 16, p5, p2);
-        if (remaining) Far_Zero_Bytes(x * height + p4 + 16, p5, remaining);
+    if (left < 0) left = 0;
+    if (top < 0) top = 0;
+    if (right > width - 1) right = width - 1;
+    if (bottom > height - 1) bottom = height - 1;
+    if (left > 0) Far_Zero_Bytes(16, bitmap, left * height);
+    rows_below = height - 1 - bottom;
+    for (x = left; x <= right; x++) {
+        if (top) Far_Zero_Bytes(x * height + 16, bitmap, top);
+        /* a quirk of the original: starts at row bottom, not below it, so it clears row bottom
+           and leaves the last row */
+        if (rows_below) Far_Zero_Bytes(x * height + bottom + 16, bitmap, rows_below);
     }
-    if (width - 1 > p3) Far_Zero_Bytes(p3 * height + 16, p5, (width - p3) * height);
+    if (width - 1 > right) Far_Zero_Bytes(right * height + 16, bitmap, (width - right) * height);
 }
 
 /*
- * FUN_15896: game logic. Clears (to 0) the pixels of bitmap p5 ([bp+0Eh]) inside the rectangle
- * from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah]), row p4 ([bp+0Ch])
- * inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if the rectangle lies
- * outside it; otherwise returns nothing useful. Changes AX, BX, CX, DX (C convention); the
- * assembly saves DI and ES, and Borland saves SI, which it uses.
+ * Clear_Bitmap_Rectangle: clears (to 0) the pixels of bitmap inside the rectangle from (left, top) to
+ * (right, bottom) inclusive, clipped to the bitmap. Clears the whole bitmap and returns 0 if
+ * the rectangle lies outside it; otherwise nothing. The assembly saves DI and ES, and Borland
+ * saves SI, which it uses.
  */
-int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
+int far Clear_Bitmap_Rectangle(int left, int top, int right, int bottom, unsigned bitmap)
 {
     int width, height, skip, start, columns, rows;
-    width = Far_Peek_Word(p5, 0);
-    height = Far_Peek_Word(p5, 2);
-    if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
-        Far_Zero_Bytes(16, p5, height * width);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    if (left >= width || top >= height || right < 0 || bottom < 0) {
+        Far_Zero_Bytes(16, bitmap, height * width);
         return 0;
     }
-    if (p1 < 0) p1 = 0;
-    if (p2 < 0) p2 = 0;
-    if (p3 > width - 1) p3 = width - 1;
-    if (p4 > height - 1) p4 = height - 1;
-    rows = p4 - p2 + 1;
+    if (left < 0) left = 0;
+    if (top < 0) top = 0;
+    if (right > width - 1) right = width - 1;
+    if (bottom > height - 1) bottom = height - 1;
+    rows = bottom - top + 1;
     skip = height - rows;
-    start = p1 * height + p2;
-    columns = p3 - p1 + 1;
+    start = left * height + top;
+    columns = right - left + 1;
     /* Assembly: ES saved around a far access and string moves (ASSEMBLY.md). */
     asm push di
     asm push es
     /* DX = rows, BX = columns, SI = skip, the bytes between two columns' parts; ES:DI = the
-       rectangle's first pixel, start bytes into the pixels at segment p5 + 1; AL = 0. */
+       rectangle's first pixel, start bytes into the pixels at segment bitmap + 1; AL = 0. */
     asm mov dx, rows
     asm mov bx, columns
     asm mov si, skip
     asm mov di, start
-    asm mov ax, p5
+    asm mov ax, bitmap
     asm inc ax
     asm mov es, ax
     asm xor al, al

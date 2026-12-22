@@ -156,7 +156,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
  * first of the four EMS logical pages (handle terrain_ems_handle) that hold the tile's picture, bit 0x80
  * marking an animated tile, and whose second the picture's index in those 64K (terrain_picture_idx, + frame
  * terrain_frame if animated). It maps the four pages into the page frame (EMM_Map_Four_Pages_Multiple) and draws the
- * picture at segment emm_page_frame + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
+ * picture at segment emm_page_frame + index * 24 (Draw_Bitmap). Unless redraw_all_squares asks for every square, it
  * skips tiles that do not animate. An unexplored square is filled with colour 0 (VGA_Fill_Rectangle).
  * With the debug flag debug_landmasses set it also prints each square's square_landmass value and its x.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
@@ -217,7 +217,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                    this maps them for every square. */
                 if (last != flags)
                     EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
-                FUN_152D2(sx, sy, tseg);
+                Draw_Bitmap(sx, sy, tseg);
             } else {
                 VGA_Fill_Rectangle(sx, sy, sx + 0x13, sy + 0x11, 0);
             }
@@ -349,7 +349,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
             }
-            FUN_1530B(sx, sy, scratch_picture);
+            Draw_Bitmap_Clipped(sx, sy, scratch_picture);
         }
     }
 }
@@ -391,7 +391,7 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 for (j = 0; j < 5; j++)
                     Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
             }
-            FUN_152D2(sx, sy, scratch_picture);
+            Draw_Bitmap(sx, sy, scratch_picture);
         }
     }
 }
@@ -521,8 +521,8 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 Set_Random_Seed(saved);
                 FUN_1354E(warped_node_offsets, warped_node_buf);
                 FUN_133FD(warped_node_offsets, warped_node_buf);
-                FUN_155A0(0, 0, warped_node_buf, scratch_picture);
-                FUN_152D2(sx, sy, warped_node_buf);
+                Mask_Bitmap(0, 0, warped_node_buf, scratch_picture);
+                Draw_Bitmap(sx, sy, warped_node_buf);
             }
         }
     }

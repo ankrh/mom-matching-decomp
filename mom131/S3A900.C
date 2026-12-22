@@ -747,7 +747,7 @@ void far FUN_3BE07(void)
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);
         Set_Bitmap_Remap_Flag(image);
-        FUN_152D2(x, y, image);
+        Draw_Bitmap(x, y, image);
     }
     Set_Font_Style_Shadow_Up(1, 0, 0, 0);
     Set_Font_Line_Spacing(0);

@@ -488,8 +488,8 @@ void far FUN_B76DE(void)
             FUN_13913(x + 12, y + 12, casting_wizard_mood_picture);
             FUN_13BBB(g_CA28, work_picture_buf1);
             FUN_13BBB(background_picture, work_picture_buf2);
-            FUN_155A0(0, 0, work_picture_buf2, work_picture_buf1);
-            FUN_152D2(x + 12, y + 12, work_picture_buf2);
+            Mask_Bitmap(0, 0, work_picture_buf2, work_picture_buf1);
+            Draw_Bitmap(x + 12, y + 12, work_picture_buf2);
             FUN_13913(x, y, portrait_frame_picture);
         } else if (g_CA12 < 20) {
             FUN_13913(x + 12, y + 12, background_picture);
@@ -501,8 +501,8 @@ void far FUN_B76DE(void)
             FUN_13BBB(g_CA28, work_picture_buf1);
             FUN_13D92(casting_wizard_mood_picture);
             FUN_13BBB(casting_wizard_mood_picture, work_picture_buf2);
-            FUN_155A0(0, 0, work_picture_buf2, work_picture_buf1);
-            FUN_152D2(x + 12, y + 12, work_picture_buf2);
+            Mask_Bitmap(0, 0, work_picture_buf2, work_picture_buf1);
+            Draw_Bitmap(x + 12, y + 12, work_picture_buf2);
             FUN_13913(x, y, portrait_frame_picture);
         } else {
             FUN_13913(x, y, portrait_frame_picture);

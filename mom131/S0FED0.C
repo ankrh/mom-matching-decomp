@@ -857,7 +857,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         Scale_Bitmap(seg, scale, scale);
         Replace_Bitmap_Color(seg, 0, 1);
         Set_Draw_To_Back_Page();
-        FUN_152D2(a, b, seg);
+        Draw_Bitmap(a, b, seg);
         FUN_225C1();
         Wait_Ticks_After_Mark(1);
     }

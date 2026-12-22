@@ -542,14 +542,14 @@ void far FUN_AEDF4(int unit, int x, int y)
             FUN_1312F(work_picture_buf, unit_figures_picture);
             Dissolve_Bitmap(work_picture_buf, i - 50);
             Set_Bitmap_Remap_Flag(work_picture_buf);
-            FUN_1530B(sx, sy, work_picture_buf);
+            Draw_Bitmap_Clipped(sx, sy, work_picture_buf);
         }
         if (i <= 100) {
             FUN_13176(45, 42, work_picture_buf);
             FUN_1312F(work_picture_buf, unit_figures_picture);
             Dissolve_Bitmap(work_picture_buf, 100 - i);
             Set_Bitmap_Remap_Flag(work_picture_buf);
-            FUN_1530B(tx, ty, work_picture_buf);
+            Draw_Bitmap_Clipped(tx, ty, work_picture_buf);
         }
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -605,7 +605,7 @@ void far FUN_AF07F(int unit, int x, int y)
         Dissolve_Bitmap(work_picture_buf, i * 20);
         Set_Window(0, 0, 0x13F, sy + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
-        FUN_1530B(sx, sy + (5 - i) * 5, work_picture_buf);
+        Draw_Bitmap_Clipped(sx, sy + (5 - i) * 5, work_picture_buf);
         Reset_Window();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -622,7 +622,7 @@ void far FUN_AF07F(int unit, int x, int y)
         Dissolve_Bitmap(work_picture_buf, i * 20);
         Set_Window(0, 0, 0x13F, ty + 30);
         Set_Bitmap_Remap_Flag(work_picture_buf);
-        FUN_1530B(tx, ty + 20 - i * 5, work_picture_buf);
+        Draw_Bitmap_Clipped(tx, ty + 20 - i * 5, work_picture_buf);
         Reset_Window();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
@@ -694,7 +694,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
             Dissolve_Bitmap(work_picture_buf, (i - 6) * 14);
             Set_Window(0, 0, 0x13F, sy + 30);
             Set_Bitmap_Remap_Flag(work_picture_buf);
-            FUN_1530B(sx, sy + 21 - (i - 6) * 3, work_picture_buf);
+            Draw_Bitmap_Clipped(sx, sy + 21 - (i - 6) * 3, work_picture_buf);
             Reset_Window();
         }
         FUN_06DC3();

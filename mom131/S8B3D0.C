@@ -176,7 +176,7 @@ void far FUN_8B5BD(void)
     total -= (long)total * percent / 100;
     x = Draw_Number(x - 1, 0xB9, total);
     FUN_61AD4(0x89, item_picture_work_buf);
-    FUN_152D2(5, 4, item_picture_work_buf);
+    Draw_Bitmap(5, 4, item_picture_work_buf);
     Advance_Item_Glow();
 }
 

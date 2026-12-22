@@ -625,11 +625,11 @@ void far FUN_D0967(void)
         FUN_13913(message_box_x + width + off + 12, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         FUN_13BBB(notice_picture1, work_picture_buf);
-        FUN_152D2(message_box_x + width + notice_picture1_x + off + 16, message_box_y + notice_picture1_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + width + notice_picture1_x + off + 16, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         FUN_13BBB(notice_picture2, work_picture_buf);
-        FUN_152D2(message_box_x + width + notice_picture2_x + off + 16, message_box_y + notice_picture2_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + width + notice_picture2_x + off + 16, message_box_y + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
         Set_Font_Colors(4, message_shadow_colors);
@@ -775,11 +775,11 @@ void far FUN_D0EFB(void)
         FUN_13913(x + 1, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         FUN_13BBB(notice_picture1, work_picture_buf);
-        FUN_152D2(x + notice_picture1_x + 7, message_box_y + notice_picture1_y, work_picture_buf);
+        Draw_Bitmap(x + notice_picture1_x + 7, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         FUN_13BBB(notice_picture2, work_picture_buf);
-        FUN_152D2(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
+        Draw_Bitmap(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
@@ -887,7 +887,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         if (i != 0 && zoom_hatch != 0)
             FUN_D1558(sx1, sy1, sx2, sy2, cx1, cy1, cx2, cy2,
                       0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
-        FUN_152D2(cx1, cy1, pic);
+        Draw_Bitmap(cx1, cy1, pic);
         FUN_225C1();
         if (i != 4)
             Far_Copy((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
