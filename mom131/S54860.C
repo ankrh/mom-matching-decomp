@@ -761,7 +761,7 @@ void far FUN_56668(void)
     }
     FUN_0C9DC(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
     FUN_13BBB(alchemy_bar_picture, alchemy_picture_buf);
-    if (alchemy_gold_to_mana == 0) FUN_173A5(alchemy_picture_buf);
+    if (alchemy_gold_to_mana == 0) Flip_Bitmap_Horizontally(alchemy_picture_buf);
     Set_Window(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
     FUN_1530B(alchemy_x + alchemy_frame + 0x32, alchemy_y + 0x19, alchemy_picture_buf);
     FUN_1530B(alchemy_x + alchemy_frame + 2, alchemy_y + 0x19, alchemy_picture_buf);

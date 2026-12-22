@@ -361,7 +361,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 FUN_13D2C(pic, frame);
                 FUN_13BBB(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    FUN_173E7(scratch_picture, j + 0xD6, j + 0x33);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
             } else {
                 if (city_list[i].buildings[0x42 - 0x1F])
                     pic = walled_city_picture;
@@ -373,7 +373,7 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 FUN_13D2C(pic, frame);
                 FUN_13BBB(pic, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    FUN_173E7(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[kind].banner][j] - 1);
             }
             FUN_1530B(sx, sy, scratch_picture);
         }
@@ -415,7 +415,7 @@ void far FUN_D2BC3(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
             } else {
                 FUN_13BBB(owned_tower_picture, scratch_picture);
                 for (j = 0; j < 5; j++)
-                    FUN_173E7(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
+                    Replace_Bitmap_Color(scratch_picture, j + 0xE0, wizard_records[kind].banner * 5 + 0xAA);
             }
             FUN_152D2(sx, sy, scratch_picture);
         }

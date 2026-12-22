@@ -33,7 +33,7 @@
    FUN_15896: clears picture pixels inside a clipped rectangle, or clears the entire picture if it lies outside.
    FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
    FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
-   FUN_159CF: gets the picture's 256-entry color values from FUN_1741E, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with FUN_173E7.
+   FUN_159CF: gets the picture's 256-entry color values from Get_Bitmap_Color_Brightness, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with Replace_Bitmap_Color.
    FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
    FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with Draw_EMM_Animation_Frame.
@@ -627,9 +627,9 @@ int far FUN_13A01(int p1, int p2, int p3)
 /*
  * FUN_13BBB: EMS. Decodes picture p1's ([bp+6]) next frame into bitmap p2 ([bp+8], a segment)
  * and moves word 4 on to the frame after it (back to the loop frame after the last); loads the
- * frame's palette first if the picture carries one (FUN_0FE29). FUN_16F96 blanks the bitmap;
+ * frame's palette first if the picture carries one (FUN_0FE29). Prepare_Frame_Bitmap blanks the bitmap;
  * then, if the picture's byte 10h is 0 (each frame drawing only its changes), frames 0 to the
- * frame are decoded in turn, otherwise the frame alone: by FUN_16FDA for a picture in
+ * frame are decoded in turn, otherwise the frame alone: by Decode_Frame_To_Bitmap for a picture in
  * conventional memory, by FUN_17084 for one in EMS. For a picture in EMS it reads byte 10h
  * itself, calling the EMS driver to map the page that holds it into physical page 0 of the
  * page frame (segment emm_page_frame) and leaving it mapped; it does not check the driver's status.
@@ -646,7 +646,7 @@ void far FUN_13BBB(int p1, int p2)
     if (header.next_frame >= header.num_frames) Far_Poke_Word(p1, 4, header.loop_frame);
     else Far_Poke_Word(p1, 4, header.next_frame);
     if (header.palette_offset != 0) FUN_0FE29(p1, frame);
-    FUN_16F96(p1, p2, frame);
+    Prepare_Frame_Bitmap(p1, p2, frame);
     if (header.emm_handle == 0) {
         value = Far_Peek_Byte(p1, 16);
         if (value == 0) start = 0; else start = frame;
@@ -654,7 +654,7 @@ void far FUN_13BBB(int p1, int p2)
         for (i = start; i <= end; i++) {
             /* Assembly: ES saved around a far access (ASSEMBLY.md). */
             asm push es
-            /* remap = the header's byte 11h (read, but FUN_16FDA does not take it). */
+            /* remap = the header's byte 11h (read, but Decode_Frame_To_Bitmap does not take it). */
             asm mov ax, p1
             asm mov es, ax
             asm mov bx, 0x11
@@ -686,7 +686,7 @@ void far FUN_13BBB(int p1, int p2)
             asm add ax, p1
             asm mov frame_seg, ax
             asm pop es
-            FUN_16FDA(frame_off, frame_seg, p2);
+            Decode_Frame_To_Bitmap(frame_off, frame_seg, p2);
         }
     } else {
         /* Byte 10h of the picture's data in EMS: 10h past where the data starts (byte 0Bh,
@@ -1270,19 +1270,19 @@ void far FUN_15073(int p1, int p2, int p3, int *p4, int *p5, int *p6, int *p7, i
 
 /*
  * FUN_152D2: game logic. Draws bitmap p3 ([bp+0Ah], kept in SI) whole, unclipped, at screen
- * column p1 ([bp+6]), row p2 ([bp+8]) of the page at draw_page_seg (FUN_171E3). Returns nothing.
+ * column p1 ([bp+6]), row p2 ([bp+8]) of the page at draw_page_seg (Draw_Bitmap_Part). Returns nothing.
  * Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_152D2(int p1, int p2, register int p3)
 {
-    FUN_171E3(p1, p2, 16, p3, Far_Peek_Word(p3, 0), Far_Peek_Word(p3, 2), 0);
+    Draw_Bitmap_Part(p1, p2, 16, p3, Far_Peek_Word(p3, 0), Far_Peek_Word(p3, 2), 0);
 }
 
 /*
  * FUN_1530B: game logic. Draws bitmap p3 ([bp+0Ah]) at screen column p1 ([bp+6], kept in SI),
  * row p2 ([bp+8], kept in DI) of the page at draw_page_seg, clipped to the window clip_left, clip_top to
- * clip_right, clip_bottom (FUN_171E3). Returns 0 if it lies wholly outside the window; otherwise AX is
- * left from FUN_171E3. Changes AX, BX, CX, DX, ES (C convention).
+ * clip_right, clip_bottom (Draw_Bitmap_Part). Returns 0 if it lies wholly outside the window; otherwise AX is
+ * left from Draw_Bitmap_Part. Changes AX, BX, CX, DX, ES (C convention).
  */
 int far FUN_1530B(register int p1, register int p2, int p3)
 {
@@ -1305,13 +1305,13 @@ int far FUN_1530B(register int p1, register int p2, int p3)
     if (h > height) h = height;
     start = skipx * height + skipy + 16;
     skip = height - h;
-    FUN_171E3(x, y, start, p3, w, h, skip);
+    Draw_Bitmap_Part(x, y, start, p3, w, h, skip);
 }
 
 /*
  * FUN_15438: game logic. Copies the solid (nonzero) pixels of bitmap p4 ([bp+0Ch]) onto bitmap
  * p3 ([bp+0Ah]) with p4's top left at column p1 ([bp+6]), row p2 ([bp+8]) of p3, clipped to p3
- * (FUN_1735A). Returns 0 if they do not overlap; otherwise AX is left from FUN_1735A. Changes
+ * (Copy_Bitmap_Part). Returns 0 if they do not overlap; otherwise AX is left from Copy_Bitmap_Part. Changes
  * AX, BX, CX, DX, ES (C convention).
  */
 int far FUN_15438(int p1, int p2, int p3, int p4)
@@ -1338,7 +1338,7 @@ int far FUN_15438(int p1, int p2, int p3, int p4)
     dstskip = height - h;
     srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
     srcskip = Far_Peek_Word(p4, 2) - h;
-    FUN_1735A(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
+    Copy_Bitmap_Part(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
 /*
@@ -1522,8 +1522,8 @@ void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
 
 /*
  * FUN_159CF: game logic. Recolours bitmap p1 ([bp+6]) by brightness: takes the brightness of
- * each colour it uses (FUN_1741E), divides the range between the least and the greatest into p3
- * ([bp+0Ah]) steps, and recolours (FUN_173E7) each colour whose step v lies in p4 ([bp+0Ch]) to
+ * each colour it uses (Get_Bitmap_Color_Brightness), divides the range between the least and the greatest into p3
+ * ([bp+0Ah]) steps, and recolours (Replace_Bitmap_Color) each colour whose step v lies in p4 ([bp+0Ch]) to
  * p5 ([bp+0Eh]) to byte v of the near table p2 ([bp+8]); colours in other steps are
  * left. Returns 0 if p3 is 0; otherwise returns nothing useful. Changes AX, BX, CX, DX, ES (C
  * convention).
@@ -1538,7 +1538,7 @@ int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
     unsigned char buf[256];
 
     if (p3 == 0) return 0;
-    FUN_1741E(p1, buf);
+    Get_Bitmap_Color_Brightness(p1, buf);
     hi = 0;
     lo = 0xFF;
     for (i = 0; i < 0x100; i++) {
@@ -1564,7 +1564,7 @@ int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
         }
     }
     for (i = 0; i < 0x100; i++) {
-        if (buf[i] != 0xFF) FUN_173E7(p1, i, buf[i]);
+        if (buf[i] != 0xFF) Replace_Bitmap_Color(p1, i, buf[i]);
     }
 }
 

@@ -874,7 +874,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         if (c > 320) a = 320 - scale * 32 / 10;
         if (d > 200) b = 200 - scale * 2;
         FUN_15AE7(seg, scale, scale);
-        FUN_173E7(seg, 0, 1);
+        Replace_Bitmap_Color(seg, 0, 1);
         Set_Draw_To_Back_Page();
         FUN_152D2(a, b, seg);
         FUN_225C1();

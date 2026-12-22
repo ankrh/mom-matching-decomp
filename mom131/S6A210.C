@@ -100,7 +100,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         FUN_13D2C(unit_figure_picture, 2);
         FUN_13BBB(unit_figure_picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            FUN_173E7(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {
             if (FUN_51E69(unit) == 1)
                 FUN_1387D(unit_picture_buf, 0xE9);

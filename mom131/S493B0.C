@@ -199,7 +199,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         else
             color = wizard_records[player].banner;
         for (i = 0; i < 5; i++)
-            FUN_173E7(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
         break;
     case 1:
     default:
@@ -211,7 +211,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             color = wizard_records[player].banner;
         FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            FUN_173E7(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
         break;
     }
     if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {

@@ -1,7 +1,7 @@
 /*
    FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of work_picture_buf.
-   FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to FUN_173E7 for entry 1 of work_picture_buf.
+   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to Replace_Bitmap_Color for entries 0xD6-0xDA of work_picture_buf.
+   FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to Replace_Bitmap_Color for entry 1 of work_picture_buf.
    FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(work_picture_buf, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
@@ -71,14 +71,14 @@ void far FUN_7B8A0(int player)
 
     k = wizard_records[player].banner;
     for (i = 0; i < 5; i++) {
-        FUN_173E7(work_picture_buf, i + 0xD6, banner_colors[k][i]);
+        Replace_Bitmap_Color(work_picture_buf, i + 0xD6, banner_colors[k][i]);
     }
 }
 
 void far FUN_7B8ED(int side)
 {
     if (mouse_battle_unit == side) {
-        FUN_173E7(work_picture_buf, 1, 0xC6);
+        Replace_Bitmap_Color(work_picture_buf, 1, 0xC6);
     }
 }
 
