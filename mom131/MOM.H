@@ -1648,7 +1648,7 @@ void far Draw_Combat_Casting_Stats(void);
 void far Draw_Active_Unit_Stats(void);
 void far Build_Combat_Draw_List(void);
 void far Draw_Damage_Bar(int, int, int);
-int far FUN_78920(int);
+int far Show_Hero_Level_Up(int);
 void far Draw_Hero_Level_Up_Panel(void);
 void far List_Hero_Level_Up_Abilities(int, struct Ability_List *, int *);
 int far Check_Combat_End(void);

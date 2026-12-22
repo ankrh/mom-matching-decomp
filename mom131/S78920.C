@@ -6,51 +6,88 @@ int level_up_top_pic;
 int level_up_y;
 int level_up_x;
 int level_up_unit;
-/* Advances a hero's level and displays the level-up panel. */
-int far FUN_78920(int p1)
+/* Raises the human player's hero one level and shows the level-up panel over the main screen, with
+ * the level-up music, until a click or Esc. Returns 0 at once for a hero already a Demi-God. */
+int far Show_Hero_Level_Up(int unit)
 {
-    int done, input, cancel, y, bottom, music;
+    int done, control, screen_control, y, bottom, music;
     register int i, x;
-    if (unit_list[p1].level > 7) return 0;
-    Fade_Music_And_Stop_Sound(); Reset_Screen_Space(); Redraw_And_Show_Main_Screen(); Copy_Shown_Page_To_Back_Page(); Save_Back_Page_To_Page_2(); Load_Pictures_For_Unit_View();
-    level_up_unit = p1; level_up_x = 31; level_up_y = 41;
-    Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
+    if (unit_list[unit].level > 7) return 0;
+    Fade_Music_And_Stop_Sound();
+    Reset_Screen_Space();
+    Redraw_And_Show_Main_Screen();
+    Copy_Shown_Page_To_Back_Page();
+    Save_Back_Page_To_Page_2();
+    Load_Pictures_For_Unit_View();
+    level_up_unit = unit;
+    level_up_x = 31;
+    level_up_y = 41;
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
-    Load_Battle_Unit(p1, battle_unit);
+    Load_Battle_Unit(unit, battle_unit);
     level_up_top_pic = Load_LBX_Entry_Into_Space("RELOAD", 23, screen_space);
     level_up_bottom_pic = Append_LBX_Entry_To_Space("RELOAD", 24, screen_space);
     hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", battle_unit->portrait, screen_space);
-    if (event_music == 1) { music = Load_LBX_Entry_Into_Space("MUSIC", 115, music_buf); Play_Music_Or_Sound(music); }
+    if (event_music == 1) {
+        music = Load_LBX_Entry_Into_Space("MUSIC", 115, music_buf);
+        Play_Music_Or_Sound(music);
+    }
     text_buf = Near_Allocate_First(100);
-    unit_abilities = Near_Allocate_Next(0x5f0);
+    unit_abilities = Near_Allocate_Next(sizeof(struct Ability_List));
     num_abilities = 0;
-    List_Hero_Level_Up_Abilities(p1, unit_abilities, &num_abilities);
-    if (num_abilities > 8) num_abilities = 8;
-    Clear_Help_Regions(); Set_Hero_Level_Up_Help();
+    List_Hero_Level_Up_Abilities(unit, unit_abilities, &num_abilities);
+    if (num_abilities > 8) num_abilities = 8;   /* the ability controls and help regions hold 8 */
+    Clear_Help_Regions();
+    Set_Hero_Level_Up_Help();
     done = 0;
     while (!done) {
-        Mark_Time(); Clear_Controls();
-        x = level_up_x + 13; y = level_up_y + 48;
+        Mark_Time();
+        Clear_Controls();
+        /* the abilities in two columns, as Draw_Hero_Level_Up_Panel draws them */
+        x = level_up_x + 13;
+        y = level_up_y + 48;
         for (i = 0; i < num_abilities; i++) {
             ability_picture_controls[i] = Add_Picture_Area(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
             help_regions[i].help_entry = unit_abilities->help_entries[i];
             ability_name_controls[i] = Add_Click_Area(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
             x = level_up_x + 13;
-            if (i != 0) { if (i % 2 == 1) y += 17; else x += 115; } else x += 115;
+            if (i != 0) {
+                if (i % 2 == 1) y += 17;
+                else x += 115;
+            } else x += 115;
         }
-        bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
-        cancel = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        input = Get_Input();
+        bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;   /* computed but never used */
+        screen_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        control = Get_Input();
         for (i = 0; i < num_abilities; i++) {
-            if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
+            if (ability_picture_controls[i] == control || ability_name_controls[i] == control) {
+                done = -1;
+                break;
+            }
         }
-        if (input == cancel) done = -1;
-        if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); Show_Back_Page(); Wait_Ticks_After_Mark(1); }
+        if (control == screen_control) done = -1;
+        if (!done) {
+            Restore_Back_Page_From_Page_2();
+            Draw_Hero_Level_Up_Panel();
+            Show_Back_Page();
+            Wait_Ticks_After_Mark(1);
+        }
     }
-    Load_Pictures_For_Overland(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); Reset_Screen_Space(); Dissolve_To_Main_Screen(); Play_Background_Music();
+    Load_Pictures_For_Overland();
+    Clear_Help_Regions();
+    Reset_Window();
+    Clear_Controls();
+    Disable_Redraw_Routine();
+    Reset_Screen_Space();
+    Dissolve_To_Main_Screen();
+    Play_Background_Music();
+    /* LATENT BUG: ends without a return value, so a hero that levels returns whatever AX holds;
+       the one caller, FUN_BF11F, ignores it */
 }
 
-/* Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the
+/* Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the
  * Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities. */
 void far Draw_Hero_Level_Up_Panel(void)
 {
@@ -271,7 +308,7 @@ void far List_Hero_Level_Up_Abilities(int unit, struct Ability_List *list, int *
             }
         }
     }
-    /* Caster: the hero's mana (FUN_78920 loaded the hero into battle_unit), then its full Caster
+    /* Caster: the hero's mana (Show_Hero_Level_Up loaded the hero into battle_unit), then its full Caster
        mana in brackets when the mana is less */
     if (hero_stats[owner][hero_type].caster > 0) {
         strcpy(list->names[num], "Caster");

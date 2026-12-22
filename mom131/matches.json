@@ -230,7 +230,7 @@
     "S77930.C": ["FUN_77930", "Carry_Out_Meld_Order", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "Continue_Unit_Move",
       "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "Start_Road_Building", "Group_Can_Change_Planes_At"],
     "S788C0.C": ["Reset_Overland_View"],
-    "S78920.C": ["FUN_78920", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],
+    "S78920.C": ["Show_Hero_Level_Up", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],
     "S799B0.C": ["Show_Combat_Info_Panel", "Draw_Combat_Info_Panel", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
       "Draw_Unit_Figures_Picture", "Activate_Next_Battle_Unit", "Activate_Nearest_Battle_Unit", "Show_Combat_Cast_Warning", "Move_Confused_Unit_Randomly", "Allocate_Combat_Tables_And_Icons", "Allocate_Combat_Near_Buffers",
       "FUN_7AFEE"],

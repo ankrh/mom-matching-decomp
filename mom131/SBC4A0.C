@@ -1199,7 +1199,7 @@ void far FUN_BF11F(void)
             unit_list[i].experience++;
             level = Calc_Unit_Level(i);
             if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < level) {
-                FUN_78920(i);
+                Show_Hero_Level_Up(i);
             }
             unit_list[i].level = Calc_Unit_Level(i);
         }
