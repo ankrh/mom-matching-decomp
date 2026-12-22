@@ -84,6 +84,7 @@ sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
 from match_dos import (SETTINGS, SOURCES, Exe, best_key, game_exe, listing, load_symbols,  # noqa: E402
                        table_extents, toolchain)
 import contorted_dos as contorted  # noqa: E402
+import overview_dos as overview  # noqa: E402
 from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, PROJECT, TYPES,  # noqa: E402
                          VERSION, Manifest, Symbols, exe_name, file_stem, fun_name)
 from inventory_dos import KINDS, Inventory  # noqa: E402
@@ -1594,7 +1595,8 @@ def merge_symbols(ours, base, theirs):
 def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
     still the one the run started from, else merged: line by line (git merge-file), symbols.json
-    by name, an assembly include by merge_include; then a naming run's names.txt."""
+    by name, an assembly include by merge_include; then a naming run's names.txt, and the
+    routine overview (overview_dos) made again."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
     nf = os.path.join(run_dir, 'names.txt')
@@ -1630,6 +1632,9 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
             write_lf(os.path.join(run_dir, 'integrate_names.txt'), out + '\n')
             restore(saved)
             return 'bad_names', out.splitlines()[-1][:200] if out else ''
+    ov = os.path.join(VERSION, overview.NAME)        # the routine overview follows the source
+    saved.setdefault(overview.NAME, read_lf(ov) if os.path.exists(ov) else None)
+    write_lf(ov, overview.build(VERSION))
     return settle(run_dir, saved, exe_path, commit, message, trailer=MATCHERS[agent])
 
 
