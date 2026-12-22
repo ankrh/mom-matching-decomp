@@ -1007,7 +1007,7 @@
   "Draw_Alchemy_Panel": {"WIZARDS.EXE": "0x56668"},
   "Add_Alchemy_Panel_Controls": {"WIZARDS.EXE": "0x569CB"},
   "FUN_56D20": {"WIZARDS.EXE": "0x56D20"},
-  "FUN_56E4C": {"WIZARDS.EXE": "0x56E4C"},
+  "Draw_Mirror_Page": {"WIZARDS.EXE": "0x56E4C"},
   "FUN_576CB": {"WIZARDS.EXE": "0x576CB"},
   "FUN_578B0": {"WIZARDS.EXE": "0x578B0"},
   "Hero_Items_Redraw": {"WIZARDS.EXE": "0x57E27"},

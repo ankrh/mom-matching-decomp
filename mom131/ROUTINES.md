@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1741 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1742 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -66,7 +66,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 15 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
-- [`S56D20.C`](#s56d20c): 3 routines, 0 named
+- [`S56D20.C`](#s56d20c): 3 routines, 1 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
@@ -1118,7 +1118,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view) and 3 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Surveyor_Panel`](#draw_surveyor_panel) and 3 more.
 - <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Center_List_Box`](#center_list_box), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -4860,10 +4860,10 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_56d20"></a>**`FUN_56D20`**: Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it each frame until its click area is hit.  
   `void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_56E4C`](#fun_56e4c), [`FUN_576CB`](#fun_576cb), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`FUN_1FC38`](#fun_1fc38), [`FUN_576CB`](#fun_576cb), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101).
-- <a id="fun_56e4c"></a>**`FUN_56E4C`**: Draws a wizard's mirror page (name, relations, treaty, personality, objective, gold, mana, fame, retorts and heroes) and sets the help areas for each line.  
-  `void far FUN_56E4C(void)`  
+- <a id="draw_mirror_page"></a>**`Draw_Mirror_Page`**: Draws mirror_wizard's Mirror page (name, relations, treaty, personality, objective, gold, mana, spell books, fame, retorts and heroes) and points the page's help areas at each line.  
+  `void far Draw_Mirror_Page(void)`  
   WIZARDS.EXE 0x56E4C  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_String_Width`](#get_string_width), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Fame`](#wizard_fame).  
   Called by [`FUN_56D20`](#fun_56d20).
@@ -7097,7 +7097,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="wizard_fame"></a>**`Wizard_Fame`**: A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just Cause (global enchantment 18).  
   `int far Wizard_Fame(int player)`  
   WIZARDS.EXE 0x9744E  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_BE267`](#fun_be267), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Mirror_Page`](#draw_mirror_page), [`FUN_BE267`](#fun_be267), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero).
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
@@ -9022,7 +9022,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Redraw_Zoom_Beam(void)`  
   WIZARDS.EXE 0xD1503, MAGIC.EXE 0x42993, ITEMMAKE.EXE 0xB53E; also in `M40790.C`  
   Calls [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Mirror_Page`](#draw_mirror_page), [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_5EF82`](#fun_5ef82).
 - <a id="draw_zoom_beam"></a>**`Draw_Zoom_Beam`**: Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.  
   `void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,`  
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  

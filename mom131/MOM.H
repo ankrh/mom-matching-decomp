@@ -2117,7 +2117,7 @@ void far Reset_Space(unsigned);
 void far Save_Back_Page_To_Page_3(void);
 void far Restore_Back_Page_From_Page_3(void);
 void far FUN_56D20(int, int, int, int, int);
-void far FUN_56E4C(void);
+void far Draw_Mirror_Page(void);
 void far FUN_576CB(void);
 int far FUN_B9B60(int);
 int far FUN_B9C1D(int, int, int);
