@@ -1255,7 +1255,7 @@
   "Draw_Hero_Level_Up_Panel": {"WIZARDS.EXE": "0x78C3C"},
   "List_Hero_Level_Up_Abilities": {"WIZARDS.EXE": "0x78FA1"},
   "FUN_799B0": {"WIZARDS.EXE": "0x799B0"},
-  "FUN_79C5B": {"WIZARDS.EXE": "0x79C5B"},
+  "Draw_Combat_Info_Panel": {"WIZARDS.EXE": "0x79C5B"},
   "Fill_Combat_Effects": {"WIZARDS.EXE": "0x79F7B"},
   "Fill_Common_Combat_Effects": {"WIZARDS.EXE": "0x7A10C"},
   "Count_Combat_Effects": {"WIZARDS.EXE": "0x7A36B"},

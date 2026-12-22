@@ -231,7 +231,7 @@
       "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "Start_Road_Building", "Group_Can_Change_Planes_At"],
     "S788C0.C": ["FUN_788C0"],
     "S78920.C": ["FUN_78920", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],
-    "S799B0.C": ["FUN_799B0", "FUN_79C5B", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
+    "S799B0.C": ["FUN_799B0", "Draw_Combat_Info_Panel", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
       "FUN_7A50E", "Activate_Next_Battle_Unit", "Activate_Nearest_Battle_Unit", "FUN_7AAAE", "FUN_7AAD8", "FUN_7AB77", "FUN_7AF70",
       "FUN_7AFEE"],
     "S7B220.C": ["FUN_7B220", "FUN_7B253", "FUN_7B286", "FUN_7B2B9", "FUN_7B2EC", "FUN_7B31F",

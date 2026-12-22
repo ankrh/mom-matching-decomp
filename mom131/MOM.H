@@ -1665,7 +1665,7 @@ int far Battle_Unit_Melee_Icon(int);
 int far Battle_Unit_Range_Icon(int);
 void far FUN_7C326(void);
 void far FUN_799B0(void);
-void far FUN_79C5B(void);
+void far Draw_Combat_Info_Panel(void);
 void far Fill_Combat_Effects(void);
 void far Fill_Common_Combat_Effects(void);
 int far Count_Combat_Effects(void);

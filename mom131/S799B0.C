@@ -33,7 +33,7 @@ char nature_node_aura_name[17] = "Nature Node Aura";
 char chaos_node_aura_name[16] = "Chaos Node Aura";
 
 /*
- * Loads the panel's pictures and entries, centres the panel, then redraws it with FUN_79C5B until
+ * Loads the panel's pictures and entries, centres the panel, then redraws it with Draw_Combat_Info_Panel until
  * Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
  */
 void far FUN_799B0(void)
@@ -49,7 +49,7 @@ void far FUN_799B0(void)
     combat_heavenly_light = combat_map->city_enchantments[0x15];
     Clear_Controls();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_79C5B, 1);
+    Set_Redraw_Routine(Draw_Combat_Info_Panel, 1);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
@@ -102,7 +102,7 @@ void far FUN_799B0(void)
         }
         if (done == 0) {
             Restore_Back_Page_From_Page_2();
-            FUN_79C5B();
+            Draw_Combat_Info_Panel();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -115,80 +115,79 @@ void far FUN_799B0(void)
     Clear_Help_Regions();
 }
 /*
- * Draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names
- * over their columns, and each combat_effects entry's picture and text, recording its hit box in
- * help_regions.
+ * Draws the combat info panel: its frame sized to num_common_effects and num_enchantment_rows, a
+ * "<name> Spells" heading over each wizard's column and each effect in play, recording its help area.
  */
-void far FUN_79C5B(void)
+void far Draw_Combat_Info_Panel(void)
 {
-    int bottom;
+    int bottom_y;
     int x;
     int y;
-    int row;
-    char str[4];
-    int second;
+    int row_y;          /* below combat_info_top */
+    char colors[4];
+    int past_common;    /* the loop has reached the wizards' own effects */
     register int i;
-    register int top;
+    register int middle_y;
 
     Set_Draw_To_Back_Page();
     if (num_common_effects > 0) {
-        top = num_common_effects / 2 * 19 + 9;
+        middle_y = num_common_effects / 2 * 19 + 9;
     } else {
-        top = 4;
+        middle_y = 4;
     }
-    top = combat_info_top + top;
-    Set_Window(0, 0, 0x13F, top);
+    middle_y = combat_info_top + middle_y;
+    Set_Window(0, 0, 0x13F, middle_y);
     Draw_Clipped_Picture(combat_info_left, combat_info_top, combat_info_top_picture);
     Reset_Window();
     if (num_enchantment_rows > 0) {
-        bottom = num_enchantment_rows * 20 + top + 0x15;
+        bottom_y = num_enchantment_rows * 20 + middle_y + 0x15;
     } else {
-        bottom = num_enchantment_rows * 20 + top;
+        bottom_y = num_enchantment_rows * 20 + middle_y;
     }
-    Set_Window(0, 0, 0x13F, bottom);
-    Draw_Clipped_Picture(combat_info_left, top, combat_info_middle_picture);
+    Set_Window(0, 0, 0x13F, bottom_y);
+    Draw_Clipped_Picture(combat_info_left, middle_y, combat_info_middle_picture);
     if (num_enchantment_rows > 0) {
         Reset_Window();
     } else {
-        Set_Window(0, bottom, 0x13F, 0xC7);
-        bottom -= 2;
+        Set_Window(0, bottom_y, 0x13F, 0xC7);
+        bottom_y -= 2;
     }
-    Draw_Clipped_Picture(combat_info_left, bottom, combat_info_bottom_picture);
+    Draw_Clipped_Picture(combat_info_left, bottom_y, combat_info_bottom_picture);
     Reset_Window();
-    str[0] = 0xFA;
-    str[1] = 0xB1;
+    colors[0] = 0xFA;
+    colors[1] = 0xB1;
     Set_Text_Shadow_Color(0xFE);
-    Set_Font_Colors(2, str);
+    Set_Font_Colors(2, colors);
     Set_Font_Style_Shadow_Down(2, 0xF, 0, 0);
     Set_Font_Space_Width(2);
     if (num_enchantment_rows > 0) {
         if (num_common_effects > 0) {
-            row = num_common_effects / 2 * 19 + 0xF;
+            row_y = num_common_effects / 2 * 19 + 0xF;
         } else {
-            row = 0xB;
+            row_y = 0xB;
         }
-        if (combat_opponent < 5) {
+        if (combat_opponent < 5) {  /* not the neutral player */
             strcpy(text_buf, wizard_records[combat_opponent].name);
             strcat(text_buf, spells_suffix);
-            Draw_String_Centered(combat_info_left + 0x36, combat_info_top + row, text_buf);
+            Draw_String_Centered(combat_info_left + 0x36, combat_info_top + row_y, text_buf);
         }
         strcpy(text_buf, wizard_records[human_side].name);
         strcat(text_buf, spells_suffix);
-        Draw_String_Centered(combat_info_left + 0xAA, combat_info_top + row, text_buf);
+        Draw_String_Centered(combat_info_left + 0xAA, combat_info_top + row_y, text_buf);
     }
     if (num_common_effects > 0) {
-        row = 0xA;
+        row_y = 0xA;
     } else {
-        row = 0x1A;
+        row_y = 0x1A;
     }
-    second = 0;
+    past_common = 0;
     for (i = 0; i < num_common_effects + num_enchantment_rows * 2; i++) {
-        if (i >= num_common_effects && num_common_effects > 0 && second == 0) {
-            second = 1;
-            row = 0x1F;
+        if (i >= num_common_effects && num_common_effects > 0 && past_common == 0) {
+            past_common = 1;
+            row_y = 0x1F;
         }
         x = combat_info_left + i % 2 * 0x70 + 0xB;
-        y = combat_info_top + row + i / 2 * 19;
+        y = combat_info_top + row_y + i / 2 * 19;
         Draw_Picture(x - 1, y - 1, effect_frame_picture);
         if (combat_effects[i]->picture == -1) {
             continue;
