@@ -1,12 +1,14 @@
 /*
- * FUN_38820 initializes state, updates entries, and prepares the current position.
- * FUN_389F2 initializes state and processes the entries counted by city_count and num_players.
+ * Setting up the overland game once a saved game is loaded: the per-game values it does not save,
+ * the map view on the human wizard's fortress and the first unit to move.
  */
 #include "MOM.H"
-void far FUN_38820(void)
+/* Sets up the overland game after a saved game is loaded: recomputes what the save does not keep,
+   sets each unit's in-tower flag anew and centres the map on the human wizard's fortress. */
+void far Init_Loaded_Game(void)
 {
     register int i;
-    FUN_389F2();
+    Recompute_Loaded_Game_Values();
     for (i = 0; i < city_count; i++)
         city_list[i].buildings[0] = 0;
     for (i = 0; i < unit_count; i++) {
@@ -34,26 +36,27 @@ void far FUN_38820(void)
     if (!Is_Debug_Disabled()) Set_Random_Seed(10039L);
 }
 
-void far FUN_389F2(void)
+/* Recomputes the loaded game's unsaved values: the random seed, every city's economy, the wizards'
+   power and researchable spells; turns the spell books back to their first page. */
+void far Recompute_Loaded_Game_Values(void)
 {
-    long value;
-    register int i, j;
+    long debug_seed;
+    register int city, player;
 
     Seed_Random_From_Timer();
-    value = 1000L;
+    debug_seed = 1000L;
     if (!Is_Debug_Disabled())
-        Set_Random_Seed(value);
+        Set_Random_Seed(debug_seed);
     all_units_moved = 0;
     group_newly_selected = 1;
     Start_Group_Blink();
     map_plane = 0;
-    for (i = 0; i < city_count; i++)
-        Update_City_Economy(i);
+    for (city = 0; city < city_count; city++)
+        Update_City_Economy(city);
     Compute_Wizards_Power();
     casting_spell_book_page = 0;
     combat_spell_book_page = 0;
     research_spell_book_page = 0;
-    for (j = 0; j < num_players; j++)
-        Update_Research_Spells(j);
+    for (player = 0; player < num_players; player++)
+        Update_Research_Spells(player);
 }
-

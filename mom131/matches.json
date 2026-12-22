@@ -120,7 +120,7 @@
     "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "S37F90.C": ["Save_Game", "Load_Game"],
-    "S38820.C": ["FUN_38820", "FUN_389F2"],
+    "S38820.C": ["Init_Loaded_Game", "Recompute_Loaded_Game_Values"],
     "S38AB0.C": ["Load_Game_Resources", "Set_Unit_Type_Upkeep", "Load_Terrain_And_Map_Pictures", "FUN_38F16", "Load_Main_Screen_Pictures", "Load_City_Screen_Pictures",
       "FUN_3959F", "FUN_395A4", "FUN_395A9", "FUN_395AE", "FUN_395B3", "FUN_395B8", "Load_Interface_Sounds",
       "FUN_395E5", "FUN_395EA", "Load_Spell_Data", "Load_Building_Data", "FUN_39649", "Load_Combat_Panel_Picture", "Clear_Picture_Space",

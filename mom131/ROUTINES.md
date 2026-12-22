@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2062 of 2221 routines are named, 2198 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2064 of 2221 routines are named, 2200 described.
 
 ## Files
 
@@ -43,7 +43,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S22610.ASM`](#s22610asm): 73 routines, 70 named
 - [`S23F10.C`](#s23f10c): 12 routines, 12 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
-- [`S38820.C`](#s38820c): 2 routines, 0 named
+- [`S38820.C`](#s38820c): 2 routines, 2 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 22 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 17 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Init_Loaded_Game`](#init_loaded_game), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`main`](#main).
 - <a id="pick_by_weight"></a>**`Pick_By_Weight`**: Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Weight(int *weight_list, int count)`  
@@ -1565,7 +1565,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
@@ -1573,7 +1573,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
-  Called by [`FUN_389F2`](#fun_389f2), [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
+  Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values).
 - <a id="roll_die"></a>**`Roll_Die`**: Rolls a die of faces sides: returns a random number from 1 to faces, and stops the game with "RND no 0's" if faces is 0.  
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
@@ -1720,7 +1720,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="is_debug_disabled"></a>**`Is_Debug_Disabled`**: returns 1 while debug mode is off (Disable_Debug), else 0.  
   `int far Is_Debug_Disabled(void)`  
   WIZARDS.EXE 0x1130D, MAGIC.EXE 0x107E9, ITEMMAKE.EXE 0x160D3  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocation_Error`](#allocation_error), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Long_Number`](#draw_debug_long_number), [`Draw_Debug_Number`](#draw_debug_number), [`Draw_Debug_String`](#draw_debug_string), [`Draw_Debug_Unsigned_Number`](#draw_debug_unsigned_number), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_42F20`](#fun_42f20), [`Get_Mouse_Input`](#get_mouse_input).
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocation_Error`](#allocation_error), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Long_Number`](#draw_debug_long_number), [`Draw_Debug_Number`](#draw_debug_number), [`Draw_Debug_String`](#draw_debug_string), [`Draw_Debug_Unsigned_Number`](#draw_debug_unsigned_number), [`FUN_42F20`](#fun_42f20), [`Get_Mouse_Input`](#get_mouse_input), [`Init_Loaded_Game`](#init_loaded_game), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values).
 - <a id="copy_screen_rectangle_to_bitmap"></a>**`Copy_Screen_Rectangle_To_Bitmap`**: copies the rectangle (left, top)-(right, bottom) of the back page into a new bitmap at segment bitmap, its pixels in the paragraph after the bitmap's header.  
   `void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int bottom, unsigned bitmap)`  
   WIZARDS.EXE 0x11317, MAGIC.EXE 0x107F3, ITEMMAKE.EXE 0x160DD  
@@ -3311,18 +3311,18 @@ Saved games: the SAVEn.GAM files, written and read whole, table by table in one 
 
 ## S38820.C
 
-FUN_38820 initializes state, updates entries, and prepares the current position. FUN_389F2 initializes state and processes the entries counted by city_count and num_players.
+Setting up the overland game once a saved game is loaded: the per-game values it does not save, the map view on the human wizard's fortress and the first unit to move.
 
-- <a id="fun_38820"></a>**`FUN_38820`**: (no description yet)  
-  `void far FUN_38820(void)`  
+- <a id="init_loaded_game"></a>**`Init_Loaded_Game`**: Sets up the overland game after a saved game is loaded: recomputes what the save does not keep, sets each unit's in-tower flag anew and centres the map on the human wizard's fortress.  
+  `void far Init_Loaded_Game(void)`  
   WIZARDS.EXE 0x38820  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
-  `void far FUN_389F2(void)`  
+- <a id="recompute_loaded_game_values"></a>**`Recompute_Loaded_Game_Values`**: Recomputes the loaded game's unsaved values: the random seed, every city's economy, the wizards' power and researchable spells; turns the spell books back to their first page.  
+  `void far Recompute_Loaded_Game_Values(void)`  
   WIZARDS.EXE 0x389F2  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Is_Debug_Disabled`](#is_debug_disabled), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Random_Seed`](#set_random_seed), [`Start_Group_Blink`](#start_group_blink), [`Update_City_Economy`](#update_city_economy), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`FUN_38820`](#fun_38820).
+  Called by [`Init_Loaded_Game`](#init_loaded_game).
 
 ## S38AB0.C
 
@@ -3461,7 +3461,7 @@ Loading the game's pictures, sounds and data tables out of their LBX files: at s
   `void far Load_Pictures_For_Overland(void)`  
   WIZARDS.EXE 0x3A631  
   Calls [`Clear_Picture_Space`](#clear_picture_space), [`Load_City_Screen_Pictures`](#load_city_screen_pictures), [`Load_City_View_Pictures`](#load_city_view_pictures), [`Load_Item_Pictures`](#load_item_pictures), [`Load_Spell_Book_Pictures`](#load_spell_book_pictures), [`Load_Unit_Pictures`](#load_unit_pictures).  
-  Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_38820`](#fun_38820), [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_EC67E`](#fun_ec67e), [`Run_Build_Screen`](#run_build_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
+  Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_EC67E`](#fun_ec67e), [`Init_Loaded_Game`](#init_loaded_game), [`Run_Build_Screen`](#run_build_screen), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Show_Group_List`](#show_group_list), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Hero_Offer`](#show_hero_offer) and 1 more.
 - <a id="load_pictures_for_unit_view"></a>**`Load_Pictures_For_Unit_View`**: Empties picture_space and loads the unit view's pictures into it, with the items and the city view, for the unit view, the build screen, a hero's level-up and the hero and mercenary offers.  
   `void far Load_Pictures_For_Unit_View(void)`  
   WIZARDS.EXE 0x3A64E  
@@ -4053,7 +4053,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Update_Wizard_Contacts(void)`  
   WIZARDS.EXE 0x46755  
   Calls [`Update_Visible_Squares`](#update_visible_squares).  
-  Called by [`Cast_Nature_Awareness`](#cast_nature_awareness), [`FUN_38820`](#fun_38820), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
+  Called by [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Init_Loaded_Game`](#init_loaded_game), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Unit_Turns`](#reset_unit_turns).
 
 ## S46890.C
 
@@ -4078,7 +4078,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x46F75  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_5219F`](#fun_5219f), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Road_Building_Screen`](#run_road_building_screen).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_5219F`](#fun_5219f), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Road_Building_Screen`](#run_road_building_screen).
 - <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which wakes them all; then tries the other plane.  
   `int far Select_Next_Unit(int player, int *plane_ptr)`  
   WIZARDS.EXE 0x4716D  
@@ -4144,7 +4144,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
   WIZARDS.EXE 0x485E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_5219F`](#fun_5219f), [`FUN_BE267`](#fun_be267), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Army_List_Screen`](#run_army_list_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_5219F`](#fun_5219f), [`FUN_BE267`](#fun_be267), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Army_List_Screen`](#run_army_list_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
 - <a id="select_group_at_square"></a>**`Select_Group_At_Square`**: Selects the player's group on square x, y of the plane, strongest first; for the human player whose units all go to, finds the path to show; brings the current unit's square into the map view at view_x, *view_y, updates the special action and enters or leaves a tower.  
   `int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)`  
   WIZARDS.EXE 0x485E9  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4449,7 +4449,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
-  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_389F2`](#fun_389f2), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_62084`](#fun_62084), [`Move_Group_To_Square`](#move_group_to_square), [`Move_Group_Toward`](#move_group_toward), [`Restore_Main_Screen`](#restore_main_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
+  Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_62084`](#fun_62084), [`Move_Group_To_Square`](#move_group_to_square), [`Move_Group_Toward`](#move_group_toward), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Restore_Main_Screen`](#restore_main_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group) and 2 more.
 - <a id="draw_group_blink"></a>**`Draw_Group_Blink`**: Steps the active group's blink on the map view at (view_x, view_y) and, in its shown frames (4..7, or drawn steadily), draws its first selected unit on its square and rebuilds the minimap marking it.  
   `void far Draw_Group_Blink(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DA0B  
@@ -4468,7 +4468,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_72D60`](#fun_72d60), [`FUN_957C0`](#fun_957c0) and 19 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_72D60`](#fun_72d60), [`FUN_957C0`](#fun_957c0), [`FUN_A70B8`](#fun_a70b8) and 19 more.
 - <a id="add_nodes_to_map_view_squares"></a>**`Add_Nodes_To_Map_View_Squares`**: Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in map_view_squares, as 1100 + its node index; x wraps round the 60 columns.  
   `void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4E10C  
@@ -4482,16 +4482,16 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
   Calls [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_957C0`](#fun_957c0), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square) and 10 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square) and 10 more.
 - <a id="clear_group_draw_priority"></a>**`Clear_Group_Draw_Priority`**: Gives the active group's units draw priority 0, so the map view leaves them to the group blink.  
   `void far Clear_Group_Draw_Priority(void)`  
   WIZARDS.EXE 0x4E3F2  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`Move_Group_To_Square`](#move_group_to_square), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view), [`Select_Group_Of_Unit`](#select_group_of_unit) and 3 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_To_Square`](#move_group_to_square), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view), [`Select_Group_Of_Unit`](#select_group_of_unit) and 3 more.
 - <a id="unsealed_tower_at_square"></a>**`Unsealed_Tower_At_Square`**: Returns 1 if one of the 6 towers stands on square (x, y) and Planar Seal is not in effect, else 0; the plane is unused, as a tower stands on both.  
   `int far Unsealed_Tower_At_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x4E426  
   Calls [`Planar_Seal_In_Effect`](#planar_seal_in_effect).  
-  Called by [`FUN_38820`](#fun_38820).
+  Called by [`Init_Loaded_Game`](#init_loaded_game).
 
 ## S4E4C0.C
 
@@ -4499,7 +4499,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x4E4C0  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_A8690`](#fun_a8690), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_A8690`](#fun_a8690), [`Init_Loaded_Game`](#init_loaded_game), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Road_Building_Screen`](#run_road_building_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen).
 - <a id="center_city_map"></a>**`Center_City_Map`**: Centers the city screen's 5 x 5 square map on the city's square (x, y) of a plane, as Center_Map_View does the map view: sets *map_x, *map_y to its top-left square and refills the map view squares.  
   `void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x4E57D  
@@ -6432,15 +6432,15 @@ The end of the game: the Final Score screen, and the entry of the score into the
 
 ## S7DAD0.C
 
-FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called near the end of FUN_38820's game set-up. FUN_7DADA is an empty stub, called on each pass of the overland map's input loop that does not redraw.
+FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called near the end of Init_Loaded_Game's game set-up. FUN_7DADA is an empty stub, called on each pass of the overland map's input loop that does not redraw.
 
 - <a id="fun_7dad0"></a>**`FUN_7DAD0`**: Empty stub; nothing calls it.  
   `void far FUN_7DAD0(void)`  
   WIZARDS.EXE 0x7DAD0
-- <a id="fun_7dad5"></a>**`FUN_7DAD5`**: Empty stub: FUN_38820 calls it near the end of setting up the game.  
+- <a id="fun_7dad5"></a>**`FUN_7DAD5`**: Empty stub: Init_Loaded_Game calls it near the end of setting up the game.  
   `void far FUN_7DAD5(void)`  
   WIZARDS.EXE 0x7DAD5  
-  Called by [`FUN_38820`](#fun_38820).
+  Called by [`Init_Loaded_Game`](#init_loaded_game).
 - <a id="fun_7dada"></a>**`FUN_7DADA`**: Empty stub: the overland map's input loop (FUN_42F20) calls it on each pass that does not redraw.  
   `void far FUN_7DADA(void)`  
   WIZARDS.EXE 0x7DADA  
@@ -7021,11 +7021,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_389F2`](#fun_389f2), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_BD98D`](#fun_bd98d), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`Found_Outpost`](#found_outpost), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_600E7`](#fun_600e7), [`FUN_BD98D`](#fun_bd98d), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
@@ -7137,7 +7137,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Mode`](#ai_set_mode), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_6F48A`](#fun_6f48a), [`Init_Loaded_Game`](#init_loaded_game), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
@@ -7508,7 +7508,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Update_Research_Spells(int wizard)`  
   WIZARDS.EXE 0xA2C70  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`List_Research_Candidates`](#list_research_candidates), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die), [`Sort_Research_Spells`](#sort_research_spells).  
-  Called by [`Add_Spell_Book`](#add_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_BE765`](#fun_be765).
+  Called by [`Add_Spell_Book`](#add_spell_book), [`FUN_BE765`](#fun_be765), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values).
 - <a id="list_research_candidates"></a>**`List_Research_Candidates`**: Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next pick to research: in each colour realm those of its lowest rarity that has any, and of the Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.  
   `void far List_Research_Candidates(int wizard, int *list)`  
   WIZARDS.EXE 0xA2EBF  
@@ -8304,7 +8304,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_All_City_Economies(void)`  
   WIZARDS.EXE 0xBC4A0  
   Calls [`Update_City_Economy`](#update_city_economy).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_957C0`](#fun_957c0), [`Run_Tax_Collector`](#run_tax_collector).
+  Called by [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
@@ -9907,7 +9907,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Init_Loaded_Game`](#init_loaded_game), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C

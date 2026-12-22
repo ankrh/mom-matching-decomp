@@ -346,7 +346,7 @@ void far FUN_06EA7(void)
     human_player = 0;
     screen_transition = 0;
     Update_City_Areas();
-    FUN_38820();
+    Init_Loaded_Game();
     Set_Unit_Type_Upkeep_And_Sounds();
     FUN_BFDD7();
     FUN_C1A08();
