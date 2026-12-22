@@ -1,9 +1,9 @@
 /*
  * FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave.
- * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
+ * Army_List_Draw draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
  * Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive.
  * Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid.
- * FUN_4D060 passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle.
+ * Army_List_Draw_Minimap passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle.
  * Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not.
  * Army_List_Find_Groups counts the human player's units and lists the map squares of their groups.
  * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
@@ -58,12 +58,12 @@ void far FUN_4C040(void)
     first_shown_row = 0;
     Army_List_Fill_Rows();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_4C732, 1);
+    Set_Redraw_Routine(Army_List_Draw, 1);
     Set_Input_Delay(1);
     first = 0;
     if (num_cur_group_units == 0)
         first = 1;
-    FUN_4D060();
+    Army_List_Draw_Minimap();
     army_gold_upkeep = Army_Gold_Upkeep(human_player);
     army_mana_upkeep = Total_Mana_Upkeep(human_player);
     army_food_upkeep = Army_Food_Upkeep(human_player);
@@ -155,11 +155,11 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 Army_List_Unit_Rect(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(army_list_units[i], x1, y1, x2, y2);
-                Set_Redraw_Routine(FUN_4C732, 1);
+                Set_Redraw_Routine(Army_List_Draw, 1);
                 FUN_4D351();
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
-                FUN_4D060();
+                Army_List_Draw_Minimap();
                 Set_Input_Delay(1);
                 army_gold_upkeep = Army_Gold_Upkeep(human_player);
                 army_mana_upkeep = Total_Mana_Upkeep(human_player);
@@ -201,11 +201,11 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(army_hero_units[i], x1, y1, x2, y2);
-                Set_Redraw_Routine(FUN_4C732, 1);
+                Set_Redraw_Routine(Army_List_Draw, 1);
                 FUN_4D351();
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
-                FUN_4D060();
+                Army_List_Draw_Minimap();
                 army_gold_upkeep = Army_Gold_Upkeep(human_player);
                 army_mana_upkeep = Total_Mana_Upkeep(human_player);
                 army_food_upkeep = Army_Food_Upkeep(human_player);
@@ -217,7 +217,7 @@ void far FUN_4C040(void)
             }
         }
         if (done == 0 && redraw == 0) {
-            FUN_4C732();
+            Army_List_Draw();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -232,59 +232,77 @@ void far FUN_4C040(void)
     Clear_Controls();
 }
 
-void far FUN_4C732(void)
+/* Draws the Army List: the "The Armies Of" title, the gold, mana and food upkeep, the scroll
+   arrows, the hero portraits, the grid of groups with the selected unit framed, and that unit's
+   name, enchantments and minimap. */
+void far Army_List_Draw(void)
 {
-    int j, x1, y1, x2, y2, k, type, count, unit, slot, race;
-    char c2[6], c1[6];
-    register int i, n;
+    int column, x1, y1, x2, y2, position, unit_type, num_enchantments, unit, hero_unit, race;
+    char colors[6], shadow_colors[6];
+    register int i, n; /* n: the unit's hero, then how many enchantments are listed */
     Army_List_Set_Shown_Rows();
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
     strcpy(text_buf, "The Armies Of ");
     strcat(text_buf, wizard_records[human_player].name);
+    /* the title in three shades offset round it, then in its own colors on top */
     for (i = 0; i < 5; i++)
-        c1[i] = 0xED;
-    Set_Font_Colors(4, c1);
+        shadow_colors[i] = 0xED;
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0xA2, 9, text_buf);
     Draw_String_Centered(0xA1, 9, text_buf);
     Draw_String_Centered(0xA2, 8, text_buf);
     for (i = 0; i < 5; i++)
-        c1[i] = 0xEE;
-    Set_Font_Colors(4, c1);
+        shadow_colors[i] = 0xEE;
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0xA1, 7, text_buf);
     Draw_String_Centered(0xA0, 8, text_buf);
     for (i = 0; i < 5; i++)
-        c1[i] = 0xEF;
-    Set_Font_Colors(4, c1);
+        shadow_colors[i] = 0xEF;
+    Set_Font_Colors(4, shadow_colors);
     Draw_String_Centered(0xA1, 8, text_buf);
-    c2[0] = 0xEC;
-    c2[1] = 0xB1;
-    c2[2] = 0xB2;
-    c2[3] = 0xB1;
-    c2[4] = 0xB0;
-    Set_Font_Colors(4, c2);
+    colors[0] = 0xEC;
+    colors[1] = 0xB1;
+    colors[2] = 0xB2;
+    colors[3] = 0xB1;
+    colors[4] = 0xB0;
+    Set_Font_Colors(4, colors);
     Draw_String_Centered(0xA0, 7, text_buf);
     Set_Text_Shadow_Color(0xE7);
-    c2[0] = 0xEC;
-    c2[1] = 0x81;
-    c2[2] = 0x81;
-    Set_Font_Colors(1, c2);
+    colors[0] = 0xEC;
+    colors[1] = 0x81;
+    colors[2] = 0x81;
+    Set_Font_Colors(1, colors);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Draw_Number_Centered(0x2D, 0xAD, army_gold_upkeep);
     Draw_Number_Centered(0x2D, 0xB7, army_mana_upkeep);
     Draw_Number_Centered(0x2D, 0xC0, army_food_upkeep);
     Draw_String_Centered(0x1E, 0xA2, "UPKEEP");
-    Set_Picture_Frame(army_list_up_arrow_picture, (first_shown_row == 0 && army_num_groups > 6) ?
-        (Set_Picture_Frame(army_list_up_arrow_picture, 1), Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture), 1) :
-        (Set_Picture_Frame(army_list_up_arrow_picture, 0), Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture), 0));
+    /* each arrow pair: the right one drawn, the same frame set again (the original's redundant
+       call), the left one drawn */
+    if (first_shown_row == 0 && army_num_groups > 6) {
+        Set_Picture_Frame(army_list_up_arrow_picture, 1);
+        Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture);
+        Set_Picture_Frame(army_list_up_arrow_picture, 1);
+    } else {
+        Set_Picture_Frame(army_list_up_arrow_picture, 0);
+        Draw_Picture(0xFA, 0x1A, army_list_up_arrow_picture);
+        Set_Picture_Frame(army_list_up_arrow_picture, 0);
+    }
     Draw_Picture(0x3C, 0x1A, army_list_up_arrow_picture);
-    Set_Picture_Frame(army_list_down_arrow_picture, (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) ?
-        (Set_Picture_Frame(army_list_down_arrow_picture, 1), Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture), 1) :
-        (Set_Picture_Frame(army_list_down_arrow_picture, 0), Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture), 0));
+    if (army_num_groups > 6 && (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups)) {
+        Set_Picture_Frame(army_list_down_arrow_picture, 1);
+        Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture);
+        Set_Picture_Frame(army_list_down_arrow_picture, 1);
+    } else {
+        Set_Picture_Frame(army_list_down_arrow_picture, 0);
+        Draw_Picture(0xFA, 0x8B, army_list_down_arrow_picture);
+        Set_Picture_Frame(army_list_down_arrow_picture, 0);
+    }
     Draw_Picture(0x3C, 0x8B, army_list_down_arrow_picture);
     Draw_Picture(0x111, 0xA3, army_list_info_button_picture);
     Draw_Picture(0x111, 0xB6, army_list_ok_button_picture);
-    if (army_num_groups <= 6) {
+    if (army_num_groups <= 6) { /* the list cannot scroll: no help for the four arrows */
         help_regions[12].help_entry = -1;
         help_regions[13].help_entry = -1;
         help_region14_entry = -1;
@@ -293,14 +311,14 @@ void far FUN_4C732(void)
     unit = army_list_units[army_list_selected];
     Set_Text_Shadow_Color(0xF0);
     for (i = 0; i < 6; i++) {
-        slot = wizard_records[human_player].heroes[i].unit_idx;
-        if (slot > -1 && unit_list[slot].owner != -1) {
+        hero_unit = wizard_records[human_player].heroes[i].unit_idx;
+        if (hero_unit > -1 && unit_list[hero_unit].owner != -1) {
             Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
             Draw_Picture(x1, y1, hero_portrait_pictures[i]);
-            c2[0] = 0xEC;
-            c2[1] = 0x81;
-            c2[2] = 0x81;
-            Set_Font_Colors(0, c2);
+            colors[0] = 0xEC;
+            colors[1] = 0x81;
+            colors[2] = 0x81;
+            Set_Font_Colors(0, colors);
             Set_Font_Style_Shadow_Down(0, 0xF, 0, 0);
             Set_Font_Line_Spacing(0);
             Set_Font_Space_Width(1);
@@ -311,46 +329,46 @@ void far FUN_4C732(void)
         }
     }
     Set_Text_Shadow_Color(0xE7);
-    k = 0;
+    position = 0;
     for (i = 0; i < num_shown_rows; i++) {
-        for (j = 0; j < army_row_unit_counts[i]; j++) {
-            x1 = army_grid_left + j * 18;
+        for (column = 0; column < army_row_unit_counts[i]; column++) {
+            x1 = army_grid_left + column * 18;
             y1 = army_grid_top + i * 22;
-            if (k == army_list_selected)
+            if (position == army_list_selected)
                 Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
-            Draw_Unit_Picture(x1, y1, army_list_units[k], 1);
-            k++;
+            Draw_Unit_Picture(x1, y1, army_list_units[position], 1);
+            position++;
         }
     }
     Step_Unit_Glow();
     if (army_num_groups > 0) {
-        type = unit_list[unit].unit_type;
+        unit_type = unit_list[unit].unit_type;
         n = unit_list[unit].hero_idx;
         if (n != -1) {
-            strcpy(text_buf, wizard_records[human_player].heroes[unit_list[unit].hero_idx].name);
-        } else if (unit_types[type].immunities & 0x8000) {
-            race = unit_types[type].race;
+            strcpy(text_buf, wizard_records[human_player].heroes[unit_list[unit].hero_idx].name); /* not [n], for the bytes */
+        } else if (unit_types[unit_type].immunities & 0x8000) { /* named with its race first */
+            race = unit_types[unit_type].race;
             if (race >= 15)
                 strcpy(text_buf, city_spell_names[race - 21]);
             else
                 strcpy(text_buf, race_types[race].name);
             strcat(text_buf, " ");
-            strcat(text_buf, unit_types[type].name);
+            strcat(text_buf, unit_types[unit_type].name);
         } else {
-            strcpy(text_buf, unit_types[type].name);
+            strcpy(text_buf, unit_types[unit_type].name);
         }
         Set_Text_Shadow_Color(0xE7);
-        c2[0] = 0xEC;
-        c2[1] = 0x81;
-        c2[2] = 0x81;
-        Set_Font_Colors(1, c2);
+        colors[0] = 0xEC;
+        colors[1] = 0x81;
+        colors[2] = 0x81;
+        Set_Font_Colors(1, colors);
         Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
         String_To_Upper(text_buf);
         Draw_String_Centered(0xBC, 0xA1, text_buf);
-        Get_Unit_Enchantment_Names(unit, army_enchantment_names, &count);
-        if (count > 0) {
+        Get_Unit_Enchantment_Names(unit, army_enchantment_names, &num_enchantments);
+        if (num_enchantments > 0) {
             Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
-            n = count;
+            n = num_enchantments;
             if (n > 4)
                 n = 4;
             for (i = 0; i < n; i++) {
@@ -361,7 +379,7 @@ void far FUN_4C732(void)
             }
         }
         Set_Text_Shadow_Color(0);
-        FUN_4D060();
+        Army_List_Draw_Minimap();
     }
 }
 
@@ -431,13 +449,14 @@ void far Army_List_Unit_Rect(int position, int *x1, int *y1, int *x2, int *y2)
     }
 }
 
-void far FUN_4D060(void)
+/* Draws the Army List's minimap round the selected unit's square, that square marked. */
+void far Army_List_Draw_Minimap(void)
 {
-    int a, b, c;
-    a = unit_list[army_list_units[army_list_selected]].x;
-    b = unit_list[army_list_units[army_list_selected]].y;
-    c = unit_list[army_list_units[army_list_selected]].plane;
-    Draw_Minimap_Marking_Square(0x56, 0xa4, 0x31, 0x21, c, a, b);
+    int x, y, plane;
+    x = unit_list[army_list_units[army_list_selected]].x;
+    y = unit_list[army_list_units[army_list_selected]].y;
+    plane = unit_list[army_list_units[army_list_selected]].plane;
+    Draw_Minimap_Marking_Square(0x56, 0xA4, 0x31, 0x21, plane, x, y);
 }
 
 /* Returns a unit's (unit_list index) position in the Army List's grid; if it is not shown,
