@@ -1441,7 +1441,7 @@ void far Append_Possessive(char *name)
  * text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the
  * breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from
  * "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via
- * FUN_C308C/FUN_C38C0/FUN_C33BD/FUN_C3E0C/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
+ * FUN_C308C/City_Production_Breakdown/City_Gold_Breakdown/City_Power_Breakdown/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
  * page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling
  * breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is
  * clicked.
@@ -1495,7 +1495,7 @@ void far FUN_4065A(int page)
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C38C0(cur_city, breakdown_amounts);
+        City_Production_Breakdown(cur_city, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
@@ -1508,7 +1508,7 @@ void far FUN_4065A(int page)
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C33BD(cur_city, breakdown_amounts);
+        City_Gold_Breakdown(cur_city, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
@@ -1521,7 +1521,7 @@ void far FUN_4065A(int page)
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C3E0C(cur_city, breakdown_amounts);
+        City_Power_Breakdown(cur_city, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;
