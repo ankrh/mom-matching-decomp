@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1439 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1440 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -152,7 +152,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 28 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
-- [`SEBF00.C`](#sebf00c): 4 routines, 0 named
+- [`SEBF00.C`](#sebf00c): 4 routines, 1 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 32 named
 - [`SF2710.C`](#sf2710c): 6 routines, 1 named
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls`](#draw_controls), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Controls`](#draw_controls), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Notice_Box`](#draw_notice_box) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -2605,7 +2605,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pressed_control"></a>**`Get_Pressed_Control`**: The control being pressed, 0 for none.  
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
-  Called by [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen), [`FUN_EC474`](#fun_ec474), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
+  Called by [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
@@ -9888,10 +9888,10 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ebf00"></a>**`FUN_EBF00`**: Runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens settings or starts a new game.  
   `void far FUN_EBF00(void)`  
   WIZARDS.EXE 0xEBF00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 22 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Fade_In_4_Steps`](#fade_in_4_steps) and 22 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_ec474"></a>**`FUN_EC474`**: Draws the screen and highlights the selected control.  
-  `void far FUN_EC474(void)`  
+- <a id="draw_load_save_screen"></a>**`Draw_Load_Save_Screen`**: Draws the in-game load/save screen (FUN_EBF00's redraw routine): the used save slots' boxes, the buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.  
+  `void far Draw_Load_Save_Screen(void)`  
   WIZARDS.EXE 0xEC474  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_EBF00`](#fun_ebf00).

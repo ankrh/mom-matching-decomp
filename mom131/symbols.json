@@ -2008,7 +2008,7 @@
   "Help_Redraw_Nothing": {"WIZARDS.EXE": "0xEBE7B", "MAGIC.EXE": "0x4992B", "ITEMMAKE.EXE": "0xC6F0"},
   "Map_VGA_File_Pages": {"WIZARDS.EXE": "0xEBE80", "MAGIC.EXE": "0x49930", "ITEMMAKE.EXE": "0xC6F5"},
   "FUN_EBF00": {"WIZARDS.EXE": "0xEBF00"},
-  "FUN_EC474": {"WIZARDS.EXE": "0xEC474"},
+  "Draw_Load_Save_Screen": {"WIZARDS.EXE": "0xEC474"},
   "FUN_EC64B": {"WIZARDS.EXE": "0xEC64B"},
   "FUN_EC67E": {"WIZARDS.EXE": "0xEC67E"},
   "Remove_Corruption": {"WIZARDS.EXE": "0xEC810"},

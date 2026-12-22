@@ -62,7 +62,7 @@ void far FUN_EBF00(void)
         fields[i] = Add_Text_Field(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
-    Set_Redraw_Routine(FUN_EC474, 1);
+    Set_Redraw_Routine(Draw_Load_Save_Screen, 1);
     FUN_EC64B();
     while (done == 0) {
         input = FUN_1FC38();
@@ -104,7 +104,7 @@ void far FUN_EBF00(void)
             done = 1;
         }
         if (done == 0) {
-            FUN_EC474();
+            Draw_Load_Save_Screen();
             Draw_Controls_And_Flip();
             if (load_screen_fade_in != 0 && drawn == 0) {
                 Copy_Shown_Page_To_Back_Page();
@@ -133,15 +133,18 @@ void far FUN_EBF00(void)
     if (load == 1) FUN_EC67E();
 }
 
-/* Draws the screen and highlights the selected control. */
-void far FUN_EC474(void)
+/*
+ * Draws the in-game load/save screen (FUN_EBF00's redraw routine): the used save slots' boxes, the
+ * buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.
+ */
+void far Draw_Load_Save_Screen(void)
 {
-    int x, y;
-    char colors[2];
-    int selected, i;
-    colors[0] = 0x22;
-    colors[1] = 0x2b;
-    selected = Get_Pressed_Control();
+    int x, y; /* y is set and never read */
+    char copyright_colors[2];
+    int pressed, i;
+    copyright_colors[0] = 0x22;
+    copyright_colors[1] = 0x2b;
+    pressed = Get_Pressed_Control();
     x = 0x2b;
     y = 0xab;
     Set_Draw_To_Back_Page();
@@ -151,21 +154,21 @@ void far FUN_EC474(void)
     VGA_Fill_Rectangle(0xab, 0xaa, 0x10f, 0xb8, 0);
     for (i = 0; i < num_saved_game_slots; i++)
         Draw_Picture(x, saved_game_slots[i] * 15 + 0x2f, saved_game_box);
-    if (selected == quit_game_control) Draw_Picture(0x2c, 0xac, quit_game_button);
+    if (pressed == quit_game_control) Draw_Picture(0x2c, 0xac, quit_game_button);
     else Draw_Picture(0x2b, 0xab, quit_game_button);
-    if (selected == settings_control) Draw_Picture(0xad, 0xac, settings_button);
+    if (pressed == settings_control) Draw_Picture(0xad, 0xac, settings_button);
     else Draw_Picture(0xac, 0xab, settings_button);
     if (selected_saved_game >= 0) {
-        if (selected == load_game_control) Draw_Picture(0x54, 0xac, load_game_button);
+        if (pressed == load_game_control) Draw_Picture(0x54, 0xac, load_game_button);
         else Draw_Picture(0x53, 0xab, load_game_button);
     } else Draw_Picture(0x53, 0xab, load_game_button_disabled);
     if (selected_save_slot >= 0) {
-        if (selected == save_game_control) Draw_Picture(0x7b, 0xac, save_game_button);
+        if (pressed == save_game_control) Draw_Picture(0x7b, 0xac, save_game_button);
         else Draw_Picture(0x7a, 0xab, save_game_button);
     } else Draw_Picture(0x7a, 0xab, save_game_button_disabled);
-    if (selected == ok_control) Draw_Picture(0xe8, 0xac, ok_button);
+    if (pressed == ok_control) Draw_Picture(0xe8, 0xac, ok_button);
     else Draw_Picture(0xe7, 0xab, ok_button);
-    Set_Font_Colors(0, colors);
+    Set_Font_Colors(0, copyright_colors);
     Draw_String_Centered(0xa0, 0xc1, "Copyright  Simtex Software, 1995   V1.31");
 }
 
