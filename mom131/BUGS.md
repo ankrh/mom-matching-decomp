@@ -50,7 +50,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (9)
+## Latent bugs (10)
 
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0.
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
@@ -58,6 +58,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
+- [`Debug_List_Known_Spells`](ROUTINES.md#debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: every group holds at least the unit that made it, so this test is never true and the settlers are never held back for it
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.

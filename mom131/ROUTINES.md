@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1777 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1783 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -148,7 +148,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
-- [`SDC440.C`](#sdc440c): 59 routines, 49 named
+- [`SDC440.C`](#sdc440c): 59 routines, 55 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
@@ -207,7 +207,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_By_Weight(int *weight_list, int count)`  
   WIZARDS.EXE 0x6F96, MAGIC.EXE 0x488B5; also in `M45880.C`  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd) and 1 more.
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd) and 1 more.
 - <a id="pick_by_long_weight"></a>**`Pick_By_Long_Weight`**: Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Long_Weight(long *weight_list, int count)`  
   WIZARDS.EXE 0x702B  
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Disjunction_Screen`](#draw_disjunction_screen) and 67 more.
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string) and 67 more.
 
 ## S08240.C
 
@@ -1207,7 +1207,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Debug_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD192, MAGIC.EXE 0xC66E, ITEMMAKE.EXE 0x124BC  
   Calls [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Is_Debug_Disabled`](#is_debug_disabled).  
-  Called by [`FUN_E0C05`](#fun_e0c05).
+  Called by [`Debug_List_Known_Spells`](#debug_list_known_spells).
 - <a id="draw_debug_far_string"></a>**`Draw_Debug_Far_String`**: debug output: in debug mode, draws the far string text, copied into near_buffer, in a box at (10x, 10y).  
   `int far Draw_Debug_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xD1B6, MAGIC.EXE 0xC692, ITEMMAKE.EXE 0x124E0  
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 57 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -2648,7 +2648,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Wait_For_Input(void)`  
   WIZARDS.EXE 0x1BF7E, MAGIC.EXE 0x1A4C0, ITEMMAKE.EXE 0x209D4; also in `I1DB90.C`  
   Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Flush_Input`](#flush_input), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Mouse_Moves_And_Clicks`](#mouse_moves_and_clicks), [`Mouse_Moves_Only`](#mouse_moves_only), [`Read_Game_Key`](#read_game_key), [`Redraw_Screen`](#redraw_screen) and 7 more.  
-  Called by [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`FUN_CF64A`](#fun_cf64a), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_E0C05`](#fun_e0c05), [`FUN_EB900`](#fun_eb900).
+  Called by [`Debug_List_Known_Spells`](#debug_list_known_spells), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`FUN_CF64A`](#fun_cf64a), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_EB900`](#fun_eb900).
 - <a id="move_to_control_in_direction"></a>**`Move_To_Control_In_Direction`**: For a direction (L, R, U, D, or W X Y Z for up-left, up-right, down-left, down-right) moves the keyboard pointer to the nearest control that way from the one under it (up and down in a list step along its entries, Move_To_Adjacent_List_Entry) and returns that control, else the one under the pointer.  
   `int far Move_To_Control_In_Direction(char direction)`  
   WIZARDS.EXE 0x1C109, MAGIC.EXE 0x1A64B, ITEMMAKE.EXE 0x20B5F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -9401,7 +9401,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25 returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 ..  
   `void far FUN_DCD26(int p)`  
   WIZARDS.EXE 0xDCD26  
-  Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`FUN_B0F84`](#fun_b0f84), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758), [`Wizard_Net_Income`](#wizard_net_income).  
+  Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_B0F84`](#fun_b0f84), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_dce25"></a>**`FUN_DCE25`**: Weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and Summoning_Circle_At_Fortress; 4 and 5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the wizard Pick_By_Weight picks from wizard_records f_152/f_1A0/f_158; 2, 3, 8, 9, 6, 10 by ai_known_spell_groups kinds and spells p has) and returns the index Pick_By_Weight picks, cho  
   `int far FUN_DCE25(int p)`  
@@ -9417,47 +9417,47 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xDDDD5  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Count_Dead_Heroes`](#count_dead_heroes), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_de6e2"></a>**`FUN_DE6E2`**: Gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only while certain flags are clear, damps them when other players have certain settings, and returns the type Pick_By_Weight picks (0 if none).  
-  `int far FUN_DE6E2(int p)`  
+- <a id="ai_pick_unit_spell"></a>**`AI_Pick_Unit_Spell`**: The computer wizard's choice of a unit spell (or Enchant Road) to cast, by fixed weights among those it knows, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
+  `int far AI_Pick_Unit_Spell(int player)`  
   WIZARDS.EXE 0xDE6E2  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_decc8"></a>**`FUN_DECC8`**: Weighs 4 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10, damped when other players have certain settings, and returns the type Pick_By_Weight picks (0 if none).  
-  `int far FUN_DECC8(int p)`  
+- <a id="ai_pick_opposing_enchantment"></a>**`AI_Pick_Opposing_Enchantment`**: The computer wizard's choice among the Enchantments that hinder other realms (Nature's Wrath, Life Force, Tranquility, Evil Omens), weighted by cost; returns the spell number, or 0.  
+  `int far AI_Pick_Opposing_Enchantment(int player)`  
   WIZARDS.EXE 0xDECC8  
   Calls [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_dee53"></a>**`FUN_DEE53`**: Weighs 20 unit types player p has (f_236 == 2) in ai_spell_weights by cost/10 (0x87 by cost/20 and only if More_Myrror_Cities_Than_Human(p)), most only while a flag f_482[0..23] is clear, damps them when other players have certain settings, and returns the type Pick_By_Weight picks (0 if none).  
-  `int far FUN_DEE53(int p)`  
+- <a id="ai_pick_enchantment"></a>**`AI_Pick_Enchantment`**: The computer wizard's choice of an Enchantment it lacks, or of Great Unsummoning, Spell Binding or Death Wish, weighted by cost, lowered for realms an Enchantment hinders; returns the spell number, or 0.  
+  `int far AI_Pick_Enchantment(int player)`  
   WIZARDS.EXE 0xDEE53  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Life_Spells_Opposed`](#ai_life_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`More_Myrror_Cities_Than_Human`](#more_myrror_cities_than_human), [`Pick_By_Weight`](#pick_by_weight).  
   Called by [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_df35c"></a>**`FUN_DF35C`**: Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights by cost/2..10 (two also need f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless Wizard_Knows_Any_City(p), damps them when other players have certain settings, and returns the type Pick_By_Weight picks (0 if none).  
-  `int far FUN_DF35C(int p)`  
+- <a id="ai_pick_hostile_spell"></a>**`AI_Pick_Hostile_Spell`**: The computer wizard's choice of a spell against another wizard's cities, nodes, units or mana, weighted by cost; the city spells, Corruption, Raise Volcano and Warp Node only once it knows of a city.  
+  `int far AI_Pick_Hostile_Spell(int player)`  
   WIZARDS.EXE 0xDF35C  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Nature_Spells_Opposed`](#ai_nature_spells_opposed), [`Pick_By_Weight`](#pick_by_weight), [`Wizard_Knows_Any_City`](#wizard_knows_any_city).  
   Called by [`FUN_DCD26`](#fun_dcd26).
-- <a id="fun_df758"></a>**`FUN_DF758`**: Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target search (AI_Find_Wall_Of_Stone_City ..  
-  `int far FUN_DF758(int p)`  
+- <a id="ai_pick_city_spell"></a>**`AI_Pick_City_Spell`**: The computer wizard's choice of a city enchantment, Transmute or Change Terrain among those it knows that have a target now, by fixed or turn-based weights; returns the spell number, or 0.  
+  `int far AI_Pick_City_Spell(int player)`  
   WIZARDS.EXE 0xDF758  
   Calls [`AI_Chaos_Spells_Opposed`](#ai_chaos_spells_opposed), [`AI_Death_Spells_Opposed`](#ai_death_spells_opposed), [`AI_Find_Altar_Of_Battle_City`](#ai_find_altar_of_battle_city), [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Earth_Gate_City`](#ai_find_earth_gate_city), [`AI_Find_Flying_Fortress_City`](#ai_find_flying_fortress_city), [`AI_Find_Gaias_Blessing_City`](#ai_find_gaias_blessing_city), [`AI_Find_Heavenly_Light_City`](#ai_find_heavenly_light_city), [`AI_Find_Inspirations_City`](#ai_find_inspirations_city), [`AI_Find_Move_Fortress_City`](#ai_find_move_fortress_city), [`AI_Find_Prosperity_City`](#ai_find_prosperity_city), [`AI_Find_Stream_Of_Life_City`](#ai_find_stream_of_life_city) and 12 more.  
   Called by [`FUN_DCD26`](#fun_dcd26).
 - <a id="ai_life_spells_opposed"></a>**`AI_Life_Spells_Opposed`**: Returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0.  
   `int far AI_Life_Spells_Opposed(void)`  
   WIZARDS.EXE 0xDFC46  
-  Called by [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_DDDD5`](#fun_dddd5).
 - <a id="ai_chaos_spells_opposed"></a>**`AI_Chaos_Spells_Opposed`**: Returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0.  
   `int far AI_Chaos_Spells_Opposed(void)`  
   WIZARDS.EXE 0xDFC6F  
-  Called by [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_DDDD5`](#fun_dddd5).
 - <a id="ai_death_spells_opposed"></a>**`AI_Death_Spells_Opposed`**: Returns 1 if any wizard has Life Force or Nature's Wrath, which hinder Death spells, else 0.  
   `int far AI_Death_Spells_Opposed(void)`  
   WIZARDS.EXE 0xDFCAA  
-  Called by [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_DDDD5`](#fun_dddd5).
 - <a id="ai_nature_spells_opposed"></a>**`AI_Nature_Spells_Opposed`**: Returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (as AI_Life_Spells_Opposed).  
   `int far AI_Nature_Spells_Opposed(void)`  
   WIZARDS.EXE 0xDFCE5  
-  Called by [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_DDDD5`](#fun_dddd5).
 - <a id="ai_pick_disenchant"></a>**`AI_Pick_Disenchant`**: Returns the Disenchant the player knows, Disenchant True before Disenchant Area, else 0.  
   `int far AI_Pick_Disenchant(int player)`  
   WIZARDS.EXE 0xDFD0E  
@@ -9469,84 +9469,84 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="ai_find_wall_of_stone_city"></a>**`AI_Find_Wall_Of_Stone_City`**: Wall of Stone's target: stores in *city the player's most valuable city without City Walls and returns 1; returns 0 if there is none.  
   `int far AI_Find_Wall_Of_Stone_City(int player, int *city)`  
   WIZARDS.EXE 0xDFD6C  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_transmute_square"></a>**`AI_Find_Transmute_Square`**: Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0.  
   `int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFDED  
-  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
 - <a id="ai_find_change_terrain_square"></a>**`AI_Find_Change_Terrain_Square`**: Change Terrain's target: of the Desert and Swamp squares within 2 of owner's cities, takes one by the most valuable city, stores its x, y and plane and returns 1; else 0.  
   `int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFF6C  
   Calls [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Swamp`](#square_is_swamp).  
-  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
 - <a id="ai_find_move_fortress_city"></a>**`AI_Find_Move_Fortress_City`**: Move Fortress's target: stores in *city the player's city whose own units are the strongest, if stronger than the fortress city's, and returns 1; returns 0 if there is none.  
   `int far AI_Find_Move_Fortress_City(int player, int *city)`  
   WIZARDS.EXE 0xE00BD  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_flying_fortress_city"></a>**`AI_Find_Flying_Fortress_City`**: Flying Fortress's target: stores in *city the player's fortress city and returns 1 if that city already has Flying Fortress (a quirk of the code), else returns 0.  
   `int far AI_Find_Flying_Fortress_City(int player, int *city)`  
   WIZARDS.EXE 0xE01B9  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_earth_gate_city"></a>**`AI_Find_Earth_Gate_City`**: Earth Gate's target: stores in *city the player's most valuable city without Earth Gate and returns 1; returns 0 if there is none.  
   `int far AI_Find_Earth_Gate_City(int player, int *city)`  
   WIZARDS.EXE 0xE0279  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_gaias_blessing_city"></a>**`AI_Find_Gaias_Blessing_City`**: Gaia's Blessing's target: stores in *city the player's most valuable city without Gaia's Blessing and returns 1; returns 0 if there is none.  
   `int far AI_Find_Gaias_Blessing_City(int player, int *city)`  
   WIZARDS.EXE 0xE02FA  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_wall_of_fire_city"></a>**`AI_Find_Wall_Of_Fire_City`**: Wall of Fire's target: stores in *city the player's most valuable city without Wall of Fire and returns 1; returns 0 if there is none.  
   `int far AI_Find_Wall_Of_Fire_City(int player, int *city)`  
   WIZARDS.EXE 0xE037B  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_wall_of_darkness_city"></a>**`AI_Find_Wall_Of_Darkness_City`**: Wall of Darkness's target: stores in *city the player's most valuable city without Wall of Darkness and returns 1; returns 0 if there is none.  
   `int far AI_Find_Wall_Of_Darkness_City(int player, int *city)`  
   WIZARDS.EXE 0xE03FC  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_heavenly_light_city"></a>**`AI_Find_Heavenly_Light_City`**: Heavenly Light's target: stores in *city the player's most valuable city without Heavenly Light and returns 1; returns 0 if there is none.  
   `int far AI_Find_Heavenly_Light_City(int player, int *city)`  
   WIZARDS.EXE 0xE047D  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_altar_of_battle_city"></a>**`AI_Find_Altar_Of_Battle_City`**: Altar of Battle's target: stores in *city the player's most valuable city without Altar of Battle and returns 1; returns 0 if there is none.  
   `int far AI_Find_Altar_Of_Battle_City(int player, int *city)`  
   WIZARDS.EXE 0xE04FE  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_stream_of_life_city"></a>**`AI_Find_Stream_Of_Life_City`**: Stream of Life's target: stores in *city the player's most valuable city without Stream of Life and returns 1; returns 0 if there is none.  
   `int far AI_Find_Stream_Of_Life_City(int player, int *city)`  
   WIZARDS.EXE 0xE057F  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_inspirations_city"></a>**`AI_Find_Inspirations_City`**: Inspirations' target: stores in *city the player's most valuable city without Inspirations and returns 1; returns 0 if there is none.  
   `int far AI_Find_Inspirations_City(int player, int *city)`  
   WIZARDS.EXE 0xE0600  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_find_prosperity_city"></a>**`AI_Find_Prosperity_City`**: Prosperity's target: stores in *city the player's most valuable city without Prosperity and returns 1; returns 0 if there is none.  
   `int far AI_Find_Prosperity_City(int player, int *city)`  
   WIZARDS.EXE 0xE0681  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_pick_astral_gate_city"></a>**`AI_Pick_Astral_Gate_City`**: The AI's Astral Gate target: owner's city without it with the highest ai_city_own_value.  
   `int far AI_Pick_Astral_Gate_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0702  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_pick_dark_rituals_city"></a>**`AI_Pick_Dark_Rituals_City`**: The AI's Dark Rituals target: owner's city with a Temple and without it, highest ai_city_own_value.  
   `int far AI_Pick_Dark_Rituals_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0783  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_pick_cloud_of_shadow_city"></a>**`AI_Pick_Cloud_Of_Shadow_City`**: The AI's Cloud of Shadow target: owner's city without it with the highest ai_city_own_value.  
   `int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)`  
   WIZARDS.EXE 0xE082C  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
 - <a id="ai_pick_spell_ward_city"></a>**`AI_Pick_Spell_Ward_City`**: The computer wizard's Spell Ward target: owner's most valuable city that lacks the ward against the human player's (wizard 0's) first realm, else second, else one time in 10 a random ward.  
   `int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)`  
   WIZARDS.EXE 0xE08AD  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_DF758`](#fun_df758).
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target).
 - <a id="ai_pick_consecration_city"></a>**`AI_Pick_Consecration_City`**: The computer wizard's Consecration target: when the human player's (wizard 0's) first or second realm is Death or Chaos, else one time in 10, stores in *city owner's most valuable city without Consecration and returns 1; else returns 0.  
   `int far AI_Pick_Consecration_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0B51  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
-- <a id="fun_e0c05"></a>**`FUN_E0C05`**: For each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its spell_data record) and Draw_Debug_String(0x14, n, near_buffer), n counting 0, 1, ...; then calls Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine and Wait_For_Input.  
-  `void far FUN_E0C05(int p)`  
+  Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
+- <a id="debug_list_known_spells"></a>**`Debug_List_Known_Spells`**: Debugging aid, called nowhere: lists the names of the spells a wizard knows down the screen, one per line, and waits for a key.  
+  `void far Debug_List_Known_Spells(int player)`  
   WIZARDS.EXE 0xE0C05  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_String`](#draw_debug_string), [`Far_String_Copy`](#far_string_copy), [`Wait_For_Input`](#wait_for_input).
 - <a id="ai_quit_spell_not_found"></a>**`AI_Quit_Spell_Not_Found`**: Quits with "<spell> could not be found for CP." when the computer player has no target routine for the spell; with debugging disabled it returns 0 instead and the caller goes on.  
@@ -9567,7 +9567,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far Wizard_Knows_Any_City(int player)`  
   WIZARDS.EXE 0xE12F1  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`FUN_DF35C`](#fun_df35c).
+  Called by [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell).
 - <a id="ai_pick_unit_spell_target"></a>**`AI_Pick_Unit_Spell_Target`**: The computer player's target unit for a unit enchantment (target kind 0): passes the spell's enchantment bit and limits to AI_Pick_Unit_Enchantment_Target, which stores the unit in *unit.  
   `int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int player)`  
   WIZARDS.EXE 0xE1330  
@@ -9642,7 +9642,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="more_myrror_cities_than_human"></a>**`More_Myrror_Cities_Than_Human`**: Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0.  
   `int far More_Myrror_Cities_Than_Human(int owner)`  
   WIZARDS.EXE 0xE37D5  
-  Called by [`FUN_DCE25`](#fun_dce25), [`FUN_DEE53`](#fun_dee53).
+  Called by [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`FUN_DCE25`](#fun_dce25).
 - <a id="square_takes_floating_island"></a>**`Square_Takes_Floating_Island`**: Whether the computer may summon a Floating Island on square x, y of plane: 1 for ocean and shore tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0.  
   `int far Square_Takes_Floating_Island(int x, int y, int plane)`  
   WIZARDS.EXE 0xE3861  
