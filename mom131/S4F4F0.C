@@ -31,7 +31,7 @@ int far Run_Road_Building_Screen(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
-    /* LATENT BUG: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and
+    /* LATENT BUG: this leaves cur_screen at 7, so Run_Game_Screens would reopen the screen without end and
        the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares. */
     if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;

@@ -2,7 +2,7 @@
   "bcc": "-mm -d -a -Y",
   "tasm": "/ml",
   "WIZARDS.EXE": {
-    "S068C0.C": ["main", "FUN_06CCF", "Show_Back_Page", "Fade_Out_4_Steps", "Fade_In_4_Steps", "Init_Resumed_Game",
+    "S068C0.C": ["main", "Run_Game_Screens", "Show_Back_Page", "Fade_Out_4_Steps", "Fade_In_4_Steps", "Init_Resumed_Game",
       "Pick_By_Weight", "Pick_By_Long_Weight", "Pick_Highest_Plus_Random", "Pick_Highest_Long_Plus_Random", "FUN_071F5", "FUN_071FA", "Play_Click_Sound",
       "Play_Warning_Sound", "Play_Click_Sound_2", "FUN_07241"],
     "S07240.ASM": ["Mark_Time", "Ticks_Since_Mark", "Wait_Ticks_After_Mark", "Pause_Until_Ticks_Or_Input", "Wait_For_Vertical_Retrace"],

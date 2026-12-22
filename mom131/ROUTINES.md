@@ -1,10 +1,10 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2160 of 2221 routines are named, 2213 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2161 of 2221 routines are named, 2213 described.
 
 ## Files
 
-- [`S068C0.C`](#s068c0c): 16 routines, 12 named
+- [`S068C0.C`](#s068c0c): 16 routines, 13 named
 - [`S07240.ASM`](#s07240asm): 5 routines, 5 named
 - [`S07310.ASM`](#s07310asm): 7 routines, 7 named
 - [`S074B0.ASM`](#s074b0asm): 2 routines, 2 named
@@ -178,8 +178,8 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far main(void)`  
   WIZARDS.EXE 0x68C7, MAGIC.EXE 0x5A09, ITEMMAKE.EXE 0x60BB; also in `M05A00.C`, `I060B0.C`  
   Calls [`Allocate_Game_Data`](#allocate_game_data), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Cancel`](#disable_cancel), [`Disable_Debug`](#disable_debug), [`DOS_Print_String`](#dos_print_string), [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Release_Handle`](#emm_release_handle), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Find_File`](#find_file) and 15 more.
-- <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after Run_Load_Save_Screen it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
-  `void far FUN_06CCF(void)`  
+- <a id="run_game_screens"></a>**`Run_Game_Screens`**: Runs the game: shows the screen cur_screen names, then the one it leaves set, until one quits (cur_screen 4); after the load/save screen, starts or stops the music if its setting changed.  
+  `void far Run_Game_Screens(void)`  
   WIZARDS.EXE 0x6CCF  
   Calls [`Clear_Controls`](#clear_controls), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen) and 5 more.  
   Called by [`main`](#main).
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`End_Combat_Turn`](#end_combat_turn), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item) and 44 more.
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`End_Combat_Turn`](#end_combat_turn), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Hero_Items_Draw`](#hero_items_draw) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -3274,7 +3274,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
+  Called by [`Play_Music_Or_Sound`](#play_music_or_sound), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Run_Game_Program`](#run_game_program), [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Menu_Until_Quit`](#run_main_menu_until_quit), [`Set_Playback_Mode`](#set_playback_mode), [`Start_Game_From_Save`](#start_game_from_save).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
@@ -3500,7 +3500,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Run_City_Screen(void)`  
   WIZARDS.EXE 0x3A900  
   Calls [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Buy_Production`](#buy_production), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages) and 43 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`Run_Next_Turn`](#run_next_turn).
+  Called by [`Run_Game_Screens`](#run_game_screens), [`Run_Next_Turn`](#run_next_turn).
 - <a id="draw_city_screen"></a>**`Draw_City_Screen`**: Draws the city screen of city cur_city (its redraw routine): points its help at what it shows, then draws the 5x5 map, details, buttons, city view and the Trade Goods/Housing note or progress.  
   `void far Draw_City_Screen(void)`  
   WIZARDS.EXE 0x3BAEF  
@@ -3777,7 +3777,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Run_Build_Screen(void)`  
   WIZARDS.EXE 0x418B0  
   Calls [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Apply_Palette`](#apply_palette), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Build_Screen`](#draw_build_screen), [`Draw_Rectangle_Effect`](#draw_rectangle_effect) and 27 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`Run_City_Screen`](#run_city_screen).
+  Called by [`Run_City_Screen`](#run_city_screen), [`Run_Game_Screens`](#run_game_screens).
 - <a id="allocate_build_screen_buffers"></a>**`Allocate_Build_Screen_Buffers`**: Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities, g_BFF4, the choices and their controls, and the chosen building's BUILDESC record.  
   `void far Allocate_Build_Screen_Buffers(void)`  
   WIZARDS.EXE 0x41D4C  
@@ -3839,7 +3839,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Run_Main_Screen(void)`  
   WIZARDS.EXE 0x42F20  
   Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Any_Unit_Without_Standing_Order`](#any_unit_without_standing_order), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority) and 52 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="add_main_screen_controls"></a>**`Add_Main_Screen_Controls`**: Adds the overland main screen's controls: the group's units (or Next Turn once all units have moved), the map and minimap grids while the view is not scrolling, and the buttons.  
   `void far Add_Main_Screen_Controls(void)`  
   WIZARDS.EXE 0x44287  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_City_Spell_View`](#run_city_spell_view) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Lair`](#enter_lair), [`Found_Outpost`](#found_outpost), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Resolve_Group_Attack`](#resolve_group_attack), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Combat`](#run_combat) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4038,7 +4038,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Run_Next_Turn(void)`  
   WIZARDS.EXE 0x46209  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Cast_Overland_Spell`](#cast_overland_spell), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Process_End_Of_Turn`](#process_end_of_turn), [`Reset_Map_Draw`](#reset_map_draw) and 9 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="reset_computer_unit_turns"></a>**`Reset_Computer_Unit_Turns`**: Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts.  
   `void far Reset_Computer_Unit_Turns(void)`  
   WIZARDS.EXE 0x46509  
@@ -4326,7 +4326,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Run_Cities_Screen(void)`  
   WIZARDS.EXE 0x4AFA0  
   Calls [`Add_Button`](#add_button), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Center_Map_View`](#center_map_view), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Cities_Screen`](#draw_cities_screen) and 21 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="draw_city_list_minimap"></a>**`Draw_City_List_Minimap`**: Draws the city list screen's minimap, centred on the highlighted row's city with its square marked.  
   `void far Draw_City_List_Minimap(void)`  
   WIZARDS.EXE 0x4B4E3  
@@ -4369,7 +4369,7 @@ The Army List: the screen of the human player's groups and heroes, with their up
   `void far Run_Army_List_Screen(void)`  
   WIZARDS.EXE 0x4C040  
   Calls [`Add_Button`](#add_button), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_List_Add_Controls`](#army_list_add_controls), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Army_List_Draw_Minimap`](#army_list_draw_minimap), [`Army_List_Fill_Rows`](#army_list_fill_rows), [`Army_List_Find_Groups`](#army_list_find_groups), [`Army_List_Hero_Rect`](#army_list_hero_rect) and 25 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="army_list_draw"></a>**`Army_List_Draw`**: Draws the Army List: the "The Armies Of" title, the gold, mana and food upkeep, the scroll arrows, the hero portraits, the grid of groups with the selected unit framed, and that unit's name, enchantments and minimap.  
   `void far Army_List_Draw(void)`  
   WIZARDS.EXE 0x4C732  
@@ -4544,7 +4544,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `int far Run_Road_Building_Screen(void)`  
   WIZARDS.EXE 0x4F4F0  
   Calls [`Add_Road_Building_Controls`](#add_road_building_controls), [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Continue_Group_Move`](#continue_group_move), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 23 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="add_road_building_controls"></a>**`Add_Road_Building_Controls`**: Adds the road-building screen's controls: the map and minimap click grids while the view is not scrolling, and the Cancel (C) and OK (O) buttons; the other main-screen controls are cleared.  
   `void far Add_Road_Building_Controls(void)`  
   WIZARDS.EXE 0x4F897  
@@ -4821,7 +4821,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Magic_Screen(void)`  
   WIZARDS.EXE 0x54860  
   Calls [`Add_Hotkey`](#add_hotkey), [`Add_Key_String`](#add_key_string), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Magic_Screen`](#draw_magic_screen), [`Far_String_Copy`](#far_string_copy), [`Find_Summoning_Circle_City`](#find_summoning_circle_city) and 16 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="draw_magic_screen"></a>**`Draw_Magic_Screen`**: Draws the magic screen: first keeps the power distribution at 100% after a slider moved (a locked staff stays, the others make up the difference), then the staves, incomes, wizards and enchantments.  
   `void far Draw_Magic_Screen(void)`  
   WIZARDS.EXE 0x54EF3  
@@ -4881,7 +4881,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Hero_Items_Screen(void)`  
   WIZARDS.EXE 0x578B0  
   Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Allocate_And_Load`](#hero_items_allocate_and_load), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item) and 17 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items).
+  Called by [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Run_Game_Screens`](#run_game_screens).
 - <a id="hero_items_redraw"></a>**`Hero_Items_Redraw`**: The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw.  
   `void far Hero_Items_Redraw(void)`  
   WIZARDS.EXE 0x57E27  
@@ -4942,7 +4942,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Advisor(int advisor)`  
   WIZARDS.EXE 0x59350  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Run_Tax_Collector`](#run_tax_collector), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box), [`Toggle_Grand_Vizier`](#toggle_grand_vizier).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`Run_Main_Screen`](#run_main_screen).
+  Called by [`Run_Game_Screens`](#run_game_screens), [`Run_Main_Screen`](#run_main_screen).
 - <a id="run_tax_collector"></a>**`Run_Tax_Collector`**: The Tax Collector: lists the seven tax rates (0 to 3 gold a townsfolk, 0% to 75% unrest) with the player's own starred, sets the one chosen unless cancelled, and updates every city's economy.  
   `void far Run_Tax_Collector(void)`  
   WIZARDS.EXE 0x596A8  
@@ -5233,7 +5233,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Run_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x63790  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Get_Input`](#get_input), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Load_Pictures_For_Overland`](#load_pictures_for_overland) and 10 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="draw_diplomacy_screen"></a>**`Draw_Diplomacy_Screen`**: Redraws the diplomacy screen: the portrait (none in diplomacy_mode 1), its frame, the Relations images and, in modes 0 to 2, the wizard's current message cur_message at (38, 140).  
   `void far Draw_Diplomacy_Screen(void)`  
   WIZARDS.EXE 0x6395A  
@@ -7999,7 +7999,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Run_Overland_Spell_Book(void)`  
   WIZARDS.EXE 0xB0748  
   Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range) and 17 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="start_casting_overland_spell"></a>**`Start_Casting_Overland_Spell`**: Makes spell the one player is casting and sets its cost: the Additional Power panel or the item screen for the human player, triple power for a computer wizard's Additional Power spell.  
   `int far Start_Casting_Overland_Spell(int player, int spell, int slot)`  
   WIZARDS.EXE 0xB0F84  
@@ -9893,7 +9893,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Run_Load_Save_Screen(void)`  
   WIZARDS.EXE 0xEBF00  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Save_Screen`](#draw_load_save_screen) and 22 more.  
-  Called by [`FUN_06CCF`](#fun_06ccf).
+  Called by [`Run_Game_Screens`](#run_game_screens).
 - <a id="draw_load_save_screen"></a>**`Draw_Load_Save_Screen`**: Draws the in-game load/save screen (Run_Load_Save_Screen's redraw routine): the used save slots' boxes, the buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.  
   `void far Draw_Load_Save_Screen(void)`  
   WIZARDS.EXE 0xEC474  

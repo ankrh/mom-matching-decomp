@@ -23,7 +23,7 @@
   "strncpy": {"WIZARDS.EXE": "0x66B3", "MAGIC.EXE": "0x57F5", "ITEMMAKE.EXE": "0x5EDC"},
   "strupr": {"WIZARDS.EXE": "0x66DF", "MAGIC.EXE": "0x5821", "ITEMMAKE.EXE": "0x5F08"},
   "main": {"WIZARDS.EXE": "0x68C7", "MAGIC.EXE": "0x5A09", "ITEMMAKE.EXE": "0x60BB"},
-  "FUN_06CCF": {"WIZARDS.EXE": "0x6CCF"},
+  "Run_Game_Screens": {"WIZARDS.EXE": "0x6CCF"},
   "Show_Back_Page": {"WIZARDS.EXE": "0x6DC3", "MAGIC.EXE": "0x35EE2", "ITEMMAKE.EXE": "0x8D63"},
   "Fade_Out_4_Steps": {"WIZARDS.EXE": "0x6E38", "MAGIC.EXE": "0x35CB9", "ITEMMAKE.EXE": "0x8DEE"},
   "Fade_In_4_Steps": {"WIZARDS.EXE": "0x6E70", "MAGIC.EXE": "0x35CF1", "ITEMMAKE.EXE": "0x8E26"},

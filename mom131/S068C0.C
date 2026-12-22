@@ -204,24 +204,20 @@ void far main(void)
     Clear_Controls();
     Init_Resumed_Game();
     spell_of_mastery_winner = -1;
-    FUN_06CCF();
+    Run_Game_Screens();
     FUN_07241();
     Quit_With_Memory_Report();
 }
 
-/*
- * Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1,
- * &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after
- * Run_Load_Save_Screen it resets spell_of_mastery_winner and city_razed and, if background_music changed,
- * calls Play_Background_Music (now 1) or Stop_Music.
- */
-void far FUN_06CCF(void)
+/* Runs the game: shows the screen cur_screen names, then the one it leaves set, until one quits
+   (cur_screen 4); after the load/save screen, starts or stops the music if its setting changed. */
+void far Run_Game_Screens(void)
 {
     int done;
-    int old;
+    int old_background_music;
 
     done = 0;
-    while (done == 0) {
+    while (!done) {
         Clear_Controls();
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         switch (cur_screen) {
@@ -229,11 +225,11 @@ void far FUN_06CCF(void)
             Run_City_Screen();
             break;
         case 1:
-            old = background_music;
+            old_background_music = background_music;
             Run_Load_Save_Screen();
             spell_of_mastery_winner = -1;
             city_razed = 0;
-            if (old != background_music) {
+            if (old_background_music != background_music) {
                 if (background_music == 1)
                     Play_Background_Music();
                 else

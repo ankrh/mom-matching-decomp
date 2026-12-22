@@ -237,7 +237,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Move_Group_One_Square`](ROUTINES.md#move_group_one_square) in `S42F20.C`: a direction of 5 or outside 1-9 leaves x and y unset; no caller passes one.
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: passes a row number as a city index, listing the garrison of whichever city has that index; the list is never used, so nothing shows.
 - [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
-- [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
+- [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so Run_Game_Screens would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
 - [`Run_Unit_View`](ROUTINES.md#run_unit_view) in `S52040.C`: steps back a page of 8, though a hero's second page starts at 4: if the enchantment were all a hero listed past its first page, the list would start at -4, before its first entry; but every hero has an ability of its own listed there
 - [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: the finder may return -1 with no square found (it always does as written), and the mineral at an unset square is removed anyway; Depletion never strikes, so harmless
 - [`Apply_Random_Events`](ROUTINES.md#apply_random_events) in `S5F7A0.C`: as for Depletion, a mineral is set at an unset square if the finder returns -1
