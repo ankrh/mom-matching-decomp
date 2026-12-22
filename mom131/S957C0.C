@@ -10,7 +10,7 @@ void far FUN_957C0(void)
     int flag;
     Set_Random_Seed(turn_random_seed);
     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
-    FUN_BC4A0();
+    Update_All_City_Economies();
     Disband_Cheap_Units();
     FUN_CAB1F();
     Advance_Purify_Orders();
@@ -58,7 +58,7 @@ void far FUN_957C0(void)
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Raise_Diplomacy_Interests();
         Recover_Interests_Clear_Messages();
-        FUN_BF5BF();
+        Volcanoes_To_Mountains();
     } else {
         wizard_records[time_stop_player - 1].mana -= 200;
         if (wizard_records[time_stop_player - 1].mana < 0) {
@@ -88,7 +88,7 @@ void far FUN_957C0(void)
     }
     Start_Shortage_Flash();
     Autosave_Every_Fourth_Turn();
-    FUN_BC4A0();
+    Update_All_City_Economies();
     turn_random_seed = Get_Random_Seed();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }

@@ -30,7 +30,7 @@ void far FUN_38820(void)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_3A631();
     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-    FUN_7DAD5(); FUN_BC4A0();
+    FUN_7DAD5(); Update_All_City_Economies();
     if (!Is_Debug_Disabled()) Set_Random_Seed(10039L);
 }
 

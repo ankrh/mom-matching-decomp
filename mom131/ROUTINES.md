@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1772 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1774 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 3 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 19 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
@@ -3316,7 +3316,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 - <a id="fun_38820"></a>**`FUN_38820`**: (no description yet)  
   `void far FUN_38820(void)`  
   WIZARDS.EXE 0x38820  
-  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_3A631`](#fun_3a631), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`FUN_BC4A0`](#fun_bc4a0), [`Is_Debug_Disabled`](#is_debug_disabled), [`Reset_Screen_Space`](#reset_screen_space) and 4 more.  
+  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Center_Map_View`](#center_map_view), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_389F2`](#fun_389f2), [`FUN_3A631`](#fun_3a631), [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_7DAD5`](#fun_7dad5), [`Is_Debug_Disabled`](#is_debug_disabled), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Random_Seed`](#set_random_seed) and 4 more.  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 - <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
   `void far FUN_389F2(void)`  
@@ -4944,7 +4944,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_596a8"></a>**`FUN_596A8`**: Builds the seven tax-rate rows ("0 gold, 0% unrest" ..  
   `void far FUN_596A8(void)`  
   WIZARDS.EXE 0x596A8  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_CF89D`](#fun_cf89d), [`Set_Tax_Collector_Help`](#set_tax_collector_help).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_CF89D`](#fun_cf89d), [`Set_Tax_Collector_Help`](#set_tax_collector_help), [`Update_All_City_Economies`](#update_all_city_economies).  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="fun_599b1"></a>**`FUN_599B1`**: Opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_599B1(void)`  
@@ -7019,7 +7019,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_BD98D`](#fun_bd98d), [`Update_All_Cities`](#update_all_cities), [`Update_Wizard_Cities`](#update_wizard_cities).
+  Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_BD98D`](#fun_bd98d), [`Update_All_Cities`](#update_all_cities), [`Update_All_City_Economies`](#update_all_city_economies), [`Update_Wizard_Cities`](#update_wizard_cities).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
@@ -8298,8 +8298,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SBC4A0.C
 
-- <a id="fun_bc4a0"></a>**`FUN_BC4A0`**: Calls Update_City_Economy for each index from 0 up to city_count.  
-  `void far FUN_BC4A0(void)`  
+- <a id="update_all_city_economies"></a>**`Update_All_City_Economies`**: Recomputes the economy of every city (Update_City_Economy): on a game's start, a new tax rate, and at the start and end of a turn.  
+  `void far Update_All_City_Economies(void)`  
   WIZARDS.EXE 0xBC4A0  
   Calls [`Update_City_Economy`](#update_city_economy).  
   Called by [`FUN_38820`](#fun_38820), [`FUN_596A8`](#fun_596a8), [`FUN_957C0`](#fun_957c0).
@@ -8420,8 +8420,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBF11F  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`FUN_78920`](#fun_78920), [`List_Square_Units`](#list_square_units), [`Load_Battle_Unit`](#load_battle_unit), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bf5bf"></a>**`FUN_BF5BF`**: On both planes, calls Change_Square_To_Mountain on each square_terrain square whose value % 0x2FA is 0xB3 with a 3-in-100 Roll_Die chance, then Count_Volcanoes.  
-  `void far FUN_BF5BF(void)`  
+- <a id="volcanoes_to_mountains"></a>**`Volcanoes_To_Mountains`**: At the end of a turn each Volcano on both planes has a 2-in-100 chance (Roll_Die(100) below 3) of cooling into a Mountain; the wizards' volcano counts are then taken again.  
+  `void far Volcanoes_To_Mountains(void)`  
   WIZARDS.EXE 0xBF5BF  
   Calls [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -8626,7 +8626,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="count_volcanoes"></a>**`Count_Volcanoes`**: Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits.  
   `void far Count_Volcanoes(void)`  
   WIZARDS.EXE 0xC4655  
-  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_BD98D`](#fun_bd98d), [`FUN_BF5BF`](#fun_bf5bf).
+  Called by [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_BD98D`](#fun_bd98d), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
 - <a id="change_square_to_grasslands"></a>**`Change_Square_To_Grasslands`**: Turns a square into Grasslands (Change Terrain, Gaia's Blessing), a tile of grasslands_terrains at random, and clears the Volcano owner in the low three bits of its square_flags.  
   `void far Change_Square_To_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xC46FA  
@@ -8645,7 +8645,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Change_Square_To_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xC489E  
   Calls [`Fit_Terrain_Around_Square`](#fit_terrain_around_square).  
-  Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_BF5BF`](#fun_bf5bf).
+  Called by [`FUN_A70B8`](#fun_a70b8), [`Volcanoes_To_Mountains`](#volcanoes_to_mountains).
 - <a id="change_square_to_hills"></a>**`Change_Square_To_Hills`**: Turns a square into Hills (Change Terrain on a Mountain, Gaia's Blessing on a Volcano), as Change_Square_To_Grasslands does.  
   `void far Change_Square_To_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4918  

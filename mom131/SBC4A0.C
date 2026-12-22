@@ -4,13 +4,14 @@ char g_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
 char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 
-/* Calls Update_City_Economy for each index from 0 up to city_count. */
-void far FUN_BC4A0(void)
+/* Recomputes the economy of every city (Update_City_Economy): on a game's start, a new tax rate,
+   and at the start and end of a turn. */
+void far Update_All_City_Economies(void)
 {
-    int i;
+    int city;
 
-    for (i = 0; i < city_count; i++) {
-        Update_City_Economy(i);
+    for (city = 0; city < city_count; city++) {
+        Update_City_Economy(city);
     }
 }
 
@@ -1240,11 +1241,9 @@ void far FUN_BF11F(void)
         }
     }
 }
-/*
- * On both planes, calls Change_Square_To_Mountain on each square_terrain square whose value % 0x2FA is 0xB3 with a
- * 3-in-100 Roll_Die chance, then Count_Volcanoes.
- */
-void far FUN_BF5BF(void)
+/* At the end of a turn each Volcano on both planes has a 2-in-100 chance (Roll_Die(100) below 3)
+   of cooling into a Mountain; the wizards' volcano counts are then taken again. */
+void far Volcanoes_To_Mountains(void)
 {
     int x;
     int y;
@@ -1254,8 +1253,8 @@ void far FUN_BF5BF(void)
     for (plane = 0; plane < 2; plane++) {
         for (x = 0; x < 60; x++) {
             for (y = 0; y < 40; y++) {
-                terrain = square_terrain[plane][y][x] % 0x2FA;
-                if (terrain == 0xB3 && Roll_Die(100) < 3) {
+                terrain = square_terrain[plane][y][x] % 0x2FA;    /* Myrror's tiles are Arcanus's + 0x2FA */
+                if (terrain == 0xB3 /* Volcano */ && Roll_Die(100) < 3) {
                     Change_Square_To_Mountain(x, y, plane);
                 }
             }

@@ -169,7 +169,7 @@ void far FUN_596A8(void)
     Clear_Help_Regions();
     if (choice != -1)
         wizard_records[human_player].tax_rate = choice;
-    FUN_BC4A0();
+    Update_All_City_Economies();
 }
 
 /*
