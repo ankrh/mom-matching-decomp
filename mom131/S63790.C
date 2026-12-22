@@ -205,11 +205,11 @@ void far FUN_63B23(void)
             FUN_646A2();
             break;
         case 2:
-            FUN_66AB0();
+            Offer_Tribute();
             if (cur_message == 71) done = 1;
             break;
         case 3:
-            FUN_67051();
+            Exchange_Spells();
             break;
         }
     }
@@ -438,7 +438,7 @@ int far FUN_643DB(int mode)
     Set_Text_Background_Color(187);
     choice = Run_List_Menu(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
-    if (kind == 0) FUN_65CBF(diplomacy_wizard, unit);
+    if (kind == 0) Learn_Diplomacy_Spell(diplomacy_wizard, unit);
     else {
         wizard_records[0].gold -= amount;
         Add_Gold(diplomacy_wizard, amount);
@@ -521,7 +521,7 @@ void far FUN_646A2(void)
                     wizard_records[0].peace_turns[diplomacy_wizard] = Roll_Die(15) + 5;
                     msg = 70;
                     reply_spell = tradable_spells[0];
-                    FUN_65CBF(0, reply_spell);
+                    Learn_Diplomacy_Spell(0, reply_spell);
                 }
             } else if (roll >= 90) {
                 amount = (long)(Roll_Die(8) + 2) * game_turn / 25 * 25;

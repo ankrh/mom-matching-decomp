@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (184)
+## Bugs (185)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -34,6 +34,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Award_Lair_Books_And_Retorts`](ROUTINES.md#award_lair_books_and_retorts) in `S61F20.C`: Famous is a two-pick retort, given only above, so this never runs: a Famous found in a lair brings none of its 10 fame
 - [`Choose_Diplomacy_Target_Wizard`](ROUTINES.md#choose_diplomacy_target_wizard) in `S63790.C`: choice is never set before the menu reads it as its highlighted entry, so the list may open with whichever wizard (or Forget It) a leftover stack value names highlighted, not the first.
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
+- [`Offer_Tribute`](ROUTINES.md#offer_tribute) in `S65490.C`: i is still num_amounts here, so the least research cost is a cost left over from earlier spell exchange talks, not 0: spells cheaper for the wizard than that are not offered, and the player may be told there is nothing to give though the Tribute option let them in
 - [`Choose_Diplomacy_Messages`](ROUTINES.md#choose_diplomacy_messages) in `S687F0.C`: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening refuses to talk at mood less relations <= -100): the wizard opens a talk only when its mood and interest have sunk below -100, so a friendly wizard all but never proposes a treaty or asks for help in its wars, and one that would refuse to talk does
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on another computer wizard because the human is at war with its ally
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is always 0, so this only stops a wizard it and the human have not both met, never one at war with the human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run

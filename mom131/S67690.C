@@ -93,14 +93,14 @@ int far FUN_67690(void)
                         if (cur_message == 45 || cur_message == 46 || cur_message == 49) {
                             Add_Gold(human_player, wizard_records[0].incentive_gold[diplomacy_wizard]);
                             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0)
-                                FUN_65CBF(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
+                                Learn_Diplomacy_Spell(0, wizard_records[0].incentive_spell[diplomacy_wizard]);
                         }
                     } else {
                         if (cur_message == 47)
                             Break_Treaty(diplomacy_wizard, 0);
                     }
                     if (input > -1 && cur_message == 48)
-                        FUN_65CBF(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
+                        Learn_Diplomacy_Spell(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
                 }
                 Lower_Diplomacy_Interest(0, diplomacy_wizard);
                 if (cur_message == 45 || cur_message == 46)
@@ -153,7 +153,7 @@ int far FUN_67690(void)
  * Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j
  * (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores
  * f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or
- * trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
+ * trades via List_Exchange_Spells/Learn_Diplomacy_Spell, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
  * x3, Break_Conflicting_Alliances, Consider_Treaty_Break_Or_War and React_To_Units_Near_Cities; then for pairs at f_158 2 calls Declare_War(j, k) for each
  * third k at f_158 3 with i but not with j.
  */
@@ -195,8 +195,8 @@ int far FUN_67A20(void)
                 rb = List_Exchange_Spells(j, i, 1, tradable_spells);
                 cb = tradable_spells[0];
                 if (ra > 0 && rb > 0) {
-                    FUN_65CBF(j, ca);
-                    FUN_65CBF(i, cb);
+                    Learn_Diplomacy_Spell(j, ca);
+                    Learn_Diplomacy_Spell(i, cb);
                 }
             }
             if (Roll_Die(20) == 1)

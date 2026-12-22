@@ -240,11 +240,12 @@ void far Clamp_Treaty_Interest(void)
         }
     }
 }
-/* Calls Learn_Spell(a, b, 0), then Load_Diplomacy_Pictures when a is human_player. */
-void far FUN_65CBF(int a, int b)
+/* wizard learns a spell given in diplomacy (traded, paid as tribute or incentive, or ceded to a
+   threat); for the human player the diplomacy screen's buffers and pictures are then loaded again. */
+void far Learn_Diplomacy_Spell(int wizard, int spell)
 {
-    Learn_Spell(a, b, 0);
-    if (a == human_player) Load_Diplomacy_Pictures();
+    Learn_Spell(wizard, spell, 0);
+    if (wizard == human_player) Load_Diplomacy_Pictures();
 }
 /* A computer wizard allied with two wizards at war with each other breaks both alliances
    (only for allies numbered above it). */
@@ -497,81 +498,82 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
     for (i = 0; i < num_tradable_spells; i++) tradable_spell_costs[i] = Wizard_Research_Cost(receiver, tradable_spells[i]);
 }
 /*
- * Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above
- * player human_player's greyed out) via Run_List_Menu; a paid amount comes off wizard_records[0].f_356
- * and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold
- * rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0
- * and is stored in wizard_records f_1B2; ends with Show_Diplomacy_Reply.
+ * The player offers diplomacy_wizard tribute: up to four gold amounts scaled to the wizard's own
+ * gold (those the player cannot pay greyed out), or one of up to four spells; either raises its
+ * Relations, a spell also its interest in peace. With no spell to give, reply 71 ends the talk.
  */
-void far FUN_66AB0(void)
+void far Offer_Tribute(void)
 {
     int choice;
-    int count;
-    int mult;
-    int v;
+    int num_amounts;
+    int scale;
+    int gain;
     long gold;
-    int avail[10];
+    int available[10];
     int amounts[10];
     char buf[30];
     int i;
-    int amt;
+    int max_amount;
 
-    for (i = 0; i < 10; i++) avail[i] = 1;
+    for (i = 0; i < 10; i++) available[i] = 1;
     gold = wizard_records[diplomacy_wizard].gold;
     if (gold > 32000) gold = 32000;
-    amt = (int)gold / 25 * 25;
-    if (amt < 100) {
-        count = amt / 25;
+    max_amount = (int)gold / 25 * 25;
+    if (max_amount < 100) {
+        num_amounts = max_amount / 25;
         amounts[0] = 25;
         amounts[1] = 50;
         amounts[2] = 75;
         amounts[3] = 100;
     } else {
-        count = 4;
-        amounts[0] = amt / 4 / 25 * 25;
-        amounts[1] = amt / 2 / 25 * 25;
-        amounts[2] = (int)((long)amt * 3 / 4) / 25 * 25;
-        amounts[3] = amt / 25 * 25;
+        num_amounts = 4;
+        amounts[0] = max_amount / 4 / 25 * 25;
+        amounts[1] = max_amount / 2 / 25 * 25;
+        amounts[2] = (int)((long)max_amount * 3 / 4) / 25 * 25;
+        amounts[3] = max_amount / 25 * 25;
     }
     choice = 0;
     strcpy(message_text, tribute_prompt);
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < num_amounts; i++) {
         itoa(amounts[i], buf, 10);
         strcpy(menu_options[i], "[ ");
         strcat(menu_options[i], buf);
         strcat(menu_options[i], " gold");
-        if (amounts[i] > wizard_records[human_player].gold) avail[i] = 0;
+        if (amounts[i] > wizard_records[human_player].gold) available[i] = 0;
     }
     strcpy(menu_options[i], "[ Spells");
     strcpy(menu_options[i + 1], "[ Forget It");
     *menu_options[i + 2] = 0;
     Set_Font(1, 4, 3);
-    Set_Text_Background_Color(0xBB);
+    Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(2);
-    choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, available, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return;
-    if (count + 1 == choice) return;
-    if (choice < count) {
+    if (choice == num_amounts + 1) return; /* Forget It */
+    if (choice < num_amounts) {
         if (wizard_records[diplomacy_wizard].astrologer_army_strength != 0) {
-            mult = (choice + 1) << 2;
+            scale = (choice + 1) << 2;
         } else {
-            mult = 8;
+            scale = 8;
         }
-        i = Roll_Die(3);
-        v = (long)(choice + 1) * i * mult / 10;
+        i = Roll_Die(3); /* i, reused, holds a roll of 1..3 */
+        gain = (long)(choice + 1) * i * scale / 10;
         wizard_records[0].gold -= amounts[choice];
         Add_Gold(diplomacy_wizard, amounts[choice]);
-        if (v > 100) v = 100;
-        if (wizard_records[0].relations[diplomacy_wizard] + v > 100) {
+        if (gain > 100) gain = 100;
+        if (wizard_records[0].relations[diplomacy_wizard] + gain > 100) {
             wizard_records[0].relations[diplomacy_wizard] = 100;
         } else {
-            wizard_records[0].relations[diplomacy_wizard] += v;
+            wizard_records[0].relations[diplomacy_wizard] += gain;
         }
         if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
         Show_Diplomacy_Reply(1, 3);
         return;
     }
+    /* BUG: i is still num_amounts here, so the least research cost is a cost left over from earlier
+       spell exchange talks, not 0: spells cheaper for the wizard than that are not offered, and the
+       player may be told there is nothing to give though the Tribute option let them in */
     List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
     if (num_tradable_spells > 0) {
         choice = 0;
@@ -584,20 +586,20 @@ void far FUN_66AB0(void)
         *menu_options[i + 1] = 0;
         strcpy(message_text, tribute_prompt);
         Set_Font(1, 4, 3);
-        Set_Text_Background_Color(0xBB);
-        choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
-        if (choice != -1 && num_tradable_spells > choice && choice < 4) {
-            FUN_65CBF(diplomacy_wizard, tradable_spells[choice]);
+        Set_Text_Background_Color(187);
+        choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+        if (choice != -1 && choice < num_tradable_spells && choice < 4) {
+            Learn_Diplomacy_Spell(diplomacy_wizard, tradable_spells[choice]);
             if (wizard_records[0].relations[diplomacy_wizard] < 0) {
-                mult = 20;
+                scale = 20;
             } else {
-                mult = (100 - wizard_records[0].relations[diplomacy_wizard]) / 10;
+                scale = (100 - wizard_records[0].relations[diplomacy_wizard]) / 10;
             }
-            v = (Roll_Die(8) + Roll_Die(8)) * mult / 10;
-            wizard_records[0].relations[diplomacy_wizard] += v;
+            gain = (Roll_Die(8) + Roll_Die(8)) * scale / 10;
+            wizard_records[0].relations[diplomacy_wizard] += gain;
             if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
             wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
-            wizard_records[0].peace_interest[diplomacy_wizard] += v;
+            wizard_records[0].peace_interest[diplomacy_wizard] += gain;
             if (wizard_records[0].peace_interest[diplomacy_wizard] > 200) wizard_records[0].peace_interest[diplomacy_wizard] = 200;
             wizard_records[0].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
@@ -605,40 +607,38 @@ void far FUN_66AB0(void)
             Show_Diplomacy_Reply(1, 3);
         }
     } else {
-        Show_Diplomacy_Reply(0x47, 3);
+        Show_Diplomacy_Reply(71, 3);
     }
 }
 /*
- * Groups List_Exchange_Spells_And_Costs's items for entry diplomacy_wizard by each of their own List_Exchange_Spells_And_Costs lists
- * (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one
- * of theirs and then one to get back via Run_List_Menu, swaps them with FUN_65CBF and, when the one
- * given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0,
- * diplomacy_wizard); else Show_Diplomacy_Reply(0x48, 3); always lowers relations three times more and caps
- * wizard_records f_146 of diplomacy_wizard at 50.
+ * The player's Exchange Spells: picks one of up to five spells diplomacy_wizard knows, then one of
+ * theirs (up to four, worth at least as much to the wizard) to give; both learn. Giving the dearer
+ * spell also improves Relations (a change of 5). Reply 72 when there is nothing to trade.
  */
-void far FUN_67051(void)
+void far Exchange_Spells(void)
 {
     int choice;
     int j;
-    int last;
-    int theirs;
-    int mine;
-    int count;
-    int sel;
+    int forget_it;
+    int wanted_spell;
+    int offered_spell;
+    int num_offers;
+    int wanted_choice;
     int bonus;
-    int v;
-    int t;
+    int mood;
+    int score;
     char buf[30];
     int i;
-    int d;
+    int interest;
 
+    /* the wizard's mood for the exchange, rolled but never consulted: it always trades */
     bonus = 0;
-    d = wizard_records[0].exchange_interest[diplomacy_wizard];
-    if (d > 0) d = d / 5;
-    if (d > 30) d = 30;
-    if (wizard_records[0].treaty[diplomacy_wizard] == 2) d += 25;
-    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + d - 125;
-    t = Roll_Die(100) + v;
+    interest = wizard_records[0].exchange_interest[diplomacy_wizard];
+    if (interest > 0) interest = interest / 5;
+    if (interest > 30) interest = 30;
+    if (wizard_records[0].treaty[diplomacy_wizard] == 2) interest += 25;
+    mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] / 2 + bonus + personality_relation_bonus[wizard_records[diplomacy_wizard].personality] * 2 + interest - 125;
+    score = Roll_Die(100) + mood;
     List_Exchange_Spells_And_Costs(diplomacy_wizard, 0, 0);
     if (num_tradable_spells > 0) {
         num_exchange_wanted = num_tradable_spells;
@@ -646,6 +646,7 @@ void far FUN_67051(void)
             exchange_wanted_spells[i] = tradable_spells[i];
             exchange_wanted_costs[i] = tradable_spell_costs[i];
         }
+        /* each spell the player may get, with the player's spells that would pay for it */
         num_exchange_choices = 0;
         for (i = 0; i < num_exchange_wanted; i++) {
             List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
@@ -653,7 +654,7 @@ void far FUN_67051(void)
                 exchange_num_offers[num_exchange_choices] = num_tradable_spells;
                 for (j = 0; j < num_tradable_spells; j++) exchange_offers[num_exchange_choices][j] = tradable_spells[j];
                 exchange_choice_spells[num_exchange_choices] = exchange_wanted_spells[i];
-                num_exchange_choices = num_exchange_choices + 1;
+                num_exchange_choices = num_exchange_choices + 1; /* not ++: the bytes need the add */
             }
         }
         Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
@@ -669,30 +670,30 @@ void far FUN_67051(void)
             *menu_options[i] = 0;
             strcpy(message_text, exchange_spell_prompt);
             Set_Font(1, 4, 3);
-            Set_Text_Background_Color(0xBB);
-            choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+            Set_Text_Background_Color(187);
+            choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
-                theirs = exchange_choice_spells[choice];
-                count = exchange_num_offers[choice];
-                sel = choice;
-                for (i = 0; i < count && i < 4; i++) {
+                wanted_spell = exchange_choice_spells[choice];
+                num_offers = exchange_num_offers[choice];
+                wanted_choice = choice;
+                for (i = 0; i < num_offers && i < 4; i++) {
                     strcpy(menu_options[i], "[ ");
-                    Far_String_Copy(buf, 0, spell_data + exchange_offers[sel][i]);
+                    Far_String_Copy(buf, 0, spell_data + exchange_offers[wanted_choice][i]);
                     strcat(menu_options[i], buf);
                 }
                 strcpy(menu_options[i], "[ Forget It");
-                last = i;
-                *menu_options[last + 1] = 0;
+                forget_it = i;
+                *menu_options[forget_it + 1] = 0;
                 choice = 0;
                 strcpy(message_text, exchange_offer_prompt);
                 Set_Font(1, 4, 3);
-                Set_Text_Background_Color(0xBB);
-                choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
-                if (choice != -1 && choice != last) {
-                    mine = exchange_offers[sel][choice];
-                    FUN_65CBF(human_player, theirs);
-                    FUN_65CBF(diplomacy_wizard, mine);
-                    if (spell_data[theirs].research_cost < spell_data[mine].research_cost) {
+                Set_Text_Background_Color(187);
+                choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+                if (choice != -1 && choice != forget_it) {
+                    offered_spell = exchange_offers[wanted_choice][choice];
+                    Learn_Diplomacy_Spell(human_player, wanted_spell);
+                    Learn_Diplomacy_Spell(diplomacy_wizard, offered_spell);
+                    if (spell_data[wanted_spell].research_cost < spell_data[offered_spell].research_cost) {
                         Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         Change_Relations(5, 0, diplomacy_wizard, 0, 0, 0);
@@ -700,10 +701,10 @@ void far FUN_67051(void)
                 }
             }
         } else {
-            Show_Diplomacy_Reply(0x48, 3);
+            Show_Diplomacy_Reply(72, 3);
         }
     } else {
-        Show_Diplomacy_Reply(0x48, 3);
+        Show_Diplomacy_Reply(72, 3);
     }
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
