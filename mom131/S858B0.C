@@ -536,7 +536,7 @@ void far Animate_Ranged_Attack(int unit, int target, int damage, int x, int y)
 /*
  * Calls Start_Battle_Unit_Hit_Animation on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
  * square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and
- * FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
+ * Load_Battle_Unit_Attack_Sound(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
  * movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
  */
 void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
@@ -565,7 +565,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        width = FUN_9ECB2(unit);
+        width = Load_Battle_Unit_Attack_Sound(unit);
         Play_Music_Or_Sound(width);
     }
     for (i = 0; i < count; i++) {

@@ -172,7 +172,7 @@ void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
             }
         }
         if (f)
-            FUN_9EDAA(a);
+            Apply_Wall_Of_Fire_Damage(a);
         if (battle_units[a].status != 0)
             return;
         if ((battle_units[a].attack_flags & 2) && !(battle_units[b].abilities & 0x8000)) {

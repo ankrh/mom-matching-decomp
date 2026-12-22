@@ -24,7 +24,7 @@
    Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags)
    and neither Web nor Black Sleep holds it.
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
-   FUN_764C5(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
+   FUN_764C5(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
    List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
    attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
@@ -787,7 +787,7 @@ int far FUN_764C5(int arg)
     if (sound_effects == 1)
         Play_Music_Or_Sound(silent_sound);
     Mark_Space(world_data_space);
-    result = FUN_9EC30(arg);
+    result = Load_Battle_Unit_Move_Sound(arg);
     Undo_Space_To_Mark(world_data_space);
     return result;
 }

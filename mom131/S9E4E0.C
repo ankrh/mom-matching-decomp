@@ -260,75 +260,66 @@ int far Rate_Combat_Odds(int player)
     }
     return odds;
 }
-/*
- * Returns Append_LBX_Entry_To_Space of the unit_types f_22 / 16 of a battle_units record's unit_list type
- * ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
- */
-int far FUN_9EC30(int unit)
+/* Loads a battle unit's movement sound into world_data_space and returns it: its unit type's sounds
+   high nibble, 0 SOUNDFX entry 0x6A, 13 NEWSOUND entry 0, else that SOUNDFX entry. */
+int far Load_Battle_Unit_Move_Sound(int unit)
 {
-    int result;
+    int sound;
 
-    result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
-    if (result == 0) {
-        result = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
-    } else if (result == 13) {
-        result = Append_LBX_Entry_To_Space("newsound", 0, world_data_space);
+    sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
+    if (sound == 0) {
+        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
+    } else if (sound == 13) {
+        sound = Append_LBX_Entry_To_Space("newsound", 0, world_data_space);
     } else {
-        result = Append_LBX_Entry_To_Space("soundfx", result, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", sound, world_data_space);
     }
-    return result;
+    return sound;
 }
-/*
- * Returns Append_LBX_Entry_To_Space of the unit_types f_22 & 0xF of a battle_units record's unit_list type
- * ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
- */
-int far FUN_9ECB2(int unit)
+/* Loads a battle unit's attack sound into world_data_space and returns it: its unit type's sounds
+   low nibble, 8 SOUNDFX entry 0x6A, else that CMBTSND entry. */
+int far Load_Battle_Unit_Attack_Sound(int unit)
 {
-    int result;
+    int sound;
 
-    result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
-    if (result == 8) {
-        result = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
+    sound = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
+    if (sound == 8) {
+        sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
     } else {
-        result = Append_LBX_Entry_To_Space("cmbtsnd", result, world_data_space);
+        sound = Append_LBX_Entry_To_Space("cmbtsnd", sound, world_data_space);
     }
-    return result;
+    return sound;
 }
-/*
- * If sound_effects is 1, sets spell_sound to Append_LBX_Entry_To_Space of "SOUNDFX" (spell_data field 0x1E >= 0)
- * or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
- */
-void far FUN_9ED16(int wizard)
+/* Loads a combat spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when
+   Sound Effects are on, else sets spell_sound to -1 (none). */
+void far Load_Combat_Spell_Sound(int spell)
 {
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        if (spell_data[wizard].sound > -1) {
-            spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", spell_data[wizard].sound, world_data_space);
+        if (spell_data[spell].sound > -1) {
+            spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", spell_data[spell].sound, world_data_space);
         } else {
-            spell_sound = Append_LBX_Entry_To_Space("NEWSOUND", abs(spell_data[wizard].sound), world_data_space);
+            spell_sound = Append_LBX_Entry_To_Space("NEWSOUND", abs(spell_data[spell].sound), world_data_space);
         }
         Undo_Space_To_Mark(world_data_space);
     } else {
         spell_sound = -1;
     }
 }
-/*
- * If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
- * Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls Roll_Spell_Damage(0x60)
- * and Apply_Battle_Unit_Damage.
- */
-void far FUN_9EDAA(int unit)
+/* Burns a battle unit with Wall of Fire as it moves or attacks from outside the city walls' block into it
+   (its facing square within columns 5-8, rows 10-13), unless it flies, teleports or merges: spell 0x60's damage. */
+void far Apply_Wall_Of_Fire_Damage(int unit)
 {
-    int buf[3];
+    int damage[3];
 
     if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & 8) == 0
         && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0
         && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
-        Roll_Spell_Damage(0x60, unit, buf, 0);
-        Apply_Battle_Unit_Damage(unit, buf);
+        Roll_Spell_Damage(0x60, unit, damage, 0);
+        Apply_Battle_Unit_Damage(unit, damage);
     }
 }
 /* Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in

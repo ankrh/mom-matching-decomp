@@ -131,7 +131,7 @@ void far FUN_AE3E9(int player)
     }
     Mark_Space(screen_space);
     FUN_B1A03(0x23);
-    FUN_9ED16(0x5B);
+    Load_Combat_Spell_Sound(0x5B);
     count = Roll_Die(3) + 2;
     tries = 0;
     while (count > 0 && tries < 30) {
@@ -1010,7 +1010,7 @@ int far FUN_AFE51(int unit, int animate)
         }
     }
     if (sound_effects == 1) {
-        FUN_9ED16(0x73);
+        Load_Combat_Spell_Sound(0x73);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }

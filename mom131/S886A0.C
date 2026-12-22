@@ -801,7 +801,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                 if (sound_effects == 1) {
                     Play_Music_Or_Sound(silent_sound);
                     Mark_Space(world_data_space);
-                    saved = FUN_9EC30(unit);
+                    saved = Load_Battle_Unit_Move_Sound(unit);
                     Undo_Space_To_Mark(world_data_space);
                 } else
                     saved = -1;

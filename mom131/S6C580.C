@@ -212,7 +212,7 @@ int far FUN_6CC78(int unit, int x, int y)
             }
             if (sound_effects == 1)
                 Play_Music_Or_Sound(silent_sound);
-            FUN_9EDAA(unit);
+            Apply_Wall_Of_Fire_Damage(unit);
             if (battle_units[unit].status > 0)
                 break;
             battle_units[unit].move_step = 0;
