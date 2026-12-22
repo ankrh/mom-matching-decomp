@@ -32,8 +32,8 @@
  * Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array.
  * Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array.
  * Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array.
- * Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of FUN_104D9's dialog.
- * FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape.
+ * Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of Three_Button_Dialog's dialog.
+ * Three_Button_Dialog(title, label1, label2, label3, cancel_result, result1, result2, result3): a dialog of up to three buttons under a title; returns result1..result3 for a button, cancel_result for a click elsewhere or escape.
  * Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y).
  * Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
  */
@@ -739,7 +739,7 @@ done:
 }
 
 /*
- * Sets the look of FUN_104D9's dialog: the boxes' colour, its font and the colour set given to
+ * Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to
  * Set_Font. unused_setting goes to g_785C, which nothing reads.
  */
 void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)
@@ -751,67 +751,66 @@ void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color
 }
 
 /*
- * FUN_104D9: game logic. Shows a dialog on a cleared screen: the title in a box, with up to three
- * buttons under it labelled s1, s2 and s3 (an empty string leaves its button out), and waits for
- * a choice through the control table (Add_Click_Area, Get_Input), redrawing each frame.
- * Arguments on the stack: title at [bp+6], s1, s2, s3 at [bp+8], [bp+0Ah], [bp+0Ch] (near
- * strings in DS), r0 to r3 at [bp+0Eh] to [bp+14h]. Locals: done (never set), h0 to h3, the
- * controls of the whole screen and of the buttons, and key, the control chosen. Returns AX = r1,
- * r2 or r3 for a button, r0 for a click elsewhere or escape (-1). Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Shows a dialog of up to three buttons, labelled label1 to label3 (an empty label leaves its
+ * button out), under a boxed title on a cleared screen; nothing in the game calls it. Returns
+ * result1 to result3 for a button, cancel_result for a click elsewhere or escape.
  */
-int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int r2, int r3)
+int far Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,
+                  int result2, int result3)
 {
     int done;
-    int h1;
-    int h2;
-    int h3;
-    int h0;
-    int key;
+    int button1;
+    int button2;
+    int button3;
+    int screen_area;
+    int input;
 
     done = 0;
-    h0 = -1000;
-    h1 = -1000;
-    h2 = -1000;
-    h3 = -1000;
+    screen_area = -1000;
+    button1 = -1000;
+    button2 = -1000;
+    button3 = -1000;
     Disable_Redraw_Routine();
+    /* done is never set: the loop ends only by a return. */
     while (done == 0) {
-        key = Get_Input();
-        if (key == h0 || key == -1) {
-            return r0;
+        input = Get_Input();
+        if (input == screen_area || input == -1) {
+            return cancel_result;
         }
-        if (key == h1) {
-            return r1;
+        if (input == button1) {
+            return result1;
         }
-        if (key == h2) {
-            return r2;
+        if (input == button2) {
+            return result2;
         }
-        if (key == h3) {
-            return r3;
+        if (input == button3) {
+            return result3;
         }
         Set_Draw_To_Back_Page();
-        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-        Draw_Double_Outline(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-        Draw_Double_Outline(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        VGA_Fill_Rectangle(0, 0, 319, 199, 0);
+        Draw_Double_Outline(5, 5, 315, 199, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        Draw_Double_Outline(100, 90, 220, 110, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         Set_Font(dialog_font, dialog_color_set);
-        Draw_String_Centered(0xA0, 0x62, title);
+        Draw_String_Centered(160, 98, title);
         Clear_Controls();
-        if (*s1 != 0) {
-            Draw_Double_Outline(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-            Draw_String_Centered(0xA0, 0x88, s1);
-            h1 = Add_Click_Area(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
+        /* Each button's help entry is the address of the string "NO_HELP" rather than -1 (none);
+           nothing reads a control's help entry, so it makes no difference. */
+        if (*label1 != 0) {
+            Draw_Double_Outline(120, 130, 200, 145, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_String_Centered(160, 136, label1);
+            button1 = Add_Click_Area(120, 130, 200, 145, "", (int)"NO_HELP");
         }
-        if (*s2 != 0) {
-            Draw_Double_Outline(0x78, 0x96, 0xC8, 0xA5, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-            Draw_String_Centered(0xA0, 0x9C, s2);
-            h2 = Add_Click_Area(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
+        if (*label2 != 0) {
+            Draw_Double_Outline(120, 150, 200, 165, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_String_Centered(160, 156, label2);
+            button2 = Add_Click_Area(120, 150, 200, 165, "", (int)"NO_HELP");
         }
-        if (*s3 != 0) {
-            Draw_Double_Outline(0x78, 0xAA, 0xC8, 0xB9, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-            Draw_String_Centered(0xA0, 0xB0, s3);
-            h3 = Add_Click_Area(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
+        if (*label3 != 0) {
+            Draw_Double_Outline(120, 170, 200, 185, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_String_Centered(160, 176, label3);
+            button3 = Add_Click_Area(120, 170, 200, 185, "", (int)"NO_HELP");
         }
-        h0 = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
+        screen_area = Add_Click_Area(0, 0, 319, 199, "", -1);
         Draw_Controls_And_Flip();
     }
 }

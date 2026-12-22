@@ -337,7 +337,7 @@
   "Near_Set_Bit": {"WIZARDS.EXE": "0x10468", "MAGIC.EXE": "0xF944", "ITEMMAKE.EXE": "0x15792"},
   "Near_Toggle_Bit": {"WIZARDS.EXE": "0x10492", "MAGIC.EXE": "0xF96E", "ITEMMAKE.EXE": "0x157BC"},
   "Set_Dialog_Style": {"WIZARDS.EXE": "0x104BC", "MAGIC.EXE": "0xF998", "ITEMMAKE.EXE": "0x157E6"},
-  "FUN_104D9": {"WIZARDS.EXE": "0x104D9", "MAGIC.EXE": "0xF9B5", "ITEMMAKE.EXE": "0x15803"},
+  "Three_Button_Dialog": {"WIZARDS.EXE": "0x104D9", "MAGIC.EXE": "0xF9B5", "ITEMMAKE.EXE": "0x15803"},
   "Zoom_To_Back_Page": {"WIZARDS.EXE": "0x10731", "MAGIC.EXE": "0xFC0D", "ITEMMAKE.EXE": "0x15A5B"},
   "Copy_Screen_To_Bitmap": {"WIZARDS.EXE": "0x108B9", "MAGIC.EXE": "0xFD95", "ITEMMAKE.EXE": "0x15BE3"},
   "Move_Point_Toward": {"WIZARDS.EXE": "0x10902", "MAGIC.EXE": "0xFDDE"},

@@ -328,7 +328,7 @@ void far Enlarge_Bitmap(unsigned, int, int);
 void far *far farmalloc(unsigned long);
 extern int dialog_box_color, g_785C, dialog_color_set, dialog_font;
 void far Set_Dialog_Style(int, int, int, int);
-int far FUN_104D9(char *, char *, char *, char *, int, int, int, int);
+int far Three_Button_Dialog(char *, char *, char *, char *, int, int, int, int);
 void far farfree(void far *);
 void far Release_Space(int);
 void far Scroll_Screen_Left_Step(int);

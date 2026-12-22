@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1948 of 2221 routines are named, 2179 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1949 of 2221 routines are named, 2179 described.
 
 ## Files
 
@@ -25,7 +25,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S0E3D0.C`](#s0e3d0c): 14 routines, 14 named
 - [`S0F190.C`](#s0f190c): 14 routines, 14 named
 - [`S0F7E0.ASM`](#s0f7e0asm): 7 routines, 7 named
-- [`S0FED0.C`](#s0fed0c): 32 routines, 31 named
+- [`S0FED0.C`](#s0fed0c): 32 routines, 32 named
 - [`S10900.C`](#s10900c): 5 routines, 5 named
 - [`S10E60.C`](#s10e60c): 8 routines, 8 named
 - [`S113F0.ASM`](#s113f0asm): 3 routines, 3 named
@@ -911,7 +911,7 @@ The start-up of the screen, fonts, palette tables, sound and input; the clip win
   `void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,`  
   WIZARDS.EXE 0xB7E2, MAGIC.EXE 0xACBE, ITEMMAKE.EXE 0x10B0C  
   Calls [`VGA_Draw_Line`](#vga_draw_line).  
-  Called by [`FUN_104D9`](#fun_104d9).
+  Called by [`Three_Button_Dialog`](#three_button_dialog).
 - <a id="draw_rectangle_effect"></a>**`Draw_Rectangle_Effect`**: Treats the rectangle from (x1, y1) to (x2, y2) by mode: 0 nothing, 1 fill in colour arg1, 3 darken (remap table 0), 15 remap through table arg1, 5, 7 and 13 the colour fills of the routines called (arg1-arg4 theirs), 16 grey from colour arg1 on.  
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
@@ -1545,7 +1545,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 
 Utilities of Simtex's engine library: the beep and the BIOS keyboard read, the random number generator and its seeding from the BIOS timer, case conversion, byte-block copies, fills and compares in near and far memory, bit arrays, a three-button dialog, and a zoom-in animation of a full screen together with the copy of the screen's planes it starts from.
 
-Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character). Short_Pause(): pauses briefly: asks for 30 timer ticks, but the wait gives up after about 4. Clear_Both_Pages(): clears the shown and the back screen page to colour 0, leaving drawing on the back page. Set_Random_Seed(seed): sets the random number generator's state random_seed to seed. Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed. Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count. Roll_Die(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1. String_To_Upper(str): upper-cases a string in place, ASCII letters only. String_To_Lower(str): lower-cases a string in place, ASCII letters only. Near_Copy(dst, src, n): copies n bytes in DS. Near_Min_Bytes(dst, src, n): lowers each of n bytes of dst to src's where that is smaller, in DS. Near_Clear(dst, n): clears n bytes in DS. Near_Fill(dst, n, value): fills n bytes in DS with value. Near_Delete_Record(idx, table, record_size, count): deletes record idx of a table in DS, clearing the last. Far_Delete_Record(idx, table, record_size, count): deletes record idx of a far table. Far_Min_Bytes(dst, src, n): Near_Min_Bytes for far pointers. Far_Clear(dst, n): clears n far bytes. Far_Fill(dst, n, value): fills n far bytes with value. Swap_Ints(a, b): swaps the integers pointed to by a and b. Near_Swap(a, b, n): swaps n bytes between a and b in DS. Far_Copy(dst, src, n): copies n far bytes, by words when n is even. Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array. Far_Set_Bit(bit, bits): sets the indexed bit in a far byte array. Far_Clear_Bit(bit, bits): clears the indexed bit in a far byte array. Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array. Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array. Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array. Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of FUN_104D9's dialog. FUN_104D9(title, s1, s2, s3, r0, r1, r2, r3): a dialog of up to three buttons under a title; returns r1..r3 for a button, r0 for a click elsewhere or escape. Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y). Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
+Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character). Short_Pause(): pauses briefly: asks for 30 timer ticks, but the wait gives up after about 4. Clear_Both_Pages(): clears the shown and the back screen page to colour 0, leaving drawing on the back page. Set_Random_Seed(seed): sets the random number generator's state random_seed to seed. Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed. Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count. Roll_Die(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1. String_To_Upper(str): upper-cases a string in place, ASCII letters only. String_To_Lower(str): lower-cases a string in place, ASCII letters only. Near_Copy(dst, src, n): copies n bytes in DS. Near_Min_Bytes(dst, src, n): lowers each of n bytes of dst to src's where that is smaller, in DS. Near_Clear(dst, n): clears n bytes in DS. Near_Fill(dst, n, value): fills n bytes in DS with value. Near_Delete_Record(idx, table, record_size, count): deletes record idx of a table in DS, clearing the last. Far_Delete_Record(idx, table, record_size, count): deletes record idx of a far table. Far_Min_Bytes(dst, src, n): Near_Min_Bytes for far pointers. Far_Clear(dst, n): clears n far bytes. Far_Fill(dst, n, value): fills n far bytes with value. Swap_Ints(a, b): swaps the integers pointed to by a and b. Near_Swap(a, b, n): swaps n bytes between a and b in DS. Far_Copy(dst, src, n): copies n far bytes, by words when n is even. Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array. Far_Set_Bit(bit, bits): sets the indexed bit in a far byte array. Far_Clear_Bit(bit, bits): clears the indexed bit in a far byte array. Near_Test_Bit(bit, bits): tests the indexed bit in a near byte array. Near_Set_Bit(bit, bits): sets the indexed bit in a near byte array. Near_Toggle_Bit(bit, bits): toggles the indexed bit in a near byte array. Set_Dialog_Style(box_color, unused_setting, font, color_set): sets the colours and font of Three_Button_Dialog's dialog. Three_Button_Dialog(title, label1, label2, label3, cancel_result, result1, result2, result3): a dialog of up to three buttons under a title; returns result1..result3 for a button, cancel_result for a click elsewhere or escape. Zoom_To_Back_Page(x, y, steps, page): animates a screen image expanding from position (x, y). Copy_Screen_To_Bitmap(dest): copies the planar screen at draw_page_seg to dest as a bitmap's pixels, column by column.
 
 - <a id="beep"></a>**`Beep`**: Beeps the PC speaker by writing the bell character through the BIOS teletype, on page 0.  
   `void far Beep(void)`  
@@ -1654,11 +1654,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_toggle_bit"></a>**`Near_Toggle_Bit`**: Toggles bit number bit of the near bit array bits (bit bit & 7 of byte bit >> 3).  
   `void far Near_Toggle_Bit(unsigned bit, unsigned char *bits)`  
   WIZARDS.EXE 0x10492, MAGIC.EXE 0xF96E, ITEMMAKE.EXE 0x157BC
-- <a id="set_dialog_style"></a>**`Set_Dialog_Style`**: Sets the look of FUN_104D9's dialog: the boxes' colour, its font and the colour set given to Set_Font. unused_setting goes to g_785C, which nothing reads.  
+- <a id="set_dialog_style"></a>**`Set_Dialog_Style`**: Sets the look of Three_Button_Dialog's dialog: the boxes' colour, its font and the colour set given to Set_Font. unused_setting goes to g_785C, which nothing reads.  
   `void far Set_Dialog_Style(int box_color, int unused_setting, int font, int color_set)`  
   WIZARDS.EXE 0x104BC, MAGIC.EXE 0xF998, ITEMMAKE.EXE 0x157E6
-- <a id="fun_104d9"></a>**`FUN_104D9`**: Shows a dialog on a cleared screen: the title in a box, with up to three buttons under it labelled s1, s2 and s3 (an empty string leaves its button out), and waits for a choice through the control table (Add_Click_Area, Get_Input), redrawing each frame.  
-  `int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int r2, int r3)`  
+- <a id="three_button_dialog"></a>**`Three_Button_Dialog`**: Shows a dialog of up to three buttons, labelled label1 to label3 (an empty label leaves its button out), under a boxed title on a cleared screen; nothing in the game calls it.  
+  `int far Three_Button_Dialog(char *title, char *label1, char *label2, char *label3, int cancel_result, int result1,`  
   WIZARDS.EXE 0x104D9, MAGIC.EXE 0xF9B5, ITEMMAKE.EXE 0x15803  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Double_Outline`](#draw_double_outline), [`Draw_String_Centered`](#draw_string_centered), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).
 - <a id="zoom_to_back_page"></a>**`Zoom_To_Back_Page`**: Shows the screen drawn on the back page by zooming it in from (x, y) to full size over steps frames of one tick each; the picture is built in free memory one paragraph after work_seg.  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 72 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_104D9`](#fun_104d9), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0) and 25 more.
 
 ## S22610.ASM
 
