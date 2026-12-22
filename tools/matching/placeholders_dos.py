@@ -15,7 +15,8 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _here)
-from version_dos import FILE_PREFIX, NAME_PREFIX, TYPES, VERSION, Symbols  # noqa: E402
+from version_dos import (FILE_PREFIX, NAME_PREFIX, TYPES, VERSION, Symbols, source_files,  # noqa: E402
+                         version_path)
 
 KINDS = {'routines': re.compile(r'(?<!\w)FUN_' + NAME_PREFIX + r'[0-9A-F]{5}(?!\w)'),
          'globals': re.compile(r'(?<!\w)g_' + NAME_PREFIX + r'[0-9A-F]{4}(?!\w)'),
@@ -48,10 +49,10 @@ def main():
     names = Symbols(os.path.join(a.version, 'symbols.json')).names
     code = [n for n, w in names.items() if not any(v.startswith('ds:') for v in w.values())]
     data = [n for n in names if n not in code]
-    types_h = open(os.path.join(a.version, TYPES), encoding='latin1').read()
+    types_h = open(version_path(a.version, TYPES), encoding='latin1').read()
     tags = re.findall(r'\bstruct\s+(\w+)\s*\{', types_h)
     fs = fields(types_h)
-    srcs = sorted(f for f in os.listdir(a.version) if f.upper().endswith(('.C', '.ASM', '.H')))
+    srcs = [f for f in source_files(a.version) if f.upper().endswith(('.C', '.ASM', '.H'))]
     print(f'routines {sum(bool(KINDS["routines"].fullmatch(n)) for n in code)} of {len(code)}, '
           f'globals {sum(bool(KINDS["globals"].fullmatch(n)) for n in data)} of {len(data)}, '
           f'types {sum(bool(KINDS["types"].fullmatch(n)) for n in tags)} of {len(tags)}, '
@@ -59,7 +60,7 @@ def main():
           f'files {sum(bool(FILE.match(f)) for f in srcs)} of {len(srcs)} still have placeholder names')
     print(f'{"file":14}' + ''.join(f'{k:>10}' for k in KINDS))
     for f in srcs:
-        text = re.sub(r'/\*.*?\*/', ' ', open(os.path.join(a.version, f), encoding='latin1').read(),
+        text = re.sub(r'/\*.*?\*/', ' ', open(version_path(a.version, f), encoding='latin1').read(),
                       flags=re.S)
         counts = [len(set(p.findall(text))) for p in KINDS.values()]
         if a.all or any(counts) or FILE.match(f):

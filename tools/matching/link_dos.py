@@ -22,7 +22,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from version_dos import VERSION, Manifest, Symbols  # noqa: E402
+from version_dos import VERSION, Manifest, Symbols, source_files  # noqa: E402
 from match_dos import (DOSBOX_CPU, Exe, compile_candidate, game_exe, scratch,  # noqa: E402
                        setting)
 
@@ -44,9 +44,8 @@ def build(version, root, cfg):
     """Build the version's objects in root/build; returns their directory."""
     src = os.path.join(root, 'src')
     os.makedirs(src)
-    for f in os.listdir(version):
-        if f.upper().endswith(('.C', '.ASM', '.H', '.INC')):
-            shutil.copy(os.path.join(version, f), src)
+    for path in source_files(version).values():
+        shutil.copy(path, src)
     built, err = compile_candidate(cfg, root)
     if err:
         raise SystemExit('the source does not build:\n' + err[:2000])

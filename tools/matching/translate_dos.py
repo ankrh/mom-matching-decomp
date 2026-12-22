@@ -47,7 +47,7 @@ WORD_REGS = {'ax', 'bx', 'cx', 'dx', 'si', 'di', 'bp', 'sp'}
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import Exe, Obj, game_exe, branch_target, candidate_fields, compile_candidate  # noqa: E402
 from inventory_dos import JUNK, Inventory  # noqa: E402
-from version_dos import Manifest, Symbols, data_name, file_stem, fun_name  # noqa: E402
+from version_dos import Manifest, Symbols, data_name, file_stem, fun_name, version_path  # noqa: E402
 
 TASM = '/ml'                        # the options a version's .ASM files are assembled with
 TASM_OPTS = TASM + ' /l'            # and a listing, to check each line
@@ -566,11 +566,12 @@ def listing_bytes(lst):
 def assemble(seg, lines, outdir, fallback):
     src, where = seg.source(lines, fallback)
     name = seg.stem
-    os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
-    for f in os.listdir(os.path.join(outdir, 'src')):
-        os.remove(os.path.join(outdir, 'src', f))
-    open(os.path.join(outdir, 'src', name + '.ASM'), 'w', newline='\r\n').write(src)
-    built, err = compile_candidate({'tasm': TASM_OPTS}, outdir, cache=False)
+    work = os.path.join(outdir, 'asm')     # not src/: outdir is checked as a flat version
+    os.makedirs(work, exist_ok=True)
+    for f in os.listdir(work):
+        os.remove(os.path.join(work, f))
+    open(os.path.join(work, name + '.ASM'), 'w', newline='\r\n').write(src)
+    built, err = compile_candidate({'tasm': TASM_OPTS, 'src': 'asm'}, outdir, cache=False)
     build = os.path.join(outdir, 'build')
     out = open(os.path.join(build, 'OUT.TXT'), encoding='latin1').read() \
         if os.path.exists(os.path.join(build, 'OUT.TXT')) else ''
@@ -642,7 +643,7 @@ def translate(exe, inv, exe_path, segment, version, outdir, integrate=False):
             fallback[i] = fallback.get(i, 0) + 1
     name = seg.stem
     fallback = {i for i, k in fallback.items() if k > len(alternatives(lines[i][2]))}
-    shutil.copy2(os.path.join(outdir, 'src', name + '.ASM'), outdir)
+    shutil.copy2(os.path.join(outdir, 'asm', name + '.ASM'), outdir)
     syms = name_segment(seg, Symbols(os.path.join(version, 'symbols.json')))
     syms.save(os.path.join(outdir, 'symbols.json'))
     Manifest(outdir, {'bcc': '-mm -d', 'tasm': TASM,
@@ -682,7 +683,9 @@ def add_to_version(seg, version, asm):
     """The segment's .ASM file, routines and names, into the version."""
     name = os.path.basename(asm)
     text = open(asm, encoding='latin1').read().replace('\r\n', '\n')
-    open(os.path.join(version, name), 'w', encoding='latin1', newline='\r\n').write(text)
+    path = version_path(version, name, seg.exe.name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='latin1', newline='\r\n').write(text)
     syms = name_segment(seg, Symbols(os.path.join(version, 'symbols.json')))
     syms.save()
     man = Manifest(version)

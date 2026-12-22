@@ -1,4 +1,10 @@
-"""A version's matches.json and symbols.json, for the tools.
+"""A version's matches.json and symbols.json, and where its source files lie, for the tools.
+
+A version directory holds its source in a tree (project.json's `source`, src/): the headers at its
+top, each .C and .ASM file in the folder of the executables that build it, engine/ for several,
+else the one's name in lower case (magic/ for MAGIC.EXE). Source file names are unique in a version, so
+the tools name a file by its bare name and find it with version_path(); a task directory's src/
+holds the same files flat.
 
 symbols.json gives each name its address in each executable that holds it (AGENTS.md: Names):
 
@@ -32,7 +38,7 @@ ROOT, PROJECT = _project()
 EXES = tuple(PROJECT['executables'])                # in the order names prefer them; the first main
 PREFIX = {e: x['prefix'] for e, x in PROJECT['executables'].items()}
 MAIN_EXE = EXES[0]
-VERSION = os.path.join(ROOT, PROJECT['version'])    # the source tree the tools default to
+VERSION = os.path.join(ROOT, PROJECT['version'])    # the version directory the tools default to
 HEADER = PROJECT['headers']['declarations']         # every file includes it
 TYPES = PROJECT['headers']['types']                 # the record layouts, which HEADER includes first
 ENV = PROJECT['env_prefix']                         # of the environment variables the tools read
@@ -40,6 +46,89 @@ SEGMENT = PROJECT['segment_file_prefix']            # the main executable's file
 NAME_PREFIX = '(?:' + '|'.join(re.escape(p) for p in PREFIX.values() if p) + ')?'   # in a regex
 FILE_PREFIX = '(?:' + '|'.join(re.escape(p or SEGMENT) for p in PREFIX.values()) + ')'
 WIDTH = 100
+SOURCE_DIR = PROJECT['source']['dir']               # a version's source tree, in its directory
+SHARED_DIR = PROJECT['source']['shared']            # its folder of files built into several exes
+SOURCES = ('.c', '.h', '.asm', '.inc')
+UNITS = ('.c', '.asm')                              # those that compile; the rest are headers
+
+
+def source_root(d):
+    """The top of version directory d's source tree: d/SOURCE_DIR, else d itself, a flat copy
+    of the source such as a task directory's src/."""
+    root = os.path.join(d, SOURCE_DIR)
+    return root if os.path.isdir(root) else d
+
+
+def folder(exes):
+    """The folder of a source tree that holds a .C or .ASM file built into exes."""
+    return SHARED_DIR if len(exes) > 1 else os.path.splitext(exes[0])[0].lower()
+
+
+def _folders():
+    return [''] + [SHARED_DIR] + [folder([e]) for e in EXES]
+
+
+def source_files(d):
+    """{name: path} of every source file (SOURCES) of version directory d, by name."""
+    root = source_root(d)
+    out, seen = {}, set()
+    for sub in _folders() if root != d else ['']:
+        here = os.path.join(root, sub)
+        for f in sorted(os.listdir(here)) if os.path.isdir(here) else []:
+            if f.lower().endswith(SOURCES) and os.path.isfile(os.path.join(here, f)):
+                if f.upper() in seen:
+                    raise SystemExit(f'{d}: two source files named {f}')
+                seen.add(f.upper())
+                out[f] = os.path.join(here, f)
+    return dict(sorted(out.items()))
+
+
+def version_path(d, name, exe=None):
+    """The path in version directory d of the file named name. A source file is where it is in
+    d's source tree, or else where it goes: a header at the tree's top, a .C or .ASM file in the
+    folder of the executables matches.json builds it into, else of exe. Any other file
+    (matches.json, symbols.json, the documents) is at d's top."""
+    if not name.lower().endswith(SOURCES):
+        return os.path.join(d, name)
+    root = source_root(d)
+    if root == d:
+        return os.path.join(d, name)
+    for sub in _folders():
+        path = os.path.join(root, sub, name)
+        if os.path.exists(path):
+            return path
+    if not name.lower().endswith(UNITS):
+        return os.path.join(root, name)
+    exes = [e for e in EXES if name in Manifest(d).files(e)] or ([exe_name(exe)] if exe else [])
+    if not exes:
+        raise SystemExit(f'{name}: matches.json lists it for no executable, and none was given')
+    return os.path.join(root, folder(exes), name)
+
+
+def misplaced(d):
+    """[(path, where it goes)] of the .C and .ASM files of version directory d that are not in
+    the folder of the executables matches.json builds them into."""
+    root = source_root(d)
+    if root == d:
+        return []
+    man = Manifest(d)
+    out = []
+    for f, path in source_files(d).items():
+        exes = [e for e in EXES if f in man.files(e)]
+        if f.lower().endswith(UNITS) and exes:
+            want = os.path.join(root, folder(exes), f)
+            if os.path.normcase(path) != os.path.normcase(want):
+                out.append((path, want))
+    return out
+
+
+def place(d):
+    """Move each misplaced() file of version directory d to its folder; returns the moves."""
+    moves = misplaced(d)
+    for path, want in moves:
+        os.makedirs(os.path.dirname(want), exist_ok=True)
+        os.replace(path, want)
+    return moves
 
 
 def exe_name(path):

@@ -25,7 +25,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _here)
-from version_dos import VERSION, Symbols  # noqa: E402
+from version_dos import VERSION, Symbols, source_files  # noqa: E402
 
 G = r'[A-Za-z_]\w*'
 KINDS = {
@@ -53,10 +53,10 @@ def code_only(text):
 def candidates(version):
     """{kind: [(file, line number, text)]}"""
     out = collections.defaultdict(list)
-    for f in sorted(os.listdir(version)):
+    for f, path in source_files(version).items():
         if not f.upper().endswith('.C'):
             continue
-        text = open(os.path.join(version, f), encoding='latin1').read()
+        text = open(path, encoding='latin1').read()
         for i, (line, code) in enumerate(zip(text.splitlines(), code_only(text).splitlines()), 1):
             for k, pat in KINDS.items():
                 if pat.search(line if k in ('noted', 'bare') else code):

@@ -13,9 +13,10 @@ one value. A name symbols.json already places in EXE must bind that place.
 
 It prints each shared file with its place, then the files with a segment of about their length
 that differ (the first problem). --apply lists the shared files for EXE in matches.json, each
-with --from's routines of it, and writes to symbols.json their publics' addresses in EXE and every
+with --from's routines of it, writes to symbols.json their publics' addresses in EXE and every
 name their fields bind (and its --from address to a FUN_ or g_ name of --from's that symbols.json
-lacks there); `match_dos.py verify` then checks them as any file.
+lacks there), and moves them to the folder of files built into several executables
+(version_dos); `match_dos.py verify` then checks them as any file.
 """
 import argparse
 import os
@@ -26,7 +27,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import (TASM_OPTS, Exe, Obj, compare, compile_candidate, data_problems,  # noqa: E402
                        game_exe, scratch)
-from version_dos import MAIN_EXE, PREFIX, VERSION, Manifest, Symbols  # noqa: E402
+from version_dos import MAIN_EXE, PREFIX, VERSION, Manifest, Symbols, place  # noqa: E402
 
 SLACK = 16          # a segment starts within the paragraph of its frame
 
@@ -134,6 +135,8 @@ def main():
                 man.add(exe.name, f, n, syms)
         man.save()
         print('written to matches.json and symbols.json')
+        for path, want in place(a.version):
+            print(f'moved {os.path.relpath(path, a.version)} to {os.path.relpath(want, a.version)}')
     return 0
 
 

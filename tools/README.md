@@ -9,9 +9,11 @@ Each tool's docstring says what it does and how to run it.
 
 - MZ executables built with Borland C++ 3.1 (BCC, TASM, TLINK, its C0 start-up and libraries),
   medium model, overlaid segments if any through Borland's VROOMM overlay manager.
-- One source tree per version, `matches.json` and `symbols.json` in it (`matching/version_dos.py`
-  gives their formats), a C or assembly file per code segment, and two headers: one of record
-  layouts and one of globals and prototypes that every file includes.
+- One directory per version, `matches.json` and `symbols.json` in it (`matching/version_dos.py`
+  gives their formats and the source tree's layout), and its source in a tree: a C or assembly
+  file per code segment, and two headers: one of record layouts and one of globals and
+  prototypes that every file includes. Source file names are unique in a version; the tools find
+  a file by its name with `version_dos.version_path`.
 - Placeholder names by address: routines `FUN_<prefix><file offset>`, globals
   `g_<prefix><DS offset>`, segment files `<letter><file offset>.C`. Checking and relinking take
   addresses from `symbols.json`, so they work after `matching/rename_dos.py` has renamed; the tools
@@ -27,9 +29,10 @@ Copy `tools/` and write a `project.json` at the repository's root:
 | Key | What it gives |
 |---|---|
 | `game` | the game's name |
-| `version` | the source tree the tools default to |
+| `version` | the version directory the tools default to |
 | `executables` | each executable, in the order names prefer them (the first is the main one), with its name prefix and the SHA-256 of the game's file |
 | `segment_file_prefix` | the letter of the main executable's segment files |
+| `source` | `dir`: the folder of a version's directory that holds its source; `shared`: the folder in it of the files built into more than one executable (each other file's folder is its executable's name in lower case) |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |
 | `overview` | optional: the name of the routine overview in the version's directory that `matching/overview_dos.py` makes (default `ROUTINES.md`) |

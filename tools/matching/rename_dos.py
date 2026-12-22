@@ -28,7 +28,7 @@ import tempfile
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import compile_candidate, toolchain  # noqa: E402
-from version_dos import TYPES, VERSION, Manifest  # noqa: E402
+from version_dos import TYPES, VERSION, Manifest, source_files, version_path  # noqa: E402
 
 TEXT = ('.C', '.H', '.ASM', '.INC', '.MD')        # the version's files a name is renamed in
 KEYWORDS = set('''auto break case char const continue default do double else enum extern float for
@@ -45,7 +45,10 @@ def word(name, asm=False):
 
 
 def files(version):
-    return sorted(f for f in os.listdir(version) if f.upper().endswith(TEXT))
+    """The version's files a name is renamed in, by name (version_path gives their paths)."""
+    return sorted(set(source_files(version)) |
+                  {f for f in os.listdir(version) if f.upper().endswith(TEXT) and
+                   os.path.isfile(os.path.join(version, f))})
 
 
 def read(path):
@@ -164,7 +167,7 @@ def verify(texts, version, link):
         copy = os.path.join(tmp, os.path.basename(version))
         shutil.copytree(version, copy)
         for f, t in texts.items():
-            open(os.path.join(copy, f), 'w', encoding='latin1', newline='').write(t)
+            open(version_path(copy, f), 'w', encoding='latin1', newline='').write(t)
         runs = [[sys.executable, os.path.join(_here, 'match_dos.py'), 'verify', copy]]
         if link:
             runs += [[sys.executable, os.path.join(_here, 'link_dos.py'), copy, '--exe', e]
@@ -200,8 +203,8 @@ def main():
     ap.add_argument('--check', action='store_true')
     args = ap.parse_args()
     version = args.version
-    texts = {f: read(os.path.join(version, f)) for f in files(version)}
-    meta = {f: read(os.path.join(version, f)) for f in ('symbols.json', 'matches.json')}
+    texts = {f: read(version_path(version, f)) for f in files(version)}
+    meta = {f: read(version_path(version, f)) for f in ('symbols.json', 'matches.json')}
     cfg = {'bcc': Manifest(version).bcc + ' -j0', **toolchain()}
     for old, new in pairs(args):
         if '.' in old:
@@ -218,9 +221,9 @@ def main():
         if not n and f'"{new}"' not in meta['symbols.json']:
             raise SystemExit(f'{old}: no such name')
         print(f'{old} -> {new}: {n} uses')
-    before = {f: read(os.path.join(version, f)) for f in texts}
+    before = {f: read(version_path(version, f)) for f in texts}
     changed = {f: t for f, t in {**texts, **meta}.items()
-               if t != (before.get(f) if f in before else read(os.path.join(version, f)))}
+               if t != (before.get(f) if f in before else read(version_path(version, f)))}
     ok, report = verify(changed, version, args.link)
     print(report)
     if not ok:
@@ -229,7 +232,7 @@ def main():
         print('verifies: nothing written (--check)')
         return
     for f, t in changed.items():
-        open(os.path.join(version, f), 'w', encoding='latin1', newline='').write(t)
+        open(version_path(version, f), 'w', encoding='latin1', newline='').write(t)
     print(f'written: {", ".join(sorted(changed))}')
 
 

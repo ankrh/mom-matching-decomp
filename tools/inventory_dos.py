@@ -46,7 +46,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.join(_here, 'matching')]
 from resolve_dos_overlays import Overlays, Resident  # noqa: E402
 from match_dos import branch_target, game_exe  # noqa: E402
-from version_dos import Manifest, Symbols, exe_name, file_stem, fun_name  # noqa: E402
+from version_dos import Manifest, Symbols, exe_name, file_stem, fun_name, source_files  # noqa: E402
 
 PROLOGUE = b'\x55\x8B\xEC'
 INTERRUPT_PROLOGUE = b'\x50\x53\x51\x52\x06\x1E\x56\x57\x55'    # a Borland C interrupt function
@@ -343,8 +343,8 @@ def main():
         for f in {r['file'] for r in rows if r['file'].upper().endswith('.ASM')}:
             at = min(int(r['target'], 0) for r in rows if r['file'] == f)
             asm_segs.add(inv.seg_of(at)[1])
-        asm_segs |= {s[1] for s in inv.segs if os.path.exists(
-            os.path.join(a.version, file_stem(exe, s[1]) + '.ASM'))}
+        asm = source_files(a.version)
+        asm_segs |= {s[1] for s in inv.segs if file_stem(exe, s[1]) + '.ASM' in asm}
     by_seg = defaultdict(list)
     for at in inv.routines:
         by_seg[inv.seg_of(at)[0]].append(at)

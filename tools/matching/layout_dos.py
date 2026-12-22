@@ -24,7 +24,8 @@ import tempfile
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
 from match_dos import DEF, FILL, Obj, compile_candidate, game_exe, signature, types  # noqa: E402
-from version_dos import HEADER, PREFIX, VERSION, Manifest, Symbols, exe_name, fun_name  # noqa: E402
+from version_dos import (HEADER, PREFIX, VERSION, Manifest, Symbols, exe_name, fun_name,  # noqa: E402
+                         source_files, version_path)
 NAMED = re.compile(r'^[A-Za-z_][^;(]*\b([A-Za-z_]\w*)\s*\(')
 LEADING = re.compile(r'^\s*(/\*|\*|#pragma)|\*/\s*$')
 MIN_PLACEHOLDER = 5      # push bp; mov bp, sp; pop bp; retf: the shortest routine BCC compiles
@@ -234,9 +235,10 @@ def lay_out_file(name, text, version, exe):
     """lay_out() for segment file `name` of `version`, named for its segment in exe (a path), with
     `text` as its source (LF line ends) and the version's MOM.H and matches.json."""
     man, x = Manifest(version), exe_name(exe)
-    mom_h = open(os.path.join(version, HEADER), encoding='latin1').read().replace('\r\n', '\n')
-    headers = {f: open(os.path.join(version, f), encoding='latin1').read().replace('\r\n', '\n')
-               for f in os.listdir(version) if f.upper().endswith('.H') and f.upper() != HEADER}
+    mom_h = open(version_path(version, HEADER), encoding='latin1').read().replace('\r\n', '\n')
+    headers = {f: open(p, encoding='latin1').read().replace('\r\n', '\n')
+               for f, p in source_files(version).items()
+               if f.upper().endswith('.H') and f.upper() != HEADER}
     start, end, entries = segment_spans(exe)[int(name[1:-2], 16)]
     matched = set(man.names(x, name))
     where = {n: v for (k, v), n in Symbols(os.path.join(version, 'symbols.json')).of(x).items()
@@ -253,10 +255,10 @@ def main():
     a = p.parse_args()
     a.exe = game_exe(a.exe)
     lead = PREFIX[exe_name(a.exe)] or 'S'
-    files = a.files or sorted(f for f in os.listdir(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f))
+    files = a.files or [f for f in source_files(a.version) if re.match(lead + r'[0-9A-F]{5}\.C$', f)]
     bad = 0
     for f in files:
-        path = os.path.join(a.version, f)
+        path = version_path(a.version, f, a.exe)
         raw = open(path, encoding='latin1', newline='').read()
         try:
             text, problems = lay_out_file(f, raw.replace('\r\n', '\n'), a.version, a.exe)

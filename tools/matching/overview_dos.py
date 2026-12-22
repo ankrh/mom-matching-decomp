@@ -17,7 +17,7 @@ import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]
-from version_dos import EXES, PREFIX, PROJECT, VERSION, Manifest, Symbols  # noqa: E402
+from version_dos import EXES, PREFIX, PROJECT, VERSION, Manifest, Symbols, version_path  # noqa: E402
 
 NAME = PROJECT.get('overview', 'ROUTINES.md')
 BUGS = PROJECT.get('bugs', 'BUGS.md')
@@ -219,7 +219,7 @@ def gather(d):
     routines = set(homes)
     info, heads, marks = {}, {}, {}
     for f in sorted(files, key=file_order):
-        found, heads[f] = scan(os.path.join(d, f), set(files[f]))
+        found, heads[f] = scan(version_path(d, f), set(files[f]))
         marks[f] = found.pop('')
         for n, v in found.items():
             if homes[n][0] == f:

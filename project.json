@@ -7,6 +7,7 @@
     "ITEMMAKE.EXE": {"prefix": "I", "sha256": "41496cce8b6924d09128e46257d0e2abbd2f050a2b7ca5dcc18a3a9d23ddf7af"}
   },
   "segment_file_prefix": "S",
+  "source": {"dir": "src", "shared": "engine"},
   "headers": {"declarations": "MOM.H", "types": "TYPES.H"},
   "env_prefix": "MOM",
   "prompts": {"routine": "tools/matching/prompt_mom131.md", "data": "tools/matching/prompt_data_mom131.md",

@@ -30,9 +30,11 @@ marks, including latent ones that the game never sets off.
 
 ## What is here
 
-- `mom131/`: the source of version 1.31, one file per code segment of the programs. `MOM.H`
-  declares the globals and routines, `TYPES.H` the game's records (units, cities, wizards,
-  spells and so on). `ASSEMBLY.md` gives the evidence for each piece of assembly.
+- `mom131/src/`: the source of version 1.31, one file per code segment of the programs, in a
+  folder by the programs that build it: `engine/` for code that two or three share, else
+  `wizards/`, `magic/` or `itemmake/`. `MOM.H` declares the globals and routines, `TYPES.H` the
+  game's records (units, cities, wizards, spells and so on). `mom131/ASSEMBLY.md` gives the
+  evidence for each piece of assembly.
 - `GLOSSARY.md`: the game's terms, from the game's own text and MoMwiki, and the names they
   give in the source.
 - `tools/`: the tools that compile, compare and link the source (Python), and those that ran the

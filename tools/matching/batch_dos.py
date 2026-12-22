@@ -83,12 +83,13 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(MATCHING)
 REPO = os.path.dirname(TOOLS)
 sys.path[:0] = [MATCHING, TOOLS, os.path.join(MATCHING, 'bench')]
-from match_dos import (SETTINGS, SOURCES, Exe, best_key, game_exe, listing, load_symbols,  # noqa: E402
+from match_dos import (SETTINGS, Exe, best_key, game_exe, listing, load_symbols,  # noqa: E402
                        table_extents, toolchain)
 import contorted_dos as contorted  # noqa: E402
 import overview_dos as overview  # noqa: E402
 from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, PROJECT, TYPES,  # noqa: E402
-                         VERSION, Manifest, Symbols, exe_name, file_stem, fun_name)
+                         VERSION, Manifest, Symbols, exe_name, file_stem, fun_name, source_files,
+                         version_path)
 from inventory_dos import KINDS, Inventory  # noqa: E402
 from layout_dos import FILL, LayoutError, lay_out_file, segment_spans  # noqa: E402
 from seed_dos import data_places, seed_file  # noqa: E402
@@ -142,12 +143,18 @@ def write_lf(path, text):
     open(path, 'w', encoding='latin1', newline='\n').write(text)
 
 
+def vpath(f):
+    """The path of the version's file f, by its bare name (version_dos.version_path); a new
+    segment file goes in EXE's folder."""
+    return version_path(VERSION, f, EXE)
+
+
 def manifest():
     return Manifest(VERSION)
 
 
 def symbols():
-    return Symbols(os.path.join(VERSION, 'symbols.json'))
+    return Symbols(vpath('symbols.json'))
 
 
 def matched_rows():
@@ -186,7 +193,7 @@ def queue(inv, base, matched):
     """The segment's unmatched routines, library code and needs_module ones aside, each after the
     routines of the segment it calls. A segment written as an .ASM file is whole: what the
     inventory finds there beyond its matched routines is data or a label inside one of them."""
-    if os.path.exists(os.path.join(VERSION, file_stem(EXE, base) + '.ASM')):
+    if os.path.exists(vpath(file_stem(EXE, base) + '.ASM')):
         return []
     left = {at for at, r in inv.routines.items()
             if inv.seg_of(at)[1] == base and at not in matched and not r['library']
@@ -293,10 +300,10 @@ def asm_evidence(inv, at):
 
 
 def version_files(d):
-    """The files of a version directory that a task directory copies: its sources, matches.json
-    and symbols.json."""
-    return sorted(f for f in os.listdir(d)
-                  if f.lower().endswith(SOURCES) or f in ('matches.json', 'symbols.json'))
+    """The files of a version directory, or of a task directory's flat copy of one, that a task
+    directory copies, by name: its sources, matches.json and symbols.json."""
+    return sorted(list(source_files(d)) + [f for f in ('matches.json', 'symbols.json')
+                                           if os.path.exists(os.path.join(d, f))])
 
 
 def task_dir(run_dir, exe_path, edits=None):
@@ -307,7 +314,7 @@ def task_dir(run_dir, exe_path, edits=None):
     os.makedirs(src)
     os.makedirs(base)
     for f in version_files(VERSION):
-        text = read_lf(os.path.join(VERSION, f))
+        text = read_lf(vpath(f))
         write_lf(os.path.join(src, f), text)
         write_lf(os.path.join(base, f), text)
     for f, text in (edits or {}).items():
@@ -321,7 +328,7 @@ def task_dir(run_dir, exe_path, edits=None):
         json.dump({str(b): v for b, v in segment_spans(game_exe(e)).items()},
                   open(os.path.join(run_dir, 'spans', e + '.json'), 'w', encoding='utf-8'))
     shutil.copy2(os.path.join(REPO, 'AGENTS.md'), run_dir)
-    shutil.copy2(os.path.join(VERSION, 'ASSEMBLY.md'), run_dir)
+    shutil.copy2(vpath('ASSEMBLY.md'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'match_dos.py'), os.path.join(run_dir, 'match.py'))
     shutil.copy2(os.path.join(TOOLS, 'resolve_dos_overlays.py'), run_dir)
     shutil.copy2(os.path.join(MATCHING, 'version_dos.py'), run_dir)
@@ -343,7 +350,7 @@ def prepare(run_dir, base, at, exe_path, runs_dir=None, evidence='', agent=AGENT
     attempt in runs_dir as a seed. Returns the prompt."""
     man = manifest()
     sf = segfile(base)
-    text = read_lf(os.path.join(VERSION, sf))     # '' while the segment has no file yet
+    text = read_lf(vpath(sf))     # '' while the segment has no file yet
     new = {} if text else {sf: lay_out_file(sf, f'/*\n */\n#include "{HEADER}"\n', VERSION, exe_path)[0]}
     task_dir(run_dir, exe_path, new)
     json.dump({'exe': exe_path, 'target': f'0x{at:X}', 'routine': '_' + fun(at), 'file': sf, 'src': 'src',
@@ -792,7 +799,7 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
     symbols.json, the layout, and settle()."""
     sf = segfile(base)
     files = [sf, *HEADERS, 'matches.json', 'symbols.json']
-    saved = {f: read_lf(os.path.join(VERSION, f)) if os.path.exists(os.path.join(VERSION, f)) else None
+    saved = {f: read_lf(vpath(f)) if os.path.exists(vpath(f)) else None
              for f in files}
     tmp = os.path.join(run_dir, '_merge')
     os.makedirs(tmp, exist_ok=True)
@@ -808,7 +815,7 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
         merged[f] = text
     try:
         for f, t in merged.items():
-            write_lf(os.path.join(VERSION, f), t)
+            write_lf(vpath(f), t)
         syms = symbols()
         syms.set(fun(at), EXE, 'code', at)
         for n, (k, v) in bindings.items():
@@ -819,7 +826,7 @@ def integrate(run_dir, base, at, bindings, exe_path, commit, agent=AGENT, inv=No
         man.save()
         relayout(sf, exe_path, run_dir)
         for f in stale_placeholders(saved[HEADER] or '', merged[HEADER], exe_path, sf):
-            saved[f] = read_lf(os.path.join(VERSION, f))
+            saved[f] = read_lf(vpath(f))
             relayout(f, exe_path, run_dir)
     except Exception as e:              # the version is left as it was, its files uncommitted
         restore(saved)
@@ -849,14 +856,14 @@ def stale_placeholders(old_h, new_h, exe_path, sf):
         at = at_of(n)
         for base, (start, end, _) in spans.items():
             f = segfile(base)
-            if start <= at < end and f != sf and os.path.exists(os.path.join(VERSION, f)):
+            if start <= at < end and f != sf and os.path.exists(vpath(f)):
                 out.add(f)
     return sorted(out)
 
 
 def relayout(sf, exe_path, run_dir):
     """Lay out the version's sf again after a merge (layout_dos), noting any problem in the run."""
-    path = os.path.join(VERSION, sf)
+    path = vpath(sf)
     text, problems = lay_out_file(sf, read_lf(path), VERSION, exe_path)
     write_lf(path, text)
     if problems:
@@ -866,7 +873,7 @@ def relayout(sf, exe_path, run_dir):
 def restore(saved):
     """Put the version's files back as saved, {file: text, or None for one the merge added}."""
     for f, t in saved.items():
-        path = os.path.join(VERSION, f)
+        path = vpath(f)
         if t is None:
             if os.path.exists(path):
                 os.remove(path)
@@ -898,17 +905,17 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         return rc != 0
     sf, seeded = seed[0] if seed else None, False
     if seed:
-        before = read_lf(os.path.join(VERSION, sf))
+        before = read_lf(vpath(sf))
         try:
             verdict = read_lf(os.path.join(run_dir, '_verify', 'verdict.txt'))
             seeded = seed_file(VERSION, sf, Exe(exe_path), seed[1], data_places(verdict))[2]
         except Exception:                   # the match stays; its file goes unseeded
-            write_lf(os.path.join(VERSION, sf), before)
+            write_lf(vpath(sf), before)
             write_lf(os.path.join(run_dir, 'seed-error.txt'), traceback.format_exc())
     rc, out = verify_version(exe_path)
     if seeded and failed(rc, out):          # the seeding's fault, or the merge's: check unseeded
         write_lf(os.path.join(run_dir, 'seed-verify.txt'), out)
-        write_lf(os.path.join(VERSION, sf), before)
+        write_lf(vpath(sf), before)
         rc, out = verify_version(exe_path)
     write_lf(os.path.join(run_dir, 'version-verify.txt'), out)
     if failed(rc, out):
@@ -921,7 +928,7 @@ def settle(run_dir, saved, exe_path, commit, message, data_of=None, trailer=MATC
         write_lf(os.path.join(run_dir, 'version-before.txt'), out0)
         return ('version_red' if failed(rc0, out0) else 'version_broke'), first
     if commit:
-        paths = [os.path.join(os.path.relpath(VERSION, REPO), f) for f in saved]
+        paths = [os.path.relpath(vpath(f), REPO) for f in saved]
         try:
             subprocess.run(['git', 'add', '--'] + paths, cwd=REPO, check=True, capture_output=True)
             subprocess.run(['git', 'commit', '-q', '-F', '-', '--'] + paths, cwd=REPO, check=True,
@@ -1312,7 +1319,7 @@ def repair_one(a, inv, lock, sf, fault):
     with lock:
         outcome = verdict
         if verdict == 'match':
-            saved = {f: read_lf(os.path.join(VERSION, f)) for f in (sf,) + HEADERS}
+            saved = {f: read_lf(vpath(f)) for f in (sf,) + HEADERS}
             tmp = os.path.join(run_dir, '_merge')
             os.makedirs(tmp, exist_ok=True)
             merged, conflicts = {}, 0
@@ -1327,7 +1334,7 @@ def repair_one(a, inv, lock, sf, fault):
                 outcome, detail = 'conflict', f'{conflicts} conflicts'
             else:
                 for f, text in merged.items():
-                    write_lf(os.path.join(VERSION, f), text)
+                    write_lf(vpath(f), text)
                 relayout(sf, a.exe, run_dir)
                 outcome, detail = settle(run_dir, saved, a.exe, a.commit,
                                          f'{os.path.basename(VERSION)}: correct the initialized data of {sf}', sf)
@@ -1633,7 +1640,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     if not changed and not names:
         return 'no_change', ''
     docs = [f for f in os.listdir(VERSION) if f.lower().endswith('.md')]   # rename_dos renames there too
-    saved = {f: read_lf(os.path.join(VERSION, f)) for f in (version_files(VERSION) + docs if names else changed)}
+    saved = {f: read_lf(vpath(f)) for f in (version_files(VERSION) + docs if names else changed)}
     tmp = os.path.join(run_dir, '_merge')
     os.makedirs(tmp, exist_ok=True)
     merged, conflicts = {}, 0
@@ -1654,7 +1661,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     if conflicts:
         return 'conflict', f'{conflicts} conflicts'
     for f, text in merged.items():
-        write_lf(os.path.join(VERSION, f), text)
+        write_lf(vpath(f), text)
     if names:
         ok, out = apply_names(run_dir, VERSION)
         if not ok:
@@ -1662,7 +1669,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
             restore(saved)
             return 'bad_names', out.splitlines()[-1][:200] if out else ''
     for name, text in overview.outputs(VERSION).items():    # the overview and bug list follow the source
-        ov = os.path.join(VERSION, name)
+        ov = vpath(name)
         saved.setdefault(name, read_lf(ov) if os.path.exists(ov) else None)
         write_lf(ov, text)
     return settle(run_dir, saved, exe_path, commit, message, trailer=SWEEPERS[agent])

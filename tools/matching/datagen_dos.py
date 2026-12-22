@@ -49,7 +49,7 @@ import link_dos  # noqa: E402
 from data_dos import account, publics  # noqa: E402
 from layout_dos import LEADING, segment_spans  # noqa: E402
 from version_dos import (HEADER, MAIN_EXE, NAME_PREFIX, FILE_PREFIX, TYPES, VERSION,  # noqa: E402
-                         Manifest, Symbols, data_name)
+                         Manifest, Symbols, data_name, source_files)
 from match_dos import (Obj, check_tree, compile_candidate, data_problems, game_exe,  # noqa: E402
                        scratch)
 
@@ -349,8 +349,9 @@ class Version:
 
     def __init__(self, version, got):
         self.dir = version
-        self.mom_h = open(os.path.join(version, HEADER), encoding='latin1').read()
-        self.types_h = open(os.path.join(version, TYPES), encoding='latin1').read()
+        self.paths = source_files(version)          # {file name: path}
+        self.mom_h = open(self.paths[HEADER], encoding='latin1').read()
+        self.types_h = open(self.paths[TYPES], encoding='latin1').read()
         self.pre = None
         self.syms = Symbols(os.path.join(version, 'symbols.json'))
         KNOWN.update(n for n, w in self.syms.names.items() if any(a.startswith('ds:') for a in w.values()))
@@ -380,12 +381,11 @@ class Version:
     def file(self, stem):
         """stem's file name: its .C file, else its .ASM file."""
         c = stem + '.C'
-        return c if os.path.exists(os.path.join(self.dir, c)) else stem + '.ASM'
+        return c if c in self.paths else stem + '.ASM'
 
     def source(self, stem):
         if stem not in self.src:
-            self.src[stem] = open(os.path.join(self.dir, self.file(stem)), encoding='latin1',
-                                  newline='').read()
+            self.src[stem] = open(self.paths[self.file(stem)], encoding='latin1', newline='').read()
         return self.src[stem]
 
     def byte(self, a, n=1, signed=False):
@@ -966,7 +966,7 @@ def _compiled(v, stem, cfg, tmp):
     os.makedirs(os.path.join(tmp, 'src'))
     open(os.path.join(tmp, 'src', HEADER), 'w', encoding='latin1', newline='').write(
         header_text(v))
-    shutil.copy(os.path.join(v.dir, TYPES), os.path.join(tmp, 'src', TYPES))
+    shutil.copy(v.paths[TYPES], os.path.join(tmp, 'src', TYPES))
     text = v.source(stem)
     if v.pre is not None and v.file(stem).upper().endswith('.C'):
         text = arranged(text, v.pre.get(v.file(stem)))
@@ -1036,7 +1036,7 @@ def bss_chains(v):
             stem, ext = os.path.splitext(f)
             if ext.upper() != '.C':
                 continue
-            text = v.src.get(stem) or open(os.path.join(v.dir, f), encoding='latin1').read()
+            text = v.src.get(stem) or open(v.paths[f], encoding='latin1').read()
             at = {}
             for n in uninitialized(text):
                 a = v.addr(n) if exe == v.got['exe'].name else v.syms.address(n, exe)
@@ -1175,14 +1175,14 @@ def write_headers(v):
     """Write MOM.H and v's edited sources, each C file arranged() as header_text() found its
     order, where it did."""
     text = header_text(v)
-    open(os.path.join(v.dir, HEADER), 'w', encoding='latin1', newline='').write(text)
+    open(v.paths[HEADER], 'w', encoding='latin1', newline='').write(text)
     if v.pre is not None:
-        for f in os.listdir(v.dir):
+        for f in v.paths:
             stem = os.path.splitext(f)[0]
             if f.upper().endswith('.C') and (f in v.pre or TYPES_INCLUDE.search(v.source(stem))):
                 v.src[stem] = arranged(v.source(stem), v.pre.get(f))
     for stem, text in v.src.items():
-        open(os.path.join(v.dir, v.file(stem)), 'w', encoding='latin1', newline='').write(text)
+        open(v.paths[v.file(stem)], 'w', encoding='latin1', newline='').write(text)
 
 
 def header_text(v):
@@ -1199,8 +1199,8 @@ def header_text(v):
             body = re.sub(r'/\*.*?\*/', ' ', v.mom_h[note.start():], flags=re.S)
             left = {n for st in re.findall(r'^extern\s[^;]*;', body, re.M)
                     for n in declarations(st) if is_global(n)} - set(order)
-            texts = [open(os.path.join(v.dir, f), encoding='latin1').read()
-                     for f in os.listdir(v.dir) if f.upper().endswith('.C')]
+            texts = [open(p, encoding='latin1').read()
+                     for f, p in v.paths.items() if f.upper().endswith('.C')]
             left = {n for n in left if any(re.search(rf'^(?!extern\b)[A-Za-z][^=\n]*\b{n}\b[^=\n]*;',
                                                      x, re.M) for x in texts)}
             if left:
@@ -1324,7 +1324,7 @@ def name_main(v):
         v.syms.set(n, exe, 'ds', o)
     for old, new in rename.items():
         print(f'{old} -> {new}')
-        for f in os.listdir(v.dir):
+        for f in v.paths:
             if f.upper().endswith(('.C', '.ASM')) and re.search(rf'\b{old}\b', v.source(f[:-2]
                                                                 if f.upper().endswith('.C')
                                                                 else f[:-4])):

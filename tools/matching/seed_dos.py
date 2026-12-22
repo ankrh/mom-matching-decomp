@@ -27,7 +27,8 @@ MATCHING = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [MATCHING, os.path.dirname(MATCHING)]
 from match_dos import Exe, game_exe  # noqa: E402
 from layout_dos import FILL, definitions  # noqa: E402
-from version_dos import FILE_PREFIX, PREFIX, VERSION, Manifest, Symbols, fun_name  # noqa: E402
+from version_dos import (FILE_PREFIX, PREFIX, VERSION, Manifest, Symbols, fun_name,  # noqa: E402
+                         source_files, version_path)
 
 WINDOW = 0x400                  # how far before its data's place now a file's first literal may be
 LITERAL = re.compile(r'^\s*"(?:[^"\\]|\\.)*";\s*$')
@@ -108,7 +109,7 @@ def seed_file(version, sf, exe, inv, places):
     names = {r['routine'].lstrip('_') for r in rows}
     matched = {int(r['target'], 0) for r in rows}
     lits = plan(exe, inv, sf, matched, places[sf]) if sf in places else []
-    path = os.path.join(version, sf)
+    path = version_path(version, sf, exe.name)
     raw = open(path, encoding='latin1', newline='').read()
     new = seed_text(raw.replace('\r\n', '\n'), lits, names, exe.name)
     if '\r\n' in raw:
@@ -174,7 +175,7 @@ def main():
     places = data_places(subprocess.run([sys.executable, os.path.join(MATCHING, 'match_dos.py'), 'verify',
                                          a.version, exe_path], capture_output=True, text=True).stdout)
     lead = PREFIX[exe.name] or 'S'
-    files = a.files or sorted(f for f in os.listdir(a.version) if re.fullmatch(lead + r'[0-9A-F]{5}\.C', f))
+    files = a.files or [f for f in source_files(a.version) if re.fullmatch(lead + r'[0-9A-F]{5}\.C', f)]
     for sf in files:
         lits, held, changed = seed_file(a.version, sf, exe, inv, places)
         print(f'{sf}: ' + (f'{len(lits)} literals at ds:0x{lits[0][0]:04X}-0x{lits[-1][0] + len(lits[-1][1]):04X}, '

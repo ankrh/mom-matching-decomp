@@ -14,10 +14,12 @@ by agents doing matching reconstruction of the DOS builds.
     match_dos.py verify DIR [EXE]                re-check every routine DIR/matches.json lists, its
                                                  place in its segment, and each file's
                                                  initialized data and code length, in every
-                                                 executable it lists (or in EXE alone)
+                                                 executable it lists (or in EXE alone), and
+                                                 each file's folder (version_dos)
 
 An executable is given as a path, or as a name in the toolchain's game folder (game_exe). A
-verified directory holds its .C, .H and .ASM files, matches.json and symbols.json (version_dos):
+verified directory holds its source (a version's tree, or flat), matches.json and symbols.json
+(version_dos):
 for each executable, the files that build into it with the routines matched in each, found at
 their addresses in symbols.json. Only those files are checked against that executable. A task
 directory whose src/ is such a directory is checked the same way (check_tree), its target
@@ -87,7 +89,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [_here, os.path.dirname(_here)]  # beside it in a task dir, tools/ in the repo
 from resolve_dos_overlays import Overlays, Resident  # noqa: E402
 from version_dos import (ENV, HEADER, MAIN_EXE, NAME_PREFIX, PREFIX, Manifest, Symbols,  # noqa: E402
-                         exe_name)
+                         exe_name, misplaced, source_files, version_path)
 
 NAME83 = re.compile(r'^[A-Za-z0-9_$~!#%&\-{}@^]{1,8}\.(c|h|asm|inc|C|H|ASM|INC)$')
 TASM_OPTS = '/ml'                   # case-sensitive names, as BCC's publics are
@@ -770,7 +772,6 @@ def obj_dump(obj):
 # ---------------------------------------------------------------------------------------------
 # Building
 
-SOURCES = ('.c', '.h', '.asm', '.inc')
 FAILED = re.compile(r'^(Error|Fatal)( \S+ \d+)?:|^\*\*(Error|Fatal)\*\*', re.M)
 # DOSBox-X's default CPU speed throttles the compiler; at full speed it builds the same objects.
 DOSBOX_CPU = ['-set', 'cpu cycles=max', '-set', 'cpu core=dynamic']
@@ -1066,14 +1067,15 @@ def follow_prototypes(text, mom_h):
 
 
 def compile_candidate(cfg, root, cache=True):
-    """Build every .C and .ASM file of the src directory into the build directory: ((object
-    paths, warning lines), None), or (None, the compiler's messages). Files of other kinds there
-    are ignored. With cache, an object built before from the same file, headers and options is
+    """Build every .C and .ASM file of the src directory (a version directory or a flat copy of
+    its source, version_dos.source_files) into the build directory: ((object paths, warning
+    lines), None), or (None, the compiler's messages). Files of other kinds there are ignored. With cache, an object built before from the same file, headers and options is
     taken from the object cache, and the rest build in parallel DOSBox-X instances."""
     import concurrent.futures as cf
     src = os.path.join(root, cfg.get('src', 'src'))
     build = os.path.join(root, cfg.get('build', 'build'))
-    files = sorted(f for f in os.listdir(src) if f.lower().endswith(SOURCES))
+    paths = source_files(src)
+    files = list(paths)
     bad = [f for f in files if not NAME83.match(f)]
     if bad:
         return None, 'source file names must be 8.3 .C, .H, .ASM or .INC names: ' + ', '.join(bad)
@@ -1092,7 +1094,7 @@ def compile_candidate(cfg, root, cache=True):
         _checked.add(borland)
     shutil.rmtree(build, ignore_errors=True)
     os.makedirs(build)
-    data = {f: open(os.path.join(src, f), 'rb').read() for f in files}
+    data = {f: open(paths[f], 'rb').read() for f in files}
     mom_h = next((data[f].decode('latin1') for f in files if f.upper() == HEADER), None)
     if mom_h:                           # placeholders built as MOM.H declares them
         for f in units:
@@ -1328,7 +1330,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
         mine |= {f for f, o in objs.items() if o.routine(routine)}
     objs = {f: o for f, o in objs.items() if f in mine}  # the files that build into exe
     bases = file_bases(exe, man.files(exe.name), routines, spans)
-    header = os.path.join(d, HEADER)
+    header = version_path(d, HEADER)
     tables = table_extents(header, bcfg, symbols) if os.path.exists(header) else Extents()
     exe.keep_extents([int(r['target'], 0) for r in routines] + ([target] if target else []))
     failed, places = [], {}
@@ -1436,7 +1438,7 @@ def check_tree(d, exe_path, spans, cfg, target=None, routine=None, verbose=False
             if ('seg:' + sname, 'ds') in bind:
                 places.setdefault((objname, sname), set()).add(bind[('seg:' + sname, 'ds')][1])
     bad_data, bad_length, bad_gap = [], [], []
-    asm_files = {f[:-4].upper() for f in os.listdir(d) if f.upper().endswith('.ASM')}
+    asm_files = {f[:-4].upper() for f in source_files(d) if f.upper().endswith('.ASM')}
     for objname, obj in sorted(objs.items()):           # an assembly segment's bytes outside its
         if objname[:-4] not in asm_files or objname not in bases:   # matched routines: its data
             continue                                                # and labels
@@ -1720,12 +1722,17 @@ def show_data(exe, obj, ds, problems):
 
 
 def verify(d, exe=None):
-    """The version check of TESTS.md: check_tree() of version directory d for each executable its
-    files build into (or exe, a path), every routine shown. An executable's segment spans come
+    """The version check of TESTS.md: each file of version directory d in its folder, and
+    check_tree() of d for each executable its files build into (or exe, a path), every routine
+    shown. An executable's segment spans come
     from spans/<EXE>.json beside this file where there is one (a task directory's), else from
     layout_dos."""
     paths = [game_exe(exe)] if exe else [game_exe(e) for e in Manifest(d).exes()]
     worst = 0
+    for path, want in misplaced(d):
+        print(f'MISPLACED FILE {os.path.relpath(path, d)}: the executables matches.json builds it '
+              f'into put it in {os.path.relpath(os.path.dirname(want), d)}')
+        worst = 1
     for path in paths:
         print(f'== {exe_name(path)}')
         saved = os.path.join(_here, 'spans', exe_name(path) + '.json')
