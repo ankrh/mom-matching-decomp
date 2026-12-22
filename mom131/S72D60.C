@@ -3,7 +3,7 @@
  * Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair
  * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110
  * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
- * returns 1 if the attacker won. FUN_734F2 creates units from two unit types, up to a total of
+ * returns 1 if the attacker won. Create_Lair_Guards creates units from two unit types, up to a total of
  * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
  * on another unit's owner. Show_Combat_Square_Briefly temporarily centers the view on combat_x, combat_y,
  * combat_plane, updates the display, and restores the previous coordinates.
@@ -78,7 +78,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         break;
     case 5:
         wizard_records[5].banner = 5;
-        FUN_734F2(combat_target_idx);
+        Create_Lair_Guards(combat_target_idx);
         combat_x = lair_sites[combat_target_idx].x;
         combat_y = lair_sites[combat_target_idx].y;
         combat_plane = lair_sites[combat_target_idx].plane;
@@ -197,25 +197,29 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     return result;
 }
 
-void far FUN_734F2(int unit)
+/* Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat,
+   first guards then second, at most nine; guards of a normal unit type (below 154) are undead. */
+void far Create_Lair_Guards(int lair)
 {
-    int count, limit;
+    int num_created, num_guards;
     int i;
-    limit = lair_sites[unit].guard1_count & 15;
-    count = 0;
-    for (i = 0; i < limit && count < 9; i++) {
-        if (Add_Unit(lair_sites[unit].guard1_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
-            if (lair_sites[unit].guard1_unit_type < 154)
+    num_guards = lair_sites[lair].guard1_count & 15;
+    num_created = 0;
+    for (i = 0; i < num_guards && num_created < 9; i++) {
+        if (Add_Unit(lair_sites[lair].guard1_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
+                lair_sites[lair].plane, 2000) == 1) {
+            if (lair_sites[lair].guard1_unit_type < 154)  /* not "|=": that compiles differently */
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
-            count++;
+            num_created++;
         }
     }
-    limit = lair_sites[unit].guard2_count & 15;
-    for (i = 0; i < limit && count < 9; i++) {
-        if (Add_Unit(lair_sites[unit].guard2_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
-            if (lair_sites[unit].guard2_unit_type < 154)
+    num_guards = lair_sites[lair].guard2_count & 15;
+    for (i = 0; i < num_guards && num_created < 9; i++) {
+        if (Add_Unit(lair_sites[lair].guard2_unit_type, 5, lair_sites[lair].x, lair_sites[lair].y,
+                lair_sites[lair].plane, 2000) == 1) {
+            if (lair_sites[lair].guard2_unit_type < 154)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
-            count++;
+            num_created++;
         }
     }
 }

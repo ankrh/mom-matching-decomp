@@ -2035,7 +2035,7 @@ int far Square_Is_Land(int, int, int);
 int far Wrapped_Square_Is_Ocean_Or_Shore(int, int, int);
 int far FUN_EDE68(int, int, int);
 int far FUN_72D60(int, int, int, int *);
-void far FUN_734F2(int);
+void far Create_Lair_Guards(int);
 int far Attack_Lair(int, int);
 void far Provoke_Hostility(int, int);
 int far FUN_73718(int, int, int);

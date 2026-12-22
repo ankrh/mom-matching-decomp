@@ -1195,7 +1195,7 @@
   "List_Units_Needing_Transport": {"WIZARDS.EXE": "0x72A63"},
   "Patrol_Transported_Units": {"WIZARDS.EXE": "0x72B0D"},
   "FUN_72D60": {"WIZARDS.EXE": "0x72D60"},
-  "FUN_734F2": {"WIZARDS.EXE": "0x734F2"},
+  "Create_Lair_Guards": {"WIZARDS.EXE": "0x734F2"},
   "Attack_Lair": {"WIZARDS.EXE": "0x736A0"},
   "FUN_73718": {"WIZARDS.EXE": "0x73718"},
   "Provoke_Hostility": {"WIZARDS.EXE": "0x737AA"},

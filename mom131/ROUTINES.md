@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1975 of 2221 routines are named, 2189 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1976 of 2221 routines are named, 2190 described.
 
 ## Files
 
@@ -88,7 +88,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6E000.C`](#s6e000c): 16 routines, 14 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 11 named
 - [`S710D0.C`](#s710d0c): 6 routines, 5 named
-- [`S72D60.C`](#s72d60c): 6 routines, 3 named
+- [`S72D60.C`](#s72d60c): 6 routines, 4 named
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 20 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
@@ -5844,10 +5844,10 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_6B110`](#fun_6b110), [`FUN_734F2`](#fun_734f2), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_6B110`](#fun_6b110), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_710D0`](#fun_710d0), [`FUN_73718`](#fun_73718).
-- <a id="fun_734f2"></a>**`FUN_734F2`**: (no description yet)  
-  `void far FUN_734F2(int unit)`  
+- <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
+  `void far Create_Lair_Guards(int lair)`  
   WIZARDS.EXE 0x734F2  
   Calls [`Add_Unit`](#add_unit).  
   Called by [`FUN_72D60`](#fun_72d60).
@@ -7133,7 +7133,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   WIZARDS.EXE 0x97B30  
   Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_734F2`](#fun_734f2), [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
+  Called by [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
