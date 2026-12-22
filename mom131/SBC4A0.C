@@ -879,7 +879,7 @@ void far FUN_BE267(void)
 
 /*
  * For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0
- * (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, FUN_DC440 for others) and
+ * (or 0 with game_turn < 2) picks a new spell (FUN_95103 for player 0, AI_Pick_Research_Spell for others) and
  * sets f_25A to its cost (f_22 for 0xD5).
  */
 void far FUN_BE657(void)
@@ -903,7 +903,7 @@ void far FUN_BE657(void)
                     FUN_45064();
                 }
             } else {
-                FUN_DC440(i);
+                AI_Pick_Research_Spell(i);
             }
             wizard_records[i].research_left = wizard_records[i].researching_spell == 0xD5 ?
                 wizard_records[i].spell_of_mastery_research : spell_data[wizard_records[i].researching_spell].research_cost;
@@ -963,7 +963,7 @@ void far FUN_BE765(int player, int spell, int flag)
             FUN_45064();
         }
     } else if (found == 1 && player != 0) {
-        FUN_DC440(player);
+        AI_Pick_Research_Spell(player);
         wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 ?
             wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
     }

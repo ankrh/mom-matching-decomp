@@ -67,7 +67,7 @@ int far FUN_A2C70(int p1)
         if (p1 == 0) {
             FUN_95103();
         } else {
-            FUN_DC440(p1);
+            AI_Pick_Research_Spell(p1);
         }
         if (wizard_records[p1].researching_spell == 0xD5) {
             wizard_records[p1].research_left = wizard_records[p1].spell_of_mastery_research;
