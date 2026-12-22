@@ -22,7 +22,7 @@ int far FUN_77930(int owner)
             case 2: Start_Road_Building(i); goto action;
             case 3: goto action;
             case 11: Count_Down_AI_Wait(i); break;
-            case 16: action: FUN_77CDA(i); break;
+            case 16: action: Continue_Unit_Move(i); break;
             }
         }
     }
@@ -129,29 +129,27 @@ done:
     return 0;
 }
 
-/*
- * Skips units with f_07 == 1; otherwise refreshes the map and calls Continue_Group_Move with the unit's
- * fields and map position.
- */
-int far FUN_77CDA(int unit)
+/* Orders 3 and 16, go to and move, for a computer player's or the neutral units: unless its turn
+   is over, moves the unit and its owner's others ordered with it on toward dest_x, dest_y. */
+int far Continue_Unit_Move(int unit)
 {
-    int a, b, x, y, plane, owner, ux, uy, result;
+    int dest_x, dest_y, view_x, view_y, plane, owner, unit_x, unit_y, moved;
 
     if (unit_list[unit].finished == 1)
         return 0;
     Reset_Screen_Space();
     Build_Main_Screen_Minimap();
-    a = unit_list[unit].dest_x;
-    b = unit_list[unit].dest_y;
+    dest_x = unit_list[unit].dest_x;
+    dest_y = unit_list[unit].dest_y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    ux = unit_list[unit].x;
-    uy = unit_list[unit].y;
-    x = map_view_x;
-    y = map_view_y;
-    map_view_x = x;
-    map_view_y = y;
-    result = Continue_Group_Move(owner, unit, a, b, &x, &y, plane);
+    unit_x = unit_list[unit].x;  /* unit_x, unit_y and moved are never read */
+    unit_y = unit_list[unit].y;
+    view_x = map_view_x;
+    view_y = map_view_y;
+    map_view_x = view_x;
+    map_view_y = view_y;
+    moved = Continue_Group_Move(owner, unit, dest_x, dest_y, &view_x, &view_y, plane);
 }
 
 /* Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's

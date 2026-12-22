@@ -227,7 +227,7 @@
       "End_Auto_Combat", "Build_Flee_Losses_Message"],
     "S767A0.C": ["FUN_767A0", "FUN_76D57", "Draw_Combat_Buttons", "Draw_Combat_Casting_Stats", "Draw_Active_Unit_Stats", "Build_Combat_Draw_List",
       "Draw_Damage_Bar"],
-    "S77930.C": ["FUN_77930", "FUN_77A15", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "FUN_77CDA",
+    "S77930.C": ["FUN_77930", "FUN_77A15", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "Continue_Unit_Move",
       "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "Start_Road_Building", "Group_Can_Change_Planes_At"],
     "S788C0.C": ["FUN_788C0"],
     "S78920.C": ["FUN_78920", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],

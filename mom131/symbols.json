@@ -1242,7 +1242,7 @@
   "FUN_77ADB": {"WIZARDS.EXE": "0x77ADB"},
   "FUN_77BA1": {"WIZARDS.EXE": "0x77BA1"},
   "FUN_77BCA": {"WIZARDS.EXE": "0x77BCA"},
-  "FUN_77CDA": {"WIZARDS.EXE": "0x77CDA"},
+  "Continue_Unit_Move": {"WIZARDS.EXE": "0x77CDA"},
   "Find_Land_Square_Near": {"WIZARDS.EXE": "0x77DBA"},
   "Land_Square_Room": {"WIZARDS.EXE": "0x77EB7"},
   "Move_Unit_Nearby_Or_Remove": {"WIZARDS.EXE": "0x77F8D"},

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1749 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1750 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -92,7 +92,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
 - [`S767A0.C`](#s767a0c): 7 routines, 5 named
-- [`S77930.C`](#s77930c): 13 routines, 7 named
+- [`S77930.C`](#s77930c): 13 routines, 8 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 9 named
@@ -4071,7 +4071,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)`  
   WIZARDS.EXE 0x46C43  
   Calls [`Cache_Group_Path`](#cache_group_path), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Free_Cached_Path`](#free_cached_path), [`FUN_485E0`](#fun_485e0), [`FUN_710D0`](#fun_710d0), [`List_Units_Ordered_To`](#list_units_ordered_to), [`Map_EMM_Data`](#map_emm_data), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
-  Called by [`FUN_46F75`](#fun_46f75), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_77CDA`](#fun_77cda).
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_46F75`](#fun_46f75), [`FUN_4F4F0`](#fun_4f4f0).
 - <a id="fun_46f75"></a>**`FUN_46F75`**: (no description yet)  
   `void far FUN_46F75(int player, int *px, int *py, int *plane)`  
   WIZARDS.EXE 0x46F75  
@@ -4269,7 +4269,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_77CDA`](#fun_77cda), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_92548`](#fun_92548) and 43 more.
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_38820`](#fun_38820), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_92548`](#fun_92548) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -4279,7 +4279,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Build_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5FE  
   Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_77CDA`](#fun_77cda), [`Restore_Main_Screen`](#restore_main_screen).
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="draw_income_panel"></a>**`Draw_Income_Panel`**: Draws the main screen's income panel when no group is selected: the human player's net Gold, Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short.  
   `void far Draw_Income_Panel(void)`  
   WIZARDS.EXE 0x4A662  
@@ -6057,7 +6057,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_77930"></a>**`FUN_77930`**: Processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.  
   `int far FUN_77930(int owner)`  
   WIZARDS.EXE 0x77930  
-  Calls [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`FUN_77CDA`](#fun_77cda), [`Start_Road_Building`](#start_road_building).  
+  Calls [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77A15`](#fun_77a15), [`FUN_77ADB`](#fun_77adb), [`Start_Road_Building`](#start_road_building).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_77a15"></a>**`FUN_77A15`**: Returns 0 if unit unit_list[p1] has f_07 == 1; otherwise lists via List_Owner_Units_At the units on its square and plane owned by its owner, passes the list to FUN_47FF7 and clears each listed unit's f_0B.  
   `int far FUN_77A15(int unit)`  
@@ -6079,8 +6079,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x77BCA  
   Calls [`FUN_5B320`](#fun_5b320).  
   Called by [`FUN_77ADB`](#fun_77adb), [`FUN_77BA1`](#fun_77ba1).
-- <a id="fun_77cda"></a>**`FUN_77CDA`**: Skips units with f_07 == 1; otherwise refreshes the map and calls Continue_Group_Move with the unit's fields and map position.  
-  `int far FUN_77CDA(int unit)`  
+- <a id="continue_unit_move"></a>**`Continue_Unit_Move`**: Orders 3 and 16, go to and move, for a computer player's or the neutral units: unless its turn is over, moves the unit and its owner's others ordered with it on toward dest_x, dest_y.  
+  `int far Continue_Unit_Move(int unit)`  
   WIZARDS.EXE 0x77CDA  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_77930`](#fun_77930).

@@ -797,7 +797,7 @@ int far FUN_77A15(int);
 int far FUN_77ADB(int);
 int far FUN_77BA1(void);
 int far FUN_77BCA(int, int *);
-int far FUN_77CDA(int);
+int far Continue_Unit_Move(int);
 int far Find_Land_Square_Near(int, int, int, int, int *, int *);
 int far Land_Square_Room(int, int, int, int);
 void far Move_Unit_Nearby_Or_Remove(int);
