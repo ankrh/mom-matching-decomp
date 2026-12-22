@@ -9,9 +9,9 @@ It only reads what batch_dos.py writes to --runs-dir: plan.json (the batch's rou
 attempts.jsonl, its nudge rounds) and batch.jsonl (each finished run).
 Without plan.json it shows the runs of the last six hours. With --sweep it shows instead the
 subjects of the subjects files (batch_dos.py sweep), each with the newest run of each agent: its
-directory under --runs-dir/KIND and its row in KIND.jsonl, and each file's tally. Clicking a
-column's header sorts the rows by it, numbers as numbers and empty cells last; clicking it again
-reverses the order.
+directory under --runs-dir/KIND and its row in KIND.jsonl, and each file's tally. The # column
+is the order the runs are launched in. Clicking a column's header sorts the rows by it, numbers as
+numbers, states by how far along they are and empty cells last; clicking it again reverses the order.
 """
 import argparse
 import datetime as dt
@@ -29,14 +29,15 @@ from batch_dos import DEFAULT_RUNS, MODELS  # noqa: E402
 from version_dos import FILE_PREFIX  # noqa: E402
 
 REFRESH_MS = 3000
+WHEEL_ROWS = 4                              # rows one notch of the mouse wheel scrolls
 STAMP = re.compile(r'(\d{8}-\d{6})$')
-COLUMNS = [('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes', 60), ('state', 'State', 150),
+COLUMNS = [('order', '#', 40), ('routine', 'Routine', 100), ('agent', 'Agent', 80), ('bytes', 'Bytes', 60), ('state', 'State', 150),
            ('time', 'Time', 70), ('checks', 'Checks', 60), ('last', 'Last check', 220),
            ('best', 'Best in place', 110),
            ('cost', 'List cost', 75)]
 
 
-SWEEP_COLUMNS = [('subject', 'Subject', 230), ('agent', 'Agent', 90), ('lines', 'Lines', 55),
+SWEEP_COLUMNS = [('order', '#', 40), ('subject', 'Subject', 230), ('agent', 'Agent', 90), ('lines', 'Lines', 55),
                  ('state', 'State', 190), ('time', 'Time', 70), ('cost', 'List cost', 75),
                  ('detail', 'Detail', 380)]
 RUN = re.compile(r'^(.*)-([a-z0-9]+-[a-z]+)-(\d{8}-\d{6})$')    # SUBJECT-AGENT-STAMP
@@ -45,9 +46,24 @@ RUN = re.compile(r'^(.*)-([a-z0-9]+-[a-z]+)-(\d{8}-\d{6})$')    # SUBJECT-AGENT-
 NUMBER = re.compile(r'-?\d+(\.\d+)?')
 
 
-def sort_key(value):
-    """A cell's place in a sort: (empty last, number or text)."""
+STAGES = ['waiting', 'held', 'waiting to run again', 'starting', 'running', 'working', 'reviewing',
+          'judging or merging']             # unfinished states, least done first; then failed, then done
+DONE = ('matched', 'match', 'integrated', 'pass', 'no change')
+
+
+def state_rank(text):
+    """A state's place in a sort by completion: unfinished by stage, then failed, then done."""
+    for i, stage in reversed(list(enumerate(STAGES))):
+        if text.startswith(stage):
+            return i
+    return len(STAGES) + 1 if text.startswith(DONE) else len(STAGES)
+
+
+def sort_key(value, column=None):
+    """A cell's place in a sort: (empty last, number or text); a state by its completion."""
     text = str(value)
+    if column == 'state' and text:
+        return (0, state_rank(text), text.lower())
     m = NUMBER.search(text.replace('$', ''))
     if not text:
         return (2, 0, '')
@@ -145,11 +161,11 @@ def snapshot(runs_dir):
         h = holds.get(MODELS.get(agent.split('-')[0], ('',))[0]) if agent else None
         return f"waiting, from {dt.datetime.fromtimestamp(h['until']):%a %H:%M}" if h else 'waiting'
     rows, tally, spent = [], {'matched': 0, 'failed': 0, 'running': 0, 'waiting': 0}, 0.0
-    for name in order:
+    for place, name in enumerate(order, 1):
         d = latest.get(name)
         n_bytes = size.get(name) or (length(d) if d else None)
         if d is None:
-            rows.append(((name, agent_of.get(name, ''), n_bytes or '', wait_text(agent_of.get(name)),
+            rows.append(((place, name, agent_of.get(name, ''), n_bytes or '', wait_text(agent_of.get(name)),
                           '', '', '', '', ''), 'waiting'))
             tally['waiting'] += 1
             continue
@@ -158,7 +174,7 @@ def snapshot(runs_dir):
         if r and r['outcome'] == 'agent_error':     # stopped by the service: it runs again
             tally['waiting'] += 1                   # once the usage window resets
             held = wait_text(r.get('agent'))
-            rows.append(((name, r.get('agent', ''), n_bytes or '',
+            rows.append(((place, name, r.get('agent', ''), n_bytes or '',
                           'waiting to run again' if held == 'waiting' else held.replace('waiting', 'held'),
                           '', '', '', '', ''), 'waiting'))
         elif r:
@@ -168,7 +184,7 @@ def snapshot(runs_dir):
             state = r['outcome'].replace('_', ' ') + (f", {r['nudges']} nudge{'s' if r['nudges'] > 1 else ''}" if r.get('nudges') else '')
             secs = r.get('wall_s') or 0
             cost = f"${r['cost_usd']:.2f}" if r.get('cost_usd') is not None else ''
-            rows.append(((name, r.get('agent', ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, cost),
+            rows.append(((place, name, r.get('agent', ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, cost),
                          'matched' if ok else 'failed'))
         else:
             nudges = len(glob.glob(os.path.join(d, 'transcript-nudge*.jsonl')))
@@ -178,7 +194,7 @@ def snapshot(runs_dir):
             state = 'running' + (f', nudge {nudges}' if nudges else '') \
                 + (f', quiet {idle / 60:.0f} min' if idle > 300 else '')
             tally['running'] += 1
-            rows.append(((name, agent_of.get(name, ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, ''),
+            rows.append(((place, name, agent_of.get(name, ''), n_bytes or '', state, f'{secs / 60:.1f} min', n, last, best, ''),
                          'running'))
     heading = (f"Batch started {since:%H:%M}" + (f", agent {', '.join(plan['agents'])}" if plan else
                                                   ' (no plan.json: runs of the last six hours)'))
@@ -232,46 +248,54 @@ def sweep_snapshot(runs_dir, kind, files):
     for (key, agent), d in latest.items():
         by_key.setdefault(key, []).append((agent, d))
     done = sweep_rows(runs_dir, kind)
-    rows, spent, tally, per_file = [], 0.0, {'integrated': 0, 'failed': 0, 'running': 0, 'waiting': 0}, []
+    rows, spent, per_file = [], 0.0, []
+    tally = {'integrated': 0, 'failed': 0, 'running': 0, 'waiting': 0, 'judged': 0}
+    place = 0
     for path in files:
         subjects = read_json(path, [])
         ft = {'integrated': 0, 'failed': 0, 'running': 0}
         for s in subjects:
+            place += 1
             key = re.sub(r'\W+', '_', s['name'])
             runs = by_key.get(key, [])
+            got = set()                     # what the subject's runs have come to
             if not runs:
-                rows.append(((s['name'], '', s.get('lines', ''), 'waiting', '', '', ''), 'waiting'))
+                rows.append(((place, s['name'], '', s.get('lines', ''), 'waiting', '', '', ''), 'waiting'))
                 tally['waiting'] += 1
                 continue
             for agent, d in sorted(runs):
                 r = done.get(os.path.normcase(os.path.normpath(d)))
                 if r and r['outcome'] == 'agent_error':
-                    rows.append(((s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '',
+                    rows.append(((place, s['name'], agent, s.get('lines', ''), 'waiting to run again', '', '',
                                   (r.get('detail') or '')[:200]), 'waiting'))
-                    tally['waiting'] += 1
+                    got.add('waiting')
                 elif r:
-                    ok = r['outcome'] in ('integrated', 'pass', 'no_change')
-                    tally['integrated' if ok else 'failed'] += 1
-                    ft['integrated' if ok else 'failed'] += 1
+                    ok = r['outcome'] in ('integrated', 'no_change')
+                    got.add('integrated' if ok else 'judged' if r['outcome'] == 'pass' else 'failed')
                     cost = float(r.get('cost_usd') or 0)
                     spent += cost
-                    rows.append(((s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
+                    rows.append(((place, s['name'], agent, s.get('lines', ''), r['outcome'].replace('_', ' '),
                                   f"{float(r.get('wall_s') or 0) / 60:.1f} min", f'${cost:.2f}',
-                                  (r.get('detail') or '')[:200]), 'matched' if ok else 'failed'))
+                                  (r.get('detail') or '')[:200]),
+                                 'matched' if ok else 'waiting' if r['outcome'] == 'pass' else 'failed'))
                 else:
                     secs = (dt.datetime.now() - when(RUN.match(os.path.basename(d)).group(3))).total_seconds()
-                    tally['running'] += 1
-                    ft['running'] += 1
-                    rows.append(((s['name'], agent, s.get('lines', ''), sweep_state(d),
+                    got.add('running')
+                    rows.append(((place, s['name'], agent, s.get('lines', ''), sweep_state(d),
                                   f'{secs / 60:.1f} min', '', ''), 'running'))
-        if any(ft.values()):
+            # the subject counts once, by the furthest its runs got (a judge-only pass is not merged)
+            best = next(x for x in ('integrated', 'running', 'waiting', 'failed', 'judged') if x in got)
+            tally[best] += 1
+            ft[best] = ft.get(best, 0) + 1
+        if ft['integrated'] or ft['failed'] or ft['running']:
             name = os.path.splitext(os.path.basename(path))[0]
             per_file.append(f"{name} {ft['integrated']}/{len(subjects)}"
                             + (f", {ft['failed']} failed" if ft['failed'] else '')
                             + (f", {ft['running']} running" if ft['running'] else ''))
     heading = f'{kind} sweep: ' + ('; '.join(per_file) if per_file else 'no run yet')
-    totals = (f"{tally['integrated']} passed, {tally['failed']} failed, {tally['running']} running, "
-              f"{tally['waiting']} waiting; spent ${spent:.2f} at list prices")
+    totals = (f"{tally['integrated']} integrated, {tally['failed']} failed, {tally['running']} running, "
+              f"{tally['waiting']} waiting" + (f", {tally['judged']} judged only" if tally['judged'] else '')
+              + f"; spent ${spent:.2f} at list prices")
     return heading, rows, totals
 
 
@@ -312,6 +336,17 @@ def main():
                         ('waiting', '#ffffff')):
         tree.tag_configure(tag, background=colour)
     tree.pack(fill='both', expand=True, padx=8)
+
+    turned = {'delta': 0}                   # wheel turn not yet scrolled: Windows counts 120 a notch
+
+    def wheel(event):
+        turned['delta'] += event.delta
+        n = int(turned['delta'] * WHEEL_ROWS / 120)
+        if n:
+            turned['delta'] -= n * 120 / WHEEL_ROWS
+            tree.yview_scroll(-n, 'units')
+        return 'break'
+    tree.bind('<MouseWheel>', wheel)
     foot = ttk.Label(root)
     foot.pack(anchor='w', padx=8, pady=(4, 8))
 
@@ -323,9 +358,9 @@ def main():
         else:
             if order['key']:
                 i = [c[0] for c in columns].index(order['key'])
-                rows.sort(key=lambda r: sort_key(r[0][i]), reverse=order['reverse'])
+                rows.sort(key=lambda r: sort_key(r[0][i], order['key']), reverse=order['reverse'])
                 if order['reverse']:        # empty cells last either way
-                    rows.sort(key=lambda r: sort_key(r[0][i])[0] == 2)
+                    rows.sort(key=lambda r: sort_key(r[0][i], order['key'])[0] == 2)
             head.config(text=heading)
             top = tree.yview()[0]
             tree.delete(*tree.get_children())
