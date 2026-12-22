@@ -79,7 +79,7 @@ struct Unit_Type {
     signed char upkeep;
     char race;                             /* 0-13 the races, 14 none, 15 Arcane, 16 Nature, 17 Sorcery, 18 Chaos, 19 Life, 20 Death */
     unsigned char building_1_or_portrait;  /* first building needed (0 none); a hero's PORTRAIT.LBX entry */
-    unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3 (FUN_A66D0) */
+    unsigned char building_2_or_slots;     /* second building needed (0 none); a hero's item slots, 0-3 (Set_Hero_Item_Slots) */
     int picture;                           /* its UNITS1/UNITS2.LBX entry, loaded at start */
     signed char hit_points;
     char scouting;

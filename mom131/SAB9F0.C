@@ -291,7 +291,7 @@ int far FUN_AC2B6(int a, int b, int c, int d)
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
     unit_list[unit_count - 1].hero_idx = c;
     wizard_records[a].heroes[c].unit_idx = unit_count - 1;
-    FUN_A66D0(b, wizard_records[a].heroes[c].item_slots);
+    Set_Hero_Item_Slots(b, wizard_records[a].heroes[c].item_slots);
     for (i = 0; i < 3; i++)
         wizard_records[a].heroes[c].items[i] = -1;
     if (d == 1) {

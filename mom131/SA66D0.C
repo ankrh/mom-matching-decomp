@@ -1,6 +1,4 @@
-/*
-   FUN_A66D0: fills three ints for record n of unit_types by its f_0F kind (2: 3,5,6; 3: 4,6,6; 1: 2,5,6; else 1,5,6).
-   FUN_A6741: for each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
+/* FUN_A6741: for each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via FUN_7DAF0.
    FUN_A697D: for each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via FUN_7DAF0 and calls FUN_96984.
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
@@ -13,31 +11,33 @@
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
-   FUN_A8C53: clears the 0x800000 f_18 flag of every city (unit_list) owned by player.
    FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that FUN_EDAF6 accepts, and sets screen_transition to 3.
-   FUN_A8E11: for each wizard i below num_players other than 0 and player, with wizard_records[i] f_128[player] set to 1, lowers its f_152[player] by 25 (to no less than -100), copies it to player's f_152[i], and clears both f_4B0 entries between them.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(screen_space).
- */
+   Set_Hero_Item_Slots: sets a hero's three item slots from its unit type's slot kind.
+   Remove_Holy_Weapon_Enchantments: Holy Arms: removes the Holy Weapon enchantment from every unit of the player.
+   Apply_Subversion: Subversion: every other computer wizard that has met the target lowers its Relations with it by 25 (to -100 at worst), both ways, and their peace treaty ends. */
 #include "MOM.H"
 
-void far FUN_A66D0(int n, int *out)
+/* Sets a hero's three item slots (1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc)
+   from its unit type's slot kind: 1 bow, 2 sword or stave, 3 stave and two misc, else sword. */
+void far Set_Hero_Item_Slots(int unit_type, int *item_slots)
 {
-    if (unit_types[n].building_2_or_slots == 2) {
-        out[0] = 3;
-        out[1] = 5;
-        out[2] = 6;
-    } else if (unit_types[n].building_2_or_slots == 3) {
-        out[0] = 4;
-        out[1] = 6;
-        out[2] = 6;
-    } else if (unit_types[n].building_2_or_slots == 1) {
-        out[0] = 2;
-        out[1] = 5;
-        out[2] = 6;
+    if (unit_types[unit_type].building_2_or_slots == 2) {
+        item_slots[0] = 3;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
+    } else if (unit_types[unit_type].building_2_or_slots == 3) {
+        item_slots[0] = 4;
+        item_slots[1] = 6;
+        item_slots[2] = 6;
+    } else if (unit_types[unit_type].building_2_or_slots == 1) {
+        item_slots[0] = 2;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
     } else {
-        out[0] = 1;
-        out[1] = 5;
-        out[2] = 6;
+        item_slots[0] = 1;
+        item_slots[1] = 5;
+        item_slots[2] = 6;
     }
 }
 
@@ -902,13 +902,16 @@ int far FUN_A889C(int player)
     }
 }
 
-void far FUN_A8C53(int player)
+/* Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player,
+   since Holy Arms now gives it to them all. */
+void far Remove_Holy_Weapon_Enchantments(int player)
 {
-    register int i;
+    register int unit;
 
-    for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == player && (unit_list[i].enchantments & 0x800000L)) {
-            unit_list[i].enchantments = unit_list[i].enchantments ^ 0x800000L;
+    for (unit = 0; unit < unit_count; unit++) {
+        if (unit_list[unit].owner == player && (unit_list[unit].enchantments & 0x800000L)) {
+            /* spelled out, not ^=: the compiler needs it so for the bytes */
+            unit_list[unit].enchantments = unit_list[unit].enchantments ^ 0x800000L;
         }
     }
 }
@@ -944,20 +947,22 @@ void far FUN_A8CC9(int n)
     screen_transition = 3;
 }
 
-void far FUN_A8E11(int player)
+/* Subversion: every other computer wizard that has met the target wizard drops its Relations
+   with it by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends. */
+void far Apply_Subversion(int target)
 {
-    register int i;
+    register int wizard;
 
-    for (i = 0; i < num_players; i++) {
-        if (i == 0 || i == player) continue;
-        if (wizard_records[i].contacted[player] != 1) continue;
-        wizard_records[i].relations[player] = wizard_records[i].relations[player] - 25;
-        if (wizard_records[i].relations[player] < -100) {
-            wizard_records[i].relations[player] = -100;
+    for (wizard = 0; wizard < num_players; wizard++) {
+        if (wizard == 0 || wizard == target) continue;
+        if (wizard_records[wizard].contacted[target] != 1) continue;
+        wizard_records[wizard].relations[target] -= 25;
+        if (wizard_records[wizard].relations[target] < -100) {
+            wizard_records[wizard].relations[target] = -100;
         }
-        wizard_records[player].relations[i] = wizard_records[i].relations[player];
-        wizard_records[player].peace_turns[i] = 0;
-        wizard_records[i].peace_turns[player] = 0;
+        wizard_records[target].relations[wizard] = wizard_records[wizard].relations[target];
+        wizard_records[target].peace_turns[wizard] = 0;
+        wizard_records[wizard].peace_turns[target] = 0;
     }
 }
 

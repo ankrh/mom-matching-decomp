@@ -581,7 +581,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x22)
                     FUN_A8ECE(p);
                 if (id == 0x9a)
-                    FUN_A8C53(p);
+                    Remove_Holy_Weapon_Enchantments(p);
                 if (id == 0x9e) {
                     for (i = 0; i < unit_count; i++) {
                         if (unit_list[i].owner == p)
@@ -693,7 +693,7 @@ int far FUN_B29D4(int p)
                             FUN_A6DBA(v1);
                             break;
                         case 3:
-                            FUN_A8E11(v1);
+                            Apply_Subversion(v1);
                             break;
                         }
                     }

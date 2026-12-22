@@ -841,7 +841,7 @@ int far FUN_B8101(int a)
             g_CA12 = FUN_A6DBA(target);
             break;
         case 3:
-            FUN_A8E11(target);
+            Apply_Subversion(target);
             break;
         }
         for (i = 0; i < 0x2d && FUN_1FC38() != done_key; i++) {
