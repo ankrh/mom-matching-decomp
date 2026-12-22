@@ -6,8 +6,6 @@
  *            (spell_book_ordering 1) or realm.
  * FUN_90E8B: sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds,
  *            allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).
- * FUN_91158: sets wizard_records[p].f_56 from Calculate_Wizard_Skill, clamps f_2B*f_26/100 - Total_Mana_Upkeep + f_25C
- *            to 0..f_28, and returns Calculate_Spell_Cost(p, arg, 0) divided by it (999 if it is 0).
  * FUN_9122D: builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and
  *            returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).
  * FUN_917E0: draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit
@@ -229,27 +227,30 @@ void far FUN_90E8B(int mode, int per)
         Add_Spell_Book_Pages(4 - j, -1, "Spells", n);
     }
 }
-int far FUN_91158(int p, int arg)
-{
-    register int i;
-    register int d;
-    int total;
-    int net;
 
-    i = p;
-    wizard_records[i].skill = Calculate_Wizard_Skill(i);
-    net = wizard_records[i].mana_percent * wizard_records[i].power / 100 - Total_Mana_Upkeep(i);
-    if (net + wizard_records[i].mana > wizard_records[i].skill)
-        d = wizard_records[i].skill;
-    else if (net + wizard_records[i].mana > 0)
-        d = net + wizard_records[i].mana;
+/* Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it
+   may spend a turn (its skill, but at most its mana plus mana income); 999 if it may spend none. */
+int far Turns_To_Cast_Spell(int player, int spell)
+{
+    register int wizard;    /* this copy of player is needed for the bytes */
+    register int per_turn;
+    int cost;
+    int income;
+
+    wizard = player;
+    wizard_records[wizard].skill = Calculate_Wizard_Skill(wizard);
+    income = wizard_records[wizard].mana_percent * wizard_records[wizard].power / 100 - Total_Mana_Upkeep(wizard);
+    if (income + wizard_records[wizard].mana > wizard_records[wizard].skill)
+        per_turn = wizard_records[wizard].skill;
+    else if (income + wizard_records[wizard].mana > 0)
+        per_turn = income + wizard_records[wizard].mana;
     else
-        d = 0;
-    total = Calculate_Spell_Cost(i, arg, 0);
-    if (d == 0)
+        per_turn = 0;
+    cost = Calculate_Spell_Cost(wizard, spell, 0);
+    if (per_turn == 0)
         return 999;
-    else
-        return total / d;
+    else    /* the else is needed for the bytes: it keeps a jump past the division */
+        return cost / per_turn;
 }
 
 int far FUN_9122D(int p)

@@ -259,7 +259,7 @@
       "Add_New_Item", "FUN_8D76F", "FUN_8D987"],
     "S8DBD0.C": ["Apply_Hero_Items", "Apply_Item_Enchantments", "Apply_Item_Attack_Powers", "Unit_Hit_Points", "Battle_Unit_Hit_Points", "FUN_8EAB9",
       "FUN_8EDFD", "Apply_Unit_Enchantments", "Apply_Level_Bonuses", "Apply_Hero_Abilities", "Apply_Combat_Effects", "FUN_90B8E"],
-    "S90C20.C": ["List_Wizard_Spells", "List_Realm_Combat_Spells", "Count_Spell_Book_Groups", "FUN_90E8B", "FUN_91158", "FUN_9122D",
+    "S90C20.C": ["List_Wizard_Spells", "List_Realm_Combat_Spells", "Count_Spell_Book_Groups", "FUN_90E8B", "Turns_To_Cast_Spell", "FUN_9122D",
       "FUN_917E0", "FUN_91CB6", "FUN_921A7", "FUN_923B5", "FUN_92548", "Add_Spell_Book_Pages", "Build_Spell_Book_Pages"],
     "S932C0.C": ["FUN_932C0", "FUN_93854", "FUN_939B3", "FUN_93A17", "FUN_93A35", "FUN_93B00",
       "FUN_94275", "FUN_944E5", "FUN_946DC", "FUN_94AA1", "FUN_95103", "FUN_9545B"],

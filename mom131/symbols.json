@@ -1401,7 +1401,7 @@
   "List_Realm_Combat_Spells": {"WIZARDS.EXE": "0x90D4E"},
   "Count_Spell_Book_Groups": {"WIZARDS.EXE": "0x90DA1"},
   "FUN_90E8B": {"WIZARDS.EXE": "0x90E8B"},
-  "FUN_91158": {"WIZARDS.EXE": "0x91158"},
+  "Turns_To_Cast_Spell": {"WIZARDS.EXE": "0x91158"},
   "FUN_9122D": {"WIZARDS.EXE": "0x9122D"},
   "FUN_917E0": {"WIZARDS.EXE": "0x917E0"},
   "FUN_91CB6": {"WIZARDS.EXE": "0x91CB6"},

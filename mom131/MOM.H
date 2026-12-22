@@ -1836,7 +1836,7 @@ void far List_Realm_Combat_Spells(int far *, int);
 void far Count_Spell_Book_Groups(void);
 void far FUN_90E8B(int, int);
 int far FUN_9122D(int);
-int far FUN_91158(int, int);
+int far Turns_To_Cast_Spell(int, int);
 void far FUN_917E0(struct Spell_Book_Page, int);
 void far FUN_91CB6(struct Spell_Book_Page, int, int);
 void far FUN_921A7(int, int);
