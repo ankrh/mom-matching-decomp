@@ -1,7 +1,6 @@
 /*
  * FUN_72D60: resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.
  * FUN_734F2 creates units from two unit types, up to a total of nine.
- * FUN_736A0 gathers a player's units at a lair and resolves their attack on it.
  * FUN_73718 gathers the human player's units at a unit's location and resolves their attack on another unit's owner.
  * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
  * FUN_73838 temporarily centers the view on combat_x, combat_y, combat_plane, updates the display, and restores the previous coordinates.
@@ -219,16 +218,18 @@ void far FUN_734F2(int unit)
     }
 }
 
-int far FUN_736A0(register int lair, register int player)
+/* Sends a player's units standing at lair_sites[lair] against its guardians (the neutral player
+   5); returns 1 if the player won. */
+int far Attack_Lair(register int lair, register int player)
 {
-    int result;
-    int count;
+    int won;   /* the original's own local: returning the call directly changes the frame */
+    int num_units;
     int units[9];
 
     List_Owner_Units_At(lair_sites[lair].x, lair_sites[lair].y, lair_sites[lair].plane,
-        player, &count, units);
-    result = FUN_72D60(player, 5, count, units);
-    return result;
+        player, &num_units, units);
+    won = FUN_72D60(player, 5, num_units, units);
+    return won;
 }
 
 int far FUN_73718(int attacker, int unit, int plane)

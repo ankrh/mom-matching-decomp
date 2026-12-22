@@ -1,7 +1,7 @@
 /* FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744.
    FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded.
    FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists.
-   FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
+   FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
    FUN_63138 draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
@@ -102,7 +102,7 @@ int far FUN_62084(int p1, int p2)
     combat_plane = lair_sites[combat_target_idx].plane;
     if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
         notice_draw_mode = 0;
-        result = FUN_736A0(idx, player);
+        result = Attack_Lair(idx, player);
         if (player == human_player)
             Far_Set_Bit(2, &lair_sites[idx].flags);
     }
