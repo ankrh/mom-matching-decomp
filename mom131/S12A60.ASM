@@ -1,9 +1,9 @@
 ; Segment at file offset 0x12A60, written in assembly (ASSEMBLY.md: TASM segments).
 ; Picture drawing without clipping: one frame of a picture, whole, onto the off-screen page of
 ; the unchained 256-colour screen, column by column, one VGA plane per column. FUN_13913
-; (S13120.C) calls these to draw an animation's next frame: FUN_12A6A and FUN_12B6A for a
+; (S13120.C) calls these to draw an animation's next frame: Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame for a
 ; picture in conventional memory, FUN_12D5C (with FUN_12F46 and FUN_12F1F) for one in expanded
-; memory, read through the EMS page frame. FUN_12B6A and FUN_12F46 also draw colours E8h-FFh as
+; memory, read through the EMS page frame. Draw_Unclipped_Remap_Frame and FUN_12F46 also draw colours E8h-FFh as
 ; remaps of the pixels beneath (shadows, tints). S16440.ASM and S16970.ASM hold the clipping
 ; versions of the same loops.
 ;
@@ -46,9 +46,9 @@ _DATA   ENDS
 
 S12A60_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S12A60_TEXT, DS:DGROUP
-        PUBLIC  _FUN_12A6A, _FUN_12B6A, _FUN_12D5C, _FUN_12F1F, _FUN_12F46
+        PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _FUN_12D5C, _FUN_12F1F, _FUN_12F46
 
-; Stack slots of FUN_12A6A and FUN_12B6A, after their push bp; mov bp, sp
+; Stack slots of Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 pic_x           EQU     <word ptr [bp+6]>       ; screen column of the frame's first column
 pic_y           EQU     <word ptr [bp+8]>       ; screen row of the frame's top row
@@ -56,17 +56,16 @@ pic_width       EQU     <word ptr [bp+0Ah]>     ; columns to draw, the picture's
 frame_off       EQU     <word ptr [bp+0Ch]>     ; the frame's first column: offset
 frame_seg       EQU     <word ptr [bp+0Eh]>     ; the frame's first column: segment
 
-; void far FUN_12A6A(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
+; void far Draw_Unclipped_Frame(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a whole frame (format above) without remap colours at screen column x ([bp+6]), row y
-; ([bp+8]) of the page at segment draw_page_seg: width ([bp+0Ah]) columns, the frame's first column at
-; frame_seg:frame_off ([bp+0Eh]:[bp+0Ch]). FUN_13913 calls it for a picture in conventional
-; memory whose header has no remap flag.
+; Draws a frame of a picture in conventional memory, whole and unclipped, with its top left at (x, y)
+; on the page at draw_page_seg: width columns, the frame's first column at frame_seg:frame_off.
+; FUN_13913 calls it for a picture whose header has no remap flag.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK and the map mask at the
 ; last column's plane.
-_FUN_12A6A PROC FAR
+_Draw_Unclipped_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -242,20 +241,19 @@ L12B64:
         pop     si
         pop     bp
         ret
-_FUN_12A6A ENDP
+_Draw_Unclipped_Frame ENDP
 
-; void far FUN_12B6A(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
+; void far Draw_Unclipped_Remap_Frame(int x, int y, int width, unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a whole frame as FUN_12A6A does, with the same arguments at the same slots, for a
-; picture whose header has the remap flag: a pixel of colour PIC_REMAP (E8h) or more recolours
-; the pixel already on the page through colour-remap table (colour - E8h), at segment
-; remap_tables_seg + 16 * that number. In a column with repeat codes, only repeated colours are remapped;
-; a single remap pixel there fails the repeat test first and is never reached.
+; Draws a frame with remap colours as Draw_Unclipped_Frame draws one without, with the same arguments: a
+; pixel of colour PIC_REMAP (E8h) or more recolours the pixel beneath through remap table
+; (colour - E8h), at segment remap_tables_seg + 16 * that number. Quirk: in a column with repeat
+; codes only repeated colours are remapped; a single remap pixel fails the repeat test first.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
-_FUN_12B6A PROC FAR
+_Draw_Unclipped_Remap_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -560,7 +558,7 @@ L12D58 LABEL BYTE
         db      0, 0                            ; EMS: the picture's handle
 L12D5A LABEL BYTE
         db      0, 0                            ; the picture's width, columns to draw
-_FUN_12B6A ENDP
+_Draw_Unclipped_Remap_Frame ENDP
 
 cs_ems_page     EQU     <word ptr cs:L12D56>
 cs_ems_handle   EQU     <word ptr cs:L12D58>
@@ -577,7 +575,7 @@ ems_frame       EQU     <word ptr [bp+0Ch]>     ; FUN_12D5C only: number of the 
 ; Draws frame frame ([bp+0Ch]) of a picture in EMS, whose header in conventional memory is at
 ; segment header ([bp+0Ah]), whole, at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg. Maps the picture's first pages to read its frame table, then maps the frame's
-; first two pages into physical pages 0 and 1 and draws as FUN_12A6A does, moving the mapping on
+; first two pages into physical pages 0 and 1 and draws as Draw_Unclipped_Frame does, moving the mapping on
 ; by three pages (FUN_12F1F) whenever a column starts past the third; a picture with remap
 ; colours goes to FUN_12F46 instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
 ; from the first mapping, which are the frame's own only when it starts in the picture's first
@@ -912,7 +910,7 @@ _FUN_12F1F ENDP
 ; void far FUN_12F46(int x, int y, unsigned header)
 ;
 ; Draws a whole frame whose first column is at DS:SI, which FUN_12D5C has mapped into the EMS
-; page frame, as FUN_12B6A does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
+; page frame, as Draw_Unclipped_Remap_Frame does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
 ; already on the page through colour-remap table (colour - E8h) at segment remap_tables_seg + 16 * that
 ; number. Moves the mapping on by three pages (FUN_12F1F) whenever a column starts past the

@@ -475,7 +475,7 @@ void far FUN_138DC(register int p1)
  * corner at screen column p1 ([bp+6], kept in SI), row p2 ([bp+8], kept in DI) of the page at
  * draw_page_seg, and moves word 4 on to the frame after it (back to the loop frame after the last).
  * Loads the frame's palette first if the picture carries one (FUN_0FE29). A picture in
- * conventional memory is drawn by FUN_12A6A, or FUN_12B6A if it has remap colours; one in EMS
+ * conventional memory is drawn by Draw_Unclipped_Frame, or Draw_Unclipped_Remap_Frame if it has remap colours; one in EMS
  * by FUN_12D5C. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES.
  */
 void far FUN_13913(register int p1, register int p2, int p3)
@@ -527,9 +527,9 @@ void far FUN_13913(register int p1, register int p2, int p3)
         asm mov frame_seg, ax
         asm pop es
         if (remap == 0)
-            FUN_12A6A(p1, p2, header.width, frame_off, frame_seg);
+            Draw_Unclipped_Frame(p1, p2, header.width, frame_off, frame_seg);
         else
-            FUN_12B6A(p1, p2, header.width, frame_off, frame_seg);
+            Draw_Unclipped_Remap_Frame(p1, p2, header.width, frame_off, frame_seg);
     } else {
         FUN_12D5C(p1, p2, p3, frame);
     }
