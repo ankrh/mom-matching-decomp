@@ -804,7 +804,7 @@ void far FUN_BE267(void)
                         price /= 2;
                     }
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    FUN_A1D62();
+                    Show_Merchant_Offer();
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
                     Destroy_Item(merchant_item);
@@ -834,7 +834,7 @@ void far FUN_BE267(void)
                 ok = 1;
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    ok = FUN_A27A1(a, count, type, cost);
+                    ok = Show_Mercenary_Offer(a, count, type, cost);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 }
                 if (ok == 1) {
@@ -873,10 +873,10 @@ void far FUN_BE267(void)
             if (b > -1 && a > -1) {
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    FUN_A2144(b, a, 0);
+                    Show_Hero_Offer(b, a, 0);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
-                    FUN_A2A35(i, b, a);
+                    AI_Hire_Hero(i, b, a);
                 }
             }
         }

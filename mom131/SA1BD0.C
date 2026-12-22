@@ -1,11 +1,6 @@
 /*
- * Load_Merchant_Screen initializes resources for the HIRE screen.
- * Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold.
- * FUN_A1D62 handles the purchase or rejection of the merchant's item.
- * Load_Hire_Screen loads hire screen resources and a hero's name.
- * FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them.
- * FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired.
- * FUN_A2A35 checks funds and hires a unit, deducting its cost.
+ * The offers on the HIRE screens: a merchant's magic item, a hero for hire, summoned or freed as a
+ * prisoner, and mercenaries; and a computer wizard's hiring of a hero.
  */
 #include "MOM.H"
 char *hero_name;
@@ -59,9 +54,11 @@ void far Draw_Merchant_Offer(void)
     Draw_Bitmap(x + 0x0E, y + 0x41, item_picture_work_buf);
 }
 
-void far FUN_A1D62(void)
+/* Shows the merchant's offer of merchant_item at its cost in gold (halved if Charismatic): Buy pays
+ * and has the item placed on the hero items screen, Reject destroys it. */
+void far Show_Merchant_Offer(void)
 {
-    int reject, buy, x, y;
+    int reject_button, buy_button, x, y;
     register int done, input;
     Stop_Shortage_Flash();
     Set_Pressed_Text_Offset(1, 1);
@@ -72,18 +69,18 @@ void far FUN_A1D62(void)
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     Set_Font(4, 4, 0, 0);
-    buy = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
-    reject = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
+    buy_button = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
+    reject_button = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(Draw_Merchant_Offer, 2);
     done = 0;
     Set_Input_Delay(2);
     while (!done) {
         input = Get_Input();
-        if (input == reject) {
+        if (input == reject_button) {
             Destroy_Item(merchant_item);
             done = 1;
         }
-        if (input == buy) {
+        if (input == buy_button) {
             wizard_records[0].gold -= hire_price;
             Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(1, &merchant_item);
@@ -160,16 +157,18 @@ void far Draw_Hero_Offer(void)
     }
 }
 
-int far FUN_A2144(int p1, int p2, int p3)
+/* Offers the human the hero unit_type for their hero_slot, as offer_type (0 for hire, 1 summoned,
+ * 2 prisoner, 3 summoned champion). Returns 1 if the hero is taken on, and then named; else 0. */
+int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)
 {
-    int input, done, i, reject, accept, y, ok, result;
-    char buf[20];
-    register int unit = p2, x;
+    int input, done, i, reject_button, accept_button, y, ok, hired;
+    char cursor_colors[20];
+    register int unit = unit_type, x;
     for (i = 0; i < 20; i++)
-        buf[i] = i % 10 + 0xB0;
-    result = 0;
+        cursor_colors[i] = i % 10 + 0xB0;
+    hired = 0;
     merchant_item = 0;
-    hero_offer_type = p3;
+    hero_offer_type = offer_type;
     Stop_Shortage_Flash();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -184,16 +183,18 @@ int far FUN_A2144(int p1, int p2, int p3)
     screen_transition = 0;
     x = 0x19;
     y = 0x11;
-    strcpy(wizard_records[0].heroes[p1].name, hero_name);
-    ok = Add_Hero(0, unit, p1, 0);
+    strcpy(wizard_records[0].heroes[hero_slot].name, hero_name); /* Add_Hero loads the name again */
+    ok = Add_Hero(0, unit, hero_slot, 0);
     if (ok == 0) {
         Load_Pictures_For_Overland();
         return 0;
     }
+    /* the cost, a quarter more for each level; a hero the wizard cannot pay for (before
+     * Charismatic halves the price) goes unseen, and comes again a level higher, up to Champion */
     hire_price = unit_types[unit].cost + unit_list[unit_count - 1].level * unit_types[unit].cost / 4;
-    if (wizard_records[0].gold < hire_price && p3 == 0) {
+    if (wizard_records[0].gold < hire_price && offer_type == 0) {
         if (unit_list[unit_count - 1].level < 4) {
-            unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
+            unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1; /* not ++: the bytes need it */
             unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
         }
         Remove_Unit(unit_count - 1, 1);
@@ -207,10 +208,10 @@ int far FUN_A2144(int p1, int p2, int p3)
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
     if (hero_offer_type == 0)
-        accept = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
+        accept_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
     else
-        accept = Add_Button(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
-    reject = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
+        accept_button = Add_Button(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
+    reject_button = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
@@ -226,31 +227,31 @@ int far FUN_A2144(int p1, int p2, int p3)
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         Mark_Time();
         input = Get_Input();
-        Scroll_Unit_Abilities(input, &i);
-        if (input == reject) {
+        Scroll_Unit_Abilities(input, &i); /* i: the abilities shown, not used */
+        if (input == reject_button) {
             done = 1;
             Play_Click_Sound_2();
-            if (unit_list[unit_count - 1].level < 4 && p3 == 0) {
+            if (unit_list[unit_count - 1].level < 4 && offer_type == 0) {
                 unit_list[unit_count - 1].level = unit_list[unit_count - 1].level + 1;
                 unit_list[unit_count - 1].experience = level_experience[unit_list[unit_count - 1].level];
             }
             Remove_Unit(unit_count - 1, 1);
         }
-        if (input == accept) {
+        if (input == accept_button) {
             Play_Click_Sound();
-            merchant_item = 1;
-            hero_stats[0][unit].level = -20;
+            merchant_item = 1; /* the hero is taken on: Draw_Hero_Offer shows Name Your Hero */
+            hero_stats[0][unit].level = -20; /* hired */
             if (hero_offer_type == 0) wizard_records[0].gold -= hire_price;
-            if (hero_offer_type % 2 == 1) {
+            if (hero_offer_type % 2 == 1) { /* summoned: at the summoning circle */
                 unit_list[unit_count - 1].x = wizard_records[0].summoning_circle_x;
                 unit_list[unit_count - 1].y = wizard_records[0].summoning_circle_y;
                 unit_list[unit_count - 1].plane = wizard_records[0].summoning_circle_plane;
             }
             Make_Room_In_Group(unit_count - 1);
-            result = 1;
+            hired = 1;
             done = 1;
         }
-        Clear_Controls_After(reject);
+        Clear_Controls_After(reject_button);
         Add_Ability_Controls(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
         if (!done) {
             Set_Draw_To_Back_Page();
@@ -259,10 +260,14 @@ int far FUN_A2144(int p1, int p2, int p3)
             Wait_Ticks_After_Mark(1);
         }
     }
-    if (result == 1) {
+    if (hired == 1) {
         Set_Font(4, 4, 4, 4);
-        Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
-        Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
+        /* LATENT BUG: Edit_Text takes no hotkey, as Add_Text_Entry does: the empty key string lands
+           in its help entry, and the -1 meant for it is ignored. A click ends the name's entry
+           before any help could show, so the wrong help entry is never seen. */
+        Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[hero_slot].name, 0xd, 0, 0, 0, cursor_colors,
+                  "HIRE" + 4, -1);
+        Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[hero_slot].name, 0);
     }
     Clear_Controls();
     Disable_Redraw_Routine();
@@ -270,7 +275,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Redraw_And_Show_Main_Screen();
     Start_Shortage_Flash();
     Clear_Help_Regions();
-    return result;
+    return hired;
 }
 
 /* Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many
@@ -297,10 +302,12 @@ void far Draw_Mercenary_Offer(void)
     Draw_String_Centered(x + 0x67, y - 11, message_buffer);
 }
 
-int far FUN_A27A1(int p1, int p2, int p3, int p4)
+/* Offers the human count mercenaries of unit_type at level for price gold, showing one made for the
+ * view and removed again. Returns 1 if hired, else 0; the caller makes the units and takes the gold. */
+int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)
 {
-    int input, reject, hire, x, y, result;
-    register int done, unit = p1;
+    int input, reject_button, hire_button, x, y, hired;
+    register int done, unit = unit_type;
     x = 0x19;
     y = 0x11;
     Stop_Shortage_Flash();
@@ -312,12 +319,12 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Draw_To_Shown_Page();
     Load_Pictures_For_Unit_View();
     mercenary_unit_type = unit;
-    num_mercenaries = p2;
-    hire_price = p4;
+    num_mercenaries = count;
+    hire_price = price;
     Set_Pressed_Text_Offset(1, 1);
     Add_Unit(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
-    unit_list[unit_count - 1].level = p3;
-    unit_list[unit_count - 1].experience = level_experience[p3];
+    unit_list[unit_count - 1].level = level;
+    unit_list[unit_count - 1].experience = level_experience[level];
     Load_Hire_Screen(unit);
     Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
@@ -325,8 +332,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Redraw_Routine(Draw_Mercenary_Offer, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
-    hire = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
-    reject = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
+    hire_button = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
+    reject_button = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     Set_Font(0, 0, 2, 0);
     screen_transition = 3;
     Set_Draw_To_Back_Page();
@@ -341,17 +348,17 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = Get_Input();
-        if (input == reject) {
+        if (input == reject_button) {
             done = 1;
             Play_Click_Sound_2();
-            unit_count = unit_count - 1;
-            result = 0;
+            unit_count = unit_count - 1; /* the unit made for the view */
+            hired = 0;
         }
-        if (input == hire) {
+        if (input == hire_button) {
             Play_Click_Sound();
             done = 1;
             unit_count = unit_count - 1;
-            result = 1;
+            hired = 1;
         }
         if (!done) {
             Set_Draw_To_Back_Page();
@@ -364,25 +371,28 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Redraw_And_Show_Main_Screen();
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
+    /* the original passes screen_space, which Near_Allocate_Undo takes no notice of: the cast keeps the push */
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);
     Start_Shortage_Flash();
     Clear_Help_Regions();
-    return result;
+    return hired;
 }
 
-int far FUN_A2A35(int p1, int p2, int p3)
+/* A computer wizard hires the hero unit_type into hero_slot at its cost (halved if Charismatic) if
+ * that leaves a tenth of their gold. Returns 0 if Add_Hero fails, and no value otherwise. */
+int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)
 {
-    int amount, result;
-    register int player = p1, cost;
-    cost = unit_types[p3].cost;
+    int spendable, ok;
+    register int player = player_arg, cost; /* a register copy, not a register parameter: the bytes need it */
+    cost = unit_types[unit_type].cost;
     if (wizard_records[player].charismatic > 0) cost /= 2;
-    amount = (long)wizard_records[player].gold * 90 / 100;
-    if (amount >= cost) {
-        result = Add_Hero(player, p3, p2, 0);
-        if (result == 0) return 0;
+    spendable = (long)wizard_records[player].gold * 90 / 100;
+    if (spendable >= cost) {
+        ok = Add_Hero(player, unit_type, hero_slot, 0);
+        if (ok == 0) return 0;
         Make_Room_In_Group(unit_count - 1);
         wizard_records[player].gold -= cost;
-        hero_stats[player][p3].level = -20;
+        hero_stats[player][unit_type].level = -20; /* hired */
     }
 }
 

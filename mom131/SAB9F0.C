@@ -2,7 +2,7 @@
 
 /*
  * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a
- * message_buffer message for a == 0 or past the unit_count limit; then FUN_A2144 for a == 0, else
+ * message_buffer message for a == 0 or past the unit_count limit; then Show_Hero_Offer for a == 0, else
  * Add_Hero.
  */
 int far FUN_AB9F0(register int a, int b)
@@ -42,7 +42,7 @@ int far FUN_AB9F0(register int a, int b)
                 FUN_B6C92(-20, 3, a);
         }
         Reset_Screen_Space();
-        r = FUN_A2144(slot, j, b == 1 ? 1 : 3);
+        r = Show_Hero_Offer(slot, j, b == 1 ? 1 : 3);
         if (r == 1) {
             map_focus_x = unit_list[unit_count - 1].x;
             map_focus_y = unit_list[unit_count - 1].y;
@@ -99,7 +99,7 @@ int far FUN_ABC11(register int a)
     }
     if (a == 0) {
         Reset_Screen_Space();
-        r = FUN_A2144(slot, j, 1);
+        r = Show_Hero_Offer(slot, j, 1);
         if (r == 1) {
             map_focus_x = wizard_records[a].summoning_circle_x;
             map_focus_y = wizard_records[a].summoning_circle_y;

@@ -122,7 +122,7 @@ int far FUN_62084(int p1, int p2)
         notice_draw_mode = 0;
         if (prisoner != -1 && player == human_player) {
             Stop_Group_Blink();
-            if (FUN_A2144(prisoner, slot, 2) == 1) {
+            if (Show_Hero_Offer(prisoner, slot, 2) == 1) {
                 unit_list[unit_count - 1].x = combat_x;
                 unit_list[unit_count - 1].y = combat_y;
                 unit_list[unit_count - 1].plane = combat_plane;
