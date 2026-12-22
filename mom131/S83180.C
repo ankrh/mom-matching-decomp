@@ -13,9 +13,9 @@
    within 2 squares; stores it in *x, *y and returns 99, else -1.
    Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt;
    stores it in *x, *y and returns 99, else -1.
-   FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged combat_map->f_1558
+   FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best Battle_Unit_Rating score (+30 on a flagged combat_map->f_1558
    square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as Pick_Disrupt_Target, else -1.
-   FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best FUN_BB9DF score scaled by
+   FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best Battle_Unit_Rating score scaled by
    f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
    FUN_85606(pl): returns -1 when pl's wizard_fortresses location is the combat location; otherwise like FUN_854F9, but over pl's live
    battle units whose unit_list type has f_06 above -1. */
@@ -90,7 +90,7 @@ int far FUN_831CB(int unit)
             }
         }
     } else {
-        FUN_BBB4E();
+        Calculate_Realm_Threats();
         if (unit < 20 && battle_units[unit].charges > 0 && battle_units[unit].action == 0x6b)
             spell = item_list[wizard_records[pl].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell;
         else
@@ -740,7 +740,7 @@ int far FUN_8528D(int pl, int *px, int *py)
             (battle_units[i].abilities & 0x800) == 0) {
             if (Battle_Unit_Is_Visible(i) == 0)
                 continue;
-            score = FUN_BB9DF(i);
+            score = Battle_Unit_Rating(i);
             if (combat_defender != pl && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
@@ -788,7 +788,7 @@ int far FUN_854F9(int pl)
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner == pl && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
-            score = FUN_BB9DF(i);
+            score = Battle_Unit_Rating(i);
             num = battle_units[i].max_figures * battle_units[i].hit_points;
             den = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
             if (den != 0)
@@ -812,7 +812,7 @@ int far FUN_85606(int pl)
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner == pl && battle_units[i].status == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
-            score = FUN_BB9DF(i);
+            score = Battle_Unit_Rating(i);
             num = battle_units[i].max_figures * battle_units[i].hit_points;
             den = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
             if (den != 0)

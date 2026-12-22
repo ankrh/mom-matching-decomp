@@ -1,10 +1,7 @@
 /*
- * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
+ * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).
- * FUN_BB9DF: sums Melee_Attack_Rating and Defense_Rating over fields of the battle_units record of a unit, plus Ranged_Attack_Rating when Battle_Unit_Has_Ranged_Attack holds for it.
- * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with Calculate_Realm_Strength.
  * Calculate_Realm_Strength: fills a player's realm strengths: per realm, the percent of its combat units' strength that the realm's breaths, gazes, touches and spells give.
- * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
  */
 #include "MOM.H"
 
@@ -26,7 +23,7 @@ int far FUN_B9B60(int unit)
     } else {
         percent = 1;
     }
-    FUN_BC1C9(unit, list, percent);
+    List_Castable_Combat_Spells(unit, list, percent);
     level = FUN_9EAAF(player);
     for (i = 0; i < g_C926; i++) {
         percent = FUN_B9C1D(player, list[i], level);
@@ -564,7 +561,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 125:
-        score += FUN_BB9DF(ret) / 4;
+        score += Battle_Unit_Rating(ret) / 4;
         break;
     case 126:
         score += a28[level];
@@ -915,48 +912,56 @@ int far FUN_B9C1D(int player, int spell, int level)
 }
 
 
-int far FUN_BB9DF(int unit)
+/* Returns a battle unit's combat rating, as the combat AI weighs it: its Melee_Attack_Rating (with any
+   Thrown, Breath or Gaze), the Defense_Rating of its hit points left and, with a ranged attack, its Ranged_Attack_Rating. */
+int far Battle_Unit_Rating(int unit)
 {
-    int extra;
-    int total;
+    int thrown_range;
+    int rating;
 
-    total = Melee_Attack_Rating(battle_units[unit].melee, extra, battle_units[unit].figures,
+    /* arguments are evaluated right to left: the last one sets the range passed second */
+    rating = Melee_Attack_Rating(battle_units[unit].melee, thrown_range, battle_units[unit].figures,
                       battle_units[unit].attack_flags | battle_units[unit].melee_attack_flags,
                       battle_units[unit].ranged_attack_type >= 100
-                          ? (extra = battle_units[unit].range, battle_units[unit].ranged_attack_type)
-                          : (extra = 0, -1));
-    total += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures - battle_units[unit].front_figure_damage,
+                          ? (thrown_range = battle_units[unit].range, battle_units[unit].ranged_attack_type)
+                          : (thrown_range = 0, -1));
+    rating += Defense_Rating(battle_units[unit].hit_points * battle_units[unit].figures - battle_units[unit].front_figure_damage,
                        battle_units[unit].defense);
     if (Battle_Unit_Has_Ranged_Attack(unit)) {
-        total += Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
+        rating += Ranged_Attack_Rating(battle_units[unit].range, battle_units[unit].figures,
                            battle_units[unit].attack_flags | battle_units[unit].ranged_attack_flags);
     }
-    return total;
+    return rating;
 }
 
-void far FUN_BBB4E(void)
+/* For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms
+   the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units. */
+void far Calculate_Realm_Threats(void)
 {
-    int percent;
-    int list[92];
+    int cost_multiplier;
+    int spells[92];
     int i;
     int type;
 
-    percent = Combat_Cost_Multiplier(combat_attacker);
-    FUN_BC1C9(combat_attacker + 20, list, percent);
+    cost_multiplier = Combat_Cost_Multiplier(combat_attacker);
+    List_Castable_Combat_Spells(combat_attacker + 20, spells, cost_multiplier);
     for (i = 0; i < g_C926; i++) {
-        type = spell_data[list[i]].type;
-        if (type == 4 || type == 0x16 || type == 0xC || type == 0xD || type == 0x10
-            || list[i] == 0x49) {
-            attacker_spell_realms = attacker_spell_realms | (1 << spell_data[list[i]].realm);
+        type = spell_data[spells[i]].type;
+        /* spell types 4, 22 damage, 12 destroy, 13 and 16 curse; 73 Creature Binding.
+           "x = x | ..." below, not "|=": the bytes need it */
+        if (type == 4 || type == 22 || type == 12 || type == 13 || type == 16
+            || spells[i] == 73) {
+            attacker_spell_realms = attacker_spell_realms | (1 << spell_data[spells[i]].realm);
         }
     }
-    percent = Combat_Cost_Multiplier(combat_defender);
-    FUN_BC1C9(combat_defender + 20, list, percent);
+    cost_multiplier = Combat_Cost_Multiplier(combat_defender);
+    List_Castable_Combat_Spells(combat_defender + 20, spells, cost_multiplier);
     for (i = 0; i < g_C926; i++) {
-        type = spell_data[list[i]].type;
-        if (type == 4 || type == 0xC || type == 0x16 || type == 0xD || type == 0x10
-            || list[i] == 0x49 || list[i] == 0x5D) {
-            defender_spell_realms = defender_spell_realms | (1 << spell_data[list[i]].realm);
+        type = spell_data[spells[i]].type;
+        /* the same, in another order, and 93 Chaos Channels too */
+        if (type == 4 || type == 12 || type == 22 || type == 13 || type == 16
+            || spells[i] == 73 || spells[i] == 93) {
+            defender_spell_realms = defender_spell_realms | (1 << spell_data[spells[i]].realm);
         }
     }
     Calculate_Realm_Strength(combat_attacker, attacker_realm_strength);
@@ -1041,57 +1046,59 @@ void far Calculate_Realm_Strength(int player, int *realm_strength)
     }
 }
 
-void far FUN_BC1C9(int unit, int *list, int percent)
+/* Lists in spells, counting them in g_C926, the combat spells a caster (battle unit, or player + 20) can afford:
+   a wizard within its combat skill left and its mana at cost_multiplier tenths, a unit within its own mana.
+   A Caster creature gets its realm's spells; other units and wizards the wizard's known spells, a hero also its own. */
+void far List_Castable_Combat_Spells(int caster, int *spells, int cost_multiplier)
 {
-    int slot;
+    int spell;
     int player;
-    int row;
-    int col;
+    int realm;
+    int i;
     int cost;
     int k;
-    int limit;
+    int max_cost;
 
     g_C926 = 0;
-    if (unit > 19) {
-        player = unit - 20;
-        limit = wizard_records[player].combat_skill_left;
-        if ((int)((long)wizard_records[player].mana * 10 / percent) < limit) {
-            limit = (int)((long)wizard_records[player].mana * 10 / percent);
+    if (caster > 19) {
+        player = caster - 20;
+        max_cost = wizard_records[player].combat_skill_left;
+        if ((int)(wizard_records[player].mana * 10L / cost_multiplier) < max_cost) {
+            max_cost = (int)(wizard_records[player].mana * 10L / cost_multiplier);
         }
     } else {
-        player = battle_units[unit].owner;
-        limit = battle_units[unit].mana;
+        player = battle_units[caster].owner;
+        max_cost = battle_units[caster].mana;
     }
-    if (unit < 20 && (battle_units[unit].immunities & 0x6000)) {
-        for (col = 0; col < 40; col++) {
-            slot = (battle_units[unit].race - 16) * 40 + col + 1;
-            if (spell_data[slot].eligibility != 1) {
-                cost = spell_data[slot].cost;
-                if (cost <= limit) {
-                    list[g_C926] = slot;
-                    g_C926++;
+    if (caster < 20 && (battle_units[caster].immunities & 0x6000)) {
+        /* Caster: every spell of its race's realm (races 16 Nature to 20 Death) */
+        for (i = 0; i < 40; i++) {
+            spell = (battle_units[caster].race - 16) * 40 + i + 1;
+            if (spell_data[spell].eligibility != 1) {
+                cost = spell_data[spell].cost;
+                if (cost <= max_cost) {
+                    spells[g_C926++] = spell;
                 }
             }
         }
     } else {
-        for (row = 0; row < 6; row++) {
-            for (col = 0; col < 40; col++) {
-                slot = row * 40 + col + 1;
-                if (wizard_records[player].spell_status[row][col] == 2 && spell_data[slot].eligibility != 1) {
-                    cost = unit > 19 ? Calculate_Spell_Cost(player, slot, 1) : spell_data[slot].cost;
-                    if (cost <= limit) {
-                        list[g_C926] = slot;
-                        g_C926++;
+        for (realm = 0; realm < 6; realm++) {
+            for (i = 0; i < 40; i++) {
+                spell = realm * 40 + i + 1;
+                if (wizard_records[player].spell_status[realm][i] == 2 && spell_data[spell].eligibility != 1) {
+                    cost = caster > 19 ? Calculate_Spell_Cost(player, spell, 1) : spell_data[spell].cost;
+                    if (cost <= max_cost) {
+                        spells[g_C926++] = spell;
                     }
                 }
             }
         }
-        if (unit < 19) {
+        /* a hero's own spells; 19, not 20, as the original has it */
+        if (caster < 19) {
             for (k = 0; k < 4; k++) {
-                slot = hero_stats[player][unit_list[battle_units[unit].unit_idx].unit_type].spells[k];
-                if (slot > 0 && spell_data[slot].eligibility != 1 && spell_data[slot].cost <= limit) {
-                    list[g_C926] = slot;
-                    g_C926++;
+                spell = hero_stats[player][unit_list[battle_units[caster].unit_idx].unit_type].spells[k];
+                if (spell > 0 && spell_data[spell].eligibility != 1 && spell_data[spell].cost <= max_cost) {
+                    spells[g_C926++] = spell;
                 }
             }
         }

@@ -1,4 +1,4 @@
-/* FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
+/* FUN_9EAAF: rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
    FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
@@ -265,7 +265,7 @@ int far FUN_9EAAF(int owner)
         if (combat_turn >= 2 && battle_units[i].target_idx == -1 && battle_units[i].owner != 0) {
             continue;
         }
-        strength = FUN_BB9DF(i);
+        strength = Battle_Unit_Rating(i);
         if (battle_units[i].owner == owner) {
             ours += strength;
             ours_sum += battle_units[i].melee + battle_units[i].range;

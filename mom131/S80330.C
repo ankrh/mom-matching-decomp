@@ -15,7 +15,7 @@
  *   no 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most 10 that scores
  *   highest ((f_00 + f_01) * f_0D), else -1.
  * FUN_81987: returns the index of the battle_units record with f_34 zero that scores highest above 0,
- *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
+ *   else -1: Battle_Unit_Rating plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
  *   Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
@@ -89,7 +89,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 n += modifier;
                 if (n >= 10) continue;
-                score = spell == 0x70 ? FUN_BB9DF(i) : (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+                score = spell == 0x70 ? Battle_Unit_Rating(i) : (Battle_Unit_Rating(i) * (10 - n) + 9) / 10;
                 if (score > best) {
                     best = score;
                     result = i;
@@ -152,7 +152,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
             n += modifier;
             if (n >= 10) continue;
-            score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+            score = (Battle_Unit_Rating(i) * (10 - n) + 9) / 10;
             if (score > best) {
                 best = score;
                 result = i;
@@ -173,7 +173,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 if (!Battle_Unit_Is_Visible(i)) continue;
                 n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 if (n >= 10) continue;
-                score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
+                score = (Battle_Unit_Rating(i) * (10 - n) + 9) / 10;
                 if (score > best) {
                     best = score;
                     result = i;
@@ -197,7 +197,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if ((flags & 0x40000000L) != 0
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
             if (!Battle_Unit_Is_Visible(i)) continue;
-            score = FUN_BB9DF(i);
+            score = Battle_Unit_Rating(i);
             if (spell == 5 && (battle_units[i].movement_flags & 8)) {
                 score += 2000;
             }
@@ -466,7 +466,7 @@ int far FUN_81987(int arg)
         score = -1;
         flags = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         if (battle_units[i].status == 0 && battle_units[i].owner == arg && (battle_units[i].combat_spells & 0x87FF)) {
-            score = FUN_BB9DF(i);
+            score = Battle_Unit_Rating(i);
             if (battle_units[i].combat_spells & 0x1) score += 20;
             if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;
             if (battle_units[i].combat_spells & 0x8) score += 40;
@@ -482,7 +482,7 @@ int far FUN_81987(int arg)
             if (flags > 0 || (battle_units[i].combat_spells & 0x6800)
                 || ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion == 2)) {
                 if (!Battle_Unit_Is_Visible(i)) continue;
-                score = FUN_BB9DF(i);
+                score = Battle_Unit_Rating(i);
                 if (flags & 0x1L) score += 20;
                 if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;
                 if (flags & 0x2L) score += 10;

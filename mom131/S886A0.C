@@ -50,10 +50,10 @@ int far FUN_886A0(int player)
                     battle_units[i].action = 0x65;
                 else
                     battle_units[i].action = 0x64;
-                own_count += FUN_BB9DF(i);
+                own_count += Battle_Unit_Rating(i);
                 own += battle_units[i].mana / 4;
             } else {
-                other_count += FUN_BB9DF(i);
+                other_count += Battle_Unit_Rating(i);
                 other += battle_units[i].mana / 4;
             }
         }
@@ -70,7 +70,7 @@ int far FUN_886A0(int player)
     idle_count = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player && battle_units[i].action == 0x64)
-            idle_count += FUN_BB9DF(i);
+            idle_count += Battle_Unit_Rating(i);
     }
     threshold = FUN_0FFA8(3) - 4;
     for (i = 0; i < num_battle_units; i++) {
