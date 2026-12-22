@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1723 of 2221 routines are named, 2113 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1727 of 2221 routines are named, 2113 described.
 
 ## Files
 
@@ -46,7 +46,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38820.C`](#s38820c): 2 routines, 0 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 6 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
-- [`S3A900.C`](#s3a900c): 17 routines, 8 named
+- [`S3A900.C`](#s3a900c): 17 routines, 12 named
 - [`S3D460.C`](#s3d460c): 40 routines, 33 named
 - [`S418B0.C`](#s418b0c): 12 routines, 8 named
 - [`S42F20.C`](#s42f20c): 10 routines, 6 named
@@ -469,12 +469,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12) and 53 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12) and 63 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5) and 29 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string) and 67 more.
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap) and 67 more.
 
 ## S08240.C
 
@@ -916,7 +916,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)`  
   WIZARDS.EXE 0xB89D, MAGIC.EXE 0xAD79, ITEMMAKE.EXE 0x10BC7  
   Calls [`Fill_Diagonal_Color_Cycle`](#fill_diagonal_color_cycle), [`Fill_Two_Color_Noise`](#fill_two_color_noise), [`Fill_Vertical_Color_Bands`](#fill_vertical_color_bands), [`Greyscale_Rectangle`](#greyscale_rectangle), [`Remap_Rect_Colors`](#remap_rect_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Stat_Icons`](#draw_stat_icons), [`FUN_3D00C`](#fun_3d00c) and 7 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Stat_Icons`](#draw_stat_icons) and 7 more.
 - <a id="dos_print_string"></a>**`DOS_Print_String`**: Prints a '$'-terminated message to the DOS console (INT 21h, function 9).  
   `void far DOS_Print_String(char *message)`  
   WIZARDS.EXE 0xB977, MAGIC.EXE 0xAE53, ITEMMAKE.EXE 0x10CA1  
@@ -1005,12 +1005,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen) and 51 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Controls`](#draw_controls) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_B4D64`](#fun_b4d64).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`FUN_3BAEF`](#fun_3baef), [`FUN_B4D64`](#fun_b4d64).
 - <a id="set_font_style_shadow_heavy"></a>**`Set_Font_Style_Shadow_Heavy`**: Set_Font_Style_Shadow_Down with style 3, a shadow two pixels down-right.  
   `void far Set_Font_Style_Shadow_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5A8, MAGIC.EXE 0xBA84, ITEMMAKE.EXE 0x118D2  
@@ -1028,17 +1028,17 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel) and 64 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_6395A`](#fun_6395a) and 8 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BAEF`](#fun_3baef), [`FUN_6395A`](#fun_6395a) and 8 more.
 - <a id="set_font_space_width"></a>**`Set_Font_Space_Width`**: Sets the width of the space, character 20h (byte 4Ah), in the current font.  
   `void far Set_Font_Space_Width(int width)`  
   WIZARDS.EXE 0xC662, MAGIC.EXE 0xBB3E, ITEMMAKE.EXE 0x1198C  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view) and 12 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Draw_Unit_Abilities`](#draw_unit_abilities) and 12 more.
 - <a id="set_font_char_spacing"></a>**`Set_Font_Char_Spacing`**: Sets the current font's gap between characters (48h).  
   `void far Set_Font_Char_Spacing(int gap)`  
   WIZARDS.EXE 0xC67A, MAGIC.EXE 0xBB56, ITEMMAKE.EXE 0x119A4  
@@ -1052,12 +1052,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats) and 69 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen) and 47 more.
+  Called by [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Confirm_Box`](#draw_confirm_box) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1108,17 +1108,17 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_New_Item_Screen`](#draw_new_item_screen) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String_Centered`](#draw_far_string_centered) and 50 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4B622`](#fun_4b622) and 3 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`FUN_4B622`](#fun_4b622) and 3 more.
 - <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Disjunction_Screen`](#draw_disjunction_screen) and 47 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Draw_Controls`](#draw_controls), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1273,7 +1273,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="trim_string"></a>**`Trim_String`**: Trims the string str (near, DS) in place: moves it left past its leading spaces and cuts off its trailing space (the last character, if a space).  
   `void far Trim_String(char *str)`  
   WIZARDS.EXE 0xD89A, MAGIC.EXE 0xCD76, ITEMMAKE.EXE 0x12BC4  
-  Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M31F20`](#fun_m31f20).
+  Called by [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M31F20`](#fun_m31f20), [`Name_Starting_City`](#name_starting_city).
 - <a id="draw_string_to_bitmap"></a>**`Draw_String_To_Bitmap`**: Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style, not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg.  
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Notice_Box`](#draw_notice_box) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1394,12 +1394,12 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_3BE07`](#fun_3be07), [`FUN_62F3C`](#fun_62f3c), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6) and 4 more.
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_62F3C`](#fun_62f3c), [`FUN_643DB`](#fun_643db), [`FUN_67DB6`](#fun_67db6) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
   Calls [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`FUN_3BE07`](#fun_3be07), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
 - <a id="clear_wrap_boxes"></a>**`Clear_Wrap_Boxes`**: Removes every box that Wrap_Text lays text out around.  
   `void far Clear_Wrap_Boxes(void)`  
   WIZARDS.EXE 0xEE34, MAGIC.EXE 0xE310, ITEMMAKE.EXE 0x1415E  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_4D351`](#fun_4d351), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906) and 44 more.
+  Called by [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_4D351`](#fun_4d351), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B593`](#fun_5b593) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells) and 134 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_City_Screen_Details`](#draw_city_screen_details) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Conquest_Effect`](#draw_conquest_effect) and 37 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Combat_Map`](#draw_combat_map) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Minimap`](#draw_minimap) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Merchant_Offer`](#draw_merchant_offer) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -2150,7 +2150,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Bitmap_Remap_Flag(unsigned bitmap)`  
   WIZARDS.EXE 0x15FD4, MAGIC.EXE 0x14516, ITEMMAKE.EXE 0x1AAFC  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_76D57`](#fun_76d57), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_EB900`](#fun_eb900).
+  Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_76D57`](#fun_76d57), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_EB900`](#fun_eb900).
 - <a id="outline_bitmap"></a>**`Outline_Bitmap`**: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or below it in its column and then left or right of it in its row, becomes color.  
   `void far Outline_Bitmap(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x15FEC, MAGIC.EXE 0x1452E, ITEMMAKE.EXE 0x1AB14  
@@ -2663,7 +2663,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Edit_Text(int x, int y, int width, char *text, int max_len, int background, int right_align,`  
   WIZARDS.EXE 0x1C841, MAGIC.EXE 0x1AD83, ITEMMAKE.EXE 0x21297; also in `I1DB90.C`  
   Calls [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Draw_Text_Entry`](#draw_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_String_Width`](#get_string_width), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Read_Game_Key`](#read_game_key), [`Set_Input_Delay`](#set_input_delay), [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
-  Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_A2144`](#fun_a2144), [`FUN_M31F20`](#fun_m31f20).
+  Called by [`FUN_5BCC9`](#fun_5bcc9), [`FUN_A2144`](#fun_a2144), [`FUN_M31F20`](#fun_m31f20), [`Name_Starting_City`](#name_starting_city).
 - <a id="draw_text_entry"></a>**`Draw_Text_Entry`**: Draws a frame of the screen with text entry control `control` showing `text`: its background colour (f_1A, 0 none), the cursor at text_entry_cursor in the style f_1E and colours f_22, and the text.  
   `void far Draw_Text_Entry(int control, char *text)`  
   WIZARDS.EXE 0x1CC21, MAGIC.EXE 0x1B163, ITEMMAKE.EXE 0x21677; also in `I1DB90.C`  
@@ -2730,7 +2730,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_click_area"></a>**`Add_Click_Area`**: Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key, with HELP.LBX record help_entry (-1 for none).  
   `int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DCC9, MAGIC.EXE 0x1C20B, ITEMMAKE.EXE 0x2271F; also in `I1DB90.C`  
-  Called by [`Add_Ability_Controls`](#add_ability_controls), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Add_Main_Screen_Controls`](#add_main_screen_controls) and 64 more.
+  Called by [`Add_Ability_Controls`](#add_ability_controls), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Group_List_Controls`](#add_group_list_controls), [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls) and 64 more.
 - <a id="add_clipped_click_area"></a>**`Add_Clipped_Click_Area`**: Add_Click_Area with the rectangle clipped to the clip window; -10000, and no control, if it lies wholly outside.  
   `int far Add_Clipped_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DDC4, MAGIC.EXE 0x1C306, ITEMMAKE.EXE 0x2281A; also in `I1DB90.C`
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Edit_Text`](#edit_text), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Edit_Text`](#edit_text), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 78 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3C94E`](#fun_3c94e), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 64 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -3497,20 +3497,20 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3a900"></a>**`FUN_3A900`**: Runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.  
   `void far FUN_3A900(void)`  
   WIZARDS.EXE 0x3A900  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions) and 43 more.  
+  Calls [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls) and 43 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_46209`](#fun_46209).
 - <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or Draw_Production_Progress's icons.  
   `void far FUN_3BAEF(void)`  
   WIZARDS.EXE 0x3BAEF  
-  Calls [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_View`](#draw_city_view), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_4D7A0`](#fun_4d7a0), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_4D7A0`](#fun_4d7a0), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
-  `void far FUN_3BE07(void)`  
+- <a id="draw_city_screen_details"></a>**`Draw_City_Screen_Details`**: Draws city cur_city's details on the city screen: its size and name, race (with Plague or Pop.  
+  `void far Draw_City_Screen_Details(void)`  
   WIZARDS.EXE 0x3BE07  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Population_Growth`](#city_population_growth), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Resources`](#draw_city_resources), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_City_Units`](#draw_city_units), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right) and 18 more.  
   Called by [`FUN_3BAEF`](#fun_3baef).
-- <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
-  `void far FUN_3C421(void)`  
+- <a id="add_city_screen_controls"></a>**`Add_City_Screen_Controls`**: Sets up the city screen's controls for city cur_city anew: a click area on each unit in the city, the city spell list, the city view's areas, the buttons, the townsfolk and the resources.  
+  `void far Add_City_Screen_Controls(void)`  
   WIZARDS.EXE 0x3C421  
   Calls [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Click_Area`](#add_click_area), [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Clear_Controls`](#clear_controls), [`Get_City_Unit_Box`](#get_city_unit_box).  
   Called by [`FUN_3A900`](#fun_3a900).
@@ -3518,12 +3518,12 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Add_City_View_Area_Controls(void)`  
   WIZARDS.EXE 0x3C507  
   Calls [`Add_Click_Area`](#add_click_area).  
-  Called by [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`FUN_3D460`](#fun_3d460).
 - <a id="add_city_buttons"></a>**`Add_City_Buttons`**: Adds the city screen's Buy (unless city_buy_disabled), Change and OK buttons, each with its letter as hotkey, and the Esc hotkey.  
   `void far Add_City_Buttons(void)`  
   WIZARDS.EXE 0x3C5A6  
   Calls [`Add_Button`](#add_button), [`Add_Hotkey`](#add_hotkey).  
-  Called by [`FUN_3C421`](#fun_3c421).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls).
 - <a id="draw_city_buttons"></a>**`Draw_City_Buttons`**: Draws the city screen's Buy (greyed out when city_buy_disabled), Change and OK buttons, and the city spell list's scroll arrows when it scrolls.  
   `void far Draw_City_Buttons(void)`  
   WIZARDS.EXE 0x3C62E  
@@ -3534,8 +3534,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3C6F1  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_D0CC4`](#fun_d0cc4), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 5 more.  
   Called by [`FUN_46209`](#fun_46209).
-- <a id="fun_3c94e"></a>**`FUN_3C94E`**: Generates and edits a city name, retaining the generated name if the edit is empty.  
-  `void far FUN_3C94E(int p1)`  
+- <a id="name_starting_city"></a>**`Name_Starting_City`**: Lets the player name the starting city, city: offers a name picked for its race, and keeps that name if the player clears it.  
+  `void far Name_Starting_City(register int city)`  
   WIZARDS.EXE 0x3C94E  
   Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`Pick_City_Name`](#pick_city_name), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Text_Background_Color`](#set_text_background_color), [`Trim_String`](#trim_string).  
   Called by [`FUN_42F20`](#fun_42f20).
@@ -3543,7 +3543,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Draw_Name_Starting_City_Dialog(void)`  
   WIZARDS.EXE 0x3CADB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font).  
-  Called by [`FUN_3C94E`](#fun_3c94e).
+  Called by [`Name_Starting_City`](#name_starting_city).
 - <a id="set_buildings_sellable"></a>**`Set_Buildings_Sellable`**: Fills buildings_sellable for the city: 0 for each building it has (standing, or sold or destroyed this turn) that it cannot sell back, 1 for the rest.  
   `void far Set_Buildings_Sellable(int city)`  
   WIZARDS.EXE 0x3CB30  
@@ -3553,7 +3553,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `int far Draw_City_Units(void)`  
   WIZARDS.EXE 0x3CB90  
   Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_City_Unit_Box`](#get_city_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
-  Called by [`FUN_3BE07`](#fun_3be07).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details).
 - <a id="allocate_city_screen_buffers"></a>**`Allocate_City_Screen_Buffers`**: Allocates the city screen's near buffers anew: its text buffers, the producing name, and the lists of sellable buildings, controls and city spells.  
   `void far Allocate_City_Screen_Buffers(void)`  
   WIZARDS.EXE 0x3CBF2  
@@ -3568,14 +3568,14 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)`  
   WIZARDS.EXE 0x3CCCF  
   Calls [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Get_Picture_Frame`](#get_picture_frame), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="fun_3cf93"></a>**`FUN_3CF93`**: Sets city_buy_disabled when city or player conditions restrict the current city.  
   `void far FUN_3CF93(void)`  
   WIZARDS.EXE 0x3CF93  
   Calls [`FUN_3F007`](#fun_3f007).  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_3d00c"></a>**`FUN_3D00C`**: Draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its overlays.  
-  `void far FUN_3D00C(void)`  
+- <a id="draw_city_map_overlays"></a>**`Draw_City_Map_Overlays`**: Draws over the city screen's 5x5 map: shades the four corner squares, which lie outside the city's area, marks the squares it shares with another city, and draws unexplored squares and units.  
+  `void far Draw_City_Map_Overlays(void)`  
   WIZARDS.EXE 0x3D00C  
   Calls [`Draw_Map_Units`](#draw_map_units), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_3BAEF`](#fun_3baef).
@@ -3681,12 +3681,12 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Add_City_Resource_Controls(int city, int x, int y)`  
   WIZARDS.EXE 0x3F079  
   Calls [`Add_Click_Area`](#add_click_area), [`Draw_Resource_Icons`](#draw_resource_icons).  
-  Called by [`FUN_3C421`](#fun_3c421).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls).
 - <a id="draw_city_resources"></a>**`Draw_City_Resources`**: Draws the city screen's rows of food, production, gold, power and research icons, each row 8 below the last from (x, y), as Add_City_Resource_Controls lays them out: food and gold split into what is eaten or spent and the surplus or shortage, a shortage in the deficit icons.  
   `void far Draw_City_Resources(int city, int x, int y)`  
   WIZARDS.EXE 0x3F5E1  
   Calls [`Draw_Resource_Icons`](#draw_resource_icons).  
-  Called by [`FUN_3BE07`](#fun_3be07).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details).
 - <a id="draw_resource_icons"></a>**`Draw_Resource_Icons`**: Draws amount of a resource from (*x_pos, y): ten_picture icons for its tens, one_picture icons for the rest, spaced closer the larger total (the whole row's amount) is, so that the row's tens fit in 0x4F pixels and the row in 0x7D. *x_pos moves on to where the row's next part goes.  
   `void far Draw_Resource_Icons(int *x_pos, int y, int total, int amount, int ten_picture, int one_picture)`  
   WIZARDS.EXE 0x3FA07  
@@ -3711,26 +3711,26 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Draw_City_Spell_List(int left, int top)`  
   WIZARDS.EXE 0x3FDDD  
   Calls [`Draw_String`](#draw_string), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Outpost_Screen`](#draw_outpost_screen), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`FUN_3D97D`](#fun_3d97d).
 - <a id="add_city_spell_list_controls"></a>**`Add_City_Spell_List_Controls`**: Makes the city spell list at (left, top) clickable (city screen, city view and outpost screen): its scroll arrows, when it scrolls, and each of the up to 6 spells shown from first_shown_city_spell, which goes back to the top when it is past the end.  
   `void far Add_City_Spell_List_Controls(int left, int top)`  
   WIZARDS.EXE 0x3FEF6  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area).  
-  Called by [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460), [`FUN_5B593`](#fun_5b593).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`FUN_3D460`](#fun_3d460), [`FUN_5B593`](#fun_5b593).
 - <a id="draw_townsfolk"></a>**`Draw_Townsfolk`**: Draws the city's townsfolk in a row from (x, y), in its race's pictures: the farmers, a gap after those the city needs to feed itself, the workers, a gap, and the rebels.  
   `void far Draw_Townsfolk(int city, int x, int y)`  
   WIZARDS.EXE 0x3FFED  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Draw_Picture`](#draw_picture).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`FUN_3D97D`](#fun_3d97d).
 - <a id="add_townsfolk_controls"></a>**`Add_Townsfolk_Controls`**: Makes the city's farmers and workers clickable, laid out as Draw_Townsfolk draws them from (x, y): townsfolk_controls[i] is the control of the i-th.  
   `void far Add_Townsfolk_Controls(int city, int x, int y)`  
   WIZARDS.EXE 0x401DF  
   Calls [`Add_Click_Area`](#add_click_area), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels).  
-  Called by [`FUN_3C421`](#fun_3c421).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls).
 - <a id="get_city_unit_box"></a>**`Get_City_Unit_Box`**: Gives the box of the idx-th unit in the city screen's grid of units, five to a row.  
   `void far Get_City_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x40375  
-  Called by [`Draw_City_Units`](#draw_city_units), [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421).
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Draw_City_Units`](#draw_city_units), [`FUN_3A900`](#fun_3a900).
 - <a id="clear_sold_buildings"></a>**`Clear_Sold_Buildings`**: At a turn's end: lets the human player's cities sell again, and takes away every building sold or destroyed this turn, giving back the building it replaced.  
   `void far Clear_Sold_Buildings(void)`  
   WIZARDS.EXE 0x403C7  
@@ -4511,7 +4511,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Draw_Unexplored_Squares(int left, int top, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0x4E66F  
   Calls [`Draw_Picture`](#draw_picture), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle).  
-  Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_719EF`](#fun_719ef).
 - <a id="draw_map_view_cities"></a>**`Draw_Map_View_Cities`**: Draws the cities on explored squares in or touching the overland map view, a width x height square map drawn at (left, top) from square (map_x, map_y) of a plane: walled or not, sized by population, in their owners' banner colours.  
   `void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0x4E759  
@@ -5539,7 +5539,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)`  
   WIZARDS.EXE 0x6A454  
   Calls [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Figure_Position`](#get_figure_position), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Picture_Frame`](#set_picture_frame), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Step_Unit_Glow`](#step_unit_glow), [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Unit_View`](#draw_unit_view).
 - <a id="get_figure_position"></a>**`Get_Figure_Position`**: Gets where one figure (0 first) of a unit of 1-8 figures is drawn, as an x/y offset from the unit's picture position, into x_out and y_out.  
   `void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)`  
   WIZARDS.EXE 0x6A5E2  
@@ -8515,7 +8515,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Population_Growth(int city)`  
   WIZARDS.EXE 0xC0EF0  
   Calls [`City_Maximum_Population`](#city_maximum_population), [`City_Rebels`](#city_rebels).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Draw_City_Screen_Details`](#draw_city_screen_details), [`FUN_BD98D`](#fun_bd98d).
 - <a id="city_production_cost"></a>**`City_Production_Cost`**: Returns the production cost of what the city is producing; a unit's is cut by the city's Iron Ore and Coal to no less than half, except for transports and units with Purify, Fire Ball or Doombolt Spell.  
   `int far City_Production_Cost(int city)`  
   WIZARDS.EXE 0xC1257  
@@ -8584,7 +8584,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_EDE68`](#fun_ede68), [`Square_Adamantium_Ore_Power`](#square_adamantium_ore_power), [`Square_Crysx_Crystals_Power`](#square_crysx_crystals_power), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gems_Gold`](#square_gems_gold), [`Square_Gold_Ore_Gold`](#square_gold_ore_gold), [`Square_Mithril_Ore_Power`](#square_mithril_ore_power), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Quork_Crystals_Power`](#square_quork_crystals_power), [`Square_Silver_Ore_Gold`](#square_silver_ore_gold), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold) and 2 more.
+  Called by [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`FUN_EDE68`](#fun_ede68), [`Square_Adamantium_Ore_Power`](#square_adamantium_ore_power), [`Square_Crysx_Crystals_Power`](#square_crysx_crystals_power), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gems_Gold`](#square_gems_gold), [`Square_Gold_Ore_Gold`](#square_gold_ore_gold), [`Square_Mithril_Ore_Power`](#square_mithril_ore_power), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Quork_Crystals_Power`](#square_quork_crystals_power), [`Square_Silver_Ore_Gold`](#square_silver_ore_gold), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold) and 2 more.
 - <a id="remove_road"></a>**`Remove_Road`**: Takes the road off the square of a city that is gone: no road or enchanted road, and movement cost 2 for all but sailing.  
   `void far Remove_Road(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F67  
@@ -8674,7 +8674,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Pick_City_Name(int race, char far *city_name)`  
   WIZARDS.EXE 0xC5229, MAGIC.EXE 0x3E8A3; also in `M364B0.C`  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities).
+  Called by [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`Name_Starting_City`](#name_starting_city), [`Place_Fortresses_And_Capitals`](#place_fortresses_and_capitals), [`Place_Neutral_Cities`](#place_neutral_cities).
 - <a id="find_depletion_square"></a>**`Find_Depletion_Square`**: Finds the square of the Depletion event: a mineral (terrain special 1-7) in the city area of a random city of `player`; returns the city, or -1, and sets x, y, plane and the mineral in special.  
   `int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC5309  
@@ -9124,7 +9124,7 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   `void far Draw_Map_Units(int screen_x, int screen_y, int width, int height, int map_x, int map_y)`  
   WIZARDS.EXE 0xD3724  
   Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner).  
-  Called by [`Draw_Map_Window`](#draw_map_window), [`FUN_3D00C`](#fun_3d00c).
+  Called by [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Draw_Map_Window`](#draw_map_window).
 - <a id="build_minimap"></a>**`Build_Minimap`**: Builds the minimap in the picture at segment picture: width x height squares from (map_x, map_y) on plane, a pixel each, explored terrain and cities in their owners' colours; show_mark marks square (mark_x, mark_y) in white.  
   `void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,`  
   WIZARDS.EXE 0xD37D3  

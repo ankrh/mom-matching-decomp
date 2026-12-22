@@ -137,22 +137,22 @@ void far Draw_Resource_Breakdown(void);
 int far Draw_Breakdown_Icons(int, int, int, int, int);
 void far FUN_3A900(void);
 void far FUN_3BAEF(void);
-void far FUN_3BE07(void);
-void far FUN_3C421(void);
+void far Draw_City_Screen_Details(void);
+void far Add_City_Screen_Controls(void);
 void far Add_City_View_Area_Controls(void);
 void far Add_City_Buttons(void);
 void far Draw_City_Buttons(void);
 void far FUN_3C6F1(int, int, int, int);
-void far FUN_3C94E(int);
+void far Name_Starting_City(int);
 void far Draw_Name_Starting_City_Dialog(void);
 void far Set_Buildings_Sellable(int);
-/* FUN_3BE07 passes two words although Draw_City_Units reads no parameters. */
+/* Draw_City_Screen_Details passes two words although Draw_City_Units reads no parameters. */
 int far Draw_City_Units();
 void far Allocate_City_Screen_Buffers(void);
 void far FUN_3CC78(void);
 void far Draw_Building_To_Bitmap(int, int, int *, int *, int *, int *, unsigned);
 void far FUN_3CF93(void);
-void far FUN_3D00C(void);
+void far Draw_City_Map_Overlays(void);
 void far FUN_38820(void);
 void far FUN_389F2(void);
 void far Delete_Dead_Units(void);

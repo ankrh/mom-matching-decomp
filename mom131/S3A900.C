@@ -251,7 +251,7 @@ void far FUN_3A900(void)
     hovered_city_control = -1;
     while (done == 0) {
         Mark_Time();
-        FUN_3C421();
+        Add_City_Screen_Controls();
         esc = Add_Hotkey("X");
         input = FUN_1FC38();
         hovered_city_control = Get_Hovered_Control();
@@ -623,10 +623,10 @@ void far FUN_3BAEF(void)
     Reset_Map_Draw();
     Set_Minimap_Size(0x3A, 0x1E);
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
-    FUN_3D00C();
+    Draw_City_Map_Overlays();
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);
-    FUN_3BE07();
+    Draw_City_Screen_Details();
     Draw_City_Buttons();
     Reset_Window();
     if (city_screen_new_building != -1) {
@@ -649,17 +649,14 @@ void far FUN_3BAEF(void)
     }
 }
 
-/*
- * Draws the city screen header (race, name, plague/population boom, population with growth), the
- * turns-to-complete count, the current production's picture and the scrolling text in
- * producing_name.
- */
-void far FUN_3BE07(void)
+/* Draws city cur_city's details on the city screen: its size and name, race (with Plague or
+   Pop. Boom), population and growth, townsfolk, resources, spells, units and what it is producing. */
+void far Draw_City_Screen_Details(void)
 {
-    int type, image, x1, y1, x2, y2, x, y;
-    char colors[6];
-    register int n;
-    register int k;
+    int producing, bitmap, left, top, width, height, x, y;
+    char font_colors[6];
+    register int n;    /* the population, then its growth */
+    register int k;    /* the unit type produced, then the producing name's width, height and top */
 
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
@@ -669,9 +666,9 @@ void far FUN_3BE07(void)
     Set_Text_Background_Color(0x1A);
     Set_Text_Shadow_Color(0);
     Draw_String_Centered(0x69, 3, text_buf);
-    colors[0] = 0xBE;
-    colors[1] = 0xB3;
-    Set_Font_Colors(0, colors);
+    font_colors[0] = 0xBE;
+    font_colors[1] = 0xB3;
+    Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     strcpy(text_buf, race_types[city_list[cur_city].race].name);
@@ -714,9 +711,9 @@ void far FUN_3BE07(void)
     Draw_City_Resources(cur_city, 6, 0x34);
     Draw_City_Spell_List(0x8B, 0x33);
     Draw_City_Units(city_unit_grid_left, city_unit_grid_top);
-    colors[0] = 0xBE;
-    colors[1] = 0xB3;
-    Set_Font_Colors(0, colors);
+    font_colors[0] = 0xBE;
+    font_colors[1] = 0xB3;
+    Set_Font_Colors(0, font_colors);
     Set_Text_Shadow_Color(0x13);
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     if (production_turns_left > 0 && city_list[cur_city].producing != 2 && city_list[cur_city].producing != 1) {
@@ -727,9 +724,9 @@ void far FUN_3BE07(void)
             strcpy(text_buf, "Turn");
         Draw_String(0x123, 0x8C, text_buf);
     }
-    type = city_list[cur_city].producing;
-    if (type >= 100) {
-        k = type - 100;
+    producing = city_list[cur_city].producing;
+    if (producing >= 100) {
+        k = producing - 100;
         if (unit_types[k].transport_capacity > 0) {
             Draw_Picture(0xDB, 0x9D, unit_water_backdrop);
         } else {
@@ -740,14 +737,15 @@ void far FUN_3BE07(void)
     } else {
         x = 0xD7;
         y = 0x93;
+        /* a scratch bitmap: freed at once, used before anything else is allocated */
         Mark_Space(screen_space);
-        image = Allocate_Next_Space_Block(screen_space, 500);
+        bitmap = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
-        Draw_Building_To_Bitmap(cur_city, type, &x1, &y1, &x2, &y2, image);
-        x = x + ((0x2C - x2) / 2 - x1);
-        y = y + ((0x1F - y2) / 2 - y1);
-        Set_Bitmap_Remap_Flag(image);
-        Draw_Bitmap(x, y, image);
+        Draw_Building_To_Bitmap(cur_city, producing, &left, &top, &width, &height, bitmap);
+        x = x + ((0x2C - width) / 2 - left);
+        y = y + ((0x1F - height) / 2 - top);
+        Set_Bitmap_Remap_Flag(bitmap);
+        Draw_Bitmap(x, y, bitmap);
     }
     Set_Font_Style_Shadow_Up(1, 0, 0, 0);
     Set_Font_Line_Spacing(0);
@@ -776,14 +774,9 @@ void far FUN_3BE07(void)
     Set_Text_Shadow_Color(0);
 }
 
-/*
- * Clears the input areas, resets
- * map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to
- * -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for
- * each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label,
- * button and icon areas of city cur_city.
- */
-void far FUN_3C421(void)
+/* Sets up the city screen's controls for city cur_city anew: a click area on each unit in the city,
+   the city spell list, the city view's areas, the buttons, the townsfolk and the resources. */
+void far Add_City_Screen_Controls(void)
 {
     int x1, y1, x2, y2;
     int i;
@@ -914,18 +907,18 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     city_screen_new_building = p4;
 }
 
-/* Generates and edits a city name, retaining the generated name if the edit is empty. */
-void far FUN_3C94E(int p1)
+/* Lets the player name the starting city, city: offers a name picked for its race, and keeps that
+   name if the player clears it. */
+void far Name_Starting_City(register int city)
 {
     int result, x, y;
-    char name[16], oldname[16], colors[14];
-    register int city = p1;
+    char name[16], picked_name[16], cursor_colors[14];
 
     screen_transition = 0;
-    colors[0] = 'a'; colors[1] = 'a'; colors[2] = 'b'; colors[3] = 'b';
-    colors[4] = 'c'; colors[5] = 'c'; colors[6] = 'd'; colors[7] = 'd';
-    colors[8] = 'e'; colors[9] = 'e'; colors[10] = 'f'; colors[11] = 'f';
-    colors[12] = 'g'; colors[13] = 'g';
+    cursor_colors[0] = 'a'; cursor_colors[1] = 'a'; cursor_colors[2] = 'b'; cursor_colors[3] = 'b';
+    cursor_colors[4] = 'c'; cursor_colors[5] = 'c'; cursor_colors[6] = 'd'; cursor_colors[7] = 'd';
+    cursor_colors[8] = 'e'; cursor_colors[9] = 'e'; cursor_colors[10] = 'f'; cursor_colors[11] = 'f';
+    cursor_colors[12] = 'g'; cursor_colors[13] = 'g';
     x = 60; y = 30;
     Clear_Controls();
     Disable_Redraw_Routine();
@@ -933,15 +926,15 @@ void far FUN_3C94E(int p1)
     Save_Back_Page_To_Page_2();
     Pick_City_Name(city_list[city].race, &city_list[city]);
     Far_String_Copy(name, 0, &city_list[city]);
-    strcpy(oldname, name);
+    strcpy(picked_name, name);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(103);
-    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
+    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
-        strcpy(name, oldname);
+        strcpy(name, picked_name);
     Far_String_Copy(&city_list[city], name, 0);
     screen_transition = 3;
 }
@@ -1115,38 +1108,36 @@ void far FUN_3CF93(void)
         city_buy_disabled = 1;
 }
 
-/*
- * Draws a five-by-five city map, masking its corners and marking qualifying tiles, then draws its
- * overlays.
- */
-void far FUN_3D00C(void)
+/* Draws over the city screen's 5x5 map: shades the four corner squares, which lie outside the
+   city's area, marks the squares it shares with another city, and draws unexplored squares and units. */
+void far Draw_City_Map_Overlays(void)
 {
-    int x, y, worldx, worldy, plane, skip;
-    register int i, j;
+    int x, y, map_x, map_y, plane, corner;
+    register int col, row;
     plane = map_plane;
-    worldy = city_map_y;
+    map_y = city_map_y;
     y = 4;
-    for (j = 0; j < 5; j++) {
-        worldx = city_map_x;
+    for (row = 0; row < 5; row++) {
+        map_x = city_map_x;
         x = 0xD7;
-        for (i = 0; i < 5; i++) {
-            skip = 0;
-            if ((j == 0 || j == 4) && (i == 0 || i == 4)) {
+        for (col = 0; col < 5; col++) {
+            corner = 0;    /* the flag, not an else, gives the original's code */
+            if ((row == 0 || row == 4) && (col == 0 || col == 4)) {
                 Draw_Rectangle_Effect(x, y, x + 19, y + 17, 15, 7);
-                skip = 1;
+                corner = 1;
             }
-            if (skip == 0) {
+            if (corner == 0) {
                 Map_EMM_Data();
-                if (Square_Is_Shared(worldx, worldy, plane) == 1)
+                if (Square_Is_Shared(map_x, map_y, plane) == 1)
                     Draw_Picture(x + 7, y + 4, shared_square_picture);
             }
             x += 20;
-            worldx++;
-            if (worldx >= 60)
-                worldx = 0;
+            map_x++;
+            if (map_x >= 60)
+                map_x = 0;
         }
         y += 18;
-        worldy++;
+        map_y++;
     }
     Draw_Unexplored_Squares(0xD7, 4, 5, 5, city_map_x, city_map_y, map_plane);
     Draw_Map_Units(0xD7, 4, 5, 5, city_map_x, city_map_y);

@@ -685,7 +685,7 @@ void far FUN_42F20(void)
             FUN_44927();
             if (game_turn == 0) {
                 if (starting_city_named == 0) {
-                    FUN_3C94E(0);
+                    Name_Starting_City(0);
                     Set_Redraw_Routine(FUN_44927, 1);
                     starting_city_named = 1;
                 }
