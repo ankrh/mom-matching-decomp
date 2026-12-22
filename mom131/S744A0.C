@@ -2,7 +2,7 @@
    Summon Demons or Caster); else 0.
    Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
    FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if
-   Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
+   Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and AI_Take_Combat_Turn(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
@@ -93,7 +93,7 @@ void far FUN_7464F(int player_idx)
     r = Check_Combat_End();
     if (r == -1) {
         List_Combat_Enchantment_Icons();
-        FUN_8972C(player_idx);
+        AI_Take_Combat_Turn(player_idx);
     }
 }
 

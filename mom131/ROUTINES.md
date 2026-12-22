@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2138 of 2221 routines are named, 2207 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2140 of 2221 routines are named, 2207 described.
 
 ## Files
 
@@ -106,7 +106,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S80330.C`](#s80330c): 9 routines, 9 named
 - [`S83180.C`](#s83180c): 12 routines, 11 named
 - [`S858B0.C`](#s858b0c): 16 routines, 16 named
-- [`S886A0.C`](#s886a0c): 9 routines, 7 named
+- [`S886A0.C`](#s886a0c): 9 routines, 9 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 16 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
@@ -5597,7 +5597,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 - <a id="set_active_battle_unit"></a>**`Set_Active_Battle_Unit`**: Makes battle unit `unit` the active battle unit; the old one stops moving.  
   `void far Set_Active_Battle_Unit(int unit)`  
   WIZARDS.EXE 0x6D18C  
-  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`FUN_6B110`](#fun_6b110), [`FUN_889E4`](#fun_889e4), [`FUN_8972C`](#fun_8972c).
+  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Take_Combat_Turn`](#ai_take_combat_turn), [`FUN_6B110`](#fun_6b110).
 - <a id="battle_unit_move_or_attack"></a>**`Battle_Unit_Move_Or_Attack`**: Carries out the battle unit's order for the combat square (x, y) the player clicked, by combat_grid: it attacks the enemy unit or city wall there, in melee if next to it and no City Walls stand between them, else with a ranged attack; or it moves to the square if it can reach it.  
   `void far Battle_Unit_Move_Or_Attack(int unit, int x, int y)`  
   WIZARDS.EXE 0x6D1AB  
@@ -5607,7 +5607,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Fill_Combat_Grid(void)`  
   WIZARDS.EXE 0x6D3EE  
   Calls [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging), [`Load_Combat_Move_Costs`](#load_combat_move_costs), [`Mark_Combat_Reach`](#mark_combat_reach), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
-  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`End_Auto_Combat`](#end_auto_combat), [`FUN_6B110`](#fun_6b110), [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Take_Combat_Turn`](#ai_take_combat_turn), [`End_Auto_Combat`](#end_auto_combat), [`FUN_6B110`](#fun_6b110).
 - <a id="battle_unit_is_visible"></a>**`Battle_Unit_Is_Visible`**: Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or the other side has Illusions Immunity, or a live enemy unit stands next to it; else 0.  
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
@@ -5913,7 +5913,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
 
 ## S744A0.C
 
-Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
+Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and AI_Take_Combat_Turn(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
 
 - <a id="list_combat_enchantment_icons"></a>**`List_Combat_Enchantment_Icons`**: Lists the combat enchantments in effect as icon and help-entry pairs: the attacker's (even combat_wide_enchantments entries) and the defender's (odd ones), for the combat screen.  
   `void far List_Combat_Enchantment_Icons(void)`  
@@ -5929,7 +5929,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7464f"></a>**`FUN_7464F`**: (no description yet)  
   `void far FUN_7464F(int player_idx)`  
   WIZARDS.EXE 0x7464F  
-  Calls [`Cast_Combat_Spell`](#cast_combat_spell), [`Check_Combat_End`](#check_combat_end), [`FUN_8972C`](#fun_8972c), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons).  
+  Calls [`AI_Take_Combat_Turn`](#ai_take_combat_turn), [`Cast_Combat_Spell`](#cast_combat_spell), [`Check_Combat_End`](#check_combat_end), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699).
 - <a id="fun_74699"></a>**`FUN_74699`**: (no description yet)  
   `void far FUN_74699(void)`  
@@ -6541,7 +6541,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Apply_Combat_Spell(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud) and 14 more.  
-  Called by [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_889E4`](#fun_889e4).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
   WIZARDS.EXE 0x82FA1  
@@ -6565,7 +6565,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Cast_Combat_Spell(int caster)`  
   WIZARDS.EXE 0x831CB  
   Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Apply_Combat_Spell`](#apply_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die) and 11 more.  
-  Called by [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_889E4`](#fun_889e4).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`Cast_Spell_As_Wizard_Or_Unit`](#cast_spell_as_wizard_or_unit), [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f).
 - <a id="run_combat_spell_book"></a>**`Run_Combat_Spell_Book`**: Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot.  
   `int far Run_Combat_Spell_Book(int caster, int *slot)`  
   WIZARDS.EXE 0x83F12  
@@ -6658,7 +6658,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Use_Summon_Demons(int unit)`  
   WIZARDS.EXE 0x87BAA  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Roll_Die`](#roll_die).  
-  Called by [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_889E4`](#fun_889e4).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="city_walls_allow_melee"></a>**`City_Walls_Allow_Melee`**: Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between them: the target inside on a standing wall section other than the gate (8,12), the attacker outside and not flying, teleporting, merging or non corporeal.  
   `int far City_Walls_Allow_Melee(int attacker, int target)`  
   WIZARDS.EXE 0x87D2D  
@@ -6693,31 +6693,31 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far AI_Set_Battle_Unit_Orders(int player)`  
   WIZARDS.EXE 0x886A0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Rate_Combat_Odds`](#rate_combat_odds), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (AI_Move_Battle_Unit) and/or attacks (Battle_Unit_Attack) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
-  `void far FUN_889E4(int unit, int x, int y)`  
+  Called by [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
+- <a id="ai_carry_out_battle_unit_order"></a>**`AI_Carry_Out_Battle_Unit_Order`**: Carries out a computer battle unit's order: moves to and/or attacks its target while its moves last, retargeting when the target falls, or casts its spell; then it is Done or out of moves.  
+  `void far AI_Carry_Out_Battle_Unit_Order(int unit, int front_x, int front_y)`  
   WIZARDS.EXE 0x889E4  
   Calls [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Apply_Combat_Spell`](#apply_combat_spell), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Distance`](#battle_unit_distance), [`Cast_Combat_Spell`](#cast_combat_spell), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
-  Called by [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
 - <a id="sort_battle_units_by_moves"></a>**`Sort_Battle_Units_By_Moves`**: Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.  
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
   WIZARDS.EXE 0x89448  
-  Called by [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
 - <a id="find_battle_unit_destination"></a>**`Find_Battle_Unit_Destination`**: Finds the square a computer battle unit would reach this turn heading for its target, around other units and vortexes; a unit ordered 0x65 or 0x67 gives its own square and returns 0, else no value.  
   `int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)`  
   WIZARDS.EXE 0x89505  
   Calls [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
-  Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets (AI_Set_Battle_Unit_Target) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
-  `void far FUN_8972C(int player)`  
+  Called by [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
+- <a id="ai_take_combat_turn"></a>**`AI_Take_Combat_Turn`**: Plays a side's combat turn for the computer (also the human's side in Auto combat): decides whether to hold its walls, gives orders, then targets and acts with each unit able to, and then once more with its heroes.  
+  `void far AI_Take_Combat_Turn(int player)`  
   WIZARDS.EXE 0x8972C  
-  Calls [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_889E4`](#fun_889e4), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
+  Calls [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
   Called by [`FUN_7464F`](#fun_7464f).
 - <a id="ai_set_battle_unit_target"></a>**`AI_Set_Battle_Unit_Target`**: Gives a computer battle unit its order and target_idx: AI_Pick_Battle_Unit_Target's pick, in melee when its ranged attack finds none, then a nearer enemy or an earlier ally's target of the same unit type and Defense. has_cast 1: it has just cast, so no order 0x6C to cast again.  
   `int far AI_Set_Battle_Unit_Target(int unit, int has_cast)`  
   WIZARDS.EXE 0x89AED  
   Calls [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
-  Called by [`FUN_889E4`](#fun_889e4), [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
 - <a id="ai_pick_battle_unit_target"></a>**`AI_Pick_Battle_Unit_Target`**: Picks a computer battle unit's order and its target: Summon Demons, a Doombolt, Fire Ball, Healing or Web Spell, its hero's item spell or a cast (*order 0x6D, 0x68-0x6C, 0x6E), else the enemy AI_Rate_Attack_Target rates best for a ranged (ranged 1) or melee attack (*order 0).  
   `int far AI_Pick_Battle_Unit_Target(int unit, int *order, int ranged)`  
   WIZARDS.EXE 0x89ED6  
@@ -6727,7 +6727,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far AI_Move_Battle_Unit(int unit, int x, int y, int target, int front_x, int front_y)`  
   WIZARDS.EXE 0x8A6F6  
   Calls [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Block_Ring_Around_City_Walls`](#block_ring_around_city_walls), [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
-  Called by [`FUN_889E4`](#fun_889e4).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order).
 - <a id="ai_move_battle_unit_along_path"></a>**`AI_Move_Battle_Unit_Along_Path`**: Moves a computer battle unit square by square along its path to combat square (x, y) or battle unit target while its moves last, shown with sound and animation, and attacks the target when it gets next to it.  
   `int far AI_Move_Battle_Unit_Along_Path(int unit, int x, int y, int target, int max_x, int max_y)`  
   WIZARDS.EXE 0x8A90D  
@@ -7243,11 +7243,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Battle_Unit_Attack(int attacker, int target, int x, int y)`  
   WIZARDS.EXE 0x9AD04  
   Calls [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Draw_Combat_Screen`](#draw_combat_screen), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning) and 3 more.  
-  Called by [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack), [`FUN_889E4`](#fun_889e4).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack).
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
   WIZARDS.EXE 0x9B50C  
-  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`FUN_889E4`](#fun_889e4), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Invisibility_Effect`](#set_invisibility_effect).
+  Called by [`AI_Carry_Out_Battle_Unit_Order`](#ai_carry_out_battle_unit_order), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Invisibility_Effect`](#set_invisibility_effect).
 - <a id="ai_rate_attack_target"></a>**`AI_Rate_Attack_Target`**: The computer's rating of battle unit target as the target of a melee (ranged 0) or ranged (ranged 1) attack by battle unit unit: its strength less the target's defense, adjusted by the target's threat and state and by the walls; -200 for a flier it cannot reach, -20 to avoid.  
   `int far AI_Rate_Attack_Target(int unit, int target, int ranged)`  
   WIZARDS.EXE 0x9B590  
@@ -7306,7 +7306,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Last_Ranged_Battle_Unit_Range(int player)`  
   WIZARDS.EXE 0x9E4E0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Take_Combat_Turn`](#ai_take_combat_turn).
 - <a id="block_moves_through_city_walls"></a>**`Block_Moves_Through_City_Walls`**: Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies, teleports, merges or is non corporeal, the ring outside the standing walls if it is within them, else the wall squares (under Flying Fortress the whole ring or block, gate too).  
   `void far Block_Moves_Through_City_Walls(int unit)`  
   WIZARDS.EXE 0x9E544  
@@ -7363,7 +7363,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_within_city_walls"></a>**`Battle_Unit_Within_City_Walls`**: Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0.  
   `int far Battle_Unit_Within_City_Walls(int unit)`  
   WIZARDS.EXE 0x9EFE3  
-  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`FUN_8972C`](#fun_8972c), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
+  Called by [`Add_Collateral_Damage`](#add_collateral_damage), [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Move_Battle_Unit_Along_Path`](#ai_move_battle_unit_along_path), [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Take_Combat_Turn`](#ai_take_combat_turn), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  

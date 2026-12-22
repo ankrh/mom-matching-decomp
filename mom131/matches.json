@@ -252,7 +252,7 @@
     "S858B0.C": ["Set_Spell_Target_Cursor", "Draw_Combat_Spell_Target_Screen", "Select_Combat_Spell_Target", "Animate_Ranged_Attack", "Animate_Melee_Attack", "Roll_Spell_Damage",
       "Apply_Battle_Unit_Damage", "Target_Hidden_From_Attacker", "Deploy_Battle_Units", "Use_Summon_Demons", "City_Walls_Allow_Melee", "Apply_Mana_Leak", "Draw_Combat_Message",
       "Draw_Spell_Cast_Message", "Get_Free_Figure_Pictures_Idx", "Get_Combat_Winner"],
-    "S886A0.C": ["AI_Set_Battle_Unit_Orders", "FUN_889E4", "Sort_Battle_Units_By_Moves", "Find_Battle_Unit_Destination", "FUN_8972C", "AI_Set_Battle_Unit_Target",
+    "S886A0.C": ["AI_Set_Battle_Unit_Orders", "AI_Carry_Out_Battle_Unit_Order", "Sort_Battle_Units_By_Moves", "Find_Battle_Unit_Destination", "AI_Take_Combat_Turn", "AI_Set_Battle_Unit_Target",
       "AI_Pick_Battle_Unit_Target", "AI_Move_Battle_Unit", "AI_Move_Battle_Unit_Along_Path"],
     "S8B3D0.C": ["Load_New_Item_Screen", "Draw_New_Item_Screen", "Get_Item_Type_Name", "Make_New_Item_Name", "Calc_Item_Cost", "List_Known_Embeddable_Spells",
       "Add_New_Item_Controls", "Run_New_Item_Screen", "Store_New_Item", "List_Available_Item_Powers", "Draw_Spell_Charges_Screen", "Choose_Spell_Charges", "Add_Premade_Or_Random_Item",
