@@ -202,7 +202,7 @@
       "FUN_65CBF", "FUN_65CE3", "Set_Treaty", "FUN_65DE2", "Lower_Diplomacy_Interest", "FUN_65F71", "FUN_6652C",
       "FUN_66736", "FUN_66A49", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
     "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "Draw_Diplomacy_Proposal_Screen", "FUN_682D9"],
-    "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "FUN_6903C", "FUN_690DF",
+    "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "Choose_War_Request_Target", "FUN_690DF",
       "FUN_6911D", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
     "S695A0.C": ["FUN_695A0", "FUN_69AFD", "FUN_69CE8", "FUN_69FAF", "FUN_69FB8", "FUN_6A0CA"],
     "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "FUN_6A2A4", "FUN_6A2D5", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",

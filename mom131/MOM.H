@@ -79,7 +79,7 @@ void far Queue_New_Contact_Greetings(void);
 int far FUN_6885B(void);
 int far FUN_68A41(int, int);
 int far FUN_68EE4(int, int);
-void far FUN_6903C(int);
+void far Choose_War_Request_Target(int);
 int far FUN_690DF(void);
 int far FUN_6911D(int, int);
 void far Count_Down_Peace_Turns(void);

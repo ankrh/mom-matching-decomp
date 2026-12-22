@@ -16,7 +16,7 @@ void far Queue_New_Contact_Greetings(void)
 /*
  * Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active
  * player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD,
- * FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
+ * FUN_695A0 or Choose_War_Request_Target), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  */
 int far FUN_6885B(void)
 {
@@ -65,7 +65,7 @@ int far FUN_6885B(void)
                             FUN_695A0(0, i);
                         }
                     } else {
-                        FUN_6903C(i);
+                        Choose_War_Request_Target(i);
                     }
                 }
             }
@@ -169,28 +169,29 @@ int far FUN_68EE4(int a, int b)
 }
 
 /*
- * May select the last player meeting relationship conditions for player 0's f_22A, then clears
- * f_16A for the given player.
+ * If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the
+ * human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.
  */
-void far FUN_6903C(register int player)
+void far Choose_War_Request_Target(register int wizard)
 {
-    volatile int a;
-    volatile int b;
-    int found;
-    register int i;
-    a = 0;
-    b = player;
-    if (wizard_records[a].treaty[b] == 2 && Roll_Die(10) == 1) {
-        found = -1;
-        for (i = 0; i < num_players; i++) {
-            if (i != a && i != b && wizard_records[i].treaty[b] == 3 &&
-                wizard_records[a].contacted[i] == 1 && wizard_records[a].treaty[i] != 3)
-                found = i;
+    volatile int human;  /* volatile, as the bytes need: the game's code reloads both from the stack */
+    volatile int ally;
+    int target;
+    register int other;
+    human = 0;
+    ally = wizard;
+    if (wizard_records[human].treaty[ally] == 2 && Roll_Die(10) == 1) {
+        target = -1;
+        for (other = 0; other < num_players; other++) {
+            if (other != human && other != ally && wizard_records[other].treaty[ally] == 3 &&
+                wizard_records[human].contacted[other] == 1 && wizard_records[human].treaty[other] != 3)
+                target = other;
         }
-        wizard_records[0].war_request_target[b] = found;
+        wizard_records[0].war_request_target[ally] = target;
     } else {
+        /* empty, kept: the game's code has the jump over it */
     }
-    wizard_records[0].diplomacy_message[player] = 0;
+    wizard_records[0].diplomacy_message[wizard] = 0;
 }
 
 /*

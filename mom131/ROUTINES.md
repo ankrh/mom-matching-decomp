@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1554 of 2221 routines are named, 2094 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1555 of 2221 routines are named, 2094 described.
 
 ## Files
 
@@ -79,7 +79,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S63790.C`](#s63790c): 19 routines, 7 named
 - [`S65490.C`](#s65490c): 18 routines, 6 named
 - [`S67690.C`](#s67690c): 5 routines, 1 named
-- [`S687F0.C`](#s687f0c): 9 routines, 3 named
+- [`S687F0.C`](#s687f0c): 9 routines, 4 named
 - [`S695A0.C`](#s695a0c): 6 routines, 0 named
 - [`S6A210.C`](#s6a210c): 10 routines, 7 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6334B`](#fun_6334b), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_643DB`](#fun_643db) and 173 more.
+  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6334B`](#fun_6334b), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -5443,10 +5443,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.  
+- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD, FUN_695A0 or Choose_War_Request_Target), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.  
   `int far FUN_6885B(void)`  
   WIZARDS.EXE 0x6885B  
-  Calls [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`FUN_68A41`](#fun_68a41), [`FUN_6903C`](#fun_6903c), [`FUN_6911D`](#fun_6911d), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Roll_Die`](#roll_die).  
+  Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_68a41"></a>**`FUN_68A41`**: Evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.  
   `int far FUN_68A41(int a, int b)`  
@@ -5458,8 +5458,8 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x68EE4  
   Calls [`FUN_65F71`](#fun_65f71), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`Roll_Die`](#roll_die).  
   Called by [`FUN_68A41`](#fun_68a41).
-- <a id="fun_6903c"></a>**`FUN_6903C`**: May select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.  
-  `void far FUN_6903C(register int player)`  
+- <a id="choose_war_request_target"></a>**`Choose_War_Request_Target`**: If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.  
+  `void far Choose_War_Request_Target(register int wizard)`  
   WIZARDS.EXE 0x6903C  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_6885B`](#fun_6885b).
