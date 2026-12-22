@@ -3,7 +3,7 @@
  *            combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).
  * FUN_F2840: draws the 22x11 diamond grid of combat_map->f_0 tiles with combat_tile_pictures, steps the animation
  *            counters wall_frame_toggle-defender_melee_frame, draws the f_14F2 == 10 overlay and the bottom bar, then flips.
- * FUN_F2A2D: stores kind in wall_rise_kind, fills g_C550[0-17] from FUN_07E1C and loads the kind's
+ * FUN_F2A2D: stores kind in wall_rise_kind, fills figure_pictures[0-17] from FUN_07E1C and loads the kind's
  *            WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.
  * FUN_F2B08: allocates combat_map, combat_draw_entries, combat_missiles and vortexes from the screen_space heap and the near
  *            buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x and combat_path_y.
@@ -120,7 +120,7 @@ void far FUN_F2A2D(int kind)
     wall_rise_kind = kind;
     FUN_07CC2(screen_space);
     for (i = 0; i < 0x12; i++)
-        g_C550[i] = FUN_07E1C(screen_space, 0x37);
+        figure_pictures[i] = FUN_07E1C(screen_space, 0x37);
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)

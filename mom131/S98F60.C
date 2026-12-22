@@ -15,7 +15,7 @@
    unit b's f_0B: -1 below 15, 5 at 15, f_0B - 16 above it.
    FUN_9A8AB: sets the combat_wide_enchantments flags, then fills the per-player tables holy_bonus, resistance_to_all_bonus and leadership_bonus
    from each battle unit's f_15 and f_1A bits and its type's f_0C ability bonuses (a 1 adds 3 to
-   g_C584's units' f_05), and adds holy_bonus into resistance_to_all_bonus.
+   combat_defender's units' f_05), and adds holy_bonus into resistance_to_all_bonus.
    FUN_9AD04: battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's
    cost.
    FUN_9B50C: the distance between battle units a and b, the larger of |dx| and |dy| (f_44, f_46).
@@ -358,8 +358,8 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
             dmg = (aflags2 & 0x10) ? str / 2 : str;
         } else {
             dmg += FUN_98F60(str, tohit);
-            if ((battle_units[b].owner == g_C586 && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
-                (battle_units[b].owner == g_C584 && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
+            if ((battle_units[b].owner == combat_attacker && combat_wide_enchantments[0x1C] > 0 && !(battle_units[b].immunities & 8)) ||
+                (battle_units[b].owner == combat_defender && combat_wide_enchantments[0x1D] > 0 && !(battle_units[b].immunities & 8))) {
                 for (k = 0; k < dmg; k++) {
                     if (FUN_0FFA8(10) == 10)
                         dmg--;
@@ -524,9 +524,9 @@ void far FUN_9A8AB(int a)
         combat_wide_enchantments[1] = 2;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].enchantments[0] > 0 && combat_wide_enchantments[1] != 2) {
-            if (i == g_C586)
+            if (i == combat_attacker)
                 combat_wide_enchantments[2] = 3;
-            else if (i == g_C584)
+            else if (i == combat_defender)
                 combat_wide_enchantments[3] = 3;
             else {
                 combat_wide_enchantments[3] = 3;
@@ -539,11 +539,11 @@ void far FUN_9A8AB(int a)
         resistance_to_all_bonus[i] = 0;
         leadership_bonus[i] = 0;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         v4 = 0;
         if (battle_units[i].status != 0)
             continue;
-        if (a == 1 && battle_units[i].owner == g_C584)
+        if (a == 1 && battle_units[i].owner == combat_defender)
             battle_units[i].defense = battle_units[i].defense + 3;
         p = battle_units[i].owner;
         if ((battle_units[i].spell_abilities & 0x80) && battle_units[i].ability_strength > holy_bonus[p])
@@ -588,14 +588,14 @@ int far FUN_9AD04(int a, int b, int x, int y)
         if (r2 > 1) {
             if (r1 != 0) {
                 if (r1 == 1) {
-                    if (battle_units[a].owner == 0 && g_C432 == 0) {
+                    if (battle_units[a].owner == 0 && auto_combat == 0) {
                         FUN_08C3F("message", 0, message_buffer, 3, 1, 0x96);
                         FUN_CF622(message_buffer);
                     }
                     return 0;
                 }
                 if (r1 == 2) {
-                    if (battle_units[a].owner == 0 && g_C432 == 0) {
+                    if (battle_units[a].owner == 0 && auto_combat == 0) {
                         FUN_08C3F("message", 0, message_buffer, 4, 1, 0x96);
                         FUN_CF622(message_buffer);
                     }
@@ -657,7 +657,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
         FUN_87389(a, arrA);
     }
     flag = 0;
-    if ((battle_units[a].abilities & 8) && battle_units[a].owner != g_C584 && FUN_9F046(x, y)) {
+    if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && FUN_9F046(x, y)) {
         if (b == 99) {
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
                 if (FUN_0FFA8(100) <= 25)
@@ -759,7 +759,7 @@ int far FUN_9B590(int a, int b, int f)
   if ((battle_units[b].combat_spells & 2) > 0)
     r -= 10;
 
-  if (combat_map->structure >= 9 && r > 0 && a < 40 && battle_units[a].owner == g_C584 && (battle_units[b].abilities & 0x400))
+  if (combat_map->structure >= 9 && r > 0 && a < 40 && battle_units[a].owner == combat_defender && (battle_units[b].abilities & 0x400))
     r += 3;
   else if (r > 0 && a < 40 && battle_units[a].defense / 2 > v8)
     r -= 10;
@@ -767,7 +767,7 @@ int far FUN_9B590(int a, int b, int f)
   if (battle_units[a].target_idx == b)
     r += 10;
 
-  if ((ai_wall_flags & 1) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
+  if ((ai_wall_flags & 1) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].abilities & 0x800) == 0 && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0) {
     if (FUN_9F046(battle_units[b].x, battle_units[b].y) > 0) {
       if (battle_units[b].x != 8 || battle_units[b].y != 12)
@@ -781,7 +781,7 @@ int far FUN_9B590(int a, int b, int f)
     }
   }
 
-  if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == g_C586 && (battle_units[a].movement_flags & 8) == 0
+  if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0
       && FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0) {
     FUN_87036(0x60, a, loc, 0);

@@ -7,15 +7,15 @@
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
-   owner is not g_C584/g_C586 with g_C420/g_C41E set, and no other-owner unit with f_34 zero
+   owner is not combat_defender/combat_attacker with attacker_sees_invisible/defender_sees_invisible set, and no other-owner unit with f_34 zero
    has FUN_9B50C(unit, other) below 2; else 1.
-   FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to g_C418 one for each g_C586-owned unit
+   FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to collateral_damage one for each combat_attacker-owned unit
    with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
    FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
-   FUN_6D18C: clears f_52 of the unit g_C582 names, then sets g_C582 to the given unit.
-   FUN_6D1AB: acts on square (x, y) from g_C524: attacks via FUN_9AD04 a target (99 or a live
+   FUN_6D18C: clears f_52 of the unit active_battle_unit names, then sets active_battle_unit to the given unit.
+   FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
-   FUN_6D3EE: builds g_C524 for unit g_C582: -2 everywhere, 99 where FUN_9F046 says so, unit
+   FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where FUN_9F046 says so, unit
    indices, -1 where FUN_DC12F's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
 #include "MOM.H"
 
@@ -30,27 +30,27 @@ void far FUN_6C5C7(void)
     int saved;
     int i;
 
-    g_C406 = 1;
+    units_immobilized = 1;
     ai_idle_turns++;
-    g_C51C++;
-    g_C438 = 1;
-    g_C58A = -1;
-    g_C430 = 0;
+    combat_turn++;
+    wizard_can_cast = 1;
+    mouse_battle_unit = -1;
+    computer_side_moved = 0;
     FUN_87E1D();
     if (combat_wide_enchantments[0x12])
-        FUN_AE3E9(g_C586);
+        FUN_AE3E9(combat_attacker);
     if (combat_wide_enchantments[0x13])
-        FUN_AE3E9(g_C584);
+        FUN_AE3E9(combat_defender);
     if (combat_wide_enchantments[0x08])
-        FUN_AE126(g_C586);
+        FUN_AE126(combat_attacker);
     if (combat_wide_enchantments[0x09])
-        FUN_AE126(g_C584);
-    saved = g_C582;
+        FUN_AE126(combat_defender);
+    saved = active_battle_unit;
     FUN_AFA31();
-    g_C582 = saved;
-    FUN_9A8AB(g_C520);
+    active_battle_unit = saved;
+    FUN_9A8AB(combat_terrain);
     FUN_6D85B();
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         battle_units[i].times_attacked = 0;
         if (battle_units[i].status != 0)
             continue;
@@ -58,16 +58,16 @@ void far FUN_6C5C7(void)
         FUN_8FF09(&battle_units[i]);
         battle_units[i].moves = FUN_9F12D(i);
         battle_units[i].action = 0;
-        if ((combat_wide_enchantments[0x10] && battle_units[i].owner == g_C584) ||
-            (combat_wide_enchantments[0x11] && battle_units[i].owner == g_C586)) {
+        if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
+            (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
             r = FUN_98FCB(battle_units[i], resistance_to_all_bonus[battle_units[i].owner] + 1, spell_data[168].realm);
             if (r > 0) {
                 battle_units[i].action = 4;
                 battle_units[i].moves = 0;
             }
         }
-        if ((combat_wide_enchantments[0x18] && battle_units[i].owner == g_C584) ||
-            (combat_wide_enchantments[0x19] && battle_units[i].owner == g_C586)) {
+        if ((combat_wide_enchantments[0x18] && battle_units[i].owner == combat_defender) ||
+            (combat_wide_enchantments[0x19] && battle_units[i].owner == combat_attacker)) {
             if (battle_units[i].moves > 0)
                 battle_units[i].moves = battle_units[i].moves - 2;
             if (battle_units[i].moves < 1)
@@ -103,10 +103,10 @@ void far FUN_6C5C7(void)
                 battle_units[i].confusion = 1;
             if (r == 3) {
                 battle_units[i].confusion = 2;
-                if (battle_units[i].owner == g_C586)
-                    battle_units[i].owner = g_C584;
+                if (battle_units[i].owner == combat_attacker)
+                    battle_units[i].owner = combat_defender;
                 else
-                    battle_units[i].owner = g_C586;
+                    battle_units[i].owner = combat_attacker;
             }
         }
         if ((battle_units[i].combat_enchantments & 0x40) || (battle_units[i].item_enchantments & 0x40) ||
@@ -172,7 +172,7 @@ int far FUN_6CC78(int unit, int x, int y)
 
     owner = battle_units[unit].owner;
     FUN_6CB64(unit);
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
@@ -217,7 +217,7 @@ int far FUN_6CC78(int unit, int x, int y)
                 FUN_06DC3();
             }
             if (sound_effects == 1)
-                FUN_2467B(g_C41A);
+                FUN_2467B(silent_sound);
             FUN_9EDAA(unit);
             if (battle_units[unit].status > 0)
                 break;
@@ -259,8 +259,8 @@ int far FUN_6CC78(int unit, int x, int y)
 }
 void far FUN_6D18C(int unit)
 {
-    battle_units[g_C582].moving = 0;
-    g_C582 = unit;
+    battle_units[active_battle_unit].moving = 0;
+    active_battle_unit = unit;
 }
 
 void far FUN_6D1AB(int unit, int x, int y)
@@ -273,7 +273,7 @@ void far FUN_6D1AB(int unit, int x, int y)
     int ty;
     int other;
 
-    other = g_C524[y][x];
+    other = combat_grid[y][x];
     if (other == 99 || (other >= 0 && battle_units[other].owner != battle_units[unit].owner &&
                         battle_units[other].status == 0)) {
         if (other == 99) {
@@ -329,8 +329,8 @@ void far FUN_6D3EE(void)
     int i;
     int range;
 
-    FUN_6CB64(g_C582);
-    for (j = 0; j < g_C588; j++) {
+    FUN_6CB64(active_battle_unit);
+    for (j = 0; j < num_battle_units; j++) {
         if (battle_units[j].status == 0)
             combat_move_costs[battle_units[j].y * 21 + battle_units[j].x] = 0xFF;
     }
@@ -339,49 +339,49 @@ void far FUN_6D3EE(void)
     if (combat_map->structure != 0)
         combat_move_costs[0xED] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
-        FUN_9E544(g_C582);
+        FUN_9E544(active_battle_unit);
     special = 0;
-    kind = FUN_6D8B4(g_C582);
+    kind = FUN_6D8B4(active_battle_unit);
     if (kind == 6 || kind == 7)
         special = 1;
-    moves = battle_units[g_C582].moves;
-    type = FUN_98494(battle_units[g_C582].unit_idx);
-    x = battle_units[g_C582].x;
-    y = battle_units[g_C582].y;
+    moves = battle_units[active_battle_unit].moves;
+    type = FUN_98494(battle_units[active_battle_unit].unit_idx);
+    x = battle_units[active_battle_unit].x;
+    y = battle_units[active_battle_unit].y;
     for (i = 0; i < 22; i++) {
         for (j = 0; j < 21; j++)
-            g_C524[i][j] = -2;
+            combat_grid[i][j] = -2;
     }
-    if (combat_map->city_walls == 1 && battle_units[g_C582].owner == g_C586 &&
-        (battle_units[g_C582].abilities & 8)) {
+    if (combat_map->city_walls == 1 && battle_units[active_battle_unit].owner == combat_attacker &&
+        (battle_units[active_battle_unit].abilities & 8)) {
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 21; j++) {
                 if (FUN_9F046(j, i) == 1)
-                    g_C524[i][j] = 99;
+                    combat_grid[i][j] = 99;
             }
         }
     }
-    for (j = 0; j < g_C588; j++) {
+    for (j = 0; j < num_battle_units; j++) {
         if (battle_units[j].status == 0 && battle_units[j].picture_effect != 5)
-            g_C524[battle_units[j].y][battle_units[j].x] = j;
+            combat_grid[battle_units[j].y][battle_units[j].x] = j;
     }
     range = 0;
     if (!special)
-        range = battle_units[g_C582].moves;
-    else if (battle_units[g_C582].moves > 0)
+        range = battle_units[active_battle_unit].moves;
+    else if (battle_units[active_battle_unit].moves > 0)
         range = 20;
     count = 0;
-    FUN_DC12F(battle_units[g_C582].x, battle_units[g_C582].y, range);
+    FUN_DC12F(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, range);
     for (i = 0; i < 22; i++) {
         row = i * 21;
         for (j = 0; j < 21; j++) {
             if (combat_path_from_cells[row + j] == 1) {
-                g_C524[i][j] = -1;
+                combat_grid[i][j] = -1;
                 count++;
             }
         }
     }
-    g_C524[battle_units[g_C582].y][battle_units[g_C582].x] = g_C582;
+    combat_grid[battle_units[active_battle_unit].y][battle_units[active_battle_unit].x] = active_battle_unit;
 }
 
 int far FUN_6D74C(int unit)
@@ -397,12 +397,12 @@ int far FUN_6D74C(int unit)
     result = 1;
     if ((flags & 0x8000L) || (battle_units[unit].abilities & 0x40)) {
         result = 0;
-        if (owner == g_C584 && g_C420 == 1)
+        if (owner == combat_defender && attacker_sees_invisible == 1)
             result = 1;
-        if (owner == g_C586 && g_C41E == 1)
+        if (owner == combat_attacker && defender_sees_invisible == 1)
             result = 1;
         if (!result) {
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
                     r = FUN_9B50C(unit, i);
                     if (r < 2)
@@ -419,10 +419,10 @@ int far FUN_6D85B(void)
 
     if (combat_target_type != 1)
         return 0;
-    for (i = 0; i < g_C588; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == g_C586) {
+    for (i = 0; i < num_battle_units; i++) {
+        if (battle_units[i].status == 0 && battle_units[i].owner == combat_attacker) {
             if (FUN_9EFE3(i) == 1)
-                g_C418++;
+                collateral_damage++;
         }
     }
 }

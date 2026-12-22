@@ -7,10 +7,10 @@
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
    FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
    report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
-   FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and g_C586, shows the panel for
+   FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
    pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
-   FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by g_C582, values from
+   FUN_9D9FC: draws a text panel (a heading chosen by combat_report_heading, status lines by active_battle_unit, values from
    g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.
    FUN_9DF98: for a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10);
    otherwise its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.
@@ -52,7 +52,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     num_destroyed_buildings = 0;
     gold_looted = 0;
     if (player < 0 || player > 5) {
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == player) {
                 battle_units[i].status = 6;
             }
@@ -71,7 +71,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         lair_sites[combat_target_idx].guard2_count = lair_sites[combat_target_idx].guard2_count & 0xF0;
     }
     alive = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].combat_spells & 2) {
             if (unit_list[battle_units[i].unit_idx].owner == player) {
                 battle_units[i].owner = unit_list[battle_units[i].unit_idx].owner;
@@ -90,10 +90,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         if ((battle_units[i].combat_spells & 0x4000) || (battle_units[i].combat_spells & 0x2000)) {
             if (battle_units[i].owner == player) {
                 battle_units[i].status = 6;
-            } else if (battle_units[i].owner == g_C586) {
-                battle_units[i].owner = g_C584;
+            } else if (battle_units[i].owner == combat_attacker) {
+                battle_units[i].owner = combat_defender;
             } else {
-                battle_units[i].owner = g_C586;
+                battle_units[i].owner = combat_attacker;
             }
         }
         if ((battle_units[i].status <= 4 || battle_units[i].status == 2 || battle_units[i].status == 1) &&
@@ -112,7 +112,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             unit_list[battle_units[i].unit_idx].finished = 1;
             FUN_979A2(battle_units[i].unit_idx);
             battle_units[i].status = 0;
-            if (owner == player && owner == g_C586) {
+            if (owner == player && owner == combat_attacker) {
                 unit_list[battle_units[i].unit_idx].owner = 100;
             }
         }
@@ -122,14 +122,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     FUN_74727(player);
     g_C926 = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 5 && battle_units[i].race != 0x14 &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && alive < 9) {
             battle_units[i].figures = battle_units[i].max_figures;
             battle_units[i].front_figure_damage = 0;
-            unit_list[battle_units[i].unit_idx].x = g_C480;
-            unit_list[battle_units[i].unit_idx].y = g_C47E;
-            unit_list[battle_units[i].unit_idx].plane = g_C47C;
+            unit_list[battle_units[i].unit_idx].x = combat_x;
+            unit_list[battle_units[i].unit_idx].y = combat_y;
+            unit_list[battle_units[i].unit_idx].plane = combat_plane;
             unit_list[battle_units[i].unit_idx].owner = player;
             unit_list[battle_units[i].unit_idx].mutations = unit_list[battle_units[i].unit_idx].mutations | 0x20;
             battle_units[i].owner = player;
@@ -148,9 +148,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             unit_list[battle_units[i].unit_idx].owner = player;
             unit_list[battle_units[i].unit_idx].experience = 0;
             unit_list[battle_units[i].unit_idx].level = 0;
-            unit_list[battle_units[i].unit_idx].x = g_C480;
-            unit_list[battle_units[i].unit_idx].y = g_C47E;
-            unit_list[battle_units[i].unit_idx].plane = g_C47C;
+            unit_list[battle_units[i].unit_idx].x = combat_x;
+            unit_list[battle_units[i].unit_idx].y = combat_y;
+            unit_list[battle_units[i].unit_idx].plane = combat_plane;
             battle_units[i].figures = unit_types[0xAE].figures;
             battle_units[i].max_figures = unit_types[0xAE].figures;
             battle_units[i].front_figure_damage = 0;
@@ -161,14 +161,14 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     if (combat_target_type == 1) {
         population_killed = 0;
         num_destroyed_buildings = 0;
-        if (player == g_C586) {
-            if (g_C584 != 5) {
-                wizard_records[g_C584].fame -= city_list[combat_target_idx].size;
-                if (wizard_records[g_C584].fame < 0) {
-                    wizard_records[g_C584].fame = 0;
+        if (player == combat_attacker) {
+            if (combat_defender != 5) {
+                wizard_records[combat_defender].fame -= city_list[combat_target_idx].size;
+                if (wizard_records[combat_defender].fame < 0) {
+                    wizard_records[combat_defender].fame = 0;
                 }
             }
-            if (g_C584 == 0) {
+            if (combat_defender == 0) {
                 g_C926 -= city_list[combat_target_idx].size;
             }
             if (city_list[combat_target_idx].population == 0) {
@@ -198,7 +198,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     FUN_40478(player, gold_looted);
                 }
                 if (city_list[combat_target_idx].owner < num_players) {
-                    wizard_records[g_C584].gold -= gold_looted;
+                    wizard_records[combat_defender].gold -= gold_looted;
                 }
             } else {
                 gold_looted = city_list[combat_target_idx].size;
@@ -211,7 +211,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 }
                 gold_looted = FUN_9DF98(combat_target_idx);
                 if (city_list[combat_target_idx].owner < num_players) {
-                    wizard_records[g_C584].gold -= gold_looted;
+                    wizard_records[combat_defender].gold -= gold_looted;
                 }
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[combat_target_idx].buildings[i] > -1) {
@@ -226,10 +226,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             gold_looted = 0;
         }
         if (city_list[combat_target_idx].population != 0) {
-            chance = g_C418 * 2;
-            if (player == g_C586) {
+            chance = collateral_damage * 2;
+            if (player == combat_attacker) {
                 if (player == 5) {
-                    for (i = 0; i < g_C588; i++) {
+                    for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == 5) {
                             if (battle_units[i].abilities & 1) {
                                 found = 1;
@@ -241,9 +241,9 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     }
                     if (found == 1) {
                         chance += 50;
-                        g_C582 = FUN_9E087();
+                        active_battle_unit = FUN_9E087();
                     } else {
-                        g_C582 = 0x29B;
+                        active_battle_unit = 0x29B;
                     }
                 } else {
                     chance += 10;
@@ -261,8 +261,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             for (i = 0; i < 0x24; i++) {
                 picks[i] = 0;
             }
-            chance2 = g_C418;
-            if (player == g_C586) {
+            chance2 = collateral_damage;
+            if (player == combat_attacker) {
                 if (player == 5) {
                     chance2 += 50;
                 } else {
@@ -272,10 +272,10 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             if (chance2 > 75) {
                 chance2 = 75;
             }
-            if (g_C582 != 0x29C) {
+            if (active_battle_unit != 0x29C) {
                 FUN_3E6F2(combat_target_idx, j, chance2, picks);
             }
-            if (player != g_C584) {
+            if (player != combat_defender) {
                 for (i = 0; i < num_production_reports; i++) {
                     if (production_reports[i].city == combat_target_idx) {
                         for (j = i; j < num_production_reports; j++) {
@@ -295,7 +295,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             destroyed_building_list = picks;
         }
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (combat_target_type == 5 && player == 5 && battle_units[i].owner == 5 && battle_units[i].status == 0) {
             if ((int)unit_list[battle_units[i].unit_idx].unit_type == lair_sites[combat_target_idx].guard1_unit_type) {
                 lair_sites[combat_target_idx].guard1_count = lair_sites[combat_target_idx].guard1_count + 1;
@@ -322,7 +322,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                     fame = 1;
                 }
             }
-            if (battle_units[i].owner == g_C584 && unit_list[battle_units[i].unit_idx].plane != 9) {
+            if (battle_units[i].owner == combat_defender && unit_list[battle_units[i].unit_idx].plane != 9) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
                     loss += 20;
                 } else {
@@ -372,8 +372,8 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             unit_list[battle_units[i].unit_idx].moves = 0;
         }
     }
-    if (g_C584 != 0 && g_C584 != 5 && g_C586 != 5) {
-        FUN_65F71(-loss, g_C586, g_C584, 8, 0, 0);
+    if (combat_defender != 0 && combat_defender != 5 && combat_attacker != 5) {
+        FUN_65F71(-loss, combat_attacker, combat_defender, 8, 0, 0);
     }
     if (combat_target_type == 5 && player == 5) {
         if ((lair_sites[combat_target_idx].guard1_count & 0xF) == 0 && (lair_sites[combat_target_idx].guard2_count & 0xF) > 0) {
@@ -391,34 +391,34 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             g_C926++;
         }
         wizard_records[player].fame = wizard_records[player].fame + 1;
-        if (player == g_C586) {
-            if (wizard_records[g_C584].fame > 20) {
-                if (g_C584 == 0) {
+        if (player == combat_attacker) {
+            if (wizard_records[combat_defender].fame > 20) {
+                if (combat_defender == 0) {
                     g_C926--;
                 }
-                wizard_records[g_C584].fame--;
+                wizard_records[combat_defender].fame--;
             }
-        } else if (wizard_records[g_C586].fame > 20) {
-            if (g_C586 == 0) {
+        } else if (wizard_records[combat_attacker].fame > 20) {
+            if (combat_attacker == 0) {
                 g_C926--;
             }
-            wizard_records[g_C586].fame--;
+            wizard_records[combat_attacker].fame--;
         }
     }
     if (player == 0) {
         g_C926 += fame;
     }
     wizard_records[player].fame += fame;
-    if (g_C586 == 0 || g_C584 == 0) {
+    if (combat_attacker == 0 || combat_defender == 0) {
         FUN_9D71C();
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player &&
             (battle_units[i].race < 0xF || unit_list[battle_units[i].unit_idx].unit_type == 0x22)) {
             unit_list[battle_units[i].unit_idx].experience += exp;
         }
     }
-    if (g_C586 == 0 || g_C584 == 0) {
+    if (combat_attacker == 0 || combat_defender == 0) {
         if (raised > 0) {
             itoa(raised, num, 10);
             strcpy(message_buffer, num);
@@ -443,7 +443,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             FUN_B990D(FUN_9D535(player));
         }
     }
-    if (g_C586 != 0) {
+    if (combat_attacker != 0) {
         FUN_181FC(1, &standard_mouse_regions[2]);
     }
 }
@@ -458,7 +458,7 @@ int far FUN_9D535(int player)
 
     best = -1;
     result = 10;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player &&
             ((battle_units[i].attack_flags & 8) || (battle_units[i].abilities & 0x80))) {
             value = battle_units[i].upkeep + 100;
@@ -505,14 +505,14 @@ void far FUN_9D71C(void)
         report_scroll_pic = FUN_08283("scroll", 11, screen_space);
     } else if (combat_target_type == 1) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
-            if (g_C586 == 0) {
+            if (combat_attacker == 0) {
                 report_scroll_pic = FUN_08283("scroll", 9, screen_space);
                 flag = 1;
             } else {
                 report_scroll_pic = FUN_08283("scroll", 10, screen_space);
             }
         } else {
-            if (g_C586 == 0) {
+            if (combat_attacker == 0) {
                 report_scroll_pic = FUN_08283("scroll", 10, screen_space);
             } else {
                 report_scroll_pic = FUN_08283("scroll", 9, screen_space);
@@ -635,20 +635,20 @@ int far FUN_9D9FC(void)
         FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     }
-    if (g_C582 == 0x29A) {
+    if (active_battle_unit == 0x29A) {
         FUN_0C6BD(1, color1);
         FUN_08C3F("message", 0, buf, 10, 1, 150);
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
-    if (g_C582 == 0x29C) {
+    if (active_battle_unit == 0x29C) {
         FUN_0C6BD(1, color1);
         FUN_08211(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has been reduced to ruins");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
-    if (g_C582 == 0x29B) {
+    if (active_battle_unit == 0x29B) {
         FUN_08211(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has fallen to raiders");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
@@ -763,7 +763,7 @@ int far FUN_9E087(void)
         FUN_3E4F9(combat_target_idx, 5);
         FUN_3E82A(combat_target_idx);
         found = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 5) {
                 battle_units[i].status = 4;
                 race = unit_list[battle_units[i].unit_idx].unit_type;
@@ -801,9 +801,9 @@ int far FUN_9E087(void)
         lair_sites[slot].guard2_unit_type = race2;
         lair_sites[slot].guard1_count = count1 * 0x11;
         lair_sites[slot].guard2_count = count2 * 0x11;
-        lair_sites[slot].x = g_C480;
-        lair_sites[slot].y = g_C47E;
-        lair_sites[slot].plane = g_C47C;
+        lair_sites[slot].x = combat_x;
+        lair_sites[slot].y = combat_y;
+        lair_sites[slot].plane = combat_plane;
         lair_sites[slot].active = 1;
         lair_sites[slot].type = 9;
         lair_sites[slot].gold = gold_looted;

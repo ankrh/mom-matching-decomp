@@ -2,27 +2,27 @@
    FUN_79C5B until FUN_1DCC9's field is the one FUN_1FC38 returns, and releases them.
    FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
    columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
-   FUN_79F7B: for two players (g_C43E, human_player), fills combat_effects entries for each of four
+   FUN_79F7B: for two players (combat_opponent, human_player), fills combat_effects entries for each of four
    per-player counts that is positive, then sets num_enchantment_rows to the larger player's entry count.
    FUN_7A10C: clears combat_effects's 14 entries, fills them from game state, pads to even, count in num_common_effects.
    FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
-   FUN_7A46B: sets combat_node_aura to the f_2D of the first magic_nodes record (of 30) whose f_02 is g_C47C
-   and that has an f_05/f_19 pair equal to g_C480/g_C47E, or to -1 if none does.
+   FUN_7A46B: sets combat_node_aura to the f_2D of the first magic_nodes record (of 30) whose f_02 is combat_plane
+   and that has an f_05/f_19 pair equal to combat_x/combat_y, or to -1 if none does.
    FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
-   FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting g_C51E if none, else clearing
-   g_C406), then makes g_C582 the first unit owned by g_C586 if g_C582 is not g_C436's.
-   FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit g_C582 by FUN_10A48, preferring
+   FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting no_unit_can_move if none, else clearing
+   units_immobilized), then makes active_battle_unit the first unit owned by combat_attacker if active_battle_unit is not human_side's.
+   FUN_7A8C7: passes to FUN_6D18C the owner's live unit nearest unit active_battle_unit by FUN_10A48, preferring
    ones whose f_54 is not 5 (else clearing every f_54 of 5); returns 1 if there is none.
    FUN_7AAAE: calls FUN_1E9D3, then passes FUN_CF622 the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.
-   FUN_7AAD8: tries up to 600 random squares for one whose g_C524 entry is -1 and moves the unit
+   FUN_7AAD8: tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit
    there with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
    FUN_7AB77: loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into
-   g_C4FE, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and g_C550, then allocates buffers with FUN_7AF70.
-   FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, g_C524's 22
+   combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with FUN_7AF70.
+   FUN_7AF70: allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22
    rows and text_buf with FUN_07AD2 and FUN_07B09.
-   FUN_7AFEE: if g_C438 is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
-   FUN_831CB for human_player + 20 (clearing g_C438 on 2) or for the unit, else runs it for the unit;
+   FUN_7AFEE: if wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
+   FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit;
    reports a 0 result with FUN_7AAAE(2), then calls FUN_F2840. */
 #include "MOM.H"
 int movement_icons[3];     /* walking, flying, swimming or sailing */
@@ -184,12 +184,12 @@ void far FUN_79C5B(void)
         } else {
             row = 0xB;
         }
-        if (g_C43E < 5) {
-            strcpy(text_buf, wizard_records[g_C43E].name);
+        if (combat_opponent < 5) {
+            strcpy(text_buf, wizard_records[combat_opponent].name);
             strcat(text_buf, spells_suffix);
             FUN_0CA11(combat_info_left + 0x36, combat_info_top + row, text_buf);
         }
-        strcpy(text_buf, wizard_records[g_C436].name);
+        strcpy(text_buf, wizard_records[human_side].name);
         strcat(text_buf, spells_suffix);
         FUN_0CA11(combat_info_left + 0xAA, combat_info_top + row, text_buf);
     }
@@ -230,7 +230,7 @@ void far FUN_79F7B(void)
     num_combat_effects = 0;
     slot = num_common_effects;
     first = 0;
-    player = g_C43E;
+    player = combat_opponent;
     for (pass = 0; pass < 2; pass++) {
         if (player < 5) {
             if (wizard_records[player].enchantments[17] > 0) {
@@ -366,7 +366,7 @@ int far FUN_7A36B(void)
     int i;
 
     n = 0;
-    player = g_C43E;
+    player = combat_opponent;
     for (i = 0; i < 2; i++) {
         if (player < 5) {
             if (wizard_records[player].enchantments[17] > 0) {
@@ -437,9 +437,9 @@ void far FUN_7A46B(void)
 
     found = -1;
     for (i = 0; i < 30 && found == -1; i++) {
-        if (magic_nodes[i].plane == g_C47C) {
+        if (magic_nodes[i].plane == combat_plane) {
             for (j = 0; j < magic_nodes[i].power && found == -1; j++) {
-                if (magic_nodes[i].aura_x[j] == g_C480 && magic_nodes[i].aura_y[j] == g_C47E) {
+                if (magic_nodes[i].aura_x[j] == combat_x && magic_nodes[i].aura_y[j] == combat_y) {
                     found = magic_nodes[i].type;
                 }
             }
@@ -555,22 +555,22 @@ void far FUN_7A80A(int owner)
     while (done == 0) {
         result = FUN_7A8C7(owner);
         if (result == 1) {
-            g_C51E = 1;
+            no_unit_can_move = 1;
         } else {
-            g_C406 = 0;
+            units_immobilized = 0;
         }
         done = 1;
     }
     if (all_units_moved == 0) {
-        if (battle_units[g_C582].moves > 0 && battle_units[g_C582].owner == g_C436) {
-            g_C406 = 0;
+        if (battle_units[active_battle_unit].moves > 0 && battle_units[active_battle_unit].owner == human_side) {
+            units_immobilized = 0;
         }
     } else {
     }
-    if (battle_units[g_C582].owner != g_C436) {
-        for (i = 0; i < g_C588; i++) {
-            if (battle_units[i].owner == g_C586) {
-                g_C582 = i;
+    if (battle_units[active_battle_unit].owner != human_side) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == combat_attacker) {
+                active_battle_unit = i;
                 break;
             }
         }
@@ -594,10 +594,10 @@ int far FUN_7A8C7(int owner)
     register int i;
     register int unit;
 
-    x = battle_units[g_C582].x;
-    y = battle_units[g_C582].y;
+    x = battle_units[active_battle_unit].x;
+    y = battle_units[active_battle_unit].y;
     count = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == owner) {
             count++;
         }
@@ -642,7 +642,7 @@ int far FUN_7A8C7(int owner)
                 } else {
                     FUN_6D18C(best5Unit);
                     done = 1;
-                    for (i = 0; i < g_C588; i++) {
+                    for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].action == 5) {
                             battle_units[i].action = 0;
                         }
@@ -685,7 +685,7 @@ void far FUN_7AAD8(int unitArg)
     for (i = 0; i < 600 && found == 0; i++) {
         x = FUN_0FFA8(0x15) - 1;
         y = FUN_0FFA8(0x16) - 1;
-        if (g_C524[y][x] == -1) {
+        if (combat_grid[y][x] == -1) {
             foundX = x;
             foundY = y;
             found = 1;
@@ -706,38 +706,38 @@ void far FUN_7AB77(void)
     holy_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
     resistance_to_all_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
     leadership_bonus = FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 6));
-    g_C580 = FUN_08283(compix_lbx, 1, screen_space);
-    g_C57E = FUN_08283(compix_lbx, 2, screen_space);
-    g_C57C = FUN_08283(compix_lbx, 3, screen_space);
-    g_C57A = FUN_08283(compix_lbx, 4, screen_space);
-    g_C576 = FUN_08283(compix_lbx, 0x14, screen_space);
-    g_C578 = FUN_08283(compix_lbx, 0x15, screen_space);
+    combat_spell_button = FUN_08283(compix_lbx, 1, screen_space);
+    combat_wait_button = FUN_08283(compix_lbx, 2, screen_space);
+    combat_done_button = FUN_08283(compix_lbx, 3, screen_space);
+    combat_auto_button = FUN_08283(compix_lbx, 4, screen_space);
+    combat_info_button = FUN_08283(compix_lbx, 0x14, screen_space);
+    combat_flee_button = FUN_08283(compix_lbx, 0x15, screen_space);
     combat_wide_enchantments = (signed char far *)FUN_07F20(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    g_C4FE[0] = FUN_08283(compix_lbx, 5, screen_space);
-    g_C4FE[1] = FUN_08283(compix_lbx, 6, screen_space);
-    g_C4FE[2] = FUN_08283(compix_lbx, 7, screen_space);
-    g_C4FE[3] = FUN_08283(compix_lbx, 8, screen_space);
-    g_C4FE[4] = FUN_08283(compix_lbx, 9, screen_space);
-    g_C4FE[5] = FUN_08283(compix_lbx, 0xA, screen_space);
-    g_C4FE[6] = FUN_08283(compix_lbx, 0xB, screen_space);
-    g_C4FE[7] = FUN_08283(compix_lbx, 0xC, screen_space);
-    g_C4FE[8] = FUN_08283(compix_lbx, 0xD, screen_space);
-    g_C4FE[9] = FUN_08283(compix_lbx, 0xE, screen_space);
-    g_C4FE[10] = FUN_08283(compix_lbx, 0xF, screen_space);
-    g_C4FE[11] = FUN_08283(compix_lbx, 0x29, screen_space);
-    g_C4FE[12] = FUN_08283(compix_lbx, 0x3C, screen_space);
-    g_C4FE[13] = FUN_08283(compix_lbx, 0x4F, screen_space);
-    g_C4FE[14] = FUN_08283(compix_lbx, 0x50, screen_space);
-    g_C422 = FUN_08283(compix_lbx, 0x16, screen_space);
-    g_C42E = FUN_08283(compix_lbx, 0x17, screen_space);
-    g_C42C = FUN_08283(compix_lbx, 0x18, screen_space);
-    g_C42A = FUN_08283(compix_lbx, 0x1C, screen_space);
+    combat_enchantment_icons[0] = FUN_08283(compix_lbx, 5, screen_space);
+    combat_enchantment_icons[1] = FUN_08283(compix_lbx, 6, screen_space);
+    combat_enchantment_icons[2] = FUN_08283(compix_lbx, 7, screen_space);
+    combat_enchantment_icons[3] = FUN_08283(compix_lbx, 8, screen_space);
+    combat_enchantment_icons[4] = FUN_08283(compix_lbx, 9, screen_space);
+    combat_enchantment_icons[5] = FUN_08283(compix_lbx, 0xA, screen_space);
+    combat_enchantment_icons[6] = FUN_08283(compix_lbx, 0xB, screen_space);
+    combat_enchantment_icons[7] = FUN_08283(compix_lbx, 0xC, screen_space);
+    combat_enchantment_icons[8] = FUN_08283(compix_lbx, 0xD, screen_space);
+    combat_enchantment_icons[9] = FUN_08283(compix_lbx, 0xE, screen_space);
+    combat_enchantment_icons[10] = FUN_08283(compix_lbx, 0xF, screen_space);
+    combat_enchantment_icons[11] = FUN_08283(compix_lbx, 0x29, screen_space);
+    combat_enchantment_icons[12] = FUN_08283(compix_lbx, 0x3C, screen_space);
+    combat_enchantment_icons[13] = FUN_08283(compix_lbx, 0x4F, screen_space);
+    combat_enchantment_icons[14] = FUN_08283(compix_lbx, 0x50, screen_space);
+    combat_cancel_button = FUN_08283(compix_lbx, 0x16, screen_space);
+    combat_spell_button_disabled = FUN_08283(compix_lbx, 0x17, screen_space);
+    combat_wait_button_disabled = FUN_08283(compix_lbx, 0x18, screen_space);
+    combat_done_button_disabled = FUN_08283(compix_lbx, 0x1C, screen_space);
     g_C428 = FUN_08283(compix_lbx, 0x1A, screen_space);
-    g_C424 = FUN_08283(compix_lbx, 0x19, screen_space);
-    g_C426 = FUN_08283(compix_lbx, 0x1B, screen_space);
+    combat_info_button_disabled = FUN_08283(compix_lbx, 0x19, screen_space);
+    combat_flee_button_disabled = FUN_08283(compix_lbx, 0x1B, screen_space);
     for (i = 0; i < 9; i++) {
         active_unit_attack_icons[i] = FUN_08283(compix_lbx, i + 0x1D, screen_space);
     }
@@ -750,7 +750,7 @@ void far FUN_7AB77(void)
     damage_bar_picture = FUN_08283(compix_lbx, 0x12, screen_space);
     FUN_07CC2(screen_space);
     for (i = 0; i < 18; i++) {
-        g_C550[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x37);
+        figure_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x37);
     }
     FUN_07CF0(screen_space);
     FUN_7AF70();
@@ -766,7 +766,7 @@ void far FUN_7AF70(void)
     combat_path_y = FUN_07B09(0x3C);
     combat_mouse_region = FUN_07B09(0xC);
     for (i = 0; i < 22; i++) {
-        g_C524[i] = FUN_07B09(0x15);
+        combat_grid[i] = FUN_07B09(0x15);
     }
     text_buf = FUN_07B09(0x14);
 }
@@ -776,7 +776,7 @@ void far FUN_7AFEE(int unit)
     char *list[4];
     register int result;
 
-    if (g_C438 == 1) {
+    if (wizard_can_cast == 1) {
         list[0] = wizard_records[0].name;
         list[1] = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].name;
         list[2] = "Cancel";
@@ -785,21 +785,21 @@ void far FUN_7AFEE(int unit)
         choice = FUN_CF89D(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:
-            result = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 0x14, g_C480, g_C47E, g_C47C);
+            result = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 0x14, combat_x, combat_y, combat_plane);
             switch (result) {
             case 2:
-                g_C438 = 0;
+                wizard_can_cast = 0;
                 break;
             }
             break;
         case 1:
-            result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, g_C480, g_C47E, g_C47C);
+            result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
             break;
         default:
             result = 1;
         }
     } else {
-        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, g_C480, g_C47E, g_C47C);
+        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
     }
     if (result == 0) {
         FUN_7AAAE(2);

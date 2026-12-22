@@ -635,7 +635,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
     }
     flags2 = unit_list[p->unit_idx].mutations;
-    if ((combat_wide_enchantments[0x0E] == 1 && p->owner == g_C586) || (combat_wide_enchantments[0x0F] == 1 && p->owner == g_C584)) {
+    if ((combat_wide_enchantments[0x0E] == 1 && p->owner == combat_attacker) || (combat_wide_enchantments[0x0F] == 1 && p->owner == combat_defender)) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
         p->resistance = p->resistance + 1;
@@ -648,7 +648,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         p->resistance_bonus = p->resistance_bonus + 2;
         p->defense = p->defense + 2;
         p->defense_bonus = p->defense_bonus + 2;
-    } else if ((combat_wide_enchantments[0x0C] == 1 && p->owner == g_C586) || (combat_wide_enchantments[0x0D] == 1 && p->owner == g_C584)) {
+    } else if ((combat_wide_enchantments[0x0C] == 1 && p->owner == combat_attacker) || (combat_wide_enchantments[0x0D] == 1 && p->owner == combat_defender)) {
         p->to_hit = p->to_hit + 1;
         p->to_block = p->to_block + 1;
         p->resistance = p->resistance + 1;
@@ -707,7 +707,7 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
     }
     flags = unit_list[p->unit_idx].enchantments | p->combat_enchantments;
-    if (((combat_wide_enchantments[0x0A] != 0 && p->owner == g_C586) || (combat_wide_enchantments[0x0B] != 0 && p->owner != g_C586))
+    if (((combat_wide_enchantments[0x0A] != 0 && p->owner == combat_attacker) || (combat_wide_enchantments[0x0B] != 0 && p->owner != combat_attacker))
         && !(p->abilities & 1) && !(flags & 0x100000L)) {
         if (p->melee > 0) {
             p->melee = p->melee + 1;
@@ -719,11 +719,11 @@ void far FUN_8FF09(struct Battle_Unit far *p)
         }
         if (p->weapon_quality == 0) p->weapon_quality = 1;
     }
-    if ((combat_wide_enchantments[0x16] != 0 && p->owner == g_C586) || (combat_wide_enchantments[0x17] != 0 && p->owner != g_C586)) {
+    if ((combat_wide_enchantments[0x16] != 0 && p->owner == combat_attacker) || (combat_wide_enchantments[0x17] != 0 && p->owner != combat_attacker)) {
         p->combat_enchantments = p->combat_enchantments | 0x8000L;
     }
     if ((combat_wide_enchantments[4] != 0 || combat_wide_enchantments[5] != 0) && p->race != 0x12) p->to_hit = p->to_hit - 2;
-    if ((combat_wide_enchantments[6] != 0 && p->owner != g_C586) || (combat_wide_enchantments[7] != 0 && p->owner == g_C586)) {
+    if ((combat_wide_enchantments[6] != 0 && p->owner != combat_attacker) || (combat_wide_enchantments[7] != 0 && p->owner == combat_attacker)) {
         p->melee = p->melee - 1;
         p->range = p->range - 1;
         p->resistance = p->resistance - 2;

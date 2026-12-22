@@ -4,7 +4,7 @@
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
    FUN_B90A3: calls FUN_15F2C(0) and FUN_1278A, runs FUN_15C35 FUN_15F16() + 1 times, then draws message_buffer
-   (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments g_C480.
+   (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (FUN_0CA11) and increments combat_x.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
    FUN_B93AB: draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.
@@ -153,7 +153,7 @@ void far FUN_B90A3(void)
     FUN_0C5D5(5, 5, 0, 0);
     ((int (far *)(int, int, char *, int))FUN_0CA11)(0xA0, 0xA0, message_buffer, 2);
     FUN_0CA11(0xA0, 0xB4, "Spell of Mastery");
-    g_C480++;
+    combat_x++;
 }
 
 void far FUN_B9123(int p1)
@@ -183,12 +183,12 @@ void far FUN_B9123(int p1)
         FUN_2467B(spell_music);
     FUN_1E9D3();
     key = FUN_1DCC9(0, 0, 0x13F, 0xC7, "\033", -1);
-    for (g_C480 = 0; g_C480 < 200 && FUN_1FC38() != key; ) {
-        if (g_C480 == 0x11)
+    for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
+        if (combat_x == 0x11)
             FUN_15BC0("spellscr", 0x44);
-        else if (g_C480 == 0x21)
+        else if (combat_x == 0x21)
             FUN_15BC0("spellscr", 0x45);
-        else if (g_C480 == 0x31)
+        else if (combat_x == 0x31)
             FUN_15BC0("spellscr", 0x46);
         FUN_07246();
         FUN_1278A();

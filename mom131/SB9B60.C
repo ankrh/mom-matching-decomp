@@ -2,7 +2,7 @@
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus FUN_98189 / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums FUN_800CA and FUN_7FF43 over fields of the battle_units record of a unit, plus FUN_7FFC2 when FUN_9BB03 holds for it.
- * FUN_BBB4E: for both wizards (g_C586, g_C584) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
+ * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
  * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
  * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
  */
@@ -57,7 +57,7 @@ int far FUN_B9C1D(int player, int spell, int level)
 
     FUN_6D3EE();
     enemies = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {
             enemies++;
         }
@@ -71,7 +71,7 @@ int far FUN_B9C1D(int player, int spell, int level)
     a1C[3] = 20; a28[3] = 15; a34[3] = 20; a40[3] = 15; a4C[3] = 25;
     a1C[4] = 30; a28[4] = 10; a34[4] = 20; a40[4] = 0; a4C[4] = 10;
     a1C[5] = 40; a28[5] = 0; a34[5] = 10; a40[5] = 0; a4C[5] = -10;
-    if (player == g_C586) {
+    if (player == combat_attacker) {
         flags = defender_spell_realms;
         realms = defender_realm_strength;
         bonus = g_9294;
@@ -119,8 +119,8 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 3:
         count = 0;
-        if (player == g_C584) {
-            for (i = 0; i < g_C588; i++) {
+        if (player == combat_defender) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
                     && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x10) == 0
                     && (battle_units[i].movement_flags & 0x80) == 0) {
@@ -135,7 +135,7 @@ int far FUN_B9C1D(int player, int spell, int level)
     case 5:
         score += a40[level];
         count = 0;
-        for (i = 0; i < g_C588 && count == 0; i++) {
+        for (i = 0; i < num_battle_units && count == 0; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && (battle_units[i].movement_flags & 8) != 0) {
                 count = 1;
@@ -146,7 +146,7 @@ int far FUN_B9C1D(int player, int spell, int level)
     case 1:
         count = 0;
         tmp = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && FUN_9BB03(i)) {
                 if (battle_units[i].owner == player) {
                     count += battle_units[i].range * battle_units[i].figures;
@@ -168,9 +168,9 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 11:
-        if (g_C520 != 6) {
+        if (combat_terrain != 6) {
             score += a1C[level];
-            if (player == g_C586 && combat_map->city_walls > 0) {
+            if (player == combat_attacker && combat_map->city_walls > 0) {
                 score += 20;
             }
         } else {
@@ -193,7 +193,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += 35;
         break;
     case 30:
-        if (g_C520 == 6) {
+        if (combat_terrain == 6) {
             score -= 100;
         } else {
             score += a4C[level];
@@ -219,7 +219,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 42:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
@@ -246,7 +246,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -100;
         } else {
             count = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == player
                     && battle_units[i].cost >= 200
                     && (level < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
@@ -261,12 +261,12 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         break;
     case 45:
-        if (g_C520 == 6) {
+        if (combat_terrain == 6) {
             score -= 100;
         } else {
             score += a4C[level];
         }
-        if (((signed char far *)combat_map)[0x157E] > 0 && player == g_C586) {
+        if (((signed char far *)combat_map)[0x157E] > 0 && player == combat_attacker) {
             score = -100;
         }
         break;
@@ -283,7 +283,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 44:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].ranged_attack_type / 10 == 2 && battle_units[i].status == 0
                 && battle_units[i].owner != player) {
                 count += battle_units[i].range;
@@ -296,7 +296,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 56:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if ((battle_units[i].movement_flags & 8) != 0 && battle_units[i].status == 0
                 && battle_units[i].owner != player) {
                 count++;
@@ -322,7 +322,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 74:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && !(battle_units[i].immunities & 8)) {
                 count++;
@@ -361,7 +361,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 73:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && battle_units[i].race >= 15) {
                 count++;
@@ -377,7 +377,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 62:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && !(battle_units[i].immunities & 8)) {
                 count++;
@@ -398,7 +398,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 94:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
@@ -415,7 +415,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         score += a1C[level];
         break;
     case 82:
-        if (player == g_C586 && combat_map->city_walls > 0) {
+        if (player == combat_attacker && combat_map->city_walls > 0) {
             score += 20;
         } else {
             score -= 100;
@@ -426,7 +426,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 96:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && battle_units[i].figures > count) {
                 count = battle_units[i].figures;
@@ -439,8 +439,8 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 87:
         count = 0;
-        if (player == g_C584) {
-            for (i = 0; i < g_C588; i++) {
+        if (player == combat_defender) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
                     && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x10) == 0
                     && (battle_units[i].movement_flags & 0x80) == 0) {
@@ -453,7 +453,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         break;
     case 90:
-        if (g_C520 == 6) {
+        if (combat_terrain == 6) {
             score -= 100;
         } else {
             score += a4C[level];
@@ -464,7 +464,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 86:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
@@ -486,7 +486,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 102:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && battle_units[i].race < 15) {
                 count++;
@@ -518,7 +518,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 108:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].race == 0x12) {
                 if (battle_units[i].owner == player) {
                     count++;
@@ -536,7 +536,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 124:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && ((battle_units[i].combat_enchantments & 0x80000000L)
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x80000000L)
@@ -571,7 +571,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 128:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0
                 && ((battle_units[i].owner == player && battle_units[i].race == 0x13)
                     || (battle_units[i].owner != player && battle_units[i].race == 0x14))) {
@@ -600,7 +600,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 140:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player) {
                 count++;
             }
@@ -614,7 +614,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 149:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && (battle_units[i].figures > battle_units[i].max_figures || battle_units[i].front_figure_damage > 0)) {
                 count++;
@@ -628,7 +628,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 137:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && battle_units[i].owner == player
                 && battle_units[i].race < 15 && battle_units[i].status != 6
                 && unit_list[battle_units[i].unit_idx].plane != 9) {
@@ -646,7 +646,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 150:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && FUN_9900D(battle_units[i], 3) - 2 < 10
                 && battle_units[i].race >= 15) {
@@ -664,7 +664,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 151:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player) {
                 count++;
             }
@@ -693,7 +693,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 169:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0
                 && ((battle_units[i].owner == player && battle_units[i].race == 0x14)
                     || (battle_units[i].owner != player && battle_units[i].race == 0x13))) {
@@ -708,7 +708,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 174:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player) {
                 count++;
             }
@@ -726,14 +726,14 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 170:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && (battle_units[i].mana > 0 || battle_units[i].ranged_attack_type / 10 == 3)) {
                 count += battle_units[i].figures;
             }
         }
         if (count > 0) {
-            score += 10 - g_C51C * 2;
+            score += 10 - combat_turn * 2;
         } else {
             score = -100;
         }
@@ -744,7 +744,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 168:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && FUN_9900D(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & 0x40)) {
@@ -760,8 +760,8 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 178:
         count = 0;
-        if (player == g_C584) {
-            for (i = 0; i < g_C588; i++) {
+        if (player == combat_defender) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
                     && FUN_9BB03(i)) {
                     count += battle_units[i].range;
@@ -777,7 +777,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 182:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && FUN_9900D(battle_units[i], 4) + 1 < 10
                 && !(battle_units[i].immunities & 0x40)) {
@@ -796,7 +796,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 194:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
                 && FUN_9900D(battle_units[i], 4) - 2 < 10
                 && !(battle_units[i].immunities & 0x40)) {
@@ -812,7 +812,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 195:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && battle_units[i].status != 6
                 && battle_units[i].race != 0x14
                 && unit_list[battle_units[i].unit_idx].hero_idx == -1
@@ -823,7 +823,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         break;
     case 202:
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && (battle_units[i].combat_spells & (int)0x97FF) > 0) {
                 count++;
@@ -845,7 +845,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         count = 0;
         score = 0;
         tmp = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (!(battle_units[i].combat_enchantments & 0x8000L) && !(battle_units[i].item_enchantments & 0x8000L)
                 && !(battle_units[i].abilities & 0x40)
                 && !(unit_list[battle_units[i].unit_idx].enchantments & 0x8000L)
@@ -870,7 +870,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         if (tmp == 0) {
             score += 150;
         }
-        if (player == g_C586) {
+        if (player == combat_attacker) {
             tmp = 1;
         } else {
             tmp = 0;
@@ -894,7 +894,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -100;
         } else {
             count = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == player
                     && unit_list[battle_units[i].unit_idx].hero_idx > -1
                     && (level < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
@@ -941,8 +941,8 @@ void far FUN_BBB4E(void)
     int i;
     int type;
 
-    percent = FUN_84EAD(g_C586);
-    FUN_BC1C9(g_C586 + 20, list, percent);
+    percent = FUN_84EAD(combat_attacker);
+    FUN_BC1C9(combat_attacker + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
         type = spell_data[list[i]].type;
         if (type == 4 || type == 0x16 || type == 0xC || type == 0xD || type == 0x10
@@ -950,8 +950,8 @@ void far FUN_BBB4E(void)
             attacker_spell_realms = attacker_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
-    percent = FUN_84EAD(g_C584);
-    FUN_BC1C9(g_C584 + 20, list, percent);
+    percent = FUN_84EAD(combat_defender);
+    FUN_BC1C9(combat_defender + 20, list, percent);
     for (i = 0; i < g_C926; i++) {
         type = spell_data[list[i]].type;
         if (type == 4 || type == 0xC || type == 0x16 || type == 0xD || type == 0x10
@@ -959,8 +959,8 @@ void far FUN_BBB4E(void)
             defender_spell_realms = defender_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
-    FUN_BBCCC(g_C586, attacker_realm_strength);
-    FUN_BBCCC(g_C584, defender_realm_strength);
+    FUN_BBCCC(combat_attacker, attacker_realm_strength);
+    FUN_BBCCC(combat_defender, defender_realm_strength);
 }
 void far FUN_BBCCC(int player, int *shares)
 {
@@ -972,7 +972,7 @@ void far FUN_BBCCC(int player, int *shares)
     for (i = 0; i < 5; i++) {
         shares[i] = 0;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player) {
             continue;
         }

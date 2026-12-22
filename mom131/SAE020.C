@@ -13,7 +13,7 @@
  *   combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.
  * FUN_AE73A: builds in message_buffer a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
- *   or, when g_C432 is set, for 30 frames.
+ *   or, when auto_combat is set, for 30 frames.
  * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
  * FUN_AEAD6: calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating
  *   set, plays one frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
@@ -32,11 +32,11 @@
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index num_vortexes and increments num_vortexes.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
  *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
- * FUN_AF8BF: unless vortexes[index].f_0A or g_C432 is set, adds a map click field and redraws via FUN_AF74B
+ * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
  * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
- * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to g_C418 inside (5-8, 10-13),
+ * FUN_AFBDC: animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13),
  *   then hits each unit on (x, y) with FUN_87389 and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).
  * FUN_AFE51: picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0,
  *   plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.
@@ -103,7 +103,7 @@ void far FUN_AE126(int player)
     }
     FUN_07CC2(screen_space);
     big = FUN_B1A03(0xB6);
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
@@ -167,7 +167,7 @@ void far FUN_AE3E9(int player)
     tries = 0;
     while (count > 0 && tries < 30) {
         tries++;
-        unit = FUN_0FFA8(g_C588) - 1;
+        unit = FUN_0FFA8(num_battle_units) - 1;
         flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
         if (battle_units[unit].owner == player) continue;
         if (battle_units[unit].status != 0) continue;
@@ -330,7 +330,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
     FUN_08211(name, 0, &spell_data[item]);
     strcat(message_buffer, name);
     strcat(message_buffer, " spell to fizzle.");
-    if (g_C432 == 0) {
+    if (auto_combat == 0) {
         FUN_CF622(message_buffer);
     } else {
         FUN_07215();
@@ -523,7 +523,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     old_y = battle_units[unit].y;
     FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         sound = FUN_08283("soundfx", 11, world_data_space);
         FUN_2467B(sound);
     }
@@ -582,7 +582,7 @@ void far FUN_AF07F(int unit, int x, int y)
     old_y = battle_units[unit].y;
     FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         sound = FUN_08283("soundfx", 12, world_data_space);
         FUN_2467B(sound);
     }
@@ -651,12 +651,12 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     tile_spell_animating = 1;
     FUN_07CC2(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         spell_sound = FUN_08283("SOUNDFX", 0x6B, world_data_space);
     } else {
         spell_sound = -1;
     }
-    if (battle_units[unit].owner == g_C586) {
+    if (battle_units[unit].owner == combat_attacker) {
         battle_units[unit].facing_x = 8;
     } else {
         battle_units[unit].facing_x = 14;
@@ -797,11 +797,11 @@ void far FUN_AF8BF(int index)
     int my;
     int ty;
 
-    if (vortexes[index].owner == 0 && g_C432 == 0) {
+    if (vortexes[index].owner == 0 && auto_combat == 0) {
         FUN_1E9D3();
         field = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
         done = 0;
-        g_C582 = -1;
+        active_battle_unit = -1;
         while (done == 0) {
             FUN_07246();
             key = FUN_1FC38();
@@ -839,7 +839,7 @@ void far FUN_AFA31(void)
     int tries;
 
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         FUN_07CC2(world_data_space);
         spell_sound = FUN_08283("soundfx", 7, world_data_space);
         FUN_07CF0(world_data_space);
@@ -893,12 +893,12 @@ void far FUN_AFBDC(int index, int x, int y)
     vortexes[index].x = x;
     vortexes[index].y = y;
     if (x >= 5 && x <= 8 && y >= 10 && y <= 13) {
-        g_C418 += 5;
+        collateral_damage += 5;
     }
     vortexes[index].prev_x = old_x;
     vortexes[index].prev_y = old_y;
     vortexes[index].move_frame = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].x == x && battle_units[i].y == y && !(battle_units[i].immunities & 0x20) &&
             !(flags & 0x40000000L)) {
@@ -939,7 +939,7 @@ int far FUN_AFE51(int unit, int animate)
     }
     FUN_127E3();
     FUN_1291A();
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {
             delays[i] = FUN_0FFA8(5) - 1;
             xs[i] = battle_units[i].x;
@@ -963,7 +963,7 @@ int far FUN_AFE51(int unit, int animate)
     pics[5] = FUN_08283("cmbtfx", 3, screen_space);
     pics[6] = pics[2];
     pics[7] = FUN_08283("cmbtfx", 4, screen_space);
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         actions[i] = FUN_0FFA8(8) - 1;
         frames = FUN_13DBE(pics[actions[i]]);
         if (frames > longest) {
@@ -997,7 +997,7 @@ int far FUN_AFE51(int unit, int animate)
             pics[7] = FUN_08283("cmbtfx", 4, screen_space);
         }
         FUN_1295D();
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (delays[i] > -1) {
                 FUN_DB8CE(xs[i], ys[i], 4, 4, &x, &y);
                 if (actions[i] == 2 || actions[i] == 3 || actions[i] == 6) {
@@ -1026,7 +1026,7 @@ void far FUN_B02BC(int player, int *actions)
     int result;
     int i;
 
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player) continue;
         if (battle_units[i].status != 0) continue;
         switch (actions[i]) {

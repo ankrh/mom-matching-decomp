@@ -64,7 +64,7 @@ void far FUN_A90F0(int c, int d)
     side = c > 19 ? c - 20 : battle_units[i].owner;
     count = 0;
     FUN_127E3();
-    other = side == g_C586 ? (k = 1, g_C584) : (k = 0, g_C586);
+    other = side == combat_attacker ? (k = 1, combat_defender) : (k = 0, combat_attacker);
 
     if (other != 5) {
         for (i = 0; i < 30; i += 2) {
@@ -74,7 +74,7 @@ void far FUN_A90F0(int c, int d)
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     if (i == 22) {
-                        for (j = 0; j < g_C588; j++) {
+                        for (j = 0; j < num_battle_units; j++) {
                             if (battle_units[j].owner == other) {
                                 battle_units[j].combat_enchantments = battle_units[j].combat_enchantments ^ 0x8000L;
                             }
@@ -102,8 +102,8 @@ void far FUN_A90F0(int c, int d)
 
     for (i = 0; i < 30; i++) {
         if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].owner == side &&
-            magic_nodes[i].x == g_C480 && magic_nodes[i].y == g_C47E &&
-            magic_nodes[i].plane == g_C47C) {
+            magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
+            magic_nodes[i].plane == combat_plane) {
             chance = FUN_B207C(spell_data[186].cost, -1, spell_data[186].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
@@ -156,7 +156,7 @@ void far FUN_A90F0(int c, int d)
     }
 
     count = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             FUN_A9746(battle_units[i].x, battle_units[i].y, c, d, &count);
         }
@@ -226,7 +226,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     FUN_127E3();
 
     side = c > 19 ? c - 20 : battle_units[u].owner;
-    other = side == g_C586 ? g_C584 : g_C586;
+    other = side == combat_attacker ? combat_defender : combat_attacker;
 
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x != x) continue;
@@ -240,7 +240,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         }
     }
 
-    for (u = 0; u < g_C588; u++) {
+    for (u = 0; u < num_battle_units; u++) {
         if (battle_units[u].x != x) continue;
         if (battle_units[u].y != y) continue;
         if (battle_units[u].owner != side) {
@@ -284,7 +284,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 }
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
-                    if (other == g_C586) {
+                    if (other == combat_attacker) {
                         if (combat_wide_enchantments[0x16] > 0 && mask == 0x8000L) continue;
                     } else {
                         if (combat_wide_enchantments[0x17] > 0 && mask == 0x8000L) continue;
@@ -346,10 +346,10 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     FUN_07CC2(screen_space);
-                    if (battle_units[u].owner == g_C586) {
-                        battle_units[u].owner = g_C584;
+                    if (battle_units[u].owner == combat_attacker) {
+                        battle_units[u].owner = combat_defender;
                     } else {
-                        battle_units[u].owner = g_C586;
+                        battle_units[u].owner = combat_attacker;
                     }
                     pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
@@ -411,7 +411,7 @@ void far FUN_AA5F3(int x, int y)
     int i;
     int j;
 
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         for (j = 0; j < 3; j++) {
             args[j] = 0;
         }
@@ -454,7 +454,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 FUN_AAA4A(side);
             }
             if (spell == 0x95 && (frames + 4) / 2 == frame) {
-                for (i = 0; i < g_C588; i++) {
+                for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                         battle_units[i].race != 20) {
                         FUN_7FCBA(i, 5, 0);
@@ -470,7 +470,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         if (spell_sound != -1) {
             FUN_2467B(spell_sound);
         }
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (((battle_units[i].owner != side && spell != 0x95) ||
                  (battle_units[i].owner == side && spell == 0x95)) && battle_units[i].status == 0) {
                 delay[i] = FUN_0FFA8(5) - 1;
@@ -491,7 +491,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     FUN_AAA4A(side);
                 }
                 if (spell == 0x95) {
-                    for (i = 0; i < g_C588; i++) {
+                    for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                             battle_units[i].race != 20) {
                             FUN_7FCBA(i, 5, 0);
@@ -501,7 +501,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             }
             FUN_767A0();
             FUN_88174(d, spell);
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (delay[i] > -1) {
                     FUN_DB8CE(battle_units[i].x, battle_units[i].y, 4, 4, &x, &y);
                     if (big == 0) {
@@ -532,7 +532,7 @@ void far FUN_AAA4A(int side)
     unsigned long flags;
     int i;
 
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
             !(flags & 0x40000000L)) {
@@ -553,7 +553,7 @@ void far FUN_AAB2B(int side)
     args[0] = 0;
     args[1] = 0;
     args[2] = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
             !(flags & 0x4000L) && battle_units[i].race >= 15) {
@@ -583,7 +583,7 @@ void far FUN_AACBE(int side)
     args[0] = 0;
     args[1] = 0;
     args[2] = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
             !(battle_units[i].immunities & 0x40)) {
@@ -697,7 +697,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
     FUN_127E3();
     FUN_1291A();
     count = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status > 0 && battle_units[i].owner == side && battle_units[i].race < 15 &&
             battle_units[i].status != 6 && unit_list[battle_units[i].unit_idx].plane != 9) {
             units[count] = i;
@@ -723,13 +723,13 @@ void far FUN_AB04D(int side, int c, int x, int y)
     if (choice != -1) {
         if (side != 0) {
             do {
-                if (side == g_C586) {
+                if (side == combat_attacker) {
                     x = 14 - FUN_0FFA8(3);
                 } else {
                     x = FUN_0FFA8(3) + 7;
                 }
                 y = FUN_0FFA8(3) + 8;
-            } while (g_C524[y][x] >= 0);
+            } while (combat_grid[y][x] >= 0);
         }
         u = units[choice];
         if (battle_units[u].max_figures > 1) {
@@ -779,7 +779,7 @@ void far FUN_AB474(int side, int c)
     FUN_06DC3();
     FUN_127E3();
     FUN_1291A();
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 20 &&
             (!(battle_units[i].immunities & 0x20) || battle_units[i].owner == side) &&
             unit_list[battle_units[i].unit_idx].hero_idx == -1 && unit_list[battle_units[i].unit_idx].plane != 9) {
@@ -797,13 +797,13 @@ void far FUN_AB474(int side, int c)
         return;
     }
     do {
-        if (side == g_C586) {
+        if (side == combat_attacker) {
             x = 14 - FUN_0FFA8(3);
         } else {
             x = FUN_0FFA8(3) + 7;
         }
         y = FUN_0FFA8(3) + 8;
-    } while (g_C524[y][x] >= 0);
+    } while (combat_grid[y][x] >= 0);
     u = units[choice];
     battle_units[u].owner = side;
     battle_units[u].figures = battle_units[u].max_figures;

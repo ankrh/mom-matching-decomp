@@ -754,7 +754,7 @@ extern char *hall_of_fame_race_names[];
 extern int grasslands_terrains[];
 extern int forest_terrains[];
 extern int desert_terrains[];
-extern int g_50AC[][2];
+extern int combat_enchantment_icon_table[][2];
 extern char crusade_name[];
 extern char holy_arms_name[];
 extern char charm_of_life_name[];
@@ -2964,16 +2964,16 @@ extern int wizard_music_1, wizard_music_2, cur_music_mode, portrait_appear_image
 extern char g_C3CE[];
 extern int *left_relation_images, *right_relation_images, reply_spell, reply_gold, war_target;
 /* S6B110.C */
-extern int g_C58A, g_C588, g_C586, g_C584, g_C582, g_C580, g_C57E, g_C57C, g_C57A, g_C578, g_C576;
-extern int g_C550[];
-extern signed char *g_C524[];
+extern int mouse_battle_unit, num_battle_units, combat_attacker, combat_defender, active_battle_unit, combat_spell_button, combat_wait_button, combat_done_button, combat_auto_button, combat_flee_button, combat_info_button;
+extern int figure_pictures[];
+extern signed char *combat_grid[];
 extern struct Mouse_Region *combat_mouse_region;
-extern int g_C520,g_C51E, g_C51C, g_C4FE[], g_C4C2[][2], g_C486[][2], g_C484, g_C482;
-extern int g_C480, g_C47E, g_C47C, g_C45E[], g_C440[], g_C43E, g_C43C, g_C43A, g_C438, g_C436;
-extern int g_C434, g_C432, g_C430, g_C42E, g_C42C, g_C42A, g_C428, g_C426, g_C424, g_C422, g_C420;
-extern int g_C41E, g_C41C, g_C41A, g_C418;
-extern char g_C40A[];
-extern int g_C408, g_C406;
+extern int combat_terrain,no_unit_can_move, combat_turn, combat_enchantment_icons[], attacker_enchantment_icons[][2], defender_enchantment_icons[][2], num_defender_enchantment_icons, num_attacker_enchantment_icons;
+extern int combat_x, combat_y, combat_plane, attacker_enchantment_controls[], defender_enchantment_controls[], combat_opponent, first_attacker_enchantment_icon, first_defender_enchantment_icon, wizard_can_cast, human_side;
+extern int computer_side, auto_combat, computer_side_moved, combat_spell_button_disabled, combat_wait_button_disabled, combat_done_button_disabled, g_C428, combat_flee_button_disabled, combat_info_button_disabled, combat_cancel_button, attacker_sees_invisible;
+extern int defender_sees_invisible, combat_music, silent_sound, collateral_damage;
+extern char combat_city_name[];
+extern int wizard_city_combat, units_immobilized;
 /* S6E000.C */
 extern int conquest_lab_picture, conquest_conqueror_picture, conquest_front_picture, conquest_back_picture, conquest_effect_animation, conquest_defeated_animation, scene_frame, conquest_sound, conquest_defeated, conquest_conqueror, win_overlay_picture;
 extern int ending_wizard_picture, defeat_frame_idx, defeat_scaled_picture, active_unit_attack_icons[], sorcery_node_aura_picture, dispels_non_sorcery_picture, nature_node_aura_picture, dispels_non_nature_picture, zombie_mastery_picture, cloud_of_darkness_picture, eternal_night_picture;

@@ -4,7 +4,7 @@
  * FUN_736A0 gathers a player's units at a lair and resolves their attack on it.
  * FUN_73718 gathers the human player's units at a unit's location and resolves their attack on another unit's owner.
  * FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and f_4AA to FUN_0FFA8(10) + 15.
- * FUN_73838 temporarily centers the view on g_C480, g_C47E, g_C47C, updates the display, and restores the previous coordinates.
+ * FUN_73838 temporarily centers the view on combat_x, combat_y, combat_plane, updates the display, and restores the previous coordinates.
  */
 #include "MOM.H"
 int far FUN_72D60(int p1, int p2, int count, int *units)
@@ -58,29 +58,29 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     }
     switch (combat_target_type) {
     case 0:
-        g_C480 = unit_list[defender].x;
-        g_C47E = unit_list[defender].y;
-        g_C47C = unit_list[defender].plane;
+        combat_x = unit_list[defender].x;
+        combat_y = unit_list[defender].y;
+        combat_plane = unit_list[defender].plane;
         defender = unit_list[defender].owner;
         break;
     case 1:
         wizard_records[5].banner = 5;
-        g_C480 = city_list[combat_target_idx].x;
-        g_C47E = city_list[combat_target_idx].y;
-        g_C47C = city_list[combat_target_idx].plane;
+        combat_x = city_list[combat_target_idx].x;
+        combat_y = city_list[combat_target_idx].y;
+        combat_plane = city_list[combat_target_idx].plane;
         stacks = 0;
         for (i = 0; i < unit_count; i++) {
-            if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E &&
-                unit_list[i].plane == g_C47C && unit_list[i].owner == defender)
+            if (unit_list[i].x == combat_x && unit_list[i].y == combat_y &&
+                unit_list[i].plane == combat_plane && unit_list[i].owner == defender)
                 stacks++;
         }
         break;
     case 5:
         wizard_records[5].banner = 5;
         FUN_734F2(combat_target_idx);
-        g_C480 = lair_sites[combat_target_idx].x;
-        g_C47E = lair_sites[combat_target_idx].y;
-        g_C47C = lair_sites[combat_target_idx].plane;
+        combat_x = lair_sites[combat_target_idx].x;
+        combat_y = lair_sites[combat_target_idx].y;
+        combat_plane = lair_sites[combat_target_idx].plane;
         break;
     }
     if (attacker < 5 && defender < 5 && (combat_target_type == 1 || combat_target_type == 0) &&
@@ -111,11 +111,11 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         FUN_9F3E7(count, units);
     } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
         FUN_24A57();
-        result = FUN_6B110(attacker, defender, units, count, g_C480, g_C47E, g_C47C, (int)&l8,
+        result = FUN_6B110(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
             (int)buf);
         FUN_45064();
     } else {
-        result = FUN_7E9E9(units, count, g_C480, g_C47E, g_C47C, (int)&l8, (int)buf);
+        result = FUN_7E9E9(units, count, combat_x, combat_y, combat_plane, (int)&l8, (int)buf);
         l8 = 0;
     }
     if (result == 1) {
@@ -124,15 +124,15 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
                 unit_list[units[i]].owner = attacker;
                 unit_list[units[i]].finished = 1;
             } else {
-                unit_list[units[i]].x = g_C480;
-                unit_list[units[i]].y = g_C47E;
-                unit_list[units[i]].plane = g_C47C;
+                unit_list[units[i]].x = combat_x;
+                unit_list[units[i]].y = combat_y;
+                unit_list[units[i]].plane = combat_plane;
             }
         }
         found_items_at_square = 1;
-        found_items_x = g_C480;
-        found_items_y = g_C47E;
-        found_items_plane = g_C47C;
+        found_items_x = combat_x;
+        found_items_y = combat_y;
+        found_items_plane = combat_plane;
         FUN_7DAF0(attacker, l8, buf);
         found_items_at_square = 0;
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
@@ -264,14 +264,14 @@ void far FUN_73838(void)
     int oldx, oldy, x, y;
     oldx = map_view_x;
     oldy = map_view_y;
-    FUN_489B8(&x, &y, g_C480, g_C47E, g_C47C);
+    FUN_489B8(&x, &y, combat_x, combat_y, combat_plane);
     map_view_x = x;
     map_view_y = y;
     FUN_4E310();
-    FUN_4DCE7(x, y, g_C47C);
+    FUN_4DCE7(x, y, combat_plane);
     FUN_D24E0();
     FUN_4A5FE();
-    FUN_4948F(&x, &y, g_C47C, x, y, human_player);
+    FUN_4948F(&x, &y, combat_plane, x, y, human_player);
     FUN_06DC3();
     FUN_127E3();
     FUN_D24E0();

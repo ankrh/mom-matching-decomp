@@ -1,17 +1,17 @@
 /*
-   FUN_7B750: counts the units still in play on the g_C586 and g_C584 sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
+   FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
    FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to FUN_173E7 for entries 0xD6-0xDA of work_picture_buf.
-   FUN_7B8ED: if the side it is given is g_C58A, passes 0xC6 to FUN_173E7 for entry 1 of work_picture_buf.
+   FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to FUN_173E7 for entry 1 of work_picture_buf.
    FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(work_picture_buf, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
-   FUN_7BDA0: sets g_C420 if any unit still in play on the g_C586 side has bit 8 of its f_18 flags set, and g_C41E if one on the g_C584 side does.
-   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is g_C584 with g_C420 set, g_C586 with g_C41E set, or g_C436, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
+   FUN_7BDA0: sets attacker_sees_invisible if any unit still in play on the combat_attacker side has bit 8 of its f_18 flags set, and defender_sees_invisible if one on the combat_defender side does.
+   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is combat_defender with attacker_sees_invisible set, combat_attacker with defender_sees_invisible set, or human_side, or when FUN_9B50C gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7BFC0: sets the unit's field at 0x60 to 1 if bit 0x40 of its word at 0x22 is set and to 3 if bit 0x80, 0x100 or 0x200 is, then returns 0-6 for the first of bits 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x400 set, 7 for bit 0x1000 with a positive byte at 0x33, or -1.
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to FUN_762FB(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
    FUN_7C1EE: returns -1 unless the unit's byte at 0x00 is positive; then maps its byte at 0x27 to 3 for 2, 2 for 3, 4 for 4, and 0 for anything else.
    FUN_7C256: returns -1 unless the unit's byte at 0x02 is in the tens 10-39; then maps it to 6 for 10, 11, 21 and 22, to 1 for 30-38, and to 5 for anything else (its switch also maps 100 to 8 and 101-103 to 7, which the tens test never lets through).
-   FUN_7C326: unless g_C58A is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
+   FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that FUN_7C1EE and FUN_7C256 pick, the f_07 byte, an icon for FUN_75B58's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
  */
 #include "MOM.H"
 
@@ -23,15 +23,15 @@ int far FUN_7B750(void)
 
     n1 = 0;
     n2 = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
-            if (battle_units[i].owner == g_C586) {
+            if (battle_units[i].owner == combat_attacker) {
                 if (battle_units[i].confusion == 2) {
                     n2++;
                 } else {
                     n1++;
                 }
-            } else if (battle_units[i].owner == g_C584) {
+            } else if (battle_units[i].owner == combat_defender) {
                 if (battle_units[i].confusion == 2) {
                     n1++;
                 } else {
@@ -41,17 +41,17 @@ int far FUN_7B750(void)
         }
     }
     if (n1 == 0) {
-        return g_C584;
+        return combat_defender;
     }
     if (n2 == 0) {
-        return g_C586;
+        return combat_attacker;
     }
-    if (g_C51C > 50) {
-        return g_C584;
+    if (combat_turn > 50) {
+        return combat_defender;
     }
-    if (g_C434 != 5 && g_C408 == 0 && g_C51C > 1 && FUN_9F7B8(g_C434) == 1) {
-        for (i = 0; i < g_C588; i++) {
-            if (battle_units[i].owner == g_C434) {
+    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 && FUN_9F7B8(computer_side) == 1) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == computer_side) {
                 battle_units[i].action = 150;
                 if (battle_units[i].status == 0) {
                     battle_units[i].status = 2;
@@ -59,7 +59,7 @@ int far FUN_7B750(void)
             }
         }
         opponent_fled = 1;
-        return g_C436;
+        return human_side;
     }
     return -1;
 }
@@ -77,7 +77,7 @@ void far FUN_7B8A0(int player)
 
 void far FUN_7B8ED(int side)
 {
-    if (g_C58A == side) {
+    if (mouse_battle_unit == side) {
         FUN_173E7(work_picture_buf, 1, 0xC6);
     }
 }
@@ -204,17 +204,17 @@ void far FUN_7BDA0(void)
 {
     int i;
 
-    g_C420 = 0;
-    g_C41E = 0;
-    for (i = 0; i < g_C588; i++) {
+    attacker_sees_invisible = 0;
+    defender_sees_invisible = 0;
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
-            if (battle_units[i].owner == g_C586) {
+            if (battle_units[i].owner == combat_attacker) {
                 if ((battle_units[i].immunities & 8) != 0) {
-                    g_C420 = 1;
+                    attacker_sees_invisible = 1;
                 }
-            } else if (battle_units[i].owner == g_C584) {
+            } else if (battle_units[i].owner == combat_defender) {
                 if ((battle_units[i].immunities & 8) != 0) {
-                    g_C41E = 1;
+                    defender_sees_invisible = 1;
                 }
             }
         }
@@ -234,21 +234,21 @@ void far FUN_7BE3B(int unit)
     found = 1;
     if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
         found = 0;
-        if (side == g_C584 && g_C420 == 1) {
+        if (side == combat_defender && attacker_sees_invisible == 1) {
             found = 1;
             battle_units[unit].picture_effect = 4;
         }
-        if (side == g_C586 && g_C41E == 1) {
+        if (side == combat_attacker && defender_sees_invisible == 1) {
             found = 1;
             battle_units[unit].picture_effect = 4;
         }
-        if (side == g_C436) {
+        if (side == human_side) {
             found = 1;
             battle_units[unit].picture_effect = 4;
         }
         if (found == 0) {
             battle_units[unit].picture_effect = 5;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != side) {
                     r = FUN_9B50C(unit, i);
                     if (r < 2) {
@@ -408,10 +408,10 @@ void far FUN_7C326(void)
     int v1;
     int v2;
 
-    if (g_C58A == -1) {
+    if (mouse_battle_unit == -1) {
         return;
     }
-    if (g_C58A >= 36) {
+    if (mouse_battle_unit >= 36) {
         return;
     }
     x1 = 0xFA;
@@ -429,7 +429,7 @@ void far FUN_7C326(void)
     FUN_0C54E(0, 0xF, 0, 0);
     FUN_0C701(0xB6);
     FUN_0C62F(2);
-    type = battle_units[g_C58A].unit_idx;
+    type = battle_units[mouse_battle_unit].unit_idx;
     owner = unit_list[type].owner;
     n = unit_list[type].hero_idx;
     kind = unit_list[type].unit_type;
@@ -439,24 +439,24 @@ void far FUN_7C326(void)
         strcpy(text_buf, unit_types[kind].name);
     }
     FUN_0CA11(x1 + (x2 - x1) / 2, y1 + 2, text_buf);
-    n = FUN_7C1EE(g_C58A);
+    n = FUN_7C1EE(mouse_battle_unit);
     if (n != -1) {
-        j = battle_units[g_C58A].melee;
+        j = battle_units[mouse_battle_unit].melee;
         FUN_0CA4C(x1 + 9, y1 + 10, j);
         FUN_13913(x1 + 11, y1 + 8, combat_stat_icons[n]);
     }
-    n = FUN_7C256(g_C58A);
+    n = FUN_7C256(mouse_battle_unit);
     if (n != -1) {
-        j = battle_units[g_C58A].range;
+        j = battle_units[mouse_battle_unit].range;
         FUN_0CA4C(x1 + 9, y1 + 17, j);
         FUN_13913(x1 + 11, y1 + 15, combat_stat_icons[n]);
     }
-    if (battle_units[g_C58A].moves != 0) {
-        FUN_743C3(x1 + 9, y1 + 24, battle_units[g_C58A].moves, 1);
+    if (battle_units[mouse_battle_unit].moves != 0) {
+        FUN_743C3(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves, 1);
     } else {
-        FUN_0CA4C(x1 + 9, y1 + 24, battle_units[g_C58A].moves);
+        FUN_0CA4C(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
     }
-    r = FUN_75B58(g_C58A);
+    r = FUN_75B58(mouse_battle_unit);
     n = 11;
     if (r == 2) {
         n = 12;
@@ -468,18 +468,18 @@ void far FUN_7C326(void)
     FUN_0CC63(x1 + 3, y1 + 32, "Hits");
     FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
     FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
-    FUN_77729(g_C58A, x1 + 19, y1 + 34);
-    v1 = battle_units[g_C58A].defense;
+    FUN_77729(mouse_battle_unit, x1 + 19, y1 + 34);
+    v1 = battle_units[mouse_battle_unit].defense;
     FUN_0CA4C(x1 + 48, y1 + 10, v1);
     FUN_13913(x1 + 50, y1 + 8, combat_stat_icons[9]);
-    v2 = battle_units[g_C58A].resistance;
+    v2 = battle_units[mouse_battle_unit].resistance;
     FUN_0CA4C(x1 + 48, y1 + 17, v2);
     FUN_13913(x1 + 50, y1 + 15, combat_stat_icons[14]);
-    if (battle_units[g_C58A].mana > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].mana);
+    if (battle_units[mouse_battle_unit].mana > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].mana);
         FUN_0CC63(x1 + 51, y1 + 24, "mp");
-    } else if (battle_units[g_C58A].ammo > 0) {
-        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[g_C58A].ammo);
+    } else if (battle_units[mouse_battle_unit].ammo > 0) {
+        FUN_0CA4C(x1 + 48, y1 + 24, battle_units[mouse_battle_unit].ammo);
         FUN_0CC63(x1 + 51, y1 + 24, "ammo");
     }
     if (unit_list[type].level > 0) {

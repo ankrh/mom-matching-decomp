@@ -2,7 +2,7 @@
  * FUN_D5A00: calls FUN_F2B08, then passes its three arguments on to FUN_D89F0.
  * FUN_D5A1B: draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
  *   tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls FUN_D612C.
- * FUN_D612C: draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: g_C550 shape, f_18/f_16 picture
+ * FUN_D612C: draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures shape, f_18/f_16 picture
  *   hit_pictures; 0: f_04 with f_06; 4: FUN_D858D), then 3 (missile_frame)/2, then FUN_DBA32/FUN_DBA68.
  * FUN_D65A6: fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each.
  * FUN_D65CA: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.
@@ -37,7 +37,7 @@
  *   0x12FA/0x4ECF/0xBFF/1.
  * FUN_D85F0: does nothing (an empty routine).
  * FUN_D85F5: for each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does, facing
- *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from g_C550[f_0E], restoring work_picture_buf.
+ *   f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf from figure_pictures[f_0E], restoring work_picture_buf.
  * FUN_D887C: does nothing (an empty routine).
  */
 #include "MOM.H"
@@ -333,7 +333,7 @@ void far FUN_D612C(void)
             if (combat_draw_entries[n].hit_severity != 0) {
                 if (combat_draw_entries[n].hit_frame != 3) {
                     FUN_1530B(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                              g_C550[combat_draw_entries[n].picture]);
+                              figure_pictures[combat_draw_entries[n].picture]);
                     if (combat_draw_entries[n].hit_frame >= 0) {
                         FUN_13D2C(hit_pictures[combat_draw_entries[n].hit_severity], combat_draw_entries[n].hit_frame);
                         dy = 11;
@@ -344,7 +344,7 @@ void far FUN_D612C(void)
                 }
             } else {
                 FUN_1530B(combat_draw_entries[n].x - combat_draw_entries[n].anchor_x, combat_draw_entries[n].y - combat_draw_entries[n].anchor_y,
-                          g_C550[combat_draw_entries[n].picture]);
+                          figure_pictures[combat_draw_entries[n].picture]);
             }
         } else if (combat_draw_entries[n].kind == 0) {
             FUN_13D2C(combat_draw_entries[n].picture, combat_draw_entries[n].frame);
@@ -1247,7 +1247,7 @@ void far FUN_D85F5(void)
     register int dir;
 
     saved = work_picture_buf;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status != 0) {
             continue;
         }
@@ -1304,7 +1304,7 @@ void far FUN_D85F5(void)
         handle = FUN_07D1E(emm_page_frame + offset, 2);
         pictures = FUN_07F20(handle);
         FUN_13D2C(pictures[dir], color);
-        work_picture_buf = g_C550[battle_units[i].figure_pictures_idx];
+        work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
         FUN_13BBB(pictures[dir], work_picture_buf);
         FUN_7B8A0(a);
         FUN_7BD5E(b);

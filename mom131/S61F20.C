@@ -94,9 +94,9 @@ int far FUN_62084(int p1, int p2)
     }
     delay = 100;
     g_6F9A = 0;
-    g_C480 = lair_sites[combat_target_idx].x;
-    g_C47E = lair_sites[combat_target_idx].y;
-    g_C47C = lair_sites[combat_target_idx].plane;
+    combat_x = lair_sites[combat_target_idx].x;
+    combat_y = lair_sites[combat_target_idx].y;
+    combat_plane = lair_sites[combat_target_idx].plane;
     if (result == 1 && (lair_sites[idx].guard1_count & 15) > 0) {
         g_6F9A = 0;
         result = FUN_736A0(idx, player);
@@ -125,9 +125,9 @@ int far FUN_62084(int p1, int p2)
         if (prisoner != -1 && player == human_player) {
             FUN_4D9D7();
             if (FUN_A2144(prisoner, slot, 2) == 1) {
-                unit_list[unit_count - 1].x = g_C480;
-                unit_list[unit_count - 1].y = g_C47E;
-                unit_list[unit_count - 1].plane = g_C47C;
+                unit_list[unit_count - 1].x = combat_x;
+                unit_list[unit_count - 1].y = combat_y;
+                unit_list[unit_count - 1].plane = combat_plane;
             }
             FUN_4D9ED();
         }
@@ -421,7 +421,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     *p5 = -1;
     *p6 = -1;
     if (prisoner > 0) {
-        FUN_453FB(g_C480, g_C47E, g_C47C, player, &count, list);
+        FUN_453FB(combat_x, combat_y, combat_plane, player, &count, list);
         if (count >= 9) {
             prisoner = 0;
             *p6 = -1;

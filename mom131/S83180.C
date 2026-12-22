@@ -9,9 +9,9 @@
    FUN_84DF8(spell): returns the fixed modifier (0, 1 or -1 to -5) for one of twenty listed spells, else 0.
    FUN_84EAD(pl): returns player pl's combat casting cost factor in tenths: 1 for player 5, 5 at distance 0
    from the combat location, else 10 plus 5 per step of 5 past distance 5 (30 on another plane), distance 2 if f_3E is set.
-   FUN_84F81(pl, x, y): returns -1 when g_C520 is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
+   FUN_84F81(pl, x, y): returns -1 when combat_terrain is 6; otherwise scores every square of the 21x22 combat grid (+3-d for
    each eligible enemy of pl, -(3-d) for each of pl's own, within distance 2), stores the best in *x, *y and returns 99, or -1 if no score is above 0.
-   FUN_851E5(pl, x, y): for a player pl other than g_C584, when combat_map->f_1556 is 1, stores the fixed square of the first set
+   FUN_851E5(pl, x, y): for a player pl other than combat_defender, when combat_map->f_1556 is 1, stores the fixed square of the first set
    flag of five in combat_map->f_1558 ((8,13), (8,11), (8,10), (7,13) or (7,10)) in *x, *y and returns 99; else returns -1.
    FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best FUN_BB9DF score (+30 on a flagged combat_map->f_1558
    square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as FUN_851E5, else -1.
@@ -52,7 +52,7 @@ int far FUN_831CB(int unit)
     if (unit == 25)
         return ret;
 
-    if (pl == 0 && g_C432 == 0) {
+    if (pl == 0 && auto_combat == 0) {
         spell = 0;
         flag = 0;
         if (unit < 20) {
@@ -104,7 +104,7 @@ int far FUN_831CB(int unit)
 
     if (spell != 0) {
         if (spell_data[spell].type >= 0x11 && flag == 0) {
-            if (pl == 0 && g_C432 == 0) {
+            if (pl == 0 && auto_combat == 0) {
                 v2 = wizard_records[0].casting_cost_left;
                 v4 = wizard_records[0].casting_spell;
                 wizard_records[0].casting_spell = spell;
@@ -159,12 +159,12 @@ int far FUN_831CB(int unit)
         }
 
         if (spell != 5 || flag != 1) {
-            if (pl == g_C586) {
+            if (pl == combat_attacker) {
                 vc = 0x15;
-                v16 = g_C584;
+                v16 = combat_defender;
             } else {
                 vc = 0x14;
-                v16 = g_C586;
+                v16 = combat_attacker;
             }
             if (combat_wide_enchantments[vc] > 0) {
                 if (FUN_AEA76(combat_wide_enchantments[vc], amt, pl, spell_data[spell].realm)) {
@@ -251,7 +251,7 @@ int far FUN_831CB(int unit)
     if (spell > 0) {
         if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
             spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != 0xc3) {
-            if (pl == 0 && g_C432 == 0) {
+            if (pl == 0 && auto_combat == 0) {
                 va = FUN_85BF7(spell, &vc, &ve);
             } else {
                 va = FUN_80330(spell, pl, &vc, &ve);
@@ -396,12 +396,12 @@ int far FUN_83F12(int unit, int *slot)
                     cost = spell_data[abs(result)].cost;
                 else
                     cost = FUN_9807C(0, abs(result), 1);
-                if (spell_data[abs(result)].type == 0 && g_C520 == 6 &&
+                if (spell_data[abs(result)].type == 0 && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(result)].f_20.w].movement_flags & 8) == 0 &&
                     (unit_types[spell_data[abs(result)].f_20.w].abilities & 0x800) == 0)
                     result = -1;
                 if ((spell_data[abs(result)].type == 2 || abs(result) == 3) &&
-                    (g_C586 == 0 || combat_target_type != 1))
+                    (combat_attacker == 0 || combat_target_type != 1))
                     result = -1;
                 if (cost > casting_limit && (unit > 19 ||
                     item_list[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell != result))
@@ -461,12 +461,12 @@ int far FUN_846C8(int spell)
             FUN_08C3F("message", 0, message_buffer, 0x55, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
-        } else if (g_C480 == wizard_records[0].summoning_circle_x && g_C47E == wizard_records[0].summoning_circle_y && g_C47C == wizard_records[0].summoning_circle_plane) {
+        } else if (combat_x == wizard_records[0].summoning_circle_x && combat_y == wizard_records[0].summoning_circle_y && combat_plane == wizard_records[0].summoning_circle_plane) {
             FUN_08C3F("message", 0, message_buffer, 0x4d, 1, 0x96);
             FUN_CF622(message_buffer);
             ret = 1;
         } else {
-            for (i = 0; i < g_C588 && found == 0; i++)
+            for (i = 0; i < num_battle_units && found == 0; i++)
                 if (battle_units[i].owner == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1)
                     found = 1;
             if (found == 0) {
@@ -478,7 +478,7 @@ int far FUN_846C8(int spell)
     }
     if (spell == 0x7a) {
         found = 0;
-        for (i = 0; i < g_C588 && found == 0; i++)
+        for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && (battle_units[i].race == 0x14 || battle_units[i].race == 0x12))
                 found = 1;
         if (found == 0) {
@@ -490,7 +490,7 @@ int far FUN_846C8(int spell)
     if (spell == 0xc3) {
         found = 0;
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
                 count++;
             if (battle_units[i].status > 0 && battle_units[i].status != 6 && battle_units[i].race != 0x14 &&
@@ -511,7 +511,7 @@ int far FUN_846C8(int spell)
     if (spell == 0x89) {
         found = 0;
         count = 0;
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 0)
                 count++;
             if (battle_units[i].status > 0 && battle_units[i].owner == 0 && battle_units[i].race < 0xf &&
@@ -530,7 +530,7 @@ int far FUN_846C8(int spell)
     }
     if ((spell_data[spell].type == 10 || spell_data[spell].type == 0x15) &&
         spell != 0x96 && spell != 0xc2 && spell != 0x6d && spell != 0x73) {
-        if (g_C586 == 0)
+        if (combat_attacker == 0)
             found = 0;
         else
             found = 1;
@@ -542,7 +542,7 @@ int far FUN_846C8(int spell)
     }
     if (spell_data[spell].type == 0xf) {
         found = 0;
-        for (i = 0; i < g_C588 && found == 0; i++)
+        for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner == 0 && battle_units[i].race < 0xf)
                 found = 1;
         if (found == 0) {
@@ -553,7 +553,7 @@ int far FUN_846C8(int spell)
     }
     if (spell_data[spell].type == 0x10) {
         found = 0;
-        for (i = 0; i < g_C588 && found == 0; i++)
+        for (i = 0; i < num_battle_units && found == 0; i++)
             if (battle_units[i].owner != 0 && battle_units[i].race < 0xf)
                 found = 1;
         if (found == 0) {
@@ -569,7 +569,7 @@ int far FUN_846C8(int spell)
             ret = 1;
         } else {
             count = 0;
-            for (i = 0; i < g_C588; i++)
+            for (i = 0; i < num_battle_units; i++)
                 if (battle_units[i].owner == 0 && battle_units[i].status == 0)
                     count++;
             if (count == 9) {
@@ -614,11 +614,11 @@ int far FUN_84EAD(int pl)
 
     if (pl == 5)
         return 1;
-    if (wizard_fortresses[pl].plane != g_C47C) {
+    if (wizard_fortresses[pl].plane != combat_plane) {
         dist = 30;
     } else {
-        dy = abs(wizard_fortresses[pl].y - g_C47E);
-        d = abs(wizard_fortresses[pl].x - g_C480);
+        dy = abs(wizard_fortresses[pl].y - combat_y);
+        d = abs(wizard_fortresses[pl].x - combat_x);
         if (d > 30)
             d = 60 - d;
         if (d < dy)
@@ -645,12 +645,12 @@ int far FUN_84F81(int pl, int *px, int *py)
 
     ret = -1;
     best = 0;
-    if (g_C520 == 6)
+    if (combat_terrain == 6)
         return -1;
     for (x = 0; x < 21; x++) {
         for (y = 0; y < 22; y++) {
             score = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].owner != pl && battle_units[i].status == 0 &&
                     (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
                     (battle_units[i].movement_flags & 0x10) == 0 && (battle_units[i].abilities & 0x800) == 0) {
@@ -689,7 +689,7 @@ int far FUN_851E5(int pl, int *px, int *py)
     int ret;
 
     ret = -1;
-    if (g_C584 != pl && combat_map->city_walls == 1) {
+    if (combat_defender != pl && combat_map->city_walls == 1) {
         if (combat_map->wall_sections[15][0] == 1) {
             *px = 8;
             *py = 13;
@@ -720,7 +720,7 @@ int far FUN_8528D(int pl, int *px, int *py)
 
     best = 0;
     ret = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner != pl && battle_units[i].status == 0 &&
             (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
@@ -728,7 +728,7 @@ int far FUN_8528D(int pl, int *px, int *py)
             if (FUN_6D74C(i) == 0)
                 continue;
             score = FUN_BB9DF(i);
-            if (g_C584 != pl && combat_map->city_walls == 1 &&
+            if (combat_defender != pl && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
                 combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == 1)
@@ -741,7 +741,7 @@ int far FUN_8528D(int pl, int *px, int *py)
             *py = battle_units[i].y;
         }
     }
-    if (g_C584 != pl && combat_map->city_walls == 1 && ret == -1) {
+    if (combat_defender != pl && combat_map->city_walls == 1 && ret == -1) {
         if (combat_map->wall_sections[15][0] == 1) {
             *px = 8;
             *py = 13;
@@ -772,7 +772,7 @@ int far FUN_854F9(int pl)
 
     best = 0;
     ret = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner == pl && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
             score = FUN_BB9DF(i);
@@ -794,9 +794,9 @@ int far FUN_85606(int pl)
 
     best = 0;
     ret = -1;
-    if (wizard_fortresses[pl].x == g_C480 && wizard_fortresses[pl].y == g_C47E && wizard_fortresses[pl].plane == g_C47C)
+    if (wizard_fortresses[pl].x == combat_x && wizard_fortresses[pl].y == combat_y && wizard_fortresses[pl].plane == combat_plane)
         return ret;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         score = -1;
         if (battle_units[i].owner == pl && battle_units[i].status == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             score = FUN_BB9DF(i);

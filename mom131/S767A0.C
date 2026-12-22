@@ -1,18 +1,18 @@
 /*
-   FUN_767A0: redraws the combat status bar: the two sides' g_C4C2/g_C486 pictures, the
+   FUN_767A0: redraws the combat status bar: the two sides' attacker_enchantment_icons/defender_enchantment_icons pictures, the
               attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's
               name in their colors, then FUN_7724C and the unit box (or "All units are
               immobilized..."), and steps four animation counters.
-   FUN_76D57: draws the unit info box: for unit g_C582 its work_picture_buf figure centered, its stats,
+   FUN_76D57: draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its stats,
               owner's hero name or its unit_types type name, and damage bar; with no unit, the
               empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").
-   FUN_77093: draws six pictures at fixed screen spots, picked by g_C432, the state of unit g_C582
+   FUN_77093: draws six pictures at fixed screen spots, picked by auto_combat, the state of unit active_battle_unit
               and num_combat_effects, and calls FUN_13D2C(picture, 0) on some of them first.
    FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then FUN_84EAD(human_player)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
-   FUN_77379: prints unit g_C582's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
+   FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
               FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by FUN_75B58's state.
-   FUN_774FB: for each of the g_C588 units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
+   FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
    FUN_77729: draws a damage bar for unit `unit` at (x, y) with FUN_0BB1E, its length the
@@ -38,7 +38,7 @@ void far FUN_767A0(void)
     FUN_0B2A7();
     num_combat_effects = FUN_7A36B();
     FUN_77093();
-    if (g_C586 == human_player) {
+    if (combat_attacker == human_player) {
         x = 0xF7;
         row = 9;
     } else {
@@ -53,26 +53,26 @@ void far FUN_767A0(void)
     help_regions[14].help_entry = -1;
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;
-    for (i = 0; i + g_C43C < g_C482 && i < 4; i++) {
-        FUN_13913(x + i * 0x11, 0xB3, g_C4C2[i + g_C43C][0]);
-        help_regions[row + i].help_entry = g_C4C2[i + g_C43C][1];
+    for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++) {
+        FUN_13913(x + i * 0x11, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0]);
+        help_regions[row + i].help_entry = attacker_enchantment_icons[i + first_attacker_enchantment_icon][1];
     }
-    if (g_C584 == human_player) {
+    if (combat_defender == human_player) {
         x = 0xF7;
         row = 9;
     } else {
         x = 8;
         row = 0x0D;
     }
-    for (i = 0; i + g_C43A < g_C484 && i < 4; i++) {
-        FUN_13913(x + i * 0x11, 0xB3, g_C486[i + g_C43A][0]);
-        help_regions[row + i].help_entry = g_C486[i + g_C43A][1];
+    for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++) {
+        FUN_13913(x + i * 0x11, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0]);
+        help_regions[row + i].help_entry = defender_enchantment_icons[i + first_defender_enchantment_icon][1];
     }
     colors[0] = 0xF1;
     side = 0;
-    if (g_C43E == 5) {
-        for (i = 0; i < g_C588; i++) {
-            if (battle_units[i].owner == g_C43E) {
+    if (combat_opponent == 5) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == combat_opponent) {
                 if (unit_types[unit_list[battle_units[i].unit_idx].unit_type].abilities & 1) {
                     side = 1;
                     break;
@@ -85,13 +85,13 @@ void far FUN_767A0(void)
     }
     if (combat_target_type == 0) {
         for (i = 1; i < 5; i++) {
-            colors[i] = banner_font_colors[wizard_records[g_C43E].banner * 4 + i - 1];
+            colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
         }
         FUN_0C6BD(4, colors);
         FUN_0C54E(4, 0x0F, 0, 0);
         FUN_0C62F(0xF1);
-        if (g_C43E != 5) {
-            FUN_0CA11(0x28, 0xA8, wizard_records[g_C43E].name);
+        if (combat_opponent != 5) {
+            FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
         } else {
             do {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
@@ -101,18 +101,18 @@ void far FUN_767A0(void)
         switch (combat_target_type) {
         case 1:
             for (i = 1; i < 5; i++) {
-                colors[i] = banner_font_colors[wizard_records[g_C43E].banner * 4 + i - 1];
+                colors[i] = banner_font_colors[wizard_records[combat_opponent].banner * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
             FUN_0C62F(0xF1);
-            if (g_C43E != 5) {
-                FUN_0CA11(0x28, 0xA8, wizard_records[g_C43E].name);
-            } else if (side != 0 && g_C586 == 5) {
+            if (combat_opponent != 5) {
+                FUN_0CA11(0x28, 0xA8, wizard_records[combat_opponent].name);
+            } else if (side != 0 && combat_attacker == 5) {
                 FUN_0CA11(0x28, 0xA8, side == 1 ? "Monsters" : "Raiders");
             } else {
                 do {
-                    FUN_0CA11(0x28, 0xA8, g_C40A);
+                    FUN_0CA11(0x28, 0xA8, combat_city_name);
                 } while (0);
             }
             break;
@@ -132,7 +132,7 @@ void far FUN_767A0(void)
             }
             text_buf[pos] = text_buf[pos] - 0x20;
             for (i = 1; i < 5; i++) {
-                colors[i] = banner_font_colors[g_C43E * 4 + i - 1];
+                colors[i] = banner_font_colors[combat_opponent * 4 + i - 1];
             }
             FUN_0C6BD(4, colors);
             FUN_0C54E(4, 0x0F, 0, 0);
@@ -153,8 +153,8 @@ void far FUN_767A0(void)
         FUN_7C326();
     }
     FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
-    if (g_C406 == 1 && g_C432 == 0 && g_C582 != -1) {
-        if (battle_units[g_C582].owner != g_C436) {
+    if (units_immobilized == 1 && auto_combat == 0 && active_battle_unit != -1) {
+        if (battle_units[active_battle_unit].owner != human_side) {
             FUN_76D57();
         } else if (combat_turn_started == 1) {
             colors[0] = 0xE3;
@@ -199,13 +199,13 @@ void far FUN_76D57(void)
     int x;
     int y;
 
-    if (g_C582 != -1) {
-        FUN_D7E43(battle_units[g_C582].figure_pictures_idx, 2, battle_units[g_C582].owner, battle_units[g_C582].enchantment_outline, 0);
-        FUN_7B90E(battle_units[g_C582].picture_effect);
-        if (unit_types[unit_list[battle_units[g_C582].unit_idx].unit_type].abilities & 0x40) {
+    if (active_battle_unit != -1) {
+        FUN_D7E43(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
+        FUN_7B90E(battle_units[active_battle_unit].picture_effect);
+        if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
             FUN_15FEC(work_picture_buf, 1);
         }
-        type = battle_units[g_C582].unit_idx;
+        type = battle_units[active_battle_unit].unit_idx;
         kind = unit_list[type].unit_type;
         x = 0x54;
         y = 0xAD;
@@ -230,7 +230,7 @@ void far FUN_76D57(void)
         }
         FUN_0CA11(0x70, 0xA7, text_buf);
         FUN_13913(0x75, 0xC2, damage_bar_picture);
-        FUN_77729(g_C582, 0x76, 0xC3);
+        FUN_77729(active_battle_unit, 0x76, 0xC3);
     } else {
         FUN_13D2C(vortex_picture, 1);
         FUN_13BBB(vortex_picture, work_picture_buf);
@@ -255,38 +255,38 @@ void far FUN_76D57(void)
 }
 void far FUN_77093(void)
 {
-    if (g_C432 == 1) {
-        FUN_13D2C(g_C57A, 0);
-        FUN_13913(0xAA, 0xB2, g_C57A);
-        FUN_13913(0x90, 0xA8, g_C42E);
-        FUN_13913(0xAA, 0xA8, g_C42C);
-        FUN_13913(0xAA, 0xBC, g_C42A);
-        FUN_13913(0x90, 0xB2, g_C424);
-        FUN_13913(0x90, 0xBC, g_C426);
+    if (auto_combat == 1) {
+        FUN_13D2C(combat_auto_button, 0);
+        FUN_13913(0xAA, 0xB2, combat_auto_button);
+        FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
+        FUN_13913(0xAA, 0xA8, combat_wait_button_disabled);
+        FUN_13913(0xAA, 0xBC, combat_done_button_disabled);
+        FUN_13913(0x90, 0xB2, combat_info_button_disabled);
+        FUN_13913(0x90, 0xBC, combat_flee_button_disabled);
     } else {
-        if ((battle_units[g_C582].moves > 0
-             && (battle_units[g_C582].mana >= 3 || FUN_7458C(g_C582) == 1
-                 || battle_units[g_C582].charges > 0))
-            || g_C438 == 1) {
-            FUN_13D2C(g_C580, 0);
-            FUN_13913(0x90, 0xA8, g_C580);
+        if ((battle_units[active_battle_unit].moves > 0
+             && (battle_units[active_battle_unit].mana >= 3 || FUN_7458C(active_battle_unit) == 1
+                 || battle_units[active_battle_unit].charges > 0))
+            || wizard_can_cast == 1) {
+            FUN_13D2C(combat_spell_button, 0);
+            FUN_13913(0x90, 0xA8, combat_spell_button);
         } else {
-            FUN_13913(0x90, 0xA8, g_C42E);
+            FUN_13913(0x90, 0xA8, combat_spell_button_disabled);
         }
-        FUN_13D2C(g_C57E, 0);
-        FUN_13913(0xAA, 0xA8, g_C57E);
-        FUN_13D2C(g_C57C, 0);
-        FUN_13913(0xAA, 0xBC, g_C57C);
+        FUN_13D2C(combat_wait_button, 0);
+        FUN_13913(0xAA, 0xA8, combat_wait_button);
+        FUN_13D2C(combat_done_button, 0);
+        FUN_13913(0xAA, 0xBC, combat_done_button);
         if (num_combat_effects > 0) {
-            FUN_13D2C(g_C576, 0);
-            FUN_13913(0x90, 0xB2, g_C576);
+            FUN_13D2C(combat_info_button, 0);
+            FUN_13913(0x90, 0xB2, combat_info_button);
         } else {
-            FUN_13913(0x90, 0xB2, g_C424);
+            FUN_13913(0x90, 0xB2, combat_info_button_disabled);
         }
-        FUN_13D2C(g_C57A, 0);
-        FUN_13913(0xAA, 0xB2, g_C57A);
-        FUN_13D2C(g_C578, 0);
-        FUN_13913(0x90, 0xBC, g_C578);
+        FUN_13D2C(combat_auto_button, 0);
+        FUN_13913(0xAA, 0xB2, combat_auto_button);
+        FUN_13D2C(combat_flee_button, 0);
+        FUN_13913(0x90, 0xBC, combat_flee_button);
     }
 }
 
@@ -341,24 +341,24 @@ void far FUN_77379(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
-    kind = FUN_7C1EE(g_C582);
+    kind = FUN_7C1EE(active_battle_unit);
     if (kind != -1) {
-        value = battle_units[g_C582].melee;
+        value = battle_units[active_battle_unit].melee;
         FUN_0CA4C(0x7E, 0xAE, value);
         FUN_13913(0x80, 0xAC, active_unit_attack_icons[kind]);
     }
-    kind = FUN_7C256(g_C582);
+    kind = FUN_7C256(active_battle_unit);
     if (kind != -1) {
-        value = battle_units[g_C582].range;
+        value = battle_units[active_battle_unit].range;
         FUN_0CA4C(0x7E, 0xB5, value);
         FUN_13913(0x80, 0xB3, active_unit_attack_icons[kind]);
     }
-    if (battle_units[g_C582].moves != 0) {
-        FUN_743C3(0x7E, 0xBC, battle_units[g_C582].moves, 1);
+    if (battle_units[active_battle_unit].moves != 0) {
+        FUN_743C3(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
     } else {
-        FUN_0CA4C(0x7E, 0xBC, battle_units[g_C582].moves);
+        FUN_0CA4C(0x7E, 0xBC, battle_units[active_battle_unit].moves);
     }
-    state = FUN_75B58(g_C582);
+    state = FUN_75B58(active_battle_unit);
     kind = 0;
     if (state == 2) {
         kind = 1;
@@ -381,7 +381,7 @@ void far FUN_774FB(void)
     FUN_D65CA();
     FUN_D663D();
     FUN_7BDA0();
-    for (unit = 0; unit < g_C588; unit++) {
+    for (unit = 0; unit < num_battle_units; unit++) {
         if (battle_units[unit].status != 0) {
             continue;
         }

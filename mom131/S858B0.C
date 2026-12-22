@@ -3,18 +3,18 @@
    FUN_85B59: builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
    FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
-   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with g_C41A and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
+   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
    FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by FUN_88470, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls FUN_7BDA0.
    FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by FUN_9BB03, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
-   FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is g_C586, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
+   FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
-   FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (g_C584, g_C586, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
+   FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (combat_defender, combat_attacker, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws message_buffer inside it (FUN_0E3D1).
    FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (FUN_08211), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
    FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
-   FUN_88470: counts combat units with f_34 0 on sides g_C586 and g_C584 into two tallies (a g_C586 unit with f_56 2, or a g_C584 unit with f_56 other than 2, counts for g_C586; the rest for g_C584), and returns g_C584 if g_C584's tally is 0, else g_C586 if g_C586's is 0, else -1.
+   FUN_88470: counts combat units with f_34 0 on sides combat_attacker and combat_defender into two tallies (a combat_attacker unit with f_56 2, or a combat_defender unit with f_56 other than 2, counts for combat_attacker; the rest for combat_defender), and returns combat_defender if combat_defender's tally is 0, else combat_attacker if combat_attacker's is 0, else -1.
  */
 #include "MOM.H"
 int spell_target_mode; /* 1 empty square, 2 any unit or empty square, 3 standing city wall section, 4/5 empty square on left/right half, 10 enemy unit, 11 enemy normal unit, 20 own unit, 21 own normal unit, 23 own hero, 30 any unit or vortex */
@@ -30,7 +30,7 @@ void far FUN_858B0(void)
     int margin;
 
     combat_mouse_region->cursor = 1;
-    g_C58A = -1;
+    mouse_battle_unit = -1;
     margin = 4;
     mx = FUN_187EA() + margin;
     my = FUN_187F5() + margin;
@@ -38,7 +38,7 @@ void far FUN_858B0(void)
     if (margin + 0xA8 > my) {
         x = FUN_DB9DC(mx, my);
         y = FUN_DBA05(mx, my);
-        switch (g_C524[y][x]) {
+        switch (combat_grid[y][x]) {
         case -2:
             if (spell_target_mode < 10)
                 combat_mouse_region->cursor = 2;
@@ -56,8 +56,8 @@ void far FUN_858B0(void)
             mouse_tile_x = x;
             mouse_tile_y = y;
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-            unit = g_C524[y][x];
-            g_C58A = unit;
+            unit = combat_grid[y][x];
+            mouse_battle_unit = unit;
             if (battle_units[unit].owner != 0) {
                 if (spell_target_mode == 10 || spell_target_mode == 2 || spell_target_mode == 30
                     || (spell_target_mode == 11 && battle_units[unit].race < 15))
@@ -159,7 +159,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             spell_target_mode = 21;
             break;
         case 0:
-            if (g_C586 == 0)
+            if (combat_attacker == 0)
                 spell_target_mode = 4;
             else
                 spell_target_mode = 5;
@@ -167,7 +167,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             if (spell == 0x7D)
                 spell_target_mode = 20;
             if (spell == 0x89 || spell == 0xC3) {
-                if (g_C586 == 0)
+                if (combat_attacker == 0)
                     spell_target_mode = 4;
                 else
                     spell_target_mode = 5;
@@ -189,7 +189,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     }
     FUN_1E9D3();
     cancel = FUN_1E187(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
-    click = FUN_1DB79(0x107, 0xBA, "", g_C422, "\x1b", -1);
+    click = FUN_1DB79(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
     done = 0;
     while (done == 0) {
         strcpy(message_buffer, "Select a target for a ");
@@ -214,7 +214,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             done = 1;
                     }
                 }
-                unit = g_C524[*py][*px];
+                unit = combat_grid[*py][*px];
                 if (unit >= 0) {
                     mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
                     if (battle_units[unit].owner != 0) {
@@ -368,7 +368,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                     if (spell_target_mode == 5 && *px < 11) {
                         done = 1;
                         unit = 99;
-                        for (j = 0; j < g_C588 && done == 1; j++) {
+                        for (j = 0; j < num_battle_units && done == 1; j++) {
                             if (battle_units[j].status == 0 && battle_units[j].x == *px
                                 && battle_units[j].y == *py) {
                                 done = 0;
@@ -380,7 +380,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
                     if (spell_target_mode == 4 && *px >= 11) {
                         done = 1;
                         unit = 99;
-                        for (j = 0; j < g_C588 && done == 1; j++) {
+                        for (j = 0; j < num_battle_units && done == 1; j++) {
                             if (battle_units[j].status == 0 && battle_units[j].x == *px
                                 && battle_units[j].y == *py) {
                                 done = 0;
@@ -433,7 +433,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     else
         step = 0x21;
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         FUN_07CC2(world_data_space);
     }
     switch (battle_units[unit].ranged_attack_type) {
@@ -559,7 +559,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     }
     battle_units[unit].melee_animation = 1;
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         FUN_07CC2(world_data_space);
         width = FUN_9ECB2(unit);
         FUN_2467B(width);
@@ -760,7 +760,7 @@ void far FUN_87823(int side)
     int k;
 
     FUN_9E979(side);
-    if (side == g_C584) {
+    if (side == combat_defender) {
         xs[0] = 8;
         xs[1] = 8;
         xs[2] = 8;
@@ -801,7 +801,7 @@ void far FUN_87823(int side)
     ys[11] = 10;
     cnt1 = 0;
     cnt2 = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == side) {
             if (FUN_9BB03(i) != 0)
                 list2[cnt2++] = i;
@@ -830,7 +830,7 @@ void far FUN_87823(int side)
     }
     k = 0;
     for (i = 0; i < cnt1; i++) {
-        if (g_C584 == side) {
+        if (combat_defender == side) {
             while (combat_map->city_walls == 1 && (k == 2 || k == 3))
                 k++;
             if (combat_map->structure != 2 && k == 9)
@@ -841,7 +841,7 @@ void far FUN_87823(int side)
         k++;
     }
     for (i = 0; i < cnt2; i++) {
-        if (g_C584 == side) {
+        if (combat_defender == side) {
             while (combat_map->city_walls == 1 && (k == 2 || k == 3))
                 k++;
             if (combat_map->structure != 2 && k == 9)
@@ -851,9 +851,9 @@ void far FUN_87823(int side)
         battle_units[list2[i]].y = ys[k];
         k++;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == side) {
-            battle_units[i].facing_x = g_C586 == side ? battle_units[i].x - 1 : battle_units[i].x + 1;
+            battle_units[i].facing_x = combat_attacker == side ? battle_units[i].x - 1 : battle_units[i].x + 1;
             battle_units[i].facing_y = battle_units[i].y;
         }
     }
@@ -876,14 +876,14 @@ void far FUN_87BAA(int unit)
     }
     FUN_97B30(0xA9, battle_units[unit].owner, 0, 0, 9, 0x7D0);
     do {
-        if (battle_units[unit].owner == g_C586)
+        if (battle_units[unit].owner == combat_attacker)
             x = 14 - FUN_0FFA8(3);
         else
             x = FUN_0FFA8(3) + 7;
         y = FUN_0FFA8(3) + 8;
-    } while (g_C524[y][x] >= 0);
+    } while (combat_grid[y][x] >= 0);
     FUN_75BE4(battle_units[unit].owner, unit_count - 1, x, y);
-    FUN_AF380(g_C588 - 1, x, y, 0, unit);
+    FUN_AF380(num_battle_units - 1, x, y, 0, unit);
 }
 
 int far FUN_87D2D(int unit, int other)
@@ -905,15 +905,15 @@ void far FUN_87E1D(void)
 
     side = -1;
     if (combat_wide_enchantments[0x1A] > 0) {
-        side = g_C584;
+        side = combat_defender;
         if (combat_wide_enchantments[0x1B] > 0)
             side = 0x29A;
     } else if (combat_wide_enchantments[0x1B] > 0) {
-        side = g_C586;
+        side = combat_attacker;
     }
     if (side < 0)
         return;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && (battle_units[i].owner == side || side == 0x29A)) {
             if (battle_units[i].mana >= 5)
                 battle_units[i].mana = battle_units[i].mana - 5;
@@ -934,14 +934,14 @@ void far FUN_87E1D(void)
         if (wizard_records[side].mana < 0)
             wizard_records[side].mana = 0;
     } else if (side != 5) {
-        if (g_C586 < num_players)
-            wizard_records[g_C586].mana -= 5;
-        if (wizard_records[g_C586].mana < 0)
-            wizard_records[g_C586].mana = 0;
-        if (g_C584 < num_players)
-            wizard_records[g_C584].mana -= 5;
-        if (wizard_records[g_C584].mana < 0)
-            wizard_records[g_C584].mana = 0;
+        if (combat_attacker < num_players)
+            wizard_records[combat_attacker].mana -= 5;
+        if (wizard_records[combat_attacker].mana < 0)
+            wizard_records[combat_attacker].mana = 0;
+        if (combat_defender < num_players)
+            wizard_records[combat_defender].mana -= 5;
+        if (wizard_records[combat_defender].mana < 0)
+            wizard_records[combat_defender].mana = 0;
     }
 }
 
@@ -1027,7 +1027,7 @@ int far FUN_883E4(void)
 
     for (i = 0; i < 18; i++)
         used[i] = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].figure_pictures_idx > -1 && battle_units[i].status == 0)
             used[battle_units[i].figure_pictures_idx] = 1;
     }
@@ -1045,14 +1045,14 @@ int far FUN_88470(void)
 
     a = 0;
     b = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
-            if (battle_units[i].owner == g_C586) {
+            if (battle_units[i].owner == combat_attacker) {
                 if (battle_units[i].confusion == 2)
                     b++;
                 else
                     a++;
-            } else if (battle_units[i].owner == g_C584) {
+            } else if (battle_units[i].owner == combat_defender) {
                 if (battle_units[i].confusion == 2)
                     a++;
                 else
@@ -1061,9 +1061,9 @@ int far FUN_88470(void)
         }
     }
     if (a == 0)
-        return g_C584;
+        return combat_defender;
     if (b == 0)
-        return g_C586;
+        return combat_attacker;
     return -1;
 }
 

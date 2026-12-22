@@ -1,6 +1,6 @@
 /*
  * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from screen_space.
- * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side g_C586 won.
+ * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
  * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
  * FUN_7FFC2: returns 0 for level 0, else value * 40 x1/7, x1/3, x2/3 for levels 1-3 or (level-2) * value * 20 above, then applies flag bits: x2 (0x10) or x5/4 (1), +value*60 each for 4/8/0x20/0x80/0x200, x5 (0x40), x5/4 (0x4000).
@@ -82,38 +82,38 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     FUN_4A5D0();
     FUN_44927();
     FUN_1291A();
-    g_C480 = x;
-    g_C47E = y;
-    g_C47C = plane;
+    combat_x = x;
+    combat_y = y;
+    combat_plane = plane;
     other_count = 0;
-    g_C588 = 0;
+    num_battle_units = 0;
     FUN_7E920();
     mode = FUN_9E8C0(x, y, plane, 1);
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
             other_count++;
-            g_C584 = unit_list[i].owner;
-            FUN_8EAB9(i, &battle_units[g_C588]);
-            if (battle_units[g_C588].owner == -1) {
-                battle_units[g_C588].owner = 6;
+            combat_defender = unit_list[i].owner;
+            FUN_8EAB9(i, &battle_units[num_battle_units]);
+            if (battle_units[num_battle_units].owner == -1) {
+                battle_units[num_battle_units].owner = 6;
             }
-            g_C588++;
+            num_battle_units++;
         }
     }
     for (i = 0; i < count; i++) {
         unit = units[i];
-        g_C586 = unit_list[unit].owner;
-        FUN_8EAB9(unit, &battle_units[g_C588]);
-        g_C588++;
+        combat_attacker = unit_list[unit].owner;
+        FUN_8EAB9(unit, &battle_units[num_battle_units]);
+        num_battle_units++;
     }
     FUN_9A8AB(mode);
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         FUN_8FF09(&battle_units[i]);
     }
     if (mode == 6) {
-        count -= FUN_9E979(g_C586);
-        other_count -= FUN_9E979(g_C584);
+        count -= FUN_9E979(combat_attacker);
+        other_count -= FUN_9E979(combat_defender);
     }
     attack_a0 = 0;
     attack_b0 = 0;
@@ -125,24 +125,24 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     ranged_b = 0;
     hp_a = 0;
     hp_b = 0;
-    if (g_C586 < 0 || g_C586 > 5) {
-        for (i = 0; i < g_C588; i++) {
-            if (battle_units[i].owner == g_C586) {
+    if (combat_attacker < 0 || combat_attacker > 5) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == combat_attacker) {
                 battle_units[i].status = 6;
             }
         }
     }
-    if (g_C584 < 0 || g_C584 > 5) {
-        for (i = 0; i < g_C588; i++) {
-            if (battle_units[i].owner == g_C584) {
+    if (combat_defender < 0 || combat_defender > 5) {
+        for (i = 0; i < num_battle_units; i++) {
+            if (battle_units[i].owner == combat_defender) {
                 battle_units[i].status = 6;
             }
         }
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             weights[i] = 30 - battle_units[i].defense;
-            if (battle_units[i].owner == g_C586) {
+            if (battle_units[i].owner == combat_attacker) {
                 tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
                 attack_a += FUN_7FF43(tmp, battle_units[i].defense);
                 if (FUN_9BB03(i)) {
@@ -171,12 +171,12 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             }
         }
     }
-    if (g_C586 < num_players) {
-        mana_a = 10L * wizard_records[g_C586].mana / FUN_84EAD(g_C586);
-        if (wizard_records[g_C586].skill < mana_a) {
-            mana_a = wizard_records[g_C586].skill;
+    if (combat_attacker < num_players) {
+        mana_a = 10L * wizard_records[combat_attacker].mana / FUN_84EAD(combat_attacker);
+        if (wizard_records[combat_attacker].skill < mana_a) {
+            mana_a = wizard_records[combat_attacker].skill;
         }
-        spend_a = wizard_records[g_C586].skill / 3;
+        spend_a = wizard_records[combat_attacker].skill / 3;
         if (spend_a > mana_a) {
             spend_a = mana_a;
         }
@@ -184,7 +184,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         spell_a2 = 0;
         spell_a3 = 0;
         if (mana_a >= 10) {
-            level = wizard_records[g_C586].spell_books[0];
+            level = wizard_records[combat_attacker].spell_books[0];
             if (mode == 2 || mode == 4) {
                 level = 0;
             }
@@ -193,7 +193,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a2 = level * 10;
                 spell_a3 = level * 25;
             }
-            level = wizard_records[g_C586].spell_books[1];
+            level = wizard_records[combat_attacker].spell_books[1];
             if (mode == 3 || mode == 4) {
                 level = 0;
             }
@@ -201,7 +201,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a1 = level * 75;
                 spell_a3 = level * 25;
             }
-            level = wizard_records[g_C586].spell_books[2];
+            level = wizard_records[combat_attacker].spell_books[2];
             if (mode == 2 || mode == 3) {
                 level = 0;
             }
@@ -209,7 +209,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a1 = level * 100;
                 spell_a2 = level * 30;
             }
-            level = wizard_records[g_C586].spell_books[3];
+            level = wizard_records[combat_attacker].spell_books[3];
             if (mode == 2 || mode == 4 || mode == 3) {
                 level = 0;
             }
@@ -217,7 +217,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
                 spell_a2 = level * 15;
                 spell_a3 = level * 40;
             }
-            level = wizard_records[g_C586].spell_books[4];
+            level = wizard_records[combat_attacker].spell_books[4];
             if (mode == 2 || mode == 4 || mode == 3) {
                 level = 0;
             }
@@ -232,12 +232,12 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     } else {
         mana_a = 0;
     }
-    if (g_C584 < num_players) {
-        mana_b = 10L * wizard_records[g_C584].mana / FUN_84EAD(g_C584);
-        if (wizard_records[g_C584].skill < mana_b) {
-            mana_b = wizard_records[g_C584].skill;
+    if (combat_defender < num_players) {
+        mana_b = 10L * wizard_records[combat_defender].mana / FUN_84EAD(combat_defender);
+        if (wizard_records[combat_defender].skill < mana_b) {
+            mana_b = wizard_records[combat_defender].skill;
         }
-        spend_b = wizard_records[g_C584].skill / 3;
+        spend_b = wizard_records[combat_defender].skill / 3;
         if (spend_b > mana_b) {
             spend_b = mana_b;
         }
@@ -245,28 +245,28 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         spell_b2 = 0;
         spell_b3 = 0;
         if (mana_b >= 10) {
-            level = wizard_records[g_C584].spell_books[0];
+            level = wizard_records[combat_defender].spell_books[0];
             if (level > 0) {
                 spell_b1 = level * 50;
                 spell_b2 = level * 10;
                 spell_b3 = level * 25;
             }
-            level = wizard_records[g_C584].spell_books[1];
+            level = wizard_records[combat_defender].spell_books[1];
             if (level > 0) {
                 spell_b1 = level * 75;
                 spell_b3 = level * 25;
             }
-            level = wizard_records[g_C584].spell_books[2];
+            level = wizard_records[combat_defender].spell_books[2];
             if (level > 0) {
                 spell_b1 = level * 100;
                 spell_b2 = level * 30;
             }
-            level = wizard_records[g_C584].spell_books[3];
+            level = wizard_records[combat_defender].spell_books[3];
             if (level > 0) {
                 spell_b2 = level * 15;
                 spell_b3 = level * 40;
             }
-            level = wizard_records[g_C584].spell_books[4];
+            level = wizard_records[combat_defender].spell_books[4];
             if (level > 0) {
                 spell_b1 = level * 75;
                 spell_b3 = level * 15;
@@ -280,8 +280,8 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     }
     attack_a0 = attack_a;
     attack_b0 = attack_b;
-    if (g_C586 != 0 && g_C584 != 0) {
-        if (g_C586 != 5) {
+    if (combat_attacker != 0 && combat_defender != 0) {
+        if (combat_attacker != 5) {
             bonus_a2 += bonus_a2 / 2;
             bonus_a1 += bonus_a1 / 2;
             bonus_a3 += bonus_a3 / 2;
@@ -293,7 +293,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             spell_a2 += spell_a2 / 2;
             spell_a3 += spell_a3 / 2;
         }
-        if (g_C584 != 5) {
+        if (combat_defender != 5) {
             bonus_b2 += bonus_b2 / 2;
             bonus_b1 += bonus_b1 / 2;
             bonus_b3 += bonus_b3 / 2;
@@ -313,7 +313,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a3 = spell_a3 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
             spell_a3 = spell_a3 / 2;
-            wizard_records[g_C586].mana -= FUN_84EAD(g_C586) * spend_a / 10;
+            wizard_records[combat_attacker].mana -= FUN_84EAD(combat_attacker) * spend_a / 10;
             mana_a -= spend_a;
             if (spend_a > mana_a) {
                 spend_a = mana_a;
@@ -329,7 +329,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b3 = spell_b3 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
             spell_b3 = spell_b3 / 2;
-            wizard_records[g_C584].mana -= FUN_84EAD(g_C584) * spend_b / 10;
+            wizard_records[combat_defender].mana -= FUN_84EAD(combat_defender) * spend_b / 10;
             mana_b -= spend_b;
             if (spend_b > mana_b) {
                 spend_b = mana_b;
@@ -362,7 +362,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_a2 = spell_a2 * spend_a / 5;
             bonus_a3 = spell_a2 * spend_a / 5;
             bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
-            wizard_records[g_C586].mana -= FUN_84EAD(g_C586) * spend_a / 10;
+            wizard_records[combat_attacker].mana -= FUN_84EAD(combat_attacker) * spend_a / 10;
             mana_a -= spend_a / 2;
             if (mana_a / 2 < spend_a) {
                 spend_a = mana_a / 2;
@@ -377,7 +377,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             bonus_b2 = spell_b2 * spend_b / 5;
             bonus_b3 = spell_b2 * spend_b / 5;
             bonus_b1 = ranged_b * bonus_b2 / 100;
-            wizard_records[g_C584].mana -= FUN_84EAD(g_C584) * spend_b / 10;
+            wizard_records[combat_defender].mana -= FUN_84EAD(combat_defender) * spend_b / 10;
             mana_b -= spend_b / 2;
             if (mana_b / 2 < spend_b) {
                 spend_b = mana_b / 2;
@@ -397,17 +397,17 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         attack_b -= damage_b;
     }
     if (melee_a > 10) {
-        winner = g_C586;
+        winner = combat_attacker;
         percent = attack_a * 100 / attack_a0;
         limit = (long)hp_a * percent / 100;
         budget = hp_a;
     } else if (melee_b > 10) {
-        winner = g_C584;
+        winner = combat_defender;
         percent = attack_b * 100 / attack_b0;
         limit = (long)hp_b * percent / 100;
         budget = hp_b;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != winner) {
             battle_units[i].status = 4;
             weights[i] = 0;
@@ -418,7 +418,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     args[2] = 0;
     if (winner != -1) {
         for (last = -1; budget > limit; budget -= 3) {
-            pick = last > -1 ? last : FUN_06F96(weights, g_C588);
+            pick = last > -1 ? last : FUN_06F96(weights, num_battle_units);
             weights[pick] += 50;
             FUN_87389(pick, args);
             if (battle_units[pick].status > 0) {
@@ -435,7 +435,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         last = 7;
     }
     FUN_9BCE0(winner, arg5, arg6, last);
-    if (winner == g_C586) {
+    if (winner == combat_attacker) {
         return 1;
     } else {
         return 0;

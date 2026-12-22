@@ -1,41 +1,41 @@
 /* FUN_7458C(idx): 1 if battle unit idx's f_1A has bit 1, 2, 4 or 0x10, or its f_18 has 0x1800 or 0x4000; else 0.
-   FUN_74621(): g_C586 if its leadership_bonus entry is greater than g_C584's, else g_C584.
-   FUN_7464F(idx): unless idx is g_C436, calls FUN_831CB(idx + 20, g_C480, g_C47E, g_C47C); then if
+   FUN_74621(): combat_attacker if its leadership_bonus entry is greater than combat_defender's, else combat_defender.
+   FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
-   FUN_74699(): resets g_C58A, active_tile_shown, mouse_tile_shown, combat_turn_started, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(g_C434) if
-   g_C430 is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for g_C584 (setting g_C430) and g_C436.
+   FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
+   computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
-   settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (g_C480, g_C47E) with
-   FUN_7518B unless the other side is g_C586, and lists their unit types with FUN_7651F.
+   settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
+   FUN_7518B unless the other side is combat_attacker, and lists their unit types with FUN_7651F.
    FUN_7510F(a, b, c, d): index of the first of city_count city_list records whose f_0F, f_10, f_11, f_12 are a, b, c, d; else -1.
    FUN_7518B(a, b, c, player): 0 if the units FUN_45534 lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
-   FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (g_C524 grid: 3, 7, or by
+   FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
    distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, combat_mouse_region).
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
-   0x8000 or d's f_1C has 0x40, 4 if g_C420 is 1 else 3; otherwise 4.
-   FUN_75A81(): for up to 4 g_C4C2 / g_C486 pairs from g_C43C / g_C43A, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
-   "", pair[1]) in g_C45E / g_C440 (x 0xF7 if g_C586 / g_C584 is human_player, else 8).
+   0x8000 or d's f_1C has 0x40, 4 if attacker_sees_invisible is 1 else 3; otherwise 4.
+   FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
+   "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8).
    FUN_75B58(idx): by battle unit idx's f_16: 2 if bit 8, else 5 if 4, else 1 if 0x20 or 0x40, else 4 if 2; else 1.
-   FUN_75BE4(player, unit, x, y): if g_C588 < 36, adds battle unit g_C588 with FUN_75C69 and increments g_C588;
+   FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with FUN_8EAB9, sets its f_0E to
    FUN_F2D72(unit's f_05, FUN_883E4()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
-   FUN_75D93(count, units): builds the battle units from g_C586's units and g_C584's at (g_C480, g_C47E, g_C47C),
-   sets g_C43E/g_C436/g_C434, zeroes f_44-f_62, calls FUN_87823 for both sides; returns g_C584's unit count.
+   FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
+   sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls FUN_87823 for both sides; returns combat_defender's unit count.
    FUN_762FB(idx): 1 if battle unit idx's f_16 has bit 8, then 0 if its f_22 has 0x1000 or 0x40.
    FUN_76350(idx, unused): 1 if battle unit idx's f_3A | f_2C | its type's f_18 has bit 0x10000 or
    0x20000, or its type's unit_types f_18 or its f_16 has bit 8; then 0 if its f_22 has 0x1000 or 0x40.
    FUN_7645F(a, d): 1 if FUN_76350(a, 1) is 1, else if FUN_76350(d, 1) is 1 then a's f_02 > 0, else 1.
-   FUN_764C5(arg): calls FUN_2467B(g_C41A) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
+   FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
-   FUN_76505(): zeroes g_C432, calls FUN_7A80A(human_player), then FUN_6D3EE().
+   FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
    FUN_744A0(): for each of 30 combat_wide_enchantments entries that is 1 (entries 20 and 21: > 0), appends the pair
-   (g_C4FE[g_50AC[i/2][0]], g_50AC[i/2][1]) to g_C4C2 (even i, count g_C482) or g_C486 (odd i, g_C484). */
+   (combat_enchantment_icons[combat_enchantment_icon_table[i/2][0]], combat_enchantment_icon_table[i/2][1]) to attacker_enchantment_icons (even i, count num_attacker_enchantment_icons) or defender_enchantment_icons (odd i, num_defender_enchantment_icons). */
 #include "MOM.H"
 int combat_turn_started; /* 1 once the new combat turn has started, 0 while the turn passes to the other side */
 
@@ -43,8 +43,8 @@ void far FUN_744A0(void)
 {
     int i, j, present;
 
-    g_C482 = 0;
-    g_C484 = 0;
+    num_attacker_enchantment_icons = 0;
+    num_defender_enchantment_icons = 0;
     for (i = 0; i < 30; i++) {
         present = 0;
         if (combat_wide_enchantments[i] == 1) present = 1;
@@ -57,13 +57,13 @@ void far FUN_744A0(void)
         if (present == 1) {
             j = i / 2;
             if (i % 2 == 0) {
-                g_C4C2[g_C482][0] = g_C4FE[g_50AC[j][0]];
-                g_C4C2[g_C482][1] = g_50AC[j][1];
-                g_C482++;
+                attacker_enchantment_icons[num_attacker_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[j][0]];
+                attacker_enchantment_icons[num_attacker_enchantment_icons][1] = combat_enchantment_icon_table[j][1];
+                num_attacker_enchantment_icons++;
             } else {
-                g_C486[g_C484][0] = g_C4FE[g_50AC[j][0]];
-                g_C486[g_C484][1] = g_50AC[j][1];
-                g_C484++;
+                defender_enchantment_icons[num_defender_enchantment_icons][0] = combat_enchantment_icons[combat_enchantment_icon_table[j][0]];
+                defender_enchantment_icons[num_defender_enchantment_icons][1] = combat_enchantment_icon_table[j][1];
+                num_defender_enchantment_icons++;
             }
         }
     }
@@ -81,18 +81,18 @@ int far FUN_7458C(int battle_unit_idx)
 
 int far FUN_74621(void)
 {
-    if (leadership_bonus[g_C586] > leadership_bonus[g_C584])
-        return g_C586;
-    return g_C584;
+    if (leadership_bonus[combat_attacker] > leadership_bonus[combat_defender])
+        return combat_attacker;
+    return combat_defender;
 }
 
 void far FUN_7464F(int player_idx)
 {
     int r;
 
-    if (player_idx == g_C436) {
+    if (player_idx == human_side) {
     } else
-        ((int (far *)(int, int, int, int))FUN_831CB)(player_idx + 20, g_C480, g_C47E, g_C47C);
+        ((int (far *)(int, int, int, int))FUN_831CB)(player_idx + 20, combat_x, combat_y, combat_plane);
     r = FUN_7B750();
     if (r == -1) {
         FUN_744A0();
@@ -104,26 +104,26 @@ void far FUN_74699(void)
 {
     int r;
 
-    g_C58A = -1;
+    mouse_battle_unit = -1;
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     FUN_181FC(1, &standard_mouse_regions[0]);
     combat_turn_started = 0;
-    if (g_C430 == 0) {
+    if (computer_side_moved == 0) {
         active_tile_shown = 0;
         mouse_tile_shown = 0;
-        FUN_7464F(g_C434);
+        FUN_7464F(computer_side);
     }
     r = FUN_7B750();
     if (r == -1) {
         FUN_6C5C7();
-        if (g_C584 == g_C434) {
-            FUN_7464F(g_C584);
-            g_C430 = 1;
+        if (combat_defender == computer_side) {
+            FUN_7464F(combat_defender);
+            computer_side_moved = 1;
         }
         combat_turn_started = 1;
-        if (g_C432 == 1)
-            FUN_7464F(g_C436);
+        if (auto_combat == 1)
+            FUN_7464F(human_side);
     }
 }
 
@@ -134,29 +134,29 @@ int far FUN_74727(int player_idx)
     int i, other;
 
     n = 0;
-    if (player_idx == g_C586)
-        other = g_C584;
+    if (player_idx == combat_attacker)
+        other = combat_defender;
     else
-        other = g_C586;
+        other = combat_attacker;
     count_a = 0;
     count_b = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (unit_list[battle_units[i].unit_idx].plane == 9)
             battle_units[i].status = 4;
         if (battle_units[i].status == 2) {
-            if (battle_units[i].owner == g_C586)
+            if (battle_units[i].owner == combat_attacker)
                 count_a++;
-            else if (battle_units[i].owner == g_C584)
+            else if (battle_units[i].owner == combat_defender)
                 count_b++;
         }
     }
     if (count_a == 0 && count_b == 0)
         return 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 3)
             battle_units[i].status = 2;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
             unit = battle_units[i].unit_idx;
             unit_list[unit].x = attack_from_x;
@@ -164,8 +164,8 @@ int far FUN_74727(int player_idx)
             battle_units[i].status = 0;
         }
     }
-    if (other == g_C586) {
-        for (i = 0; i < g_C588; i++) {
+    if (other == combat_attacker) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2) {
                 if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
                     unit_list[battle_units[i].unit_idx].order = 0;
@@ -186,15 +186,15 @@ int far FUN_74727(int player_idx)
                     battle_units[i].status = 2;
             }
         }
-        if (FUN_ED6A5(g_C480, g_C47E, g_C47C) == 1) {
+        if (FUN_ED6A5(combat_x, combat_y, combat_plane) == 1) {
             total = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity > 0)
                     total = total + battle_units[i].transport_capacity;
             }
             if (total == 0) {
                 found = 0;
-                for (i = 0; i < g_C588; i++) {
+                for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                         unit = battle_units[i].unit_idx;
                         if (FUN_51C3C(unit) == 1)
@@ -203,7 +203,7 @@ int far FUN_74727(int player_idx)
                 }
                 if (found == 1) {
                 } else {
-                    for (i = 0; i < g_C588; i++) {
+                    for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                             unit = battle_units[i].unit_idx;
                             if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1 || FUN_51E11(unit) == 1
@@ -216,7 +216,7 @@ int far FUN_74727(int player_idx)
                 }
             } else {
                 found = 0;
-                for (i = 0; i < g_C588; i++) {
+                for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                         unit = battle_units[i].unit_idx;
                         if (FUN_51C3C(unit) == 1)
@@ -226,7 +226,7 @@ int far FUN_74727(int player_idx)
                 if (found == 1) {
                 } else {
                     x = 0;
-                    for (i = 0; i < g_C588; i++) {
+                    for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity < 1) {
                             if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22
                                 || FUN_51E11(battle_units[i].unit_idx) == 1
@@ -243,7 +243,7 @@ int far FUN_74727(int player_idx)
                 }
             }
         }
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == other) {
                 ids[n] = unit_list[battle_units[i].unit_idx].unit_type;
                 n++;
@@ -252,7 +252,7 @@ int far FUN_74727(int player_idx)
         FUN_7651F(n, ids);
         return 0;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 2) {
             if (other != human_player) {
                 unit_list[battle_units[i].unit_idx].order = 0;
@@ -280,10 +280,10 @@ int far FUN_74727(int player_idx)
             }
         }
     }
-    y0 = g_C47E - 1;
+    y0 = combat_y - 1;
     if (y0 < 0)
         y0 = 0;
-    x0 = g_C480 - 1;
+    x0 = combat_x - 1;
     if (x0 < 0)
         x0 = x0 + 60;
     range = 3;
@@ -294,14 +294,14 @@ int far FUN_74727(int player_idx)
                     x = i - 60;
                 else
                     x = i;
-                if (x == g_C480 && y == g_C47E)
+                if (x == combat_x && y == combat_y)
                     continue;
-                if (FUN_61F20(x, y, g_C47C) == -1 && FUN_7510F(x, y, g_C47C, other) == -1)
-                    FUN_7518B(x, y, g_C47C, other);
+                if (FUN_61F20(x, y, combat_plane) == -1 && FUN_7510F(x, y, combat_plane, other) == -1)
+                    FUN_7518B(x, y, combat_plane, other);
             }
         }
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 2 && battle_units[i].owner == other) {
             battle_units[i].status = 4;
             ids[n] = unit_list[battle_units[i].unit_idx].unit_type;
@@ -343,7 +343,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
     placed = 0;
     if (FUN_ED6A5(a, b, c) == 1) {
         found = 0;
-        for (i = 0; i < g_C588 && found == 0; i++) {
+        for (i = 0; i < num_battle_units && found == 0; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (unit != -1 && FUN_51C3C(unit) == 1) {
@@ -364,7 +364,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
         }
         if (placed == 0) {
             total = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
@@ -373,7 +373,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             }
             found = 0;
             extra = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1 || FUN_51E11(unit) == 1
@@ -395,7 +395,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             }
         }
     } else {
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (FUN_51D11(unit) == 1)
@@ -405,7 +405,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
         placed = 1;
     }
     if (placed == 1) {
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (FUN_7555E(a, b, c, unit, count) == 1) {
@@ -435,14 +435,14 @@ void far FUN_755BB(void)
     int target, tx;
     int dist_x, dist_y, mx, my, ty, tier;
 
-    g_C58A = -1;
+    mouse_battle_unit = -1;
     active_tile_shown = 0;
-    if (g_C582 > -1) {
+    if (active_battle_unit > -1) {
         active_tile_shown = 1;
-        active_tile_x = battle_units[g_C582].x;
-        active_tile_y = battle_units[g_C582].y;
-        if (g_C406 == 1 && g_C432 == 0) {
-            if (battle_units[g_C582].owner != g_C436) {
+        active_tile_x = battle_units[active_battle_unit].x;
+        active_tile_y = battle_units[active_battle_unit].y;
+        if (units_immobilized == 1 && auto_combat == 0) {
+            if (battle_units[active_battle_unit].owner != human_side) {
             } else
                 active_tile_shown = 0;
         }
@@ -454,7 +454,7 @@ void far FUN_755BB(void)
     if (my < 0xA8) {
         tx = FUN_DB9DC(mx, my);
         ty = FUN_DBA05(mx, my);
-        switch (g_C524[ty][tx]) {
+        switch (combat_grid[ty][tx]) {
         case -2:
             combat_mouse_region->cursor = 3;
             break;
@@ -469,15 +469,15 @@ void far FUN_755BB(void)
             mouse_tile_x = tx;
             mouse_tile_y = ty;
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-            target = g_C524[ty][tx];
-            dist_x = abs(tx - battle_units[g_C582].x);
-            dist_y = abs(ty - battle_units[g_C582].y);
+            target = combat_grid[ty][tx];
+            dist_x = abs(tx - battle_units[active_battle_unit].x);
+            dist_y = abs(ty - battle_units[active_battle_unit].y);
             combat_mouse_region->cursor = 3;
-            if (battle_units[g_C582].moves > 0) {
+            if (battle_units[active_battle_unit].moves > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
                     combat_mouse_region->cursor = 5;
                 else {
-                    tier = battle_units[g_C582].ranged_attack_type / 10;
+                    tier = battle_units[active_battle_unit].ranged_attack_type / 10;
                     if (tier == 1 || tier == 2 || tier == 3)
                         combat_mouse_region->cursor = 4;
                 }
@@ -488,28 +488,28 @@ void far FUN_755BB(void)
             mouse_tile_x = tx;
             mouse_tile_y = ty;
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-            target = g_C524[ty][tx];
-            g_C58A = target;
-            if (g_C406 == 1 && g_C432 == 0) {
+            target = combat_grid[ty][tx];
+            mouse_battle_unit = target;
+            if (units_immobilized == 1 && auto_combat == 0) {
             } else if (battle_units[target].owner == human_player) {
             } else {
-                dist_x = abs(battle_units[target].x - battle_units[g_C582].x);
-                dist_y = abs(battle_units[target].y - battle_units[g_C582].y);
+                dist_x = abs(battle_units[target].x - battle_units[active_battle_unit].x);
+                dist_y = abs(battle_units[target].y - battle_units[active_battle_unit].y);
                 combat_mouse_region->cursor = 3;
-                if (battle_units[g_C582].moves > 0 && FUN_7645F(g_C582, target) == 1) {
+                if (battle_units[active_battle_unit].moves > 0 && FUN_7645F(active_battle_unit, target) == 1) {
                     if (dist_x <= 1 && dist_y <= 1) {
-                        if (FUN_87D2D(g_C582, target) == 1)
+                        if (FUN_87D2D(active_battle_unit, target) == 1)
                             combat_mouse_region->cursor = 5;
                         else
-                            combat_mouse_region->cursor = FUN_7592D(g_C582, target);
+                            combat_mouse_region->cursor = FUN_7592D(active_battle_unit, target);
                     } else
-                        combat_mouse_region->cursor = FUN_7592D(g_C582, target);
+                        combat_mouse_region->cursor = FUN_7592D(active_battle_unit, target);
                 }
             }
             break;
         }
     }
-    if (g_C432 == 1) {
+    if (auto_combat == 1) {
         active_tile_shown = 0;
         mouse_tile_shown = 0;
     }
@@ -537,7 +537,7 @@ int far FUN_7592D(int attacker_idx, int defender_idx)
         if (attacker_flags & 0x400000L)
             r = 4;
         else if ((defender_flags & 0x8000L) || (battle_units[defender_idx].abilities & 0x40)) {
-            if (g_C420 == 1)
+            if (attacker_sees_invisible == 1)
                 r = 4;
             else
                 r = 3;
@@ -550,20 +550,20 @@ void far FUN_75A81(void)
 {
     int i, x;
 
-    if (g_C586 == human_player)
+    if (combat_attacker == human_player)
         x = 0xF7;
     else
         x = 8;
-    for (i = 0; i + g_C43C < g_C482 && i < 4; i++)
-        g_C45E[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C4C2[i + g_C43C][0], "",
-                              g_C4C2[i + g_C43C][1]);
-    if (g_C584 == human_player)
+    for (i = 0; i + first_attacker_enchantment_icon < num_attacker_enchantment_icons && i < 4; i++)
+        attacker_enchantment_controls[i] = FUN_1D6C7(x + i * 17, 0xB3, attacker_enchantment_icons[i + first_attacker_enchantment_icon][0], "",
+                              attacker_enchantment_icons[i + first_attacker_enchantment_icon][1]);
+    if (combat_defender == human_player)
         x = 0xF7;
     else
         x = 8;
-    for (i = 0; i + g_C43A < g_C484 && i < 4; i++)
-        g_C440[i] = FUN_1D6C7(x + i * 17, 0xB3, g_C486[i + g_C43A][0], "",
-                              g_C486[i + g_C43A][1]);
+    for (i = 0; i + first_defender_enchantment_icon < num_defender_enchantment_icons && i < 4; i++)
+        defender_enchantment_controls[i] = FUN_1D6C7(x + i * 17, 0xB3, defender_enchantment_icons[i + first_defender_enchantment_icon][0], "",
+                              defender_enchantment_icons[i + first_defender_enchantment_icon][1]);
 }
 int far FUN_75B58(int battle_unit_idx)
 {
@@ -585,11 +585,11 @@ void far FUN_75BE4(int player_idx, int unit_idx, int x, int y)
 {
     int i;
 
-    if (g_C588 < 36) {
-        FUN_75C69(g_C588, player_idx, unit_idx, x, y);
-        g_C588++;
+    if (num_battle_units < 36) {
+        FUN_75C69(num_battle_units, player_idx, unit_idx, x, y);
+        num_battle_units++;
     } else {
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && unit_list[battle_units[i].unit_idx].plane == 9) {
                 FUN_75C69(i, player_idx, unit_idx, x, y);
                 break;
@@ -623,56 +623,56 @@ int far FUN_75D93(int count, int *units)
         battle_units[i].status = 6;
         battle_units[i].figure_pictures_idx = -1;
     }
-    g_C588 = 0;
+    num_battle_units = 0;
     for (i = 0; i < count; i++) {
-        FUN_8EAB9(units[i], &battle_units[g_C588]);
-        if (unit_list[battle_units[g_C588].unit_idx].unit_type == spell_data[43].f_20.w) {
+        FUN_8EAB9(units[i], &battle_units[num_battle_units]);
+        if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
             attacker_floating_island = 1;
-            battle_units[g_C588].status = 3;
+            battle_units[num_battle_units].status = 3;
         }
-        battle_units[g_C588].figure_pictures_idx = FUN_F2D72(unit_list[units[i]].unit_type, i);
-        battle_units[g_C588].owner = g_C586;
-        if (battle_units[g_C588].owner != human_player) {
-            unit_list[battle_units[g_C588].unit_idx].order = 0;
-            unit_list[battle_units[g_C588].unit_idx].road_turns_left = -1;
+        battle_units[num_battle_units].figure_pictures_idx = FUN_F2D72(unit_list[units[i]].unit_type, i);
+        battle_units[num_battle_units].owner = combat_attacker;
+        if (battle_units[num_battle_units].owner != human_player) {
+            unit_list[battle_units[num_battle_units].unit_idx].order = 0;
+            unit_list[battle_units[num_battle_units].unit_idx].road_turns_left = -1;
         }
-        g_C588++;
+        num_battle_units++;
     }
-    if (g_C586 != human_player)
-        g_C43E = g_C586;
+    if (combat_attacker != human_player)
+        combat_opponent = combat_attacker;
     n = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].x == g_C480 && unit_list[i].y == g_C47E && unit_list[i].plane == g_C47C
-            && unit_list[i].owner == g_C584) {
+        if (unit_list[i].x == combat_x && unit_list[i].y == combat_y && unit_list[i].plane == combat_plane
+            && unit_list[i].owner == combat_defender) {
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
-            FUN_8EAB9(i, &battle_units[g_C588]);
-            if (unit_list[battle_units[g_C588].unit_idx].unit_type == spell_data[43].f_20.w) {
+            FUN_8EAB9(i, &battle_units[num_battle_units]);
+            if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
                 defender_floating_island = 1;
-                battle_units[g_C588].status = 3;
+                battle_units[num_battle_units].status = 3;
             }
-            battle_units[g_C588].figure_pictures_idx = FUN_F2D72(unit_list[i].unit_type, g_C588);
-            battle_units[g_C588].owner = g_C584;
+            battle_units[num_battle_units].figure_pictures_idx = FUN_F2D72(unit_list[i].unit_type, num_battle_units);
+            battle_units[num_battle_units].owner = combat_defender;
             n++;
-            g_C588++;
+            num_battle_units++;
         }
     }
-    if (g_C584 == -1)
-        g_C584 = 6;
-    if (g_C586 == -1)
-        g_C586 = 6;
-    if (g_C584 != human_player)
-        g_C43E = g_C584;
-    if (g_C43E == -1)
-        g_C43E = 6;
-    if (g_C586 == human_player) {
-        g_C436 = g_C586;
-        g_C434 = g_C584;
+    if (combat_defender == -1)
+        combat_defender = 6;
+    if (combat_attacker == -1)
+        combat_attacker = 6;
+    if (combat_defender != human_player)
+        combat_opponent = combat_defender;
+    if (combat_opponent == -1)
+        combat_opponent = 6;
+    if (combat_attacker == human_player) {
+        human_side = combat_attacker;
+        computer_side = combat_defender;
     } else {
-        g_C436 = g_C584;
-        g_C434 = g_C586;
+        human_side = combat_defender;
+        computer_side = combat_attacker;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         battle_units[i].x = 0;
         battle_units[i].y = 0;
         battle_units[i].facing_x = 0;
@@ -692,19 +692,19 @@ int far FUN_75D93(int count, int *units)
             && (battle_units[i].movement_flags & 2) && (battle_units[i].movement_flags & 8) == 0)
             battle_units[i].status = 3;
     }
-    FUN_87823(g_C586);
-    FUN_87823(g_C584);
-    if (wizard_records[g_C586].casting_spell == 0xD6)
-        wizard_records[g_C586].combat_skill_left = 0;
+    FUN_87823(combat_attacker);
+    FUN_87823(combat_defender);
+    if (wizard_records[combat_attacker].casting_spell == 0xD6)
+        wizard_records[combat_attacker].combat_skill_left = 0;
     else
-        wizard_records[g_C586].combat_skill_left = wizard_records[g_C586].skill;
-    if (g_C584 != 6) {
-        if (wizard_records[g_C584].casting_spell == 0xD6)
-            wizard_records[g_C584].combat_skill_left = 0;
+        wizard_records[combat_attacker].combat_skill_left = wizard_records[combat_attacker].skill;
+    if (combat_defender != 6) {
+        if (wizard_records[combat_defender].casting_spell == 0xD6)
+            wizard_records[combat_defender].combat_skill_left = 0;
         else
-            wizard_records[g_C584].combat_skill_left = wizard_records[g_C584].skill;
+            wizard_records[combat_defender].combat_skill_left = wizard_records[combat_defender].skill;
     } else
-        wizard_records[g_C584].combat_skill_left = 0;
+        wizard_records[combat_defender].combat_skill_left = 0;
     return n;
 }
 int far FUN_762FB(int battle_unit_idx)
@@ -754,7 +754,7 @@ int far FUN_764C5(int arg)
     int result;
 
     if (sound_effects == 1)
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
     FUN_07CC2(world_data_space);
     result = FUN_9EC30(arg);
     FUN_07CF0(world_data_space);
@@ -762,7 +762,7 @@ int far FUN_764C5(int arg)
 }
 void far FUN_76505(void)
 {
-    g_C432 = 0;
+    auto_combat = 0;
     FUN_7A80A(human_player);
     FUN_6D3EE();
 }

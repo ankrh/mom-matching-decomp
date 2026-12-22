@@ -702,7 +702,7 @@ struct Combat_Missile {
 struct Combat_Draw_Entry {
     int x;
     int y;
-    int picture;     /* for a unit figure, its g_C550 index */
+    int picture;     /* for a unit figure, its figure_pictures index */
     int frame;     /* for a unit figure, 1 while it walks, instead */
     int anchor_y;     /* pixels up from the point to the image's top */
     int anchor_x;     /* pixels left from the point to the image's left edge */

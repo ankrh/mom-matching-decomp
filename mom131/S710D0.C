@@ -166,14 +166,14 @@ fail:
             switch (FUN_62084(combat_target_idx, player)) {
             case 0:
                 for (i = 0; i < count; i++) {
-                    if (unit_list[units[i]].x == g_C480 && unit_list[units[i]].y == g_C47E) {
+                    if (unit_list[units[i]].x == combat_x && unit_list[units[i]].y == combat_y) {
                         unit_list[units[i]].x = attack_from_x;
                         unit_list[units[i]].y = attack_from_y;
                     }
                 }
                 break;
             case 1:
-                FUN_453FB(g_C480, g_C47E, g_C47C, player, &count, units);
+                FUN_453FB(combat_x, combat_y, combat_plane, player, &count, units);
                 break;
             case 99:
                 for (i = 0; i < count; i++) {
@@ -183,10 +183,10 @@ fail:
                 break;
             }
         } else if (FUN_72D60(player, found, count, units) == 1)
-            FUN_453FB(g_C480, g_C47E, g_C47C, player, &count, units);
+            FUN_453FB(combat_x, combat_y, combat_plane, player, &count, units);
     }
-    g_C480 = -1;
-    g_C47E = -1;
+    combat_x = -1;
+    combat_y = -1;
     FUN_45805(count, units, plane);
     for (i = 0; i < count; i++) {
         unit = units[i];

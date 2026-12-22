@@ -39,7 +39,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
     switch (spell_data[spell].type) {
     case 4:
     case 22:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             damage[0] = 0;
             damage[1] = 0;
             damage[2] = 0;
@@ -73,7 +73,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         break;
     case 12:
     case 23:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == arg) continue;
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].immunities & 0x20) continue;
@@ -97,7 +97,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 1:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != arg) continue;
             if (battle_units[i].status != 0) continue;
             flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
@@ -119,7 +119,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 15:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner != arg) continue;
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].race >= 0x0F) continue;
@@ -134,7 +134,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 13:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == arg) continue;
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].combat_spells & spell_data[spell].f_20.w) continue;
@@ -159,7 +159,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 16:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].immunities & 0x20) continue;
             if ((battle_units[i].combat_spells & spell_data[spell].f_20.l) != 0) continue;
             if (spell_data[spell].realm == 1 && (battle_units[i].immunities & 8)) continue;
@@ -181,7 +181,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         }
         break;
     case 14:
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == arg) continue;
             if (battle_units[i].status != 0) continue;
             if (spell == 5) {
@@ -208,7 +208,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
         break;
     case 10:
     case 21:
-        if (arg == g_C586) {
+        if (arg == combat_attacker) {
             n = 0;
         } else {
             n = 1;
@@ -264,22 +264,22 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
     case 0:
         if (unit_count != 1000) {
             n = 0;
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].owner == arg && battle_units[i].status == 0) {
                     n++;
                 }
             }
-            if (n < 9 && g_C588 < 36) {
+            if (n < 9 && num_battle_units < 36) {
                 n = 0;
                 do {
-                    if (arg == g_C586) {
+                    if (arg == combat_attacker) {
                         *x = 14 - FUN_0FFA8(3);
                     } else {
                         *x = FUN_0FFA8(3) + 7;
                     }
                     *y = FUN_0FFA8(3) + 8;
                     n++;
-                } while (g_C524[*y][*x] >= 0 && n < 200);
+                } while (combat_grid[*y][*x] >= 0 && n < 200);
                 result = 0x63;
             }
         }
@@ -304,7 +304,7 @@ int far FUN_81353(int arg)
     } else {
         flag = 0;
     }
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if ((battle_units[i].race == 0x13 || battle_units[i].race == 0x14) && battle_units[i].status == 0) {
             result = 0x63;
         }
@@ -321,7 +321,7 @@ int far FUN_813C3(int arg)
 
     best = 0;
     result = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != arg) continue;
         if (battle_units[i].status != 0) continue;
         if (battle_units[i].race == 0x14) continue;
@@ -349,7 +349,7 @@ int far FUN_814CD(int arg)
 
     result = -1;
     best = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & 0x20) continue;
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
@@ -381,7 +381,7 @@ int far FUN_8162B(int arg)
 
     result = -1;
     best = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & 0x20) continue;
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
@@ -412,7 +412,7 @@ int far FUN_81810(int arg)
 
     result = -1;
     best = -1;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].immunities & 0x20) continue;
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if ((flags & 0x40000000L) != 0) continue;
@@ -445,7 +445,7 @@ int far FUN_81987(int arg)
 
     best = 0;
     result = -1;
-    if (arg == g_C586) {
+    if (arg == combat_attacker) {
         own = defender_spell_realms;
         own_list = defender_realm_strength;
         foe = attacker_spell_realms;
@@ -457,7 +457,7 @@ int far FUN_81987(int arg)
         own_list = defender_realm_strength;
     }
     count = g_9294;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         score = -1;
         flags = battle_units[i].combat_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         if (battle_units[i].status == 0 && battle_units[i].owner == arg && (battle_units[i].combat_spells & 0x87FF)) {
@@ -609,10 +609,10 @@ apply:
         if (resisted > 0) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
             if (spell == 0xAC || spell == 0x49) {
-                if (battle_units[unit].owner == g_C586) {
-                    battle_units[unit].owner = g_C584;
+                if (battle_units[unit].owner == combat_attacker) {
+                    battle_units[unit].owner = combat_defender;
                 } else {
-                    battle_units[unit].owner = g_C586;
+                    battle_units[unit].owner = combat_attacker;
                 }
                 if (battle_units[unit].owner == 0) {
                     battle_units[unit].action = 0;
@@ -711,7 +711,7 @@ apply:
         FUN_AAE11(x, y, spell, owner, arg_12, caster);
         if (spell != 0x6D && spell != 0x96 && spell != 0xC2 && spell != 0x73 && spell != 0x95) {
             resisted = spell_data[spell].f_20.w;
-            if (owner != g_C586) {
+            if (owner != combat_attacker) {
                 resisted++;
             }
             if (spell == 0x30) {
@@ -719,7 +719,7 @@ apply:
             } else {
                 combat_wide_enchantments[resisted] = 1;
             }
-            for (i = 0; i < g_C588; i++) {
+            for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status != 0) continue;
                 same = 0;
                 value = FUN_9F12D(i);
@@ -752,7 +752,7 @@ apply:
             strength *= 3;
         }
         FUN_A90F0(caster, strength);
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             same = 0;
             if (battle_units[i].status != 0) continue;
             value = FUN_9F12D(i);
@@ -835,10 +835,10 @@ apply:
             resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x2000;
-                if (battle_units[unit].owner == g_C586) {
-                    battle_units[unit].owner = g_C584;
+                if (battle_units[unit].owner == combat_attacker) {
+                    battle_units[unit].owner = combat_defender;
                 } else {
-                    battle_units[unit].owner = g_C586;
+                    battle_units[unit].owner = combat_attacker;
                 }
             }
         }
@@ -889,7 +889,7 @@ apply:
             spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             FUN_75BE4(owner, unit_count - 1, x, y);
-            FUN_AF380(g_C588 - 1, x, y, spell, caster);
+            FUN_AF380(num_battle_units - 1, x, y, spell, caster);
         }
         break;
     }
@@ -903,7 +903,7 @@ int far FUN_82FA1(int arg)
     int found;
 
     found = 0;
-    for (i = 0; i < g_C588 && found == 0; i++) {
+    for (i = 0; i < num_battle_units && found == 0; i++) {
         if (battle_units[i].status > 0 && battle_units[i].owner != arg && battle_units[i].race >= 0x0F
             && (battle_units[i].combat_enchantments & 0x4000L) == 0
             && (unit_list[battle_units[i].unit_idx].enchantments & 0x4000L) == 0) {

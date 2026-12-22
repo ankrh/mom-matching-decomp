@@ -321,10 +321,10 @@ int far FUN_9122D(int p)
     if (p > 0x13) {
         for (i = 0; i < g_C926; i++) {
             if (FUN_9807C(p - 20, abs(spell_list[i]), 1) <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != 0 || g_C520 != 6 ||
+                (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
-                (spell_list[i] != 11 || g_C520 != 6))
+                (spell_list[i] != 11 || combat_terrain != 6))
                 result = 1;
         }
     } else if (battle_units[p].charges > 0) {
@@ -332,10 +332,10 @@ int far FUN_9122D(int p)
     } else {
         for (i = 0; i < g_C926; i++) {
             if (spell_data[abs(spell_list[i])].cost <= casting_limit &&
-                (spell_data[abs(spell_list[i])].type != 0 || g_C520 != 6 ||
+                (spell_data[abs(spell_list[i])].type != 0 || combat_terrain != 6 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].movement_flags & 8) != 0 ||
                  (unit_types[spell_data[abs(spell_list[i])].f_20.w].abilities & 0x800)) &&
-                (spell_list[i] != 11 || g_C520 != 6))
+                (spell_list[i] != 11 || combat_terrain != 6))
                 result = 1;
         }
     }
@@ -490,14 +490,14 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                     }
                 }
                 if (spell_data[abs(unit)].type == 2 || abs(unit) == 3) {
-                    if (g_C586 == 0 || combat_target_type != 1)
+                    if (combat_attacker == 0 || combat_target_type != 1)
                         bars = 0;
                 }
-                if (spell_data[abs(unit)].type == 0 && g_C520 == 6 &&
+                if (spell_data[abs(unit)].type == 0 && combat_terrain == 6 &&
                     (unit_types[spell_data[abs(unit)].f_20.w].movement_flags & 8) == 0 &&
                     !(unit_types[spell_data[abs(unit)].f_20.w].abilities & 0x800))
                     bars = 0;
-                if (unit == 11 && g_C520 == 6)
+                if (unit == 11 && combat_terrain == 6)
                     bars = 0;
             }
             if (bars > 40)

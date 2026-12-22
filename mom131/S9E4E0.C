@@ -9,7 +9,7 @@
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
    and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
-   FUN_9E979: if FUN_ED6A5(g_C480, g_C47E, g_C47C) is 1 and no battle_units record of the owner has
+   FUN_9E979: if FUN_ED6A5(combat_x, combat_y, combat_plane) is 1 and no battle_units record of the owner has
    flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
    clear, returning their count; else 0.
@@ -59,7 +59,7 @@ int far FUN_9E4E0(int owner)
     int result;
 
     result = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == owner && FUN_9BB03(i)) {
             result = battle_units[i].range;
         }
@@ -220,8 +220,8 @@ int far FUN_9E979(int owner)
     int count;
 
     count = 0;
-    if (FUN_ED6A5(g_C480, g_C47E, g_C47C) == 1) {
-        for (i = 0; i < g_C588; i++) {
+    if (FUN_ED6A5(combat_x, combat_y, combat_plane) == 1) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == owner) {
                 if ((battle_units[i].abilities & 0x1000)
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
@@ -230,7 +230,7 @@ int far FUN_9E979(int owner)
                 }
             }
         }
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == owner && battle_units[i].transport_capacity == 0
                 && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 4) == 0) {
                 battle_units[i].status = 3;
@@ -254,11 +254,11 @@ int far FUN_9EAAF(int owner)
     theirs = 0;
     ours_sum = 0;
     theirs_sum = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status != 0) {
             continue;
         }
-        if (g_C51C >= 2 && battle_units[i].target_idx == -1 && battle_units[i].owner != 0) {
+        if (combat_turn >= 2 && battle_units[i].target_idx == -1 && battle_units[i].owner != 0) {
             continue;
         }
         strength = FUN_BB9DF(i);
@@ -320,7 +320,7 @@ int far FUN_9ECB2(int unit)
 void far FUN_9ED16(int wizard)
 {
     if (sound_effects == 1) {
-        FUN_2467B(g_C41A);
+        FUN_2467B(silent_sound);
         FUN_07CC2(world_data_space);
         if (spell_data[wizard].sound > -1) {
             spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, world_data_space);
@@ -577,8 +577,8 @@ void far FUN_9F3E7(int count, int *units)
             battle_units[i].status = 0;
             battle_units[i].unit_idx = units[i];
         }
-        g_C588 = count;
-        g_C582 = FUN_9E087();
+        num_battle_units = count;
+        active_battle_unit = FUN_9E087();
         for (i = 0; i < count; i++) {
             FUN_96984(units[i], 0);
         }
@@ -609,7 +609,7 @@ int far FUN_9F7B8(int owner)
     count = 0;
     rating = FUN_9EAAF(owner);
     if (rating == 0) {
-        for (i = 0; i < g_C588; i++) {
+        for (i = 0; i < num_battle_units; i++) {
             if ((battle_units[i].status == 0 || battle_units[i].status == 3) && battle_units[i].owner == owner) {
                 count++;
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
@@ -664,7 +664,7 @@ int far FUN_9F89B(int wizard, int city)
         break;
     }
     count = 0;
-    for (i = 0; i < g_C588; i++) {
+    for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             count++;
         }
