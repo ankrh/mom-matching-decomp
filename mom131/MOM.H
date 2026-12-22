@@ -1269,7 +1269,7 @@ void far FUN_932C0(int);
 void far FUN_93854(void);
 void far FUN_939B3(void);
 void far FUN_93A35(void);
-void far FUN_93A17(void);
+void far Blank_Screen(void);
 int far FUN_93B00(int, int);
 void far FUN_94275(void);
 void far FUN_944E5(int);

@@ -2,7 +2,6 @@
  * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on research_spell_book_page) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
  * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.
  * FUN_939B3: calls Restore_Back_Page_From_Page_2, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45, 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
- * FUN_93A17: fills the 320x200 screen with color 0.
  * FUN_93A35: loads Wizlab graphics, displays an initial image, and prepares graphics handles.
  * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
  * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
@@ -170,7 +169,8 @@ void far FUN_939B3(void)
     FUN_13A01(0x84, -3, g_C96C);
 }
 
-void far FUN_93A17(void)
+/* Blanks the whole 320x200 screen to black (color 0); the redraw routine while a newly learned spell is announced. */
+void far Blank_Screen(void)
 {
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
@@ -233,10 +233,10 @@ int far FUN_93B00(int spell, int mode)
             Wait_Ticks_After_Mark(2);
         }
         Clear_Controls();
-        Set_Redraw_Routine(FUN_93A17, 3);
+        Set_Redraw_Routine(Blank_Screen, 3);
         FUN_06E38();
         Set_Draw_To_Back_Page();
-        FUN_93A17();
+        Blank_Screen();
         FUN_06DC3();
         FUN_0F19E(0, -1);
         Reset_Color_Cycle();
@@ -372,7 +372,7 @@ int far FUN_93B00(int spell, int mode)
         Reset_Space(screen_space);
         FUN_4A5D0();
         pic = FUN_08283("Spellscr", 0x3C, screen_space);
-        Set_Redraw_Routine(FUN_93A17, 2);
+        Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();
         FUN_44927();
         strcpy(message_buffer, "You have mastered the spell of ");
