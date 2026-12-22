@@ -128,7 +128,7 @@
       "FUN_3A3D2", "FUN_3A5A6", "FUN_3A631", "FUN_3A64E", "FUN_3A663", "FUN_3A674", "FUN_3A681"],
     "S3A8F0.C": ["FUN_3A8F0", "FUN_3A8F5"],
     "S3A900.C": ["FUN_3A900", "FUN_3BAEF", "FUN_3BE07", "FUN_3C421", "Add_City_View_Area_Controls", "Add_City_Buttons",
-      "Draw_City_Buttons", "FUN_3C6F1", "FUN_3C94E", "Draw_Name_Starting_City_Dialog", "Set_Buildings_Sellable", "FUN_3CB90", "FUN_3CBF2",
+      "Draw_City_Buttons", "FUN_3C6F1", "FUN_3C94E", "Draw_Name_Starting_City_Dialog", "Set_Buildings_Sellable", "Draw_City_Units", "Allocate_City_Screen_Buffers",
       "FUN_3CC78", "Draw_Building_To_Bitmap", "FUN_3CF93", "FUN_3D00C"],
     "S3D460.C": ["FUN_3D460", "FUN_3D97D", "FUN_3DD5A", "Draw_Hovered_Building_Label", "Add_City", "FUN_3E4F9",
       "FUN_3E6F2", "Remove_City", "Draw_City_Spell_Columns", "Remove_City_Spell", "Get_Nth_City_Building", "Destroy_Building", "Sell_Building",

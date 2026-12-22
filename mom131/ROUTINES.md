@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1512 of 2221 routines are named, 2082 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1514 of 2221 routines are named, 2082 described.
 
 ## Files
 
@@ -46,7 +46,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38820.C`](#s38820c): 2 routines, 0 named
 - [`S38AB0.C`](#s38ab0c): 34 routines, 1 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
-- [`S3A900.C`](#s3a900c): 17 routines, 6 named
+- [`S3A900.C`](#s3a900c): 17 routines, 8 named
 - [`S3D460.C`](#s3d460c): 40 routines, 28 named
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 6 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CBF2`](#fun_3cbf2), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee) and 39 more.
+  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CBF2`](#fun_3cbf2), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
+  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -3497,7 +3497,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3a900"></a>**`FUN_3A900`**: Runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.  
   `void far FUN_3A900(void)`  
   WIZARDS.EXE 0x3A900  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number) and 43 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine) and 43 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_46209`](#fun_46209).
 - <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.  
   `void far FUN_3BAEF(void)`  
@@ -3507,7 +3507,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
   `void far FUN_3BE07(void)`  
   WIZARDS.EXE 0x3BE07  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Population_Growth`](#city_population_growth), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Resources`](#draw_city_resources), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Unit_Figures`](#draw_unit_figures) and 18 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Population_Growth`](#city_population_growth), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Resources`](#draw_city_resources), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_City_Units`](#draw_city_units), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right) and 18 more.  
   Called by [`FUN_3BAEF`](#fun_3baef).
 - <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
   `void far FUN_3C421(void)`  
@@ -3549,13 +3549,13 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3CB30  
   Calls [`Can_Sell_Building`](#can_sell_building).  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_3cb90"></a>**`FUN_3CB90`**: Draws each unit in cur_group_units at its grid position and advances the animation counter when cur_unit is not -1.  
-  `int far FUN_3CB90(void)`  
+- <a id="draw_city_units"></a>**`Draw_City_Units`**: Draws the units in the city, cur_group_units, in the city screen's unit grid and steps their enchantment glow; draws nothing when cur_unit is -1.  
+  `int far Draw_City_Units(void)`  
   WIZARDS.EXE 0x3CB90  
   Calls [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Get_City_Unit_Box`](#get_city_unit_box), [`Step_Unit_Glow`](#step_unit_glow).  
   Called by [`FUN_3BE07`](#fun_3be07).
-- <a id="fun_3cbf2"></a>**`FUN_3CBF2`**: Allocates buffers for city interface data and text.  
-  `void far FUN_3CBF2(void)`  
+- <a id="allocate_city_screen_buffers"></a>**`Allocate_City_Screen_Buffers`**: Allocates the city screen's near buffers anew: its text buffers, the producing name, and the lists of sellable buildings, controls and city spells.  
+  `void far Allocate_City_Screen_Buffers(void)`  
   WIZARDS.EXE 0x3CBF2  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_3A900`](#fun_3a900).
@@ -3730,7 +3730,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="get_city_unit_box"></a>**`Get_City_Unit_Box`**: Gives the box of the idx-th unit in the city screen's grid of units, five to a row.  
   `void far Get_City_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x40375  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421), [`FUN_3CB90`](#fun_3cb90).
+  Called by [`Draw_City_Units`](#draw_city_units), [`FUN_3A900`](#fun_3a900), [`FUN_3C421`](#fun_3c421).
 - <a id="clear_sold_buildings"></a>**`Clear_Sold_Buildings`**: At a turn's end: lets the human player's cities sell again, and takes away every building sold or destroyed this turn, giving back the building it replaced.  
   `void far Clear_Sold_Buildings(void)`  
   WIZARDS.EXE 0x403C7  
@@ -4208,12 +4208,12 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="step_unit_glow"></a>**`Step_Unit_Glow`**: Advances the enchanted units' outline glow, glow_step, one frame every second call.  
   `void far Step_Unit_Glow(void)`  
   WIZARDS.EXE 0x49897  
-  Called by [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3CB90`](#fun_3cb90), [`FUN_3D97D`](#fun_3d97d), [`FUN_44E70`](#fun_44e70), [`FUN_4C732`](#fun_4c732), [`FUN_5EF82`](#fun_5ef82), [`FUN_774FB`](#fun_774fb).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3D97D`](#fun_3d97d), [`FUN_44E70`](#fun_44e70), [`FUN_4C732`](#fun_4c732), [`FUN_5EF82`](#fun_5ef82), [`FUN_774FB`](#fun_774fb).
 - <a id="draw_unit_with_banner"></a>**`Draw_Unit_With_Banner`**: Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture. mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or city), 2 on the map, 3 another wizard's in a list.  
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
-  Called by [`FUN_3CB90`](#fun_3cb90), [`FUN_44E70`](#fun_44e70), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
+  Called by [`Draw_City_Units`](#draw_city_units), [`FUN_44E70`](#fun_44e70), [`FUN_4DA0B`](#fun_4da0b), [`FUN_5EF82`](#fun_5ef82), [`FUN_719EF`](#fun_719ef), [`FUN_D3724`](#fun_d3724).
 - <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  

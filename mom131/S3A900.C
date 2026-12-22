@@ -203,7 +203,7 @@ void far FUN_3A900(void)
     path_shown = 0;
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_3BAEF, 1);
-    FUN_3CBF2();
+    Allocate_City_Screen_Buffers();
     city_map_x = 0;
     city_map_y = 0;
     Center_City_Map(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
@@ -259,7 +259,7 @@ void far FUN_3A900(void)
             if (city_resource_controls[i] == input) {
                 FUN_4065A(i);
                 redraw = 1;
-                FUN_3CBF2();
+                Allocate_City_Screen_Buffers();
                 Clear_Help_Regions();
                 FUN_7B31F();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
@@ -327,7 +327,7 @@ void far FUN_3A900(void)
             Play_Click_Sound();
             build_screen_caller = 2;
             FUN_418B0();
-            FUN_3CBF2();
+            Allocate_City_Screen_Buffers();
             Clear_Help_Regions();
             FUN_7B31F();
             Set_Redraw_Routine(FUN_3BAEF, 1);
@@ -512,7 +512,7 @@ void far FUN_3A900(void)
                 Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 Set_Redraw_Routine(FUN_3BAEF, 1);
-                FUN_3CBF2();
+                Allocate_City_Screen_Buffers();
                 Set_Buildings_Sellable(cur_city);
                 if (city_list[cur_city].producing >= 100) {
                     k = city_list[cur_city].producing - 100;
@@ -713,7 +713,7 @@ void far FUN_3BE07(void)
     FUN_3FFED(cur_city, 4, 0x1B);
     Draw_City_Resources(cur_city, 6, 0x34);
     Draw_City_Spell_List(0x8B, 0x33);
-    FUN_3CB90(city_unit_grid_left, city_unit_grid_top);
+    Draw_City_Units(city_unit_grid_left, city_unit_grid_top);
     colors[0] = 0xBE;
     colors[1] = 0xB3;
     Set_Font_Colors(0, colors);
@@ -972,11 +972,9 @@ void far Set_Buildings_Sellable(int city)
     }
 }
 
-/*
- * Draws each unit in cur_group_units at its grid position and advances the animation counter when
- * cur_unit is not -1.
- */
-int far FUN_3CB90(void)
+/* Draws the units in the city, cur_group_units, in the city screen's unit grid and steps their
+   enchantment glow; draws nothing when cur_unit is -1. Returns 0 then, else nothing meaningful. */
+int far Draw_City_Units(void)
 {
     int unit, x1, y1, x2, y2;
     register int i;
@@ -991,16 +989,17 @@ int far FUN_3CB90(void)
     Step_Unit_Glow();
 }
 
-/* Allocates buffers for city interface data and text. */
-void far FUN_3CBF2(void)
+/* Allocates the city screen's near buffers anew: its text buffers, the producing name, and the
+   lists of sellable buildings, controls and city spells. */
+void far Allocate_City_Screen_Buffers(void)
 {
-    int count;
+    int max_view_areas;
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     producing_name = Near_Allocate_Next(40);
     buildings_sellable = Near_Allocate_Next(72);
-    count = 72;
-    city_view_area_controls = Near_Allocate_Next(count * 2);
+    max_view_areas = 72;
+    city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     city_spell_controls = Near_Allocate_Next(52);
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);

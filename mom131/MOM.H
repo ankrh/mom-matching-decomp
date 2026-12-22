@@ -146,9 +146,9 @@ void far FUN_3C6F1(int, int, int, int);
 void far FUN_3C94E(int);
 void far Draw_Name_Starting_City_Dialog(void);
 void far Set_Buildings_Sellable(int);
-/* FUN_3BE07 passes two words although FUN_3CB90 reads no parameters. */
-int far FUN_3CB90();
-void far FUN_3CBF2(void);
+/* FUN_3BE07 passes two words although Draw_City_Units reads no parameters. */
+int far Draw_City_Units();
+void far Allocate_City_Screen_Buffers(void);
 void far FUN_3CC78(void);
 void far Draw_Building_To_Bitmap(int, int, int *, int *, int *, int *, unsigned);
 void far FUN_3CF93(void);
