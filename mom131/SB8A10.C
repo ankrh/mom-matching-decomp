@@ -95,7 +95,7 @@ void far FUN_B8AF2(void)
         FUN_152D2(bar_x, 0x44, work_picture_buf1);
         FUN_13D92(losing_wizard_animation);
         FUN_13BBB(losing_wizard_animation, work_picture_buf1);
-        FUN_17775(work_picture_buf1, (animation_frame - 0xC) * 8);
+        Dissolve_Bitmap(work_picture_buf1, (animation_frame - 0xC) * 8);
         FUN_152D2(text_x, 0x22, work_picture_buf1);
     } else if (animation_frame < 0x24) {
         FUN_13D2C(losing_wizard_animation, (animation_frame - 0x18) / 2);

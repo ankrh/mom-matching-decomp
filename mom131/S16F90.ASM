@@ -1,10 +1,10 @@
 ; Segment at file offset 0x16F90, written in assembly (ASSEMBLY.md: TASM segments).
 ; Bitmaps: decoding a picture's frames into a bitmap in memory (Prepare_Frame_Bitmap, Decode_Frame_To_Bitmap, and
-; FUN_17084 with FUN_171B8 for a picture in EMS), drawing a bitmap onto the off-screen page of
-; and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and enlarge (Shrink_Bitmap,
-; Enlarge_Bitmap), dissolve, and grey out or tint by brightness (Greyscale_Bitmap, Tint_Bitmap and its unused
-; copy Tint_Bitmap_Copy); and Random_Number, a random number generator.
+; Decode_EMM_Frame_To_Bitmap with Map_Next_EMM_Frame_Pages for a picture in EMS), drawing a bitmap onto the off-screen page of
 ; the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on bitmaps in memory: copy
+; and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and enlarge (Shrink_Bitmap,
+; Enlarge_Bitmap), dissolve (Dissolve_Bitmap), and grey out or tint by brightness (Greyscale_Bitmap, Tint_Bitmap and its
+; unused copy Tint_Bitmap_Copy); and Random_Number, a random number generator.
 ;
 ; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
 ; column height bytes top to bottom. Colour 0 is transparent. Frames (the format S12A60.ASM
@@ -51,16 +51,16 @@ _DATA   ENDS
 
 S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16F90_TEXT, DS:DGROUP
-        PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _FUN_17084, _FUN_171B8, _Draw_Bitmap_Part
+        PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _Decode_EMM_Frame_To_Bitmap, _Map_Next_EMM_Frame_Pages, _Draw_Bitmap_Part
         PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally, _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
-        PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _FUN_17775
+        PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _Dissolve_Bitmap
         PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Tint_Bitmap_Copy, _Random_Number
 
 ; Variables in the code segment (the words between the routines), which the routines use while
 ; DS points elsewhere; the names below are those of the variables the hardware routines use
-cs_ems_page     EQU     <word ptr cs:L1707E>    ; FUN_17084: logical page in physical page 0
-cs_ems_handle   EQU     <word ptr cs:L17080>    ; FUN_17084: the picture's EMS handle
-cs_ems_columns  EQU     <word ptr cs:L17082>    ; FUN_17084: columns left to decode
+cs_ems_page     EQU     <word ptr cs:L1707E>    ; Decode_EMM_Frame_To_Bitmap: logical page in physical page 0
+cs_ems_handle   EQU     <word ptr cs:L17080>    ; Decode_EMM_Frame_To_Bitmap: the picture's EMS handle
+cs_ems_columns  EQU     <word ptr cs:L17082>    ; Decode_EMM_Frame_To_Bitmap: columns left to decode
 cs_rows         EQU     <word ptr cs:L171DD>    ; Draw_Bitmap_Part: rows to draw in each column
 cs_skip         EQU     <word ptr cs:L171E1>    ; Draw_Bitmap_Part: bitmap bytes skipped between columns
 
@@ -232,25 +232,27 @@ L17082 LABEL BYTE
         db      0, 0                            ; cs_ems_columns
 _Decode_Frame_To_Bitmap ENDP
 
-; Stack slots of FUN_17084, after its push bp; mov bp, sp
+; Stack slots of Decode_EMM_Frame_To_Bitmap, after its push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 ems_pic         EQU     <word ptr [bp+6]>       ; segment of the picture's header
 ems_frame       EQU     <word ptr [bp+8]>       ; number of the frame to decode
 ems_bitmap      EQU     <word ptr [bp+0Ah]>     ; segment of the bitmap decoded into
 
-; void far FUN_17084(unsigned pic, int frame, unsigned bitmap)
+; void far Decode_EMM_Frame_To_Bitmap(unsigned pic, int frame, unsigned bitmap)
+;
+; Decodes a frame of a picture held in EMM (expanded memory) over the pixels of a bitmap.
 ;
 ; Decodes frame frame ([bp+8]) of a picture held in EMS, whose header in conventional memory is
 ; at segment pic ([bp+6]), into bitmap ([bp+0Ah], a segment), as Decode_Frame_To_Bitmap does for a picture in
 ; conventional memory. Maps the picture's first four pages into the EMS page frame (EMM_Map_Four_Pages_Multiple)
 ; to read the frame's offset, then the four pages from the frame's on, and moves the mapping on
-; by three pages (FUN_171B8) whenever a column starts past the third. FUN_13BBB calls it for
+; by three pages (Map_Next_EMM_Frame_Pages) whenever a column starts past the third. FUN_13BBB calls it for
 ; pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, cs_ems_page, cs_ems_handle and
 ; cs_ems_columns; saves SI, DI, ES and DS. Expects the direction flag clear. Leaves the frame's
 ; pages mapped in the page frame.
-_FUN_17084 PROC FAR
+_Decode_EMM_Frame_To_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -350,7 +352,7 @@ L1712A:
         push    di
         cmp     si, 3 * EMS_PAGE_SIZE
         jb      L17134
-        call    _FUN_171B8
+        call    _Map_Next_EMM_Frame_Pages
 
         ; PIC_EMPTY_COLUMN: nothing to decode. Else DX = the bytes of runs that follow; bit
         ; 15 marks a column with repeat codes
@@ -446,20 +448,22 @@ L1719F:
         cmp     dx, 1
         jns     L17170
         jmp     short L17159
-_FUN_17084 ENDP
+_Decode_EMM_Frame_To_Bitmap ENDP
 
-; FUN_171B8 (near, no arguments)
+; Map_Next_EMM_Frame_Pages (near, no arguments)
 ;
-; Moves FUN_17084's EMS mapping on by three pages, for a column that starts past the third page
+; Maps the next EMM pages of the picture Decode_EMM_Frame_To_Bitmap is decoding, once its columns pass the third page.
+;
+; Moves Decode_EMM_Frame_To_Bitmap's EMS mapping on by three pages, for a column that starts past the third page
 ; of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle DX, and moves SI, the
 ; offset in the page frame (C000h or more), back by three pages. It then adds one more to
 ; cs_ems_page, which holds the old page + 4, so a second move in one frame would map a page too
-; far. It takes the handle from DX, not cs_ems_handle: DX holds the handle only until FUN_17084
+; far. It takes the handle from DX, not cs_ems_handle: DX holds the handle only until Decode_EMM_Frame_To_Bitmap
 ; has decoded a column with pixels, which leaves DX 0.
 ;
 ; Returns SI less C000h. Changes SI, cs_ems_page and the flags; saves AX and BX (EMM_Map_Four_Pages_Multiple
 ; saves the rest).
-_FUN_171B8 PROC NEAR
+_Map_Next_EMM_Frame_Pages PROC NEAR
         push    bx
         push    ax
 
@@ -481,10 +485,10 @@ _FUN_171B8 PROC NEAR
 L171DD LABEL BYTE
         db      0, 0                            ; cs_rows; Copy_Bitmap_Part, Mask_Bitmap_Columns: rows per column
 L171DF LABEL BYTE
-        db      0, 0                            ; columns left (Copy_Bitmap_Part to FUN_17775)
+        db      0, 0                            ; columns left (Copy_Bitmap_Part to Dissolve_Bitmap)
 L171E1 LABEL BYTE
         db      0, 0                            ; cs_skip
-_FUN_171B8 ENDP
+_Map_Next_EMM_Frame_Pages ENDP
 
 ; Stack slots of Draw_Bitmap_Part, after its push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
@@ -1276,8 +1280,8 @@ L1765F:
         pop     bp
         ret
 L17673 LABEL BYTE
-        db      0, 0                            ; FUN_17775: its shift register's value
-L17675 LABEL BYTE                               ; FUN_17775: 256 thresholds, 1 to 100
+        db      0, 0                            ; Dissolve_Bitmap: its shift register's value
+L17675 LABEL BYTE                               ; Dissolve_Bitmap: 256 thresholds, 1 to 100
         db      2Ah, 44h, 23h, 1, 46h, 19h
         db      4Fh, 3Bh, 3Fh, 41h, 6, 2Eh, 52h, 1Ch
         db      3Eh, 5Ch, 60h, 2Bh, 1Ch, 25h, 5Ch, 5
@@ -1313,7 +1317,10 @@ L17675 LABEL BYTE                               ; FUN_17775: 256 thresholds, 1 t
         db      1Dh, 2Fh
 _Enlarge_Bitmap ENDP
 
-; void far FUN_17775(unsigned bitmap, int percent)
+; void far Dissolve_Bitmap(unsigned bitmap, int percent)
+;
+; Dissolves a bitmap, keeping about percent of its pixels in a random pattern and clearing the rest:
+; the callers fade a picture in or out by it, such as a new building in the city view.
 ;
 ; Game logic (no hardware). Dissolves bitmap ([bp+6], a segment): sets to 0 each pixel whose
 ; threshold, from the table at L17675, is above percent (low byte of [bp+8]), keeping about
@@ -1321,11 +1328,9 @@ _Enlarge_Bitmap ENDP
 ; next value of Next_Random_Register's shift register (seeded from Random_Number(1000) at each call), and on
 ; through it, wrapping at its end.
 ;
-; Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its
-; colour's brightness, the brighter the lower. FUN_7B90E calls it with base 68h and 28h.
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and Random_Number's state;
 ; saves SI, DI, ES and DS. Expects the direction flag clear.
-_FUN_17775 PROC FAR
+_Dissolve_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -1378,7 +1383,7 @@ L177CD:
         pop     si
         pop     bp
         ret
-_FUN_17775 ENDP
+_Dissolve_Bitmap ENDP
 
 ; void far Greyscale_Bitmap(unsigned bitmap, int base)
 ;
@@ -1547,7 +1552,7 @@ _Tint_Bitmap ENDP
 
 ; void far Tint_Bitmap_Copy(unsigned bitmap, int base)
 ;
-; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); FUN_17775 seeds its
+; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its
 ; dissolve with it.
 ;
 ; Game logic (no hardware). Steps a 32-bit linear feedback shift register

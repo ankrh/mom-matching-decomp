@@ -631,7 +631,7 @@ int far FUN_13A01(int p1, int p2, int p3)
  * frame's palette first if the picture carries one (Load_Picture_Palette). Prepare_Frame_Bitmap blanks the bitmap;
  * then, if the picture's byte 10h is 0 (each frame drawing only its changes), frames 0 to the
  * frame are decoded in turn, otherwise the frame alone: by Decode_Frame_To_Bitmap for a picture in
- * conventional memory, by FUN_17084 for one in EMS. For a picture in EMS it reads byte 10h
+ * conventional memory, by Decode_EMM_Frame_To_Bitmap for one in EMS. For a picture in EMS it reads byte 10h
  * itself, calling the EMS driver to map the page that holds it into physical page 0 of the
  * page frame (segment emm_page_frame) and leaving it mapped; it does not check the driver's status.
  * Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves ES and DS.
@@ -716,7 +716,7 @@ void far FUN_13BBB(int p1, int p2)
         asm pop ds
         if (value == 0) start = 0; else start = frame;
         end = frame;
-        for (i = start; i <= end; i++) FUN_17084(p1, i, p2);
+        for (i = start; i <= end; i++) Decode_EMM_Frame_To_Bitmap(p1, i, p2);
     }
 }
 

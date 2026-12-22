@@ -31,7 +31,7 @@
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
    FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
    f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
-   work_picture_buf1 (FUN_17775 by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
+   work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.
  */
 #include "MOM.H"
 int wizlab_background;
@@ -687,7 +687,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
         if (flag == 1 && i > 10) {
             FUN_13BBB(selection_highlight, work_picture_buf1);
             if ((i - 11) * 10 < 100) {
-                FUN_17775(work_picture_buf1, (i - 11) * 10);
+                Dissolve_Bitmap(work_picture_buf1, (i - 11) * 10);
             }
             FUN_152D2(x2, y2, work_picture_buf1);
         }

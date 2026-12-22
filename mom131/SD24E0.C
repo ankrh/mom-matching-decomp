@@ -535,7 +535,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 }
                 saved = Get_Random_Seed();
                 Set_Random_Seed(warped_node_seed);
-                FUN_17775(warped_node_buf, 0x32);
+                Dissolve_Bitmap(warped_node_buf, 0x32);
                 Set_Random_Seed(saved);
                 FUN_1354E(warped_node_offsets, warped_node_buf);
                 FUN_133FD(warped_node_offsets, warped_node_buf);
