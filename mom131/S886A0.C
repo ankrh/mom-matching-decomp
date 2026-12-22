@@ -9,25 +9,26 @@ int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of 
 
 
 /*
- * Sets the f_54 order of each active battle_units unit of a player from the strength and count of
- * its own and the opposing units and the player's mode (Rate_Combat_Odds).
+ * Gives each of a player's live battle units its combat order: 0x64 without a ranged attack, 0x65 with one,
+ * then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some 0x64 units 0x67
+ * and some 0x65 units 0x66. Returns 0 when either side has no rating left, else no value.
  */
-int far FUN_886A0(int player)
+int far AI_Set_Battle_Unit_Orders(int player)
 {
-    int own;
-    int other;
-    int mode;
-    int diff;
-    int idle_count;
-    int own_count;
-    int other_count;
-    int threshold;
+    int own_firepower;          /* caster mana / 4 of each unit, plus the last ranged unit's Range */
+    int enemy_firepower;
+    int odds;
+    int firepower_lead;
+    int melee_rating;           /* the rating of the player's units ordered 0x64 */
+    int own_rating;
+    int enemy_rating;
+    int margin;
     int i;
 
-    own = 0;
-    other = 0;
-    own_count = 0;
-    other_count = 0;
+    own_firepower = 0;
+    enemy_firepower = 0;
+    own_rating = 0;
+    enemy_rating = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             if (battle_units[i].owner == player) {
@@ -35,55 +36,58 @@ int far FUN_886A0(int player)
                     battle_units[i].action = 0x65;
                 else
                     battle_units[i].action = 0x64;
-                own_count += Battle_Unit_Rating(i);
-                own += battle_units[i].mana / 4;
+                own_rating += Battle_Unit_Rating(i);
+                own_firepower += battle_units[i].mana / 4;
             } else {
-                other_count += Battle_Unit_Rating(i);
-                other += battle_units[i].mana / 4;
+                enemy_rating += Battle_Unit_Rating(i);
+                enemy_firepower += battle_units[i].mana / 4;
             }
         }
     }
-    own += Last_Ranged_Battle_Unit_Range(player);
+    own_firepower += Last_Ranged_Battle_Unit_Range(player);
     if (player == combat_attacker)
-        other += Last_Ranged_Battle_Unit_Range(combat_defender);
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_defender);
     else
-        other += Last_Ranged_Battle_Unit_Range(combat_attacker);
-    if (own_count == 0 || other_count == 0)
+        enemy_firepower += Last_Ranged_Battle_Unit_Range(combat_attacker);
+    if (own_rating == 0 || enemy_rating == 0)
         return 0;
-    mode = Rate_Combat_Odds(player);
-    diff = own - other;
-    idle_count = 0;
+    odds = Rate_Combat_Odds(player);
+    firepower_lead = own_firepower - enemy_firepower;
+    melee_rating = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player && battle_units[i].action == 0x64)
-            idle_count += Battle_Unit_Rating(i);
+            melee_rating += Battle_Unit_Rating(i);
     }
-    threshold = Roll_Die(3) - 4;
+    margin = Roll_Die(3) - 4;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == player)
-        switch (mode) {
-        case 0:
-        case 1:
-            if (battle_units[i].action == 0x64 && diff > threshold && own > 0)
-                battle_units[i].action = 0x67;
-            break;
-        case 2:
-            if (battle_units[i].action == 0x64 && other_count / idle_count > 2 && diff > threshold && own > 0)
-                battle_units[i].action = 0x67;
-            if (battle_units[i].action == 0x65 && idle_count != 0 && other_count / idle_count <= 2 && diff >= 0
-                && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
-                battle_units[i].action = 0x66;
-            break;
-        case 3:
-            if (battle_units[i].action == 0x64) {
-                if (diff > 0)
+        /* an enclosing if, not continue: the bytes need it */
+        if (battle_units[i].status == 0 && battle_units[i].owner == player) {
+            switch (odds) {
+            case 0:
+            case 1:
+                if (battle_units[i].action == 0x64 && firepower_lead > margin && own_firepower > 0)
                     battle_units[i].action = 0x67;
-            } else if (diff < 0)
-                battle_units[i].action = 0x66;
-            break;
-        default:
-            if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
-                battle_units[i].action = 0x66;
-            break;
+                break;
+            case 2:
+                /* the original divides before it checks melee_rating for 0 */
+                if (battle_units[i].action == 0x64 && enemy_rating / melee_rating > 2 && firepower_lead > margin && own_firepower > 0)
+                    battle_units[i].action = 0x67;
+                if (battle_units[i].action == 0x65 && melee_rating != 0 && enemy_rating / melee_rating <= 2 && firepower_lead >= 0
+                    && (ai_wall_flags == 0 || battle_units[i].owner == combat_attacker))
+                    battle_units[i].action = 0x66;
+                break;
+            case 3:
+                if (battle_units[i].action == 0x64) {
+                    if (firepower_lead > 0)
+                        battle_units[i].action = 0x67;
+                } else if (firepower_lead < 0)
+                    battle_units[i].action = 0x66;
+                break;
+            default:
+                if (battle_units[i].action == 0x65 && Roll_Die(2) == 1)
+                    battle_units[i].action = 0x66;
+                break;
+            }
         }
     }
 }
@@ -290,7 +294,7 @@ int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 }
 
 /*
- * Runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
+ * Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets
  * (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
  */
 void far FUN_8972C(int player)
@@ -344,7 +348,7 @@ void far FUN_8972C(int player)
             ai_wall_flags = 0;
     }
     combat_winner = -1;
-    FUN_886A0(player);
+    AI_Set_Battle_Unit_Orders(player);
     if (own >= other) {
         count = 0;
         for (i = 0; i < num_battle_units; i++) {

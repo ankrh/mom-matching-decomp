@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1598 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1599 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -106,7 +106,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 7 named
 - [`S858B0.C`](#s858b0c): 16 routines, 10 named
-- [`S886A0.C`](#s886a0c): 9 routines, 2 named
+- [`S886A0.C`](#s886a0c): 9 routines, 3 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 8 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 9 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`Declare_War`](#declare_war), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -6687,8 +6687,8 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 
 ## S886A0.C
 
-- <a id="fun_886a0"></a>**`FUN_886A0`**: Sets the f_54 order of each active battle_units unit of a player from the strength and count of its own and the opposing units and the player's mode (Rate_Combat_Odds).  
-  `int far FUN_886A0(int player)`  
+- <a id="ai_set_battle_unit_orders"></a>**`AI_Set_Battle_Unit_Orders`**: Gives each of a player's live battle units its combat order: 0x64 without a ranged attack, 0x65 with one, then by the odds (Rate_Combat_Odds) and how the sides' caster mana and Range compare, some 0x64 units 0x67 and some 0x65 units 0x66.  
+  `int far AI_Set_Battle_Unit_Orders(int player)`  
   WIZARDS.EXE 0x886A0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Rate_Combat_Odds`](#rate_combat_odds), [`Roll_Die`](#roll_die).  
   Called by [`FUN_8972C`](#fun_8972c).
@@ -6706,10 +6706,10 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   WIZARDS.EXE 0x89505  
   Calls [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
   Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
+- <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (AI_Set_Battle_Unit_Orders), then targets (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
   `void far FUN_8972C(int player)`  
   WIZARDS.EXE 0x8972C  
-  Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_886A0`](#fun_886a0), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
+  Calls [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
   Called by [`FUN_7464F`](#fun_7464f).
 - <a id="fun_89aed"></a>**`FUN_89AED`**: Sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a nearer (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.  
   `int far FUN_89AED(int unit, int mode)`  
@@ -7254,7 +7254,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_886A0`](#fun_886a0), [`FUN_89AED`](#fun_89aed), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_89AED`](#fun_89aed), [`FUN_999C9`](#fun_999c9), [`FUN_9AD04`](#fun_9ad04), [`FUN_9B590`](#fun_9b590), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).
 - <a id="fun_9bb3e"></a>**`FUN_9BB3E`**: When unit a has the 0x20 f_1A bit or the 8 ability flag and unit b lacks the 0x40 f_18 bit, calls FUN_98FCB(b, 0, 4) f_0D times and counts the positive results, else 0.  
   `int far FUN_9BB3E(int a, int b)`  
   WIZARDS.EXE 0x9BB3E  
@@ -7304,7 +7304,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Last_Ranged_Battle_Unit_Range(int player)`  
   WIZARDS.EXE 0x9E4E0  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack).  
-  Called by [`FUN_886A0`](#fun_886a0), [`FUN_8972C`](#fun_8972c).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_8972C`](#fun_8972c).
 - <a id="block_moves_through_city_walls"></a>**`Block_Moves_Through_City_Walls`**: Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies, teleports, merges or is non corporeal, the ring outside the standing walls if it is within them, else the wall squares (under Flying Fortress the whole ring or block, gate too).  
   `void far Block_Moves_Through_City_Walls(int unit)`  
   WIZARDS.EXE 0x9E544  
@@ -7328,7 +7328,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Rate_Combat_Odds(int player)`  
   WIZARDS.EXE 0x9EAAF  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`Computer_Should_Flee_Combat`](#computer_should_flee_combat), [`FUN_886A0`](#fun_886a0), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Computer_Should_Flee_Combat`](#computer_should_flee_combat), [`FUN_B9B60`](#fun_b9b60).
 - <a id="fun_9ec30"></a>**`FUN_9EC30`**: Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).  
   `int far FUN_9EC30(int unit)`  
   WIZARDS.EXE 0x9EC30  
@@ -8280,7 +8280,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_886A0`](#fun_886a0), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  

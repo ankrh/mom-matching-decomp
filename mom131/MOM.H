@@ -1805,7 +1805,7 @@ void far Draw_Spell_Cast_Message(int, int);
 int far Get_Free_Figure_Pictures_Idx(void);
 int far Get_Combat_Winner(void);
 void far Draw_Combat_Message(void);
-int far FUN_886A0(int);
+int far AI_Set_Battle_Unit_Orders(int);
 void far FUN_889E4(int, int, int);
 void far Sort_Battle_Units_By_Moves(int *, int);
 int far Find_Battle_Unit_Destination(int, int *, int *);
