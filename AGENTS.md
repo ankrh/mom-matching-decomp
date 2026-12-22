@@ -10,6 +10,7 @@
 | `GLOSSARY.md` | REFERENCE: the game's terms, from MoMwiki and the game's own strings, each with the identifier form names use; agents keep it current |
 | `tools/README.md` | REFERENCE: what the tools assume and how another project adapts them (`project.json`); agents keep it current |
 | `mom131/ASSEMBLY.md` | REFERENCE: the evidence for each kind of assembly in the version's source; agents keep it current |
+| `mom131/ROUTINES.md` | GENERATED: every routine with what it does, its addresses, callers and callees; `tools/matching/overview_dos.py` makes it from the source, nobody edits it |
 | `PROPOSALS.md` | channel: agents append, only the user merges, edits or deletes |
 
 ## Purpose
@@ -68,6 +69,15 @@ first declared in an order that one order of `MOM.H` cannot give together with t
 (Borland lays a file's uninitialized data out in the reverse of the order its globals first
 appear), that file includes `TYPES.H`, defines its uninitialized globals in the order the data
 shows, and then includes `MOM.H` (user, 2026-12-21).
+The hardware's and DOS's numbers (ports, interrupts and their functions) have their names in
+`HARDWARE.INC`, which the assembly files include; those that inline assembly in C uses are
+also in `HARDWARE.H` under the same names, since Borland's inline assembler cannot read a TASM
+include.
+Each routine's comment begins with one sentence on what it does in the game's terms: in C
+just above its definition, in assembly in the `;` comment above its `PROC`, after a line
+giving its C prototype. A file's opening comment says what the file holds as a whole and
+lists no routines. The version's `ROUTINES.md`, the overview of every routine, is made from
+these comments (user, 2026-12-22).
 
 ## Names
 
