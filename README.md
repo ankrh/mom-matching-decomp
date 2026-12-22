@@ -17,12 +17,13 @@ Master of Magic 1.31, the version sold today as Master of Magic Classic, comes f
   one, 796 routines), which hands over to WIZARDS.EXE, the game itself (the map, cities, combat,
   2,080), and ITEMMAKE.EXE, the item editor (695). Linked, the source gives back all three files
   byte for byte.
-- **Naming: under way.** The data, record fields and types have names in the game's own terms
-  (`GLOSSARY.md`). Routines are being named and commented from the bottom of the call graph up,
-  by AI agents whose every change is checked against the game's bytes. Until a routine has its
-  name it is called by its address, such as `FUN_37F90`.
-- **Later:** naming the source files, then the rest of the assembly; later versions of the game,
-  such as the community patches, after that.
+- **Naming: first pass done.** The data, record fields and types have names in the game's own
+  terms (`GLOSSARY.md`), and the routines are named and commented, from the bottom of the call
+  graph up, by AI agents whose every change is checked against the game's bytes. A few dozen
+  routines, mostly empty stubs nothing calls, are still called by their address, such as
+  `FUN_CDC30`.
+- **Later:** a second pass over what still reads oddly, naming the source files, then the rest of
+  the assembly; later versions of the game, such as the community patches, after that.
 
 `mom131/ROUTINES.md` lists every routine with what it does, its addresses, callers and callees,
 and how many are named so far. `mom131/BUGS.md` lists the bugs of the original that the source

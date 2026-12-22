@@ -19,11 +19,7 @@ The rest in this order: each starts when the one before it is done, unless it sa
   `switch` says it better; clearer conditions and expressions), a second agent judging whether it
   does. A form the compiler needs for the bytes keeps a comment saying so. Batches as in matching,
   one agent per source file, each change verified against the routine's present bytes.
-- **SRC-LAYOUT** Once NAMES-CODE's rounds are done: the source moves to `mom131/src/`, beside the
-  version's documents and data, with the headers at its top and a folder per kind of file by
-  the programs that build it (`engine/` for those built into two or three, then `magic/`,
-  `wizards/`, `itemmake/`); the tools find it through one path function.
-- **READABLE-2** A second pass once SRC-LAYOUT is done, over the routines where the source still
+- **READABLE-2** A second pass over the routines where the source still
   shows forms no 1994 programmer would write: names and comments checked against what the callers,
   named after them, turned out to do; flag tests against bare hex as named flags in `TYPES.H`;
   calls through function-pointer casts as plain calls with real prototypes; the fields and globals
