@@ -82,7 +82,7 @@ void far FUN_F2840(void)
     if (combat_spell_frame > 30000)
         combat_spell_frame = 0;
     if (combat_map->structure == 10) {
-        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
         x -= 0x2E;
         y -= 0xD;
         FUN_13913(x, y, combat_chaos_node_still_picture);
@@ -171,8 +171,8 @@ void far FUN_F2BC2(int count, int count2, int sx_cell, int sy_cell, int tx_cell,
     for (i = 0; i < count; i++) {
         Get_Combat_Figure_Position(count, i, &x1, &y1);
         Get_Combat_Figure_Position(count, i % count2, &x2, &y2);
-        FUN_DB8CE(sx_cell, sy_cell, 0, 0, &sx, &sy);
-        FUN_DB8CE(tx_cell, ty_cell, 0, 0, &tx, &ty);
+        Combat_Square_To_Screen(sx_cell, sy_cell, 0, 0, &sx, &sy);
+        Combat_Square_To_Screen(tx_cell, ty_cell, 0, 0, &tx, &ty);
         y1 -= 8;
         y2 -= 8;
         ox = sx;

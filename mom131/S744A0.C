@@ -463,8 +463,8 @@ void far FUN_755BB(void)
     my = Get_Pointer_Y() + 4;
     mouse_tile_shown = 0;
     if (my < 0xA8) {
-        tx = FUN_DB9DC(mx, my);
-        ty = FUN_DBA05(mx, my);
+        tx = Screen_To_Combat_Square_X(mx, my);
+        ty = Screen_To_Combat_Square_Y(mx, my);
         switch (combat_grid[ty][tx]) {
         case -2:
             combat_mouse_region->cursor = 3;

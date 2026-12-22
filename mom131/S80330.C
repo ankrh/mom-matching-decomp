@@ -874,7 +874,7 @@ apply:
             Add_Vortex(owner, x, y);
         }
         if (spell == 1) {
-            FUN_DB912(x, y);
+            Apply_Earth_To_Mud(x, y);
         }
         if (spell == 0x0B) {
             FUN_AA5F3(x, y);

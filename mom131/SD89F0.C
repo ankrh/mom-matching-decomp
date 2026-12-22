@@ -16,26 +16,22 @@
  *            randomly clears bit 0.
  * FUN_DA7F3: if p[4] is set, walks a random path from the bottom edge of the 22x21 byte grid
  *            combat_map->f_39C towards its right edge, marking each cell it visits with 3.
- * FUN_DA9E1: over 10 passes, sets each empty cell of combat_map->f_39C to 2 when both its horizontal
- *            or both its vertical neighbours are 2.
- * FUN_DAAB6: over 8 passes, clears each cell of combat_map->f_39C that is 1 and has a neighbour of 2
- *            or a set f_56A cell; if a is set, also clears the 1s in rows 10-13, columns 5-8.
+ * Fill_Combat_Terrain_Gaps: fills the one-square gaps in the combat map's patches of terrain 2.
+ * Trim_Combat_Rough_Ground: turns the combat map's rough ground next to terrain 2 or roads, and at a site in the
+ *            middle block, back to open ground.
  * FUN_DAC50: sets each combat_map->f_0 tile from its combat_map->f_39C cell and that cell's neighbours:
  *            edge tiles next to 2s, joined tiles along 3s, random tiles for 2, 4 and 5, and one
  *            of 16 shapes for 1.
- * FUN_DB3C8: sets the f_738, f_906, f_AD4 and f_CA2 grids of combat_map from each f_39C cell's
- *            type and the set f_56A cells, fills the four corner triangles with 0xFF and, unless
- *            f_14F2 is 0 or 2, also cell (11, 6).
+ * Set_Combat_Move_Costs: sets the combat map's move costs from its terrain and roads, the corners off the
+ *            battlefield and, at most sites, the middle square impassable.
  * FUN_DB7D5: count times, walks a random path of FUN_0FFA8(range) + base steps from a random
  *            cell of combat_map->f_39C, clamped to the grid, setting each cell it visits to value.
- * FUN_DB8CE: converts grid cell (x, y) plus a sub-cell offset to isometric screen coordinates
- *            *sx = (x - y) * 16 + 158 + (sub_x - sub_y) * 2, *sy = (x + y) * 8 - 80 + sub_x + sub_y.
- * FUN_DB912: over the 5x5 cells around (x, y), marks each f_39C cell of 0 or 2 in combat_map->f_1324
- *            and sets its f_738, f_AD4 and f_CA2 cells to 12.
- * FUN_DB9DC: converts screen position (sx, sy) to grid x: ((sx - 158) / 2 + sy + 80) / 16.
- * FUN_DBA05: converts screen position (sx, sy) to grid y: (sy + 80 - (sx - 158) / 2) / 16.
- * FUN_DBA32: splits v = (sx - 158) / 2 + sy + 80 into grid x *x = v / 16 and sub-cell *sub_x = v % 16.
- * FUN_DBA68: splits v = sy + 80 - (sx - 158) / 2 into grid y *y = v / 16 and sub-cell *sub_y = v % 16.
+ * Combat_Square_To_Screen: gives the screen position of a combat square, plus an offset within it.
+ * Apply_Earth_To_Mud: Earth to Mud: turns the terrain 0 and 2 squares of the 5x5 around a combat square to mud.
+ * Screen_To_Combat_Square_X: gives the x of the combat square at a screen position.
+ * Screen_To_Combat_Square_Y: gives the y of the combat square at a screen position.
+ * Screen_To_Combat_X_And_Offset: gives the x of the combat square at a screen position and the offset into it.
+ * Screen_To_Combat_Y_And_Offset: gives the y of the combat square at a screen position and the offset into it.
  * FUN_DBAA0: opens a file and writes world_data_space_size paragraphs from segment world_data_space to it, in two parts
  *            (at most 0x7FF paragraphs, then the rest), then closes it.
  * FUN_DBB1E: opens the same file for reading and reads world_data_space_size paragraphs back into segment world_data_space,
@@ -423,11 +419,11 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
         if (e == 1)
             FUN_DA7F3(f);
         FUN_DA0AE(a, c);
-        FUN_DAAB6(a);
-        FUN_DA9E1();
+        Trim_Combat_Rough_Ground(a);
+        Fill_Combat_Terrain_Gaps();
     }
     FUN_DAC50(e);
-    FUN_DB3C8(a, j);
+    Set_Combat_Move_Costs(a, j);
     if (e == 0) {
         combat_map->num_decorations = 0;
         combat_map->num_features = 0;
@@ -519,7 +515,7 @@ int far FUN_D994E(int a, int b)
                  (x == 8 && y == 13) || (x == 5 && y == 13) || (x == 6 && y == 13) ||
                  (x == 7 && y == 13) || (x == 8 && y == 13)))
                 bad = 1;
-            FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
+            Combat_Square_To_Screen(x, y, sub_x, sub_y, &sx, &sy);
             if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
                 combat_map->decoration_x[combat_map->num_decorations] = sx - 5;
                 combat_map->decoration_y[combat_map->num_decorations] = sy;
@@ -583,7 +579,7 @@ void far FUN_D9D83(int a, int b)
             (x == 5 && y == 13) || (x == 6 && y == 13) || (x == 7 && y == 13) ||
             (x == 8 && y == 13))
             bad = 1;
-        FUN_DB8CE(x, y, sub_x, sub_y, &sx, &sy);
+        Combat_Square_To_Screen(x, y, sub_x, sub_y, &sx, &sy);
         if (bad == 0 && sx > 0 && sx < 320 && sy > 0 && sy < 180) {
             combat_map->feature_x[combat_map->num_features] = sx - 5;
             combat_map->feature_y[combat_map->num_features] = sy;
@@ -888,7 +884,9 @@ void far FUN_DA7F3(int *p)
     }
 }
 
-void far FUN_DA9E1(void)
+/* Fills the one-square gaps in the combat map's patches of terrain 2: over 10 passes, an open
+   square between two terrain-2 squares, left and right or above and below, becomes terrain 2. */
+void far Fill_Combat_Terrain_Gaps(void)
 {
     register int pass;
     register int x;
@@ -908,7 +906,10 @@ void far FUN_DA9E1(void)
     }
 }
 
-void far FUN_DAAB6(int a)
+/* Trims the combat map's rough ground (terrain 1): over 8 passes, a rough square next to a
+   terrain-2 square or on a road becomes open; at any site but open land (site_kind != 0) so do
+   the rough squares of the middle block, rows 10-13, columns 5-8, where its buildings stand. */
+void far Trim_Combat_Rough_Ground(int site_kind)
 {
     register int pass;
     register int x;
@@ -929,7 +930,7 @@ void far FUN_DAAB6(int a)
             }
         }
     }
-    if (a != 0) {
+    if (site_kind != 0) {
         for (y = 10; y <= 13; y++)
             for (x = 5; x <= 8; x++)
                 if (combat_map->terrain[y][x] == 1)
@@ -1147,16 +1148,19 @@ void far FUN_DAC50(int a)
     }
 }
 
-void far FUN_DB3C8(int a, int b)
+/* Sets the combat map's four move cost grids from each square's terrain and roads, makes the
+   corners off the diamond-shaped battlefield impassable and, except on open land or at a city
+   (structure 0 or 2), the middle square (6, 11) too. site_kind and city_walls go unused. */
+void far Set_Combat_Move_Costs(int site_kind, int city_walls)
 {
     register int y;
     register int x;
-    register int cell;
+    register int square;
 
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            cell = combat_map->terrain[y][x];
-            switch (cell) {
+            square = combat_map->terrain[y][x];
+            switch (square) {
             case 0:
                 combat_map->walking_costs[y][x] = 2;
                 combat_map->flying_costs[y][x] = 2;
@@ -1193,8 +1197,8 @@ void far FUN_DB3C8(int a, int b)
 
     for (y = 0; y < 22; y++) {
         for (x = 0; x < 21; x++) {
-            cell = combat_map->roads[y][x];
-            if (cell != 0 && cell != 0x81) {
+            square = combat_map->roads[y][x];
+            if (square != 0 && square != 0x81) {
                 combat_map->walking_costs[y][x] = 1;
                 combat_map->flying_costs[y][x] = 2;
                 combat_map->f_AD4[y][x] = 1;
@@ -1285,70 +1289,81 @@ void far FUN_DB7D5(int value, int count, int range, int base)
 }
 
 
-void far FUN_DB8CE(int x, int y, int sub_x, int sub_y, int *sx, int *sy)
+/* Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a
+   square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top. */
+void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)
 {
-    register int px;
-    register int py;
+    register int sx;
+    register int sy;
 
-    px = (x - y) * 16 + 158;
-    py = (x + y) * 8 - 80;
-    px += (sub_x - sub_y) * 2;
-    py += sub_x + sub_y;
-    *sx = px;
-    *sy = py;
+    sx = (x - y) * 16 + 158;
+    sy = (x + y) * 8 - 80;
+    sx += (sub_x - sub_y) * 2;
+    sy += sub_x + sub_y;
+    *screen_x = sx;
+    *screen_y = sy;
 }
 
-void far FUN_DB912(int x, int y)
+/* Earth to Mud: turns the squares of terrain 0 or 2 in the 5x5 around combat square (x, y)
+   to mud, which costs 12 to cross except in flight. */
+void far Apply_Earth_To_Mud(int x, int y)
 {
-    register int j;
-    register int i;
-    register int k;
+    register int dx;
+    register int dy;
+    register int center_x;
 
-    k = x;
-    for (i = -2; i < 3; i++) {
-        for (j = -2; j < 3; j++) {
-            if (combat_map->terrain[y + i][k + j] == 0 || combat_map->terrain[y + i][k + j] == 2) {
-                combat_map->mud[y + i][k + j] = 1;
-                combat_map->walking_costs[y + i][k + j] = 12;
-                combat_map->f_AD4[y + i][k + j] = 12;
-                combat_map->sailing_costs[y + i][k + j] = 12;
+    center_x = x;  /* the original's register copy of x */
+    for (dy = -2; dy < 3; dy++) {
+        for (dx = -2; dx < 3; dx++) {
+            if (combat_map->terrain[y + dy][center_x + dx] == 0 ||
+                combat_map->terrain[y + dy][center_x + dx] == 2) {
+                combat_map->mud[y + dy][center_x + dx] = 1;
+                combat_map->walking_costs[y + dy][center_x + dx] = 12;
+                combat_map->f_AD4[y + dy][center_x + dx] = 12;
+                combat_map->sailing_costs[y + dy][center_x + dx] = 12;
             }
         }
     }
 }
 
-int far FUN_DB9DC(int sx, int sy)
+/* Gives the x of the combat square at screen position (screen_x, screen_y). */
+int far Screen_To_Combat_Square_X(int screen_x, int screen_y)
 {
     int x;
 
-    x = ((sx - 158) / 2 + sy + 80) / 16;
+    x = ((screen_x - 158) / 2 + screen_y + 80) / 16;
     return x;
 }
 
-int far FUN_DBA05(int sx, int sy)
+/* Gives the y of the combat square at screen position (screen_x, screen_y). */
+int far Screen_To_Combat_Square_Y(int screen_x, int screen_y)
 {
     int y;
 
-    y = (sy + 80 - (sx - 158) / 2) / 16;
+    y = (screen_y + 80 - (screen_x - 158) / 2) / 16;
     return y;
 }
 
-void far FUN_DBA32(int sx, int sy, int *x, int *sub_x)
+/* Gives the x of the combat square at screen position (screen_x, screen_y) and, in *sub_x,
+   how many sixteenths of the square along x the position lies into it. */
+void far Screen_To_Combat_X_And_Offset(int screen_x, int screen_y, int *x, int *sub_x)
 {
-    int v;
+    int sixteenths;
 
-    v = (sx - 158) / 2 + sy + 80;
-    *x = v / 16;
-    *sub_x = v % 16;
+    sixteenths = (screen_x - 158) / 2 + screen_y + 80;
+    *x = sixteenths / 16;
+    *sub_x = sixteenths % 16;
 }
 
-void far FUN_DBA68(int sx, int sy, int *y, int *sub_y)
+/* Gives the y of the combat square at screen position (screen_x, screen_y) and, in *sub_y,
+   how many sixteenths of the square along y the position lies into it. */
+void far Screen_To_Combat_Y_And_Offset(int screen_x, int screen_y, int *y, int *sub_y)
 {
-    int v;
+    int sixteenths;
 
-    v = sy + 80 - (sx - 158) / 2;
-    *y = v / 16;
-    *sub_y = v % 16;
+    sixteenths = screen_y + 80 - (screen_x - 158) / 2;
+    *y = sixteenths / 16;
+    *sub_y = sixteenths % 16;
 }
 
 void far FUN_DBAA0(void)

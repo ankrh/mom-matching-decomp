@@ -503,7 +503,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             FUN_88174(d, spell);
             for (i = 0; i < num_battle_units; i++) {
                 if (delay[i] > -1) {
-                    FUN_DB8CE(battle_units[i].x, battle_units[i].y, 4, 4, &x, &y);
+                    Combat_Square_To_Screen(battle_units[i].x, battle_units[i].y, 4, 4, &x, &y);
                     if (big == 0) {
                         x -= 14;
                         y -= 21;

@@ -36,8 +36,8 @@ void far FUN_858B0(void)
     my = Get_Pointer_Y() + margin;
     mouse_tile_shown = 0;
     if (margin + 0xA8 > my) {
-        x = FUN_DB9DC(mx, my);
-        y = FUN_DBA05(mx, my);
+        x = Screen_To_Combat_Square_X(mx, my);
+        y = Screen_To_Combat_Square_Y(mx, my);
         switch (combat_grid[y][x]) {
         case -2:
             if (spell_target_mode < 10)
@@ -203,8 +203,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
             unit = 999;
         }
         if (input == cancel) {
-            *px = FUN_DB9DC(x + 4, y + 4);
-            *py = FUN_DBA05(x + 4, y + 4);
+            *px = Screen_To_Combat_Square_X(x + 4, y + 4);
+            *py = Screen_To_Combat_Square_Y(x + 4, y + 4);
             if (spell_target_mode == 3 && Square_Has_Standing_City_Wall(*px, *py) != 0) {
                 done = 1;
             } else {

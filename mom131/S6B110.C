@@ -322,8 +322,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (key == hMap) {
                 units_immobilized = 0;
-                mouse_tile_x = FUN_DB9DC(x + 4, y + 4);
-                mouse_tile_y = FUN_DBA05(x + 4, y + 4);
+                mouse_tile_x = Screen_To_Combat_Square_X(x + 4, y + 4);
+                mouse_tile_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
                 FUN_6D1AB(active_battle_unit, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < num_battle_units; i++) FUN_7BE3B(i);
                 FUN_6D3EE();
@@ -335,8 +335,8 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
             }
             if (key == -hMap) {
-                col = FUN_DB9DC(x + 4, y + 4);
-                row = FUN_DBA05(x + 4, y + 4);
+                col = Screen_To_Combat_Square_X(x + 4, y + 4);
+                row = Screen_To_Combat_Square_Y(x + 4, y + 4);
                 unit = combat_grid[row][col];
                 if (unit >= 0 && battle_units[unit].status == 0) {
                     if (battle_units[unit].owner == human_player) {

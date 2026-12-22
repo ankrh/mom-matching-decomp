@@ -3,16 +3,16 @@
  * FUN_D5A1B: draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
  *   tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture cursors, steps the animation counters, calls FUN_D612C.
  * FUN_D612C: draws the combat_draw_entries entries in combat_draw_order order by f_0C (1: figure_pictures shape, f_18/f_16 picture
- *   hit_pictures; 0: f_04 with f_06; 4: FUN_D858D), then 3 (missile_frame)/2, then FUN_DBA32/FUN_DBA68.
+ *   hit_pictures; 0: f_04 with f_06; 4: FUN_D858D), then 3 (missile_frame)/2, then Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset.
  * FUN_D65A6: fills the 20 entries of figure_hit_frames with FUN_0FFA8(4) - 1 each.
  * FUN_D65CA: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_E72/f_F3A/f_1002.
  * FUN_D663D: adds an FUN_D82A8 entry for each of the combat_map->f_E70 points f_10CC/f_1194, its
  *   third argument taken from terrain_feature_pictures by f_1002.
  * FUN_D66B0: adds the FUN_D82A8 entry of the picture combat_map->f_14F2 (1..12) selects, the f_14F4
  *   pictures f_1536 if f_14F2 is 2 or 3, then the FUN_D690F/FUN_D6F42/FUN_D73F6 entries.
- * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by FUN_DB8CE (0..6 if its argument is
+ * FUN_D690F: adds FUN_D82A8 entries for the 12 slots placed by Combat_Square_To_Screen (0..6 if its argument is
  *   0, 7..11 if it is 1), from wall_rise_pictures with wall_spell_frame, or else from combat_city_walls_pictures[city_walls_style] by combat_map->f_1558.
- * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by FUN_DB8CE (0..6 if its argument is
+ * FUN_D6F42: adds FUN_D82A8 entries for the 14 slots placed by Combat_Square_To_Screen (0..6 if its argument is
  *   0, 7..13 if it is 1), from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 2, or else from combat_wall_of_darkness_pictures with wall_frame.
  * FUN_D73F6: as FUN_D6F42, but from wall_rise_pictures with wall_spell_frame if wall_rise_kind is 1, or else from combat_wall_of_fire_pictures.
  * FUN_D78AA: adds an FUN_D82A8 entry of picture vortex_picture (frame (vortex_frame + i) mod its frame count)
@@ -28,7 +28,7 @@
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
  * Get_Combat_Figure_Position: stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands on its square.
  * FUN_D82A8: fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort key f_1A from the
- *   FUN_DBA32/FUN_DBA68 results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).
+ *   Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).
  * Sort_Combat_Draw_Entry: sorts the new combat draw entry into combat_draw_order by its sort_key, before the first entry
  *   whose key is not below its own; one that sorts last keeps its place.
  * FUN_D84F1: calls EMM_Map_Four_Pages_Multiple(n * 3 / 2, figurex_emm_handle), then Far_Poke_Word on emm_page_frame + n * 0x38 (+0x200 if
@@ -184,7 +184,7 @@ void far FUN_D5A1B(void)
                         FUN_13A01(x, y, flying_fortress_pictures[t - 0x34]);
                     }
                     if (combat_map->structure == 9 && col == 6 && row == 11) {
-                        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+                        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
                         FUN_13D2C(combat_sorcery_node_picture, node_frame);
@@ -193,7 +193,7 @@ void far FUN_D5A1B(void)
                         y += 15;
                     }
                     if (combat_map->structure == 10 && col == 6 && row == 11) {
-                        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+                        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
                         FUN_13913(x, y, combat_chaos_node_pictures[node_frame % 8]);
@@ -368,8 +368,8 @@ void far FUN_D612C(void)
                       combat_draw_entries[n].picture);
         }
     }
-    FUN_DBA32(Get_Pointer_X(), Get_Pointer_Y(), &x0, &x1);
-    FUN_DBA68(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
+    Screen_To_Combat_X_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &x0, &x1);
+    Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &y0, &y1);
 }
 
 void far FUN_D65A6(void)
@@ -407,7 +407,7 @@ void far FUN_D66B0(void)
     register int i;
 
     if (combat_map->structure != 0) {
-        FUN_DB8CE(6, 11, 0, 0, &x, &y);
+        Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
         switch (combat_map->structure) {
         case 1:
             pic = combat_outpost_picture;
@@ -456,7 +456,7 @@ void far FUN_D66B0(void)
     }
     if (combat_map->structure == 2 || combat_map->structure == 3) {
         for (i = 0; i < combat_map->num_houses; i++) {
-            FUN_DB8CE(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
+            Combat_Square_To_Screen(combat_map->house_x[i], combat_map->house_y[i], 0, 0, &x, &y);
             y += 2;
             FUN_D82A8(x, y, combat_map->house_pictures[i], FUN_13DD3(combat_map->house_pictures[i]) / 2,
                       FUN_13DE7(combat_map->house_pictures[i]) - 14, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -488,7 +488,7 @@ void far FUN_D690F(int all)
     int i;
 
     for (i = 0; i < 1 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
@@ -505,7 +505,7 @@ void far FUN_D690F(int all)
         }
     }
     for (i = 1; i < 4 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         x++;
         if (i > 0) {
             y++;
@@ -522,7 +522,7 @@ void far FUN_D690F(int all)
         }
     }
     for (i = 4; i < 7 && all == 0; i++) {
-        FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -536,7 +536,7 @@ void far FUN_D690F(int all)
         }
     }
     for (i = 7; i < 10 && all == 1; i++) {
-        FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -550,7 +550,7 @@ void far FUN_D690F(int all)
         }
     }
     for (i = 10; i < 12 && all == 1; i++) {
-        FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 0 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -572,7 +572,7 @@ void far FUN_D6F42(int all)
     int i;
 
     for (i = 0; i < 1 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
@@ -583,7 +583,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 1; i < 4 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         x++;
         if (i > 0) {
             y++;
@@ -595,7 +595,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 4; i < 7 && all == 0; i++) {
-        FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -604,7 +604,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 7; i < 10 && all == 1; i++) {
-        FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -613,7 +613,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 10; i < 12 && all == 1; i++) {
-        FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -622,7 +622,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 12; i < 13 && all == 1; i++) {
-        FUN_DB8CE(5, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -631,7 +631,7 @@ void far FUN_D6F42(int all)
         }
     }
     for (i = 13; i < 14 && all == 1; i++) {
-        FUN_DB8CE(8, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 2 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -647,7 +647,7 @@ void far FUN_D73F6(int all)
     int i;
 
     for (i = 0; i < 1 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         y++;
         x++;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
@@ -658,7 +658,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 1; i < 4 && all == 0; i++) {
-        FUN_DB8CE(5, i + 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, i + 10, 0, 0, &x, &y);
         x++;
         if (i > 0) {
             y++;
@@ -670,7 +670,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 4; i < 7 && all == 0; i++) {
-        FUN_DB8CE(i + 2, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i + 2, 10, 0, 0, &x, &y);
         x++;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 17, 17, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -679,7 +679,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 7; i < 10 && all == 1; i++) {
-        FUN_DB8CE(i - 1, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(i - 1, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -688,7 +688,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 10; i < 12 && all == 1; i++) {
-        FUN_DB8CE(8, i + 1, 0, 0, &x, &y);
+        Combat_Square_To_Screen(8, i + 1, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 29, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -697,7 +697,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 12; i < 13 && all == 1; i++) {
-        FUN_DB8CE(5, 13, 0, 0, &x, &y);
+        Combat_Square_To_Screen(5, 13, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -706,7 +706,7 @@ void far FUN_D73F6(int all)
         }
     }
     for (i = 13; i < 14 && all == 1; i++) {
-        FUN_DB8CE(8, 10, 0, 0, &x, &y);
+        Combat_Square_To_Screen(8, 10, 0, 0, &x, &y);
         y += 14;
         if (wall_rise_kind == 1 && wall_spell_animating == 1) {
             FUN_D82A8(x, y, wall_rise_pictures[i], 16, 30, wall_spell_frame, 0, 0, 0, 0, 0, 0, 0);
@@ -726,8 +726,8 @@ void far FUN_D78AA(void)
     register int i;
 
     for (i = 0; i < num_vortexes; i++) {
-        FUN_DB8CE(vortexes[i].x, vortexes[i].y, 0, 0, &x1, &y1);
-        FUN_DB8CE(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &x2, &y2);
+        Combat_Square_To_Screen(vortexes[i].x, vortexes[i].y, 0, 0, &x1, &y1);
+        Combat_Square_To_Screen(vortexes[i].prev_x, vortexes[i].prev_y, 0, 0, &x2, &y2);
         y1 += 8;
         y2 += 8;
         x = vortexes[i].move_frame * (x2 - x1) / 8 + x1;
@@ -753,8 +753,8 @@ void far FUN_D79CA(int pic, int fx, int fy, int tx, int ty, int step, int index,
     register int dx;
 
     sx = index;
-    FUN_DB8CE(fx, fy, 0, 0, &x1, &y1);
-    FUN_DB8CE(tx, ty, 0, 0, &x2, &y2);
+    Combat_Square_To_Screen(fx, fy, 0, 0, &x1, &y1);
+    Combat_Square_To_Screen(tx, ty, 0, 0, &x2, &y2);
     switch (count) {
     case 1:
         dx = 1;
@@ -953,8 +953,8 @@ void far FUN_D7D7F(int fx, int fy, int tx, int ty, int step, int pic)
     register int s;
 
     s = step;
-    FUN_DB8CE(fx, fy, 0, 0, &x1, &y1);
-    FUN_DB8CE(tx, ty, 0, 0, &x2, &y2);
+    Combat_Square_To_Screen(fx, fy, 0, 0, &x1, &y1);
+    Combat_Square_To_Screen(tx, ty, 0, 0, &x2, &y2);
     x = (x2 - x1) * s / 8 + x1;
     y = (y2 - y1) * s / 8 + y1;
     FUN_D82A8(x, y, combat_spell_pictures[pic], 13, 15, combat_spell_frame, 2, 0, 0, 0, 0, 0, 0);
@@ -1174,8 +1174,8 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     combat_draw_entries[num_combat_draw_entries].moving = k;
     combat_draw_entries[num_combat_draw_entries].hit_frame = l;
     combat_draw_entries[num_combat_draw_entries].hit_severity = m;
-    FUN_DBA32(a, b, &x0, &x1);
-    FUN_DBA68(a, b, &y0, &y1);
+    Screen_To_Combat_X_And_Offset(a, b, &x0, &x1);
+    Screen_To_Combat_Y_And_Offset(a, b, &y0, &y1);
     combat_draw_entries[num_combat_draw_entries].sort_key = (long)y0 * 8000 + (long)x0 * 320 + ((long)y1 << 4) + x1;
     Sort_Combat_Draw_Entry();
     num_combat_draw_entries++;

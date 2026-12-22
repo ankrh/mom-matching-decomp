@@ -132,7 +132,7 @@ void far FUN_AE126(int player)
         for (k = 0; k < n; k++) {
             if (k > i) continue;
             if (k + FUN_13DBE(spell_animation) >= i) {
-                FUN_DB8CE(battle_units[units[k]].x, battle_units[units[k]].y, 4, 4, &x, &y);
+                Combat_Square_To_Screen(battle_units[units[k]].x, battle_units[units[k]].y, 4, 4, &x, &y);
                 if (big == 0) {
                     x -= 14;
                     y -= 21;
@@ -389,7 +389,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     int dx;
     int dy;
 
-    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
     switch (spell) {
     case 0x60:
         sx -= 14;
@@ -473,7 +473,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
     int sy;
     int i;
 
-    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
     if (big == 0) {
         sx -= 14;
         sy -= 25;
@@ -508,8 +508,8 @@ void far FUN_AEDF4(int unit, int x, int y)
     int step;
     int i;
 
-    FUN_DB8CE(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
-    FUN_DB8CE(x, y, 4, 4, &tx, &ty);
+    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &tx, &ty);
     sx -= 13;
     tx -= 13;
     sy -= 27;
@@ -572,8 +572,8 @@ void far FUN_AF07F(int unit, int x, int y)
     int sound;
     int i;
 
-    FUN_DB8CE(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
-    FUN_DB8CE(x, y, 4, 4, &tx, &ty);
+    Combat_Square_To_Screen(battle_units[unit].x, battle_units[unit].y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &tx, &ty);
     sx -= 13;
     tx -= 13;
     sy -= 27;
@@ -640,7 +640,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
 
     tile_spell_x = battle_units[unit].x;
     tile_spell_y = battle_units[unit].y;
-    FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+    Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
     unused_x = sx - 14;
     unused_y = sy - 25;
     sx -= 13;
@@ -715,7 +715,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         if (arg > -1) {
             FUN_88174(arg, 0x5B);
         }
-        FUN_DB8CE(x, y, 4, 4, &sx, &sy);
+        Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
         if (i == 0 && sound_effects == 1) {
             FUN_2467B(spell_sound);
         }
@@ -765,8 +765,8 @@ void far FUN_AF74B(int index)
     tile_cursor_frame = (tile_cursor_frame + 1) % 3;
     if (off + 0xA8 > my) {
         mouse_tile_shown = 0;
-        tx = FUN_DB9DC(mx, my);
-        ty = FUN_DBA05(mx, my);
+        tx = Screen_To_Combat_Square_X(mx, my);
+        ty = Screen_To_Combat_Square_Y(mx, my);
         if (vortexes[index].x != tx || vortexes[index].y != ty) {
             if (combat_map->flying_costs[ty][tx] != 0xFF) {
                 if (abs(tx - vortexes[index].x) <= 1) {
@@ -807,8 +807,8 @@ void far FUN_AF8BF(int index)
             Mark_Time();
             key = FUN_1FC38();
             if (key == field) {
-                tx = FUN_DB9DC(mx + 4, my + 4);
-                ty = FUN_DBA05(mx + 4, my + 4);
+                tx = Screen_To_Combat_Square_X(mx + 4, my + 4);
+                ty = Screen_To_Combat_Square_Y(mx + 4, my + 4);
                 if (vortexes[index].x != tx || vortexes[index].y != ty) {
                     if (combat_map->flying_costs[ty][tx] != 0xFF) {
                         if (abs(tx - vortexes[index].x) <= 1) {
@@ -1000,7 +1000,7 @@ int far FUN_AFE51(int unit, int animate)
         Restore_Back_Page_From_Page_2();
         for (i = 0; i < num_battle_units; i++) {
             if (delays[i] > -1) {
-                FUN_DB8CE(xs[i], ys[i], 4, 4, &x, &y);
+                Combat_Square_To_Screen(xs[i], ys[i], 4, 4, &x, &y);
                 if (actions[i] == 2 || actions[i] == 3 || actions[i] == 6) {
                     x -= 28;
                     y -= 30;
