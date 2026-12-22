@@ -1141,7 +1141,7 @@ void far Set_Required_EMM(int);
 void far Required_EMM_Message(char *);
 void far Allocation_Error(int, int);
 void far Allocation_Error(int, int);
-void far FUN_95BA0(int);
+void far Update_City_Economy(int);
 void far Compute_Wizards_Power(void);
 int far Unit_Gold_Upkeep(int);
 int far Army_Gold_Upkeep(int);

@@ -301,7 +301,7 @@ void far FUN_600E7(void)
         if (player == human_player)
             Explore_Scouting_Range(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
         FUN_BFDD7();
-        FUN_95BA0(p);
+        Update_City_Economy(p);
         Update_City_Areas();
         Update_Road_Connections();
         FUN_61010();

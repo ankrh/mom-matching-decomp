@@ -60,7 +60,7 @@ void far FUN_3D460(void)
     }
     city_view_background_picture = FUN_08266("RELOAD", 0x1A, screen_space);
     Fill_City_Spell_List();
-    FUN_95BA0(cur_city);
+    Update_City_Economy(cur_city);
     hovered_city_control = -1;
     num_city_view_areas = 0;
     Clear_Controls();
@@ -397,7 +397,7 @@ int far Add_City(void)
 /*
  * Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner,
  * updating the old owner's wizard_records record and refreshing via
- * FUN_6E000/Explore_Scouting_Range/FUN_95BA0.
+ * FUN_6E000/Explore_Scouting_Range/Update_City_Economy.
  */
 void far FUN_3E4F9(int a, int b)
 {
@@ -438,7 +438,7 @@ void far FUN_3E4F9(int a, int b)
     city_list[a].producing = 1;
     city_list[a].production_accumulated = 0;
     city_list[a].sold_building = 0;
-    FUN_95BA0(a);
+    Update_City_Economy(a);
     Update_Road_Connections();
     FUN_BFDD7();
     Update_City_Areas();

@@ -4,13 +4,13 @@ char g_CA6A[10];
 char unit_limit_message_lbx[8] = "message";
 char must_disband_units_text[74] = ". You must disband some units if you wish to build or summon any more.\000\000\000";
 
-/* Calls FUN_95BA0 for each index from 0 up to city_count. */
+/* Calls Update_City_Economy for each index from 0 up to city_count. */
 void far FUN_BC4A0(void)
 {
     int i;
 
     for (i = 0; i < city_count; i++) {
-        FUN_95BA0(i);
+        Update_City_Economy(i);
     }
 }
 
@@ -591,7 +591,7 @@ void far FUN_BD98D(void)
                 city_list[i].population = 1;
                 city_list[i].size = 1;
                 city_list[i].farmers = City_Minimum_Farmers(i);
-                FUN_95BA0(i);
+                Update_City_Economy(i);
                 if (city_list[i].owner == 0 && num_grown_outposts < 20) {
                     grown_outposts[num_grown_outposts] = i;
                     num_grown_outposts = num_grown_outposts + 1;

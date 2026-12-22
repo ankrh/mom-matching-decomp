@@ -136,7 +136,7 @@ void far FUN_418B0(void)
                         city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
                         done = 1;
                         cur_screen = 0;
-                        FUN_95BA0(cur_city);
+                        Update_City_Economy(cur_city);
                     } else {
                         build_choice_idx = i;
                         value = ((int *)build_choices)[build_choice_idx];
@@ -160,7 +160,7 @@ void far FUN_418B0(void)
             city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
             done = 1;
             cur_screen = 0;
-            FUN_95BA0(cur_city);
+            Update_City_Economy(cur_city);
         }
         FUN_543D4(input, &help);
         if (done == 0 && redraw == 0) {

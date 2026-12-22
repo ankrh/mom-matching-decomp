@@ -1,12 +1,10 @@
 #include "MOM.H"
 
-/*
- * Recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner other than
- * 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.
- */
-void far FUN_95BA0(int city)
+/* Recomputes a city's food, production, gold, building maintenance, research and power; a
+   computer wizard's city (not the human's, 0, or the neutrals', 5) has each scaled by difficulty. */
+void far Update_City_Economy(int city)
 {
-    int level;
+    int difficulty;
 
     Map_EMM_Data();
     city_list[city].food = City_Food(city);
@@ -16,13 +14,13 @@ void far FUN_95BA0(int city)
     city_list[city].research = City_Research(city);
     city_list[city].power = City_Power(city);
     if (city_list[city].owner != 0 && city_list[city].owner != 5) {
-        level = game_difficulty;
-        city_list[city].food = (long)city_list[city].food * ai_difficulty_percent[level][6] / 100;
-        city_list[city].production = (long)city_list[city].production * ai_difficulty_percent[level][2] / 100;
-        city_list[city].power = (long)city_list[city].power * ai_difficulty_percent[level][4] / 100;
-        city_list[city].gold = (long)city_list[city].gold * ai_difficulty_percent[level][3] / 100;
-        city_list[city].research = (long)city_list[city].research * ai_difficulty_percent[level][5] / 100;
-        city_list[city].maintenance = (long)city_list[city].maintenance * ai_difficulty_percent[level][7] / 100;
+        difficulty = game_difficulty;
+        city_list[city].food = (long)city_list[city].food * ai_difficulty_percent[difficulty][6] / 100;
+        city_list[city].production = (long)city_list[city].production * ai_difficulty_percent[difficulty][2] / 100;
+        city_list[city].power = (long)city_list[city].power * ai_difficulty_percent[difficulty][4] / 100;
+        city_list[city].gold = (long)city_list[city].gold * ai_difficulty_percent[difficulty][3] / 100;
+        city_list[city].research = (long)city_list[city].research * ai_difficulty_percent[difficulty][5] / 100;
+        city_list[city].maintenance = (long)city_list[city].maintenance * ai_difficulty_percent[difficulty][7] / 100;
     }
 }
 /* Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic

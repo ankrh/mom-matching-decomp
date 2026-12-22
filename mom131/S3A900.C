@@ -228,7 +228,7 @@ void far FUN_3A900(void)
         city_list[cur_city].farmers = city_list[cur_city].population - used;
     if (city_list[cur_city].producing == 0)
         city_list[cur_city].producing = 2;
-    FUN_95BA0(cur_city);
+    Update_City_Economy(cur_city);
     production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
     production_turns_left = City_Production_Turns(production_left, cur_city);
     if (city_list[cur_city].producing >= 100) {
@@ -241,7 +241,7 @@ void far FUN_3A900(void)
     FUN_3CF93();
     hovered_city_control = -1;
     FUN_3CC78();
-    FUN_95BA0(cur_city);
+    Update_City_Economy(cur_city);
     production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
     production_turns_left = City_Production_Turns(production_left, cur_city);
     Reset_Color_Cycle();
@@ -331,7 +331,7 @@ void far FUN_3A900(void)
             Clear_Help_Regions();
             Set_City_Screen_Help();
             Set_Redraw_Routine(FUN_3BAEF, 1);
-            FUN_95BA0(cur_city);
+            Update_City_Economy(cur_city);
             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
             production_turns_left = City_Production_Turns(production_left, cur_city);
             FUN_3CF93();
@@ -378,7 +378,7 @@ void far FUN_3A900(void)
                     FUN_3EFB1(human_player, cur_city);
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
-                FUN_95BA0(cur_city);
+                Update_City_Economy(cur_city);
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
                 FUN_3CF93();
@@ -406,7 +406,7 @@ void far FUN_3A900(void)
                         city_spells_scroll = 1;
                     else
                         first_shown_city_spell = 0;
-                    FUN_95BA0(cur_city);
+                    Update_City_Economy(cur_city);
                     production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                     production_turns_left = City_Production_Turns(production_left, cur_city);
                 }
@@ -458,7 +458,7 @@ void far FUN_3A900(void)
                             if (k == 1)
                                 city_list[cur_city].producing = 2;
                             Set_Buildings_Sellable(cur_city);
-                            FUN_95BA0(cur_city);
+                            Update_City_Economy(cur_city);
                             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                             production_turns_left = City_Production_Turns(production_left, cur_city);
                             FUN_3CF93();
@@ -550,10 +550,10 @@ void far FUN_3A900(void)
                     else
                         city_list[cur_city].farmers = i + 1;
                 }
-                FUN_95BA0(cur_city);
+                Update_City_Economy(cur_city);
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
-                FUN_95BA0(cur_city);
+                Update_City_Economy(cur_city);
                 FUN_3CF93();
                 break;
             }

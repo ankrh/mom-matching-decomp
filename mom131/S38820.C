@@ -48,7 +48,7 @@ void far FUN_389F2(void)
     Start_Group_Blink();
     map_plane = 0;
     for (i = 0; i < city_count; i++)
-        FUN_95BA0(i);
+        Update_City_Economy(i);
     Compute_Wizards_Power();
     casting_spell_book_page = 0;
     combat_spell_book_page = 0;

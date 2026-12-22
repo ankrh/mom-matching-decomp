@@ -100,7 +100,7 @@ void far FUN_95A5C(void)
     int value;
     int i;
     for (i = 0; i < city_count; i++) {
-        FUN_95BA0(i);
+        Update_City_Economy(i);
         value = City_Minimum_Farmers(i);
         if (city_list[i].farmers < value)
             city_list[i].farmers = value;
@@ -114,7 +114,7 @@ void far FUN_95AB6(int player)
     int i;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
-            FUN_95BA0(i);
+            Update_City_Economy(i);
             value = City_Minimum_Farmers(i);
             if (city_list[i].farmers < value)
                 city_list[i].farmers = value;

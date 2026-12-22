@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1608 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1609 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -112,7 +112,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S90C20.C`](#s90c20c): 13 routines, 12 named
 - [`S932C0.C`](#s932c0c): 12 routines, 5 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
-- [`S95BA0.C`](#s95ba0c): 26 routines, 24 named
+- [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 12 named
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
@@ -3321,7 +3321,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 - <a id="fun_389f2"></a>**`FUN_389F2`**: (no description yet)  
   `void far FUN_389F2(void)`  
   WIZARDS.EXE 0x389F2  
-  Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`FUN_95BA0`](#fun_95ba0), [`FUN_A2C70`](#fun_a2c70), [`Is_Debug_Disabled`](#is_debug_disabled), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Random_Seed`](#set_random_seed), [`Start_Group_Blink`](#start_group_blink).  
+  Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`FUN_A2C70`](#fun_a2c70), [`Is_Debug_Disabled`](#is_debug_disabled), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Random_Seed`](#set_random_seed), [`Start_Group_Blink`](#start_group_blink), [`Update_City_Economy`](#update_city_economy).  
   Called by [`FUN_38820`](#fun_38820).
 
 ## S38AB0.C
@@ -3606,10 +3606,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `int far Add_City(void)`  
   WIZARDS.EXE 0x3E165  
   Called by [`FUN_5B320`](#fun_5b320).
-- <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/FUN_95BA0.  
+- <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/Update_City_Economy.  
   `void far FUN_3E4F9(int a, int b)`  
   WIZARDS.EXE 0x3E4F9  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
+  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
 - <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
@@ -4997,7 +4997,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b320"></a>**`FUN_5B320`**: int outpost_units[10]; unit_list indices  
   `int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)`  
   WIZARDS.EXE 0x5B320  
-  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFDD7`](#fun_bfdd7) and 6 more.  
+  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C5229`](#fun_c5229) and 6 more.  
   Called by [`FUN_77BCA`](#fun_77bca).
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
@@ -5086,7 +5086,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0), [`FUN_95BA0`](#fun_95ba0), [`FUN_A48A2`](#fun_a48a2) and 16 more.  
+  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_61010`](#fun_61010), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -7006,17 +7006,17 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
   `void far FUN_95A5C(void)`  
   WIZARDS.EXE 0x95A5C  
-  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0).  
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 - <a id="fun_95ab6"></a>**`FUN_95AB6`**: (no description yet)  
   `void far FUN_95AB6(int player)`  
   WIZARDS.EXE 0x95AB6  
-  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0).
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Update_City_Economy`](#update_city_economy).
 
 ## S95BA0.C
 
-- <a id="fun_95ba0"></a>**`FUN_95BA0`**: Recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.  
-  `void far FUN_95BA0(int city)`  
+- <a id="update_city_economy"></a>**`Update_City_Economy`**: Recomputes a city's food, production, gold, building maintenance, research and power; a computer wizard's city (not the human's, 0, or the neutrals', 5) has each scaled by difficulty.  
+  `void far Update_City_Economy(int city)`  
   WIZARDS.EXE 0x95BA0  
   Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_BD98D`](#fun_bd98d).
@@ -7105,7 +7105,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="city_building_maintenance"></a>**`City_Building_Maintenance`**: The gold maintenance per turn of a city's buildings, built (1) or replaced (0).  
   `int far City_Building_Maintenance(int city)`  
   WIZARDS.EXE 0x975AB  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="calc_unit_level"></a>**`Calc_Unit_Level`**: Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero), raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade; at most 8.  
   `int far Calc_Unit_Level(int unit)`  
   WIZARDS.EXE 0x9761F  
@@ -8298,10 +8298,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SBC4A0.C
 
-- <a id="fun_bc4a0"></a>**`FUN_BC4A0`**: Calls FUN_95BA0 for each index from 0 up to city_count.  
+- <a id="fun_bc4a0"></a>**`FUN_BC4A0`**: Calls Update_City_Economy for each index from 0 up to city_count.  
   `void far FUN_BC4A0(void)`  
   WIZARDS.EXE 0xBC4A0  
-  Calls [`FUN_95BA0`](#fun_95ba0).  
+  Calls [`Update_City_Economy`](#update_city_economy).  
   Called by [`FUN_38820`](#fun_38820), [`FUN_596A8`](#fun_596a8), [`FUN_957C0`](#fun_957c0).
 - <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
@@ -8373,7 +8373,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_95BA0`](#fun_95ba0), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die) and 1 more.  
+  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8486,7 +8486,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Food(int city)`  
   WIZARDS.EXE 0xC0162  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food).  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="city_maximum_population"></a>**`City_Maximum_Population`**: Returns the city's maximum population, in thousands: its terrain's food (halved by Famine) plus its Granary, Farmers Market and Wild Game.  
   `int far City_Maximum_Population(int city)`  
   WIZARDS.EXE 0xC030B  
@@ -8496,21 +8496,21 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Production(int city)`  
   WIZARDS.EXE 0xC039E  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Production_Bonus`](#square_production_bonus).  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="city_gold"></a>**`City_Gold`**: Returns the city's gold per turn, at most 255: tax on its non-rebels and its terrain specials, raised by its site, roads, race, buildings and Prosperity, plus half its production in Trade Goods.  
   `int far City_Gold(int city)`  
   WIZARDS.EXE 0xC066D  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold).  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="city_research"></a>**`City_Research`**: Returns the city's research per turn from its Library, Sages Guild, University and Wizards Guild; 0 for an outpost or a neutral city.  
   `int far City_Research(int city)`  
   WIZARDS.EXE 0xC0985  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="city_power"></a>**`City_Power`**: Returns the city's magic power per turn from its religious buildings, guilds, race, fortress, terrain specials and Good or Bad Moon; 0 for an outpost, a neutral city or in a Mana Short.  
   `int far City_Power(int city)`  
   WIZARDS.EXE 0xC0A7B  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Terrain_Special_Power`](#square_terrain_special_power).  
-  Called by [`FUN_95BA0`](#fun_95ba0).
+  Called by [`Update_City_Economy`](#update_city_economy).
 - <a id="city_population_growth"></a>**`City_Population_Growth`**: Returns the city's population growth this turn in tens of people, from its room below its maximum population, race, buildings, spells and Housing; negative when it lacks food.  
   `int far City_Population_Growth(int city)`  
   WIZARDS.EXE 0xC0EF0  

@@ -47,7 +47,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             city_list[city].owner = owner;
             city_list[city].race = race;
             FUN_BFDD7();
-            FUN_95BA0(city);
+            Update_City_Economy(city);
             Build_Road(x, y, plane);
             Update_City_Areas();
             Update_Road_Connections();
