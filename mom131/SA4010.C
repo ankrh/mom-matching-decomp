@@ -599,7 +599,7 @@ int far FUN_A57CE(int p)
             (enemy_spells == 1 &&
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            FUN_B73AF(c, 0x1C, p);
+            Run_City_Spell_View(c, 0x1C, p);
             Undo_Space_To_Mark(screen_space);
         }
     }
@@ -608,7 +608,7 @@ int far FUN_A57CE(int p)
 
 /*
  * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
- * between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.
+ * between Open_City_Spell_View/Run_City_Spell_View where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.
  */
 int far FUN_A5B60(int p)
 {
@@ -644,7 +644,7 @@ int far FUN_A5B60(int p)
             (enemy_spells == 1 &&
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
-            FUN_B73AF(c, 0x1A, p);
+            Run_City_Spell_View(c, 0x1A, p);
             Undo_Space_To_Mark(screen_space);
         }
         city_list[c].population = left;

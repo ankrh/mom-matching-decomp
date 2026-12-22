@@ -40,7 +40,7 @@ int far FUN_A6741(int player)
     int i;
     int j;
 
-    FUN_B79D0(player, 0xC7);
+    Run_Global_Spell_Screen(player, 0xC7);
     flags = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
@@ -97,7 +97,7 @@ int far FUN_A697D(int player)
     int i;
     int j;
 
-    FUN_B79D0(player, 0x4B);
+    Run_Global_Spell_Screen(player, 0x4B);
     flags = Near_Allocate_First(unit_count);
     for (j = 0; j < unit_count; j++) {
         flags[j] = 1;
@@ -951,7 +951,7 @@ int far FUN_A889C(int player)
         fp[choice] = player + 1;
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
-            FUN_B73AF(city, 0x48, player);
+            Run_City_Spell_View(city, 0x48, player);
         }
     }
 }

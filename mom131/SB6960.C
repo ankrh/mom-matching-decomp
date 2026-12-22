@@ -131,40 +131,40 @@ void far Draw_Summoning_Screen(void)
 }
 
 /*
- * Plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws it for 130
- * or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.
+ * Shows player summoning unit_type (as Load_Summoning_Screen) to the music of the spell's rarity
+ * (0-3, Very Rare for items and heroes), for 130 frames, 40 with spell animations off, or a click.
  */
-void far FUN_B6C92(int a, int b, int c)
+void far Run_Summoning_Screen(int unit_type, int rarity, int player)
 {
-    int done_key;
-    int key;
-    int limit;
+    int done_control;   /* the whole screen's click area */
+    int input;
+    int num_frames;
 
     Fade_Music_And_Stop_Sound();
-    spell_music = Load_LBX_Entry_Into_Space(music_lbx,b + 13, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space(music_lbx, rarity + 13, music_buf);
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     animation_frame = 0;
-    g_CA50 = c;
-    g_CA2C = a;
+    g_CA50 = player;
+    g_CA2C = unit_type;
     Reset_Screen_Space();
     Redraw_And_Show_Main_Screen();
-    Load_Summoning_Screen(a, c);
+    Load_Summoning_Screen(unit_type, player);
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
     screen_transition = 3;
     Clear_Controls();
-    done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
+    done_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     if (spell_animations == 1) {
-        limit = 130;
+        num_frames = 130;
     } else {
-        limit = 40;
+        num_frames = 40;
     }
     leave_screen = 0;
-    for (animation_frame = 0; animation_frame < limit && leave_screen == 0; animation_frame++) {
+    for (animation_frame = 0; animation_frame < num_frames && leave_screen == 0; animation_frame++) {
         Mark_Time();
-        key = Get_Input();
-        if (key == done_key) {
+        input = Get_Input();
+        if (input == done_control) {
             leave_screen = 1;
         }
         Set_Draw_To_Back_Page();
@@ -178,7 +178,7 @@ void far FUN_B6C92(int a, int b, int c)
     Fade_Music_And_Stop_Sound();
     Undo_Space_To_Mark(screen_space);
     Play_Background_Music();
-    Set_Mouse_Regions(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
+    Set_Mouse_Regions(1, player == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
 
 /*
@@ -253,7 +253,7 @@ void far Draw_City_Spell_View(void)
 /*
  * Opens the view of a city that player casts spell on: plays the spell's music, draws the city
  * without the feature the spell creates, zooms the view out of the city's map square (if spell
- * animations are on) and shakes it for Earthquake; FUN_B73AF then shows the result. Returns 0
+ * animations are on) and shakes it for Earthquake; Run_City_Spell_View then shows the result. Returns 0
  * when spell animations are off, else nothing; no caller uses it.
  */
 int far Open_City_Spell_View(int city, int spell, int player)
@@ -356,30 +356,30 @@ int far Open_City_Spell_View(int city, int spell, int player)
 }
 
 /*
- * Shows that screen for city a (Load_Spell_Sound(b) first unless b is 0x1A), sets a click area per
- * city_view_areas entry into city_view_area_controls and redraws it with g_CA2C =
- * Get_Hovered_Control() for up to 250 frames or until a key.
+ * After Open_City_Spell_View, shows city with the spell's result dissolving in, to the spell's sound
+ * (Earthquake's already played), naming the building pointed at, for 250 frames or any input.
+ * The casting player goes unused.
  */
-void far FUN_B73AF(int a, int b, int c)
+void far Run_City_Spell_View(int city, int spell, int player)
 {
-    int key;
+    int screen_control; /* the whole screen's click area; any input ends the view */
     int x1;
     int x2;
     int y1;
     int y2;
     register int i;
 
-    g_CA50 = a;
-    if (b != 0x1a) {
+    g_CA50 = city;
+    if (spell != 26) {  /* Earthquake */
         Reset_Space(screen_space);
-        Load_Spell_Sound(b);
+        Load_Spell_Sound(spell);
     }
     g_CA52 = 0;
     screen_transition = 3;
     Set_Draw_To_Back_Page();
     Draw_City_Spell_View();
     Show_Back_Page();
-    if (b != 0x1a && spell_sound > -1) {
+    if (spell != 26 && spell_sound > -1) {
         Play_Music_Or_Sound(spell_sound);
     }
     Set_Redraw_Routine(Draw_City_Spell_View, 2);
@@ -390,10 +390,10 @@ void far FUN_B73AF(int a, int b, int c)
         y1 = city_view_areas[i].y1;
         x2 = city_view_areas[i].x2;
         y2 = city_view_areas[i].y2;
-        ((int *)city_view_area_controls)[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, no_hotkey, -1);
+        city_view_area_controls[num_city_view_area_controls] = Add_Click_Area(x1, y1, x2, y2, no_hotkey, -1);
         num_city_view_area_controls++;
     }
-    key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
+    screen_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     for (i = 0; i < 250 && Get_Input() == 0; i++) {
         g_CA2C = Get_Hovered_Control();
         Mark_Time();
@@ -521,63 +521,63 @@ void far Draw_Global_Spell_Screen(void)
 }
 
 /*
- * Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads Load_Global_Spell_Pictures's pictures for
- * b and record a and draws Draw_Global_Spell_Screen's screen for 120 stages (reloading at 10/20/30) or until the
- * key Add_Click_Area set up is pressed.
+ * Shows player having cast global spell (an enchantment, Death Wish or Great Unsummoning) to its
+ * music, through 120 stages of Draw_Global_Spell_Screen (pictures reloaded at 10, 20, 30) or a click.
  */
-void far FUN_B79D0(int a, int b)
+void far Run_Global_Spell_Screen(int player, int spell)
 {
-    int key;
-    int done_key;
-    int pic;
+    int input;
+    int done_control;   /* the whole screen's click area */
+    int animation;      /* as Load_Global_Spell_Pictures's: an enchantment's index, else 23 or 24 */
 
     Fade_Music_And_Stop_Sound();
-    if (b == 199) {
-        pic = 23;
-    } else if (b == 75) {
-        pic = 24;
+    if (spell == 199) {         /* Death Wish */
+        animation = 23;
+    } else if (spell == 75) {   /* Great Unsummoning */
+        animation = 24;
     } else {
-        pic = spell_data[b].f_20.w;
+        animation = spell_data[spell].f_20.w;
     }
-    if (pic > 21) {
+    if (animation > 21) {
         spell_music = Load_LBX_Entry_Into_Space(music_lbx, 40, music_buf);
     } else {
-        spell_music = Load_LBX_Entry_Into_Space(music_lbx, pic + 19, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space(music_lbx, animation + 19, music_buf);
     }
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     g_CA12 = 0;
-    g_CA50 = a;
-    cur_spell = b;
+    g_CA50 = player;
+    cur_spell = spell;
     Reset_Space(screen_space);
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    Load_Global_Spell_Pictures(b, a);
+    Load_Global_Spell_Pictures(spell, player);
     Clear_Controls();
-    done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
+    done_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     Set_Redraw_Routine(Draw_Global_Spell_Screen, 2);
     leave_screen = 0;
     for (g_CA12 = 0; g_CA12 < 120 && leave_screen == 0; g_CA12++) {
-        key = abs(Get_Input());
-        if (key == done_key) {
+        input = abs(Get_Input());
+        if (input == done_control) {
             leave_screen = 1;
         }
         if (leave_screen == 1) {
             continue;
         }
+        /* the same reload three times over: one test of all three gives other bytes */
         if (g_CA12 == 10) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            Load_Global_Spell_Pictures(b, a);
+            Load_Global_Spell_Pictures(spell, player);
         } else if (g_CA12 == 20) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            Load_Global_Spell_Pictures(b, a);
+            Load_Global_Spell_Pictures(spell, player);
         } else if (g_CA12 == 30) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            Load_Global_Spell_Pictures(b, a);
+            Load_Global_Spell_Pictures(spell, player);
         }
         if (g_CA12 == 34) {
             screen_transition = 3;
@@ -700,7 +700,7 @@ void far Draw_Target_Wizard_Screen(void)
         strcat(message_buffer, spell_text);
     } else {
         strcpy(message_buffer, wizard_records[g_CA50].name);
-        switch (spell_data[cur_spell].f_20.w) {    /* the spell's effect, as FUN_B8101 applies it */
+        switch (spell_data[cur_spell].f_20.w) {    /* the spell's effect, as Run_Target_Wizard_Screen applies it */
         case 0:
             strcat(message_buffer, spell_blasted_text);
             break;
@@ -726,70 +726,70 @@ void far Draw_Target_Wizard_Screen(void)
 }
 
 /*
- * Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
- * wizard_records[0].f_25C, the slot's negated key calls Run_Mirror_Screen), then by a's f_20 applies it
- * and animates spell_animation there.
+ * Lets the player pick a known wizard to cast spell on (for Spell Blast, only with the mana to blast),
+ * right-click showing a wizard's Mirror, then applies the spell with its animation. Returns the target.
  */
-int far FUN_B8101(int a)
+int far Run_Target_Wizard_Screen(int spell)
 {
-    int x;
-    int y;
-    int key;
-    int px;
-    int py;
-    int done_key;
-    int cost;
-    int done;
-    register int i;
+    int x;              /* the panel's left edge */
+    int y;              /* and top */
+    int input;
+    int animation_x;    /* where the spell's animation plays over the target's portrait */
+    int animation_y;
+    int cancel_control; /* the Cancel button, then the whole screen's click area */
+    int blast_cost;     /* Spell Blast's cost: the mana the target has put into its spell */
+    int cancelled;
+    register int slot;  /* opponent slot 0-3, for player slot + 1; then the animation's frame */
     register int target;
 
-    done = 0;
+    cancelled = 0;
     x = 50;
     y = 20;
-    cur_spell = a;
+    cur_spell = spell;
     showing_prompt = 1;
-    Load_Target_Wizard_Screen(a);
+    Load_Target_Wizard_Screen(spell);
     Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
     Clear_Controls();
-    for (i = 0; i < 4; i++) {
-        opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
-                              x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
+    for (slot = 0; slot < 4; slot++) {
+        opponent_wizards[slot] = Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
+                                 x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72, no_hotkey, -1);
     }
-    if (a != 0x3a) {
-        done_key = Add_Button(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+    if (spell != 58) {  /* Spell Blast */
+        cancel_control = Add_Button(x + 40, y + 145, no_hotkey, cancel_button, "\033", -1);
         help_regions[1].help_entry = -1;
         help_regions[2].help_entry = -1;
-        for (i = 0; i < 4; i++) {
-            help_regions[i + 3].help_entry = 0x10f;
+        for (slot = 0; slot < 4; slot++) {
+            help_regions[slot + 3].help_entry = 271;
         }
     } else {
-        done_key = Add_Button(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+        /* a wizard's help is the spell it is casting */
+        cancel_control = Add_Button(x + 78, y + 145, no_hotkey, cancel_button, "\033", -1);
         help_regions[0].help_entry = -1;
-        for (i = 0; i < 4; i++) {
-            if (wizard_records[i + 1].casting_spell == 0) {
-                help_regions[i + 3].help_entry = 0x2f9;
+        for (slot = 0; slot < 4; slot++) {
+            if (wizard_records[slot + 1].casting_spell == 0) {
+                help_regions[slot + 3].help_entry = 761;
             } else {
-                help_regions[i + 3].help_entry = wizard_records[i + 1].casting_spell;
+                help_regions[slot + 3].help_entry = wizard_records[slot + 1].casting_spell;
             }
         }
     }
     Set_Help_Regions(help_regions, 7);
     leave_screen = 0;
     while (leave_screen == 0) {
-        key = Get_Input();
+        input = Get_Input();
         g_CA2C = Get_Hovered_Control();
-        if (key == done_key) {
+        if (input == cancel_control) {
             leave_screen = 1;
-            done = 1;
+            cancelled = 1;
         }
-        for (i = 0; i < 4; i++) {
-            if (opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
+        for (slot = 0; slot < 4; slot++) {
+            if (opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
-                target = i + 1;
-                if (a == 0x3a) {
-                    cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
-                    if (cost > wizard_records[0].mana) {
-                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x44, 1, 0x96);
+                target = slot + 1;
+                if (spell == 58) {
+                    blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
+                    if (blast_cost > wizard_records[0].mana) {
+                        Load_LBX_Records_To_Buffer("message", 0, message_buffer, 68, 1, 150);
                         Show_Alt_Warning(message_buffer);
                     } else {
                         leave_screen = 1;
@@ -798,33 +798,35 @@ int far FUN_B8101(int a)
                     leave_screen = 1;
                 }
             }
-            if (-opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
+            /* a right click */
+            if (-opponent_wizards[slot] == input && wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
                 Play_Click_Sound();
-                target = i + 1;
-                Run_Mirror_Screen(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
-                          x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
-                Load_Target_Wizard_Screen(a);
+                target = slot + 1;
+                Run_Mirror_Screen(target, x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
+                          x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72);
+                /* the screen set up again; its loops leave slot at 4, ending this one */
+                Load_Target_Wizard_Screen(spell);
                 Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
                 Clear_Controls();
-                for (i = 0; i < 4; i++) {
-                    opponent_wizards[i] = Add_Click_Area(x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
-                                          x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
+                for (slot = 0; slot < 4; slot++) {
+                    opponent_wizards[slot] = Add_Click_Area(x + slot % 2 * 77 + 17, y + slot / 2 * 61 + 27,
+                                             x + slot % 2 * 77 + 62, y + slot / 2 * 61 + 72, no_hotkey, -1);
                 }
-                if (a != 0x3a) {
-                    done_key = Add_Button(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+                if (spell != 58) {
+                    cancel_control = Add_Button(x + 40, y + 145, no_hotkey, cancel_button, "\033", -1);
                     help_regions[1].help_entry = -1;
                     help_regions[2].help_entry = -1;
-                    for (i = 0; i < 4; i++) {
-                        help_regions[i + 3].help_entry = 0x10f;
+                    for (slot = 0; slot < 4; slot++) {
+                        help_regions[slot + 3].help_entry = 271;
                     }
                 } else {
-                    done_key = Add_Button(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+                    cancel_control = Add_Button(x + 78, y + 145, no_hotkey, cancel_button, "\033", -1);
                     help_regions[0].help_entry = -1;
-                    for (i = 0; i < 4; i++) {
-                        if (wizard_records[i + 1].casting_spell == 0) {
-                            help_regions[i + 3].help_entry = 0x2f9;
+                    for (slot = 0; slot < 4; slot++) {
+                        if (wizard_records[slot + 1].casting_spell == 0) {
+                            help_regions[slot + 3].help_entry = 761;
                         } else {
-                            help_regions[i + 3].help_entry = wizard_records[i + 1].casting_spell;
+                            help_regions[slot + 3].help_entry = wizard_records[slot + 1].casting_spell;
                         }
                     }
                 }
@@ -837,62 +839,66 @@ int far FUN_B8101(int a)
             Show_Back_Page();
         }
     }
-    if (done == 0) {
+    if (cancelled == 0) {
         g_CA50 = target;
-        px = x + (target - 1) % 2 * 0x4d + 0xa;
-        py = y + (target - 1) / 2 * 0x3d + 0x15;
+        animation_x = x + (target - 1) % 2 * 77 + 10;
+        animation_y = y + (target - 1) / 2 * 61 + 21;
         Reset_Space(screen_space);
-        Load_Spell_Animation(a);
-        Load_Spell_Sound(a);
+        Load_Spell_Animation(spell);
+        Load_Spell_Sound(spell);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }
         Clear_Controls();
-        done_key = Add_Click_Area(0, 0, 0x13f, 0xc7, no_hotkey, -1);
-        switch (spell_data[a].f_20.w) {
-        case 0:
-            cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
-            if (cost <= wizard_records[0].mana) {
-                wizard_records[0].mana -= cost;
-                if (wizard_records[target].casting_spell != 0xd6) {
+        cancel_control = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
+        switch (spell_data[spell].f_20.w) {
+        case 0:     /* Spell Blast */
+            blast_cost = wizard_records[target].casting_cost - wizard_records[target].casting_cost_left;
+            if (blast_cost <= wizard_records[0].mana) {
+                wizard_records[0].mana -= blast_cost;
+                if (wizard_records[target].casting_spell != 214) {  /* Spell of Return */
                     wizard_records[target].casting_spell = 0;
                     wizard_records[target].casting_cost_left = 0;
                     wizard_records[target].casting_cost = 0;
                 } else {
-                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, 0xd6, 0);
+                    wizard_records[target].casting_cost_left = Calculate_Spell_Cost(target, 214, 0);
                 }
             }
             break;
-        case 1:
+        case 1:     /* Cruel Unminding */
             g_CA12 = Apply_Cruel_Unminding(target);
             break;
-        case 2:
+        case 2:     /* Drain Power */
             g_CA12 = Apply_Drain_Power(target);
             break;
-        case 3:
+        case 3:     /* Subversion */
             Apply_Subversion(target);
             break;
         }
-        for (i = 0; i < 0x2d && Get_Input() != done_key; i++) {
+        for (slot = 0; slot < 45 && Get_Input() != cancel_control; slot++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
-            if (i == 12) {
+            if (slot == 12) {
                 showing_prompt = 0;
             }
             Draw_Target_Wizard_Screen();
-            if (i < 0x24) {
-                if (i % 6 == 0) {
+            if (slot < 36) {
+                if (slot % 6 == 0) {
                     Reset_Picture_Frame(spell_animation);
                 }
-                Draw_Picture(px, py, spell_animation);
+                Draw_Picture(animation_x, animation_y, spell_animation);
             }
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
     }
     Dissolve_To_Main_Screen();
+    /* BUG: called without screen_space (the cast keeps the original's call), so the DI register
+       this routine saved on the stack is taken for the space's segment: a word of whatever memory
+       that points at is overwritten, and the screen's pictures are not freed from screen_space */
     ((void (far *)(void))Undo_Space_To_Mark)();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
+    /* LATENT BUG: target is never set when the player cancels; the one caller ignores the result */
     return target;
 }

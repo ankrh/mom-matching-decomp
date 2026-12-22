@@ -291,7 +291,7 @@ int far FUN_B29D4(int p)
                     flag = (id - 1) % 40;
                     flag = flag / 10;
                     if (id != 0x2b && (p == 0 || (enemy_spells == 1 && wizard_records[0].contacted[p] == 1 && wizard_records[0].enchantments[22] > 0))) {
-                        FUN_B6C92(spell_data[id].f_20.w, flag, p);
+                        Run_Summoning_Screen(spell_data[id].f_20.w, flag, p);
                         ai_refresh_needed = 1;
                     }
                     unit_list[unit_count - 1].finished = 0;
@@ -521,7 +521,7 @@ int far FUN_B29D4(int p)
                     }
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
-                        FUN_B73AF(v1, id, p);
+                        Run_City_Spell_View(v1, id, p);
                     if (p == 0 && id == 0xc)
                         Explore_Scouting_Range(city_list[v1].x, city_list[v1].y, city_list[v1].plane, 5);
                     if (id == 0x9b)
@@ -530,7 +530,7 @@ int far FUN_B29D4(int p)
                 break;
             case 11:
                 if (p == 0) {
-                    FUN_B6C92(-1, 3, p);
+                    Run_Summoning_Screen(-1, 3, p);
                     x = Add_New_Item(0x89);
                     Hero_Items_Place_New_Items(1, &x);
                 } else {
@@ -579,13 +579,13 @@ int far FUN_B29D4(int p)
                     fp[tmp] = p + 1;
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
-                        FUN_B73AF(v1, id, p);
+                        Run_City_Spell_View(v1, id, p);
                 }
                 City_Attack_Spell_Relations(p, id, v1);
                 break;
             case 9:
                 ai_refresh_needed = 1;
-                FUN_B79D0(p, id);
+                Run_Global_Spell_Screen(p, id);
                 ok = 1;
                 fp = (unsigned char far *)wizard_records[p].enchantments;
                 tmp = spell_data[id].f_20.w;
@@ -673,7 +673,7 @@ int far FUN_B29D4(int p)
                     }
                     if (v1 == 1) {
                         ok = 1;
-                        v1 = FUN_B8101(id);
+                        v1 = Run_Target_Wizard_Screen(id);
                     } else {
                         ok = 0;
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1b, 1, 0x96);

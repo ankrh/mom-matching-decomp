@@ -32,14 +32,14 @@ int far FUN_AB9F0(register int a, int b)
     if (a == 0) {
         if (hero_stats[a][j].abilities & 0x40000000L) {
             if (b == 1)
-                FUN_B6C92(-3, 3, a);
+                Run_Summoning_Screen(-3, 3, a);
             else
-                FUN_B6C92(-30, 3, a);
+                Run_Summoning_Screen(-30, 3, a);
         } else {
             if (b == 1)
-                FUN_B6C92(-2, 3, a);
+                Run_Summoning_Screen(-2, 3, a);
             else
-                FUN_B6C92(-20, 3, a);
+                Run_Summoning_Screen(-20, 3, a);
         }
         Reset_Screen_Space();
         r = Show_Hero_Offer(slot, j, b == 1 ? 1 : 3);
@@ -52,9 +52,9 @@ int far FUN_AB9F0(register int a, int b)
     } else {
         if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
             if (hero_stats[a][j].abilities & 0x40000000L)
-                FUN_B6C92(-3, 3, a);
+                Run_Summoning_Screen(-3, 3, a);
             else
-                FUN_B6C92(-2, 3, a);
+                Run_Summoning_Screen(-2, 3, a);
         }
         Add_Hero(a, j, slot, 0);
         Make_Room_In_Group(unit_count - 1);
@@ -886,7 +886,7 @@ int far FUN_AD83C(register int a)
 
 /*
  * Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its
- * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and FUN_B73AF, which run
+ * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and Run_City_Spell_View, which run
  * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
  * wizard_records[0].f_482[22] > 0) place.
  */
@@ -928,7 +928,7 @@ int far FUN_ADA97(register int a)
             || (enemy_spells == 1
                 && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
-            FUN_B73AF(u, 3, a);
+            Run_City_Spell_View(u, 3, a);
     }
     Undo_Space_To_Mark(screen_space);
     return r;
@@ -936,7 +936,7 @@ int far FUN_ADA97(register int a)
 
 /*
  * Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and
- * FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
+ * Run_City_Spell_View (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
  * and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
 int far FUN_ADCA5(int arg)
@@ -967,7 +967,7 @@ int far FUN_ADCA5(int arg)
         wizard_fortresses[a].plane = city_list[u].plane;
         wizard_fortresses[a].active = 1;
         wizard_records[a].capital_race = city_list[u].race;
-        FUN_B73AF(u, 0xD6, a);
+        Run_City_Spell_View(u, 0xD6, a);
     }
     Undo_Space_To_Mark(screen_space);
     return r;

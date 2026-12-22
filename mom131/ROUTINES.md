@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2058 of 2221 routines are named, 2198 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2062 of 2221 routines are named, 2198 described.
 
 ## Files
 
@@ -129,7 +129,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB06C0.C`](#sb06c0c): 12 routines, 10 named
 - [`SB2010.C`](#sb2010c): 6 routines, 5 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 12 named
-- [`SB6960.C`](#sb6960c): 13 routines, 9 named
+- [`SB6960.C`](#sb6960c): 13 routines, 13 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 9 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 6 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 22 named
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen) and 15 more.
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_City_Screen`](#run_city_screen) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -430,7 +430,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
-  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Show_Help`](#show_help), [`Show_Mercenary_Offer`](#show_mercenary_offer).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Show_Help`](#show_help), [`Show_Mercenary_Offer`](#show_mercenary_offer).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
@@ -484,7 +484,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Choose_Research_Spell`](#choose_research_spell), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101), [`Load_Hire_Screen`](#load_hire_screen), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Show_Learned_Spell`](#show_learned_spell).
+  Called by [`Choose_Research_Spell`](#choose_research_spell), [`Load_Hire_Screen`](#load_hire_screen), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Learned_Spell`](#show_learned_spell).
 - <a id="allocate_next_space_block"></a>**`Allocate_Next_Space_Block`**: Allocates the space's next free num_blocks blocks after a header of their own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
@@ -2577,11 +2577,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Select_Race`](#select_race), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Set_Alchemy_Help`](#set_alchemy_help) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_B0748`](#fun_b0748), [`FUN_M066EE`](#fun_m066ee), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Select_Race`](#select_race), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Set_Alchemy_Help`](#set_alchemy_help) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_59350`](#fun_59350), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_EBF00`](#fun_ebf00) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_59350`](#fun_59350), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Restore_Main_Screen`](#restore_main_screen) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2634,7 +2634,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Hovered_Control(void)`  
   WIZARDS.EXE 0x1BDB9, MAGIC.EXE 0x1A2FB, ITEMMAKE.EXE 0x2080F; also in `I1DB90.C`  
   Calls [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Draw_List_Box`](#draw_list_box), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_B73AF`](#fun_b73af), [`FUN_B8101`](#fun_b8101), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen) and 9 more.
+  Called by [`Draw_List_Box`](#draw_list_box), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_Spell_View`](#run_city_spell_view) and 9 more.
 - <a id="wait_for_key"></a>**`Wait_For_Key`**: Waits for a key and returns the game's code for it (Read_Game_Key).  
   `int far Wait_For_Key(void)`  
   WIZARDS.EXE 0x1BF2B, MAGIC.EXE 0x1A46D, ITEMMAKE.EXE 0x20981; also in `I1DB90.C`  
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`Found_Outpost`](#found_outpost), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_A6061`](#fun_a6061), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_BE657`](#fun_be657) and 14 more.
+  Called by [`Found_Outpost`](#found_outpost), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_A6061`](#fun_a6061), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Open_City_Spell_View`](#open_city_spell_view) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Check_Background_Music`](#check_background_music), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_A6061`](#fun_a6061), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af) and 14 more.
+  Called by [`Check_Background_Music`](#check_background_music), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_A6061`](#fun_a6061), [`FUN_B94AC`](#fun_b94ac), [`FUN_BE657`](#fun_be657) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4863,7 +4863,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`Get_Input`](#get_input), [`Load_Mirror_Pictures`](#load_mirror_pictures), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
-  Called by [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101), [`Run_Magic_Screen`](#run_magic_screen).
+  Called by [`FUN_59350`](#fun_59350), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="draw_mirror_page"></a>**`Draw_Mirror_Page`**: Draws mirror_wizard's Mirror page (name, relations, treaty, personality, objective, gold, mana, spell books, fame, retorts and heroes) and points the page's help areas at each line.  
   `void far Draw_Mirror_Page(void)`  
   WIZARDS.EXE 0x56E4C  
@@ -7142,7 +7142,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book) and 2 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -7563,7 +7563,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Apply_Cruel_Unminding(int player)`  
   WIZARDS.EXE 0xA4010  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
+  Called by [`FUN_B29D4`](#fun_b29d4), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="fun_a40ce"></a>**`FUN_A40CE`**: Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs Strike_Unit_With_Spell with e on every unit of unit_list at that same spot, then calls Give_Slain_Hero_Items on the list.  
   `void far FUN_A40CE(int unit, int e)`  
   WIZARDS.EXE 0xA40CE  
@@ -7622,12 +7622,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="fun_a57ce"></a>**`FUN_A57CE`**: Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.  
   `int far FUN_A57CE(int p)`  
   WIZARDS.EXE 0xA57CE  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.  
+- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it between Open_City_Spell_View/Run_City_Spell_View where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.  
   `int far FUN_A5B60(int p)`  
   WIZARDS.EXE 0xA5B60  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_earthquake"></a>**`Apply_Earthquake`**: Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll, listed in destroyed_buildings for the report if the city is the human player's.  
   `int far Apply_Earthquake(int city, int *item_count, int *items)`  
@@ -7649,12 +7649,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="fun_a6741"></a>**`FUN_A6741`**: For each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones via Give_Slain_Hero_Items.  
   `int far FUN_A6741(int player)`  
   WIZARDS.EXE 0xA6741  
-  Calls [`FUN_B79D0`](#fun_b79d0), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
+  Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a697d"></a>**`FUN_A697D`**: For each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000 f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any cleared via Give_Slain_Hero_Items and calls Remove_Unit.  
   `int far FUN_A697D(int player)`  
   WIZARDS.EXE 0xA697D  
-  Calls [`FUN_B79D0`](#fun_b79d0), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
+  Calls [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.  
   `int far FUN_A6BD1(int player)`  
@@ -7665,7 +7665,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Apply_Drain_Power(int target)`  
   WIZARDS.EXE 0xA6DBA  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
+  Called by [`FUN_B29D4`](#fun_b29d4), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="fun_a6e16"></a>**`FUN_A6E16`**: Player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.  
   `int far FUN_A6E16(int player)`  
   WIZARDS.EXE 0xA6E16  
@@ -7709,7 +7709,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until Show_List_Box picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
   WIZARDS.EXE 0xA889C  
-  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_List_Box`](#show_list_box), [`Show_Warning`](#show_warning).  
+  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_List_Box`](#show_list_box), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player, since Holy Arms now gives it to them all.  
   `void far Remove_Holy_Weapon_Enchantments(int player)`  
@@ -7723,7 +7723,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="apply_subversion"></a>**`Apply_Subversion`**: Subversion: every other computer wizard that has met the target wizard drops its Relations with it by 25 (to Hate, -100, at worst), both sides alike, and any peace treaty between them ends.  
   `void far Apply_Subversion(int target)`  
   WIZARDS.EXE 0xA8E11  
-  Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
+  Called by [`FUN_B29D4`](#fun_b29d4), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="cast_nature_awareness"></a>**`Cast_Nature_Awareness`**: Nature Awareness just cast by player: for the human player, explores both planes, has every wizard meet every other and works out contacts and sight anew; for a computer wizard, nothing.  
   `void far Cast_Nature_Awareness(int player)`  
   WIZARDS.EXE 0xA8ECE  
@@ -7788,7 +7788,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 - <a id="fun_ab9f0"></a>**`FUN_AB9F0`**: Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a message_buffer message for a == 0 or past the unit_count limit; then Show_Hero_Offer for a == 0, else Add_Hero.  
   `int far FUN_AB9F0(register int a, int b)`  
   WIZARDS.EXE 0xAB9F0  
-  Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_B6C92`](#fun_b6c92), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Random_Hero`](#pick_random_hero), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Warning`](#show_warning).  
+  Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Random_Hero`](#pick_random_hero), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Run_Summoning_Screen`](#run_summoning_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_abc11"></a>**`FUN_ABC11`**: Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.  
   `int far FUN_ABC11(register int a)`  
@@ -7865,15 +7865,15 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xAD83C  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`FUN_50200`](#fun_50200), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_ada97"></a>**`FUN_ADA97`**: Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and FUN_B73AF, which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.  
+- <a id="fun_ada97"></a>**`FUN_ADA97`**: Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and Run_City_Spell_View, which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.  
   `int far FUN_ADA97(register int a)`  
   WIZARDS.EXE 0xADA97  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_adca5"></a>**`FUN_ADCA5`**: Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1) and its f_0E to wizard_records[a].f_15; returns the pick's result.  
+- <a id="fun_adca5"></a>**`FUN_ADCA5`**: Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and Run_City_Spell_View (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1) and its f_0E to wizard_records[a].f_15; returns the pick's result.  
   `int far FUN_ADCA5(int arg)`  
   WIZARDS.EXE 0xADCA5  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Run_City_Spell_View`](#run_city_spell_view), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SAE020.C
@@ -8019,7 +8019,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Show_Hero_Level_Up`](#show_hero_level_up) and 2 more.
+  Called by [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up) and 2 more.
 - <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a ward, Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  
@@ -8146,14 +8146,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Load_Summoning_Screen(int unit_type, int player)`  
   WIZARDS.EXE 0xB6960  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Space`](#mark_space), [`Redraw_Main_Screen`](#redraw_main_screen), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_B6C92`](#fun_b6c92).
+  Called by [`Run_Summoning_Screen`](#run_summoning_screen).
 - <a id="draw_summoning_screen"></a>**`Draw_Summoning_Screen`**: Redraws the summoning screen: the casting wizard, the summoned unit (rising for the first 30 frames when the player casts it with spell animations on), and the caption "<unit> Summoned", "Item Enchanted", "Hero Summoned" or "Champion Summoned" by g_CA2C.  
   `void far Draw_Summoning_Screen(void)`  
   WIZARDS.EXE 0xB6AFF  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
-  Called by [`FUN_B6C92`](#fun_b6c92).
-- <a id="fun_b6c92"></a>**`FUN_B6C92`**: Plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws it for 130 or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.  
-  `void far FUN_B6C92(int a, int b, int c)`  
+  Called by [`Run_Summoning_Screen`](#run_summoning_screen).
+- <a id="run_summoning_screen"></a>**`Run_Summoning_Screen`**: Shows player summoning unit_type (as Load_Summoning_Screen) to the music of the spell's rarity (0-3, Very Rare for items and heroes), for 130 frames, 40 with spell animations off, or a click.  
+  `void far Run_Summoning_Screen(int unit_type, int rarity, int player)`  
   WIZARDS.EXE 0xB6C92  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Summoning_Screen`](#load_summoning_screen), [`Mark_Time`](#mark_time), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound) and 8 more.  
   Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_B29D4`](#fun_b29d4).
@@ -8166,14 +8166,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Draw_City_Spell_View(void)`  
   WIZARDS.EXE 0xB6F75  
   Calls [`Draw_City_View`](#draw_city_view), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color).  
-  Called by [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view).
-- <a id="open_city_spell_view"></a>**`Open_City_Spell_View`**: Opens the view of a city that player casts spell on: plays the spell's music, draws the city without the feature the spell creates, zooms the view out of the city's map square (if spell animations are on) and shakes it for Earthquake; FUN_B73AF then shows the result.  
+  Called by [`Open_City_Spell_View`](#open_city_spell_view), [`Run_City_Spell_View`](#run_city_spell_view).
+- <a id="open_city_spell_view"></a>**`Open_City_Spell_View`**: Opens the view of a city that player casts spell on: plays the spell's music, draws the city without the feature the spell creates, zooms the view out of the city's map square (if spell animations are on) and shakes it for Earthquake; Run_City_Spell_View then shows the result.  
   `int far Open_City_Spell_View(int city, int spell, int player)`  
   WIZARDS.EXE 0xB7148  
   Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_City_Spell_View`](#load_city_spell_view), [`Load_Spell_Music`](#load_spell_music), [`Load_Spell_Sound`](#load_spell_sound), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_b73af"></a>**`FUN_B73AF`**: Shows that screen for city a (Load_Spell_Sound(b) first unless b is 0x1A), sets a click area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = Get_Hovered_Control() for up to 250 frames or until a key.  
-  `void far FUN_B73AF(int a, int b, int c)`  
+- <a id="run_city_spell_view"></a>**`Run_City_Spell_View`**: After Open_City_Spell_View, shows city with the spell's result dissolving in, to the spell's sound (Earthquake's already played), naming the building pointed at, for 250 frames or any input.  
+  `void far Run_City_Spell_View(int city, int spell, int player)`  
   WIZARDS.EXE 0xB73AF  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Time`](#mark_time), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Background_Music`](#play_background_music) and 8 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
@@ -8181,14 +8181,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Load_Global_Spell_Pictures(register int spell, int player)`  
   WIZARDS.EXE 0xB753F  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Picture_Frame`](#reset_picture_frame).  
-  Called by [`FUN_B79D0`](#fun_b79d0).
+  Called by [`Run_Global_Spell_Screen`](#run_global_spell_screen).
 - <a id="draw_global_spell_screen"></a>**`Draw_Global_Spell_Screen`**: Redraws the screen of wizard g_CA50 having cast global spell cur_spell, at stage g_CA12: the portrait over its background (dissolving in to stage 14), dissolving into the spell's picture from stage 20, above "You have completed casting..." or "<wizard> has cast...", from stage 34 the spell's name instead; all at once with spell animations off.  
   `void far Draw_Global_Spell_Screen(void)`  
   WIZARDS.EXE 0xB76DE  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mask_Bitmap`](#mask_bitmap), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_B79D0`](#fun_b79d0).
-- <a id="fun_b79d0"></a>**`FUN_B79D0`**: Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads Load_Global_Spell_Pictures's pictures for b and record a and draws Draw_Global_Spell_Screen's screen for 120 stages (reloading at 10/20/30) or until the key Add_Click_Area set up is pressed.  
-  `void far FUN_B79D0(int a, int b)`  
+  Called by [`Run_Global_Spell_Screen`](#run_global_spell_screen).
+- <a id="run_global_spell_screen"></a>**`Run_Global_Spell_Screen`**: Shows player having cast global spell (an enchantment, Death Wish or Great Unsummoning) to its music, through 120 stages of Draw_Global_Spell_Screen (pictures reloaded at 10, 20, 30) or a click.  
+  `void far Run_Global_Spell_Screen(int player, int spell)`  
   WIZARDS.EXE 0xB79D0  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Load_Global_Spell_Pictures`](#load_global_spell_pictures), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Space`](#mark_space), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
   Called by [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_B29D4`](#fun_b29d4).
@@ -8196,14 +8196,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Load_Target_Wizard_Screen(int spell)`  
   WIZARDS.EXE 0xB7BA5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
-  Called by [`FUN_B8101`](#fun_b8101).
+  Called by [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="draw_target_wizard_screen"></a>**`Draw_Target_Wizard_Screen`**: Redraws the screen for choosing the wizard a spell such as Spell Blast or Subversion targets: each known wizard's relation (for Spell Blast the spell being cast, and the hovered one's mana cost to blast), then "Choose target for a <spell> spell" or the spell's result on the target.  
   `void far Draw_Target_Wizard_Screen(void)`  
   WIZARDS.EXE 0xB7D85  
   Calls [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_B8101`](#fun_b8101).
-- <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls Run_Mirror_Screen), then by a's f_20 applies it and animates spell_animation there.  
-  `int far FUN_B8101(int a)`  
+  Called by [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
+- <a id="run_target_wizard_screen"></a>**`Run_Target_Wizard_Screen`**: Lets the player pick a known wizard to cast spell on (for Spell Blast, only with the mana to blast), right-click showing a wizard's Mirror, then applies the spell with its animation.  
+  `int far Run_Target_Wizard_Screen(int spell)`  
   WIZARDS.EXE 0xB8101  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Battle_Unit_Attack`](#battle_unit_attack), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_B8101`](#fun_b8101), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Run_Build_Screen`](#run_build_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
+  Called by [`Battle_Unit_Attack`](#battle_unit_attack), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Run_Build_Screen`](#run_build_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  

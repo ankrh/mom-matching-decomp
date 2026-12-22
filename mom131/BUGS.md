@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (143)
+## Bugs (144)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -82,6 +82,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Spell_Binding`](ROUTINES.md#apply_spell_binding) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the target's Archmage and Mastery of Spell Binding's realm, so their enchantments are easier to take
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Runemaster does not double the strength here, as it does for the computer's Disjunction
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the target's Archmage and Mastery of spell's realm, so their enchantments are easier to end
+- [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: called without screen_space (the cast keeps the original's call), so the DI register this routine saved on the stack is taken for the space's segment: a word of whatever memory that points at is overwritten, and the screen's pictures are not freed from screen_space
 - [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last 6 frames, over the final picture, still play the animation FUN_B94AC opened for the wizard record after the players', a stray portrait, with its flash.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: g_9294 and g_9296 are set nowhere, so bonus is always 0: the enemy's spell realms add nothing to a protective spell's score, and Counter Magic scores only its 30 for them. enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is never read.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it.
@@ -148,7 +149,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (49)
+## Latent bugs (50)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -186,6 +187,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Overland_Fizzle_Message`](ROUTINES.md#show_overland_fizzle_message) in `SB06C0.C`: ends without a return value, so whatever AX holds is returned; harmless while every caller ignores the result.
 - [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it as whether the spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and Disjunction True (Sorcery) are neither
+- [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller ignores the result
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in the like tests below; as bonus is always 0, what they test adds nothing to the score.
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
