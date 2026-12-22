@@ -2,8 +2,9 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (34)
+## Bugs (35)
 
+- [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge

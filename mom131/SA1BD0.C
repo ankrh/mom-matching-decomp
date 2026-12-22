@@ -225,7 +225,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         Mark_Time();
         input = FUN_1FC38();
-        FUN_543D4(input, &i);
+        Scroll_Unit_Abilities(input, &i);
         if (input == reject) {
             done = 1;
             Play_Click_Sound_2();

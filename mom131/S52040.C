@@ -75,7 +75,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     unit_view_unit = unit;
     Clear_Controls();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_529D6, 1);
+    Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
     Clear_Help_Regions();
     Set_Unit_View_Help(mode);
     num_abilities = 0;
@@ -107,7 +107,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Set_Input_Delay(4);
     unit_view_first_draw = 1;
     Set_Draw_To_Back_Page();
-    FUN_529D6();
+    Draw_Unit_View_Screen();
     if (unit_view_no_zoom == 0)
         Zoom_Window_To(unit_view_x, unit_view_y, unit_view_x + 0xd9, unit_view_y + 0xb8,
                   unit_view_x, unit_view_y, unit_view_x + 0x11a, unit_view_y + 0xb8,
@@ -142,7 +142,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         input = FUN_1FC38();
         secondary = Get_Hovered_Control();
         if (input == key2) {}
-        FUN_543D4(input, &count);
+        Scroll_Unit_Abilities(input, &count);
         for (i = 0; i < 3; i++) {
             if (-item_picture_controls[i] == input || -item_name_controls[i] == input) {
                 Play_Click_Sound();
@@ -151,7 +151,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     Clear_Help_Regions();
                     FUN_616D0(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
                     Disable_Redraw_Routine();
-                    Set_Redraw_Routine(FUN_529D6, 1);
+                    Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
                     Set_Input_Delay(2);
                     redraw = 1;
                     Undo_Space_To_Mark(screen_space);
@@ -186,7 +186,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 } else {
                     Disable_Redraw_Routine();
-                    Set_Redraw_Routine(FUN_529D6, 1);
+                    Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
                     redraw = 1;
                     Undo_Space_To_Mark(screen_space);
                     Mark_Space(screen_space);
@@ -233,7 +233,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 Clear_Group_Draw_Priority();
             }
             Disable_Redraw_Routine();
-            Set_Redraw_Routine(FUN_529D6, 1);
+            Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
             Set_Unit_View_Help(mode);
             Set_Ability_Help(unit_abilities, num_abilities, 0);
             redraw = 1;
@@ -244,7 +244,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         }
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
-            FUN_529D6();
+            Draw_Unit_View_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -257,8 +257,9 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Clear_Help_Regions();
 }
 
-/* Draws the unit information screen and its available buttons. */
-void far FUN_529D6()
+/* Draws the unit view screen of FUN_5219F, its redraw routine: the zoom beam when it zoomed out,
+   the panel, the Ok and Dismiss buttons' backs (none in combat) and the ability arrows when they scroll. */
+void far Draw_Unit_View_Screen(void)
 {
     if (unit_view_no_zoom == 0)
         Redraw_Zoom_Beam();
@@ -922,8 +923,9 @@ void far Clear_Ability_Controls(void)
     }
 }
 
-/* Handles list navigation and determines the number of entries to display. */
-void far FUN_543D4(register int input, register int *count)
+/* Pages the abilities list (unit view, build screen) down or up, wrapping round, when input is its down or up arrow,
+   and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page). */
+void far Scroll_Unit_Abilities(register int input, register int *num_shown)
 {
     if (input == ability_down_control) {
         Play_Click_Sound();
@@ -946,14 +948,16 @@ void far FUN_543D4(register int input, register int *count)
             if (first_shown_ability == -4 && unit_view_is_hero == 1)
                 first_shown_ability = 0;
             else
+                /* BUG: a list of 16, 24, 32 or 40 abilities wraps from its first page to an
+                   empty page past its last; the hero's wrap above steps back for this case */
                 first_shown_ability = (num_abilities / 8) * 8;
         }
     }
-    *count = 8;
-    if (first_shown_ability + *count > num_abilities)
-        *count = num_abilities - first_shown_ability;
+    *num_shown = 8;
+    if (first_shown_ability + *num_shown > num_abilities)
+        *num_shown = num_abilities - first_shown_ability;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        *count = 4;
+        *num_shown = 4;
 }
 
 /* Sets *icon to the stat_icon_pictures index of the Melee icon for a unit's weapon_quality:

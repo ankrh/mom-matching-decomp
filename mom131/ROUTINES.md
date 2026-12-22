@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1735 of 2221 routines are named, 2116 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1737 of 2221 routines are named, 2116 described.
 
 ## Files
 
@@ -64,7 +64,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
 - [`S50200.C`](#s50200c): 15 routines, 13 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
-- [`S52040.C`](#s52040c): 19 routines, 13 named
+- [`S52040.C`](#s52040c): 19 routines, 15 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 7 named
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_543D4`](#fun_543d4), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 15 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -4736,8 +4736,8 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   WIZARDS.EXE 0x5219F  
   Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page) and 35 more.  
   Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4).
-- <a id="fun_529d6"></a>**`FUN_529D6`**: Draws the unit information screen and its available buttons.  
-  `void far FUN_529D6()`  
+- <a id="draw_unit_view_screen"></a>**`Draw_Unit_View_Screen`**: Draws the unit view screen of FUN_5219F, its redraw routine: the zoom beam when it zoomed out, the panel, the Ok and Dismiss buttons' backs (none in combat) and the ability arrows when they scroll.  
+  `void far Draw_Unit_View_Screen(void)`  
   WIZARDS.EXE 0x529D6  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_View`](#draw_unit_view), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_5219F`](#fun_5219f).
@@ -4745,7 +4745,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Draw_Unit_View(int x, int y, int view_mode, int unit, struct Ability_List *list, int count, unsigned item_picture_buf)`  
   WIZARDS.EXE 0x52AB9  
   Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Production_Cost`](#city_production_cost), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Stat_Icons`](#draw_stat_icons), [`Draw_String`](#draw_string), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_Figures`](#draw_unit_figures) and 20 more.  
-  Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`FUN_529D6`](#fun_529d6), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
+  Called by [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
 - <a id="draw_unit_upkeep"></a>**`Draw_Unit_Upkeep`**: Draws the unit view's Upkeep as gold, mana and food icons in a row, for a unit, or for a unit type that a city can build when unit is the type negated.  
   `void far Draw_Unit_Upkeep(int x, int y, int unit)`  
   WIZARDS.EXE 0x538A9  
@@ -4788,8 +4788,8 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Clear_Ability_Controls(void)`  
   WIZARDS.EXE 0x54375  
   Called by [`Add_Ability_Controls`](#add_ability_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls).
-- <a id="fun_543d4"></a>**`FUN_543D4`**: Handles list navigation and determines the number of entries to display.  
-  `void far FUN_543D4(register int input, register int *count)`  
+- <a id="scroll_unit_abilities"></a>**`Scroll_Unit_Abilities`**: Pages the abilities list (unit view, build screen) down or up, wrapping round, when input is its down or up arrow, and sets *num_shown to how many abilities the page shown holds (4 on a hero's first page).  
+  `void far Scroll_Unit_Abilities(register int input, register int *num_shown)`  
   WIZARDS.EXE 0x543D4  
   Calls [`Play_Click_Sound`](#play_click_sound).  
   Called by [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_A2144`](#fun_a2144).
@@ -9022,7 +9022,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Redraw_Zoom_Beam(void)`  
   WIZARDS.EXE 0xD1503, MAGIC.EXE 0x42993, ITEMMAKE.EXE 0xB53E; also in `M40790.C`  
   Calls [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_529D6`](#fun_529d6), [`FUN_56E4C`](#fun_56e4c), [`FUN_5EF82`](#fun_5ef82).
+  Called by [`Draw_Unit_View_Screen`](#draw_unit_view_screen), [`FUN_56E4C`](#fun_56e4c), [`FUN_5EF82`](#fun_5ef82).
 - <a id="draw_zoom_beam"></a>**`Draw_Zoom_Beam`**: Draws the Expanding Help beam joining the start rectangle to the end one, hatched every 2 pixels with speckled patterns of the colour pairs; a fixed random seed makes every redraw the same.  
   `void far Draw_Zoom_Beam(int start_left, int start_top, int start_right, int start_bottom,`  
   WIZARDS.EXE 0xD1558, MAGIC.EXE 0x429E8, ITEMMAKE.EXE 0xB593; also in `M40790.C`  

@@ -162,7 +162,7 @@ void far FUN_418B0(void)
             cur_screen = 0;
             Update_City_Economy(cur_city);
         }
-        FUN_543D4(input, &help);
+        Scroll_Unit_Abilities(input, &help);
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
             Draw_Build_Screen();
