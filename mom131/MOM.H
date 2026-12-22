@@ -1502,7 +1502,7 @@ int far FUN_1A15E(void);
 void far FUN_4AFA0(void);
 void far Draw_City_List_Minimap(void);
 void far FUN_4B56E(void);
-void far FUN_4B622(void);
+void far Draw_Cities_Screen(void);
 void far List_Player_Cities(void);
 void far List_Shown_Cities(void);
 void far Add_City_Row_Controls(void);

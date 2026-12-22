@@ -39,7 +39,7 @@ void far FUN_4AFA0(void)
     List_Shown_Cities();
     List_City_Garrison(first_shown_row, &count, units);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_4B622, 1);
+    Set_Redraw_Routine(Draw_Cities_Screen, 1);
     Set_Input_Delay(1);
     Draw_City_List_Minimap();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -137,7 +137,7 @@ void far FUN_4AFA0(void)
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
                     FUN_5B593(0, -1, -1);
-                    Set_Redraw_Routine(FUN_4B622, 1);
+                    Set_Redraw_Routine(Draw_Cities_Screen, 1);
                     FUN_4B56E();
                     List_Player_Cities();
                     List_Shown_Cities();
@@ -159,7 +159,7 @@ void far FUN_4AFA0(void)
             }
         }
         if (done == 0 && redraw == 0) {
-            FUN_4B622();
+            Draw_Cities_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
@@ -203,21 +203,19 @@ void far FUN_4B56E(void)
     cities_screen_down_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 2, screen_space);
 }
 
-/*
- * Draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per
- * listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.
- */
-void far FUN_4B622(void)
+/* Draws the cities screen: scroll arrows, title, column headers, the wizard's gold and mana, a row
+   per shown city (cities_screen_cur_row's highlighted) and that city's name, city spells and minimap. */
+void far Draw_Cities_Screen(void)
 {
     int city;
-    int n;
-    int bld;
-    int a;
-    int b;
-    char colors2[6];
+    int n;  /* the unit type produced, then the number of city spells shown */
+    int producing;
+    int production_left;
+    int turns;
+    char title_colors[6];
     char colors[6];
     int i;
-    int y;
+    int top;
 
     Count_Shown_City_Rows();
     Set_Draw_To_Back_Page();
@@ -246,6 +244,7 @@ void far FUN_4B622(void)
     }
     strcpy(text_buf, "The Cities Of ");
     strcat(text_buf, wizard_records[human_player].name);
+    /* the title's outline, in three shades, then the title itself */
     for (i = 0; i < 5; i++)
         colors[i] = 0xED;
     Set_Font_Colors(4, colors);
@@ -261,12 +260,12 @@ void far FUN_4B622(void)
         colors[i] = 0xEF;
     Set_Font_Colors(4, colors);
     Draw_String_Centered(0xA1, 4, text_buf);
-    colors2[0] = 0xEC;
-    colors2[1] = 0xB1;
-    colors2[2] = 0xB2;
-    colors2[3] = 0xB1;
-    colors2[4] = 0xB0;
-    Set_Font_Colors(4, colors2);
+    title_colors[0] = 0xEC;
+    title_colors[1] = 0xB1;
+    title_colors[2] = 0xB2;
+    title_colors[3] = 0xB1;
+    title_colors[4] = 0xB0;
+    Set_Font_Colors(4, title_colors);
     Draw_String_Centered(0xA0, 3, text_buf);
     Set_Text_Shadow_Color(0xE7);
     colors[0] = 0xEC;
@@ -290,37 +289,38 @@ void far FUN_4B622(void)
     Set_Font_Space_Width(1);
     for (i = 0; i < num_shown_rows; i++) {
         city = cities_screen_shown_cities[i];
+        /* both shadows are the same */
         if (i == cities_screen_cur_row)
             Set_Text_Shadow_Color(0xE7);
         else
             Set_Text_Shadow_Color(0xE7);
         if (i == cities_screen_cur_row) {
             g_C0BE = 0;
-            y = i * 14 + 0x19;
-            Draw_Rectangle_Effect(0x1E, y + 1, 0x51, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x56, y + 1, 0x82, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x87, y + 1, 0x96, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x9B, y + 1, 0xAA, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0xAF, y + 1, 0xBE, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
-            Draw_Rectangle_Effect(0x113, y + 1, 0x121, y + 9, 0xF, 1);
+            top = i * 14 + 0x19;
+            Draw_Rectangle_Effect(0x1E, top + 1, 0x51, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x56, top + 1, 0x82, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x87, top + 1, 0x96, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x9B, top + 1, 0xAA, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0xAF, top + 1, 0xBE, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0xC3, top + 1, 0x10E, top + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x113, top + 1, 0x121, top + 9, 0xF, 1);
         }
-        Draw_Far_String(0x1F, i * 14 + 0x1B, &city_list[city]);
+        Draw_Far_String(0x1F, i * 14 + 0x1B, &city_list[city]);  /* the name begins the record */
         Draw_String(0x57, i * 14 + 0x1B, race_types[city_list[city].race].name);
         Draw_Number_Right(0x94, i * 14 + 0x1B, city_list[city].population);
         Draw_Number_Right(0xA8, i * 14 + 0x1B, city_list[city].gold - city_list[city].maintenance);
         Draw_Number_Right(0xBC, i * 14 + 0x1B, city_list[city].production);
-        bld = city_list[city].producing;
-        if (bld >= 100) {
-            n = bld - 100;
+        producing = city_list[city].producing;
+        if (producing >= 100) {
+            n = producing - 100;  /* kept in a variable, as the bytes need */
             strcpy(text_buf, unit_types[n].name);
         } else {
-            Far_String_Copy(text_buf, 0, &building_data[bld]);
+            Far_String_Copy(text_buf, 0, &building_data[producing]);
         }
         Draw_String(0xC4, i * 14 + 0x1B, text_buf);
-        a = City_Production_Left(bld, city);
-        b = City_Production_Turns(a, city);
-        Draw_Number_Right(0x11F, i * 14 + 0x1B, b);
+        production_left = City_Production_Left(producing, city);
+        turns = City_Production_Turns(production_left, city);
+        Draw_Number_Right(0x11F, i * 14 + 0x1B, turns);
     }
     if (cities_screen_num_cities > 0) {
         city = cities_screen_shown_cities[cities_screen_cur_row];
@@ -334,7 +334,7 @@ void far FUN_4B622(void)
         String_To_Upper(text_buf);
         Draw_String(0x63, 0x9E, text_buf);
         List_City_Spells(city, city_spell_list, city_spell_owners, &num_city_spells);
-        n = num_city_spells;
+        n = num_city_spells;  /* at most 8 fit */
         if (n > 8)
             n = 8;
         Draw_City_Spell_Columns(0x64, 0xA8, city_spell_list, city_spell_owners, n);
