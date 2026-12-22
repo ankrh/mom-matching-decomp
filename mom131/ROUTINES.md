@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1634 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1639 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 14 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 19 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
@@ -439,7 +439,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Disband_Cheap_Units`](#disband_cheap_units), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
@@ -3941,7 +3941,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d) and 7 more.
+  Called by [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -6831,7 +6831,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="unit_hit_points"></a>**`Unit_Hit_Points`**: Returns the hit points per figure of unit_list[unit_idx]: its unit type's, raised by Heroism, Black Channels, Lionheart, its level, Constitution and its wizard's Charm of Life (+1/4, at least 1).  
   `int far Unit_Hit_Points(int unit_idx)`  
   WIZARDS.EXE 0x8E668  
-  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`FUN_BE9A3`](#fun_be9a3).
+  Called by [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Heal_Unit`](#heal_unit).
 - <a id="battle_unit_hit_points"></a>**`Battle_Unit_Hit_Points`**: As Unit_Hit_Points for a battle unit, also counting its combat and item enchantments, Crusade (+1 level for a normal unit) and its extra hit points; adds those and the enchantments' to hit_points_bonus.  
   `int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8E850  
@@ -7001,7 +7001,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 32 more.  
+  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Disband_Cheap_Units`](#disband_cheap_units) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
   `void far FUN_95A5C(void)`  
@@ -7032,11 +7032,11 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Army_Gold_Upkeep(int player)`  
   WIZARDS.EXE 0x9632E  
   Calls [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_4C040`](#fun_4c040), [`FUN_BCE47`](#fun_bce47), [`FUN_F3F51`](#fun_f3f51), [`Gold_Upkeep_Shortfall`](#gold_upkeep_shortfall), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`FUN_4C040`](#fun_4c040), [`FUN_F3F51`](#fun_f3f51), [`Gold_Upkeep_Shortfall`](#gold_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="army_food_upkeep"></a>**`Army_Food_Upkeep`**: A wizard's food upkeep: one per normal unit (type over 0x22, not fantastic) that is not undead.  
   `int far Army_Food_Upkeep(int player)`  
   WIZARDS.EXE 0x96380  
-  Called by [`FUN_4C040`](#fun_4c040), [`FUN_BCE47`](#fun_bce47), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`FUN_4C040`](#fun_4c040), [`Pay_Upkeep`](#pay_upkeep), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="all_armies_food_upkeep"></a>**`All_Armies_Food_Upkeep`**: Army_Food_Upkeep's food upkeep for every wizard at once, into upkeep[0..5] by owner.  
   `void far All_Armies_Food_Upkeep(int *upkeep)`  
   WIZARDS.EXE 0x963F8  
@@ -7050,7 +7050,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep), [`Enchantments_Upkeep`](#enchantments_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_4C040`](#fun_4c040), [`FUN_BCE47`](#fun_bce47), [`FUN_F3F51`](#fun_f3f51), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_4C040`](#fun_4c040), [`FUN_F3F51`](#fun_f3f51), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Pay_Upkeep`](#pay_upkeep), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
@@ -7070,14 +7070,14 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320) and 15 more.
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  
   WIZARDS.EXE 0x96E87  
-  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BEAC2`](#fun_beac2), [`FUN_BF11F`](#fun_bf11f), [`Make_Room_In_Group`](#make_room_in_group).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BF11F`](#fun_bf11f), [`Heal_All_Units`](#heal_all_units), [`Make_Room_In_Group`](#make_room_in_group).
 - <a id="fun_96f0a"></a>**`FUN_96F0A`**: Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its building_data f_28, whose meaning is unknown; nothing calls it.  
   `int far FUN_96F0A(int player)`  
   WIZARDS.EXE 0x96F0A
@@ -8322,46 +8322,46 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBCD27  
   Calls [`Mana_Research_Skill_Income`](#mana_research_skill_income).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bce47"></a>**`FUN_BCE47`**: For each player, runs Disband_Units_For_Food if its city_list records' f_64 - f_14 fall short of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0), first cutting them by Disband_Units_For_Gold and FUN_BD3C4 when short, all for player 0 only.  
-  `void far FUN_BCE47(void)`  
+- <a id="pay_upkeep"></a>**`Pay_Upkeep`**: Pays each wizard's gold and mana upkeep for the turn (down to 0); the human wizard first disbands the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain.  
+  `void far Pay_Upkeep(void)`  
   WIZARDS.EXE 0xBCE47  
-  Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`FUN_BD3C4`](#fun_bd3c4), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
+  Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="disband_units_for_food"></a>**`Disband_Units_For_Food`**: Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it.  
   `void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)`  
   WIZARDS.EXE 0xBD06D  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit).  
-  Called by [`FUN_BCE47`](#fun_bce47).
+  Called by [`Pay_Upkeep`](#pay_upkeep).
 - <a id="disband_units_for_gold"></a>**`Disband_Units_For_Gold`**: Disbands a wizard's units that cost gold (not fantastic units or ships), newest first, while its gold falls short of gold_upkeep; returns the gold upkeep still owed.  
   `int far Disband_Units_For_Gold(int player, int gold_upkeep)`  
   WIZARDS.EXE 0xBD217  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd3c4"></a>**`FUN_BD3C4`**: Up to four times while the player's wizard_records f_25C < count, picks at random one of Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, Dissipate_Fantastic_Units not yet run and runs it on count.  
-  `int far FUN_BD3C4(int player, int count)`  
+  Called by [`Pay_Upkeep`](#pay_upkeep).
+- <a id="dissipate_for_mana_upkeep"></a>**`Dissipate_For_Mana_Upkeep`**: While a wizard's mana falls short of mana_upkeep, dissipates in random order its unit spells, city spells, enchantments and fantastic units, each kind once; returns the mana upkeep still owed.  
+  `int far Dissipate_For_Mana_Upkeep(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD3C4  
   Calls [`Dissipate_City_Spells`](#dissipate_city_spells), [`Dissipate_Enchantments`](#dissipate_enchantments), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_BCE47`](#fun_bce47).
+  Called by [`Pay_Upkeep`](#pay_upkeep).
 - <a id="dissipate_fantastic_units"></a>**`Dissipate_Fantastic_Units`**: Dissipates a wizard's fantastic units, newest first, while its mana falls short of mana_upkeep (their upkeep halved for Channeler); returns the mana upkeep still owed.  
   `int far Dissipate_Fantastic_Units(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD4A9  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`FUN_BD3C4`](#fun_bd3c4).
+  Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_city_spells"></a>**`Dissipate_City_Spells`**: While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging the cities for the End of Turn Summary; returns the mana upkeep still owed.  
   `int far Dissipate_City_Spells(int player, int upkeep)`  
   WIZARDS.EXE 0xBD63C  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep).  
-  Called by [`FUN_BD3C4`](#fun_bd3c4).
+  Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_enchantments"></a>**`Dissipate_Enchantments`**: Dissipates all of a wizard's global enchantments for lack of mana for upkeep (logged for the End of Turn Summary); returns the mana upkeep still owed.  
   `int far Dissipate_Enchantments(int player, int upkeep)`  
   WIZARDS.EXE 0xBD713  
   Calls [`Enchantments_Upkeep`](#enchantments_upkeep).  
-  Called by [`FUN_BD3C4`](#fun_bd3c4).
+  Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="dissipate_unit_spells"></a>**`Dissipate_Unit_Spells`**: While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit, logging the units for the End of Turn Summary; returns the mana upkeep still owed.  
   `int far Dissipate_Unit_Spells(int player, int upkeep)`  
   WIZARDS.EXE 0xBD793  
   Calls [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`FUN_BD3C4`](#fun_bd3c4).
+  Called by [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep).
 - <a id="gold_upkeep_shortfall"></a>**`Gold_Upkeep_Shortfall`**: How much gold the human player lacks for its units' upkeep, counting its treasury and its cities' gold (before maintenance); 0 if none.  
   `int far Gold_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD8DE  
@@ -8400,15 +8400,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBE765  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_45064`](#fun_45064), [`FUN_93B00`](#fun_93b00), [`FUN_A2C70`](#fun_a2c70), [`FUN_DC440`](#fun_dc440), [`Near_Delete_Record`](#near_delete_record).  
   Called by [`FUN_62084`](#fun_62084), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`FUN_BE657`](#fun_be657).
-- <a id="fun_be9a3"></a>**`FUN_BE9A3`**: Takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0), a fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.  
-  `void far FUN_BE9A3(int unit, int amount, int flag)`  
+- <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
+  `void far Heal_Unit(int unit, int divisor, int by_healer)`  
   WIZARDS.EXE 0xBE9A3  
   Calls [`Roll_Die`](#roll_die), [`Unit_Hit_Points`](#unit_hit_points).  
-  Called by [`FUN_BEAC2`](#fun_beac2).
-- <a id="fun_beac2"></a>**`FUN_BEAC2`**: Fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record, whose other players' records go to Remove_Unit), runs FUN_BE9A3 on each record, and with flag on the stack (thinned past 9 via Remove_Unit) of each unit_types f_1E 0x10 record.  
-  `void far FUN_BEAC2(void)`  
+  Called by [`Heal_All_Units`](#heal_all_units).
+- <a id="heal_all_units"></a>**`Heal_All_Units`**: Heals the units at turn's end (only the Time Stop caster's while it lasts), all but Death and undead ones: faster in a city or with an Animists Guild, and a fifth of their hit points beside a Healer.  
+  `void far Heal_All_Units(void)`  
   WIZARDS.EXE 0xBEAC2  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_BE9A3`](#fun_be9a3), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
   `void far FUN_BEE1F(void)`  
@@ -8425,15 +8425,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBF5BF  
   Calls [`Count_Volcanoes`](#count_volcanoes), [`FUN_C489E`](#fun_c489e), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bf643"></a>**`FUN_BF643`**: From turn 100 (game_turn), marks the unit_list records in other players' city_list records (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48 in each), then disbands each unmarked owner 1..4 normal record of type above 0x23 with unit_types f_0A below half its wizard_records f_48, counting them in g_C926.  
-  `int far FUN_BF643(void)`  
+- <a id="disband_cheap_units"></a>**`Disband_Cheap_Units`**: From turn 100 disbands the computer wizards' units costing under half their average_unit_cost, sparing their garrisons, though every 25th turn each of their cities disbands its first such unit.  
+  `int far Disband_Cheap_Units(void)`  
   WIZARDS.EXE 0xBF643  
   Calls [`Compute_Average_Unit_Costs`](#compute_average_unit_costs), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="compute_average_unit_costs"></a>**`Compute_Average_Unit_Costs`**: Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types with abilities 0x20 or 0x400, construction or transport_capacity; FUN_BF643 disbands those below half.  
+- <a id="compute_average_unit_costs"></a>**`Compute_Average_Unit_Costs`**: Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types with abilities 0x20 or 0x400, construction or transport_capacity; Disband_Cheap_Units disbands those below half.  
   `void far Compute_Average_Unit_Costs(void)`  
   WIZARDS.EXE 0xBF8B1  
-  Called by [`FUN_BF643`](#fun_bf643).
+  Called by [`Disband_Cheap_Units`](#disband_cheap_units).
 
 ## SBFB20.C
 

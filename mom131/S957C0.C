@@ -13,7 +13,7 @@ void far FUN_957C0(void)
     Set_Random_Seed(turn_random_seed);
     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     FUN_BC4A0();
-    FUN_BF643();
+    Disband_Cheap_Units();
     FUN_CAB1F();
     Advance_Purify_Orders();
     Clear_End_Of_Turn_Summary();
@@ -27,7 +27,7 @@ void far FUN_957C0(void)
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
             FUN_5F7A0();
         FUN_600E7();
-        FUN_BCE47();
+        Pay_Upkeep();
         Map_EMM_Data();
         Update_Outpost_Growth();
         FUN_BD98D();
@@ -78,7 +78,7 @@ void far FUN_957C0(void)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Clear_Sold_Buildings();
     FUN_BF11F();
-    FUN_BEAC2();
+    Heal_All_Units();
     Update_Astrologer_And_Historian();
     FUN_44F3E();
     game_turn++;

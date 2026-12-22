@@ -196,45 +196,43 @@ void far Collect_Mana_Research_Skill(void)
     }
 }
 
-/*
- * For each player, runs Disband_Units_For_Food if its city_list records' f_64 - f_14 fall short of
- * Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
- * first cutting them by Disband_Units_For_Gold and FUN_BD3C4 when short, all for player 0 only.
- */
-void far FUN_BCE47(void)
+/* Pays each wizard's gold and mana upkeep for the turn (down to 0); the human wizard first disbands
+   the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain. */
+void far Pay_Upkeep(void)
 {
-    int limit;
-    int gold[6];
-    int mana[6];
-    int surplus[6];
+    int food_upkeep;
+    int gold_upkeep[6];
+    int mana_upkeep[6];
+    int food_surplus[6];
     int i;
 
     for (i = 0; i < 6; i++) {
-        surplus[i] = 0;
+        food_surplus[i] = 0;
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1 && city_list[i].food > city_list[i].population) {
-            surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
+            food_surplus[city_list[i].owner] += city_list[i].food - city_list[i].population;
         }
     }
     for (i = 0; i < num_players; i++) {
-        limit = Army_Food_Upkeep(i);
-        if (surplus[i] < limit && i == 0) {
-            Disband_Units_For_Food(i, surplus[i], limit);
+        food_upkeep = Army_Food_Upkeep(i);
+        if (food_surplus[i] < food_upkeep && i == 0) {
+            Disband_Units_For_Food(i, food_surplus[i], food_upkeep);
         }
-        gold[i] = Army_Gold_Upkeep(i);
-        if (gold[i] > wizard_records[i].gold && i == 0) {
-            gold[i] = Disband_Units_For_Gold(i, gold[i]);
+        gold_upkeep[i] = Army_Gold_Upkeep(i);
+        if (gold_upkeep[i] > wizard_records[i].gold && i == 0) {
+            gold_upkeep[i] = Disband_Units_For_Gold(i, gold_upkeep[i]);
         }
-        wizard_records[i].gold = wizard_records[i].gold - gold[i];
+        /* written out, not -=, here and for mana below: -= compiles to other bytes */
+        wizard_records[i].gold = wizard_records[i].gold - gold_upkeep[i];
         if (wizard_records[i].gold < 0) {
             wizard_records[i].gold = 0;
         }
-        mana[i] = Total_Mana_Upkeep(i);
-        if (mana[i] > wizard_records[i].mana && i == 0) {
-            mana[i] = FUN_BD3C4(i, mana[i]);
+        mana_upkeep[i] = Total_Mana_Upkeep(i);
+        if (mana_upkeep[i] > wizard_records[i].mana && i == 0) {
+            mana_upkeep[i] = Dissipate_For_Mana_Upkeep(i, mana_upkeep[i]);
         }
-        wizard_records[i].mana = wizard_records[i].mana - mana[i];
+        wizard_records[i].mana = wizard_records[i].mana - mana_upkeep[i];
         if (wizard_records[i].mana < 0) {
             wizard_records[i].mana = 0;
         }
@@ -334,46 +332,44 @@ int far Disband_Units_For_Gold(int player, int gold_upkeep)
     return gold_upkeep;
 }
 
-/*
- * Up to four times while the player's wizard_records f_25C < count, picks at random one of
- * Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, Dissipate_Fantastic_Units not yet run and
- * runs it on count.
- */
-int far FUN_BD3C4(int player, int count)
+/* While a wizard's mana falls short of mana_upkeep, dissipates in random order its unit spells,
+   city spells, enchantments and fantastic units, each kind once; returns the mana upkeep still owed. */
+int far Dissipate_For_Mana_Upkeep(int player, int mana_upkeep)
 {
     int i;
     int done[4];
     int tries;
-    int k;
+    int kind;
 
     tries = 0;
     for (i = 0; i < 4; i++) {
         done[i] = 0;
     }
-    while (wizard_records[player].mana < count && tries < 4) {
+    while (wizard_records[player].mana < mana_upkeep && tries < 4) {
         tries++;
-        for (k = Roll_Die(4) - 1; done[k] > 0; k = (k + 1) % 4) {
+        /* a random kind, or the next one not yet dissipated */
+        for (kind = Roll_Die(4) - 1; done[kind] > 0; kind = (kind + 1) % 4) {
         }
-        switch (k) {
+        switch (kind) {
         case 0:
-            count = Dissipate_Unit_Spells(player, count);
+            mana_upkeep = Dissipate_Unit_Spells(player, mana_upkeep);
             done[0] = 1;
             break;
         case 1:
-            count = Dissipate_City_Spells(player, count);
+            mana_upkeep = Dissipate_City_Spells(player, mana_upkeep);
             done[1] = 1;
             break;
         case 2:
-            count = Dissipate_Enchantments(player, count);
+            mana_upkeep = Dissipate_Enchantments(player, mana_upkeep);
             done[2] = 1;
             break;
         case 3:
-            count = Dissipate_Fantastic_Units(player, count);
+            mana_upkeep = Dissipate_Fantastic_Units(player, mana_upkeep);
             done[3] = 1;
             break;
         }
     }
-    return count;
+    return mana_upkeep;
 }
 
 /* Dissipates a wizard's fantastic units, newest first, while its mana falls short of mana_upkeep
@@ -972,27 +968,26 @@ void far FUN_BE765(int player, int spell, int flag)
     }
 }
 
-/*
- * Takes Unit_Hit_Points times unit_types's f_15 from a unit_list record's f_11 (clamped at 0), a
- * fifth of it and marking unit_heal_divisors 0x42 if flag, else one per amount plus a roll.
- */
-void far FUN_BE9A3(int unit, int amount, int flag)
+/* Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it
+   healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance. */
+void far Heal_Unit(int unit, int divisor, int by_healer)
 {
-    int value;
+    int hit_points;
 
-    value = Unit_Hit_Points(unit) * unit_types[unit_list[unit].unit_type].figures;
-    if (flag != 0) {
-        unit_list[unit].damage = unit_list[unit].damage - value / 5;
+    hit_points = Unit_Hit_Points(unit) * unit_types[unit_list[unit].unit_type].figures;
+    if (by_healer != 0) {
+        unit_list[unit].damage = unit_list[unit].damage - hit_points / 5;
         if (unit_list[unit].damage < 0) {
             unit_list[unit].damage = 0;
         }
         unit_heal_divisors[unit] = 0x42;
-    } else if (unit_list[unit].damage < value && unit_list[unit].damage > 0) {
-        while (value > amount) {
+    } else if (unit_list[unit].damage < hit_points && unit_list[unit].damage > 0) {
+        /* one hit point healed per divisor hit points */
+        while (hit_points > divisor) {
             unit_list[unit].damage--;
-            value -= amount;
+            hit_points -= divisor;
         }
-        if (Roll_Die(amount) <= value) {
+        if (Roll_Die(divisor) <= hit_points) {
             unit_list[unit].damage--;
         }
         if (unit_list[unit].damage < 0) {
@@ -1001,16 +996,13 @@ void far FUN_BE9A3(int unit, int amount, int flag)
     }
 }
 
-/*
- * Fills a new unit_heal_divisors per unit_list record (20, or 10/6 inside a city_list record,
- * whose other players' records go to Remove_Unit), runs FUN_BE9A3 on each record, and with flag on
- * the stack (thinned past 9 via Remove_Unit) of each unit_types f_1E 0x10 record.
- */
-void far FUN_BEAC2(void)
+/* Heals the units at turn's end (only the Time Stop caster's while it lasts), all but Death and
+   undead ones: faster in a city or with an Animists Guild, and a fifth of their hit points beside a Healer. */
+void far Heal_All_Units(void)
 {
-    int list[18];
-    int n;
-    int flag;
+    int units[18];
+    int num_units;
+    int human_present;
     int k;
     int i;
 
@@ -1019,18 +1011,19 @@ void far FUN_BEAC2(void)
         unit_heal_divisors[i] = 20;
     }
     for (i = 0; i < city_count; i++) {
-        List_City_Garrison(i, &n, list);
-        for (k = 0; k < n; k++) {
-            if (unit_list[list[k]].owner != city_list[i].owner) {
-                Remove_Unit(list[k], 2);
+        List_City_Garrison(i, &num_units, units);
+        /* another wizard's units left in the city go */
+        for (k = 0; k < num_units; k++) {
+            if (unit_list[units[k]].owner != city_list[i].owner) {
+                Remove_Unit(units[k], 2);
             }
         }
-        for (k = 0; k < n; k++) {
-            unit_heal_divisors[list[k]] = 10;
+        for (k = 0; k < num_units; k++) {
+            unit_heal_divisors[units[k]] = 10;
         }
-        if (city_list[i].buildings[0x29 - 0x1F] > 0) {
-            for (k = 0; k < n; k++) {
-                unit_heal_divisors[list[k]] = 6;
+        if (city_list[i].buildings[10] > 0) {  /* Animists Guild */
+            for (k = 0; k < num_units; k++) {
+                unit_heal_divisors[units[k]] = 6;
             }
         }
     }
@@ -1038,36 +1031,37 @@ void far FUN_BEAC2(void)
         if (time_stop_player != 0 && unit_list[i].owner != time_stop_player - 1) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0) {
-            FUN_BE9A3(i, unit_heal_divisors[i], 0);
+        if (unit_types[unit_list[i].unit_type].race != 20 && (unit_list[i].mutations & 0x20) == 0) {  /* not Death, not undead */
+            Heal_Unit(i, unit_heal_divisors[i], 0);
         }
-        if (!(unit_types[unit_list[i].unit_type].abilities & 0x10)) {
+        if (!(unit_types[unit_list[i].unit_type].abilities & 0x10)) {  /* Healer */
             continue;
         }
-        List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
-        if (n > 9) {
-            flag = 0;
-            for (k = 0; k < n; k++) {
-                if (unit_list[list[k]].owner == 5) {
-                    Remove_Unit(list[k], 2);
+        List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
+        if (num_units > 9) {
+            /* more than a square holds: the neutral units go, and the others' too if the human's are there */
+            human_present = 0;
+            for (k = 0; k < num_units; k++) {
+                if (unit_list[units[k]].owner == 5) {
+                    Remove_Unit(units[k], 2);
                 }
-                if (unit_list[list[k]].owner == 0) {
-                    flag = 1;
+                if (unit_list[units[k]].owner == 0) {
+                    human_present = 1;
                 }
             }
-            if (flag == 1) {
-                for (k = 0; k < n; k++) {
-                    if (unit_list[list[k]].owner != 0) {
-                        Remove_Unit(list[k], 2);
+            if (human_present == 1) {
+                for (k = 0; k < num_units; k++) {
+                    if (unit_list[units[k]].owner != 0) {
+                        Remove_Unit(units[k], 2);
                     }
                 }
             }
-            List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &n, list);
+            List_Square_Units(unit_list[i].x, unit_list[i].y, unit_list[i].plane, &num_units, units);
         }
-        for (k = 0; k < n; k++) {
-            if (unit_types[unit_list[list[k]].unit_type].race != 20 &&
-                (unit_list[list[k]].mutations & 0x20) == 0 && unit_heal_divisors[list[k]] != 0x42) {
-                FUN_BE9A3(list[k], 0, 1);
+        for (k = 0; k < num_units; k++) {
+            if (unit_types[unit_list[units[k]].unit_type].race != 20 &&
+                (unit_list[units[k]].mutations & 0x20) == 0 && unit_heal_divisors[units[k]] != 0x42) {
+                Heal_Unit(units[k], 0, 1);
             }
         }
     }
@@ -1270,62 +1264,59 @@ void far FUN_BF5BF(void)
     Count_Volcanoes();
 }
 
-/*
- * From turn 100 (game_turn), marks the unit_list records in other players' city_list records
- * (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48
- * in each), then disbands each unmarked owner 1..4 normal record of type above 0x23 with
- * unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
- */
-int far FUN_BF643(void)
+/* From turn 100 disbands the computer wizards' units costing under half their average_unit_cost,
+   sparing their garrisons, though every 25th turn each of their cities disbands its first such unit. */
+int far Disband_Cheap_Units(void)
 {
     int type;
     int owner;
-    char *marks;
-    int n;
-    int flag;
-    int list[9];
+    char *in_garrison;
+    int num_units;
+    int disbanded;
+    int units[9];
     int k;
     int i;
 
     if (game_turn < 100) {
         return 0;
     }
-    marks = Near_Allocate_First(unit_count);
+    in_garrison = Near_Allocate_First(unit_count);
     for (i = 0; i < unit_count; i++) {
-        marks[i] = 0;
+        in_garrison[i] = 0;
     }
     if (game_turn % 25 == 0) {
         Compute_Average_Unit_Costs();
         for (i = 0; i < city_count; i++) {
-            if (city_list[i].owner == 5) {
+            if (city_list[i].owner == 5) {  /* neutral */
                 continue;
             }
-            if (city_list[i].owner == 0) {
+            if (city_list[i].owner == 0) {  /* human */
                 continue;
             }
-            List_City_Garrison(i, &n, list);
-            for (k = 0; k < n; k++) {
-                marks[list[k]] = 1;
+            List_City_Garrison(i, &num_units, units);
+            for (k = 0; k < num_units; k++) {
+                in_garrison[units[k]] = 1;
             }
-            flag = 0;
-            for (k = 0; k < n && flag == 0; k++) {
-                if (unit_types[unit_list[list[k]].unit_type].cost <
+            disbanded = 0;
+            for (k = 0; k < num_units && disbanded == 0; k++) {
+                if (unit_types[unit_list[units[k]].unit_type].cost <
                     wizard_records[city_list[i].owner].average_unit_cost / 2) {
-                    Remove_Unit(list[k], 0);
-                    flag = 1;
+                    Remove_Unit(units[k], 0);
+                    disbanded = 1;
                 }
             }
         }
     } else {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner != 5 && city_list[i].owner != 0) {
-                List_City_Garrison(i, &n, list);
-                for (k = 0; k < n; k++) {
-                    marks[list[k]] = 1;
+                List_City_Garrison(i, &num_units, units);
+                for (k = 0; k < num_units; k++) {
+                    in_garrison[units[k]] = 1;
                 }
             }
         }
     }
+    /* not Create Outpost or Meld With Node units, Construction units, ships or heroes */
     g_C926 = 0;
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
@@ -1333,14 +1324,15 @@ int far FUN_BF643(void)
         if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
             !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0 && type > 0x23 &&
-            unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && marks[i] == 0) {
+            unit_types[type].cost < wizard_records[owner].average_unit_cost / 2 && in_garrison[i] == 0) {
             Remove_Unit(i, 0);
             g_C926++;
         }
     }
+    /* the original returns no value here */
 }
 /* Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types
-   with abilities 0x20 or 0x400, construction or transport_capacity; FUN_BF643 disbands those below half. */
+   with abilities 0x20 or 0x400, construction or transport_capacity; Disband_Cheap_Units disbands those below half. */
 void far Compute_Average_Unit_Costs(void)
 {
     int owner;
