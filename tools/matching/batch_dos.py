@@ -14,7 +14,7 @@ match into the version's source.
                                            judge and integrate finished runs, run no agent
     batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit]
                                            one agent per subject over the matched source
-                                           (uncontort, asm_hw, names_data): see SWEEPS
+                                           (uncontort, asm_hw, names_data, names_code): see SWEEPS
 
 SEGS is a comma list of segment starts (S80330, M0A2B0 or 0x80330), or `combat`: the segments where at
 least three routines address the battle-unit table g_922A directly. Each segment's unmatched
@@ -1390,10 +1390,13 @@ def repair(a):
 #   "files": the version's files it may change (default every source file, both headers and
 #            symbols.json; [] none),
 #   "note": a line of guidance}.
-# names_data: the agent also writes names.txt, `OLD NEW` pairs for rename_dos.py, which the judge
-# and the merge apply after its other changes.
+# names_data, names_code: the agent also writes names.txt, `OLD NEW` pairs for rename_dos.py,
+# which the judge and the merge apply after its other changes. names_code: a second agent (the
+# prompt names_code_review) then reviews the run's changes in its directory, from changes.diff,
+# and the judge checks the result.
 
-SWEEPS = ('uncontort', 'asm_hw', 'names_data')
+SWEEPS = ('uncontort', 'asm_hw', 'names_data', 'names_code')
+NAMING = ('names_data', 'names_code')
 
 
 def subject_rows(subject, version=VERSION):
@@ -1444,7 +1447,7 @@ def sweep_one(a, lock, kind, subject, agent):
     shutil.copy2(SETTINGS, run_dir)
     if os.path.exists(os.path.join(REPO, 'GLOSSARY.md')):
         shutil.copy2(os.path.join(REPO, 'GLOSSARY.md'), run_dir)
-    if kind == 'names_data':                    # the agent tries its names with the renamer
+    if kind in NAMING:                          # the agent tries its names with the renamer
         for f in ('rename_dos.py', 'match_dos.py'):
             shutil.copy2(os.path.join(MATCHING, f), run_dir)
     if kind == 'uncontort':
@@ -1460,6 +1463,22 @@ def sweep_one(a, lock, kind, subject, agent):
         verdict, detail = 'agent_error', (s.get('final') or '')[:200]
     else:
         verdict, detail = judge_sweep(run_dir, kind, files)
+    if kind == 'names_code' and verdict == 'pass' and not (s.get('final') or '').startswith('GIVE UP'):
+        write_lf(os.path.join(run_dir, 'changes.diff'), run_diff(run_dir))
+        review = open(os.path.join(REPO, PROJECT['prompts']['names_code_review']),
+                      encoding='utf-8').read().format(
+            subject=subject['name'], files=', '.join(f'`src/{f}`' for f in files or []) or 'any',
+            note=subject.get('note', ''), tools=tools_sentence(agent))
+        write_lf(os.path.join(run_dir, 'REVIEW.md'), review)
+        r = run_agent(agent, review, run_dir, a.runs_dir, a.timeout, None, suffix='_review')
+        s['cost_usd'] = (s.get('cost_usd') or 0) + (r.get('cost_usd') or 0)
+        s['wall_s'] += r['wall_s']
+        s['final'] = (s.get('final') or '') + ' | REVIEW: ' + (r.get('final') or '')
+        if r.get('agent_error') and not r['attempts']:
+            verdict, detail = 'agent_error', 'review: ' + (r.get('final') or '')[:200]
+            s['agent_error'], s['limit'] = r.get('agent_error'), r.get('limit')
+        else:
+            verdict, detail = judge_sweep(run_dir, kind, files)
     left = len(subject_rows(subject, os.path.join(run_dir, 'src'))) if rows else 0
     with lock:
         outcome = verdict
@@ -1481,6 +1500,21 @@ def sweep_one(a, lock, kind, subject, agent):
     return row
 
 
+def run_diff(run_dir):
+    """A unified diff of what a run changed in its version copy, and its names.txt."""
+    src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
+    out = []
+    for f in version_files(base):
+        a, b = read_lf(os.path.join(base, f)), read_lf(os.path.join(src, f))
+        if a != b:
+            out += difflib.unified_diff(a.splitlines(), b.splitlines(), f'_base/{f}', f'src/{f}',
+                                        lineterm='', n=4)
+    names = os.path.join(run_dir, 'names.txt')
+    if os.path.exists(names):
+        out += ['', '# names.txt', read_lf(names)]
+    return '\n'.join(out) + '\n'
+
+
 def apply_names(run_dir, version):
     """rename_dos.py with the run's names.txt on version, which it writes only if the result
     verifies: (ok, its output). No names.txt, or an empty one, is nothing to do."""
@@ -1496,7 +1530,7 @@ def judge_sweep(run_dir, kind, files=None):
     """A run counts when it adds and removes no file, changes only its files (default every
     source file, both headers and symbols.json), adds no assembly or code as bytes to C (an
     asm_hw run may change its assembly), and the pristine harness verifies its whole version,
-    with a names_data run's names.txt applied."""
+    with a naming run's names.txt applied."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     allowed = tuple(files) if files is not None else tuple(
         f for f in version_files(base) if f != 'matches.json')
@@ -1512,11 +1546,19 @@ def judge_sweep(run_dir, kind, files=None):
         if f.upper().endswith(('.C', '.H')) and os.path.exists(os.path.join(base, f)):
             old = set(read_lf(os.path.join(base, f)).splitlines())
             added += [ln for ln in read_lf(os.path.join(src, f)).splitlines() if ln not in old]
-    bad = None if kind == 'asm_hw' else next(
-        (m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
-    if bad:
-        return 'not_c', f'adds {bad.group(0).strip()}'
-    if kind == 'names_data' and os.path.exists(os.path.join(run_dir, 'names.txt')) and \
+    if kind == 'names_code':                    # code moves and its names change: count instead
+        for f in allowed:
+            if f.upper().endswith(('.C', '.H')) and os.path.exists(os.path.join(base, f)):
+                def n(t):
+                    return sum(1 for ln in t.splitlines() if BYTES.search(ln) or NOT_C.search(ln))
+                if n(read_lf(os.path.join(src, f))) > n(read_lf(os.path.join(base, f))):
+                    return 'not_c', f'adds assembly lines to {f}'
+    else:
+        bad = None if kind == 'asm_hw' else next(
+            (m for ln in added for m in (BYTES.search(ln), NOT_C.search(ln)) if m), None)
+        if bad:
+            return 'not_c', f'adds {bad.group(0).strip()}'
+    if kind in NAMING and os.path.exists(os.path.join(run_dir, 'names.txt')) and \
             open(os.path.join(run_dir, 'names.txt'), encoding='utf-8').read().split():
         ok, out = apply_names(run_dir, os.path.join(vdir, 'src'))      # rename_dos verifies
         write_lf(os.path.join(vdir, 'names.txt'), out + '\n')
@@ -1552,11 +1594,11 @@ def merge_symbols(ours, base, theirs):
 def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     """Add every file a judged run changed to the version: as it is where the version's copy is
     still the one the run started from, else merged (merge_elements; symbols.json by name); then
-    a names_data run's names.txt."""
+    a naming run's names.txt."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
     nf = os.path.join(run_dir, 'names.txt')
-    names = kind == 'names_data' and os.path.exists(nf) and any(
+    names = kind in NAMING and os.path.exists(nf) and any(
         ln.split('#')[0].strip() for ln in open(nf, encoding='utf-8'))
     if not changed and not names:
         return 'no_change', ''

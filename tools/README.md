@@ -32,7 +32,7 @@ Copy `tools/` and write a `project.json` at the repository's root:
 | `segment_file_prefix` | the letter of the main executable's segment files |
 | `headers` | `declarations` (globals and prototypes) and `types` (record layouts) |
 | `env_prefix` | the prefix of the environment variables the tools read (`<prefix>_BORLAND`, `_DOSBOX`, `_GAME`, `_OBJCACHE`) |
-| `prompts` | the agents' task prompts: `routine` and `data` for matching, and one per kind of sweep over the matched source (`batch_dos.py sweep`) |
+| `prompts` | the agents' task prompts: `routine` and `data` for matching, and one per kind of sweep over the matched source (`batch_dos.py sweep`), and `names_code_review` for the agent that reviews a `names_code` run |
 
 The prompts, `matching/bench/` (a benchmark of models on this game's routines) and the tools'
 examples in their docstrings are this project's own.
