@@ -855,7 +855,7 @@ void far Seed_Random_From_Timer(void);
 extern char unit_limit_message_lbx[];
 extern char must_disband_units_text[];
 void far Draw_Gold_And_Mana(void);
-void far FUN_4948F(int *, int *, int, int, int, int);
+void far Draw_Main_Screen(int *, int *, int, int, int, int);
 void far Add_Unit_Spell_Glow(int);
 void far Step_Unit_Glow(void);
 void far Draw_Unit_With_Banner(int, int, int, int);

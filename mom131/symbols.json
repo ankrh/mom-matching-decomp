@@ -872,7 +872,7 @@
   "FUN_49009": {"WIZARDS.EXE": "0x49009"},
   "Show_Overland_Unit_View": {"WIZARDS.EXE": "0x49323"},
   "Draw_Gold_And_Mana": {"WIZARDS.EXE": "0x493B0"},
-  "FUN_4948F": {"WIZARDS.EXE": "0x4948F"},
+  "Draw_Main_Screen": {"WIZARDS.EXE": "0x4948F"},
   "Add_Unit_Spell_Glow": {"WIZARDS.EXE": "0x49568"},
   "Step_Unit_Glow": {"WIZARDS.EXE": "0x49897"},
   "Draw_Unit_With_Banner": {"WIZARDS.EXE": "0x498CB"},

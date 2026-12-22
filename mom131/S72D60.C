@@ -276,7 +276,7 @@ void far FUN_73838(void)
     Fill_Map_View_Squares(x, y, combat_plane);
     Reset_Map_Draw();
     Build_Main_Screen_Minimap();
-    FUN_4948F(&x, &y, combat_plane, x, y, human_player);
+    Draw_Main_Screen(&x, &y, combat_plane, x, y, human_player);
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Reset_Map_Draw();

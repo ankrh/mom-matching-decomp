@@ -278,7 +278,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         Fill_Map_View_Squares(*px, *py, plane);
         Reset_Map_Draw();
         Build_Main_Screen_Minimap();
-        FUN_4948F(px, py, plane, *px, *py, player);
+        Draw_Main_Screen(px, py, plane, *px, *py, player);
         Show_Back_Page();
         Copy_Shown_Page_To_Back_Page();
         Reset_Map_Draw();

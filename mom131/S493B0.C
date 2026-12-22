@@ -1,6 +1,5 @@
 /* The overland main screen's panels: the gold and mana totals, the group's units with their
  * glow, health and levels, their Moves, and whether they can change planes.
- * FUN_4948F prepares and draws the main display, including units or resource panels.
  * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
  * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
  * Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left.
@@ -34,13 +33,17 @@ void far Draw_Gold_And_Mana(void)
     Set_Text_Shadow_Color(0);
 }
 
-void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
+/* Draws the whole overland main screen: the map view of plane, scrolled as Scroll_And_Draw_Map_View does,
+ * the minimap, the group's units and orders or else the income and Next Turn panels, the gold and mana,
+ * the shown path, the menu bar and the Moves. */
+void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)
 {
     Reset_Map_Draw();
-    Set_Minimap_Size(0x3a, 0x1e);
-    Scroll_And_Draw_Map_View(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
+    Set_Minimap_Size(58, 30);
+    Scroll_And_Draw_Map_View(0, 20, 12, 10, view_x, view_y, plane, target_x, target_y, player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    Draw_Minimap(0xfb, 0x15, 0x3a, 0x1e);
+    Draw_Minimap(251, 21, 58, 30);
+    /* the Next Turn panel's help and the income panel's Gold, Food and Mana help, until they are drawn */
     help_regions[11].help_entry = -1;
     help_regions[15].help_entry = -1;
     help_regions[16].help_entry = -1;

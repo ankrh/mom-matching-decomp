@@ -888,14 +888,14 @@ void far Add_Group_Unit_Controls(void)
 }
 
 /*
- * Calls Reset_Window and Set_Draw_To_Back_Page, then FUN_4948F on &map_view_x, &map_view_y,
+ * Calls Reset_Window and Set_Draw_To_Back_Page, then Draw_Main_Screen on &map_view_x, &map_view_y,
  * map_plane, map_view_target_x, map_view_target_y and human_player.
  */
 void far FUN_44927(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    FUN_4948F(&map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Draw_Main_Screen(&map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
 }
 
 /*
