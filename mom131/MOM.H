@@ -638,20 +638,20 @@ void far Fit_Shore_Mountain_Tundra_Hills(void);
 void far Vary_Terrain_Tiles(void);
 int far Try_Lay_River(int plane);
 void far Set_River_And_Mouth_Tiles(int plane);
-int far FUN_M3D872(int plane);
+int far Place_Neutral_Cities(int);
 void far Build_Neutral_City_Roads(int);
-void far FUN_M3EEC3(int plane);
-int far FUN_M3F2AF(int);
+void far Place_Terrain_Specials(int);
+int far Random_Desert_Terrain_Special(int);
 void far Build_Plane_Block_Exits(int);
-int far FUN_M3F311(int);
-int far FUN_M3F39D(int);
+int far Random_Hills_Terrain_Special(int);
+int far Random_Mountain_Terrain_Special(int);
 void far Explore_Starting_Area(void);
 void far Set_Square_Explored(int, int, int, int);
 void far Set_Square_Movement_Costs(int);
 int far FUN_M3F9DF(int, int, int);
 int far Draw_Building_Worlds_Progress(int);
 int far Create_Unit(int, int, int, int, int, int);
-void far FUN_M3FD65(void);
+void far Vary_Ocean_Squares(void);
 
 /* Globals, by DS offset */
 void far FUN_7B220(void);

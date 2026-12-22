@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1474 of 2221 routines are named, 2075 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1480 of 2221 routines are named, 2081 described.
 
 ## Files
 
@@ -160,7 +160,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M05A00.C`](#m05a00c): 9 routines, 2 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 25 named
-- [`M364B0.C`](#m364b0c): 54 routines, 34 named
+- [`M364B0.C`](#m364b0c): 54 routines, 40 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 10 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
@@ -1680,7 +1680,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="approximate_distance"></a>**`Approximate_Distance`**: Approximate distance from (x1, y1) to (x2, y2), without wrap: the longer of the two axis distances plus half the shorter.  
   `int far Approximate_Distance(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x109FD, MAGIC.EXE 0xFED9  
-  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`FUN_E9831`](#fun_e9831), [`FUN_M36D7F`](#fun_m36d7f), [`FUN_M3D872`](#fun_m3d872).
+  Called by [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`FUN_E9831`](#fun_e9831), [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
 - <a id="wrapped_distance"></a>**`Wrapped_Distance`**: Distance in squares from (x1, y1) to (x2, y2), the longer axis distance, going the shorter way round a map that wraps east-west every width squares (60 overland).  
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
@@ -8674,7 +8674,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far FUN_C5229(int record, char *dst, int dst_seg)`  
   WIZARDS.EXE 0xC5229, MAGIC.EXE 0x3E8A3; also in `M364B0.C`  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M36D7F`](#fun_m36d7f), [`FUN_M3D872`](#fun_m3d872).
+  Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5B320`](#fun_5b320), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
 - <a id="fun_c5309"></a>**`FUN_C5309`**: Looks for a random city_list record of `player` (f_12) and a square within two of it (corners excluded) whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).  
   `int far FUN_C5309(int player, register int *x, register int *y, int *plane, int *value)`  
   WIZARDS.EXE 0xC5309  
@@ -10531,7 +10531,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 
 ## M364B0.C
 
-FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. FUN_C5229 selects a random city name, retrying names already in use. FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
+FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. FUN_C5229 selects a random city name, retrying names already in use.
 
 - <a id="fun_m364b0"></a>**`FUN_M364B0`**: (no description yet)  
   `void far FUN_M364B0(void)`  
@@ -10643,8 +10643,8 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   MAGIC.EXE 0x3C03F  
   Calls [`Is_River_Square`](#is_river_square), [`Roll_Die`](#roll_die), [`Square_Is_Ocean_Or_Shore`](#square_is_ocean_or_shore).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3d872"></a>**`FUN_M3D872`**: (no description yet)  
-  `int far FUN_M3D872(int plane)`  
+- <a id="place_neutral_cities"></a>**`Place_Neutral_Cities`**: Gives every landmass of the plane a random race of its plane, then founds 15 neutral cities on land squares clear of fortresses, cities, nodes, towers and lairs, each with a race (3 in 4 its landmass's), population and size, buildings by population that the race may build, a garrison and a name.  
+  `int far Place_Neutral_Cities(int plane)`  
   MAGIC.EXE 0x3D872  
   Calls [`Approximate_Distance`](#approximate_distance), [`Create_Unit`](#create_unit), [`FUN_C5229`](#fun_c5229), [`Is_Forest_Square`](#is_forest_square), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_M364B0`](#fun_m364b0).
@@ -10659,26 +10659,26 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   MAGIC.EXE 0x3EE54  
   Calls [`Build_Block_Exits`](#build_block_exits), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3eec3"></a>**`FUN_M3EEC3`**: (no description yet)  
-  `void far FUN_M3EEC3(int plane)`  
+- <a id="place_terrain_specials"></a>**`Place_Terrain_Specials`**: Clears the plane's terrain specials and square_flags, then picks a random square near every 4th (Arcanus) or 3rd (Myrror) row and column; one holding no lair, tower or city, if Grasslands or (half the time) Forest, becomes Mountain, Hills or Swamp, and gets the terrain special of its terrain: Wild Game (0x40) in Forest, Nightshade (0x80) in Swamp, ores and crystals by Random_Mountain_Terrain_Speci  
+  `void far Place_Terrain_Specials(int plane)`  
   MAGIC.EXE 0x3EEC3  
-  Calls [`FUN_M3F2AF`](#fun_m3f2af), [`FUN_M3F311`](#fun_m3f311), [`FUN_M3F39D`](#fun_m3f39d), [`Is_Desert_Square`](#is_desert_square), [`Is_Forest_Square`](#is_forest_square), [`Is_Grasslands_Square`](#is_grasslands_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_Swamp_Square`](#is_swamp_square), [`Roll_Die`](#roll_die).  
+  Calls [`Is_Desert_Square`](#is_desert_square), [`Is_Forest_Square`](#is_forest_square), [`Is_Grasslands_Square`](#is_grasslands_square), [`Is_Hills_Square`](#is_hills_square), [`Is_Mountain_Square`](#is_mountain_square), [`Is_Swamp_Square`](#is_swamp_square), [`Random_Desert_Terrain_Special`](#random_desert_terrain_special), [`Random_Hills_Terrain_Special`](#random_hills_terrain_special), [`Random_Mountain_Terrain_Special`](#random_mountain_terrain_special), [`Roll_Die`](#roll_die).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3f2af"></a>**`FUN_M3F2AF`**: (no description yet)  
-  `int far FUN_M3F2AF(int mode)`  
+- <a id="random_desert_terrain_special"></a>**`Random_Desert_Terrain_Special`**: Rolls the terrain special for a Desert square, Arcanus (plane 0) rolling 1-9, Myrror 6-10: 5 Gems, 8 Quork Crystals, 9 Crysx Crystals.  
+  `int far Random_Desert_Terrain_Special(int plane)`  
   MAGIC.EXE 0x3F2AF  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3).
-- <a id="fun_m3f311"></a>**`FUN_M3F311`**: (no description yet)  
-  `int far FUN_M3F311(int mode)`  
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials).
+- <a id="random_hills_terrain_special"></a>**`Random_Hills_Terrain_Special`**: Rolls the terrain special for a Hills square, Arcanus (plane 0) rolling 1-18, Myrror 11-20: 1 Iron Ore, 2 Coal, 3 Silver Ore, 4 Gold Ore, 6 Mithril Ore, 7 Adamantium Ore.  
+  `int far Random_Hills_Terrain_Special(int plane)`  
   MAGIC.EXE 0x3F311  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3).
-- <a id="fun_m3f39d"></a>**`FUN_M3F39D`**: (no description yet)  
-  `int far FUN_M3F39D(int mode)`  
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials).
+- <a id="random_mountain_terrain_special"></a>**`Random_Mountain_Terrain_Special`**: Rolls the terrain special for a Mountain square, Arcanus (plane 0) rolling 1-18, Myrror 11-20: 1 Iron Ore, 2 Coal, 3 Silver Ore, 4 Gold Ore, 6 Mithril Ore, 7 Adamantium Ore.  
+  `int far Random_Mountain_Terrain_Special(int plane)`  
   MAGIC.EXE 0x3F39D  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials).
 - <a id="explore_starting_area"></a>**`Explore_Starting_Area`**: Leaves both planes unexplored but round the human player's fortress: its square and the 4 beside it explored whole (15), the 4 diagonal squares and the ring beyond them in part (1-14), a rounded patch.  
   `void far Explore_Starting_Area(void)`  
   MAGIC.EXE 0x3F42A  
@@ -10705,9 +10705,9 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="create_unit"></a>**`Create_Unit`**: Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner has Alchemy.  
   `int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   MAGIC.EXE 0x3FA85  
-  Called by [`FUN_M36D7F`](#fun_m36d7f), [`FUN_M3D872`](#fun_m3d872).
-- <a id="fun_m3fd65"></a>**`FUN_M3FD65`**: (no description yet)  
-  `void far FUN_M3FD65(void)`  
+  Called by [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities).
+- <a id="vary_ocean_squares"></a>**`Vary_Ocean_Squares`**: Turns about one in five open Ocean squares of both planes (tile 0, or 0x2FA) into the other open Ocean tile (0x259, or 0x2FA + 0x259).  
+  `void far Vary_Ocean_Squares(void)`  
   MAGIC.EXE 0x3FD65  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_M364B0`](#fun_m364b0).
@@ -10723,7 +10723,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="is_forest_square"></a>**`Is_Forest_Square`**: Returns 1 if the square is Forest (tiles 0xA3, 0xB7, 0xB8), else 0; unlike Square_Is_Forest, a Nature node does not count.  
   `int far Is_Forest_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FF5B  
-  Called by [`FUN_M36D7F`](#fun_m36d7f), [`FUN_M3D872`](#fun_m3d872), [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`FUN_M36D7F`](#fun_m36d7f), [`Place_Neutral_Cities`](#place_neutral_cities), [`Place_Terrain_Specials`](#place_terrain_specials).
 - <a id="is_river_square"></a>**`Is_River_Square`**: Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and 0xC5) or 1000, which Try_Lay_River marks a new river's squares with; else 0.  
   `int far Is_River_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x3FFA6  
@@ -10737,23 +10737,23 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="is_mountain_square"></a>**`Is_Mountain_Square`**: Returns 1 if the square is Mountain (tiles 0xA4, 0x103-0x112), else 0; unlike Square_Is_Mountain, a Chaos node or Volcano does not count.  
   `int far Is_Mountain_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x400DE  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_hills_square"></a>**`Is_Hills_Square`**: Returns 1 if the square is Hills (tiles 0xAB, 0x113-0x123), else 0.  
   `int far Is_Hills_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x40129  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_swamp_square"></a>**`Is_Swamp_Square`**: Returns 1 if the square is Swamp (tiles 0xA6, 0xB1, 0xB2), else 0.  
   `int far Is_Swamp_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x40174  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials).
 - <a id="is_desert_square"></a>**`Is_Desert_Square`**: Returns 1 if the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Is_Desert_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x401BF  
-  Called by [`Fit_Desert_Tiles`](#fit_desert_tiles), [`FUN_M3EEC3`](#fun_m3eec3), [`Try_Lay_River`](#try_lay_river).
+  Called by [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Place_Terrain_Specials`](#place_terrain_specials), [`Try_Lay_River`](#try_lay_river).
 - <a id="is_grasslands_square"></a>**`Is_Grasslands_Square`**: Returns 1 if the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, and 1), else 0; unlike Square_Is_Grasslands, a Sorcery node does not count.  
   `int far Is_Grasslands_Square(int x, int y, int plane)`  
   MAGIC.EXE 0x4021C  
-  Called by [`FUN_M3EEC3`](#fun_m3eec3).
+  Called by [`Place_Terrain_Specials`](#place_terrain_specials).
 - <a id="square_food_in_halves"></a>**`Square_Food_In_Halves`**: The square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 rivers (and the shore tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and the rest.  
   `int far Square_Food_In_Halves(int x, int y, int plane)`  
   MAGIC.EXE 0x40272  
