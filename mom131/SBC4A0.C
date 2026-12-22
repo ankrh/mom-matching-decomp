@@ -242,7 +242,7 @@ void far FUN_BCE47(void)
 }
 /*
  * From the last unit_list record down, while count > limit, calls Remove_Unit on each of the
- * player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its FUN_6AEA4
+ * player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its List_Wind_Walking_Passengers
  * list, counting them off and logging them in disbanded_units for player 0.
  */
 void far FUN_BD06D(int player, int limit, int count)
@@ -266,7 +266,7 @@ void far FUN_BD06D(int player, int limit, int count)
             continue;
         }
         count--;
-        FUN_6AEA4(i, &n, list);
+        List_Wind_Walking_Passengers(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
                 if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22) {
@@ -292,7 +292,7 @@ void far FUN_BD06D(int player, int limit, int count)
 /*
  * From the last unit_list record down, while the player's wizard_records f_356 < count, calls
  * Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on
- * its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
+ * its List_Wind_Walking_Passengers list, subtracting their Unit_Gold_Upkeep from count, which it returns.
  */
 int far FUN_BD217(int player, int count)
 {
@@ -317,7 +317,7 @@ int far FUN_BD217(int player, int count)
             continue;
         }
         count -= value;
-        FUN_6AEA4(i, &n, list);
+        List_Wind_Walking_Passengers(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
                 count -= Unit_Gold_Upkeep(list[k]);
@@ -383,7 +383,7 @@ int far FUN_BD3C4(int player, int count)
 
 /*
  * From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each
- * of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their Unit_Mana_Upkeep
+ * of its records with f_1E bit 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Mana_Upkeep
  * (halved if f_6C > 0) from count, which it returns.
  */
 int far FUN_BD4A9(int player, int count)
@@ -407,7 +407,7 @@ int far FUN_BD4A9(int player, int count)
             continue;
         }
         count -= Unit_Mana_Upkeep(i) / div;
-        FUN_6AEA4(i, &n, list);
+        List_Wind_Walking_Passengers(i, &n, list);
         if (n > 0) {
             for (k = 0; k < n; k++) {
                 count -= Unit_Mana_Upkeep(list[k]) / div;

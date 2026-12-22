@@ -334,55 +334,55 @@ void far FUN_6ABAE(int unit)
     if (doit == 1) Disband_Unit(unit);
 }
 
-/*
- * If a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and
- * has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those
- * tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and
- * stores the count; returns 0 for a unit with no owner.
- */
-int far FUN_6AEA4(int unit, int *count_out, int *out)
+/* Lists the units a disbanded Wind Walking unit at sea would leave stranded: its group's units
+   that can neither fly nor cross water, when no other unit of the group has Wind Walking. */
+int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)
 {
-    int count;
-    int ok;
-    int other;
-    int self;
-    int doit;
+    /* The original never fills group or group_count: it lacks the List_Owner_Units_At call
+       that FUN_6ABAE makes, so both are read uninitialized. */
+    int group_count;
+    int at_sea;
+    int other_wind_walker;
+    int self_wind_walker;
+    int carries_group;
     int n;
-    int list[9];
+    int group[9];
     register int i;
 
     n = 0;
-    *count_out = 0;
+    *passenger_count = 0;
     if (unit_list[unit].owner == -1)
         return 0;
-    doit = 0;
+    carries_group = 0;
     if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) {
-        ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+        at_sea = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-            ok = 0;
-        if (ok == 1) {
-            self = 0;
+            at_sea = 0;
+        if (at_sea == 1) {
+            self_wind_walker = 0;
             if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
-                self = 1;
-            other = 0;
-            for (i = 0; i < count; i++) {
-                if (list[i] != unit) {
-                    if (Unit_Has_Wind_Walking(list[i]) == 1 || Items_Give_Wind_Walking(list[i]) == 1)
-                        other = 1;
+                self_wind_walker = 1;
+            other_wind_walker = 0;
+            for (i = 0; i < group_count; i++) {
+                if (group[i] != unit) {
+                    if (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1)
+                        other_wind_walker = 1;
                 }
             }
-            if (other == 0 && self == 1)
-                doit = 1;
+            if (other_wind_walker == 0 && self_wind_walker == 1)
+                carries_group = 1;
         }
     }
-    if (doit == 1) {
-        for (i = 0; i < count; i++) {
-            if (Unit_Is_Flying(list[i]) != 1 && Items_Give_Flight(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && Items_Give_Water_Walking(list[i]) != 1) {
-                out[n] = list[i];
+    if (carries_group == 1) {
+        for (i = 0; i < group_count; i++) {
+            if (Unit_Is_Flying(group[i]) != 1 && Items_Give_Flight(group[i]) != 1
+                && Unit_Can_Cross_Water(group[i]) != 1 && Items_Give_Water_Walking(group[i]) != 1) {
+                passengers[n] = group[i];
                 n++;
             }
         }
     }
-    *count_out = n;
+    *passenger_count = n;
+    /* returns a value only for a unit with no owner; the callers ignore it */
 }
 

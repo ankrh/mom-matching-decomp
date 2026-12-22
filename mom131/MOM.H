@@ -280,7 +280,7 @@ void far Get_Figure_Position(int, int, int *, int *);
 int far FUN_6A7C0(int, long, char *);
 void far Toggle_Unit_Enchantment(int, long);
 void far FUN_6ABAE(int);
-int far FUN_6AEA4(int, int *, int *);
+int far List_Wind_Walking_Passengers(int, int *, int *);
 void far AI_Group_Settle(int);
 void far AI_Group_Purify(int);
 int far AI_Group_Wait(int);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1196 of 2221 routines are named, 2003 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1197 of 2221 routines are named, 2003 described.
 
 ## Files
 
@@ -81,7 +81,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S67690.C`](#s67690c): 5 routines, 0 named
 - [`S687F0.C`](#s687f0c): 9 routines, 3 named
 - [`S695A0.C`](#s695a0c): 6 routines, 0 named
-- [`S6A210.C`](#s6a210c): 10 routines, 4 named
+- [`S6A210.C`](#s6a210c): 10 routines, 5 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 7 named
@@ -4668,15 +4668,15 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727) and 7 more.
+  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727) and 5 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -4688,17 +4688,17 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="items_give_wind_walking"></a>**`Items_Give_Wind_Walking`**: Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking.  
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
-  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63).
+  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
 - <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking (0x100); else 0.  
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8).
+  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
 - <a id="items_give_flight"></a>**`Items_Give_Flight`**: 1 if the unit is a hero whose items give it Flight or Wind Walking (0x20000, 0x10000); else 0.  
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727) and 2 more.
+  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 2 more.
 - <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
@@ -5557,8 +5557,8 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `void far FUN_6ABAE(int unit)`  
   WIZARDS.EXE 0x6ABAE  
   Calls [`Disband_Unit`](#disband_unit), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).
-- <a id="fun_6aea4"></a>**`FUN_6AEA4`**: If a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.  
-  `int far FUN_6AEA4(int unit, int *count_out, int *out)`  
+- <a id="list_wind_walking_passengers"></a>**`List_Wind_Walking_Passengers`**: Lists the units a disbanded Wind Walking unit at sea would leave stranded: its group's units that can neither fly nor cross water, when no other unit of the group has Wind Walking.  
+  `int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)`  
   WIZARDS.EXE 0x6AEA4  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_BD06D`](#fun_bd06d), [`FUN_BD217`](#fun_bd217), [`FUN_BD4A9`](#fun_bd4a9).
@@ -8327,25 +8327,25 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBCE47  
   Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`FUN_BD06D`](#fun_bd06d), [`FUN_BD217`](#fun_bd217), [`FUN_BD3C4`](#fun_bd3c4), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bd06d"></a>**`FUN_BD06D`**: From the last unit_list record down, while count > limit, calls Remove_Unit on each of the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its FUN_6AEA4 list, counting them off and logging them in disbanded_units for player 0.  
+- <a id="fun_bd06d"></a>**`FUN_BD06D`**: From the last unit_list record down, while count > limit, calls Remove_Unit on each of the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its List_Wind_Walking_Passengers list, counting them off and logging them in disbanded_units for player 0.  
   `void far FUN_BD06D(int player, int limit, int count)`  
   WIZARDS.EXE 0xBD06D  
-  Calls [`FUN_6AEA4`](#fun_6aea4), [`Remove_Unit`](#remove_unit).  
+  Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd217"></a>**`FUN_BD217`**: From the last unit_list record down, while the player's wizard_records f_356 < count, calls Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.  
+- <a id="fun_bd217"></a>**`FUN_BD217`**: From the last unit_list record down, while the player's wizard_records f_356 < count, calls Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Gold_Upkeep from count, which it returns.  
   `int far FUN_BD217(int player, int count)`  
   WIZARDS.EXE 0xBD217  
-  Calls [`FUN_6AEA4`](#fun_6aea4), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
+  Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
   Called by [`FUN_BCE47`](#fun_bce47).
 - <a id="fun_bd3c4"></a>**`FUN_BD3C4`**: Up to four times while the player's wizard_records f_25C < count, picks at random one of Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and runs it on count.  
   `int far FUN_BD3C4(int player, int count)`  
   WIZARDS.EXE 0xBD3C4  
   Calls [`Dissipate_City_Spells`](#dissipate_city_spells), [`Dissipate_Enchantments`](#dissipate_enchantments), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_BD4A9`](#fun_bd4a9).  
   Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd4a9"></a>**`FUN_BD4A9`**: From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.  
+- <a id="fun_bd4a9"></a>**`FUN_BD4A9`**: From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each of its records with f_1E bit 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.  
   `int far FUN_BD4A9(int player, int count)`  
   WIZARDS.EXE 0xBD4A9  
-  Calls [`FUN_6AEA4`](#fun_6aea4), [`Remove_Unit`](#remove_unit), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
+  Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`FUN_BD3C4`](#fun_bd3c4).
 - <a id="dissipate_city_spells"></a>**`Dissipate_City_Spells`**: While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging the cities for the End of Turn Summary; returns the mana upkeep still owed.  
   `int far Dissipate_City_Spells(int player, int upkeep)`  
@@ -10021,7 +10021,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6FE21`](#fun_6fe21) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6FE21`](#fun_6fe21), [`FUN_74727`](#fun_74727) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  
