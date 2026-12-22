@@ -40,113 +40,133 @@ void far AI_Trim_Neutral_Garrisons(void)
 }
 
 /*
- * Selects an eligible lair_sites location near a non-5 city_list record and creates a randomly
- * sized group there when its timing and other conditions permit.
+ * Once rampaging_monsters_counter reaches 50 - 5 * game_difficulty, from turn 50 on, sends monsters
+ * of its first guards' realm (Death for a normal race's) out of a random lair, not a Life one, that
+ * shares a landmass with a wizard's city, as the neutral player 5's units beside it: 2d(game_difficulty
+ * + 1) * game_turn / 5 worth, halved when a computer wizard's fortress is on that landmass and the
+ * human's is not. Returns 0 when it stops early, and no value otherwise.
  */
-int far FUN_F3092(void)
+int far AI_Spawn_Rampaging_Monsters(void)
 {
-    int strength, count, chosen, x, y, plane, region, tx, ty;
-    int attempts, candidate, kind, n, nearby;
-    int units[10];
+    int strength, num_lairs, lair, x, y, plane, landmass, dest_x, dest_y;
+    int attempts, candidate, race, num_monsters, near_computer_fortress;
+    int monster_types[10];
     register int i;
-    count = 0;
+    num_lairs = 0;
     for (i = 0; i < 102; i++)
-        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) count++;
-    if (count == 0) return 0;
+        if (lair_sites[i].active == 1 && lair_sites[i].guard1_unit_type != 0 && unit_types[lair_sites[i].guard1_unit_type].race != 19) num_lairs++;
+    if (num_lairs == 0) return 0;
     rampaging_monsters_counter += Roll_Die(game_difficulty + 1);
     if (50 - game_difficulty * 5 > rampaging_monsters_counter) return 0;
     rampaging_monsters_counter = 0;
     if (game_turn < 50) return 0;
     attempts = 0;
-    chosen = -1;
+    lair = -1;
     do {
-        while (chosen == -1 && attempts < 1000) {
+        while (lair == -1 && attempts < 1000) {
             candidate = Roll_Die(102) - 1;
             if (lair_sites[candidate].active == 1 && lair_sites[candidate].guard1_unit_type != 0 && unit_types[lair_sites[candidate].guard1_unit_type].race != 19) {
-                for (i = 0; i < city_count && chosen == -1; i++) {
+                for (i = 0; i < city_count && lair == -1; i++) {
                     if (city_list[i].owner != 5 && city_list[i].plane == lair_sites[candidate].plane &&
-                        square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) chosen = candidate;
+                        square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == square_landmass[lair_sites[candidate].plane][lair_sites[candidate].y][lair_sites[candidate].x]) lair = candidate;
                 }
             }
             attempts++;
         }
-    } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[chosen].plane);
+        /* BUG: meant, two times in three, to pick again a lair not on the human's fortress's plane,
+           but lair is not set back to -1, so the loop above picks nothing new and the first lair
+           found stands: monsters rampage on the other plane as often as on the human's. With no
+           lair found after 1000 tries it also reads lair_sites[-1], harmlessly. */
+    } while (Roll_Die(3) > 1 && wizard_fortresses[0].plane != lair_sites[lair].plane);
     if (attempts >= 1000) return 0;
-    x = lair_sites[chosen].x;
-    y = lair_sites[chosen].y;
-    plane = lair_sites[chosen].plane;
-    region = square_landmass[plane][y][x];
-    nearby = 0;
-    if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != region)
+    x = lair_sites[lair].x;
+    y = lair_sites[lair].y;
+    plane = lair_sites[lair].plane;
+    landmass = square_landmass[plane][y][x];
+    near_computer_fortress = 0;
+    /* BUG: the fortresses' landmasses are compared with no test of their plane, but each plane
+       numbers its landmasses from 1: a fortress on the same-numbered landmass of the other plane
+       counts as on the lair's, and the monsters come at half or full strength wrongly. */
+    if (square_landmass[wizard_fortresses[0].plane][wizard_fortresses[0].y][wizard_fortresses[0].x] != landmass)
         for (i = 1; i < num_players; i++)
-            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
-    kind = -1;
-    if (lair_sites[chosen].guard1_count > 0) {
-        kind = unit_types[lair_sites[chosen].guard1_unit_type].race;
-        if (kind < 15) kind = 20;
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
+    race = -1;
+    if (lair_sites[lair].guard1_count > 0) {
+        race = unit_types[lair_sites[lair].guard1_unit_type].race;
+        if (race < 15) race = 20;
     }
-    if (kind == -1) return 0;
-    if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty)) return 0;
+    if (race == -1) return 0;
+    if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &dest_x, &dest_y)) return 0;
     strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
-    if (nearby == 1) strength /= 2;
-    n = Pick_Random_Monsters(strength, kind, units);
-    for (i = 0; i < n; i++) Add_Unit(units[i], 5, tx, ty, plane, -1);
+    if (near_computer_fortress == 1) strength /= 2;
+    num_monsters = Pick_Random_Monsters(strength, race, monster_types);
+    for (i = 0; i < num_monsters; i++) Add_Unit(monster_types[i], 5, dest_x, dest_y, plane, -1);
 }
 
 /*
- * Selects a type-5 city_list location sharing a region with another type and creates units drawn
- * from its existing units.
+ * Once raiders_counter reaches 30, sends raiders out of a random neutral city sharing a landmass
+ * with a wizard's city, beside it: copies of its units, a sixth of them per game_difficulty level
+ * (fewer near a computer wizard's fortress or on Myrror before turn 200, at least 1), of higher
+ * level as game_turn grows; the city loses one unit per three sent. With no such city, rampaging
+ * monsters come 15 sooner. Returns 0 when it stops early, and no value otherwise.
  */
-int far FUN_F34EA(void)
+int far AI_Spawn_Raiders(void)
 {
-    int i, x, y, plane, unused, tx, ty, owner, region, count, strength, found;
-    int done, attempts, candidate, other, unit, spawned, nearby;
+    int i, x, y, plane, unused, dest_x, dest_y, start_level, landmass, num_units, num_raiders, have_neutral_city;
+    int done, attempts, city, near_wizard_city, unit_type, num_sent, near_computer_fortress;
     int units[9];
     register int j;
-    found = 0;
+    have_neutral_city = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 5) found = 1;
-    if (!found) return 0;
+        if (city_list[i].owner == 5) have_neutral_city = 1;
+    if (!have_neutral_city) return 0;
     raiders_counter += Roll_Die(game_difficulty + 1);
     if (raiders_counter < 30) return 0;
     raiders_counter = 0;
     unused = 0;
     done = 0;
-    attempts = 0;
+    attempts = 0;  /* set twice, as the original's bytes show */
     for (attempts = 0; attempts < 1000 && done == 0; attempts++) {
-        candidate = Roll_Die(city_count) - 1;
-        if (city_list[candidate].owner != 5) continue;
-        x = city_list[candidate].x;
-        y = city_list[candidate].y;
-        plane = city_list[candidate].plane;
-        region = square_landmass[plane][y][x];
-        nearby = 0;
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner != 5) continue;
+        x = city_list[city].x;
+        y = city_list[city].y;
+        plane = city_list[city].plane;
+        landmass = square_landmass[plane][y][x];
+        /* BUG: the fortresses' and the cities' landmasses below are compared with no test of their
+           plane, but each plane numbers its landmasses from 1: a city on the same-numbered
+           landmass of the other plane lets raiders out where no wizard's city is near, and a
+           fortress there makes them fewer. */
+        near_computer_fortress = 0;
         for (i = 1; i < num_players; i++)
-            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == region) nearby = 1;
-        other = 0;
-        for (j = 0; j < city_count && other == 0; j++)
-            if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
-        if (other != 1) continue;
-        if (Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty) != 1) continue;
-        List_First_9_Units_At(x, y, plane, &count, units);
-        if (count <= 0) continue;
-        strength = count * game_difficulty / 6;
-        if (nearby == 1) strength = strength * 2 / 3;
-        if (plane == 1 && game_turn < 200) strength /= 2;
-        if (strength < 1) strength = 1;
-        if (game_turn > 250) owner = -4;
-        else if (game_turn > 120) owner = -3;
-        else if (game_turn > 40) owner = -2;
-        else owner = -1;
-        spawned = 0;
-        for (j = 0; j < strength; j++) {
-            unit = unit_list[units[Roll_Die(count) - 1]].unit_type;
-            if (unit > 40 && unit_types[unit].transport_capacity == 0 && !(unit_types[unit].abilities & 0x20)) {
-                Add_Unit(unit, 5, tx, ty, plane, owner);
-                spawned++;
+            if (square_landmass[wizard_fortresses[i].plane][wizard_fortresses[i].y][wizard_fortresses[i].x] == landmass) near_computer_fortress = 1;
+        near_wizard_city = 0;
+        for (j = 0; j < city_count && near_wizard_city == 0; j++)
+            if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == landmass) near_wizard_city = 1;
+        if (near_wizard_city != 1) continue;
+        if (Find_Empty_Adjacent_Land_Square(x, y, plane, &dest_x, &dest_y) != 1) continue;
+        List_First_9_Units_At(x, y, plane, &num_units, units);
+        if (num_units <= 0) continue;
+        num_raiders = num_units * game_difficulty / 6;
+        if (near_computer_fortress == 1) num_raiders = num_raiders * 2 / 3;
+        if (plane == 1 && game_turn < 200) num_raiders /= 2;
+        if (num_raiders < 1) num_raiders = 1;
+        /* Add_Unit's home city -2 .. -4 start the unit at level 1 .. 3 */
+        if (game_turn > 250) start_level = -4;
+        else if (game_turn > 120) start_level = -3;
+        else if (game_turn > 40) start_level = -2;
+        else start_level = -1;
+        num_sent = 0;
+        for (j = 0; j < num_raiders; j++) {
+            unit_type = unit_list[units[Roll_Die(num_units) - 1]].unit_type;
+            /* no hero, ship, Catapult, Barbarian Spearmen or Swordsmen (unit types 0-40), and no
+               settlers (Create Outpost) */
+            if (unit_type > 40 && unit_types[unit_type].transport_capacity == 0 && !(unit_types[unit_type].abilities & 0x20)) {
+                Add_Unit(unit_type, 5, dest_x, dest_y, plane, start_level);
+                num_sent++;
             }
         }
-        for (j = 0; j < spawned / 3; j++) Remove_Unit(units[j], 0);
+        for (j = 0; j < num_sent / 3; j++) Remove_Unit(units[j], 0);
         done = 1;
     }
     if (done == 0) rampaging_monsters_counter += 15;

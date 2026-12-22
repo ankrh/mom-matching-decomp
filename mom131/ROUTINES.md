@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2018 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2020 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -156,7 +156,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 6 named
-- [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
+- [`SF2EF0.C`](#sf2ef0c): 8 routines, 8 named
 - [`M05A00.C`](#m05a00c): 9 routines, 7 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 36 named
@@ -3955,7 +3955,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_first_9_units_at"></a>**`List_First_9_Units_At`**: Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
   `void far List_First_9_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45534  
-  Called by [`FUN_600E7`](#fun_600e7), [`FUN_F34EA`](#fun_f34ea), [`Land_Square_Room`](#land_square_room), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Square_Room_For_Unit`](#square_room_for_unit).
+  Called by [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`FUN_600E7`](#fun_600e7), [`Land_Square_Room`](#land_square_room), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Square_Room_For_Unit`](#square_room_for_unit).
 - <a id="list_units_on_plane_at"></a>**`List_Units_On_Plane_At`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane itself, not those in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Units_On_Plane_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x455C7  
@@ -7072,7 +7072,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units) and 15 more.
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Apply_Earthquake`](#apply_earthquake), [`Disband_Cheap_Units`](#disband_cheap_units), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -7133,7 +7133,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   WIZARDS.EXE 0x97B30  
   Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city), [`Show_Warning`](#show_warning).  
-  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_A27A1`](#fun_a27a1), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea), [`Use_Summon_Demons`](#use_summon_demons).
+  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_A27A1`](#fun_a27a1), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
@@ -10216,12 +10216,12 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xF05E0  
   Calls [`Square_Is_Land`](#square_is_land).  
-  Called by [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
+  Called by [`AI_Send_Noncombat_Units_Out`](#ai_send_noncombat_units_out), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters).
 - <a id="pick_random_monsters"></a>**`Pick_Random_Monsters`**: Picks up to nine random monsters (unit types 151-197, no transports) of race `race` whose costs fit in `strength`, stores their unit types in unit_types_out and returns how many.  
   `int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)`  
   WIZARDS.EXE 0xF086F  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_F3092`](#fun_f3092).
+  Called by [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters).
 - <a id="ai_group_may_leave_city"></a>**`AI_Group_May_Leave_City`**: Returns 1 if units may leave the square: no city there, or the city has 1-3 fighting units there (by game_difficulty) and is not their wizard's fortress after turn 120.  
   `int far AI_Group_May_Leave_City(int group, int x, int y, int plane)`  
   WIZARDS.EXE 0xF0909  
@@ -10286,13 +10286,13 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF2EF0  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f3092"></a>**`FUN_F3092`**: Selects an eligible lair_sites location near a non-5 city_list record and creates a randomly sized group there when its timing and other conditions permit.  
-  `int far FUN_F3092(void)`  
+- <a id="ai_spawn_rampaging_monsters"></a>**`AI_Spawn_Rampaging_Monsters`**: Once rampaging_monsters_counter reaches 50 - 5 * game_difficulty, from turn 50 on, sends monsters of its first guards' realm (Death for a normal race's) out of a random lair, not a Life one, that shares a landmass with a wizard's city, as the neutral player 5's units beside it: 2d(game_difficulty + 1) * game_turn / 5 worth, halved when a computer wizard's fortress is on that landmass and the human  
+  `int far AI_Spawn_Rampaging_Monsters(void)`  
   WIZARDS.EXE 0xF3092  
   Calls [`Add_Unit`](#add_unit), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Pick_Random_Monsters`](#pick_random_monsters), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f34ea"></a>**`FUN_F34EA`**: Selects a type-5 city_list location sharing a region with another type and creates units drawn from its existing units.  
-  `int far FUN_F34EA(void)`  
+- <a id="ai_spawn_raiders"></a>**`AI_Spawn_Raiders`**: Once raiders_counter reaches 30, sends raiders out of a random neutral city sharing a landmass with a wizard's city, beside it: copies of its units, a sixth of them per game_difficulty level (fewer near a computer wizard's fortress or on Myrror before turn 200, at least 1), of higher level as game_turn grows; the city loses one unit per three sent.  
+  `int far AI_Spawn_Raiders(void)`  
   WIZARDS.EXE 0xF34EA  
   Calls [`Add_Unit`](#add_unit), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`List_First_9_Units_At`](#list_first_9_units_at), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).

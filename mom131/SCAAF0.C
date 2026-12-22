@@ -15,7 +15,7 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
  * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
  * time_stop_player - 1 when set) planning chain (AI_Set_Hostility .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
  * FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units
- * (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, AI_Trim_Neutral_Garrisons
+ * (FUN_77930) and then the neutral player 5's, and finishes with AI_Spawn_Raiders, AI_Spawn_Rampaging_Monsters, AI_Trim_Neutral_Garrisons
  * and AI_Disband_Units_In_Stasis.
  */
 void far FUN_CAB1F(void)
@@ -90,8 +90,8 @@ void far FUN_CAB1F(void)
     AI_Set_Neutral_City_Farmers();
     AI_Send_Neutral_Groups();
     FUN_77930(5);
-    FUN_F34EA();
-    FUN_F3092();
+    AI_Spawn_Raiders();
+    AI_Spawn_Rampaging_Monsters();
     AI_Trim_Neutral_Garrisons();
     AI_Disband_Units_In_Stasis();
 }

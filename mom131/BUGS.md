@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (124)
+## Bugs (127)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -111,6 +111,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: unlike elsewhere in the AI, the landmass is not checked to be below 60: a city on a landmass numbered 60 or more (numbers are not reused when landmasses merge) adds to a count past the end of cities[], into this routine's other locals.
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: only an unthreatened square's distance is measured, but the test below is made for every square: a threatened one counts at the last distance measured (at first the player's city count), so a guarded coast can seem next door.
 - [`AI_Choose_Target_Landmass`](ROUTINES.md#ai_choose_target_landmass) in `SEDF90.C`: the fortress's plane is not tested, so on the plane without it the landmass under the fortress's square is never chosen.
+- [`AI_Spawn_Rampaging_Monsters`](ROUTINES.md#ai_spawn_rampaging_monsters) in `SF2EF0.C`: meant, two times in three, to pick again a lair not on the human's fortress's plane, but lair is not set back to -1, so the loop above picks nothing new and the first lair found stands: monsters rampage on the other plane as often as on the human's. With no lair found after 1000 tries it also reads lair_sites[-1], harmlessly.
+- [`AI_Spawn_Rampaging_Monsters`](ROUTINES.md#ai_spawn_rampaging_monsters) in `SF2EF0.C`: the fortresses' landmasses are compared with no test of their plane, but each plane numbers its landmasses from 1: a fortress on the same-numbered landmass of the other plane counts as on the lair's, and the monsters come at half or full strength wrongly.
+- [`AI_Spawn_Raiders`](ROUTINES.md#ai_spawn_raiders) in `SF2EF0.C`: the fortresses' and the cities' landmasses below are compared with no test of their plane, but each plane numbers its landmasses from 1: a city on the same-numbered landmass of the other plane lets raiders out where no wizard's city is near, and a fortress there makes them fewer.
 - [`AI_Set_Mode`](ROUTINES.md#ai_set_mode) in `SF2EF0.C`: the second test compares the wizard's spell count with itself and is never true; it likely meant the human's (as the skill test below), so falling behind the human in spells known never makes a computer wizard turn to research (mode 1)
 - [`Select_Wizard`](ROUTINES.md#select_wizard) in `M303A0.C`: right_column_buttons is 7 or 8 here, never 0, so NEWGAME.LBX 8 is never loaded and Select Wizard always shows NEWGAME.LBX 39, the Select Picture screen's panel.
 - [`Choose_Custom_Picks`](ROUTINES.md#choose_custom_picks) in `M303A0.C`: with 1 or 2 picks left the warning (pick_error 6) says Myrran needs 2 picks, though it costs 3.
