@@ -202,7 +202,7 @@ void far main(void)
     cur_screen = 5;
     neutral_banner = 5;
     Clear_Controls();
-    FUN_06EA7();
+    Init_Resumed_Game();
     spell_of_mastery_winner = -1;
     FUN_06CCF();
     FUN_07241();
@@ -335,11 +335,9 @@ void far Fade_In_4_Steps(void)
     }
 }
 
-/*
- * Resets state, calls initialization routines, clears per-player and table entries, and records
- * the last active player.
- */
-void far FUN_06EA7(void)
+/* Sets up the game WIZARDS.EXE resumes from SAVE9.GAM at startup: recomputes what the save does not
+   keep, clears the path cache and the computer wizards' plans, and finds whose Time Stop is in effect. */
+void far Init_Resumed_Game(void)
 {
     int i;
     city_razed = 0;
@@ -371,7 +369,7 @@ void far FUN_06EA7(void)
         ai_landmass_plan_countdown[i] = 0;
     time_stop_player = 0;
     for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[6] > 0)
+        if (wizard_records[i].enchantments[6] > 0)  /* Time Stop */
             time_stop_player = i + 1;
 }
 

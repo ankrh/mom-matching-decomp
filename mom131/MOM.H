@@ -231,7 +231,7 @@ void far Draw_Quad_Remap_Strip(int, int, int, int, int, int, int, int, unsigned,
 void far Rotate_Box_Corners(int, int, int, int *, int *, int *, int *, int *, int *, int *, int *);
 extern char empty_name[];
 void far FUN_06CCF(void);
-void far FUN_06EA7(void);
+void far Init_Resumed_Game(void);
 void far Disable_Debug(void);
 void far Disable_Cancel(void);
 int far fread(void *, int, int, int);

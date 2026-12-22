@@ -27,7 +27,7 @@
   "Show_Back_Page": {"WIZARDS.EXE": "0x6DC3", "MAGIC.EXE": "0x35EE2", "ITEMMAKE.EXE": "0x8D63"},
   "Fade_Out_4_Steps": {"WIZARDS.EXE": "0x6E38", "MAGIC.EXE": "0x35CB9", "ITEMMAKE.EXE": "0x8DEE"},
   "Fade_In_4_Steps": {"WIZARDS.EXE": "0x6E70", "MAGIC.EXE": "0x35CF1", "ITEMMAKE.EXE": "0x8E26"},
-  "FUN_06EA7": {"WIZARDS.EXE": "0x6EA7"},
+  "Init_Resumed_Game": {"WIZARDS.EXE": "0x6EA7"},
   "Pick_By_Weight": {"WIZARDS.EXE": "0x6F96", "MAGIC.EXE": "0x488B5"},
   "Pick_By_Long_Weight": {"WIZARDS.EXE": "0x702B"},
   "Pick_Highest_Plus_Random": {"WIZARDS.EXE": "0x70F5"},
