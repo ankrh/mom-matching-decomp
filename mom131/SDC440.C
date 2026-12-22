@@ -1919,7 +1919,7 @@ void far FUN_E0C05(int p)
 /*
  * Unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0,
  * spell_data record type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and
- * FUN_07689(near_buffer).
+ * Quit_With_Message(near_buffer).
  */
 int far FUN_E0C7A(int type)
 {
@@ -1927,7 +1927,7 @@ int far FUN_E0C7A(int type)
         return 0;
     Far_String_Copy(near_buffer, 0, &spell_data[type]);
     strcat(near_buffer, " could not be found for CP.");
-    FUN_07689(near_buffer);
+    Quit_With_Message(near_buffer);
 }
 
 /*

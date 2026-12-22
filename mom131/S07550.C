@@ -5,75 +5,72 @@
 int worst_free_kb = 64000; /* lowest DOS largest free block seen, in KB */
 
 /*
- * FUN_07552: game logic. The memory report, the game's debug exit: builds "Data Free: n bytes
- * Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's
- * largest free block now (Dos_Free_KB) and at its lowest (worst_free_kb, kept by Update_Worst_Free), and reserved_emm_left,
- * and leaves the game with it through FUN_07689. Does not return.
+ * Quit_With_Memory_Report: Leaves the game with the memory report, "Data Free: n bytes   Memory Free: nk
+ * Worst Free: nk   EMM: n blocks": the near heap's free bytes (coreleft), DOS's largest free
+ * block now and at its lowest (worst_free_kb), and reserved_emm_left. Does not return.
  */
-void far FUN_07552(void)
+void far Quit_With_Memory_Report(void)
 {
-    int dos_free;
-    int worst;
-    unsigned free;
-    char msg[120];
-    char num[20];
+    int memory_free_kb;
+    int worst_free;
+    unsigned data_free;
+    char message[120];
+    char number[20];
 
-    dos_free = Dos_Free_KB();
-    worst = worst_free_kb;
-    free = coreleft();
-    strcpy(msg, "Data");
-    strcat(msg, " Free: ");
-    ltoa((long)free, num, 10);
-    strcat(msg, num);
-    strcat(msg, " bytes   Memory");
-    strcat(msg, " Free: ");
-    itoa(dos_free, num, 10);
-    strcat(msg, num);
-    strcat(msg, "k   Worst");
-    strcat(msg, " Free: ");
-    itoa(worst, num, 10);
-    strcat(msg, num);
-    strcat(msg, "k   EMM: ");
-    itoa(reserved_emm_left, num, 10);
-    strcat(msg, num);
-    strcat(msg, " blocks");
-    FUN_07689(msg);
+    memory_free_kb = Dos_Free_KB();
+    worst_free = worst_free_kb;
+    data_free = coreleft();
+    strcpy(message, "Data");
+    strcat(message, " Free: ");
+    ltoa((long)data_free, number, 10);
+    strcat(message, number);
+    strcat(message, " bytes   Memory");
+    strcat(message, " Free: ");
+    itoa(memory_free_kb, number, 10);
+    strcat(message, number);
+    strcat(message, "k   Worst");
+    strcat(message, " Free: ");
+    itoa(worst_free, number, 10);
+    strcat(message, number);
+    strcat(message, "k   EMM: ");
+    itoa(reserved_emm_left, number, 10);
+    strcat(message, number);
+    strcat(message, " blocks");
+    Quit_With_Message(message);
 }
 
 /*
- * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
- * room after its NUL for Exit_With_Message): stops the sound (Stop_Music, Shutdown_Sound_Drivers), shuts the mouse
- * driver down (Shutdown_Mouse), releases the EMS handles (Release_EMM_Handles), puts the screen back in text
- * mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message). Does not
+ * Quit_With_Message: Leaves the game with a message: stops the music, shuts the mouse and sound drivers
+ * down, frees the EMM handles, goes back to text mode and prints message (which needs five bytes
+ * of room after its NUL, see Exit_With_Message). Does not return.
+ */
+void far Quit_With_Message(char *message)
+{
+    Stop_Music();
+    Shutdown_Mouse();
+    Shutdown_Sound_Drivers();
+    Release_EMM_Handles();
+    Shutdown_Hook();
+    Set_Text_Mode();
+    Exit_With_Message(message);
+}
+
+/*
+ * Quit_With_Number: Leaves the game as Quit_With_Message does, with value in decimal as its message. Does not
  * return.
  */
-void far FUN_07689(char * p1)
+void far Quit_With_Number(int value)
 {
+    char number[10];
+
+    itoa(value, number, 10);
     Stop_Music();
     Shutdown_Mouse();
     Shutdown_Sound_Drivers();
     Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
-    Exit_With_Message(p1);
-}
-
-/*
- * FUN_076B5: game logic. Leaves the game as FUN_07689 does, with value in decimal as its
- * message. Does not return.
- */
-void far FUN_076B5(int value)
-{
-    char num[10];
-
-    itoa(value, num, 10);
-    Stop_Music();
-    Shutdown_Mouse();
-    Shutdown_Sound_Drivers();
-    Release_EMM_Handles();
-    Shutdown_Hook();
-    Set_Text_Mode();
-    Exit_With_Message(num);
+    Exit_With_Message(number);
 }
 
 /*
@@ -111,14 +108,14 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
         asm mov bx, i
         asm int INT_DOS
     }
-    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (Release_Reserved_EMM); FUN_07689's
+    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (Release_Reserved_EMM); Quit_With_Message's
        Release_EMM_Handles frees them all. */
     Release_Reserved_EMM();
     execl(name, name, arg1, arg2, arg3, 0);
     strcpy(msg, "Error- game file ");
     strcat(msg, name);
     strcat(msg, " could not be found");
-    FUN_07689(msg);
+    Quit_With_Message(msg);
 }
 
 /*
@@ -134,20 +131,17 @@ void far Update_Worst_Free(void)
 }
 
 /*
- * FUN_077AD: game logic. Leaves the game, as FUN_07689 does, with a text screen read from file
- * name: shows the file's 82-byte records on the 80x25 text screen through Text_Mode_Print, then moves
- * the DOS cursor below them with 20 line breaks (Exit_With_Message, which also writes its CR LF CR LF '$'
- * past the end of that string literal) and ends the program. Each record is a word, the column,
- * and 80 bytes of text: a first byte below 16 sets the foreground colour to it and the background
- * colour to the second byte; 16 goes back to the top row; 17 is a blank row; any other is text
- * for the next row. Does not return.
+ * Quit_With_Text_Screen: Leaves the game as Quit_With_Message does, showing the text screen in file name first. The
+ * file is 82-byte records, each a column word and 80 bytes of text: a first byte below 16 sets
+ * the foreground colour to it and the background to the second byte; 16 goes back to the top
+ * row; 17 is a blank row; any other is text for the next row. Does not return.
  */
-void far FUN_077AD(char *name)
+void far Quit_With_Text_Screen(char *name)
 {
-    long length;
-    int count, x, color, background, file;
+    long file_size;
+    int record_count, column, color, background, file;
     char text[100];
-    register int line, i;
+    register int row, record;
 
     Stop_Music();
     Shutdown_Mouse();
@@ -155,32 +149,31 @@ void far FUN_077AD(char *name)
     Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
-    length = Get_File_Size(name);
-    count = length / 82L;
+    file_size = Get_File_Size(name);
+    record_count = file_size / 82L;
     file = fopen(name, "rb");
-    line = 0;
+    row = 0;
     color = 15;
     background = 0;
-    for (i = 0; i < count; i++) {
-        fread(&x, 2, 1, file);
+    for (record = 0; record < record_count; record++) {
+        fread(&column, 2, 1, file);
         fread(text, 80, 1, file);
         if (text[0] < 16) {
             color = text[0];
             background = text[1];
-            line--;
-            goto next;
+            row--;
+        } else if (text[0] == 16) {
+            row = -1;
+        } else if (text[0] == 17) {
+            /* a blank row (an empty branch, not != 17, for the bytes) */
+        } else {
+            Text_Mode_Print(column, row, color, background, text, 0);
         }
-        if (text[0] == 16) {
-            line = -1;
-            goto next;
-        }
-        if (text[0] == 17)
-            goto next;
-        Text_Mode_Print(x, line, color, background, text, 0);
-    next:
-        line++;
+        row++;
     }
     fclose(file);
+    /* 20 line breaks put the DOS cursor below the screen; Exit_With_Message writes its CR LF
+       CR LF '$' past the end of this literal, into the data after it. */
     Exit_With_Message("\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012\015\012");
 }
 

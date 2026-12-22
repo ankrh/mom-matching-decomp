@@ -108,7 +108,7 @@ void far main(void)
 
     reserved_emm_left = 0x9e;
     if (!Find_File("CONFIG.MOM", buf))
-        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+        Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_file_digi_io, 0x12, 1, fp);
     fclose(fp);
@@ -206,7 +206,7 @@ void far main(void)
     spell_of_mastery_winner = -1;
     FUN_06CCF();
     FUN_07241();
-    FUN_07552();
+    Quit_With_Memory_Report();
 }
 
 /*

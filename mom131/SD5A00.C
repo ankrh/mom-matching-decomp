@@ -1171,7 +1171,7 @@ void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i
     int y1;
 
     if (num_combat_draw_entries > 256) {
-        FUN_07689("E1");
+        Quit_With_Message("E1");
     }
     combat_draw_entries[num_combat_draw_entries].x = a;
     combat_draw_entries[num_combat_draw_entries].y = b;

@@ -36,7 +36,7 @@ _Set_Text_Mode ENDP
 ;
 ; message, at [bp+6]: a near pointer (DS) to NUL-terminated text. The routine writes CR LF CR LF
 ; and '$' over the NUL and the four bytes after it, so the text must have five bytes of room
-; from its NUL on (FUN_077AD passes a string literal and writes past its end into the data that
+; from its NUL on (Quit_With_Text_Screen passes a string literal and writes past its end into the data that
 ; follows). Uses DS:SI with the direction flag clear.
 ;
 ; Does not return. The program's return code is what DOS leaves in AL after printing, '$'
@@ -126,7 +126,7 @@ _Print_Message ENDP
 ; unsigned far Dos_Free_KB(void)
 ;
 ; Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory
-; report (FUN_07552), and the low-water mark Update_Worst_Free keeps in worst_free_kb.
+; report (Quit_With_Memory_Report), and the low-water mark Update_Worst_Free keeps in worst_free_kb.
 ;
 ; Takes no arguments. Returns the KB in AX. Changes BX and the flags; saves ES, DS, SI and DI,
 ; which it does not touch.
@@ -180,7 +180,7 @@ _Startup_Hook ENDP
 ; void far Shutdown_Hook(void)
 ;
 ; An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores
-; text mode (FUN_07689, FUN_076B5, FUN_077AD): it saves and restores ES, DS, SI and DI and does
+; text mode (Quit_With_Message, Quit_With_Number, Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does
 ; nothing between. Not hardware or DOS code as it stands.
 ;
 ; Takes no arguments, returns nothing, changes no register.

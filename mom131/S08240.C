@@ -498,7 +498,7 @@ void far Set_LBX_Fallback_Path(char *path)
 }
 /*
  * Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with
- * free memory or missing pages) and exits with it via FUN_07689.
+ * free memory or missing pages) and exits with it via Quit_With_Message.
  */
 void far FUN_0919A(char *name, int code, int entry, int extra)
 {
@@ -566,7 +566,7 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
     case 16:
         strcat(msg, " Vga file animation frames cannot exceed 65536 bytes");
     }
-    FUN_07689(msg);
+    Quit_With_Message(msg);
 }
 
 /* Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60,

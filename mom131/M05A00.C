@@ -131,7 +131,7 @@ void far main(int argc, char **argv)
 
     reserved_emm_left = 0x9e;
     if (!Find_File("CONFIG.MOM", buf))
-        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+        Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_digi_io, 0x12, 1, fp);
     fclose(fp);
@@ -227,7 +227,7 @@ void far main(int argc, char **argv)
     Apply_Palette();
     FUN_M05E3F();
     Save_Game(8);
-    FUN_07552();
+    Quit_With_Memory_Report();
 }
 
 void far FUN_07215(void)
@@ -242,7 +242,7 @@ void far FUN_M05E3F(void)
     char buf[30];
 
     if (!Find_File("CONFIG.MOM", buf))
-        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+        Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_digi_io, 0x12, 1, fp);
     fclose(fp);
@@ -264,7 +264,7 @@ void far FUN_M05E3F(void)
         case 4: FUN_7C8F0(); FUN_M49B83(); break;
         }
     }
-    FUN_07689("Thank you for playing Master of Magic!");
+    Quit_With_Message("Thank you for playing Master of Magic!");
 }
 
 void far FUN_M05F2A(void)

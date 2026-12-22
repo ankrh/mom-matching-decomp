@@ -130,7 +130,7 @@ void far main(void)
 
     reserved_emm_left = 0x9e;
     if (!Find_File("CONFIG.MOM", buf))
-        FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
+        Quit_With_Message("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&itemmake_config_digi_io, 0x12, 1, fp);
     fclose(fp);
@@ -226,7 +226,7 @@ void far main(void)
     DOS_Seek_File(handle, 0x224L, 0);
     DOS_Write_File(item_data, 0x38, 0xfa, handle);
     DOS_Close_File(handle);
-    FUN_07552();
+    Quit_With_Memory_Report();
 }
 
 /* Loads entries 34, 35, and 36 of special2.LBX into globals. */

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1132 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1136 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -8,7 +8,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S07240.ASM`](#s07240asm): 5 routines, 5 named
 - [`S07310.ASM`](#s07310asm): 7 routines, 7 named
 - [`S074B0.ASM`](#s074b0asm): 2 routines, 2 named
-- [`S07550.C`](#s07550c): 7 routines, 2 named
+- [`S07550.C`](#s07550c): 7 routines, 6 named
 - [`S07900.ASM`](#s07900asm): 6 routines, 6 named
 - [`S07980.ASM`](#s07980asm): 10 routines, 10 named
 - [`S07AA0.C`](#s07aa0c): 19 routines, 10 named
@@ -292,7 +292,7 @@ Every routine is far, takes its arguments on the stack in C's order (near pointe
   `long far Get_File_Size(char *path)`  
   WIZARDS.EXE 0x7396, MAGIC.EXE 0x6872, ITEMMAKE.EXE 0xC85E  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_077AD`](#fun_077ad), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game).
+  Called by [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="get_file_time_stamp"></a>**`Get_File_Time_Stamp`**: Returns the time a file was last written, found with DOS's find first.  
   `long far Get_File_Time_Stamp(char *path)`  
   WIZARDS.EXE 0x73FE, MAGIC.EXE 0x68DA, ITEMMAKE.EXE 0xC8C6  
@@ -319,38 +319,38 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
 
 ## S07550.C
 
-- <a id="fun_07552"></a>**`FUN_07552`**: The memory report, the game's debug exit: builds "Data Free: n bytes Memory Free: nk Worst Free: nk EMM: n blocks" from the near heap's free bytes (coreleft), DOS's largest free block now (Dos_Free_KB) and at its lowest (worst_free_kb, kept by Update_Worst_Free), and reserved_emm_left, and leaves the game with it through FUN_07689.  
-  `void far FUN_07552(void)`  
+- <a id="quit_with_memory_report"></a>**`Quit_With_Memory_Report`**: Leaves the game with the memory report, "Data Free: n bytes Memory Free: nk Worst Free: nk EMM: n blocks": the near heap's free bytes (coreleft), DOS's largest free block now and at its lowest (worst_free_kb), and reserved_emm_left.  
+  `void far Quit_With_Memory_Report(void)`  
   WIZARDS.EXE 0x7552, MAGIC.EXE 0x6A2E, ITEMMAKE.EXE 0xCA1A  
-  Calls [`Dos_Free_KB`](#dos_free_kb), [`FUN_07689`](#fun_07689).  
+  Calls [`Dos_Free_KB`](#dos_free_kb), [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_10E66`](#fun_10e66), [`main`](#main).
-- <a id="fun_07689"></a>**`FUN_07689`**: Leaves the game with a message (p1, near pointer, with five bytes of room after its NUL for Exit_With_Message): stops the sound (Stop_Music, Shutdown_Sound_Drivers), shuts the mouse driver down (Shutdown_Mouse), releases the EMS handles (Release_EMM_Handles), puts the screen back in text mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message).  
-  `void far FUN_07689(char * p1)`  
+- <a id="quit_with_message"></a>**`Quit_With_Message`**: Leaves the game with a message: stops the music, shuts the mouse and sound drivers down, frees the EMM handles, goes back to text mode and prints message (which needs five bytes of room after its NUL, see Exit_With_Message).  
+  `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_07552`](#fun_07552), [`FUN_076FA`](#fun_076fa), [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0975B`](#fun_0975b), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a) and 2 more.
-- <a id="fun_076b5"></a>**`FUN_076B5`**: Leaves the game as FUN_07689 does, with value in decimal as its message.  
-  `void far FUN_076B5(int value)`  
+  Called by [`FUN_076FA`](#fun_076fa), [`FUN_07B45`](#fun_07b45), [`FUN_07F93`](#fun_07f93), [`FUN_0919A`](#fun_0919a), [`FUN_0975B`](#fun_0975b), [`FUN_0AA8A`](#fun_0aa8a), [`FUN_0AEDC`](#fun_0aedc), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_24D5D`](#fun_24d5d), [`FUN_D82A8`](#fun_d82a8), [`FUN_E0C7A`](#fun_e0c7a), [`FUN_M05E3F`](#fun_m05e3f) and 2 more.
+- <a id="quit_with_number"></a>**`Quit_With_Number`**: Leaves the game as Quit_With_Message does, with value in decimal as its message.  
+  `void far Quit_With_Number(int value)`  
   WIZARDS.EXE 0x76B5, MAGIC.EXE 0x6B91, ITEMMAKE.EXE 0xCB7D  
   Calls [`Exit_With_Message`](#exit_with_message), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).
 - <a id="fun_076fa"></a>**`FUN_076FA`**: Runs another of the game's programs in this one's place: name, with up to three arguments (arg1 to arg3, 0 ending the list).  
   `void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)`  
   WIZARDS.EXE 0x76FA, MAGIC.EXE 0x6BD6, ITEMMAKE.EXE 0xCBC2  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_07689`](#fun_07689), [`FUN_225C1`](#fun_225c1), [`Get_Draw_Page`](#get_draw_page), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_225C1`](#fun_225c1), [`Get_Draw_Page`](#get_draw_page), [`Quit_With_Message`](#quit_with_message), [`Release_Reserved_EMM`](#release_reserved_emm), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M304CF`](#fun_m304cf).
 - <a id="update_worst_free"></a>**`Update_Worst_Free`**: keeps the memory report's "Worst Free", the low-water mark of DOS's largest free block: lowers worst_free_kb (KB) to Dos_Free_KB's value when that is smaller.  
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
   Calls [`Dos_Free_KB`](#dos_free_kb).  
   Called by [`FUN_07B8F`](#fun_07b8f), [`FUN_07C2E`](#fun_07c2e), [`FUN_07C78`](#fun_07c78), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_08C3F`](#fun_08c3f).
-- <a id="fun_077ad"></a>**`FUN_077AD`**: Leaves the game, as FUN_07689 does, with a text screen read from file name: shows the file's 82-byte records on the 80x25 text screen through Text_Mode_Print, then moves the DOS cursor below them with 20 line breaks (Exit_With_Message, which also writes its CR LF CR LF '$' past the end of that string literal) and ends the program.  
-  `void far FUN_077AD(char *name)`  
+- <a id="quit_with_text_screen"></a>**`Quit_With_Text_Screen`**: Leaves the game as Quit_With_Message does, showing the text screen in file name first.  
+  `void far Quit_With_Text_Screen(char *name)`  
   WIZARDS.EXE 0x77AD, MAGIC.EXE 0x6C89, ITEMMAKE.EXE 0xCC75  
   Calls [`Exit_With_Message`](#exit_with_message), [`Get_File_Size`](#get_file_size), [`Release_EMM_Handles`](#release_emm_handles), [`Set_Text_Mode`](#set_text_mode), [`Shutdown_Hook`](#shutdown_hook), [`Shutdown_Mouse`](#shutdown_mouse), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music), [`Text_Mode_Print`](#text_mode_print).
 - <a id="text_mode_print"></a>**`Text_Mode_Print`**: Prints text at (column 0-79, row 0-24) straight into text-mode screen memory (TEXT_SEGMENT) in foreground color 0-15 on background 0-7 (8-15 blinks); text_seg is the text's segment, 0 for DS.  
   `void far Text_Mode_Print(int column, volatile int row, int color, int background, char *text, unsigned text_seg)`  
   WIZARDS.EXE 0x78A9, MAGIC.EXE 0x6D85, ITEMMAKE.EXE 0xCD71  
-  Called by [`FUN_077AD`](#fun_077ad).
+  Called by [`Quit_With_Text_Screen`](#quit_with_text_screen).
 
 ## S07900.ASM
 
@@ -359,26 +359,26 @@ Segment at file offset 0x7900, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="set_text_mode"></a>**`Set_Text_Mode`**: Puts the screen back in 80x25 colour text mode for DOS, clearing it, before the game prints its last message and exits.  
   `void far Set_Text_Mode(void)`  
   WIZARDS.EXE 0x7902, MAGIC.EXE 0x6DDE, ITEMMAKE.EXE 0xCDCA  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_077AD`](#fun_077ad).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="exit_with_message"></a>**`Exit_With_Message`**: Prints a message on the DOS console, followed by two blank-line breaks, and ends the program: the game's last word, after Set_Text_Mode has restored text mode.  
   `void far Exit_With_Message(char *message)`  
   WIZARDS.EXE 0x7908, MAGIC.EXE 0x6DE4, ITEMMAKE.EXE 0xCDD0  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_077AD`](#fun_077ad).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="print_message"></a>**`Print_Message`**: Prints a message on the DOS console followed by CR LF CR LF, as Exit_With_Message does, but returns instead of ending the program.  
   `void far Print_Message(char *message)`  
   WIZARDS.EXE 0x7935, MAGIC.EXE 0x6E11, ITEMMAKE.EXE 0xCDFD
-- <a id="dos_free_kb"></a>**`Dos_Free_KB`**: Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory report (FUN_07552), and the low-water mark Update_Worst_Free keeps in worst_free_kb.  
+- <a id="dos_free_kb"></a>**`Dos_Free_KB`**: Returns the size of DOS's largest free memory block in KB: the "Memory Free" of the memory report (Quit_With_Memory_Report), and the low-water mark Update_Worst_Free keeps in worst_free_kb.  
   `unsigned far Dos_Free_KB(void)`  
   WIZARDS.EXE 0x795E, MAGIC.EXE 0x6E3A, ITEMMAKE.EXE 0xCE26  
-  Called by [`FUN_07552`](#fun_07552), [`Update_Worst_Free`](#update_worst_free).
+  Called by [`Quit_With_Memory_Report`](#quit_with_memory_report), [`Update_Worst_Free`](#update_worst_free).
 - <a id="startup_hook"></a>**`Startup_Hook`**: An empty start-up hook, called first when the graphics start up (FUN_0B091, FUN_0B12E): it saves and restores ES, DS, SI and DI and does nothing between.  
   `void far Startup_Hook(void)`  
   WIZARDS.EXE 0x797C, MAGIC.EXE 0x6E58, ITEMMAKE.EXE 0xCE44  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
-- <a id="shutdown_hook"></a>**`Shutdown_Hook`**: An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores text mode (FUN_07689, FUN_076B5, FUN_077AD): it saves and restores ES, DS, SI and DI and does nothing between.  
+- <a id="shutdown_hook"></a>**`Shutdown_Hook`**: An empty shut-down hook, called on the way out of the game just before Set_Text_Mode restores text mode (Quit_With_Message, Quit_With_Number, Quit_With_Text_Screen): it saves and restores ES, DS, SI and DI and does nothing between.  
   `void far Shutdown_Hook(void)`  
   WIZARDS.EXE 0x7985, MAGIC.EXE 0x6E61, ITEMMAKE.EXE 0xCE4D  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_077AD`](#fun_077ad).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 
 ## S07980.ASM
 
@@ -445,10 +445,10 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`FUN_07B45`](#fun_07b45).  
   Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CBF2`](#fun_3cbf2), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
-- <a id="fun_07b45"></a>**`FUN_07B45`**: Reports a near allocation too large by the given number of bytes through FUN_07689.  
+- <a id="fun_07b45"></a>**`FUN_07B45`**: Reports a near allocation too large by the given number of bytes through Quit_With_Message.  
   `void far FUN_07B45(int p1)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
-  Calls [`FUN_07689`](#fun_07689).  
+  Calls [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09).
 - <a id="fun_07b8f"></a>**`FUN_07B8F`**: Allocates paragraphs, initializes their header and returns the usable segment.  
   `int far FUN_07B8F(int p1)`  
@@ -505,10 +505,10 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="release_space"></a>**`Release_Space`**: Frees a space that FUN_07B8F, FUN_07C2E or FUN_07C78 allocated, given by its segment: farmalloc's block starts a paragraph before it, at offset 4.  
   `void far Release_Space(int segment)`  
   WIZARDS.EXE 0x7F72, MAGIC.EXE 0x744E, ITEMMAKE.EXE 0xD43A; also in `I0CF70.C`
-- <a id="fun_07f93"></a>**`FUN_07F93`**: Builds a memory-allocation error message for the given error kind and amount and reports it through FUN_07689.  
+- <a id="fun_07f93"></a>**`FUN_07F93`**: Builds a memory-allocation error message for the given error kind and amount and reports it through Quit_With_Message.  
   `void far FUN_07F93(int p1, int p2)`  
   WIZARDS.EXE 0x7F93, MAGIC.EXE 0x746F, ITEMMAKE.EXE 0xD45B; also in `I0CF70.C`  
-  Calls [`FUN_07689`](#fun_07689), [`Is_Debug_Disabled`](#is_debug_disabled).  
+  Calls [`Is_Debug_Disabled`](#is_debug_disabled), [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_07B8F`](#fun_07b8f), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e).
 
 ## S08130.ASM
@@ -610,10 +610,10 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="set_lbx_fallback_path"></a>**`Set_LBX_Fallback_Path`**: Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current directory.  
   `void far Set_LBX_Fallback_Path(char *path)`  
   WIZARDS.EXE 0x9187, MAGIC.EXE 0x8663
-- <a id="fun_0919a"></a>**`FUN_0919A`**: Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with free memory or missing pages) and exits with it via FUN_07689.  
+- <a id="fun_0919a"></a>**`FUN_0919A`**: Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with free memory or missing pages) and exits with it via Quit_With_Message.  
   `void far FUN_0919A(char *name, int code, int entry, int extra)`  
   WIZARDS.EXE 0x919A, MAGIC.EXE 0x8676, ITEMMAKE.EXE 0xE4C3; also in `I0D6B0.C`  
-  Calls [`FUN_07689`](#fun_07689).  
+  Calls [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_08C3F`](#fun_08c3f), [`FUN_08F6E`](#fun_08f6e), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0AEDC`](#fun_0aedc), [`FUN_15C35`](#fun_15c35), [`FUN_15DA3`](#fun_15da3).
 - <a id="normalize_lbx_name"></a>**`Normalize_LBX_Name`**: Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60, 'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0).  
   `void far Normalize_LBX_Name(char *name)`  
@@ -704,10 +704,10 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 
 ## S09750.C
 
-- <a id="fun_0975b"></a>**`FUN_0975B`**: Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49) in the emm_handles table, reports too little EMM via Required_EMM_Message and FUN_07689, and reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.  
+- <a id="fun_0975b"></a>**`FUN_0975B`**: Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49) in the emm_handles table, reports too little EMM via Required_EMM_Message and Quit_With_Message, and reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.  
   `void far FUN_0975B(void)`  
   WIZARDS.EXE 0x975B, MAGIC.EXE 0x8C37, ITEMMAKE.EXE 0xEA85  
-  Calls [`EMM_Detect`](#emm_detect), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Handle_Count`](#emm_get_handle_count), [`EMM_Get_Handle_Name`](#emm_get_handle_name), [`FUN_07689`](#fun_07689), [`FUN_0AA8A`](#fun_0aa8a), [`Required_EMM_Message`](#required_emm_message).  
+  Calls [`EMM_Detect`](#emm_detect), [`EMM_Get_Free_Pages`](#emm_get_free_pages), [`EMM_Get_Handle_Count`](#emm_get_handle_count), [`EMM_Get_Handle_Name`](#emm_get_handle_name), [`FUN_0AA8A`](#fun_0aa8a), [`Quit_With_Message`](#quit_with_message), [`Required_EMM_Message`](#required_emm_message).  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
 - <a id="load_lbx_to_emm"></a>**`Load_LBX_To_EMM`**: Loads LBX file name into EMM under a handle that is not reserved (kind 0), via FUN_0992F.  
   `void far Load_LBX_To_EMM(char *name)`  
@@ -777,7 +777,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Release_EMM_Handles(void)`  
   WIZARDS.EXE 0xA92A, MAGIC.EXE 0x9E06, ITEMMAKE.EXE 0xFC54  
   Calls [`EMM_Release_Handle`](#emm_release_handle).  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_077AD`](#fun_077ad).
+  Called by [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="release_reserved_emm"></a>**`Release_Reserved_EMM`**: Releases the reserved EMM handles, before another of the game's programs runs; the LBX files loaded unreserved stay in EMM for it.  
   `void far Release_Reserved_EMM(void)`  
   WIZARDS.EXE 0xA960, MAGIC.EXE 0x9E3C, ITEMMAKE.EXE 0xFC8A  
@@ -790,10 +790,10 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="is_emm_ready"></a>**`Is_EMM_Ready`**: Returns nonzero once FUN_0975B has set EMM up.  
   `int far Is_EMM_Ready(void)`  
   WIZARDS.EXE 0xAA80, MAGIC.EXE 0x9F5C, ITEMMAKE.EXE 0xFDAA
-- <a id="fun_0aa8a"></a>**`FUN_0AA8A`**: Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.  
+- <a id="fun_0aa8a"></a>**`FUN_0AA8A`**: Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or finds it there), reporting EMM overruns or a too-small reload through Quit_With_Message; returns the handle.  
   `int far FUN_0AA8A(int size, register char *name, int kind)`  
   WIZARDS.EXE 0xAA8A, MAGIC.EXE 0x9F66, ITEMMAKE.EXE 0xFDB4  
-  Calls [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`FUN_07689`](#fun_07689).  
+  Calls [`EMM_Allocate_Named_Handle`](#emm_allocate_named_handle), [`EMM_Get_Handle_Pages`](#emm_get_handle_pages), [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_0975B`](#fun_0975b), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_D5540`](#fun_d5540).
 - <a id="save_segment_to_vga_file"></a>**`Save_Segment_To_VGA_File`**: Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen).  
   `void far Save_Segment_To_VGA_File(unsigned seg)`  
@@ -835,7 +835,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="fun_0aedc"></a>**`FUN_0AEDC`**: Reloads LBX file a into existing EMM handle b page by page, after checking the handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).  
   `void far FUN_0AEDC(char *name, int handle)`  
   WIZARDS.EXE 0xAEDC, MAGIC.EXE 0xA3B8, ITEMMAKE.EXE 0x10206  
-  Calls [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_07689`](#fun_07689), [`FUN_0919A`](#fun_0919a), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment).
+  Calls [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`FUN_0919A`](#fun_0919a), [`Get_File_Size`](#get_file_size), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`Quit_With_Message`](#quit_with_message).
 - <a id="set_required_emm"></a>**`Set_Required_EMM`**: Sets the expanded memory, in K, that Required_EMM_Message's message asks for.  
   `void far Set_Required_EMM(int kb)`  
   WIZARDS.EXE 0xB03F, MAGIC.EXE 0xA51B, ITEMMAKE.EXE 0x10369  
@@ -1577,7 +1577,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="fun_0ffa8"></a>**`FUN_0FFA8`**: Rolls a die: returns 1 to faces.  
   `int far FUN_0FFA8(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
-  Calls [`FUN_07689`](#fun_07689).  
+  Calls [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_06F96`](#fun_06f96), [`FUN_0702B`](#fun_0702b), [`FUN_070F5`](#fun_070f5), [`FUN_07159`](#fun_07159), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_6334B`](#fun_6334b) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
@@ -1695,10 +1695,10 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 
 ## S10E60.C
 
-- <a id="fun_10e66"></a>**`FUN_10E66`**: Shows the memory report (FUN_07552) unless the debug keys are disabled (debug_disabled == 1), when it returns 0.  
+- <a id="fun_10e66"></a>**`FUN_10E66`**: Shows the memory report (Quit_With_Memory_Report) unless the debug keys are disabled (debug_disabled == 1), when it returns 0.  
   `int far FUN_10E66(void)`  
   WIZARDS.EXE 0x10E66, MAGIC.EXE 0x10342, ITEMMAKE.EXE 0x15C2C  
-  Calls [`FUN_07552`](#fun_07552).  
+  Calls [`Quit_With_Memory_Report`](#quit_with_memory_report).  
   Called by [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e).
 - <a id="fun_10e7b"></a>**`FUN_10E7B`**: Writes the displayed screen and the VGA palette to the first free file of SCRDMP00.FLI, SCRDMP01.FLI, ...: an Autodesk FLI animation of one 320x200 frame (a FLI_COLOR chunk of 256 colours and a FLI_COPY chunk of the raw pixels) and the ring frame that loops back to it.  
   `int far FUN_10E7B(void)`  
@@ -2371,7 +2371,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Shutdown_Mouse(void)`  
   WIZARDS.EXE 0x1839A, MAGIC.EXE 0x168DC, ITEMMAKE.EXE 0x1CEC2  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Wait_Mouse_Buttons_Up`](#wait_mouse_buttons_up).  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_076FA`](#fun_076fa), [`FUN_077AD`](#fun_077ad).
+  Called by [`FUN_076FA`](#fun_076fa), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="mouse_moves_only"></a>**`Mouse_Moves_Only`**: With a mouse, installs Mouse_Event_Handler as the handler of pointer moves only, so that the cursor follows the pointer but the handler records no presses, and lets it draw the cursor (cursor_drawing_on).  
   `void far Mouse_Moves_Only(void)`  
   WIZARDS.EXE 0x183E2, MAGIC.EXE 0x16924, ITEMMAKE.EXE 0x1CF0A  
@@ -3274,12 +3274,12 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Stop_Music(void)`  
   WIZARDS.EXE 0x24AEF, MAGIC.EXE 0x23031, ITEMMAKE.EXE 0x29545  
   Calls [`AIL_Release_Sequence`](#ail_release_sequence), [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Stop_Sequence`](#ail_stop_sequence).  
-  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_076FA`](#fun_076fa), [`FUN_077AD`](#fun_077ad), [`FUN_2467B`](#fun_2467b), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M304CF`](#fun_m304cf), [`Set_Playback_Mode`](#set_playback_mode).
+  Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_076FA`](#fun_076fa), [`FUN_2467B`](#fun_2467b), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen), [`Set_Playback_Mode`](#set_playback_mode).
 - <a id="shutdown_sound_drivers"></a>**`Shutdown_Sound_Drivers`**: Shuts the sound drivers down (AIL_Shutdown) and marks the sound as not started.  
   `void far Shutdown_Sound_Drivers(void)`  
   WIZARDS.EXE 0x24B6C, MAGIC.EXE 0x230AE, ITEMMAKE.EXE 0x295C2  
   Calls [`AIL_Shutdown`](#ail_shutdown).  
-  Called by [`FUN_07689`](#fun_07689), [`FUN_076B5`](#fun_076b5), [`FUN_076FA`](#fun_076fa), [`FUN_077AD`](#fun_077ad), [`FUN_M304CF`](#fun_m304cf).
+  Called by [`FUN_076FA`](#fun_076fa), [`FUN_M304CF`](#fun_m304cf), [`Quit_With_Message`](#quit_with_message), [`Quit_With_Number`](#quit_with_number), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="set_playback_mode"></a>**`Set_Playback_Mode`**: Sets playback_mode from mode (0 silent, 1 digitised sound only, 2 music too), as far as the drivers allow; modes 0 and 1 stop the music.  
   `void far Set_Playback_Mode(int mode)`  
   WIZARDS.EXE 0x24BA4, MAGIC.EXE 0x230E6, ITEMMAKE.EXE 0x295FA  
@@ -3291,7 +3291,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
 - <a id="fun_24d5d"></a>**`FUN_24D5D`**: (no description yet)  
   `void far FUN_24D5D(int error)`  
   WIZARDS.EXE 0x24D5D, MAGIC.EXE 0x2329F, ITEMMAKE.EXE 0x297B3  
-  Calls [`FUN_07689`](#fun_07689).  
+  Calls [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_2467B`](#fun_2467b).
 
 ## S37F90.C
@@ -9260,7 +9260,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="fun_d82a8"></a>**`FUN_D82A8`**: Fills entry num_combat_draw_entries of combat_draw_entries from its 13 arguments, sets its sort key f_1A from the Screen_To_Combat_X_And_Offset/Screen_To_Combat_Y_And_Offset results, sorts it in with Sort_Combat_Draw_Entry and counts it (error past 256).  
   `void far FUN_D82A8(int a, int b, int c, int f, int e, int d, int g, int h, int i, int j,`  
   WIZARDS.EXE 0xD82A8  
-  Calls [`FUN_07689`](#fun_07689), [`Screen_To_Combat_X_And_Offset`](#screen_to_combat_x_and_offset), [`Screen_To_Combat_Y_And_Offset`](#screen_to_combat_y_and_offset), [`Sort_Combat_Draw_Entry`](#sort_combat_draw_entry).  
+  Calls [`Quit_With_Message`](#quit_with_message), [`Screen_To_Combat_X_And_Offset`](#screen_to_combat_x_and_offset), [`Screen_To_Combat_Y_And_Offset`](#screen_to_combat_y_and_offset), [`Sort_Combat_Draw_Entry`](#sort_combat_draw_entry).  
   Called by [`FUN_D65CA`](#fun_d65ca), [`FUN_D663D`](#fun_d663d), [`FUN_D66B0`](#fun_d66b0), [`FUN_D690F`](#fun_d690f), [`FUN_D6F42`](#fun_d6f42), [`FUN_D73F6`](#fun_d73f6), [`FUN_D78AA`](#fun_d78aa), [`FUN_D79CA`](#fun_d79ca), [`FUN_D7D7F`](#fun_d7d7f), [`FUN_D7ED5`](#fun_d7ed5).
 - <a id="sort_combat_draw_entry"></a>**`Sort_Combat_Draw_Entry`**: Sorts the new combat draw entry (num_combat_draw_entries) into combat_draw_order before the first entry whose sort_key is not below its own; one that sorts last keeps its place.  
   `int far Sort_Combat_Draw_Entry(void)`  
@@ -9547,10 +9547,10 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far FUN_E0C05(int p)`  
   WIZARDS.EXE 0xE0C05  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`FUN_0D192`](#fun_0d192), [`FUN_1BF7E`](#fun_1bf7e).
-- <a id="fun_e0c7a"></a>**`FUN_E0C7A`**: Unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).  
+- <a id="fun_e0c7a"></a>**`FUN_E0C7A`**: Unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and Quit_With_Message(near_buffer).  
   `int far FUN_E0C7A(int type)`  
   WIZARDS.EXE 0xE0C7A  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_07689`](#fun_07689), [`Is_Debug_Disabled`](#is_debug_disabled).  
+  Calls [`Far_String_Copy`](#far_string_copy), [`Is_Debug_Disabled`](#is_debug_disabled), [`Quit_With_Message`](#quit_with_message).  
   Called by [`FUN_E0F89`](#fun_e0f89), [`FUN_E1330`](#fun_e1330), [`FUN_E1BB3`](#fun_e1bb3), [`FUN_E25A2`](#fun_e25a2), [`FUN_E36FC`](#fun_e36fc).
 - <a id="ai_cancel_harmful_enchantments"></a>**`AI_Cancel_Harmful_Enchantments`**: Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.  
   `void far AI_Cancel_Harmful_Enchantments(int player)`  
@@ -10327,7 +10327,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_07689`](#fun_07689), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30516`](#fun_m30516), [`FUN_M49B83`](#fun_m49b83), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M304CF`](#fun_m304cf), [`FUN_M30516`](#fun_m30516), [`FUN_M49B83`](#fun_m49b83), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Stop_Music`](#stop_music).
 - <a id="fun_m05f2a"></a>**`FUN_M05F2A`**: (no description yet)  
   `void far FUN_M05F2A(void)`  
   MAGIC.EXE 0x5F2A  

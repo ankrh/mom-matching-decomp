@@ -21,7 +21,7 @@ char new_yo_moma_name[] = "YO MOMA";
 char g_763C[2] = { 0x00, 0x00 };
 /*
  * Sets up EMM: finds or reserves the "YO MOMA" handle, records the other named EMM handles (1..49)
- * in the emm_handles table, reports too little EMM via Required_EMM_Message and FUN_07689, and
+ * in the emm_handles table, reports too little EMM via Required_EMM_Message and Quit_With_Message, and
  * reserves the VGAFILEH (5 pages) and EMMDATAH (4 pages) handles.
  */
 void far FUN_0975B(void)
@@ -48,7 +48,7 @@ void far FUN_0975B(void)
         }
         if (yo_moma_handle <= 0) {
             Required_EMM_Message(buf);
-            FUN_07689(buf);
+            Quit_With_Message(buf);
         }
         emm_ready = 1;
         for (i = yo_moma_handle + 1; i < 50 && num_emm_handles < 40; i++) {
@@ -61,14 +61,14 @@ void far FUN_0975B(void)
         }
         if ((int)EMM_Get_Free_Pages() < reserved_emm_left) {
             Required_EMM_Message(buf);
-            FUN_07689(buf);
+            Quit_With_Message(buf);
         }
         vga_file_handle = FUN_0AA8A(5, "VGAFILEH", 1);
         emm_data_handle = FUN_0AA8A(4, "EMMDATAH", 1);
         emm_data_used = 0;
     } else {
         Required_EMM_Message(buf);
-        FUN_07689(buf);
+        Quit_With_Message(buf);
     }
 }
 /* Loads LBX file name into EMM under a handle that is not reserved (kind 0), via FUN_0992F. */
@@ -654,7 +654,7 @@ int far Is_EMM_Ready(void)
 
 /*
  * Registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle
- * (or finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the
+ * (or finds it there), reporting EMM overruns or a too-small reload through Quit_With_Message; returns the
  * handle.
  */
 int far FUN_0AA8A(int size, register char *name, int kind)
@@ -694,7 +694,7 @@ int far FUN_0AA8A(int size, register char *name, int kind)
                 strcat(near_buffer, " blocks [");
                 strcat(near_buffer, name);
                 strcat(near_buffer, ".LBX]");
-                FUN_07689(near_buffer);
+                Quit_With_Message(near_buffer);
             }
         }
     } else {
@@ -710,7 +710,7 @@ int far FUN_0AA8A(int size, register char *name, int kind)
             strcat(near_buffer, near_number_text2);
             strcat(near_buffer, "  ");
             strcat(near_buffer, near_number_text3);
-            FUN_07689(near_buffer);
+            Quit_With_Message(near_buffer);
         }
     }
     return handle;
@@ -852,7 +852,7 @@ void far FUN_0AEDC(char *name, int handle)
     geninterrupt(0x67);
     emm_pages = _BX;
     if (pages > emm_pages)
-        FUN_07689("EMM 2long");
+        Quit_With_Message("EMM 2long");
     dst = EMM_Get_Page_Frame();
     page = 0;
     if (dst != 0) {

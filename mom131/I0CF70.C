@@ -50,7 +50,7 @@ void *far FUN_07B09(int p1)
     return (void *)((unsigned)near_buffer + old);
 }
 
-/* Reports a near allocation too large by the given number of bytes through FUN_07689. */
+/* Reports a near allocation too large by the given number of bytes through Quit_With_Message. */
 void far FUN_07B45(int p1)
 {
     strcpy(near_buffer, "Near Allocation too large by ");
@@ -58,7 +58,7 @@ void far FUN_07B45(int p1)
     strcat(near_buffer, near_number_text);
     /* the original passes only the suffix here (the code pushes one argument) */
     ((void far (*)(char *))strcat)(" bytes");
-    FUN_07689(near_buffer);
+    Quit_With_Message(near_buffer);
 }
 
 /* Allocates paragraphs, initializes their header and returns the usable segment. */
@@ -210,7 +210,7 @@ void far Release_Space(int segment)
 }
 /*
  * Builds a memory-allocation error message for the given error kind and amount and reports it
- * through FUN_07689.
+ * through Quit_With_Message.
  */
 void far FUN_07F93(int kind, int p2)
 {
@@ -252,7 +252,7 @@ void far FUN_07F93(int kind, int p2)
         strcat(text, " blocks");
         break;
     }
-    FUN_07689(text);
+    Quit_With_Message(text);
 }
 
 

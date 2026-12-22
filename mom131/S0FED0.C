@@ -133,7 +133,7 @@ void far Seed_Random_From_Timer(void)
  * FUN_0FFA8: game logic. Rolls a die: returns 1 to faces. Steps the 32-bit linear feedback shift
  * register random_seed nine times (feedback bit = state bits 0, 1, 2, 4, 6 and 31 xored, shifted in at
  * bit 31 as the state shifts right) and collects the nine feedback bits, first bit highest, into
- * bits; a state that becomes 0 is reset to 30BEh. Stops the game with an error (FUN_07689) if
+ * bits; a state that becomes 0 is reset to 30BEh. Stops the game with an error (Quit_With_Message) if
  * faces is 0. Argument on the stack: faces at [bp+6]. Locals value and bits. Returns AX =
  * bits % faces + 1. Changes AX, BX, CX, DX, ES (C convention); the assembly saves SI and DI.
  */
@@ -142,7 +142,7 @@ int far FUN_0FFA8(int faces)
     int value;
     int bits;
     if (faces == 0)
-        FUN_07689("RND no 0's");
+        Quit_With_Message("RND no 0's");
     bits = 0;
     /* Assembly: the 32-bit shift register (ASSEMBLY.md). */
     asm push si

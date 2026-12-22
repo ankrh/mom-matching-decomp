@@ -667,7 +667,7 @@ void far FUN_24D5D(int error)
         strcpy(msg, "Could not load sound file");
         break;
     }
-    FUN_07689(msg);
+    Quit_With_Message(msg);
 }
 #pragma option -a-
 

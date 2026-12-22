@@ -459,7 +459,7 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
 
 /*
  * Builds an LBX error message ("NAME.LBX [entry N] " plus the text for error code 1..16, some with
- * free memory or missing pages) and exits with it via FUN_07689. Same text as WIZARDS.EXE's copy;
+ * free memory or missing pages) and exits with it via Quit_With_Message. Same text as WIZARDS.EXE's copy;
  * ITEMMAKE.EXE has no lbx_fallback_path path buffer, so this file omits it.
  */
 void far FUN_0919A(char *name, int code, int entry, int extra)
@@ -528,7 +528,7 @@ void far FUN_0919A(char *name, int code, int entry, int extra)
     case 16:
         strcat(msg, " Vga file animation frames cannot exceed 65536 bytes");
     }
-    FUN_07689(msg);
+    Quit_With_Message(msg);
 }
 
 /* Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60,
