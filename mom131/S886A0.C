@@ -203,7 +203,7 @@ void far FUN_889E4(int unit, int x, int y)
         battle_units[unit].moves = 0;
         break;
     case 0x6D:
-        FUN_87BAA(unit);
+        Use_Summon_Demons(unit);
         battle_units[unit].moves = 0;
         break;
     case 0x6E:

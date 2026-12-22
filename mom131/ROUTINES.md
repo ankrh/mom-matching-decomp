@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1986 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1988 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -105,7 +105,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 8 named
 - [`S83180.C`](#s83180c): 12 routines, 10 named
-- [`S858B0.C`](#s858b0c): 16 routines, 14 named
+- [`S858B0.C`](#s858b0c): 16 routines, 16 named
 - [`S886A0.C`](#s886a0c): 9 routines, 5 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 15 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
@@ -2745,7 +2745,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`FUN_6B110`](#fun_6b110), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf), [`Run_Cartographer_Screen`](#run_cartographer_screen).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target).
 - <a id="add_slider_control"></a>**`Add_Slider_Control`**: Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).  
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
@@ -5976,7 +5976,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Add_Summoned_Battle_Unit(int owner, int unit_idx, int x, int y)`  
   WIZARDS.EXE 0x75BE4  
   Calls [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit).  
-  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa).
+  Called by [`FUN_81DBE`](#fun_81dbe), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="load_summoned_battle_unit"></a>**`Load_Summoned_Battle_Unit`**: Loads unit_list[unit_idx] into battle unit battle_unit_idx as owner's, standing at (x, y), with a free set of figure pictures.  
   `void far Load_Summoned_Battle_Unit(int battle_unit_idx, int owner, int unit_idx, int x, int y)`  
   WIZARDS.EXE 0x75C69  
@@ -6564,7 +6564,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa), [`FUN_B54BD`](#fun_b54bd) and 11 more.  
+  Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_B54BD`](#fun_b54bd), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="run_combat_spell_book"></a>**`Run_Combat_Spell_Book`**: Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot.  
   `int far Run_Combat_Spell_Book(int caster, int *slot)`  
@@ -6618,9 +6618,9 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Draw_Combat_Spell_Target_Screen(void)`  
   WIZARDS.EXE 0x85B59  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Mark_Space`](#mark_space), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_85BF7`](#fun_85bf7).
-- <a id="fun_85bf7"></a>**`FUN_85BF7`**: Picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.  
-  `int far FUN_85BF7(int spell, int *px, int *py)`  
+  Called by [`Select_Combat_Spell_Target`](#select_combat_spell_target).
+- <a id="select_combat_spell_target"></a>**`Select_Combat_Spell_Target`**: The human player aims a combat spell on the battlefield, warned of each target it may not take; returns the target battle unit, 99 for a square with no unit or 999 if cancelled, and the square in *square_x, *square_y.  
+  `int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)`  
   WIZARDS.EXE 0x85BF7  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Time`](#mark_time), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Redraw_Routine`](#set_redraw_routine) and 4 more.  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -6654,8 +6654,8 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x87823  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Near_Delete_Record`](#near_delete_record).  
   Called by [`Set_Up_Battle_Units`](#set_up_battle_units).
-- <a id="fun_87baa"></a>**`FUN_87BAA`**: Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit, Animate_Unit_Appearing).  
-  `void far FUN_87BAA(int unit)`  
+- <a id="use_summon_demons"></a>**`Use_Summon_Demons`**: A battle unit uses its Summon Demons ability: one use fewer left, and a Demon for its owner appears on a random empty square of a 3x3 block on its side's half, next to the middle.  
+  `void far Use_Summon_Demons(int unit)`  
   WIZARDS.EXE 0x87BAA  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Roll_Die`](#roll_die).  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
@@ -6697,7 +6697,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
   `void far FUN_889E4(int unit, int x, int y)`  
   WIZARDS.EXE 0x889E4  
-  Calls [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_87BAA`](#fun_87baa), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_9AD04`](#fun_9ad04), [`Set_Active_Battle_Unit`](#set_active_battle_unit).  
+  Calls [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_9AD04`](#fun_9ad04), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="sort_battle_units_by_moves"></a>**`Sort_Battle_Units_By_Moves`**: Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.  
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
@@ -7133,7 +7133,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   WIZARDS.EXE 0x97B30  
   Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city), [`Show_Warning`](#show_warning).  
-  Called by [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
+  Called by [`Create_Lair_Guards`](#create_lair_guards), [`FUN_81DBE`](#fun_81dbe), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
@@ -7367,7 +7367,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="square_has_standing_city_wall"></a>**`Square_Has_Standing_City_Wall`**: Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing (the block's ring, not its inner 2x2), else 0.  
   `int far Square_Has_Standing_City_Wall(int x, int y)`  
   WIZARDS.EXE 0x9F046  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Cracks_Call`](#apply_cracks_call), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`Roll_Attack_Damage`](#roll_attack_damage), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Apply_Cracks_Call`](#apply_cracks_call), [`City_Walls_Allow_Melee`](#city_walls_allow_melee), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_9AD04`](#fun_9ad04), [`Roll_Attack_Damage`](#roll_attack_damage), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor).
 - <a id="battle_unit_is_combat_summon"></a>**`Battle_Unit_Is_Combat_Summon`**: Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental, Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon (0xA9); else 0.  
   `int far Battle_Unit_Is_Combat_Summon(int unit)`  
   WIZARDS.EXE 0x9F0B2  
@@ -7942,7 +7942,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far Animate_Unit_Appearing(int unit, int x, int y, int spell, int caster)`  
   WIZARDS.EXE 0xAF380  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
-  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
+  Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="animate_lightning_bolt"></a>**`Animate_Lightning_Bolt`**: Plays a lightning bolt striking combat square (x, y) from the top of the screen (Lightning Bolt, Call Lightning), with its sound; caster gets Lightning Bolt's cast message, none when -1.  
   `void far Animate_Lightning_Bolt(int x, int y, int caster)`  
   WIZARDS.EXE 0xAF5D2  
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_B8101`](#fun_b8101), [`Run_Build_Screen`](#run_build_screen), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
+  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_9AD04`](#fun_9ad04), [`FUN_B8101`](#fun_b8101), [`Run_Build_Screen`](#run_build_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Warn_Combat_Spell_Not_Castable`](#warn_combat_spell_not_castable).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
@@ -9358,11 +9358,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="screen_to_combat_square_x"></a>**`Screen_To_Combat_Square_X`**: Gives the x of the combat square at screen position (screen_x, screen_y).  
   `int far Screen_To_Combat_Square_X(int screen_x, int screen_y)`  
   WIZARDS.EXE 0xDB9DC  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
 - <a id="screen_to_combat_square_y"></a>**`Screen_To_Combat_Square_Y`**: Gives the y of the combat square at screen position (screen_x, screen_y).  
   `int far Screen_To_Combat_Square_Y(int screen_x, int screen_y)`  
   WIZARDS.EXE 0xDBA05  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
 - <a id="screen_to_combat_x_and_offset"></a>**`Screen_To_Combat_X_And_Offset`**: Gives the x of the combat square at screen position (screen_x, screen_y) and, in *sub_x, how many sixteenths of the square along x the position lies into it.  
   `void far Screen_To_Combat_X_And_Offset(int screen_x, int screen_y, int *x, int *sub_x)`  
   WIZARDS.EXE 0xDBA32  

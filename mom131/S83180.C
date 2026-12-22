@@ -61,7 +61,7 @@ int far FUN_831CB(int unit)
             if (battle_units[unit].spell_abilities & 1) { spell = 0x7d; flag = 1; }
             if (battle_units[unit].immunities & 0x1800) {
                 if (unit_count < 1000) {
-                    FUN_87BAA(unit);
+                    Use_Summon_Demons(unit);
                     battle_units[unit].moves = 0;
                     return 1;
                 } else {
@@ -251,7 +251,7 @@ int far FUN_831CB(int unit)
         if (spell_data[spell].type != 10 && spell_data[spell].type != 0x15 &&
             spell_data[spell].type != 0x13 && spell_data[spell].type != 2 && spell != 0xc3) {
             if (pl == 0 && auto_combat == 0) {
-                va = FUN_85BF7(spell, &vc, &ve);
+                va = Select_Combat_Spell_Target(spell, &vc, &ve);
             } else {
                 va = Pick_Combat_Spell_Target(spell, pl, &vc, &ve);
                 if (va != 99) {

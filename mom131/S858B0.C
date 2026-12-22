@@ -107,23 +107,21 @@ void far Draw_Combat_Spell_Target_Screen(void)
     Set_Spell_Target_Cursor();
 }
 
-/*
- * Picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid
- * until the player picks a valid target square or cancels, explaining invalid targets; returns the
- * target unit, 99 for an empty square, 999 for cancel.
- */
-int far FUN_85BF7(int spell, int *px, int *py)
+/* The human player aims a combat spell on the battlefield, warned of each target it may not
+   take; returns the target battle unit, 99 for a square with no unit or 999 if cancelled, and
+   the square in *square_x, *square_y. */
+int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)
 {
-    int cancel;
-    int click;
+    int map_control;
+    int cancel_button;
     int x;
     int y;
     int input;
     int unit;
     int i;
-    long mask;
+    long enchantments;
     int j;
-    char name[20];
+    char spell_name[20];
     int done;
 
     Set_Redraw_Routine(Draw_Combat_Spell_Target_Screen, 2);
@@ -143,7 +141,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         case 16:
             spell_target_mode = 11;
             break;
-        case 18:
+        case 18:  /* Dispel Magic, Dispel Magic True */
             spell_target_mode = 30;
             break;
         case 1:
@@ -152,84 +150,93 @@ int far FUN_85BF7(int spell, int *px, int *py)
         case 15:
             spell_target_mode = 21;
             break;
-        case 0:
+        case 0:  /* a summoning: a square on the caster's own half */
             if (combat_attacker == 0)
                 spell_target_mode = 4;
             else
                 spell_target_mode = 5;
+            /* falls through, harmlessly: none of the spells below is a summoning */
         case 5:
-            if (spell == 0x7D)
+            if (spell == 0x7D)  /* Healing */
                 spell_target_mode = 20;
-            if (spell == 0x89 || spell == 0xC3) {
+            if (spell == 0x89 || spell == 0xC3) {  /* Raise Dead, Animate Dead */
                 if (combat_attacker == 0)
                     spell_target_mode = 4;
                 else
                     spell_target_mode = 5;
             }
-            if (spell == 0x59 || spell == 0x49 || spell == 0x51)
+            if (spell == 0x59 || spell == 0x49 || spell == 0x51)  /* Warp Creature, Creature Binding, Warp Wood */
                 spell_target_mode = 10;
-            if (spell == 1 || spell == 0x0B)
+            if (spell == 1 || spell == 0x0B)  /* Earth to Mud, Cracks Call */
                 spell_target_mode = 2;
-            if (spell == 0x69)
+            if (spell == 0x69)  /* Magic Vortex */
                 spell_target_mode = 1;
-            if (spell == 0x52)
+            if (spell == 0x52)  /* Disrupt */
                 spell_target_mode = 3;
-            if (spell == 0xCD)
+            if (spell == 0xCD)  /* Recall Hero */
                 spell_target_mode = 23;
-            if (spell == 0x2F)
+            if (spell == 0x2F)  /* Word of Recall */
                 spell_target_mode = 20;
             break;
         }
     }
     Clear_Controls();
-    cancel = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
-    click = Add_Button(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
+    map_control = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
+    cancel_button = Add_Button(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
     done = 0;
     while (done == 0) {
         strcpy(message_buffer, "Select a target for a ");
-        Far_String_Copy(name, 0, &spell_data[spell]);
-        strcat(message_buffer, name);
+        Far_String_Copy(spell_name, 0, &spell_data[spell]);
+        strcat(message_buffer, spell_name);
         strcat(message_buffer, " spell.");
         Mark_Time();
         input = Get_Input();
-        if (input == click) {
+        if (input == cancel_button) {
             done = 1;
             unit = 999;
         }
-        if (input == cancel) {
-            *px = Screen_To_Combat_Square_X(x + 4, y + 4);
-            *py = Screen_To_Combat_Square_Y(x + 4, y + 4);
-            if (spell_target_mode == 3 && Square_Has_Standing_City_Wall(*px, *py) != 0) {
+        if (input == map_control) {
+            /* the pointer's hotspot is 4 pixels in, as in Set_Spell_Target_Cursor */
+            *square_x = Screen_To_Combat_Square_X(x + 4, y + 4);
+            *square_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
+            if (spell_target_mode == 3 && Square_Has_Standing_City_Wall(*square_x, *square_y) != 0) {
+                /* LATENT BUG: Disrupt returns unit unset, on a first click a leftover stack value;
+                   the cast uses only the square, but a leftover 999 would drop it unseen */
                 done = 1;
             } else {
                 if (spell_target_mode == 30) {
                     for (i = 0; i < num_vortexes; i++) {
-                        if (vortexes[i].x == *px && vortexes[i].y == *py)
+                        if (vortexes[i].x == *square_x && vortexes[i].y == *square_y)
                             done = 1;
                     }
                 }
-                unit = combat_grid[*py][*px];
+                /* BUG: a Dispel Magic aimed at a vortex with no unit on its square returns the
+                   square's -1 or -2, not 99, and the spell then recalculates the stats of a
+                   battle unit before the table's start, overwriting the data there */
+                unit = combat_grid[*square_y][*square_x];
                 if (unit >= 0) {
-                    mask = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
+                    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].item_enchantments | battle_units[unit].combat_enchantments;
                     if (battle_units[unit].owner != 0) {
                         if (spell_target_mode == 10 || spell_target_mode == 2 || spell_target_mode == 30)
                             done = 1;
                         if (spell_target_mode == 11 && battle_units[unit].race < 15)
                             done = 1;
-                        if (spell == 0x49 && battle_units[unit].race < 15) {
+                        if (spell == 0x49 && battle_units[unit].race < 15) {  /* Creature Binding on a normal unit */
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
-                            Far_String_Copy(name, 0, &spell_data[spell]);
-                            strcat(message_buffer, name);
+                            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                            strcat(message_buffer, spell_name);
                             Show_Alt_Warning(message_buffer);
                         }
-                        if (spell == 0x40 && battle_units[unit].race < 15) {
+                        if (spell == 0x40 && battle_units[unit].race < 15) {  /* Banish */
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x45, 1, 0x96);
-                            Far_String_Copy(name, 0, &spell_data[spell]);
-                            strcat(message_buffer, name);
+                            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+                            strcat(message_buffer, spell_name);
                             Show_Alt_Warning(message_buffer);
                         }
+                        /* Star Fires only on a Chaos or Death creature, Web not on a Non Corporeal
+                           unit, Warp Wood only on a unit with a missile attack */
                         if (spell == 0x7A && battle_units[unit].race != 0x12 && battle_units[unit].race != 0x14) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x46, 1, 0x96);
@@ -245,22 +252,23 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x48, 1, 0x96);
                             Show_Alt_Warning(message_buffer);
                         }
+                        /* a curse the unit already has, or one of a realm it is immune to */
                         if (spell_data[spell].type == 13 || spell_data[spell].type == 16
                             || spell_data[spell].type == 14) {
                             if (spell == 5) {
                                 if (battle_units[unit].web_hit_points > 0) {
                                     done = 0;
-                                    Far_String_Copy(name, 0, &spell_data[spell]);
+                                    Far_String_Copy(spell_name, 0, &spell_data[spell]);
                                     strcpy(message_buffer, "That unit already has ");
-                                    strcat(message_buffer, name);
+                                    strcat(message_buffer, spell_name);
                                     strcat(message_buffer, " cast on it");
                                     Show_Alt_Warning(message_buffer);
                                 }
                             } else if (battle_units[unit].combat_spells & spell_data[spell].f_20.l) {
                                 done = 0;
-                                Far_String_Copy(name, 0, &spell_data[spell]);
+                                Far_String_Copy(spell_name, 0, &spell_data[spell]);
                                 strcpy(message_buffer, "That unit already has ");
-                                strcat(message_buffer, name);
+                                strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
                                 Show_Alt_Warning(message_buffer);
                             } else {
@@ -282,30 +290,34 @@ int far FUN_85BF7(int spell, int *px, int *py)
                             done = 1;
                         if (spell_target_mode == 23 && unit_list[battle_units[unit].unit_idx].hero_idx > -1)
                             done = 1;
+                        /* Healing not on a Death creature or an undead unit */
                         if (spell == 0x7D && (battle_units[unit].race == 0x14
                             || (unit_list[battle_units[unit].unit_idx].mutations & 0x20))) {
                             done = 0;
                             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x4A, 1, 0x96);
                             Show_Alt_Warning(message_buffer);
                         }
+                        /* an enchantment the unit already has, as a spell, item or ability */
                         if (spell_data[spell].type == 1 || spell_data[spell].type == 15) {
-                            if (spell == 0x46) {
+                            if (spell == 0x46) {  /* Haste */
                                 if (battle_units[unit].combat_spells & 0x800) {
                                     done = 0;
-                                    Far_String_Copy(name, 0, &spell_data[spell]);
+                                    Far_String_Copy(spell_name, 0, &spell_data[spell]);
                                     strcpy(message_buffer, "That unit already has ");
-                                    strcat(message_buffer, name);
+                                    strcat(message_buffer, spell_name);
                                     strcat(message_buffer, " cast on it");
                                     Show_Alt_Warning(message_buffer);
                                 }
-                            } else if (mask & spell_data[spell].f_20.l) {
+                            } else if (enchantments & spell_data[spell].f_20.l) {
                                 done = 0;
-                                Far_String_Copy(name, 0, &spell_data[spell]);
+                                Far_String_Copy(spell_name, 0, &spell_data[spell]);
                                 strcpy(message_buffer, "That unit already has ");
-                                strcat(message_buffer, name);
+                                strcat(message_buffer, spell_name);
                                 strcat(message_buffer, " cast on it");
                                 Show_Alt_Warning(message_buffer);
                             } else {
+                                /* Immolation, Cloak of Fear, True Sight, Magic Immunity, Planar
+                                   Travel, Invisibility, Wraith Form, Wind Walking, Regeneration */
                                 if (spell == 0x63 && (battle_units[unit].spell_abilities & 8)) {
                                     done = 0;
                                     Load_LBX_Records_To_Buffer("message.lbx", 0, message_buffer, 0x5A, 1, 0x96);
@@ -359,24 +371,25 @@ int far FUN_85BF7(int spell, int *px, int *py)
                         done = 1;
                         unit = 99;
                     }
-                    if (spell_target_mode == 5 && *px < 11) {
+                    /* a summoning: on the caster's own half, and not on an invisible unit's square */
+                    if (spell_target_mode == 5 && *square_x < 11) {
                         done = 1;
                         unit = 99;
                         for (j = 0; j < num_battle_units && done == 1; j++) {
-                            if (battle_units[j].status == 0 && battle_units[j].x == *px
-                                && battle_units[j].y == *py) {
+                            if (battle_units[j].status == 0 && battle_units[j].x == *square_x
+                                && battle_units[j].y == *square_y) {
                                 done = 0;
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x58, 1, 0x96);
                                 Show_Alt_Warning(message_buffer);
                             }
                         }
                     }
-                    if (spell_target_mode == 4 && *px >= 11) {
+                    if (spell_target_mode == 4 && *square_x >= 11) {
                         done = 1;
                         unit = 99;
                         for (j = 0; j < num_battle_units && done == 1; j++) {
-                            if (battle_units[j].status == 0 && battle_units[j].x == *px
-                                && battle_units[j].y == *py) {
+                            if (battle_units[j].status == 0 && battle_units[j].x == *square_x
+                                && battle_units[j].y == *square_y) {
                                 done = 0;
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x58, 1, 0x96);
                                 Show_Alt_Warning(message_buffer);
@@ -388,8 +401,8 @@ int far FUN_85BF7(int spell, int *px, int *py)
         }
         if (done == 0) {
             strcpy(message_buffer, "Select a target for a ");
-            Far_String_Copy(name, 0, &spell_data[spell]);
-            strcat(message_buffer, name);
+            Far_String_Copy(spell_name, 0, &spell_data[spell]);
+            strcat(message_buffer, spell_name);
             strcat(message_buffer, " spell.");
             Draw_Combat_Spell_Target_Screen();
             Show_Back_Page();
@@ -880,28 +893,26 @@ void far Deploy_Battle_Units(int side)
     }
 }
 
-/*
- * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
- * calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
- * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit,
- * Animate_Unit_Appearing).
- */
-void far FUN_87BAA(int unit)
+/* A battle unit uses its Summon Demons ability: one use fewer left, and a Demon for its owner
+   appears on a random empty square of a 3x3 block on its side's half, next to the middle. */
+void far Use_Summon_Demons(int unit)
 {
-    int mode;
+    int uses_left;  /* immunities bits 0x1800: 0x800 per use left, up to 3 */
     int y;
     int x;
 
-    mode = battle_units[unit].immunities & 0x1800;
-    if (mode == 0x800) {
+    /* a = a ^ b, not a ^= b: that compiles to other bytes */
+    uses_left = battle_units[unit].immunities & 0x1800;
+    if (uses_left == 0x800) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
-    } else if (mode == 0x1000) {
+    } else if (uses_left == 0x1000) {
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x1000;
         battle_units[unit].immunities = battle_units[unit].immunities | 0x800;
-    } else {
+    } else {  /* 3 uses left */
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
     }
-    Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 0x7D0);
+    Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 2000);  /* a Demon, as a combat summon */
+    /* columns 11..13 for the attacker, 8..10 for the defender; rows 9..11; tried until one is empty */
     do {
         if (battle_units[unit].owner == combat_attacker)
             x = 14 - Roll_Die(3);
