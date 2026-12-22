@@ -2,11 +2,11 @@
    * FUN_4F897: resets control IDs, conditionally creates two controls, and creates two labeled controls.
    * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
    * FUN_4FBBF: draws the road path with cycling colors, skipping a segment at the map edge.
-   * FUN_4FD24: computes a road path and its construction time, stopping at blocked terrain or the turn limit.
+   * Plot_Road_Path: plots the road toward the clicked square and its turns to build, stopping at large water or 120 turns.
    * Lowest_Group_Movement: returns the lowest Movement among the group's selected units whose turn is not finished, or 0 if none.
    * List_Group_Road_Builders: lists the group's selected units that can build roads now: Construction, moves left, turn not finished.
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
-   * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from road_construction_total and its start square. */
+   * Order_Road_Building: orders the given units to build a road to (x, y), setting each builder's turns and start square. */
 #include "MOM.H"
 int road_construction_total;
 int road_builder_unit;
@@ -93,7 +93,7 @@ int far FUN_4F4F0(void)
                 Disable_Redraw_Routine();
                 List_Group_Road_Builders(&count, units);
                 if (count > 0) {
-                    FUN_4FF70(count, units, road_dest_x, road_dest_y);
+                    Order_Road_Building(count, units, road_dest_x, road_dest_y);
                     FUN_46C43(human_player, units[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
@@ -106,7 +106,7 @@ int far FUN_4F4F0(void)
             x = (map_view_x + map_grid_col) % 60;
             y = map_view_y + map_grid_row;
             Reset_Map_Draw();
-            FUN_4FD24(x, y);
+            Plot_Road_Path(x, y);
         }
         if (input == minimap_control) {
             FUN_071FF();
@@ -242,9 +242,11 @@ void far FUN_4FBBF(void)
     Reset_Window();
 }
 
-int far FUN_4FD24(int x, int y)
+/* Plots the road from the start square toward the clicked square (x, y), at most 10 squares, and sets
+   road_turns to the turns to build it: cut short at 120 turns, -1 at large water. Unexplored squares are ignored. */
+int far Plot_Road_Path(int x, int y)
 {
-    int status, lowest, copy;
+    int blocked, lowest_movement, movement; /* set but never read */
     register int turns, i;
     if (square_explored[map_plane][y][x] == 0) return 0;
     road_path_length = Get_Wrapped_Line_Path(road_start_x, road_start_y, x, y, path_x, path_y, 60);
@@ -256,9 +258,9 @@ int far FUN_4FD24(int x, int y)
         road_dest_x = road_start_x;
         road_dest_y = road_start_y;
     }
-    lowest = Lowest_Group_Movement();
-    copy = lowest;
-    status = 0;
+    lowest_movement = Lowest_Group_Movement();
+    movement = lowest_movement;
+    blocked = 0;
     road_turns = 0;
     turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
@@ -270,7 +272,7 @@ int far FUN_4FD24(int x, int y)
         turns = Road_Building_Turns(path_x[i], path_y[i], map_plane);
         if (turns < 0) {
             road_path_length = i + 1;
-            status = -1;
+            blocked = -1;
             road_turns = -1;
             break;
         }
@@ -281,7 +283,8 @@ int far FUN_4FD24(int x, int y)
         if (road_turns + turns > 120) {
             road_path_length = i;
             break;
-        } else road_turns += turns;
+        } else /* the else keeps a jump the bytes need */
+            road_turns += turns;
     }
 }
 
@@ -321,27 +324,29 @@ void far List_Group_Road_Builders(int *count, int *units)
     *count = num_units;
 }
 
-int far FUN_4FF70(int count, int *units, int x, int y)
+/* Orders the count units in units[] (unit_list indices) to build a road to (x, y): each goes there and,
+   having Construction, starts with its own square's turns divided by road_construction_total. Does nothing from water. */
+int far Order_Road_Building(int count, int *units, int x, int y)
 {
     int i;
-    int dist;
-    int x0;
-    int y0;
+    int path_length; /* set but never read */
+    int start_x;
+    int start_y;
     register int unit;
-    x0 = unit_list[units[0]].x;
-    y0 = unit_list[units[0]].y;
-    dist = Get_Wrapped_Line_Path(x0, y0, x, y, path_x, path_y, 60);
-    if (Square_Is_Sailable(x0, y0, map_plane) == 1)
+    start_x = unit_list[units[0]].x;
+    start_y = unit_list[units[0]].y;
+    path_length = Get_Wrapped_Line_Path(start_x, start_y, x, y, path_x, path_y, 60);
+    if (Square_Is_Sailable(start_x, start_y, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {
         unit = units[i];
-        unit_list[unit].order = 3;
+        unit_list[unit].order = 3; /* go to; with road_turns_left set, building a road */
         unit_list[unit].dest_x = x;
         unit_list[unit].dest_y = y;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
             unit_list[unit].road_turns_left = Road_Building_Turns(unit_list[unit].x, unit_list[unit].y, map_plane);
             if (road_construction_total > 0)
-                unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / road_construction_total;
+                unit_list[unit].road_turns_left /= road_construction_total;
             if (unit_list[unit].road_turns_left < 1)
                 unit_list[unit].road_turns_left = 1;
             unit_list[unit].road_from_x = unit_list[unit].x;
