@@ -863,7 +863,7 @@
   "Any_Unit_Without_Standing_Order": {"WIZARDS.EXE": "0x484DF"},
   "FUN_485E0": {"WIZARDS.EXE": "0x485E0"},
   "FUN_485E9": {"WIZARDS.EXE": "0x485E9"},
-  "FUN_486FD": {"WIZARDS.EXE": "0x486FD"},
+  "Sort_Group_Set_Cur_Unit": {"WIZARDS.EXE": "0x486FD"},
   "Build_Group_At_Square": {"WIZARDS.EXE": "0x48876"},
   "FUN_489B8": {"WIZARDS.EXE": "0x489B8"},
   "Scroll_Map_View_At_Edge": {"WIZARDS.EXE": "0x48ACF"},

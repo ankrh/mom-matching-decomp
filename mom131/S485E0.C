@@ -1,6 +1,6 @@
 /* FUN_485E0 does nothing for a player and returns zero.
    FUN_485E9 selects units at a position, centers the map on the lead unit, and updates the selection.
-   FUN_486FD sorts the unit list by combat strength and chooses its first selected unit.
+   Sort_Group_Set_Cur_Unit sorts the group strongest first, transports leading, and makes its first selected unit the current unit.
    Build_Group_At_Square makes the group of a player's units on a square, selecting those that can still move.
    FUN_489B8 centers or adjusts the viewport around a position and redraws the map.
    Scroll_Map_View_At_Edge scrolls the map view one square where a square lies on its edge.
@@ -26,7 +26,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     group_newly_selected = 1;
     Build_Group_At_Square(p1, p4, p5, p6);
     if (num_cur_group_units == 0) return 0;
-    FUN_486FD();
+    Sort_Group_Set_Cur_Unit();
     path_shown = 0;
     chosen = -1;
     if (p1 == human_player) {
@@ -48,24 +48,26 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     if (num_cur_group_units < 1) path_shown = 0;
 }
 
-void far FUN_486FD(void)
+/* Sorts the group strongest first (Melee plus Range, a transport counting 50 so transports lead)
+   and makes its first selected unit, else its first unit, the current unit. */
+void far Sort_Group_Set_Cur_Unit(void)
 {
-    int unit2;
+    int next_unit;
     int pass;
-    int score1;
-    int score2;
+    int strength;
+    int next_strength;
     register int i;
-    register int unit1;
+    register int unit;
 
     for (pass = 0; pass < num_cur_group_units; pass++) {
         for (i = 0; i < num_cur_group_units - 1; i++) {
-            unit1 = cur_group_units[i].unit;
-            unit2 = cur_group_units[i + 1].unit;
-            score1 = unit_types[unit_list[unit1].unit_type].melee + unit_types[unit_list[unit1].unit_type].range;
-            score2 = unit_types[unit_list[unit2].unit_type].melee + unit_types[unit_list[unit2].unit_type].range;
-            if (unit_types[unit_list[unit1].unit_type].transport_capacity > 0) score1 = 50;
-            if (unit_types[unit_list[unit2].unit_type].transport_capacity > 0) score2 = 50;
-            if (score1 < score2)
+            unit = cur_group_units[i].unit;
+            next_unit = cur_group_units[i + 1].unit;
+            strength = unit_types[unit_list[unit].unit_type].melee + unit_types[unit_list[unit].unit_type].range;
+            next_strength = unit_types[unit_list[next_unit].unit_type].melee + unit_types[unit_list[next_unit].unit_type].range;
+            if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) strength = 50;
+            if (unit_types[unit_list[next_unit].unit_type].transport_capacity > 0) next_strength = 50;
+            if (strength < next_strength)
                 Near_Swap((char *)&cur_group_units[i], (char *)&cur_group_units[i + 1], 4);
         }
     }

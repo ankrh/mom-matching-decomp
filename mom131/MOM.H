@@ -1559,7 +1559,7 @@ int far FUN_2467B(int);
 int far Fade_Music_And_Stop_Sound(void);
 int far FUN_485E0(int);
 int far FUN_485E9(int, int *, int *, int, int, int);
-void far FUN_486FD(void);
+void far Sort_Group_Set_Cur_Unit(void);
 void far Build_Group_At_Square(int, int, int, int);
 void far FUN_489B8(int *, int *, int, int, int);
 int far Scroll_Map_View_At_Edge(int *, int *, int, int, int, int);

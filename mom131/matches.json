@@ -150,7 +150,7 @@
     "S46890.C": ["FUN_46890", "FUN_46AAC", "FUN_46C43", "FUN_46F75", "FUN_4716D", "FUN_473EA",
       "List_Selected_Group_Units", "FUN_4747F", "FUN_47856", "FUN_47D06", "Check_Purify_Action", "FUN_47E7A", "FUN_47FD1",
       "FUN_47FF7", "FUN_481ED", "Any_Unit_Without_Standing_Order"],
-    "S485E0.C": ["FUN_485E0", "FUN_485E9", "FUN_486FD", "Build_Group_At_Square", "FUN_489B8", "Scroll_Map_View_At_Edge",
+    "S485E0.C": ["FUN_485E0", "FUN_485E9", "Sort_Group_Set_Cur_Unit", "Build_Group_At_Square", "FUN_489B8", "Scroll_Map_View_At_Edge",
       "FUN_48B72", "FUN_48B83", "FUN_49009", "FUN_49323"],
     "S493B0.C": ["FUN_493B0", "FUN_4948F", "FUN_49568", "Step_Unit_Glow", "FUN_498CB", "FUN_49959",
       "FUN_49C64", "FUN_49E47", "FUN_49F6C", "FUN_4A0CE", "Group_At_Astral_Gate", "FUN_4A278", "FUN_4A356",
