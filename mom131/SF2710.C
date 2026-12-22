@@ -247,6 +247,6 @@ int far FUN_F2D72(int type, int unit)
     base = type % 15 * 8;
     for (i = 0; i < 8; i++)
         pics[i] = FUN_08283(name, base + i, emm_page_frame + off);
-    FUN_D7E43(unit, 0, 0, 0, 0);
+    Draw_Figure_Picture_To_Bitmap(unit, 0, 0, 0, 0);
     return unit;
 }

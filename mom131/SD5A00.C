@@ -90,64 +90,69 @@ void far FUN_D5A00(int a, int b, int c)
 }
 
 /*
- * Draws the 21x22 combat_map tile map (f_0 terrain, f_1324/f_56A overlays, f_14F2 pictures,
- * tile_spell_animation marker), then the mouse_tile_cursor_picture/active_tile_cursor_picture
- * cursors, steps the animation counters, calls Draw_Combat_Draw_List.
+ * Draws the combat map: readies each battle unit's figure picture, draws the animated terrain square
+ * by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square
+ * animation), the mouse and active unit's square cursors, steps the animation frames, and draws the
+ * combat draw list over it.
  */
-void far FUN_D5A1B(void)
+void far Draw_Combat_Map(void)
 {
-    int j;
-    int a;
-    int b;
+    int screen_col;
+    int first_x;    /* the square at the left of the screen row */
+    int first_y;
     int x;
     int y;
-    int col;
-    int row;
-    int f;
-    int e;
-    unsigned char flags;
-    register int i;
-    register int t;
+    int square_x;
+    int square_y;
+    int road_set;   /* 14 for enchanted roads, else 0 */
+    int road_style; /* 0 where roads bit 0 is set, else 7 */
+    unsigned char roads;
+    register int screen_row;
+    register int tile;
 
     Restore_Back_Page_From_Page_2();
-    FUN_D85F5();
+    Draw_Battle_Unit_Figure_Bitmaps();
     Set_Draw_To_Back_Page();
     Set_Window(0, 0, 319, 163);
-    for (i = 0; i < 22; i++) {
-        a = i / 2;
-        b = (i + 1) / 2 + 9;
-        for (j = 0; j < 11; j++) {
-            col = a + j;
-            row = b - j;
-            x = j * 32 - (i & 1) * 16;
-            y = i * 8 - 8;
-            if (col >= 0 && col < 21 && row >= 0 && row < 22) {
-                if (combat_map->mud[row][col] != 0) {
-                    Set_Picture_Frame(mud_picture, (col + row + mud_frame) % 8);
+    /* 22 screen rows of 11 squares, half a square apart; along a row square_x rises and square_y falls */
+    for (screen_row = 0; screen_row < 22; screen_row++) {
+        first_x = screen_row / 2;
+        first_y = (screen_row + 1) / 2 + 9;
+        for (screen_col = 0; screen_col < 11; screen_col++) {
+            square_x = first_x + screen_col;
+            square_y = first_y - screen_col;
+            x = screen_col * 32 - (screen_row & 1) * 16;
+            y = screen_row * 8 - 8;
+            if (square_x >= 0 && square_x < 21 && square_y >= 0 && square_y < 22) {
+                if (combat_map->mud[square_y][square_x] != 0) {
+                    Set_Picture_Frame(mud_picture, (square_x + square_y + mud_frame) % 8);
                     Draw_Clipped_Picture(x, y, mud_picture);
                 } else {
-                    t = combat_map->tiles[row][col];
-                    if (t >= 0x38) {
+                    tile = combat_map->tiles[square_y][square_x];
+                    if (tile >= 0x38) {
                         if (combat_map->plane == 0) {
-                            Set_Picture_Frame(arcanus_river_pictures[t - 0x38], water_frame);
-                            Draw_Clipped_Picture(x, y, arcanus_river_pictures[t - 0x38]);
+                            Set_Picture_Frame(arcanus_river_pictures[tile - 0x38], water_frame);
+                            Draw_Clipped_Picture(x, y, arcanus_river_pictures[tile - 0x38]);
                         } else {
-                            Set_Picture_Frame(myrror_river_pictures[t - 0x38], water_frame);
-                            Draw_Clipped_Picture(x, y, myrror_river_pictures[t - 0x38]);
+                            Set_Picture_Frame(myrror_river_pictures[tile - 0x38], water_frame);
+                            Draw_Clipped_Picture(x, y, myrror_river_pictures[tile - 0x38]);
                         }
-                    } else if (t >= 0x30 && t < 0x34) {
+                    } else if (tile >= 0x30 && tile < 0x34) {
                         if (combat_map->plane == 0) {
-                            Set_Picture_Frame(arcanus_ocean_pictures[t - 0x30], water_frame);
-                            Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[t - 0x30]);
+                            Set_Picture_Frame(arcanus_ocean_pictures[tile - 0x30], water_frame);
+                            Draw_Clipped_Picture(x, y, arcanus_ocean_pictures[tile - 0x30]);
                         } else {
-                            Set_Picture_Frame(myrror_ocean_pictures[t - 0x30], water_frame);
-                            Draw_Clipped_Picture(x, y, myrror_ocean_pictures[t - 0x30]);
+                            Set_Picture_Frame(myrror_ocean_pictures[tile - 0x30], water_frame);
+                            Draw_Clipped_Picture(x, y, myrror_ocean_pictures[tile - 0x30]);
                         }
-                    } else if (t >= 0x34 && t < 0x38) {
-                        Set_Picture_Frame(flying_fortress_pictures[t - 0x34], water_frame);
-                        Draw_Clipped_Picture(x, y, flying_fortress_pictures[t - 0x34]);
+                    } else if (tile >= 0x34 && tile < 0x38) {
+                        Set_Picture_Frame(flying_fortress_pictures[tile - 0x34], water_frame);
+                        Draw_Clipped_Picture(x, y, flying_fortress_pictures[tile - 0x34]);
                     }
-                    if (combat_map->structure == 9 && col == 6 && row == 11) {
+                    /* BUG: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and
+                       undoing the offsets does not bring x back, so on a sorcery or chaos node a road
+                       or a spell's animation on square (6, 11) is drawn 14 pixels too far right. */
+                    if (combat_map->structure == 9 && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 46;
                         y -= 15;
@@ -156,7 +161,7 @@ void far FUN_D5A1B(void)
                         x += 46;
                         y += 15;
                     }
-                    if (combat_map->structure == 10 && col == 6 && row == 11) {
+                    if (combat_map->structure == 10 && square_x == 6 && square_y == 11) {
                         Combat_Square_To_Screen(6, 11, 0, 0, &x, &y);
                         x -= 10;
                         y -= 2;
@@ -164,59 +169,60 @@ void far FUN_D5A1B(void)
                         x += 10;
                         y += 2;
                     }
-                    flags = combat_map->roads[row][col];
-                    if (flags != 0) {
-                        if ((flags & 0x80) && (flags & 1)) {
+                    roads = combat_map->roads[square_y][square_x];
+                    if (roads != 0) {
+                        if ((roads & 0x80) && (roads & 1)) {
                             Set_Picture_Frame(floating_island_picture, road_frame);
                             Draw_Clipped_Picture(x - 32, y - 48, floating_island_picture);
                         } else {
                             if (combat_enchanted_road == 1) {
-                                f = 14;
+                                road_set = 14;
                             } else {
-                                f = 0;
+                                road_set = 0;
                             }
-                            if (flags & 1) {
-                                e = 0;
+                            if (roads & 1) {
+                                road_style = 0;
                             } else {
-                                e = 7;
+                                road_style = 7;
                             }
-                            if (flags & 2) {
-                                Set_Picture_Frame(road_pictures[f + e], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e]);
+                            if (roads & 2) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style]);
                             }
-                            if (flags & 4) {
-                                Set_Picture_Frame(road_pictures[f + e + 1], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 1]);
+                            if (roads & 4) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style + 1], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 1]);
                             }
-                            if (flags & 8) {
-                                Set_Picture_Frame(road_pictures[f + e + 2], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 2]);
+                            if (roads & 8) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style + 2], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 2]);
                             }
-                            if (flags & 0x10) {
-                                Set_Picture_Frame(road_pictures[f + e + 3], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 3]);
+                            if (roads & 0x10) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style + 3], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 3]);
                             }
-                            if (flags & 0x20) {
-                                Set_Picture_Frame(road_pictures[f + e + 4], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 4]);
+                            if (roads & 0x20) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style + 4], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 4]);
                             }
-                            if (flags & 0x40) {
-                                Set_Picture_Frame(road_pictures[f + e + 5], road_frame);
-                                Draw_Clipped_Picture(x, y, road_pictures[f + e + 5]);
+                            if (roads & 0x40) {
+                                Set_Picture_Frame(road_pictures[road_set + road_style + 5], road_frame);
+                                Draw_Clipped_Picture(x, y, road_pictures[road_set + road_style + 5]);
                             }
                         }
                     }
-                    if (combat_map->structure == 1 && col == 6 && row == 11) {
+                    if (combat_map->structure == 1 && square_x == 6 && square_y == 11) {
                         Draw_Clipped_Picture(x, y, combat_outpost_ground_picture);
                     }
-                    if ((combat_map->structure == 2 || combat_map->structure == 3) && col == 8 && row == 13) {
+                    if ((combat_map->structure == 2 || combat_map->structure == 3) && square_x == 8 && square_y == 13) {
+                        /* city enchantment 8, Flying Fortress: the city stands on a cloud */
                         if (combat_map->city_enchantments[8] != 0) {
                             Draw_Clipped_Picture(x - 48, y - 48, flying_fortress_pictures[0]);
                         } else {
                             Draw_Clipped_Picture(x - 48, y - 48, combat_city_ground_picture);
                         }
                     }
-                    if (tile_spell_animating == 1 && tile_spell_x == col && tile_spell_y == row) {
+                    if (tile_spell_animating == 1 && tile_spell_x == square_x && tile_spell_y == square_y) {
                         Set_Picture_Frame(tile_spell_animation, tile_spell_frame);
                         Draw_Clipped_Picture(x, y - 18, tile_spell_animation);
                     }
@@ -224,19 +230,19 @@ void far FUN_D5A1B(void)
             }
         }
     }
-    for (i = 0; i < 22; i++) {
-        a = i / 2;
-        b = (i + 1) / 2 + 9;
-        for (j = 0; j < 11; j++) {
-            col = a + j;
-            row = b - j;
-            x = j * 32 - (i & 1) * 16;
-            y = i * 8 - 8;
-            if (mouse_tile_shown == 1 && col == mouse_tile_x && row == mouse_tile_y) {
+    for (screen_row = 0; screen_row < 22; screen_row++) {
+        first_x = screen_row / 2;
+        first_y = (screen_row + 1) / 2 + 9;
+        for (screen_col = 0; screen_col < 11; screen_col++) {
+            square_x = first_x + screen_col;
+            square_y = first_y - screen_col;
+            x = screen_col * 32 - (screen_row & 1) * 16;
+            y = screen_row * 8 - 8;
+            if (mouse_tile_shown == 1 && square_x == mouse_tile_x && square_y == mouse_tile_y) {
                 Set_Picture_Frame(mouse_tile_cursor_picture, tile_cursor_frame);
                 Draw_Clipped_Picture(x, y, mouse_tile_cursor_picture);
             }
-            if (active_tile_shown == 1 && col == active_tile_x && row == active_tile_y) {
+            if (active_tile_shown == 1 && square_x == active_tile_x && square_y == active_tile_y) {
                 Set_Picture_Frame(active_tile_cursor_picture, tile_cursor_frame);
                 Draw_Clipped_Picture(x, y, active_tile_cursor_picture);
             }
@@ -347,8 +353,9 @@ void far Draw_Combat_Draw_List(void)
     Screen_To_Combat_Y_And_Offset(Get_Pointer_X(), Get_Pointer_Y(), &pointer_y, &pointer_sub_y);
 }
 
-/* Fills the 20 entries of figure_hit_frames with Roll_Die(4) - 1 each. */
-void far FUN_D65A6(void)
+/* Gives every figure's hit animation a random start, 0-3 in figure_hit_frames; nothing calls it,
+   Start_Battle_Unit_Hit_Animation does the same itself. */
+void far Randomize_Figure_Hit_Frames(void)
 {
     int i;
 
@@ -980,29 +987,29 @@ void far Clear_Combat_Draw_List(void)
     }
 }
 /*
- * Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is
- * odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then
- * Set_Banner_Colors/Add_Enchantment_Outline.
+ * Draws frame frame of figure picture set figure_pictures_idx's picture facing facing (0-7) into
+ * work_picture_buf, in player's banner colours, with realm's enchantment outline (none if -1).
  */
-void far FUN_D7E43(int n, int frame, int a, int b, int c)
+void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int player, int realm, int frame)
 {
     int handle;
-    int far *pictures;
-    register int offset;
+    int far *pictures;  /* the set's eight pictures, one by facing, as FUN_F2D72 loaded them */
+    register int offset; /* paragraphs into the mapped pages: idx * 0x38, + half a page if idx is odd */
 
-    if ((n & 1) == 0) {
+    if ((figure_pictures_idx & 1) == 0) {
         offset = 0;
     } else {
         offset = 0x200;
     }
-    offset += n * 0x38;
-    Reset_Figure_EMM_Space(n);
+    offset += figure_pictures_idx * 0x38;
+    /* the space emptied, its first block is again the one FUN_F2D72 loaded the pictures into */
+    Reset_Figure_EMM_Space(figure_pictures_idx);
     handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
     pictures = Segment_To_Far_Pointer(handle);
-    Set_Picture_Frame(pictures[frame], c);
-    Draw_Picture_To_Bitmap(pictures[frame], work_picture_buf);
-    Set_Banner_Colors(a);
-    Add_Enchantment_Outline(b);
+    Set_Picture_Frame(pictures[facing], frame);
+    Draw_Picture_To_Bitmap(pictures[facing], work_picture_buf);
+    Set_Banner_Colors(player);
+    Add_Enchantment_Outline(realm);
 }
 /* Adds the missiles in flight to the combat draw list, each progress percent of the way from its
    start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower
@@ -1263,94 +1270,95 @@ void far FUN_D85F0(void)
 {
 }
 /*
- * For each battle_units unit with f_34 0, draws its emm_page_frame picture as FUN_D7E43 does,
- * facing f_44/f_46 to f_48/f_4A, in a walk_frame..defender_melee_frame colour, work_picture_buf
- * from figure_pictures[f_0E], restoring work_picture_buf.
+ * Draws each battle unit still in combat into its figure_pictures bitmap, which the combat draw list
+ * draws for each of its figures: facing its facing square, at its walking, melee or standing frame,
+ * coloured as Draw_Figure_Picture_To_Bitmap does, with its picture effect and highlighted under the mouse.
  */
-void far FUN_D85F5(void)
+void far Draw_Battle_Unit_Figure_Bitmaps(void)
 {
-    int fx;
-    int tx;
-    int fy;
-    int ty;
+    int square_x;
+    int facing_x;
+    int square_y;
+    int facing_y;
     int handle;
     int offset;
     int far *pictures;
-    int n;
-    int a;
-    int b;
-    int color;
-    int c;
-    int saved;
-    register int i;
-    register int dir;
+    int figure_pictures_idx;
+    int owner;
+    int enchantment_outline;
+    int frame;
+    int picture_effect;
+    int saved_work_picture_buf;
+    register int unit;
+    register int facing;
 
-    saved = work_picture_buf;
-    for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status != 0) {
+    saved_work_picture_buf = work_picture_buf;
+    for (unit = 0; unit < num_battle_units; unit++) {
+        if (battle_units[unit].status != 0) {
             continue;
         }
-        n = battle_units[i].figure_pictures_idx;
-        a = battle_units[i].owner;
-        b = battle_units[i].enchantment_outline;
-        c = battle_units[i].picture_effect;
-        if (battle_units[i].always_animated == 1) {
-            color = animated_unit_frame;
-        } else if (battle_units[i].moving == 1) {
-            color = battle_units[i].f_62 == 1 ? animated_unit_frame : walk_frame;
+        figure_pictures_idx = battle_units[unit].figure_pictures_idx;
+        owner = battle_units[unit].owner;
+        enchantment_outline = battle_units[unit].enchantment_outline;
+        picture_effect = battle_units[unit].picture_effect;
+        if (battle_units[unit].always_animated == 1) {
+            frame = animated_unit_frame;
+        } else if (battle_units[unit].moving == 1) {
+            frame = battle_units[unit].f_62 == 1 ? animated_unit_frame : walk_frame;
         } else {
-            color = 1;
+            frame = 1;
         }
-        if (battle_units[i].melee_animation != 0) {
-            color = battle_units[i].melee_animation == 1 ? attacker_melee_frame : defender_melee_frame;
+        if (battle_units[unit].melee_animation != 0) {
+            frame = battle_units[unit].melee_animation == 1 ? attacker_melee_frame : defender_melee_frame;
         }
-        fx = battle_units[i].x;
-        fy = battle_units[i].y;
-        tx = battle_units[i].facing_x;
-        ty = battle_units[i].facing_y;
-        if (fx > tx) {
-            if (fy > ty) {
-                dir = 0;
-            } else if (fy < ty) {
-                dir = 6;
+        square_x = battle_units[unit].x;
+        square_y = battle_units[unit].y;
+        facing_x = battle_units[unit].facing_x;
+        facing_y = battle_units[unit].facing_y;
+        if (square_x > facing_x) {
+            if (square_y > facing_y) {
+                facing = 0;
+            } else if (square_y < facing_y) {
+                facing = 6;
             } else {
-                dir = 7;
+                facing = 7;
             }
-        } else if (fx < tx) {
-            if (fy > ty) {
-                dir = 2;
-            } else if (fy < ty) {
-                dir = 4;
+        } else if (square_x < facing_x) {
+            if (square_y > facing_y) {
+                facing = 2;
+            } else if (square_y < facing_y) {
+                facing = 4;
             } else {
-                dir = 3;
+                facing = 3;
             }
         } else {
-            if (fy > ty) {
-                dir = 1;
-            } else if (fy < ty) {
-                dir = 5;
+            if (square_y > facing_y) {
+                facing = 1;
+            } else if (square_y < facing_y) {
+                facing = 5;
             } else {
-                dir = 2;
+                facing = 2;
             }
         }
-        Reset_Figure_EMM_Space(n);
-        if ((n & 1) == 0) {
+        /* as Draw_Figure_Picture_To_Bitmap finds the set's pictures */
+        Reset_Figure_EMM_Space(figure_pictures_idx);
+        if ((figure_pictures_idx & 1) == 0) {
             offset = 0;
         } else {
             offset = 0x200;
         }
-        offset += n * 0x38;
+        offset += figure_pictures_idx * 0x38;
         handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
         pictures = Segment_To_Far_Pointer(handle);
-        Set_Picture_Frame(pictures[dir], color);
-        work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
-        Draw_Picture_To_Bitmap(pictures[dir], work_picture_buf);
-        Set_Banner_Colors(a);
-        Add_Enchantment_Outline(b);
-        Apply_Picture_Effect(c);
-        Highlight_Mouse_Battle_Unit(i);
+        Set_Picture_Frame(pictures[facing], frame);
+        work_picture_buf = figure_pictures[battle_units[unit].figure_pictures_idx];
+        Draw_Picture_To_Bitmap(pictures[facing], work_picture_buf);
+        Set_Banner_Colors(owner);
+        Add_Enchantment_Outline(enchantment_outline);
+        Apply_Picture_Effect(picture_effect);
+        Highlight_Mouse_Battle_Unit(unit);
     }
-    work_picture_buf = saved;
+    work_picture_buf = saved_work_picture_buf;
 }
 /* Does nothing: a stub, called once as a combat ends. */
 void far FUN_D887C(void)

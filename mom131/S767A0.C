@@ -20,7 +20,7 @@ void far FUN_767A0(void)
 
     Set_Draw_To_Back_Page();
     Build_Combat_Draw_List();
-    FUN_D5A1B();
+    Draw_Combat_Map();
     Reset_Window();
     num_combat_effects = Count_Combat_Effects();
     Draw_Combat_Buttons();
@@ -191,7 +191,7 @@ void far FUN_76D57(void)
     int y;
 
     if (active_battle_unit != -1) {
-        FUN_D7E43(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
+        Draw_Figure_Picture_To_Bitmap(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
         Apply_Picture_Effect(battle_units[active_battle_unit].picture_effect);
         if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
             Outline_Bitmap(work_picture_buf, 1);
