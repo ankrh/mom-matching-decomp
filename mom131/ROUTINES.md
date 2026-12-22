@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1938 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1940 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -167,7 +167,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M45880.C`](#m45880c): 17 routines, 17 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
-- [`I060B0.C`](#i060b0c): 34 routines, 27 named
+- [`I060B0.C`](#i060b0c): 34 routines, 29 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 16 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 85 named
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power) and 51 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_619C5`](#fun_619c5), [`FUN_62084`](#fun_62084), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_I08875`](#fun_i08875) and 2 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_619C5`](#fun_619c5), [`FUN_62084`](#fun_62084), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1602,7 +1602,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
   `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
-  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_3D460`](#fun_3d460), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`FUN_I0765C`](#fun_i0765c), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name).
+  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_3D460`](#fun_3d460), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Item_Editor`](#run_item_editor).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5EC80`](#fun_5ec80), [`FUN_619C5`](#fun_619c5), [`FUN_62F3C`](#fun_62f3c), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12) and 8 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5EC80`](#fun_5ec80), [`FUN_619C5`](#fun_619c5), [`FUN_62F3C`](#fun_62f3c), [`FUN_6B110`](#fun_6b110) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 72 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2828,7 +2828,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls(void)`  
   WIZARDS.EXE 0x1FCFF, MAGIC.EXE 0x1E241, ITEMMAKE.EXE 0x24755; also in `I1DB90.C`  
   Calls [`Draw_Clipped_Line`](#draw_clipped_line), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Reset_Picture_Frame`](#reset_picture_frame), [`Reset_Window`](#reset_window), [`Select_Color_Block_0`](#select_color_block_0), [`Set_Control_Highlight`](#set_control_highlight) and 8 more.  
-  Called by [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_8C445`](#fun_8c445), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`FUN_8C445`](#fun_8c445), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`Run_Item_Editor`](#run_item_editor).
 - <a id="set_control_highlight"></a>**`Set_Control_Highlight`**: Draws control n highlighted (pressed) or not and does what highlighting it does: sets the variable of a radio button, list entry or set value area, picks a grid cell or sets a slider from the pointer, or edits a text entry.  
   `void far Set_Control_Highlight(int n, int highlighted)`  
   WIZARDS.EXE 0x21202, MAGIC.EXE 0x1F744, ITEMMAKE.EXE 0x25C58; also in `I1DB90.C`  
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200) and 78 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -10946,53 +10946,53 @@ The game's credits, which scroll up through a window of the main menu: their lin
   `void far Draw_Item_Editor(void)`  
   ITEMMAKE.EXE 0x676A  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Number`](#draw_number), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Far_Copy`](#far_copy), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up) and 2 more.  
-  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Run_Item_Editor`](#run_item_editor).
 - <a id="make_item_name"></a>**`Make_Item_Name`**: Makes the edited item's name from its type and chosen powers, as "+2 Sword of Flight" or "Staff of Fireball x3"; picture tells a Misc item's kind.  
   `char *far Make_Item_Name(int picture)`  
   ITEMMAKE.EXE 0x6E5D  
   Calls [`Far_String_Copy`](#far_string_copy), [`Near_Delete_Record`](#near_delete_record).  
-  Called by [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Run_Item_Editor`](#run_item_editor).
 - <a id="calculate_item_cost"></a>**`Calculate_Item_Cost`**: Returns the edited item's cost in mana: its type's base cost plus each chosen power's, an embedded spell's being 20 times its casting cost per charge.  
   `int far Calculate_Item_Cost(void)`  
   ITEMMAKE.EXE 0x7201  
-  Called by [`FUN_I0765C`](#fun_i0765c), [`Load_Edited_Item`](#load_edited_item).
+  Called by [`Load_Edited_Item`](#load_edited_item), [`Run_Item_Editor`](#run_item_editor).
 - <a id="list_embeddable_spells"></a>**`List_Embeddable_Spells`**: Lists in embeddable_spells the spells, of all six realms' 40 each, that may be embedded in an item, and counts them in num_embeddable_spells.  
   `void far List_Embeddable_Spells(void)`  
   ITEMMAKE.EXE 0x72FE  
-  Called by [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Run_Item_Editor`](#run_item_editor).
 - <a id="add_item_editor_controls"></a>**`Add_Item_Editor_Controls`**: Sets up the item editor's controls: the name field, the ten item type buttons (the edited type's lit), Done, the picture and item arrows, the scroll arrows and a click area per power.  
   `void far Add_Item_Editor_Controls(void)`  
   ITEMMAKE.EXE 0x7364  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color).  
-  Called by [`FUN_I0765C`](#fun_i0765c).
-- <a id="fun_i0765c"></a>**`FUN_I0765C`**: Runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.  
-  `int far FUN_I0765C(void)`  
+  Called by [`Run_Item_Editor`](#run_item_editor).
+- <a id="run_item_editor"></a>**`Run_Item_Editor`**: Runs the item editor over the 250 items: steps between items and pictures, switches item type, toggles powers (one per group, at most four, a spell via Choose_Spell_To_Embed), keeps the cost current, and returns it once Done is clicked.  
+  `int far Run_Item_Editor(void)`  
   ITEMMAKE.EXE 0x765C  
-  Calls [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Calculate_Item_Cost`](#calculate_item_cost), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`FUN_I08875`](#fun_i08875), [`Get_Input`](#get_input), [`List_Embeddable_Spells`](#list_embeddable_spells), [`List_Item_Powers`](#list_item_powers), [`Load_Edited_Item`](#load_edited_item), [`Make_Item_Name`](#make_item_name), [`Near_Delete_Record`](#near_delete_record), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 4 more.
+  Calls [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Calculate_Item_Cost`](#calculate_item_cost), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Draw_Controls`](#draw_controls), [`Draw_Item_Editor`](#draw_item_editor), [`Get_Input`](#get_input), [`List_Embeddable_Spells`](#list_embeddable_spells), [`List_Item_Powers`](#list_item_powers), [`Load_Edited_Item`](#load_edited_item), [`Make_Item_Name`](#make_item_name), [`Near_Delete_Record`](#near_delete_record), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 4 more.
 - <a id="store_edited_item"></a>**`Store_Edited_Item`**: Writes the editor's item back into its item_data record: name, picture, type and slot, cost, the bonuses and other chosen powers, spell books needed and whether it is an artifact.  
   `void far Store_Edited_Item(void)`  
   ITEMMAKE.EXE 0x7E0F  
   Calls [`Far_Clear`](#far_clear), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Run_Item_Editor`](#run_item_editor).
 - <a id="load_edited_item"></a>**`Load_Edited_Item`**: Loads item_data[cur_item] into the editor: its type, picture and name, its bonuses and powers as chosen_powers, the listed powers marked chosen, and its cost.  
   `void far Load_Edited_Item(void)`  
   ITEMMAKE.EXE 0x8202  
   Calls [`Calculate_Item_Cost`](#calculate_item_cost), [`Far_String_Copy`](#far_string_copy), [`List_Item_Powers`](#list_item_powers).  
-  Called by [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Run_Item_Editor`](#run_item_editor).
 - <a id="list_item_powers"></a>**`List_Item_Powers`**: Lists in listed_powers the item powers the edited item's type allows: the bonuses (0-32) in columns 0 and 1, a -1 gap between groups, the other powers in column 2; returns how many.  
   `int far List_Item_Powers(void)`  
   ITEMMAKE.EXE 0x84D9  
-  Called by [`FUN_I0765C`](#fun_i0765c), [`Load_Edited_Item`](#load_edited_item).
+  Called by [`Load_Edited_Item`](#load_edited_item), [`Run_Item_Editor`](#run_item_editor).
 - <a id="draw_embed_spell_list"></a>**`Draw_Embed_Spell_List`**: Draws the item editor's spell list for an embedded spell, over the dimmed editor: up to 26 spell names in two columns of 13 from first_spell_entry on, and the Charges box beside the chosen entry, chosen_spell_entry.  
   `void far Draw_Embed_Spell_List(void)`  
   ITEMMAKE.EXE 0x8635  
   Calls [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_I08875`](#fun_i08875).
-- <a id="fun_i08875"></a>**`FUN_I08875`**: Runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).  
-  `char far FUN_I08875(void)`  
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed).
+- <a id="choose_spell_to_embed"></a>**`Choose_Spell_To_Embed`**: Runs the spell list for embedding a spell in the edited item: pages through the spells 26 at a time, sets the item's spell and then, from the four Charges buttons, its charges (1-4).  
+  `unsigned char far Choose_Spell_To_Embed(void)`  
   ITEMMAKE.EXE 0x8875  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_I0765C`](#fun_i0765c).
+  Called by [`Run_Item_Editor`](#run_item_editor).
 - <a id="add_premade_item"></a>**`Add_Premade_Item`**: Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the scratch record item_data[132] and adds a copy of it to the item list with Add_Item.  
   `void far Add_Premade_Item(register int premade_item)`  
   ITEMMAKE.EXE 0x8BCC  
@@ -11040,7 +11040,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - <a id="fun_i09207"></a>**`FUN_I09207`**: Does nothing; nothing in ITEMMAKE.EXE calls it.  
   `void far FUN_I09207(void)`  
   ITEMMAKE.EXE 0x9207
-- <a id="fun_i0920c"></a>**`FUN_I0920C`**: Calls Get_Input.  
+- <a id="fun_i0920c"></a>**`FUN_I0920C`**: Reads one input and throws it away; nothing in ITEMMAKE.EXE calls it.  
   `void far FUN_I0920C(void)`  
   ITEMMAKE.EXE 0x920C  
   Calls [`Get_Input`](#get_input).

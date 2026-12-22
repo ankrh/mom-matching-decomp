@@ -535,8 +535,8 @@
   },
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "Load_Spell_List_Pictures", "Init_Item_Editor", "Draw_Item_Editor", "Make_Item_Name", "Calculate_Item_Cost",
-      "List_Embeddable_Spells", "Add_Item_Editor_Controls", "FUN_I0765C", "Store_Edited_Item", "Load_Edited_Item", "List_Item_Powers",
-      "Draw_Embed_Spell_List", "FUN_I08875", "Add_Premade_Item", "Add_Item", "Choose_Random_Premade_Item", "Delete_Item",
+      "List_Embeddable_Spells", "Add_Item_Editor_Controls", "Run_Item_Editor", "Store_Edited_Item", "Load_Edited_Item", "List_Item_Powers",
+      "Draw_Embed_Spell_List", "Choose_Spell_To_Embed", "Add_Premade_Item", "Add_Item", "Choose_Random_Premade_Item", "Delete_Item",
       "Play_Button_Click_Sound", "Play_Warning_Sound", "Play_Button_Click_Sound_2", "Show_Back_Page", "Fade_Out_4_Steps", "Fade_In_4_Steps", "Load_Item_Editor_Sounds",
       "Step_Item_Glow", "Draw_Glowing_Item_Picture", "FUN_I09202", "FUN_I09207", "FUN_I0920C", "Load_Game_Settings",
       "Default_Game_Settings", "FUN_071F5", "FUN_071FA"],

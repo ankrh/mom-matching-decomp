@@ -221,7 +221,7 @@ void far main(void)
         Load_Edited_Item();
         Store_Edited_Item();
     }
-    FUN_I0765C();
+    Run_Item_Editor();
     handle = DOS_Open_File("ITEMDATA.LBX", "r+");
     DOS_Seek_File(handle, 0x224L, 0);
     DOS_Write_File(item_data, 0x38, 0xfa, handle);
@@ -555,27 +555,29 @@ void far Add_Item_Editor_Controls(void)
 }
 
 /*
- * Runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one
- * per group, at most four, a spell via the spell-choice screen), keeps the name and cost current,
- * and returns the cost.
+ * Runs the item editor over the 250 items: steps between items and pictures, switches item type,
+ * toggles powers (one per group, at most four, a spell via Choose_Spell_To_Embed), keeps the cost current, and
+ * returns it once Done is clicked.
  */
-int far FUN_I0765C(void)
+int far Run_Item_Editor(void)
 {
-    int i, group, input, done, edited, toggled, value, category, offset, unused;
-    struct range_array { struct { int first, count; } r[10]; } ranges;
+    int i, group, input, done, name_edited, removed, value, item_type, scroll, unused;   /* value: a counter, the type bit or the chosen spell */
+    struct range_array { struct { int first, count; } r[10]; } picture_ranges;   /* by item type */
     register int j;
-    ranges = *(struct range_array *)item_picture_ranges;
+    picture_ranges = *(struct range_array *)item_picture_ranges;
     third_column_scroll = 0;
     first_spell_entry = 0;
     cur_item = 0;
     unused = 0;
-    edited = 1;
+    /* set here and never cleared, so the name is never made from the powers: the editor keeps
+       the names the items have */
+    name_edited = 1;
     for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
     List_Item_Powers();
     Load_Edited_Item();
     value = itemmake_item_type_bit;
-    category = 0;
-    while (value > 1) { category++; value = value >> 1; }
+    item_type = 0;
+    while (value > 1) { item_type++; value = value >> 1; }
     Set_Redraw_Routine(Draw_Item_Editor, 2);
     itemmake_screen_transition = 3;
     done = 0;
@@ -592,14 +594,21 @@ int far FUN_I0765C(void)
             cur_item++;
             Load_Edited_Item();
         }
+        /* the first two columns' click areas, then the third's 12, which stand for the powers
+           shown from third_column_scroll on */
         for (i = 0; column_lengths[0] + column_lengths[1] + 12 > i; i++) {
-            if (column_lengths[0] + column_lengths[1] <= i) offset = third_column_scroll; else offset = 0;
+            if (column_lengths[0] + column_lengths[1] <= i) scroll = third_column_scroll; else scroll = 0;
             if (power_fields[i] == input) {
-                if (item_power_records[listed_powers[i + offset]].group != 9) {
-                    group = item_power_records[listed_powers[i + offset]].group;
+                /* unchoose the other powers of its group; group 9's do not exclude each other */
+                if (item_power_records[listed_powers[i + scroll]].group != 9) {
+                    group = item_power_records[listed_powers[i + scroll]].group;
+                    /* LATENT BUG: a gap's -1 reads item_power_records[-1], whose group is the near
+                       buffer's message text just before the table. It reads 0, the Attack bonuses'
+                       group, so the search only steps over one gap; were it another group's, the
+                       search would stop at a gap short of that group and leave two of it chosen. */
                     for (value = 0; item_power_records[listed_powers[value]].group != group; value++);
                     for (; item_power_records[listed_powers[value]].group == group; value++) {
-                        if (i + offset != value) {
+                        if (i + scroll != value) {
                             if (listed_power_selected[value] > 0) {
                                 num_chosen_powers--;
                                 for (j = 0; j < 4; j++) {
@@ -614,29 +623,35 @@ int far FUN_I0765C(void)
                         }
                     }
                 }
+                /* a chosen power clicked again is removed */
                 for (j = 0; j < 4; j++) {
-                    if (chosen_powers[j] == listed_powers[i + offset]) {
-                        item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[i + offset]].power_bit;
+                    if (chosen_powers[j] == listed_powers[i + scroll]) {
+                        /* BUG: removing the embedded spell leaves the item's spell and charges, so
+                           the item is saved with them and shows the spell chosen again when it is
+                           next loaded */
+                        item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[i + scroll]].power_bit;
                         Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                         chosen_powers[3] = -2;
                         num_chosen_powers--;
-                        value = 1 - listed_power_selected[i + offset];
-                        listed_power_selected[i + offset] = value;
-                        toggled = 1;
+                        value = 1 - listed_power_selected[i + scroll];
+                        listed_power_selected[i + scroll] = value;
+                        removed = 1;
                     }
                 }
                 if (num_chosen_powers == 4)
                     Show_Warning("Only four powers may be enchanted into an item");
-                else if (toggled != 1) {
-                    if (listed_powers[i + offset] == 65) {
+                /* BUG: removed is read before it is first set: on the editor's first power click,
+                   whatever the stack holds there decides, and a 1 leaves the power unchosen */
+                else if (removed != 1) {
+                    if (listed_powers[i + scroll] == 65) {
                         List_Embeddable_Spells();
-                        value = (unsigned char)FUN_I08875();
+                        value = Choose_Spell_To_Embed();
                         if (value > 0) {
                             item_data[cur_item].spell = value;
                             spell_embedded = 1;
-                            chosen_powers[num_chosen_powers] = listed_powers[i + offset];
+                            chosen_powers[num_chosen_powers] = listed_powers[i + scroll];
                             num_chosen_powers++;
-                            listed_power_selected[i + offset] = 1 - listed_power_selected[i + offset];
+                            listed_power_selected[i + scroll] = 1 - listed_power_selected[i + scroll];
                         } else {
                             item_data[cur_item].charges = 0;
                             item_data[cur_item].spell = 0;
@@ -644,26 +659,29 @@ int far FUN_I0765C(void)
                         }
                         Set_Redraw_Routine(Draw_Item_Editor, 2);
                     } else {
-                        chosen_powers[num_chosen_powers] = listed_powers[i + offset];
+                        chosen_powers[num_chosen_powers] = listed_powers[i + scroll];
                         num_chosen_powers++;
-                        listed_power_selected[i + offset] = 1 - listed_power_selected[i + offset];
+                        listed_power_selected[i + scroll] = 1 - listed_power_selected[i + scroll];
                     }
                 }
-                toggled = 0;
-                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+                removed = 0;
+                /* strcpy is called with a third argument, 0, which the bytes push */
+                if (name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
             }
         }
+        /* a new item type: its first picture, its powers listed, the chosen powers it allows kept */
         for (i = 0; i < 10; i++) {
             if (type_buttons[i] == input) {
                 itemmake_item_type_bit = 1 << i;
                 value = itemmake_item_type_bit;
-                category = 0;
-                while (value > 1) { category++; value = value >> 1; }
-                item_picture = ranges.r[category].first;
+                item_type = 0;
+                while (value > 1) { item_type++; value = value >> 1; }
+                item_picture = picture_ranges.r[item_type].first;
                 item_data[cur_item].picture = item_picture;
                 List_Item_Powers();
                 third_column_scroll = 0;
+                /* a chosen power still listed is marked by adding 100 */
                 for (value = 0; column_lengths[0] + column_lengths[1] + column_lengths[2] > value; value++) {
                     listed_power_selected[value] = 0;
                     for (j = 0; j < 4; j++) {
@@ -673,6 +691,7 @@ int far FUN_I0765C(void)
                         }
                     }
                 }
+                /* BUG: an embedded spell dropped here keeps the item's spell and charges too */
                 for (j = 0; j < 4; j++) {
                     if (chosen_powers[j] < 100) {
                         if (chosen_powers[j] > -1) {
@@ -686,25 +705,26 @@ int far FUN_I0765C(void)
                         chosen_powers[j] -= 100;
                     }
                 }
-                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+                if (name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
                 break;
             }
         }
-        if (input == name_field) edited = 1;
+        if (input == name_field) name_edited = 1;
         if (input == scroll_up_button && third_column_scroll > 0) third_column_scroll--;
         if (input == scroll_down_button && third_column_scroll + 12 < column_lengths[2]) third_column_scroll++;
+        /* the picture arrows cycle through the item type's pictures; a Misc item's name follows its picture */
         if (input == prev_picture_button) {
             item_picture--;
-            if (ranges.r[category].first > item_picture)
-                item_picture = item_picture + ranges.r[category].count;
-            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+            if (picture_ranges.r[item_type].first > item_picture)
+                item_picture = item_picture + picture_ranges.r[item_type].count;
+            if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
-            if (ranges.r[category].first + ranges.r[category].count == item_picture)
-                item_picture = ranges.r[category].first;
-            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
+            if (picture_ranges.r[item_type].first + picture_ranges.r[item_type].count == item_picture)
+                item_picture = picture_ranges.r[item_type].first;
+            if (itemmake_item_type_bit == 64 && name_edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
         Add_Item_Editor_Controls();
         Store_Edited_Item();
@@ -882,7 +902,7 @@ void far Draw_Embed_Spell_List(void)
         Draw_String(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, spell_name);
     }
     /* the Charges box goes in the other column, level with the chosen spell (row 1 for row 0,
-       as FUN_I08875 puts its buttons) */
+       as Choose_Spell_To_Embed puts its buttons) */
     if (chosen_spell_entry >= 0) {
         if (chosen_spell_entry > 12) {
             row = chosen_spell_entry - 13;
@@ -899,15 +919,15 @@ void far Draw_Embed_Spell_List(void)
 }
 
 /*
- * Runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the
- * current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the
- * chosen spell (0 on cancel).
+ * Runs the spell list for embedding a spell in the edited item: pages through the spells 26 at a
+ * time, sets the item's spell and then, from the four Charges buttons, its charges (1-4). Returns
+ * the spell, a SPELLDAT.LBX index, or 0 if cancelled.
  */
-char far FUN_I08875(void)
+unsigned char far Choose_Spell_To_Embed(void)
 {
-    int result, input, done, cancel, j, x, y, up, down;
-    int fields[26];
-    register int i;
+    int spell, input, done, cancel_field, j, x, y, prev_page_field, next_page_field;
+    int spell_fields[26];   /* by entry on the page; then the four Charges buttons */
+    register int entry;
     x = 28;
     y = 12;
     Load_Picture_Base_Palette(spell_list_picture);
@@ -915,38 +935,45 @@ char far FUN_I08875(void)
     chosen_spell_entry = -1;
     Clear_Controls();
     Set_Redraw_Routine(Draw_Embed_Spell_List, 2);
-    cancel = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
-    up = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
-    down = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
-    for (i = 0; i < 26; i++) fields[i] = -1000;
+    cancel_field = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
+    prev_page_field = Add_Click_Area(42, 16, 57, 31, (char *)-1, -1);
+    next_page_field = Add_Click_Area(286, 16, 301, 31, (char *)-1, -1);
+    for (entry = 0; entry < 26; entry++) spell_fields[entry] = -1000;
     Set_Font_Style_Shadow_Down(3, 15);
-    for (i = 0; i + first_spell_entry < num_embeddable_spells && i < 26; i++)
-        fields[i] = Add_Click_Area(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
+    /* BUG: the click areas are laid out once, for the page shown first, and not again when the
+       page turns: on a shorter page an empty row still embeds the stale byte past the list, and
+       rows the first page lacked cannot be clicked */
+    for (entry = 0; entry + first_spell_entry < num_embeddable_spells && entry < 26; entry++)
+        spell_fields[entry] = Add_Click_Area(x + entry / 13 * 140 + 18, y + entry % 13 * 10 + 17, x + entry / 13 * 140 + 123, y + entry % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        if (input == up && first_spell_entry > 0) first_spell_entry -= 26;
-        if (input == down && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
-        if (input == cancel) {
-            result = 0;
+        if (input == prev_page_field && first_spell_entry > 0) first_spell_entry -= 26;
+        /* BUG: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33
+           are left the last 1 to 7 spells cannot be reached */
+        if (input == next_page_field && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
+        if (input == cancel_field) {
+            spell = 0;
             done = 1;
         }
-        for (i = 0; i < 26; i++) {
-            if (fields[i] == input) {
-                result = ((unsigned char *)embeddable_spells)[i];
-                chosen_spell_entry = i;
-                item_data[cur_item].spell = ((unsigned char *)embeddable_spells)[i + first_spell_entry];
-                result = ((unsigned char *)embeddable_spells)[i + first_spell_entry];
+        for (entry = 0; entry < 26; entry++) {
+            if (spell_fields[entry] == input) {
+                spell = ((unsigned char *)embeddable_spells)[entry];   /* overwritten at once */
+                chosen_spell_entry = entry;
+                item_data[cur_item].spell = ((unsigned char *)embeddable_spells)[entry + first_spell_entry];
+                spell = ((unsigned char *)embeddable_spells)[entry + first_spell_entry];
                 item_data[cur_item].charges = 0;
                 Clear_Controls();
-                if (i > 12) done = 1; else done = 0;
-                if (i == 0) i = 1;
+                /* done serves here as the spell's column, 1 the right one, and entry as its row:
+                   the Charges buttons go in the other column, level with it, row 1 for row 0 */
+                if (entry > 12) done = 1; else done = 0;
+                if (entry == 0) entry = 1;
                 for (j = 0; j < 4; j++)
-                    fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
+                    spell_fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + entry % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
                 while (item_data[cur_item].charges == 0) {
                     input = Get_Input();
                     for (j = 0; j < 4; j++)
-                        if (fields[j] == input) item_data[cur_item].charges = j + 1;
+                        if (spell_fields[j] == input) item_data[cur_item].charges = j + 1;
                     if (item_data[cur_item].charges == 0) {
                         Set_Draw_To_Back_Page();
                         Draw_Embed_Spell_List();
@@ -963,7 +990,7 @@ char far FUN_I08875(void)
             Show_Back_Page();
         }
     }
-    return result;
+    return spell;
 }
 
 /* Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the
@@ -1162,11 +1189,11 @@ void far FUN_I09207(void)
 {
 }
 
-/* Calls Get_Input. */
+/* Reads one input and throws it away; nothing in ITEMMAKE.EXE calls it. */
 void far FUN_I0920C(void)
 {
     Get_Input();
-    return;
+    return;   /* compiles to a jump to the epilogue, which the bytes have */
 }
 
 /* Loads the game settings and save slots from MAGIC.SET, or, if there is none, sets them to their

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (98)
+## Bugs (103)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -102,8 +102,13 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: every case but Nature's tests the Nature spell in the summon's place (Basilisk, for Life Path Finding) instead of the summon: it is not made learnable when the wizard may learn or knows that Nature spell, and a known summon can become merely learnable again
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
+- [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: removing the embedded spell leaves the item's spell and charges, so the item is saved with them and shows the spell chosen again when it is next loaded
+- [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: removed is read before it is first set: on the editor's first power click, whatever the stack holds there decides, and a 1 leaves the power unchosen
+- [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: an embedded spell dropped here keeps the item's spell and charges too
+- [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
+- [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (31)
+## Latent bugs (32)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -136,3 +141,4 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash.
 - [`Load_Wall_Rise_Pictures`](ROUTINES.md#load_wall_rise_pictures) in `SF2710.C`: as for Wall of Fire, the 14th frame goes into hit_pictures[0]
 - [`Add_Tundra_Desert_And_Swamp`](ROUTINES.md#add_tundra_desert_and_swamp) in `M364B0.C`: y is 11-30, so this test of rows 35-45 (the map ends at row 39) is never true; it would act only if y could reach row 35.
+- [`Run_Item_Editor`](ROUTINES.md#run_item_editor) in `I060B0.C`: a gap's -1 reads item_power_records[-1], whose group is the near buffer's message text just before the table. It reads 0, the Attack bonuses' group, so the search only steps over one gap; were it another group's, the search would stop at a gap short of that group and leave two of it chosen.
