@@ -839,7 +839,7 @@ _Copy_Bitmap_Part ENDP
 ; Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a
 ; transparent pixel of src.
 ; Game logic (no hardware). Swaps the first and last columns of bitmap ([bp+6], a segment), its
-; second and second last, and so on; with an odd width the middle column stays. FUN_56668
+; second and second last, and so on; with an odd width the middle column stays. Draw_Alchemy_Panel
 ; calls it to turn the alchemy picture round for converting mana to gold.
 ;
 ; Game logic (no hardware). Takes the same arguments as FUN_1735A: dst ([bp+8]) and src

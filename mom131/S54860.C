@@ -1,17 +1,10 @@
 /*
  * FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input
  *   (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact.
- * FUN_54EF3 draws the magic screen, including power allocations, spells and wizard relations.
- * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
- *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
- *   and the "More..." area more_control (-1000 unless show_more is 1).
  * List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen.
  * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
  * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
  *   loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
- * FUN_56668 draws an animated gold/power panel: steps the frame counter alchemy_frame, picks the reserve
- *   (f_356 or f_25C by alchemy_gold_to_mana), prints the amount scaled by alchemy_slider (capped at 999) as GP and PP.
- * FUN_569CB sets up the alchemy panel's slider, buttons and click areas.
  */
 #include "MOM.H"
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
@@ -97,7 +90,7 @@ void far FUN_54860(void)
     prev_mana_slider = mana_slider;
     Compute_Wizards_Power();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_54EF3, 1);
+    Set_Redraw_Routine(Draw_Magic_Screen, 1);
     first_shown_enchantment = 0;
     List_Active_Enchantments();
     show_more = 0;
@@ -111,7 +104,7 @@ void far FUN_54860(void)
     while (quit == 0) {
         Mark_Time();
         Clear_Controls_After(hk_dest);
-        FUN_55E9C();
+        Add_Magic_Screen_Controls();
         hk_x = Add_Hotkey("X");
         hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
@@ -125,7 +118,7 @@ void far FUN_54860(void)
         }
         if (input == hk_dest) {
             FUN_CF622("Write it up, give me a save game.");
-            Set_Redraw_Routine(FUN_54EF3, 1);
+            Set_Redraw_Routine(Draw_Magic_Screen, 1);
             Clear_Help_Regions();
             FUN_7B2EC();
             redraw = 1;
@@ -163,7 +156,7 @@ void far FUN_54860(void)
                     show_more = 0;
                     if (num_active_enchantments > 18) show_more = 1;
                 }
-                Set_Redraw_Routine(FUN_54EF3, 1);
+                Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
                 FUN_7B2EC();
                 redraw = 1;
@@ -177,7 +170,7 @@ void far FUN_54860(void)
         if (input == alchemy_control) {
             FUN_071FF();
             FUN_56437(0x50, 0x3c);
-            Set_Redraw_Routine(FUN_54EF3, 1);
+            Set_Redraw_Routine(Draw_Magic_Screen, 1);
             FUN_561EE();
             List_Active_Enchantments();
             redraw = 1;
@@ -206,7 +199,7 @@ void far FUN_54860(void)
                 FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
                 FUN_561EE();
                 List_Active_Enchantments();
-                Set_Redraw_Routine(FUN_54EF3, 1);
+                Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
                 FUN_7B2EC();
                 Clear_Controls();
@@ -237,7 +230,7 @@ void far FUN_54860(void)
             redraw = 1;
         }
         if (quit == 0 && redraw == 0) {
-            FUN_54EF3();
+            Draw_Magic_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -250,37 +243,39 @@ void far FUN_54860(void)
     if (quit == 2) cur_screen = 15;
 }
 
-void far FUN_54EF3(void)
+/* Draws the magic screen: first keeps the power distribution at 100% after a slider moved (a locked
+   staff stays, the others make up the difference), then the staves, incomes, wizards and enchantments. */
+void far Draw_Magic_Screen(void)
 {
     register int delta;
     register int i;
     int half;
-    int a, b, c, d, e;
-    char buffer[6];
-    char colors[5];
-    int j, k, x, y;
+    int mana_points, skill_points, research_points, other, relation;
+    char font_colors[6];
+    char banner_colors[5];
+    int column, treaty, treaty_x, treaty_y;
 
-    colors[0] = 0xac;
-    colors[1] = 0xd8;
-    colors[2] = 0x7b;
-    colors[3] = 0xc9;
-    colors[4] = 0xd3;
+    banner_colors[0] = 0xac;
+    banner_colors[1] = 0xd8;
+    banner_colors[2] = 0x7b;
+    banner_colors[3] = 0xc9;
+    banner_colors[4] = 0xd3;
     for (i = 0; i < 4; i++) {
         help_regions[i].help_entry = 0x106;
         help_regions[i + 10].help_entry = -1;
         help_regions[i + 43].help_entry = -1;
     }
-    j = 0;
+    column = 0;
     for (i = 1; i < num_players; i++) {
-        help_regions[j].help_entry = 0x107;
-        help_regions[j + 10].help_entry = -1;
+        help_regions[column].help_entry = 0x107;
+        help_regions[column + 10].help_entry = -1;
         if (wizard_fortresses[i].active == 1)
-            help_regions[j].help_entry = 0x106;
+            help_regions[column].help_entry = 0x106;
         if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1) {
-            help_regions[j].help_entry = -1;
-            help_regions[j + 10].help_entry = 0x10f;
+            help_regions[column].help_entry = -1;
+            help_regions[column + 10].help_entry = 0x10f;
         }
-        j++;
+        column++;
     }
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, magic_background_picture);
@@ -395,21 +390,21 @@ void far FUN_54EF3(void)
     wizard_records[0].mana_percent = mana_slider * 2;
     wizard_records[0].research_percent = research_slider * 2;
     wizard_records[0].skill_percent = skill_slider * 2;
-    Mana_Research_Skill_Income(&a, &c, &b, 0);
+    Mana_Research_Skill_Income(&mana_points, &research_points, &skill_points, 0);
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
     Set_Text_Shadow_Color(0x13);
     Set_Text_Background_Color(0xb9);
-    itoa(a, text_buf, 10);
+    itoa(mana_points, text_buf, 10);
     strcat(text_buf, " MP");
     Draw_String_Right(0x36, 0xa0, text_buf);
     if (wizard_records[human_player].researching_spell == 0)
         Draw_String(0x43, 0xa0, "No Spell");
     else {
-        itoa(c, text_buf, 10);
+        itoa(research_points, text_buf, 10);
         strcat(text_buf, " RP");
         Draw_String_Right(0x65, 0xa0, text_buf);
     }
-    itoa(b, text_buf, 10);
+    itoa(skill_points, text_buf, 10);
     strcat(text_buf, " SP");
     Draw_String_Right(0x94, 0xa0, text_buf);
     Set_Font_Style_Shadow_Down(1, 3, 0, 0);
@@ -449,10 +444,10 @@ void far FUN_54EF3(void)
     Set_Text_Shadow_Color(0);
     for (i = 0; i < 4; i++)
         Draw_Picture(i * 0x4d + 0x18, 4, wizard_gem_picture);
-    x = 0x44;
-    for (i = 0; i < opponent_wizards[4]; i++) {
-        y = 2;
-        ((void (far *)())Set_Font)(0, 3, 0, 0);
+    treaty_x = 0x44;
+    for (i = 0; i < num_opponent_wizards; i++) {
+        treaty_y = 2;
+        Set_Font(0, 3, 0, 0);
         Set_Text_Background_Color(0xe4);
         switch (opponent_wizards[i]) {
         case -2:
@@ -463,55 +458,55 @@ void far FUN_54EF3(void)
             break;
         default:
             Draw_Picture(i * 0x4d + 0x18, 4, wizard_portrait_pictures[i]);
-            e = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
-            Draw_String_Centered(i * 0x4d + 0x2d, 0x35, relation_treaty_names[e]);
-            k = wizard_records[opponent_wizards[i]].treaty[human_player];
-            if (k > 0) {
-                if (k > 2) k = 3;
-                k--;
-                Draw_Picture(x, y, treaty_pictures[wizard_records[human_player].banner * 3 + k]);
+            relation = (wizard_records[opponent_wizards[i]].relations[human_player] + 100) / 20;
+            Draw_String_Centered(i * 0x4d + 0x2d, 0x35, relation_treaty_names[relation]);
+            treaty = wizard_records[opponent_wizards[i]].treaty[human_player];
+            if (treaty > 0) {
+                if (treaty > 2) treaty = 3;
+                treaty--;
+                Draw_Picture(treaty_x, treaty_y, treaty_pictures[wizard_records[human_player].banner * 3 + treaty]);
                 help_regions[i + 43].help_entry = 0x2f4;
-                y += 12;
+                treaty_y += 12;
             }
-            for (d = 0; d < opponent_wizards[4]; d++) {
-                if (d != i && opponent_wizards[d] > -1) {
-                    k = wizard_records[opponent_wizards[i]].treaty[opponent_wizards[d]];
-                    if (k > 0) {
-                        if (k > 2) k = 3;
-                        k--;
-                        Draw_Picture(x, y, treaty_pictures[wizard_records[opponent_wizards[d]].banner * 3 + k]);
+            for (other = 0; other < num_opponent_wizards; other++) {
+                if (other != i && opponent_wizards[other] > -1) {
+                    treaty = wizard_records[opponent_wizards[i]].treaty[opponent_wizards[other]];
+                    if (treaty > 0) {
+                        if (treaty > 2) treaty = 3;
+                        treaty--;
+                        Draw_Picture(treaty_x, treaty_y, treaty_pictures[wizard_records[opponent_wizards[other]].banner * 3 + treaty]);
                         help_regions[i + 43].help_entry = 0x2f4;
-                        y += 12;
+                        treaty_y += 12;
                     }
                 }
             }
+            /* Detect Magic shows what each wizard is casting */
             if (wizard_records[human_player].enchantments[22]) {
-                buffer[0] = 0xb6;
-                buffer[1] = 0xb1;
-                Set_Font_Colors(0, buffer);
+                font_colors[0] = 0xb6;
+                font_colors[1] = 0xb1;
+                Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Outline(0, 15, 0, 0);
                 Set_Text_Background_Color(0xb6);
                 Set_Text_Shadow_Color(1);
                 Draw_Far_String_Centered(i * 0x4d + 0x2d, 4,
                     &spell_data[wizard_records[opponent_wizards[i]].casting_spell]);
             }
-            goto next_column;
+            break;
         }
-next_column:
-        x += 0x4d;
+        treaty_x += 0x4d;
     }
     help_regions[9].help_entry = 0x10e;
     if (num_active_enchantments > 0) help_regions[9].help_entry = -1;
     if (num_active_enchantments < 10) {
         for (i = 0; i < num_active_enchantments; i++) {
             help_regions[i + 16].help_entry = -1;
-            buffer[0] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            buffer[1] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            buffer[2] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            buffer[3] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            buffer[4] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-            Set_Font_Colors(2, buffer);
+            font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+            Set_Font_Colors(2, font_colors);
             Set_Font_Style_Shadow_Down(2, 15, 0, 0);
             Set_Text_Shadow_Color(0x13);
             Set_Text_Background_Color(0xb9);
@@ -522,13 +517,13 @@ next_column:
         for (i = 0; i < 18; i++) help_regions[i + 25].help_entry = -1;
         for (i = 0; i < num_enchantment_controls; i++) {
             if (active_enchantment_spells[i + first_shown_enchantment] > 0) {
-                buffer[0] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                buffer[1] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                buffer[2] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                buffer[3] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                buffer[4] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                buffer[5] = colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
-                Set_Font_Colors(0, buffer);
+                font_colors[0] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[1] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[2] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[3] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[4] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                font_colors[5] = banner_colors[wizard_records[active_enchantment_owners[i + first_shown_enchantment]].banner];
+                Set_Font_Colors(0, font_colors);
                 Set_Font_Style_Shadow_Down(0, 15, 0, 0);
                 Set_Text_Shadow_Color(0x13);
                 Set_Text_Background_Color(0xb9);
@@ -538,17 +533,20 @@ next_column:
             }
         }
     }
-    ((void (far *)())Set_Font)(0, 13, 0, 0);
+    Set_Font(0, 13, 0, 0);
     Set_Text_Background_Color(0xb9);
     if (show_more == 1) Draw_String(0x11e, 0xa3, "More...");
 }
 
-void far FUN_55E9C(void)
+/* Adds the magic screen's controls: the mana, research and skill staff sliders and their lock areas, OK
+   and Alchemy, each wizard's portrait, each enchantment listed (two columns of up to 18 from 10 on), "More...". */
+void far Add_Magic_Screen_Controls(void)
 {
     register int i;
     register int x;
     int y;
 
+    /* "PWR" + 2 is "R" and "RVL" + 3 is "": the data holds no string of their own for them */
     Add_Slider_Control(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
     Add_Slider_Control(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
     Add_Slider_Control(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
@@ -657,7 +655,7 @@ void far FUN_56437(int x, int y)
     alchemy_amount = 0;
     alchemy_slider = 3;
     Clear_Help_Regions();
-    Set_Redraw_Routine(FUN_56668, 1);
+    Set_Redraw_Routine(Draw_Alchemy_Panel, 1);
     FUN_7B41E();
     alchemy_picture_buf = Allocate_First_Space_Block(screen_space, 0x28);
     alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
@@ -680,7 +678,7 @@ void far FUN_56437(int x, int y)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        FUN_569CB();
+        Add_Alchemy_Panel_Controls();
         hk_esc = Add_Hotkey("\033");
         input = FUN_1FC38();
         if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
@@ -704,7 +702,7 @@ void far FUN_56437(int x, int y)
         }
         if (!done) {
             Restore_Back_Page_From_Page_2();
-            FUN_56668();
+            Draw_Alchemy_Panel();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }
@@ -714,20 +712,22 @@ void far FUN_56437(int x, int y)
     Clear_Help_Regions();
 }
 
-void far FUN_56668(void)
+/* Draws the alchemy panel: the gold or mana the slider gives (its share of all the wizard has, at most
+   999), what it turns into, and the bar flowing the conversion's way, one frame further on each call. */
+void far Draw_Alchemy_Panel(void)
 {
-    char buffer[6];
-    long scale;
+    char font_colors[6];
+    long divisor;  /* the slider's 50 steps give all the gold or mana, or 999 when that is more */
 
-    buffer[0] = 0xc0;
-    buffer[1] = 0xb3;
+    font_colors[0] = 0xc0;
+    font_colors[1] = 0xb3;
     Set_Draw_To_Back_Page();
     if (alchemy_gold_to_mana == 1)
         alchemy_frame = (alchemy_frame + 1) % 8;
     else
         alchemy_frame = (alchemy_frame + 7) % 8;
     Draw_Picture(alchemy_x - 5, alchemy_y, alchemy_panel_picture);
-    Set_Font_Colors(1, buffer);
+    Set_Font_Colors(1, font_colors);
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Shadow_Down(3, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
@@ -744,19 +744,19 @@ void far FUN_56668(void)
     }
     Set_Font(1, 15, 0, 0);
     if (alchemy_gold_to_mana == 1) {
-        scale = 50;
-        if ((int)(wizard_records[0].gold * 50L / scale) > 999)
-            scale = (int)(wizard_records[0].gold * 50L / 999);
-        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].gold / scale);
+        divisor = 50;
+        if ((int)(wizard_records[0].gold * 50L / divisor) > 999)
+            divisor = (int)(wizard_records[0].gold * 50L / 999);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].gold / divisor);
         if (alchemy_amount > 999) alchemy_amount = 999;
         Draw_Number_Right(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount);
         Draw_String_Right(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
         Draw_Number_Right(alchemy_x + 0x82, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
     } else {
-        scale = 50;
-        if ((int)(wizard_records[0].mana * 50L / scale) > 999)
-            scale = (int)(wizard_records[0].mana * 50L / 999);
-        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].mana / scale);
+        divisor = 50;
+        if ((int)(wizard_records[0].mana * 50L / divisor) > 999)
+            divisor = (int)(wizard_records[0].mana * 50L / 999);
+        alchemy_amount = (int)((alchemy_slider - 3L) * wizard_records[0].mana / divisor);
         if (alchemy_amount > 999) alchemy_amount = 999;
         Draw_Number_Right(alchemy_x + 0x1c, alchemy_y + 0x1a, alchemy_amount / alchemy_ratio);
         Draw_String_Right(alchemy_x + 0x28, alchemy_y + 0x1a, "GP");
@@ -772,7 +772,10 @@ void far FUN_56668(void)
     Draw_Picture(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, alchemy_slider_picture);
 }
 
-void far FUN_569CB(void)
+/* Adds the alchemy panel's controls: its slider, Cancel, OK, the gold/mana direction button, the panel
+   and the whole screen around it (a click there cancels). "MAGIC" + 4 is "C", "RVL" + 3 is "": the data
+   holds no string of their own for them. */
+void far Add_Alchemy_Panel_Controls(void)
 {
     Add_Slider_Control(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
     alchemy_cancel_control = Add_Button(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, alchemy_cancel_button_picture, "MAGIC" + 4, -1);
