@@ -49,10 +49,10 @@ int far FUN_10E7B(void)
     /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
     Set_Draw_To_Shown_Page();
     Hold_Cursor_Drawing();
-    /* Find the first SCRDMPnn.FLI that does not exist yet (FUN_074B0: DOS find first). */
+    /* Find the first SCRDMPnn.FLI that does not exist yet (Find_File: DOS find first). */
     number = 0;
     strcpy(name, "SCRDMP00.FLI");
-    while (FUN_074B0(name, buffer)) {
+    while (Find_File(name, buffer)) {
         number++;
         if (number < 10) {
             strcpy(buffer, "0");

@@ -24,7 +24,7 @@
    FUN_0A92A: passes f_0A of each of the num_emm_handles 12-byte emm_handles records, then
    emm_overlay_handle if it is nonzero, to EMM_Release_Handle.
    FUN_0A960: calls EMM_Release_Handle with f_0A of each of the num_emm_handles emm_handles records whose f_09 is 1.
-   FUN_0A995: looks name a up with Find_EMM_Handle; if found and FUN_074B0(a".LBX", a) is nonzero,
+   FUN_0A995: looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero,
    adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles
    records down from index h (the handle, as the code has it), dropping one from num_emm_handles.
    FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or
@@ -638,7 +638,7 @@ void far FUN_0A995(char *name)
     if (idx == 0) {
         return;
     }
-    if (FUN_074B0(lbx_name, base) == 0) {
+    if (Find_File(lbx_name, base) == 0) {
         return;
     }
     if (found_emm_reserved == 1) {

@@ -162,7 +162,7 @@ void far main(void)
     register int dma;
 
     reserved_emm_left = 0x9e;
-    if (!FUN_074B0("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&itemmake_config_digi_io, 0x12, 1, fp);
@@ -218,7 +218,7 @@ void far main(void)
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
-            FUN_074B0(name, buf);
+            Find_File(name, buf);
             if (buf[0] == 0) {
                 itemmake_save_slot_used[i - 1] = 0;
                 strcpy(itemmake_save_game_names[i - 1], item_picture_ranges + 0x2F);
@@ -1147,7 +1147,7 @@ void far FUN_I09218(void)
     char name[30];
     int file;
 
-    if (!FUN_074B0("MAGIC.SET", name)) {
+    if (!Find_File("MAGIC.SET", name)) {
         Default_Game_Settings();
         file = fopen("MAGIC.SET", "wb");
         fwrite(&itemmake_sound_effects, 0x1d2, 1, file);

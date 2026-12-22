@@ -125,7 +125,7 @@ void far main(void)
     register int dma;
 
     reserved_emm_left = 0x9e;
-    if (!FUN_074B0("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_file_digi_io, 0x12, 1, fp);
@@ -181,7 +181,7 @@ void far main(void)
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
-            FUN_074B0(name, buf);
+            Find_File(name, buf);
             if (buf[0] == 0) {
                 save_slot_used[i - 1] = 0;
                 strcpy(saved_game_names[i - 1], empty_name);

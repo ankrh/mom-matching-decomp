@@ -250,7 +250,7 @@ void far FUN_M30516(void)
         itoa(i, num, 10);
         strcat(name, num);
         strcat(name, ".GAM");
-        if (FUN_074B0(name, buf)) {
+        if (Find_File(name, buf)) {
             saved_game_slots[num_saved_games] = i - 1;
             num_saved_games++;
         } else {
@@ -384,7 +384,7 @@ int far FUN_M30B4E(void)
     opponents_setting_button = FUN_08283("NEWGAME.LBX", 5, screen_space);
     land_size_setting_button = FUN_08283("NEWGAME.LBX", 6, screen_space);
     magic_setting_button = FUN_08283("NEWGAME.LBX", 7, screen_space);
-    if (FUN_074B0("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
+    if (Find_File("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
         fp = fopen("MAGIC.SET", "rb");

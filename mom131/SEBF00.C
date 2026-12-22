@@ -39,7 +39,7 @@ void far FUN_EBF00(void)
         itoa(i, num, 10);
         strcat(name, num);
         strcat(name, ".GAM");
-        if (FUN_074B0(name, ffblk) != 0) {
+        if (Find_File(name, ffblk) != 0) {
             saved_game_slots[num_saved_game_slots] = i - 1;
             num_saved_game_slots++;
         } else saved_game_slots[num_saved_game_slots] = -1;

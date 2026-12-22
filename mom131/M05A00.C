@@ -135,7 +135,7 @@ void far main(int argc, char **argv)
     register int dma;
 
     reserved_emm_left = 0x9e;
-    if (!FUN_074B0("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_digi_io, 0x12, 1, fp);
@@ -191,7 +191,7 @@ void far main(int argc, char **argv)
             strcpy(name, "SAVE");
             strcat(name, buf);
             strcat(name, ".GAM");
-            FUN_074B0(name, buf);
+            Find_File(name, buf);
             if (buf[0] == 0) {
                 save_slot_used[i - 1] = 0;
                 strcpy(save_game_names[i - 1], magic_exe_empty_name);
@@ -246,7 +246,7 @@ void far FUN_M05E3F(void)
     int choice;
     char buf[30];
 
-    if (!FUN_074B0("CONFIG.MOM", buf))
+    if (!Find_File("CONFIG.MOM", buf))
         FUN_07689("Run INSTALL to configure MASTER OF MAGIC.\n\n");
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_digi_io, 0x12, 1, fp);
@@ -338,7 +338,7 @@ int far FUN_M05FEA(void)
         itoa(i, num, 10);
         strcat(name, num);
         strcat(name, ".GAM");
-        if (FUN_074B0(name, buf) != 0) {
+        if (Find_File(name, buf) != 0) {
             if (i < 9) {
                 save_slots[num_saved_games] = i - 1;
                 num_saved_games++;

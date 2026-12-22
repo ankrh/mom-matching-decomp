@@ -2411,7 +2411,7 @@ int far Find_EMM_Handle(int);
 extern int reserved_emm_left;
 void far Normalize_LBX_Name(char *);
 void far Set_Required_Free_Memory(int);
-int far FUN_074B0(char *, char *);
+int far Find_File(char *, char *);
 int far EMM_Get_Handle_Pages(int);
 int far EMM_Allocate_Named_Handle(int, char *);
 int far FUN_0AA8A(int, char *, int);

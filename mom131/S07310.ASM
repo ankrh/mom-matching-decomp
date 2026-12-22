@@ -172,7 +172,7 @@ size_dta_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 ;
 ; Returns DX:AX = the size, or 0 if no plain file matches (a hidden, system or directory entry
 ; is not found). Changes BX, CX and the flags; saves ES, DS, SI and DI. Uses DOS's current
-; disk transfer area, so it ends any search of FUN_074B0's in progress. The mouse handler's
+; disk transfer area, so it ends any search of Find_File's in progress. The mouse handler's
 ; cursor redraw is held off around the DOS calls (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 _Get_File_Size PROC FAR
         push    bp
@@ -262,7 +262,7 @@ stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 ; Returns DOS's packed date in DX and packed time in AX. Does not check whether a file was
 ; found: if none matches, it returns what the DTA held before. Changes BX, CX and the flags;
 ; saves ES, DS, SI and DI. Uses DOS's current disk transfer area, so it ends any search of
-; FUN_074B0's in progress. The mouse handler's cursor redraw is held off around the DOS calls
+; Find_File's in progress. The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 _Get_File_Time_Stamp PROC FAR
         push    bp

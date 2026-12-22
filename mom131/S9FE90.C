@@ -54,7 +54,7 @@ void far FUN_9FE90(void)
         option_off_marks[i] = FUN_08283("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++)
         g_C986[i] = FUN_08283("LOAD.LBX", i + 19, screen_space);
-    if (FUN_074B0("MAGIC.SET", buf) == 0) {
+    if (Find_File("MAGIC.SET", buf) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
         fh = fopen("MAGIC.SET", "rb");
@@ -222,7 +222,7 @@ void far FUN_A06B7(void)
     int fh;
     int i;
 
-    if (FUN_074B0("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
+    if (Find_File("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
         Reset_Settings_And_Hall_Of_Fame();
         fh = fopen("MAGIC.SET", "wb");
         fwrite(&sound_effects, 0x1D2, 1, fh);

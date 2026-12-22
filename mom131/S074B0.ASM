@@ -12,19 +12,20 @@ _DATA   ENDS
 
 S074B0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S074B0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_074B0, _Get_Free_Disk_Space
+        PUBLIC  _Find_File, _Get_Free_Disk_Space
 
-; int far FUN_074B0(char *pattern, char *found)
+; int far Find_File(char *pattern, char *found)
 ;
-; Finds a file with DOS: the first that matches pattern (wildcards allowed) or, when pattern is
-; the empty string, the next match of the last search. Copies the name found, without its
-; path, to found (at least 13 bytes), or stores "" there when no (more) file matches. Searches
-; plain files only (no hidden, system or directory entries). Uses DOS's current disk transfer
-; area for the search state, so a search must not be interleaved with other DTA users.
+; Finds a file on disk (the game's test that a file such as CONFIG.MOM, MAGIC.SET, a SAVEn.GAM,
+; an LBX file or a SCRDMPnn.FLI exists): the first that matches pattern (wildcards allowed) or, when pattern is "", the next match of the
+; last search. Copies the name found, without its path, to found (at least 13 bytes), or stores
+; "" there when no (more) file matches. Returns -1 (0FFFFh) if a file was found, 0 if not.
 ;
-; Arguments on the stack (near pointers into DGROUP): pattern at [bp+6], found at [bp+8].
-; Returns AX = -1 (0FFFFh) if a file was found, 0 if not. Changes BX, CX, DX and flags; saves
-; SI, DI, DS and ES. The mouse handler's cursor redraw is held off around the DOS calls
+; Searches plain files only (no hidden, system or directory entries). Uses DOS's current disk
+; transfer area for the search state, so a search must not be interleaved with other DTA users
+; (Get_File_Size, Get_File_Time_Stamp). Arguments on the stack (near pointers into DGROUP):
+; pattern at [bp+6], found at [bp+8]. Changes BX, CX, DX and flags; saves SI, DI, DS and ES.
+; The mouse handler's cursor redraw is held off around the DOS calls
 ; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 
 ff_pattern      EQU     word ptr [bp+6]         ; char *: pattern, or "" for the next match
@@ -32,7 +33,7 @@ ff_found        EQU     word ptr [bp+8]         ; char *: receives the found nam
 ff_dta_name_off EQU     word ptr [bp-4]         ; far address of the name in the DTA: offset
 ff_dta_name_seg EQU     word ptr [bp-2]         ; ... and segment
 
-_FUN_074B0 PROC FAR
+_Find_File PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -120,7 +121,7 @@ L07516:
         mov     sp, bp
         pop     bp
         ret
-_FUN_074B0 ENDP
+_Find_File ENDP
 
 ; long far Get_Free_Disk_Space(void)
 ;
