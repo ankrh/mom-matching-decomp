@@ -317,8 +317,8 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
     def = Battle_Unit_Defense(b, atype, aflags3, aflags, kind);
     if (aflags & 0x4000)
         tohitdef--;
-    if (FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0 && combat_map->city_walls != 0) {
-        if (FUN_9F046(battle_units[b].x, battle_units[b].y))
+    if (Battle_Unit_Within_City_Walls(b) == 1 && Battle_Unit_Within_City_Walls(a) == 0 && combat_map->city_walls != 0) {
+        if (Square_Has_Standing_City_Wall(battle_units[b].x, battle_units[b].y))
             def += 3;
         else
             def++;
@@ -651,7 +651,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             }
         } else {
             FUN_86E69(a, b, sA, sB, battle_units[b].x, battle_units[b].y);
-            battle_units[a].moves = battle_units[a].moves - (FUN_9F12D(a) + 1) / 2;
+            battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
             if (battle_units[a].moves < 0)
                 battle_units[a].moves = 0;
         }
@@ -659,7 +659,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
         FUN_87389(a, arrA);
     }
     flag = 0;
-    if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && FUN_9F046(x, y)) {
+    if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
         if (b == 99) {
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
                 if (FUN_0FFA8(100) <= 25)
@@ -686,7 +686,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
                 if (FUN_0FFA8(100) <= 50)
                     flag = 1;
                 FUN_86E69(a, b, sA, sB, x, y);
-                battle_units[a].moves = battle_units[a].moves - (FUN_9F12D(a) + 1) / 2;
+                battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
             }
         } else {
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
@@ -772,7 +772,7 @@ int far FUN_9B590(int a, int b, int f)
 
   if ((ai_wall_flags & 1) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].abilities & 0x800) == 0 && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0) {
-    if (FUN_9F046(battle_units[b].x, battle_units[b].y) > 0) {
+    if (Square_Has_Standing_City_Wall(battle_units[b].x, battle_units[b].y) > 0) {
       if (battle_units[b].x != 8 || battle_units[b].y != 12)
         r = -20;
       else
@@ -786,7 +786,7 @@ int far FUN_9B590(int a, int b, int f)
 
   if ((ai_wall_flags & 2) && f == 0 && battle_units[a].owner == combat_attacker && (battle_units[a].movement_flags & 8) == 0
       && (battle_units[a].movement_flags & 0x10) == 0 && (battle_units[a].movement_flags & 0x80) == 0
-      && FUN_9EFE3(b) == 1 && FUN_9EFE3(a) == 0) {
+      && Battle_Unit_Within_City_Walls(b) == 1 && Battle_Unit_Within_City_Walls(a) == 0) {
     FUN_87036(0x60, a, loc, 0);
     if (loc[0] > 1)
       r = -20;

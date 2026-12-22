@@ -10,12 +10,12 @@
    owner is not combat_defender/combat_attacker with attacker_sees_invisible/defender_sees_invisible set, and no other-owner unit with f_34 zero
    has Battle_Unit_Distance(unit, other) below 2; else 1.
    FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to collateral_damage one for each combat_attacker-owned unit
-   with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
+   with f_34 zero for which Battle_Unit_Within_City_Walls returns 1 (falls off the end, no return value).
    Get_Teleporting_Or_Merging: returns the unit's move kind if it moves by Teleporting (6) or Merging (7), else 0.
    Set_Active_Battle_Unit: makes a unit the active battle unit, clearing the old one's moving flag.
    FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
-   FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where FUN_9F046 says so, unit
+   FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where Square_Has_Standing_City_Wall says so, unit
    indices, -1 where FUN_DC12F's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
 #include "MOM.H"
 
@@ -56,7 +56,7 @@ void far FUN_6C5C7(void)
             continue;
         FUN_8EDFD(&battle_units[i]);
         Apply_Combat_Effects(&battle_units[i]);
-        battle_units[i].moves = FUN_9F12D(i);
+        battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
         battle_units[i].action = 0;
         if ((combat_wide_enchantments[0x10] && battle_units[i].owner == combat_defender) ||
             (combat_wide_enchantments[0x11] && battle_units[i].owner == combat_attacker)) {
@@ -181,7 +181,7 @@ int far FUN_6CC78(int unit, int x, int y)
     if (combat_map->structure != 0)
         combat_move_costs[0xED] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
-        FUN_9E544(unit);
+        Block_Moves_Through_City_Walls(unit);
     special = 0;
     kind = Get_Teleporting_Or_Merging(unit);
     if (kind == 6 || kind == 7) {
@@ -341,7 +341,7 @@ void far FUN_6D3EE(void)
     if (combat_map->structure != 0)
         combat_move_costs[0xED] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
-        FUN_9E544(active_battle_unit);
+        Block_Moves_Through_City_Walls(active_battle_unit);
     special = 0;
     kind = Get_Teleporting_Or_Merging(active_battle_unit);
     if (kind == 6 || kind == 7)
@@ -358,7 +358,7 @@ void far FUN_6D3EE(void)
         (battle_units[active_battle_unit].abilities & 8)) {
         for (i = 0; i < 22; i++) {
             for (j = 0; j < 21; j++) {
-                if (FUN_9F046(j, i) == 1)
+                if (Square_Has_Standing_City_Wall(j, i) == 1)
                     combat_grid[i][j] = 99;
             }
         }
@@ -423,7 +423,7 @@ int far FUN_6D85B(void)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == combat_attacker) {
-            if (FUN_9EFE3(i) == 1)
+            if (Battle_Unit_Within_City_Walls(i) == 1)
                 collateral_damage++;
         }
     }

@@ -1,11 +1,5 @@
-/*
-   FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
+/* FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
    equal to the given value and Battle_Unit_Has_Ranged_Attack true, or 0 if there is none.
-   FUN_9E544: sets to 0xFF combat_move_costs grid cells from combat_map's 4x4 f_1558 flags and byte 0x1586
-   (the ring around the block if FUN_9EFE3 of the unit, else the block cells) unless the
-   unit's field 0x16 bits 8/0x10/0x80 or field 0x1C bit 0x800 are set.
-   FUN_9E81B: sets to 0xFF the ring of bytes (rows 9 and 14, columns 4 and 9) around the 4x4
-   block at rows 10-13, columns 5-8 of the 21-byte-row grid at combat_move_costs.
    FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
    and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
@@ -22,19 +16,10 @@
    FUN_9ED16: if sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
    or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets spell_sound to -1.
    FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
-   FUN_9EFE3 is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
+   Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
    is 0, at most 5, at least 1 if value > 0) and field 0x4E to value / f_10 rounded up (at most
    f_0D, 0 if value <= 0), filling figure_hit_frames[20] with FUN_0FFA8(4) - 1.
-   FUN_9EFB5: clears fields 0x4E and 0x58 of a battle_units record.
-   FUN_9EFE3: returns 1 if a battle_units record's field 0x44 is 5-8 and field 0x46 is 10-13, else 0.
-   FUN_9F046: returns 1 if combat_map f_1556 is 1, (x, y) is in the block 5-8/10-13 but not its
-   inner 2x2 and the f_1558[y - 10][x - 5] flag is 1, else 0.
-   FUN_9F0B2: returns 1 if a battle_units record's unit_list field 0x05 is 0xA9 or equals f_20 of
-   spell_data records 90, 30, 60, 45 or 66, else 0.
-   FUN_9F12D: returns a battle_units record's moves (0 if field 0x33 > 0): its unit_types type's f_09
-   plus its item_list items' f_27, x3/2 or /2 by wizard_records f_482[4] balance if f_14 > 0, at least
-   6 with flag 0x20000, at least 4 with unit_list f_17 bit 8, +2 with flag 0x2000, x2 if f_22 0x800.
    FUN_9F3E7: settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
    f_13 from wizard_records f_24 and FUN_9DF98 from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused
    or FUN_9F89B) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10
@@ -50,7 +35,17 @@
    FUN_9FCBF: with Set_Window limited to rows message_box_y + FUN_0ECA8(0xA6, message_box_text) + 12, draws
    confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at
    offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.
- */
+   Block_Moves_Through_City_Walls: makes the city walls impassable in combat_move_costs for a battle unit (the squares
+   outside them if it is within them, else the wall squares) unless it flies, teleports, merges or
+   is non corporeal; Flying Fortress walls the whole block.
+   Block_Ring_Around_City_Walls: makes impassable the ring of squares round the city walls' block (rows 9 and 14,
+   columns 4 and 9).
+   Clear_Figures_Hit: clears a battle unit's figures_hit and hit_severity.
+   Battle_Unit_Within_City_Walls: returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13).
+   Square_Has_Standing_City_Wall: returns 1 if combat square (x, y) holds a standing section of the city walls.
+   Battle_Unit_Is_Combat_Summon: returns 1 if a battle unit is a combat summon (an elemental, a phantom or a Demon).
+   Calculate_Battle_Unit_Movement: returns a battle unit's movement for its combat turn in half moves: its type's and its
+   items', changed by Wind Mastery, Flight, Chaos Channels, Endurance and Haste; 0 while webbed. */
 #include "MOM.H"
 
 int far FUN_9E4E0(int owner)
@@ -66,10 +61,14 @@ int far FUN_9E4E0(int owner)
     }
     return result;
 }
-void far FUN_9E544(int unit)
+/* Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner
+   sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies,
+   teleports, merges or is non corporeal, the ring outside the standing walls if it is within them,
+   else the wall squares (under Flying Fortress the whole ring or block, gate too). */
+void far Block_Moves_Through_City_Walls(int unit)
 {
-    int i;
-    int j;
+    int col;
+    int row;
 
     if (combat_map->city_walls == 1) {
         if (combat_map->wall_sections[0][0] == 1) {
@@ -91,93 +90,97 @@ void far FUN_9E544(int unit)
     if ((battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
         && (combat_map->city_walls == 1 || combat_map->city_enchantments[8] != 0)) {
-        if (FUN_9EFE3(unit)) {
-            for (i = 0; i < 4; i++) {
-                for (j = 0; j < 4; j++) {
-                    if (i == 3 && j == 2 && combat_map->city_enchantments[8] == 0) {
+        /* the walls stand on columns 5-8 of rows 10-13; (8, 12) is the gate */
+        if (Battle_Unit_Within_City_Walls(unit)) {
+            for (col = 0; col < 4; col++) {
+                for (row = 0; row < 4; row++) {
+                    if (col == 3 && row == 2 && combat_map->city_enchantments[8] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
-                        if (i == 0) {
-                            combat_move_costs[(j + 10) * 21 + 4] = 0xFF;
-                            if (j == 0) {
+                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[8] > 0) {
+                        if (col == 0) {
+                            combat_move_costs[(row + 10) * 21 + 4] = 0xFF;
+                            if (row == 0) {
                                 combat_move_costs[9 * 21 + 4] = 0xFF;
                             }
-                            if (j == 3) {
+                            if (row == 3) {
                                 combat_move_costs[14 * 21 + 4] = 0xFF;
                             }
                         }
-                        if (j == 0) {
-                            combat_move_costs[9 * 21 + 5 + i] = 0xFF;
+                        if (row == 0) {
+                            combat_move_costs[9 * 21 + 5 + col] = 0xFF;
                         }
-                        if (i == 3) {
-                            combat_move_costs[(j + 10) * 21 + 9] = 0xFF;
-                            if (j == 0) {
+                        if (col == 3) {
+                            combat_move_costs[(row + 10) * 21 + 9] = 0xFF;
+                            if (row == 0) {
                                 combat_move_costs[9 * 21 + 9] = 0xFF;
                             }
-                            if (j == 3) {
+                            if (row == 3) {
                                 combat_move_costs[14 * 21 + 9] = 0xFF;
                             }
                         }
-                        if (j == 3) {
-                            combat_move_costs[14 * 21 + 5 + i] = 0xFF;
+                        if (row == 3) {
+                            combat_move_costs[14 * 21 + 5 + col] = 0xFF;
                         }
                     }
                 }
             }
         } else {
-            for (i = 0; i < 4; i++) {
-                for (j = 0; j < 4; j++) {
-                    if (i == 3 && j == 2 && combat_map->city_enchantments[8] == 0) {
+            for (col = 0; col < 4; col++) {
+                for (row = 0; row < 4; row++) {
+                    if (col == 3 && row == 2 && combat_map->city_enchantments[8] == 0) {
                         continue;
                     }
-                    if (combat_map->wall_sections[j][i] == 1 || combat_map->city_enchantments[8] > 0) {
-                        combat_move_costs[(j + 10) * 21 + i + 5] = 0xFF;
+                    if (combat_map->wall_sections[row][col] == 1 || combat_map->city_enchantments[8] > 0) {
+                        combat_move_costs[(row + 10) * 21 + col + 5] = 0xFF;
                     }
                 }
             }
         }
     }
+    /* "abilities & 0" is never true: this Flying Fortress block is dead code in the original */
     if ((battle_units[unit].abilities & 0) && combat_map->city_enchantments[8] != 0
         && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
-        && !FUN_9EFE3(unit)) {
-        for (i = 0; i < 4; i++) {
-            for (j = 0; j < 4; j++) {
-                combat_move_costs[(j + 10) * 21 + i + 5] = 0xFF;
+        && !Battle_Unit_Within_City_Walls(unit)) {
+        for (col = 0; col < 4; col++) {
+            for (row = 0; row < 4; row++) {
+                combat_move_costs[(row + 10) * 21 + col + 5] = 0xFF;
             }
         }
     }
 }
-void far FUN_9E81B(void)
+/* Makes impassable in combat_move_costs the ring of squares round the city walls' block (rows 9
+   and 14, columns 4 and 9), keeping a unit within them from leaving. */
+void far Block_Ring_Around_City_Walls(void)
 {
-    int i;
-    int j;
+    int col;
+    int row;
 
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
-            if (i == 0) {
-                combat_move_costs[(j + 10) * 21 + 4] = 0xFF;
-                if (j == 0) {
+    for (col = 0; col < 4; col++) {
+        for (row = 0; row < 4; row++) {
+            if (col == 0) {
+                combat_move_costs[(row + 10) * 21 + 4] = 0xFF;
+                if (row == 0) {
                     combat_move_costs[9 * 21 + 4] = 0xFF;
                 }
-                if (j == 3) {
+                if (row == 3) {
                     combat_move_costs[14 * 21 + 4] = 0xFF;
                 }
             }
-            if (j == 0) {
-                combat_move_costs[9 * 21 + 5 + i] = 0xFF;
+            if (row == 0) {
+                combat_move_costs[9 * 21 + 5 + col] = 0xFF;
             }
-            if (i == 3) {
-                combat_move_costs[(j + 10) * 21 + 9] = 0xFF;
-                if (j == 0) {
+            if (col == 3) {
+                combat_move_costs[(row + 10) * 21 + 9] = 0xFF;
+                if (row == 0) {
                     combat_move_costs[9 * 21 + 9] = 0xFF;
                 }
-                if (j == 3) {
+                if (row == 3) {
                     combat_move_costs[14 * 21 + 9] = 0xFF;
                 }
             }
-            if (j == 3) {
-                combat_move_costs[14 * 21 + 5 + i] = 0xFF;
+            if (row == 3) {
+                combat_move_costs[14 * 21 + 5 + col] = 0xFF;
             }
         }
     }
@@ -338,7 +341,7 @@ void far FUN_9EDAA(int unit)
 
     if (combat_map->wall_of_fire > 0 && (battle_units[unit].movement_flags & 8) == 0
         && (battle_units[unit].movement_flags & 0x10) == 0 && (battle_units[unit].movement_flags & 0x80) == 0
-        && !FUN_9EFE3(unit)
+        && !Battle_Unit_Within_City_Walls(unit)
         && battle_units[unit].facing_x >= 5 && battle_units[unit].facing_x <= 8
         && battle_units[unit].facing_y >= 10 && battle_units[unit].facing_y <= 13) {
         FUN_87036(0x60, unit, buf, 0);
@@ -375,12 +378,14 @@ void far FUN_9EE85(int unit, int value)
     battle_units[unit].figures_hit = count;
     battle_units[unit].hit_severity = rate;
 }
-void far FUN_9EFB5(int unit)
+/* Clears a battle unit's figures hit and hit severity once its damage has been shown (FUN_9EE85 sets them). */
+void far Clear_Figures_Hit(int unit)
 {
     battle_units[unit].figures_hit = 0;
     battle_units[unit].hit_severity = 0;
 }
-int far FUN_9EFE3(int unit)
+/* Returns 1 if a battle unit stands within the city walls' block (columns 5-8, rows 10-13), else 0. */
+int far Battle_Unit_Within_City_Walls(int unit)
 {
     if (battle_units[unit].x >= 5 && battle_units[unit].y >= 10
         && battle_units[unit].x <= 8 && battle_units[unit].y <= 13) {
@@ -389,7 +394,9 @@ int far FUN_9EFE3(int unit)
         return 0;
     }
 }
-int far FUN_9F046(int x, int y)
+/* Returns 1 if the city walls stand and combat square (x, y) is one of their sections, still standing
+   (the block's ring, not its inner 2x2), else 0. */
+int far Square_Has_Standing_City_Wall(int x, int y)
 {
     int result;
 
@@ -401,90 +408,96 @@ int far FUN_9F046(int x, int y)
     }
     return result;
 }
-int far FUN_9F0B2(int unit)
+/* Returns 1 if a battle unit is a combat summon, gone when killed: the unit of Fire Elemental,
+   Earth Elemental, Phantom Beast, Phantom Warriors or Air Elemental, or a Demon (0xA9); else 0. */
+int far Battle_Unit_Is_Combat_Summon(int unit)
 {
-    int type;
+    int unit_type;
 
-    type = unit_list[battle_units[unit].unit_idx].unit_type;
-    if (spell_data[90].f_20.w == type) {
+    unit_type = unit_list[battle_units[unit].unit_idx].unit_type;
+    if (spell_data[90].f_20.w == unit_type) {
         return 1;
     }
-    if (spell_data[30].f_20.w == type) {
+    if (spell_data[30].f_20.w == unit_type) {
         return 1;
     }
-    if (spell_data[60].f_20.w == type) {
+    if (spell_data[60].f_20.w == unit_type) {
         return 1;
     }
-    if (spell_data[45].f_20.w == type) {
+    if (spell_data[45].f_20.w == unit_type) {
         return 1;
     }
-    if (spell_data[66].f_20.w == type) {
+    if (spell_data[66].f_20.w == unit_type) {
         return 1;
     }
-    if (type == 0xA9) {
+    if (unit_type == 0xA9) {
         return 1;
     }
     return 0;
 }
-int far FUN_9F12D(int unit)
+/* Returns a battle unit's movement for its combat turn in half moves: its type's and its items',
+   changed by Wind Mastery, Flight, Chaos Channels and Endurance much as Calculate_Unit_Movement does
+   (but in another order), doubled under Haste (combat_spells 0x800); 0 while it is caught in a Web. */
+int far Calculate_Battle_Unit_Movement(int unit)
 {
-    int item_flag;
+    int item_endurance;  /* never set to 0 first, unlike in Calculate_Unit_Movement: a quirk of the original */
     int i;
-    int item_moves;
-    int balance;
+    int item_movement;
+    int wind_mastery;
     int *items;
-    long flags;
-    int moves;
+    long enchantments;
+    int movement;
 
     if (battle_units[unit].web_hit_points > 0) {
         return 0;
     }
-    flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
-    item_moves = 0;
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[unit].combat_enchantments | battle_units[unit].item_enchantments;
+    item_movement = 0;
     if (unit_list[battle_units[unit].unit_idx].hero_idx > -1) {
         items = wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items;
         for (i = 0; i < 3; i++) {
             if (items[i] > -1) {
                 if ((long)(item_list[items[i]].powers & 0x2000) > 0) {
-                    item_flag = 1;
+                    item_endurance = 1;
                 }
-                item_moves += item_list[items[i]].movement;
+                item_movement += item_list[items[i]].movement;
             }
         }
     }
-    moves = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].movement;
-    moves += item_moves;
+    movement = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].movement;
+    movement += item_movement;
+    /* a ship gains half again for each wizard's Wind Mastery that is its owner's, loses half for another's */
     if (unit_types[unit_list[battle_units[unit].unit_idx].unit_type].transport_capacity > 0) {
-        balance = 0;
+        wind_mastery = 0;
         for (i = 0; i < num_players; i++) {
             if (wizard_records[i].enchantments[4] > 0) {
                 if (battle_units[unit].owner == i) {
-                    balance++;
+                    wind_mastery++;
                 } else {
-                    balance--;
+                    wind_mastery--;
                 }
             }
         }
-        if (balance > 0) {
-            moves = moves * 3 / 2;
+        if (wind_mastery > 0) {
+            movement = movement * 3 / 2;
         }
-        if (balance < 0) {
-            moves = moves / 2;
+        if (wind_mastery < 0) {
+            movement = movement / 2;
         }
     }
-    if (moves < 6 && (flags & 0x20000L)) {
-        moves = 6;
+    if (movement < 6 && (enchantments & 0x20000L)) {  /* Flight */
+        movement = 6;
     }
-    if (moves < 4 && (unit_list[battle_units[unit].unit_idx].mutations & 8)) {
-        moves = 4;
+    if (movement < 4 && (unit_list[battle_units[unit].unit_idx].mutations & 8)) {  /* Chaos Channels wings */
+        movement = 4;
     }
-    if ((flags & 0x2000) > 0 || item_flag == 1) {
-        moves += 2;
+    if ((enchantments & 0x2000) > 0 || item_endurance == 1) {  /* Endurance */
+        movement += 2;
     }
     if (battle_units[unit].combat_spells & 0x800) {
-        moves *= 2;
+        movement *= 2;
     }
-    return moves;
+    return movement;
 }
 void far FUN_9F3E7(int count, int *units)
 {

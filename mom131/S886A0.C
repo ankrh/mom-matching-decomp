@@ -369,7 +369,7 @@ void far FUN_8972C(int player)
             Set_Active_Battle_Unit(i);
             FUN_6D3EE();
             FUN_89AED(i, 0);
-            if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && FUN_9EFE3(i) == 0)
+            if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && Battle_Unit_Within_City_Walls(i) == 0)
                 FUN_889E4(i, 0, 0);
             else
                 FUN_889E4(i, x, y);
@@ -544,7 +544,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
                 || (unit_list[battle_units[i].unit_idx].enchantments & 0x8000) || (battle_units[i].abilities & 0x40)))
                 continue;
             if (mode == 1 && ((signed char far *)combat_map)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
-                && FUN_9EFE3(unit) == 0 && FUN_9EFE3(i) == 1)
+                && Battle_Unit_Within_City_Walls(unit) == 0 && Battle_Unit_Within_City_Walls(i) == 1)
                 continue;
             if (FUN_6D74C(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
                 continue;
@@ -555,9 +555,9 @@ int far FUN_89ED6(int unit, int *order, int mode)
                     continue;
             }
             if (ai_wall_flags > 0 && mode == 0 && Battle_Unit_Distance(unit, i) != 1 && battle_units[unit].owner == combat_defender
-                && FUN_9EFE3(unit) == 1
+                && Battle_Unit_Within_City_Walls(unit) == 1
                 && ((battle_units[unit].x == 8 && battle_units[unit].y == 12 && (ai_wall_flags & 1))
-                    || FUN_9EFE3(i) == 0))
+                    || Battle_Unit_Within_City_Walls(i) == 0))
                 continue;
             val = FUN_9B590(unit, i, mode);
             if (mode == 1) {
@@ -609,11 +609,11 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
         if (i != target && battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
-    FUN_9E544(unit);
+    Block_Moves_Through_City_Walls(unit);
     if (battle_units[unit].owner == combat_defender && ai_defend_walls == 1
         && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
-        && FUN_9EFE3(unit) == 1)
-        FUN_9E81B();
+        && Battle_Unit_Within_City_Walls(unit) == 1)
+        Block_Ring_Around_City_Walls();
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
@@ -667,11 +667,11 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         if (i != target && battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
     }
-    FUN_9E544(unit);
+    Block_Moves_Through_City_Walls(unit);
     if (battle_units[unit].owner == combat_defender && ai_defend_walls == 1
         && (combat_map->wall_of_fire > 0 || combat_map->wall_of_darkness > 0)
-        && FUN_9EFE3(unit) == 1)
-        FUN_9E81B();
+        && Battle_Unit_Within_City_Walls(unit) == 1)
+        Block_Ring_Around_City_Walls();
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
@@ -776,7 +776,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         }
         if (battle_units[unit].owner == combat_defender && ai_wall_flags == 1
             && (combat_path_x[n] < 5 || combat_path_x[n] > 8 || combat_path_y[n] < 10 || combat_path_y[n] > 13)
-            && FUN_9EFE3(unit) == 1)
+            && Battle_Unit_Within_City_Walls(unit) == 1)
             break;
         if (animate == 1) {
             if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {

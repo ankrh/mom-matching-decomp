@@ -345,7 +345,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             Clear_Help_Regions();
                             Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                             saved = battle_units[unit].moves;
-                            battle_units[unit].moves = FUN_9F12D(unit);
+                            battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
                             savedL = unit_list[battle_units[unit].unit_idx].enchantments;
                             unit_list[battle_units[unit].unit_idx].enchantments =
                                 battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
@@ -371,7 +371,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         Clear_Help_Regions();
                         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                         saved = battle_units[unit].moves;
-                        battle_units[unit].moves = FUN_9F12D(unit);
+                        battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
                         savedL = unit_list[battle_units[unit].unit_idx].enchantments;
                         unit_list[battle_units[unit].unit_idx].enchantments =
                             battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
@@ -469,7 +469,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_071FF();
                 Clear_Help_Regions();
                 saved = battle_units[active_battle_unit].moves;
-                battle_units[active_battle_unit].moves = FUN_9F12D(active_battle_unit);
+                battle_units[active_battle_unit].moves = Calculate_Battle_Unit_Movement(active_battle_unit);
                 savedL = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments =
                     battle_units[active_battle_unit].combat_enchantments | unit_list[battle_units[active_battle_unit].unit_idx].enchantments;

@@ -2,14 +2,14 @@
    FUN_858B0: picks the mouse cursor for the combat grid square under the pointer (by unit, action mode and target validity) and sets it full-screen.
    FUN_85B59: builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (FUN_858B0).
    FUN_85BF7: picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.
-   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, FUN_9EFB5).
-   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls FUN_9EFB5 on both and clears f_5E.
+   FUN_86989: aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (FUN_F2BC2), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (FUN_9EE85, Clear_Figures_Hit).
+   FUN_86E69: calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
    FUN_87036: works out a spell's damage to a unit: zeroes out[0..2], returns 0 if the unit is immune, otherwise rolls each hit's damage (strength, or the spell's f_20) against the unit's defense and resistance, carries it through the unit's f_10 per figure and its f_39 shield, and stores the total in out[0].
-   FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by Get_Combat_Winner, marks the type f_02 9 if FUN_9F0B2, sets f_34 to 6/5/4 by the largest tally, and calls Set_Sees_Invisible.
-   FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and FUN_9EFE3 is 1 for the attacker and 0 for the defender.
+   FUN_87389: applies dmg[0..2] to a live unit: adds each to its f_36 tallies (capped at 200), takes whole figures (f_0D) off by total plus f_39 over f_10 and keeps the remainder in f_39, and when no figures are left sets combat_winner by Get_Combat_Winner, marks the type f_02 9 if Battle_Unit_Is_Combat_Summon, sets f_34 to 6/5/4 by the largest tally, and calls Set_Sees_Invisible.
+   FUN_876C0: classifies an attack of one unit on another from both units' ability masks (f_3A | f_2C | type f_18): 0 if the defender has bit 0x400000 or f_18 bit 8, 1 if the attacker has bit 0x8000 or f_1C bit 0x40, and 2 when combat_map's f_157A is 1, the defender lacks bit 0x400000, and Battle_Unit_Within_City_Walls is 1 for the attacker and 0 for the defender.
    FUN_87823: deploys a side's units on the combat grid: splits them by Battle_Unit_Has_Ranged_Attack, moves the highest-f_00 of the second group into the first while the first has fewer than 4, places the first then the second group at fixed start squares (by side, skipping some squares per combat_map's f_1556/f_14F2), and faces each one sideways (f_48/f_4A).
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
-   FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
+   FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, Battle_Unit_Within_City_Walls is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes Square_Has_Standing_City_Wall; otherwise 1.
    Apply_Mana_Leak: Mana Leak at the start of a combat turn: the units of the side it was cast against lose 5 mana and a shot of a magical ranged attack, and their wizard 5 mana.
    FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
    FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, VGA_Draw_Line, FUN_0CA11).
@@ -81,7 +81,7 @@ void far FUN_858B0(void)
         combat_mouse_region->cursor = 3;
     if (spell_target_mode == 3) {
         combat_mouse_region->cursor = 3;
-        if (FUN_9F046(x, y) != 0)
+        if (Square_Has_Standing_City_Wall(x, y) != 0)
             combat_mouse_region->cursor = 2;
     }
     if (spell_target_mode == 30) {
@@ -205,7 +205,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         if (input == cancel) {
             *px = FUN_DB9DC(x + 4, y + 4);
             *py = FUN_DBA05(x + 4, y + 4);
-            if (spell_target_mode == 3 && FUN_9F046(*px, *py) != 0) {
+            if (spell_target_mode == 3 && Square_Has_Standing_City_Wall(*px, *py) != 0) {
                 done = 1;
             } else {
                 if (spell_target_mode == 30) {
@@ -530,7 +530,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     }
     num_combat_missiles = 0;
     if (target != 99)
-        FUN_9EFB5(target);
+        Clear_Figures_Hit(target);
     if (sound_effects == 1)
         FUN_07CF0(world_data_space);
 }
@@ -571,9 +571,9 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
-    FUN_9EFB5(unit);
+    Clear_Figures_Hit(unit);
     if (target != 99) {
-        FUN_9EFB5(target);
+        Clear_Figures_Hit(target);
         battle_units[target].melee_animation = 0;
     }
     battle_units[unit].melee_animation = 0;
@@ -708,7 +708,7 @@ void far FUN_87389(int unit, int *dmg)
         return;
     battle_units[unit].figures = 0;
     combat_winner = Get_Combat_Winner();
-    if (FUN_9F0B2(unit) != 0)
+    if (Battle_Unit_Is_Combat_Summon(unit) != 0)
         unit_list[battle_units[unit].unit_idx].plane = 9;
     if (battle_units[unit].damage[2] >= battle_units[unit].damage[1]
         && battle_units[unit].damage[2] >= battle_units[unit].damage[0]) {
@@ -738,8 +738,8 @@ int far FUN_876C0(int unit, int other)
         result = 0;
     else if ((other_mask & 0x8000L) || (battle_units[other].abilities & 0x40))
         result = 1;
-    if (combat_map->wall_of_darkness == 1 && !(mask & 0x400000L) && FUN_9EFE3(other) == 1
-        && FUN_9EFE3(unit) == 0)
+    if (combat_map->wall_of_darkness == 1 && !(mask & 0x400000L) && Battle_Unit_Within_City_Walls(other) == 1
+        && Battle_Unit_Within_City_Walls(unit) == 0)
         result = 2;
     return result;
 }
@@ -890,9 +890,9 @@ int far FUN_87D2D(int unit, int other)
 {
     if (combat_map->city_walls == 1 && (battle_units[unit].movement_flags & 8) == 0 && (battle_units[unit].movement_flags & 0x10) == 0
         && (battle_units[unit].movement_flags & 0x80) == 0 && (battle_units[unit].abilities & 0x800) == 0
-        && FUN_9EFE3(other) == 1 && FUN_9EFE3(unit) == 0
+        && Battle_Unit_Within_City_Walls(other) == 1 && Battle_Unit_Within_City_Walls(unit) == 0
         && !(battle_units[other].x == 8 && battle_units[other].y == 12)
-        && FUN_9F046(battle_units[other].x, battle_units[other].y) == 1)
+        && Square_Has_Standing_City_Wall(battle_units[other].x, battle_units[other].y) == 1)
         return 0;
     else
         return 1;

@@ -5,7 +5,7 @@
    FUN_A9746: dispels at map square (x, y): rolls to remove the square's vortexes entries, the
    enchantments on enemy units (and on own units of the side given), announcing up to five.
    FUN_AA5F3: at map square (x, y), gives each unit there (not flagged 8 in f_16 or 0x800 in
-   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in combat_map if FUN_9F046.
+   f_1C) a 1-in-4 chance of FUN_87389 with 200, then marks the square 2 in combat_map if Square_Has_Standing_City_Wall.
    FUN_AA6DD: plays spell's combat animation over the target units (side's own for 0x95, else
    the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.
    FUN_AAA4A: for each unit not of the side given and with f_34 0, whose combined flags (unit_list
@@ -424,7 +424,7 @@ void far FUN_AA5F3(int x, int y)
             }
         }
     }
-    if (FUN_9F046(x, y) == 1) {
+    if (Square_Has_Standing_City_Wall(x, y) == 1) {
         dx = x - 5;
         dy = y - 10;
         combat_map->wall_sections[dy][dx] = 2;
