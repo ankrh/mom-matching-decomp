@@ -114,7 +114,7 @@ int far FUN_ABC11(register int a)
 }
 
 /*
- * Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
+ * Runs Strike_Unit_With_Spell on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
  * result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
  * Damage_City's positive counts to destroyed_buildings.
  */
@@ -139,7 +139,7 @@ void far FUN_ABD91(int arg)
     for (i = 0; i < 5 && n > 0; i++) {
         idx = Roll_Die(n) - 1;
         if (list[idx] > -1) {
-            FUN_A41C0(list[idx], 0x5B, &cnt, buf, 8);
+            Strike_Unit_With_Spell(list[idx], 0x5B, &cnt, buf, 8);
         }
         List_City_Garrison(arg, &n, list);
     }
@@ -227,7 +227,7 @@ void far FUN_ABFDD(int arg)
         found_items_x = unit_list[i].x;
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
-        FUN_A41C0(i, 0x73, &b, c, 0);
+        Strike_Unit_With_Spell(i, 0x73, &b, c, 0);
         FUN_7DAF0(a, b, c);
         if (a == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;

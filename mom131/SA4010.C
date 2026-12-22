@@ -34,7 +34,7 @@ int far Apply_Cruel_Unminding(int player)
 
 /*
  * Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane
- * (found_items_at_square = 1), runs FUN_A41C0 with e on every unit of unit_list at that same spot,
+ * (found_items_at_square = 1), runs Strike_Unit_With_Spell with e on every unit of unit_list at that same spot,
  * then calls FUN_7DAF0 on the list.
  */
 void far FUN_A40CE(int unit, int e)
@@ -58,52 +58,55 @@ void far FUN_A40CE(int unit, int e)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             owner = unit_list[i].owner;
-            FUN_A41C0(i, e, &count, list, 0);
+            Strike_Unit_With_Spell(i, e, &count, list, 0);
         }
     }
     FUN_7DAF0(owner, count, list);
 }
 /*
- * Applies Roll_Spell_Damage's three damage values to unit's record in battle_units (the first ignored
- * under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into
- * list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.
+ * Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at
+ * strength (0: the spell's own); Regeneration takes no harm. A slain hero's items go to items[*num_items].
  */
-void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
+void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)
 {
     int i;
     int j;
-    int dmg[3];
-    int total;
-    unsigned long flags;
+    int damage[3];
+    int total_damage;
+    unsigned long enchantments;
 
     ai_refresh_needed = 1;
-    for (i = 0; i < 3; i++) dmg[i] = 0;
+    for (i = 0; i < 3; i++) damage[i] = 0;
+    /* a lone battle unit in the scratch memory, so that the combat routines can roll its damage */
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 8));
     holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
     for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
     Load_Battle_Unit(unit, battle_units);
-    Roll_Spell_Damage(a, 0, dmg, e);
-    flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
-    if ((flags & 0x40) || (battle_units->abilities & 0x2000)) dmg[0] = 0;
-    total = 0;
-    for (j = 0; j < 3; j++) total += dmg[j];
-    total += battle_units->front_figure_damage;
-    battle_units->figures -= total / battle_units->hit_points;
-    battle_units->front_figure_damage = total % battle_units->hit_points;
+    Roll_Spell_Damage(spell, 0, damage, strength);
+    enchantments = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
+    if ((enchantments & 0x40) || (battle_units->abilities & 0x2000)) damage[0] = 0;  /* Regeneration */
+    total_damage = 0;
+    for (j = 0; j < 3; j++) total_damage += damage[j];
+    total_damage += battle_units->front_figure_damage;
+    battle_units->figures -= total_damage / battle_units->hit_points;
+    battle_units->front_figure_damage = total_damage % battle_units->hit_points;
     if (battle_units->figures <= 0) {
         if (unit_list[unit].hero_idx > -1) {
             for (j = 0; j < 3; j++) {
                 if (wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] > -1) {
-                    list[*count] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
-                    *count = *count + 1;
+                    items[*num_items] = wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j];
+                    *num_items = *num_items + 1;
                 }
+                /* BUG: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys
+                   its "items" and so wipes out item 0, whoever holds it */
                 wizard_records[unit_list[unit].owner].heroes[unit_list[unit].hero_idx].items[j] = 0;
             }
         }
         Remove_Unit(unit, 0);
     } else {
         if (battle_units->front_figure_damage < 0) battle_units->front_figure_damage = 0;
-        unit_list[unit].damage = battle_units->front_figure_damage + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
+        unit_list[unit].damage = battle_units->front_figure_damage
+            + (battle_units->max_figures - battle_units->figures) * battle_units->hit_points;
     }
 }
 

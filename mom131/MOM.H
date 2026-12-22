@@ -1937,7 +1937,7 @@ int far Get_City_Loot_Gold(int);
 int far FUN_9E087(void);
 int far Apply_Cruel_Unminding(int);
 void far FUN_A40CE(int, int);
-void far FUN_A41C0(int, int, int *, int *, int);
+void far Strike_Unit_With_Spell(int, int, int *, int *, int);
 void far FUN_A44A0(int, int, int, int);
 int far FUN_A471B(int);
 int far FUN_A48A2(int);

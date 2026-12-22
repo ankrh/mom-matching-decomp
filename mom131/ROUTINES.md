@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1864 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1865 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -121,7 +121,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 3 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
-- [`SA4010.C`](#sa4010c): 16 routines, 3 named
+- [`SA4010.C`](#sa4010c): 16 routines, 4 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 3 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
@@ -6638,7 +6638,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
-  Called by [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_A41C0`](#fun_a41c0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target).
+  Called by [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
 - <a id="apply_battle_unit_damage"></a>**`Apply_Battle_Unit_Damage`**: Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible) is added to its tallies and kills whole figures.  
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
@@ -6842,7 +6842,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`Apply_Earthquake`](#apply_earthquake), [`Draw_Group_List`](#draw_group_list), [`FUN_5219F`](#fun_5219f), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6061`](#fun_a6061) and 7 more.
+  Called by [`Apply_Earthquake`](#apply_earthquake), [`Draw_Group_List`](#draw_group_list), [`FUN_5219F`](#fun_5219f), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A44A0`](#fun_a44a0), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -7564,13 +7564,13 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA4010  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
-- <a id="fun_a40ce"></a>**`FUN_A40CE`**: Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs FUN_A41C0 with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.  
+- <a id="fun_a40ce"></a>**`FUN_A40CE`**: Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane (found_items_at_square = 1), runs Strike_Unit_With_Spell with e on every unit of unit_list at that same spot, then calls FUN_7DAF0 on the list.  
   `void far FUN_A40CE(int unit, int e)`  
   WIZARDS.EXE 0xA40CE  
-  Calls [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0).  
+  Calls [`FUN_7DAF0`](#fun_7daf0), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`FUN_A48A2`](#fun_a48a2), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a41c0"></a>**`FUN_A41C0`**: Applies Roll_Spell_Damage's three damage values to unit's record in battle_units (the first ignored under flag 0x40 or f_1C bit 0x2000); if it dies, moves its slot's three f_10 items into list[*count] and calls Remove_Unit, else stores its remaining total in unit_list f_11.  
-  `void far FUN_A41C0(int unit, int a, int *count, int *list, int e)`  
+- <a id="strike_unit_with_spell"></a>**`Strike_Unit_With_Spell`**: Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at strength (0: the spell's own); Regeneration takes no harm.  
+  `void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)`  
   WIZARDS.EXE 0xA41C0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_Battle_Unit`](#load_battle_unit), [`Remove_Unit`](#remove_unit), [`Roll_Spell_Damage`](#roll_spell_damage), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_A40CE`](#fun_a40ce), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
@@ -7795,15 +7795,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xABC11  
   Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Reset_Screen_Space`](#reset_screen_space), [`Select_Group_Of_Unit`](#select_group_of_unit).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and Damage_City's positive counts to destroyed_buildings.  
+- <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs Strike_Unit_With_Spell on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and Damage_City's positive counts to destroyed_buildings.  
   `void far FUN_ABD91(int arg)`  
   WIZARDS.EXE 0xABD91  
-  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die).  
+  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`FUN_BD98D`](#fun_bd98d).
 - <a id="fun_abfdd"></a>**`FUN_ABFDD`**: Appends Damage_City's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0 and have f_03 == -1 to killed_units.  
   `void far FUN_ABFDD(int arg)`  
   WIZARDS.EXE 0xABFDD  
-  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`FUN_A4AEA`](#fun_a4aea), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first).  
+  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A4AEA`](#fun_a4aea), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
 - <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units (race 20) and undead ones (mutations bit 0x20).  
   `void far Stream_Of_Life_Heal_Garrison(int city)`  
