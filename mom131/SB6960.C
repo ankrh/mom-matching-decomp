@@ -339,7 +339,7 @@ int far FUN_B7148(int a, int b, int c)
                 FUN_2467B(spell_sound);
             }
             for (i = 35; i > 5; i--) {
-                FUN_124D9(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
+                Draw_Screen_Shake_Frame(FUN_0FFA8(i) / 5, FUN_0FFA8(i) / 5);
                 FUN_06DC3();
             }
             Set_Draw_To_Back_Page();

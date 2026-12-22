@@ -32,7 +32,7 @@
    it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
    FUN_A5DDF: kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
    roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.
-   FUN_A6061: plays a message animation naming p (up to 120 frames, 16 FUN_124D9 flashes first),
+   FUN_A6061: plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first),
    then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
  */
 #include "MOM.H"
@@ -711,7 +711,7 @@ void far FUN_A6061(int p)
     k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
         if (i < 16) {
-            FUN_124D9(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
+            Draw_Screen_Shake_Frame(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
         } else {
             Set_Draw_To_Back_Page();
             Reset_Map_Draw();

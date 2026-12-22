@@ -1238,7 +1238,7 @@ ln_dense        EQU     <word ptr [bp+0Eh]>     ; nonzero: half steps, twice the
 ; void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)
 ;
 ; Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back
-; page to the shown page; the wipes of FUN_1252B and FUN_1257E are made of such lines. Swaps
+; page to the shown page; the wipes of Blinds_Wipe_To_Back_Page and Squares_Wipe_To_Back_Page are made of such lines. Swaps
 ; the ends (in the argument slots) so that x grows, then steps along the longer axis one pixel
 ; at a time and along the other by a fraction, both in 8.8 fixed point starting at one half.
 ; With dense ([bp+0Eh]) nonzero it takes twice as many half steps, so no pixel is skipped by
@@ -1743,7 +1743,7 @@ sh_y            EQU     <word ptr [bp+8]>       ; pixels down, 0 to 199
 ; y ([bp+8]) pixels down. Copies plane by plane, each source plane into the plane x places on,
 ; the byte offset rising by one where the plane number wraps past 3. Only the rows that fit
 ; below y are copied; pixels moved past the right edge land at the left of the next row, in
-; the x columns FUN_124D9 then fills. Does not hold off the mouse handler's cursor redraw.
+; the x columns Draw_Screen_Shake_Frame then fills. Does not hold off the mouse handler's cursor redraw.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, ES,
 ; SI and DI. Leaves the map mask at one plane and the read map at plane 3. The words at [bp-2]
