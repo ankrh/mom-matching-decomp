@@ -1,7 +1,7 @@
 /* FUN_DC440: weighs player p's candidate unit types (wizard_records[p].f_34) by adjusted cost and
    type and picks one by weighted chance into wizard_records[p].f_262; with none, clears it and returns 0.
-   FUN_DCD26: lists player p's unit types (FUN_DDCC8), picks a unit type by the choice FUN_DCE25
-   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. FUN_DFD3D), drops it to 0 if its spell_data f_1A/50
+   FUN_DCD26: lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25
+   returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 .. AI_Pick_Disjunction), drops it to 0 if its spell_data f_1A/50
    exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to FUN_B0F84(p, type, unset local).
    FUN_DCE25: weighs 11 choices for player p (index 1 by Count_Wizard_Heroes, enemy nodes and FUN_E3CA0; 4 and
    5 by own/other players' cities, nodes, units and f_482[0..21] flags; 7 by wizard_records[p].f_4BA, the
@@ -9,8 +9,8 @@
    p has) and returns the index FUN_06F96 picks, choice 0 weighted 1.
    FUN_DDDD5: weighs 42 unit types player p has (f_236 == 2) in ai_spell_weights, mostly by squared cost/10,
    damped when other players have certain settings, and returns the type FUN_06F96 picks (0 if none).
-   FUN_DDCC8: lists in ai_known_spells the unit types player p has with f_236 == 2, skipping a fixed set of
-   f_13 kinds, and marks each listed kind in ai_known_spell_groups (count in ai_num_known_spells).
+   AI_List_Known_Spells: lists in ai_known_spells the spells the player knows, but for those of a fixed set of
+   AI groups, and marks each listed spell's group in ai_known_spell_groups (count in ai_num_known_spells).
    FUN_DE6E2: gives fixed weights in ai_spell_weights to 40 unit types player p has (f_236 == 2), some only
    while certain flags are clear, damps them when other players have certain settings, and returns
    the type FUN_06F96 picks (0 if none).
@@ -23,37 +23,37 @@
    f_25C >= 3000 or f_482[14] clear), zeroes ten of them unless FUN_E12F1(p), damps them when other
    players have certain settings, and returns the type FUN_06F96 picks (0 if none).
    FUN_DF758: weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
-   search (FUN_DFD6C .. FUN_E0B51) finds one, damps them when other players have certain settings,
+   search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have certain settings,
    and returns the type FUN_06F96 picks (0 if none).
-   FUN_DFC46: returns 1 if any of the first num_players players has wizard_records[i].f_482[1] set, else 0.
-   FUN_DFC6F: returns 1 if any of the first num_players players has wizard_records[i].f_482[15] or f_482[8] set, else 0.
-   FUN_DFCAA: returns 1 if any of the first num_players players has wizard_records[i].f_482[16] or f_482[8] set, else 0.
-   FUN_DFCE5: returns 1 if any of the first num_players players has wizard_records[i].f_482[1] set, else 0 (same as FUN_DFC46).
-   FUN_DFD0E: returns unit type 0x34 if player p has it (f_236 == 2), else 0xCC if it has that, else 0.
-   FUN_DFD3D: returns unit type 0x3D if player p has it (f_236 == 2), else 0xD2 if it has that, else 0.
-   FUN_DFD6C: of the first city_count city_list records owned by owner with f_42 == -1, stores in *out the
-   one with the highest ai_city_own_value[i] (> 0) and returns 1; returns 0 if there is none.
-   FUN_DFDED: of owner's city_list records with a square_terrain_specials square (flag 1 or 2) within 2 of it, takes the
-   one with the highest ai_city_own_value[i] (> 0), stores that square's x, y and plane and returns 1; else 0.
-   FUN_DFF6C: as FUN_DFDED, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
-   FUN_E01B9: finds the last of the first city_count city_list records at wizard_fortresses[p]'s x, y and plane; if its
-   f_4B is set, stores its index in *out and returns 1, else returns 0.
-   FUN_E0279: as FUN_DFD6C, but takes owner's records with f_52 == 0.
-   FUN_E02FA: as FUN_DFD6C, but takes owner's records with f_54 == 0.
-   FUN_E037B: as FUN_DFD6C, but takes owner's records with f_43 == 0.
-   FUN_E03FC: as FUN_DFD6C, but takes owner's records with f_5A == 0.
-   FUN_E047D: as FUN_DFD6C, but takes owner's records with f_58 == 0.
-   FUN_E04FE: as FUN_DFD6C, but takes owner's records with f_5B == 0.
-   FUN_E057F: as FUN_DFD6C, but takes owner's records with f_53 == 0.
-   FUN_E0600: as FUN_DFD6C, but takes owner's records with f_55 == 0.
-   FUN_E0681: as FUN_DFD6C, but takes owner's records with f_56 == 0.
-   FUN_E0702: as FUN_DFD6C, but takes owner's records with f_57 == 0.
-   FUN_E0783: as FUN_DFD6C, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
-   FUN_E082C: as FUN_DFD6C, but takes owner's records with f_49 == 0.
+   AI_Life_Spells_Opposed: returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0.
+   AI_Chaos_Spells_Opposed: returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0.
+   AI_Death_Spells_Opposed: returns 1 if any wizard has Life Force or Nature's Wrath, which hinder Death spells, else 0.
+   AI_Nature_Spells_Opposed: returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (same as AI_Life_Spells_Opposed).
+   AI_Pick_Disenchant: returns Disenchant True if the player knows it, else Disenchant Area if known, else 0.
+   AI_Pick_Disjunction: returns Disjunction True if the player knows it, else Disjunction if known, else 0.
+   AI_Find_Wall_Of_Stone_City: stores in *city the player's most valuable city (ai_city_own_value) without City Walls,
+   for Wall of Stone, and returns 1; returns 0 if there is none.
+   AI_Find_Transmute_Square: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore
+   by the most valuable city, for Transmute, stores its x, y and plane and returns 1; else 0.
+   FUN_DFF6C: as AI_Find_Transmute_Square, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
+   AI_Find_Flying_Fortress_City: for Flying Fortress, stores in *city the player's fortress city and returns 1 if that city
+   already has Flying Fortress (a quirk of the code), else returns 0.
+   AI_Find_Earth_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Earth Gate.
+   AI_Find_Gaias_Blessing_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Gaia's Blessing.
+   AI_Find_Wall_Of_Fire_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Wall of Fire.
+   AI_Find_Wall_Of_Darkness_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Wall of Darkness.
+   AI_Find_Heavenly_Light_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Heavenly Light.
+   AI_Find_Altar_Of_Battle_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Altar of Battle.
+   AI_Find_Stream_Of_Life_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Stream of Life.
+   AI_Find_Inspirations_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Inspirations.
+   AI_Find_Prosperity_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Prosperity.
+   FUN_E0702: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_57 == 0.
+   FUN_E0783: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_45 == 0 and f_36 of 0 or 1.
+   FUN_E082C: as AI_Find_Wall_Of_Stone_City, but takes owner's records with f_49 == 0.
    FUN_E08AD: of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag
    (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear, else one in 10 at random with a
    random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.
-   FUN_E0B51: when kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as FUN_DFD6C
+   FUN_E0B51: when kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as AI_Find_Wall_Of_Stone_City
    for owner's records with f_59 == 0; else returns 0.
    FUN_E0C05: for each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its spell_data
    record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls FUN_127E3, Disable_Redraw_Routine
@@ -62,7 +62,7 @@
    type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
-   FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
+   FUN_E0F89: for kind 5 runs the target search (AI_Find_Wall_Of_Stone_City .. FUN_E38DE) for unit type `type`; for
    kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that Far_Test_Bit accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
    FUN_E12F1: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
@@ -77,7 +77,7 @@
    FUN_E1BB3: for spell 0x4C or 0xD2/0x3D, weighs each other wizard's flags f_482[0..23] (some by the
    player's f_4C4/f_4C6), stores the wizard and flag with the highest weight in *target and *item and
    returns 1 (0 if none); for other spells calls FUN_E0C7A(type).
-   FUN_E25A2: picks a target square for spell type by calling that type's search (FUN_DFDED ..
+   FUN_E25A2: picks a target square for spell type by calling that type's search (AI_Find_Transmute_Square ..
    FUN_E3652) with owner and the out pointers and returns its result; else calls FUN_E0C7A(type).
    FUN_E26C4: of the enemy_groups sites, takes the one with the highest f_04 that Wrapped_Distance puts near an
    owner's city_list or unit_list record on its plane (indexed by the site's i, a quirk of the code), stores
@@ -117,8 +117,8 @@
    records, and stores in *out owner's record there with the highest f_14 (other than that record).
    FUN_E3CA0: returns 1 if the last city_list record on wizard_fortresses[owner]'s square is also the last on
    wizard_records[owner]'s f_2E/f_30/f_32 square, else 0 (0 if either has none).
-   FUN_E00BD: finds the city_list record at player's wizard_fortresses x, y, plane (home), stores in *out player's
-   other record with ai_city_own_strength[i] above home's and highest, and returns 1; returns 0 if there is none. */
+   AI_Find_Move_Fortress_City: for Move Fortress, stores in *city the player's city with the strongest own units
+   (ai_city_own_strength), if stronger than the fortress city, and returns 1; returns 0 if there is none. */
 #include "MOM.H"
 int ai_spell_weights[50]; /* chance weight of each candidate spell, by its slot in the picking routine */
 int ai_needs_melder; /* 1 if a node on the summoning circle's plane is not the AI's and it has no Meld With Node unit there, else 0 */
@@ -253,7 +253,7 @@ void far FUN_DCD26(int p)
     int type;
 
     has = wizard_records[p].spell_status[0] - 1;
-    FUN_DDCC8(p);
+    AI_List_Known_Spells(p);
     choice = FUN_DCE25(p);
     switch (choice) {
     case 0:
@@ -269,10 +269,10 @@ void far FUN_DCD26(int p)
         type = FUN_DF758(p);
         break;
     case 4:
-        type = FUN_DFD0E(p);
+        type = AI_Pick_Disenchant(p);
         break;
     case 5:
-        type = FUN_DFD3D(p);
+        type = AI_Pick_Disjunction(p);
         break;
     case 6:
         type = 0xCB;
@@ -552,30 +552,32 @@ int far FUN_DCE25(int p)
     return FUN_06F96(w, 11);
 }
 
-void far FUN_DDCC8(int p)
+/* Lists in ai_known_spells the spells the player knows, but for those of a fixed set of AI groups,
+   and marks each listed spell's group in ai_known_spell_groups. */
+void far AI_List_Known_Spells(int player)
 {
-    int k;
-    int idx;
-    int i;
-    int j;
-    int type;
+    int group;
+    int spell;
+    int realm;
+    int slot;
+    int ai_group;
 
     ai_num_known_spells = 0;
-    for (k = 0; k <= 90; k++)
-        ai_known_spell_groups[k] = 0;
-    for (i = 0; i < 6; i++)
-        for (j = 0; j < 40; j++) {
-            if (wizard_records[p].spell_status[i][j] == 2) {
-                idx = i * 40 + j + 1;
-                type = spell_data[idx].ai_group;
-                if (type != 0x05 && type != 0x18 && type != 0x2F && type != 0x46
-                    && type != 0x0C && type != 0x1F && type != 0x37 && type != 0x4D
-                    && type != 0x10 && type != 0x23 && type != 0x3B && type != 0x51
-                    && type != 0x11 && type != 0x24 && type != 0x3C && type != 0x52
-                    && type != 0x01 && type != 0x14 && type != 0x2B && type != 0x13
-                    && type != 0x00) {
-                    ai_known_spells[ai_num_known_spells] = idx;
-                    ai_known_spell_groups[type] = 1;
+    for (group = 0; group <= 90; group++)
+        ai_known_spell_groups[group] = 0;
+    for (realm = 0; realm < 6; realm++)
+        for (slot = 0; slot < 40; slot++) {
+            if (wizard_records[player].spell_status[realm][slot] == 2) {
+                spell = realm * 40 + slot + 1;
+                ai_group = spell_data[spell].ai_group;
+                if (ai_group != 0x05 && ai_group != 0x18 && ai_group != 0x2F && ai_group != 0x46
+                    && ai_group != 0x0C && ai_group != 0x1F && ai_group != 0x37 && ai_group != 0x4D
+                    && ai_group != 0x10 && ai_group != 0x23 && ai_group != 0x3B && ai_group != 0x51
+                    && ai_group != 0x11 && ai_group != 0x24 && ai_group != 0x3C && ai_group != 0x52
+                    && ai_group != 0x01 && ai_group != 0x14 && ai_group != 0x2B && ai_group != 0x13
+                    && ai_group != 0x00) {
+                    ai_known_spells[ai_num_known_spells] = spell;
+                    ai_known_spell_groups[ai_group] = 1;
                     ai_num_known_spells++;
                 }
             }
@@ -729,7 +731,7 @@ int far FUN_DDDD5(int p)
     }
     if (has[0x11] == 2)
         ai_spell_weights[43] = spell_data[0x11].cost / 5;
-    if (FUN_DFC46() == 1) {
+    if (AI_Life_Spells_Opposed() == 1) {
         ai_spell_weights[23] = ai_spell_weights[23] * 2 / 3;
         ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
         ai_spell_weights[25] = ai_spell_weights[25] * 2 / 3;
@@ -738,7 +740,7 @@ int far FUN_DDDD5(int p)
         ai_spell_weights[36] = ai_spell_weights[36] * 2 / 3;
         ai_spell_weights[40] = ai_spell_weights[40] * 2 / 3;
     }
-    if (FUN_DFCE5() == 1) {
+    if (AI_Nature_Spells_Opposed() == 1) {
         ai_spell_weights[1] = ai_spell_weights[1] * 2 / 3;
         ai_spell_weights[2] = ai_spell_weights[2] * 2 / 3;
         ai_spell_weights[3] = ai_spell_weights[3] * 2 / 3;
@@ -751,14 +753,14 @@ int far FUN_DDDD5(int p)
         ai_spell_weights[10] = ai_spell_weights[10] * 2 / 3;
         ai_spell_weights[43] = ai_spell_weights[43] * 2 / 3;
     }
-    if (FUN_DFCAA() == 1)
+    if (AI_Death_Spells_Opposed() == 1)
         for (i = 27; i <= 34; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    if (FUN_DFC6F() == 1)
+    if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 14; i <= 22; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -898,14 +900,14 @@ int far FUN_DE6E2(int p)
         ai_spell_weights[39] = 10;
     if (has[0x04] == 2)
         ai_spell_weights[40] = 10;
-    if (FUN_DFC46() == 1) {
+    if (AI_Life_Spells_Opposed() == 1) {
         for (i = 13; i <= 20; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
         ai_spell_weights[29] = ai_spell_weights[29] * 2 / 3;
         ai_spell_weights[30] = ai_spell_weights[30] * 2 / 3;
         ai_spell_weights[31] = ai_spell_weights[31] * 2 / 3;
     }
-    if (FUN_DFCE5() == 1) {
+    if (AI_Nature_Spells_Opposed() == 1) {
         for (i = 1; i <= 5; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
         ai_spell_weights[24] = ai_spell_weights[24] * 2 / 3;
@@ -914,7 +916,7 @@ int far FUN_DE6E2(int p)
         ai_spell_weights[32] = ai_spell_weights[32] * 2 / 3;
         ai_spell_weights[40] = ai_spell_weights[40] / 2;
     }
-    if (FUN_DFCAA() == 1) {
+    if (AI_Death_Spells_Opposed() == 1) {
         for (i = 21; i <= 23; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -932,7 +934,7 @@ int far FUN_DE6E2(int p)
         else
             ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    if (FUN_DFC6F() == 1) {
+    if (AI_Chaos_Spells_Opposed() == 1) {
         for (i = 10; i <= 12; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -1006,13 +1008,13 @@ int far FUN_DECC8(int p)
         ai_spell_weights[3] = spell_data[0x9D].cost / 10;
     if (has[0xC6] == 2)
         ai_spell_weights[4] = spell_data[0xC6].cost / 10;
-    if (FUN_DFC46() == 1)
+    if (AI_Life_Spells_Opposed() == 1)
         for (i = 2; i <= 3; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCE5() == 1)
+    if (AI_Nature_Spells_Opposed() == 1)
         for (i = 1; i <= 1; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCAA() == 1)
+    if (AI_Death_Spells_Opposed() == 1)
         for (i = 4; i <= 4; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -1077,20 +1079,20 @@ int far FUN_DEE53(int p)
         ai_spell_weights[19] = spell_data[0xBC].cost / 10;
     if (has[0xD1] == 2 && wizard_records[p].enchantments[23] == 0)
         ai_spell_weights[20] = spell_data[0xD1].cost / 10;
-    if (FUN_DFC46() == 1)
+    if (AI_Life_Spells_Opposed() == 1)
         for (i = 12; i <= 16; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCE5() == 1)
+    if (AI_Nature_Spells_Opposed() == 1)
         for (i = 1; i <= 1; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCAA() == 1)
+    if (AI_Death_Spells_Opposed() == 1)
         for (i = 17; i <= 19; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    if (FUN_DFC6F() == 1)
+    if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 7; i <= 11; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -1181,17 +1183,17 @@ int far FUN_DF35C(int p)
         ai_spell_weights[11] = 0;
         ai_spell_weights[13] = 0;
     }
-    if (FUN_DFCE5() == 1)
+    if (AI_Nature_Spells_Opposed() == 1)
         for (i = 1; i <= 2; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCAA() == 1)
+    if (AI_Death_Spells_Opposed() == 1)
         for (i = 12; i <= 20; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
             else
                 ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
         }
-    if (FUN_DFC6F() == 1)
+    if (AI_Chaos_Spells_Opposed() == 1)
         for (i = 7; i <= 11; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -1236,29 +1238,29 @@ int far FUN_DF758(int p)
     has = wizard_records[p].spell_status[0] - 1;
     for (i = 0; i < 50; i++)
         ai_spell_weights[i] = 0;
-    if (has[0x03] == 2 && FUN_DFD6C(p, &idx) == 1)
+    if (has[0x03] == 2 && AI_Find_Wall_Of_Stone_City(p, &idx) == 1)
         ai_spell_weights[1] = game_turn / 6;
-    if (has[0x12] == 2 && FUN_DFDED(p, &x, &y, &plane) == 1)
+    if (has[0x12] == 2 && AI_Find_Transmute_Square(p, &x, &y, &plane) == 1)
         ai_spell_weights[2] = 200;
     if (has[0x0F] == 2 && FUN_DFF6C(p, &x, &y, &plane) == 1)
         ai_spell_weights[3] = 50;
-    if (has[0x1C] == 2 && FUN_E00BD(p, &idx) == 1)
+    if (has[0x1C] == 2 && AI_Find_Move_Fortress_City(p, &idx) == 1)
         ai_spell_weights[5] = game_turn / 15;
-    if (has[0x25] == 2 && FUN_E0279(p, &idx) == 1)
+    if (has[0x25] == 2 && AI_Find_Earth_Gate_City(p, &idx) == 1)
         ai_spell_weights[6] = game_turn / 15;
-    if (has[0x1D] == 2 && FUN_E02FA(p, &idx) == 1)
+    if (has[0x1D] == 2 && AI_Find_Gaias_Blessing_City(p, &idx) == 1)
         ai_spell_weights[7] = 300;
-    if (has[0x4D] == 2 && FUN_E01B9(p, &idx) == 1)
+    if (has[0x4D] == 2 && AI_Find_Flying_Fortress_City(p, &idx) == 1)
         ai_spell_weights[8] = 100;
-    if (has[0x57] == 2 && FUN_E037B(p, &idx) == 1)
+    if (has[0x57] == 2 && AI_Find_Wall_Of_Fire_City(p, &idx) == 1)
         ai_spell_weights[9] = game_turn / 20;
-    if (has[0x8B] == 2 && FUN_E047D(p, &idx) == 1)
+    if (has[0x8B] == 2 && AI_Find_Heavenly_Light_City(p, &idx) == 1)
         ai_spell_weights[10] = game_turn / 25;
-    if (has[0x94] == 2 && FUN_E057F(p, &idx) == 1)
+    if (has[0x94] == 2 && AI_Find_Stream_Of_Life_City(p, &idx) == 1)
         ai_spell_weights[11] = game_turn / 10;
-    if (has[0x98] == 2 && FUN_E0600(p, &idx) == 1)
+    if (has[0x98] == 2 && AI_Find_Inspirations_City(p, &idx) == 1)
         ai_spell_weights[12] = 300;
-    if (has[0x91] == 2 && FUN_E0681(p, &idx) == 1)
+    if (has[0x91] == 2 && AI_Find_Prosperity_City(p, &idx) == 1)
         ai_spell_weights[13] = 300;
     if (has[0x99] == 2 && FUN_E0702(p, &idx) == 1)
         ai_spell_weights[14] = 0;
@@ -1270,20 +1272,20 @@ int far FUN_DF758(int p)
         ai_spell_weights[17] = 100;
     if (has[0x9B] == 2 && FUN_E0B51(p, &idx) == 1)
         ai_spell_weights[18] = 100;
-    if (has[0xB2] == 2 && FUN_E03FC(p, &idx) == 1)
+    if (has[0xB2] == 2 && AI_Find_Wall_Of_Darkness_City(p, &idx) == 1)
         ai_spell_weights[19] = game_turn / 20;
-    if (has[0x92] == 2 && FUN_E04FE(p, &idx) == 1)
+    if (has[0x92] == 2 && AI_Find_Altar_Of_Battle_City(p, &idx) == 1)
         ai_spell_weights[20] = 50;
-    if (FUN_DFC46() == 1) {
+    if (AI_Life_Spells_Opposed() == 1) {
         for (i = 10; i <= 14; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
         ai_spell_weights[18] = ai_spell_weights[18] * 2 / 3;
         ai_spell_weights[20] = ai_spell_weights[20] * 2 / 3;
     }
-    if (FUN_DFCE5() == 1)
+    if (AI_Nature_Spells_Opposed() == 1)
         for (i = 1; i <= 7; i++)
             ai_spell_weights[i] = ai_spell_weights[i] * 2 / 3;
-    if (FUN_DFCAA() == 1) {
+    if (AI_Death_Spells_Opposed() == 1) {
         for (i = 15; i <= 16; i++) {
             if (ai_spell_weights[i] < 20)
                 ai_spell_weights[i] = 0;
@@ -1296,7 +1298,7 @@ int far FUN_DF758(int p)
         else
             ai_spell_weights[i] = ai_spell_weights[i] < 50 ? ai_spell_weights[i] / 3 : ai_spell_weights[i] / 2;
     }
-    if (FUN_DFC6F() == 1) {
+    if (AI_Chaos_Spells_Opposed() == 1) {
         i = 9;
         if (ai_spell_weights[i] < 20)
             ai_spell_weights[i] = 0;
@@ -1328,111 +1330,125 @@ int far FUN_DF758(int p)
     return 0;
 }
 
-int far FUN_DFC46(void)
-{
-    int i;
+/* Global enchantments by index in a wizard's record: 1 Evil Omens, 8 Nature's Wrath,
+   15 Tranquility, 16 Life Force. Each test below counts the asking wizard too. */
 
-    for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[1] != 0)
+/* Returns 1 if any wizard has Evil Omens, which hinders Life spells, else 0. */
+int far AI_Life_Spells_Opposed(void)
+{
+    int player;
+
+    for (player = 0; player < num_players; player++)
+        if (wizard_records[player].enchantments[1] != 0)
             return 1;
     return 0;
 }
-int far FUN_DFC6F(void)
+/* Returns 1 if any wizard has Tranquility or Nature's Wrath, which hinder Chaos spells, else 0. */
+int far AI_Chaos_Spells_Opposed(void)
 {
-    int i;
+    int player;
 
-    for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[15] != 0)
+    for (player = 0; player < num_players; player++) {
+        if (wizard_records[player].enchantments[15] != 0)
             return 1;
-        if (wizard_records[i].enchantments[8] != 0)
+        if (wizard_records[player].enchantments[8] != 0)
             return 1;
     }
     return 0;
 }
 
-int far FUN_DFCAA(void)
+/* Returns 1 if any wizard has Life Force or Nature's Wrath, which hinder Death spells, else 0. */
+int far AI_Death_Spells_Opposed(void)
 {
-    int i;
+    int player;
 
-    for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[16] != 0)
+    for (player = 0; player < num_players; player++) {
+        if (wizard_records[player].enchantments[16] != 0)
             return 1;
-        if (wizard_records[i].enchantments[8] != 0)
+        if (wizard_records[player].enchantments[8] != 0)
             return 1;
     }
     return 0;
 }
-int far FUN_DFCE5(void)
+/* Returns 1 if any wizard has Evil Omens, which hinders Nature spells, else 0 (as AI_Life_Spells_Opposed). */
+int far AI_Nature_Spells_Opposed(void)
 {
-    int i;
+    int player;
 
-    for (i = 0; i < num_players; i++)
-        if (wizard_records[i].enchantments[1] != 0)
+    for (player = 0; player < num_players; player++)
+        if (wizard_records[player].enchantments[1] != 0)
             return 1;
     return 0;
 }
 
-int far FUN_DFD0E(int p)
+/* Returns the Disenchant the player knows, Disenchant True before Disenchant Area, else 0. */
+int far AI_Pick_Disenchant(int player)
 {
-    char *has;
+    char *spell_status;  /* by spell number */
 
-    has = wizard_records[p].spell_status[0] - 1;
-    if (has[0x34] == 2)
+    spell_status = wizard_records[player].spell_status[0] - 1;
+    if (spell_status[0x34] == 2)  /* Disenchant True */
         return 0x34;
-    if (has[0xCC] == 2)
+    if (spell_status[0xCC] == 2)  /* Disenchant Area */
         return 0xCC;
     return 0;
 }
 
-int far FUN_DFD3D(int p)
+/* Returns the Disjunction the player knows, Disjunction True before Disjunction, else 0. */
+int far AI_Pick_Disjunction(int player)
 {
-    char *has;
+    char *spell_status;  /* by spell number */
 
-    has = wizard_records[p].spell_status[0] - 1;
-    if (has[0x3D] == 2)
+    spell_status = wizard_records[player].spell_status[0] - 1;
+    if (spell_status[0x3D] == 2)  /* Disjunction True */
         return 0x3D;
-    if (has[0xD2] == 2)
+    if (spell_status[0xD2] == 2)  /* Disjunction */
         return 0xD2;
     return 0;
 }
 
-int far FUN_DFD6C(int owner, int *out)
+/* Wall of Stone's target: stores in *city the player's most valuable city without City Walls and
+   returns 1; returns 0 if there is none. */
+int far AI_Find_Wall_Of_Stone_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].buildings[0x42 - 0x1F] == -1 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].buildings[35] == -1  /* City Walls */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_DFDED(int owner, int *outX, int *outY, int *outPlane)
+/* Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal
+   or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0. */
+int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int dx;
     int dy;
     int plane;
-    int bestX;
-    int bestY;
-    int bestPlane;
+    int best_x;
+    int best_y;
+    int best_plane;
     int i;
     int y;
     int x;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner != owner)
+        if (city_list[i].owner != player)
             continue;
         plane = city_list[i].plane;
         for (dy = -2; dy < 3; dy++) {
@@ -1447,22 +1463,24 @@ int far FUN_DFDED(int owner, int *outX, int *outY, int *outPlane)
                     x += 60;
                 if (x >= 60)
                     x -= 60;
+                /* meant for specials 1 to 3, Iron Ore, Coal and Silver Ore; the bit tests also
+                   take others, a quirk of the code */
                 if ((square_terrain_specials[plane][y][x] & 2 || square_terrain_specials[plane][y][x] & 1 || square_terrain_specials[plane][y][x] & 3)
-                    && ai_city_own_value[i] > max) {
-                    best = i;
-                    max = ai_city_own_value[i];
-                    bestX = x;
-                    bestY = y;
-                    bestPlane = plane;
+                    && ai_city_own_value[i] > best_value) {
+                    best_city = i;
+                    best_value = ai_city_own_value[i];
+                    best_x = x;
+                    best_y = y;
+                    best_plane = plane;
                 }
             }
         }
     }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *outX = bestX;
-    *outY = bestY;
-    *outPlane = bestPlane;
+    *out_x = best_x;
+    *out_y = best_y;
+    *out_plane = best_plane;
     return 1;
 }
 
@@ -1517,214 +1535,245 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
     return 1;
 }
 
-int far FUN_E00BD(int player, int *out)
+/* Move Fortress's target: stores in *city the player's city whose own units are the strongest,
+   if stronger than the fortress city's, and returns 1; returns 0 if there is none. */
+int far AI_Find_Move_Fortress_City(int player, int *city)
 {
-    int best;
-    int max;
-    int home;
+    int best_city;
+    int best_strength;
+    int fortress_city;
     int i;
 
     for (i = 0; i < city_count; i++)
         if (city_list[i].x == wizard_fortresses[player].x && city_list[i].y == wizard_fortresses[player].y
             && city_list[i].plane == wizard_fortresses[player].plane)
-            home = i;
-    best = -1;
-    max = ai_city_own_strength[home];
+            fortress_city = i;
+    best_city = -1;
+    best_strength = ai_city_own_strength[fortress_city];
     for (i = 0; i < city_count; i++)
-        if (i != home && city_list[i].owner == player && ai_city_own_strength[i] > max) {
-            best = i;
-            max = ai_city_own_strength[i];
+        if (i != fortress_city && city_list[i].owner == player && ai_city_own_strength[i] > best_strength) {
+            best_city = i;
+            best_strength = ai_city_own_strength[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_E01B9(int p, int *out)
+/* Flying Fortress's target: stores in *city the player's fortress city and returns 1 if that city
+   already has Flying Fortress (a quirk of the code), else returns 0. */
+int far AI_Find_Flying_Fortress_City(int player, int *city)
 {
-    int r;
-    int found;
+    int result;
+    int fortress_city;
     int i;
 
     for (i = 0; i < city_count; i++)
-        if (city_list[i].x == wizard_fortresses[p].x && city_list[i].y == wizard_fortresses[p].y
-            && city_list[i].plane == wizard_fortresses[p].plane)
-            found = i;
-    if (city_list[found].city_spells[0x4B - 0x43] == 0)
-        r = -1;
+        if (city_list[i].x == wizard_fortresses[player].x && city_list[i].y == wizard_fortresses[player].y
+            && city_list[i].plane == wizard_fortresses[player].plane)
+            fortress_city = i;
+    if (city_list[fortress_city].city_spells[8] == 0)  /* Flying Fortress */
+        result = -1;
     else
-        r = found;
-    if (r == -1)
+        result = fortress_city;
+    if (result == -1)
         return 0;
-    *out = r;
+    *city = result;
     return 1;
 }
-int far FUN_E0279(int owner, int *out)
+/* Earth Gate's target: stores in *city the player's most valuable city without Earth Gate and
+   returns 1; returns 0 if there is none. */
+int far AI_Find_Earth_Gate_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x52 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[15] == 0  /* Earth Gate */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
-int far FUN_E02FA(int owner, int *out)
+/* Gaia's Blessing's target: stores in *city the player's most valuable city without Gaia's
+   Blessing and returns 1; returns 0 if there is none. */
+int far AI_Find_Gaias_Blessing_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x54 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[17] == 0  /* Gaia's Blessing */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
-int far FUN_E037B(int owner, int *out)
+/* Wall of Fire's target: stores in *city the player's most valuable city without Wall of Fire and
+   returns 1; returns 0 if there is none. */
+int far AI_Find_Wall_Of_Fire_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[0] == 0  /* Wall of Fire */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
-int far FUN_E03FC(int owner, int *out)
+/* Wall of Darkness's target: stores in *city the player's most valuable city without Wall of
+   Darkness and returns 1; returns 0 if there is none. */
+int far AI_Find_Wall_Of_Darkness_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x5A - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[23] == 0  /* Wall of Darkness */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
-    return 1;
-}
-
-int far FUN_E047D(int owner, int *out)
-{
-    int best;
-    int max;
-    int i;
-
-    best = -1;
-    max = 0;
-    for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x58 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
-        }
-    if (best == -1)
-        return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_E04FE(int owner, int *out)
+/* Heavenly Light's target: stores in *city the player's most valuable city without Heavenly Light
+   and returns 1; returns 0 if there is none. */
+int far AI_Find_Heavenly_Light_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x5B - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[21] == 0  /* Heavenly Light */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_E057F(int owner, int *out)
+/* Altar of Battle's target: stores in *city the player's most valuable city without Altar of
+   Battle and returns 1; returns 0 if there is none. */
+int far AI_Find_Altar_Of_Battle_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x53 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[24] == 0  /* Altar of Battle */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_E0600(int owner, int *out)
+/* Stream of Life's target: stores in *city the player's most valuable city without Stream of Life
+   and returns 1; returns 0 if there is none. */
+int far AI_Find_Stream_Of_Life_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x55 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[16] == 0  /* Stream of Life */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
-int far FUN_E0681(int owner, int *out)
+/* Inspirations' target: stores in *city the player's most valuable city without Inspirations and
+   returns 1; returns 0 if there is none. */
+int far AI_Find_Inspirations_City(int player, int *city)
 {
-    int best;
-    int max;
+    int best_city;
+    int best_value;
     int i;
 
-    best = -1;
-    max = 0;
+    best_city = -1;
+    best_value = 0;
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == owner && city_list[i].city_spells[0x56 - 0x43] == 0 && ai_city_own_value[i] > max) {
-            best = i;
-            max = ai_city_own_value[i];
+        if (city_list[i].owner == player && city_list[i].city_spells[18] == 0  /* Inspirations */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
         }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
+    return 1;
+}
+
+/* Prosperity's target: stores in *city the player's most valuable city without Prosperity and
+   returns 1; returns 0 if there is none. */
+int far AI_Find_Prosperity_City(int player, int *city)
+{
+    int best_city;
+    int best_value;
+    int i;
+
+    best_city = -1;
+    best_value = 0;
+    for (i = 0; i < city_count; i++)
+        if (city_list[i].owner == player && city_list[i].city_spells[19] == 0  /* Prosperity */
+            && ai_city_own_value[i] > best_value) {
+            best_city = i;
+            best_value = ai_city_own_value[i];
+        }
+    if (best_city == -1)
+        return 0;
+    *city = best_city;
     return 1;
 }
 
@@ -1963,23 +2012,23 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
 
     if (kind == 5) {
         switch (type) {
-        case 0xB2: return FUN_E03FC(p, out);
-        case 0x03: return FUN_DFD6C(p, out);
-        case 0x1C: return FUN_E00BD(p, out);
-        case 0x25: return FUN_E0279(p, out);
-        case 0x4D: return FUN_E01B9(p, out);
-        case 0x57: return FUN_E037B(p, out);
-        case 0x8B: return FUN_E047D(p, out);
-        case 0x92: return FUN_E04FE(p, out);
-        case 0x98: return FUN_E0600(p, out);
-        case 0x94: return FUN_E057F(p, out);
+        case 0xB2: return AI_Find_Wall_Of_Darkness_City(p, out);
+        case 0x03: return AI_Find_Wall_Of_Stone_City(p, out);
+        case 0x1C: return AI_Find_Move_Fortress_City(p, out);
+        case 0x25: return AI_Find_Earth_Gate_City(p, out);
+        case 0x4D: return AI_Find_Flying_Fortress_City(p, out);
+        case 0x57: return AI_Find_Wall_Of_Fire_City(p, out);
+        case 0x8B: return AI_Find_Heavenly_Light_City(p, out);
+        case 0x92: return AI_Find_Altar_Of_Battle_City(p, out);
+        case 0x98: return AI_Find_Inspirations_City(p, out);
+        case 0x94: return AI_Find_Stream_Of_Life_City(p, out);
         case 0x99: return FUN_E0702(p, out);
-        case 0x91: return FUN_E0681(p, out);
+        case 0x91: return AI_Find_Prosperity_City(p, out);
         case 0x9B: return FUN_E0B51(p, out);
         case 0xB9: return FUN_E082C(p, out);
         case 0xCB: return FUN_E38DE(p, out);
         case 0xA3: return FUN_E0783(p, out);
-        case 0x1D: return FUN_E02FA(p, out);
+        case 0x1D: return AI_Find_Gaias_Blessing_City(p, out);
         default: FUN_E0C7A(type);
         }
     } else if (kind == 6) {
@@ -2389,7 +2438,7 @@ int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, in
     int k;
 
     if (type == 0x12)
-        return FUN_DFDED(owner, out_x, out_y, out_plane);
+        return AI_Find_Transmute_Square(owner, out_x, out_y, out_plane);
     else if (type == 0x0F)
         return FUN_DFF6C(owner, out_x, out_y, out_plane);
     else if (type == 0x19 || type == 0x6B || type == 0xBB || type == 0x44)
