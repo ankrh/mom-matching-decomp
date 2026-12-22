@@ -1680,7 +1680,7 @@ void far FUN_7AF70(void);
 void far FUN_7AFEE(int);
 void far FUN_7E920(void);
 int far FUN_7E9E9(int *, int, int, int, int, int, int);
-void far FUN_7FCBA(int, int, int);
+void far Heal_Battle_Unit(int, int, int);
 int far Defense_Rating(int, int);
 int far Ranged_Attack_Rating(int, int, int);
 int far Melee_Attack_Rating(int, int, int, int, int);

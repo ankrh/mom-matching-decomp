@@ -833,7 +833,7 @@ apply:
             }
         }
         if (spell == 0x7D) {
-            FUN_7FCBA(unit, 5, 0);
+            Heal_Battle_Unit(unit, 5, 0);
         }
         if (spell == 0x49) {
             resisted = FUN_98FCB(battle_units[unit], modifier, spell_data[spell].realm);

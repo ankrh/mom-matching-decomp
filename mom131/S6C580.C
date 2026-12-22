@@ -9,7 +9,7 @@ void far FUN_6C580(int unit)
 /*
  * Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit
  * resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on FUN_0FFA8(4) ==
- * 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
+ * 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.
  */
 void far FUN_6C5C7(void)
 {
@@ -99,7 +99,7 @@ void far FUN_6C5C7(void)
         if ((battle_units[i].combat_enchantments & 0x40) || (battle_units[i].item_enchantments & 0x40) ||
             (unit_list[battle_units[i].unit_idx].enchantments & 0x40) || (battle_units[i].abilities & 0x2000)) {
             if (battle_units[i].status == 0)
-                FUN_7FCBA(i, 1, 0);
+                Heal_Battle_Unit(i, 1, 0);
         }
     }
 }

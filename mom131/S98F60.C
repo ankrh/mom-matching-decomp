@@ -342,7 +342,7 @@ int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)
                 j = FUN_98FCB(battle_units[b], t, 4);
                 arr[1] += j;
                 if (g)
-                    FUN_7FCBA(a, j, 1);
+                    Heal_Battle_Unit(a, j, 1);
             }
             if (aflags & 0x20) {
                 if (FUN_98FCB(battle_units[b], 0, 2) > 0)

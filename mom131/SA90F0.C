@@ -448,7 +448,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                         battle_units[i].race != 20) {
-                        FUN_7FCBA(i, 5, 0);
+                        Heal_Battle_Unit(i, 5, 0);
                     }
                 }
             }
@@ -485,7 +485,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == side && battle_units[i].status == 0 &&
                             battle_units[i].race != 20) {
-                            FUN_7FCBA(i, 5, 0);
+                            Heal_Battle_Unit(i, 5, 0);
                         }
                     }
                 }

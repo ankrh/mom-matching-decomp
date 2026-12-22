@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1213 of 2221 routines are named, 2011 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1214 of 2221 routines are named, 2011 described.
 
 ## Files
 
@@ -102,7 +102,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 0 named
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
-- [`S7E920.C`](#s7e920c): 6 routines, 3 named
+- [`S7E920.C`](#s7e920c): 6 routines, 4 named
 - [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 4 named
 - [`S858B0.C`](#s858b0c): 16 routines, 7 named
@@ -5577,10 +5577,10 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `void far FUN_6C580(int unit)`  
   WIZARDS.EXE 0x6C580  
   Calls [`FUN_F2D72`](#fun_f2d72).
-- <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.  
+- <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on FUN_0FFA8(4) == 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.  
   `void far FUN_6C5C7(void)`  
   WIZARDS.EXE 0x6C5C7  
-  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_7FCBA`](#fun_7fcba), [`FUN_98FCB`](#fun_98fcb), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFA31`](#fun_afa31).  
+  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_98FCB`](#fun_98fcb), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFA31`](#fun_afa31), [`Heal_Battle_Unit`](#heal_battle_unit).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699).
 - <a id="load_combat_move_costs"></a>**`Load_Combat_Move_Costs`**: Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking, flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing.  
   `void far Load_Combat_Move_Costs(int unit)`  
@@ -6483,8 +6483,8 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   WIZARDS.EXE 0x7E9E9  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`FUN_06F96`](#fun_06f96), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_7E920`](#fun_7e920), [`FUN_9BCE0`](#fun_9bce0) and 7 more.  
   Called by [`FUN_72D60`](#fun_72d60).
-- <a id="fun_7fcba"></a>**`FUN_7FCBA`**: Takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via Calculate_Battle_Unit_Stats/Apply_Combat_Effects keeping f_07.  
-  `void far FUN_7FCBA(int unit, int amount, int flag)`  
+- <a id="heal_battle_unit"></a>**`Heal_Battle_Unit`**: Heals a battle unit by amount (Healing, Mass Healing, Regeneration, Life Steal, Life Drain): it removes normal and undead-raising damage, never irreversible damage, and brings back fallen figures.  
+  `void far Heal_Battle_Unit(int unit, int amount, int life_steal)`  
   WIZARDS.EXE 0x7FCBA  
   Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats).  
   Called by [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE597`](#fun_ae597), [`FUN_B02BC`](#fun_b02bc).
@@ -6538,7 +6538,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_81dbe"></a>**`FUN_81DBE`**: Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.  
   `void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
-  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_06DC3`](#fun_06dc3), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_7FCBA`](#fun_7fcba), [`FUN_87036`](#fun_87036) and 14 more.  
+  Calls [`Add_Vortex`](#add_vortex), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Earth_To_Mud`](#apply_earth_to_mud), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_06DC3`](#fun_06dc3), [`FUN_75BE4`](#fun_75be4), [`FUN_767A0`](#fun_767a0), [`FUN_87036`](#fun_87036), [`FUN_97B30`](#fun_97b30) and 14 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
@@ -6845,7 +6845,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
   Calls [`Apply_Hero_Abilities`](#apply_hero_abilities), [`Apply_Hero_Items`](#apply_hero_items), [`Apply_Level_Bonuses`](#apply_level_bonuses), [`Apply_Unit_Enchantments`](#apply_unit_enchantments), [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Unit_Hit_Points`](#unit_hit_points).  
-  Called by [`FUN_6C5C7`](#fun_6c5c7), [`FUN_7FCBA`](#fun_7fcba), [`FUN_81DBE`](#fun_81dbe), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`Load_Battle_Unit`](#load_battle_unit).
+  Called by [`FUN_6C5C7`](#fun_6c5c7), [`FUN_81DBE`](#fun_81dbe), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`Heal_Battle_Unit`](#heal_battle_unit), [`Load_Battle_Unit`](#load_battle_unit).
 - <a id="apply_unit_enchantments"></a>**`Apply_Unit_Enchantments`**: Applies unit enchantments (Water Walking, True Sight, Black Channels, Stone and Iron Skin, Flame Blade, Berserk, ...) and mutations (undead, the Chaos Channels gifts) to the battle unit's stats.  
   `void far Apply_Unit_Enchantments(struct Battle_Unit far *unit, long enchantments, char mutations)`  
   WIZARDS.EXE 0x8F310  
@@ -6862,7 +6862,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Apply_Combat_Effects(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8FF09  
   Calls [`Apply_Unit_Enchantments`](#apply_unit_enchantments), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points).  
-  Called by [`FUN_6C5C7`](#fun_6c5c7), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_7FCBA`](#fun_7fcba), [`FUN_81DBE`](#fun_81dbe), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
+  Called by [`FUN_6C5C7`](#fun_6c5c7), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`Heal_Battle_Unit`](#heal_battle_unit).
 - <a id="unit_has_spell_enchantment"></a>**`Unit_Has_Spell_Enchantment`**: Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit), already has the unit enchantment that spell_data[spell] gives, else 0.  
   `int far Unit_Has_Spell_Enchantment(int unit_idx, int spell)`  
   WIZARDS.EXE 0x90B8E  
@@ -7223,7 +7223,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_999c9"></a>**`FUN_999C9`**: Resolves n attacks of battle unit a on unit b (mode 0 melee, > 0 ranged), rolling hits against defense plus the attack's special effects, and adds the damage to out[0..2].  
   `int far FUN_999C9(int a, int n, int b, int mode, int *out, int f, int g)`  
   WIZARDS.EXE 0x999C9  
-  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_7FCBA`](#fun_7fcba), [`FUN_87036`](#fun_87036), [`FUN_98F60`](#fun_98f60), [`FUN_98F9D`](#fun_98f9d), [`FUN_98FCB`](#fun_98fcb) and 1 more.  
+  Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_87036`](#fun_87036), [`FUN_98F60`](#fun_98f60), [`FUN_98F9D`](#fun_98f9d), [`FUN_98FCB`](#fun_98fcb), [`Heal_Battle_Unit`](#heal_battle_unit) and 1 more.  
   Called by [`FUN_99292`](#fun_99292).
 - <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
@@ -7748,7 +7748,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.  
   `int far FUN_AA6DD(int side, int spell, int c, int d)`  
   WIZARDS.EXE 0xAA6DD  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_7FCBA`](#fun_7fcba), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe) and 9 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AAB2B`](#fun_aab2b), [`FUN_AACBE`](#fun_aacbe), [`FUN_AFE51`](#fun_afe51) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
 - <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets FUN_87036 0x6D args and FUN_87389s them.  
   `void far FUN_AAA4A(int side)`  
@@ -7891,10 +7891,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAE3E9  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_87036`](#fun_87036), [`FUN_9ED16`](#fun_9ed16), [`FUN_AF5D2`](#fun_af5d2), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
-- <a id="fun_ae597"></a>**`FUN_AE597`**: Clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.  
+- <a id="fun_ae597"></a>**`FUN_AE597`**: Clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for player >= 20 or passing it to Heal_Battle_Unit(player, result, 1) otherwise.  
   `void far FUN_AE597(int unit, int *out, int player, int value)`  
   WIZARDS.EXE 0xAE597  
-  Calls [`FUN_7FCBA`](#fun_7fcba), [`FUN_98FCB`](#fun_98fcb).  
+  Calls [`FUN_98FCB`](#fun_98fcb), [`Heal_Battle_Unit`](#heal_battle_unit).  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of FUN_88174(arg, spell), counting in wall_spell_frame.  
   `void far FUN_AE656(int spell, int arg)`  
@@ -7975,10 +7975,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xAFE51  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_2467B`](#fun_2467b), [`FUN_767A0`](#fun_767a0), [`FUN_88174`](#fun_88174), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (FUN_7FCBA, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
+- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  
   WIZARDS.EXE 0xB02BC  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_7FCBA`](#fun_7fcba), [`FUN_87036`](#fun_87036), [`FUN_98FCB`](#fun_98fcb), [`FUN_A4DEF`](#fun_a4def), [`FUN_AE020`](#fun_ae020), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`FUN_98FCB`](#fun_98fcb), [`FUN_A4DEF`](#fun_a4def), [`FUN_AE020`](#fun_ae020), [`Heal_Battle_Unit`](#heal_battle_unit), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
   Called by [`FUN_AFE51`](#fun_afe51).
 
 ## SB06C0.C

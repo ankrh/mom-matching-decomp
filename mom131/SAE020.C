@@ -159,7 +159,7 @@ void far FUN_AE3E9(int player)
 /*
  * Clears out[0..2], calls FUN_98FCB(unit, -max(0, (value - spell_data[167].f_1A) / 5), 4) and
  * stores a positive result in out[1], adding 3 times it to wizard_records[player - 20].f_25E for
- * player >= 20 or passing it to FUN_7FCBA(player, result, 1) otherwise.
+ * player >= 20 or passing it to Heal_Battle_Unit(player, result, 1) otherwise.
  */
 void far FUN_AE597(int unit, int *out, int player, int value)
 {
@@ -182,7 +182,7 @@ void far FUN_AE597(int unit, int *out, int player, int value)
         if (player >= 20) {
             wizard_records[player - 20].skill_points += result * 3;
         } else {
-            FUN_7FCBA(player, result, 1);
+            Heal_Battle_Unit(player, result, 1);
         }
     }
 }
@@ -1056,7 +1056,7 @@ int far FUN_AFE51(int unit, int animate)
     FUN_F2840();
 }
 /*
- * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (FUN_7FCBA,
+ * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
  * FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
  * Apply_Battle_Unit_Damage).
  */
@@ -1074,7 +1074,7 @@ void far FUN_B02BC(int player, int *actions)
             break;
         case 1:
             if (battle_units[i].race != 0x14) {
-                FUN_7FCBA(i, 5, 0);
+                Heal_Battle_Unit(i, 5, 0);
             }
             break;
         case 2:

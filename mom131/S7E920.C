@@ -445,60 +445,62 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     }
 }
 /*
- * Takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into
- * f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via
- * Calculate_Battle_Unit_Stats/Apply_Combat_Effects keeping f_07.
+ * Heals a battle unit by amount (Healing, Mass Healing, Regeneration, Life Steal, Life Drain): it
+ * removes normal and undead-raising damage, never irreversible damage, and brings back fallen
+ * figures. Unless life_steal, healing stops at full health; with it, the excess over full health,
+ * spread over the figures, becomes extra hit points. The unit's moves left are kept.
  */
-void far FUN_7FCBA(int unit, int amount, int flag)
+void far Heal_Battle_Unit(int unit, int amount, int life_steal)
 {
-    int rest;
-    int total;
-    int saved;
-    int vals[3];
+    int leftover;
+    int healable;
+    int moves_left;
+    int damage[3];
     int i;
 
-    total = battle_units[unit].damage[1] + battle_units[unit].damage[0];
-    rest = 0;
-    if (!flag && amount > total) {
-        amount = total;
+    healable = battle_units[unit].damage[1] + battle_units[unit].damage[0];
+    leftover = 0;
+    if (!life_steal && amount > healable) {
+        amount = healable;
     }
-    vals[0] = battle_units[unit].damage[0];
-    vals[1] = battle_units[unit].damage[1];
-    vals[2] = battle_units[unit].damage[2];
-    vals[0] -= amount;
-    if (vals[0] < 0) {
-        vals[1] += vals[0];
-        vals[0] = 0;
-        if (vals[1] < 0) {
-            vals[1] = 0;
+    damage[0] = battle_units[unit].damage[0];
+    damage[1] = battle_units[unit].damage[1];
+    damage[2] = battle_units[unit].damage[2];
+    damage[0] -= amount;
+    if (damage[0] < 0) {
+        damage[1] += damage[0];
+        damage[0] = 0;
+        if (damage[1] < 0) {
+            damage[1] = 0;
         }
     }
     for (i = 0; i < 3; i++) {
-        battle_units[unit].damage[i] = vals[i];
+        battle_units[unit].damage[i] = damage[i];
     }
     battle_units[unit].front_figure_damage -= amount;
     if (battle_units[unit].front_figure_damage < 0) {
-        rest = battle_units[unit].front_figure_damage;
+        leftover = battle_units[unit].front_figure_damage;
         battle_units[unit].front_figure_damage = 0;
-        while (rest < 0 && battle_units[unit].max_figures > battle_units[unit].figures) {
+        while (leftover < 0 && battle_units[unit].max_figures > battle_units[unit].figures) {
             battle_units[unit].figures++;
-            rest += battle_units[unit].hit_points;
+            leftover += battle_units[unit].hit_points;
         }
-        if (rest > 0) {
-            battle_units[unit].front_figure_damage = rest;
+        if (leftover > 0) {
+            battle_units[unit].front_figure_damage = leftover;
         }
     }
-    if (!flag && rest < 0) {
-        rest = 0;
+    if (!life_steal && leftover < 0) {
+        leftover = 0;
     }
-    rest = abs(rest);
-    if (battle_units[unit].max_figures <= rest) {
-        battle_units[unit].extra_hit_points += rest / battle_units[unit].max_figures;
+    /* quirk of the original: a revived figure's remaining damage also becomes extra hit points */
+    leftover = abs(leftover);
+    if (battle_units[unit].max_figures <= leftover) {
+        battle_units[unit].extra_hit_points += leftover / battle_units[unit].max_figures;
     }
-    saved = battle_units[unit].moves;
+    moves_left = battle_units[unit].moves;
     Calculate_Battle_Unit_Stats(&battle_units[unit]);
     Apply_Combat_Effects(&battle_units[unit]);
-    battle_units[unit].moves = saved;
+    battle_units[unit].moves = moves_left;
 }
 
 /* A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3,
