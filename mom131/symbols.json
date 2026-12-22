@@ -1348,7 +1348,7 @@
   "Draw_Combat_Spell_Target_Screen": {"WIZARDS.EXE": "0x85B59"},
   "FUN_85BF7": {"WIZARDS.EXE": "0x85BF7"},
   "Animate_Ranged_Attack": {"WIZARDS.EXE": "0x86989"},
-  "FUN_86E69": {"WIZARDS.EXE": "0x86E69"},
+  "Animate_Melee_Attack": {"WIZARDS.EXE": "0x86E69"},
   "Roll_Spell_Damage": {"WIZARDS.EXE": "0x87036"},
   "Apply_Battle_Unit_Damage": {"WIZARDS.EXE": "0x87389"},
   "Target_Hidden_From_Attacker": {"WIZARDS.EXE": "0x876C0"},

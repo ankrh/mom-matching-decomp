@@ -1793,7 +1793,7 @@ void far Set_Spell_Target_Cursor(void);
 void far Draw_Combat_Spell_Target_Screen(void);
 int far FUN_85BF7(int, int *, int *);
 void far Animate_Ranged_Attack(int, int, int, int, int);
-void far FUN_86E69(int, int, int, int, int, int);
+void far Animate_Melee_Attack(int, int, int, int, int, int);
 int far Roll_Spell_Damage(int, int, int *, int);
 void far Apply_Battle_Unit_Damage(int, int *);
 int far Target_Hidden_From_Attacker(int, int);

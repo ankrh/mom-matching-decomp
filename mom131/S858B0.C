@@ -533,25 +533,21 @@ void far Animate_Ranged_Attack(int unit, int target, int damage, int x, int y)
         Undo_Space_To_Mark(world_data_space);
 }
 
-/*
- * Calls Start_Battle_Unit_Hit_Animation on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
- * square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and
- * Load_Battle_Unit_Attack_Sound(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
- * movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
- */
-void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
+/* Animates a battle unit's melee attack on target, or on square (x, y) when target is 99: the two
+   face and strike each other, with the attack sound, showing the damage each takes. */
+void far Animate_Melee_Attack(int unit, int target, int unit_damage, int target_damage, int x, int y)
 {
     int i;
-    int count;
-    int width;
+    int num_frames;  /* 5 with Movement Animations, else 1 */
+    int sound;
 
     if (movement_animations == 1)
-        count = 5;
+        num_frames = 5;
     else
-        count = 1;
-    Start_Battle_Unit_Hit_Animation(unit, arg);
+        num_frames = 1;
+    Start_Battle_Unit_Hit_Animation(unit, unit_damage);
     if (target != 99) {
-        Start_Battle_Unit_Hit_Animation(target, arg2);
+        Start_Battle_Unit_Hit_Animation(target, target_damage);
         battle_units[target].melee_animation = 2;
         battle_units[target].facing_x = battle_units[unit].x;
         battle_units[target].facing_y = battle_units[unit].y;
@@ -565,10 +561,10 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        width = Load_Battle_Unit_Attack_Sound(unit);
-        Play_Music_Or_Sound(width);
+        sound = Load_Battle_Unit_Attack_Sound(unit);
+        Play_Music_Or_Sound(sound);
     }
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < num_frames; i++) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();

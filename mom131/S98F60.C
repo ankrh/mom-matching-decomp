@@ -665,7 +665,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
                 }
             }
         } else {
-            FUN_86E69(a, b, sA, sB, battle_units[b].x, battle_units[b].y);
+            Animate_Melee_Attack(a, b, sA, sB, battle_units[b].x, battle_units[b].y);
             battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
             if (battle_units[a].moves < 0)
                 battle_units[a].moves = 0;
@@ -700,7 +700,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             } else {
                 if (Roll_Die(100) <= 50)
                     flag = 1;
-                FUN_86E69(a, b, sA, sB, x, y);
+                Animate_Melee_Attack(a, b, sA, sB, x, y);
                 battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
             }
         } else {
