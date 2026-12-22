@@ -649,7 +649,7 @@ void far Explore_Starting_Area(void);
 void far Set_Square_Explored(int, int, int, int);
 void far Set_Square_Movement_Costs(int);
 int far FUN_M3F9DF(int, int, int);
-int far FUN_M3FA23(int);
+int far Draw_Building_Worlds_Progress(int);
 int far Create_Unit(int, int, int, int, int, int);
 void far FUN_M3FD65(void);
 

@@ -32,7 +32,7 @@ void far FUN_M45880(void)
 void far FUN_M45943(void)
 {
     register int i;
-    FUN_M3FA23(100);
+    Draw_Building_Worlds_Progress(100);
     Clear_Item_List();
     FUN_M47CED();
     Init_Wizard_Starting_Values();

@@ -10,7 +10,7 @@
  * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
  * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
  * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
- * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
+ * Draw_Building_Worlds_Progress draws a bar proportional to its argument, capped at 100, after updating the display.
  * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
  * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
  * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
@@ -50,47 +50,47 @@ void far FUN_M364B0(void)
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     FUN_M45880();
-    FUN_M3FA23(5);
+    Draw_Building_Worlds_Progress(5);
     Clear_Landmasses(0);
-    FUN_M3FA23(10);
+    Draw_Building_Worlds_Progress(10);
     Clear_Landmasses(1);
-    FUN_M3FA23(15);
+    Draw_Building_Worlds_Progress(15);
     FUN_M382B9(0);
-    FUN_M3FA23(20);
+    Draw_Building_Worlds_Progress(20);
     FUN_M382B9(1);
-    FUN_M3FA23(25);
+    Draw_Building_Worlds_Progress(25);
     FUN_M38026(0);
-    FUN_M3FA23(30);
+    Draw_Building_Worlds_Progress(30);
     FUN_M38026(1);
-    FUN_M3FA23(35);
+    Draw_Building_Worlds_Progress(35);
     FUN_M37BEB(0);
-    FUN_M3FA23(40);
+    Draw_Building_Worlds_Progress(40);
     FUN_M37BEB(1);
-    FUN_M3FA23(45);
+    Draw_Building_Worlds_Progress(45);
     FUN_M38575();
-    FUN_M3FA23(50);
+    Draw_Building_Worlds_Progress(50);
     FUN_M3793E(0);
     FUN_M3793E(1);
-    FUN_M3FA23(55);
+    Draw_Building_Worlds_Progress(55);
     FUN_M36BC5();
-    FUN_M3FA23(60);
+    Draw_Building_Worlds_Progress(60);
     FUN_M367F4(0);
     FUN_M367F4(1);
     FUN_M39336();
-    FUN_M3FA23(65);
+    Draw_Building_Worlds_Progress(65);
     unit_count = 0;
     FUN_M36D7F();
-    FUN_M3FA23(70);
+    Draw_Building_Worlds_Progress(70);
     FUN_M3D872(0);
     FUN_M3D872(1);
-    FUN_M3FA23(75);
+    Draw_Building_Worlds_Progress(75);
     FUN_M3EEC3(0);
     FUN_M3EEC3(1);
     Build_Neutral_City_Roads(0);
     Build_Neutral_City_Roads(1);
-    FUN_M3FA23(80);
+    Draw_Building_Worlds_Progress(80);
     FUN_M3A56F();
-    FUN_M3FA23(85);
+    Draw_Building_Worlds_Progress(85);
     for (pass = 0; pass < 10; pass++) {
         for (tries = 0; FUN_M3BB93(0) == 0 && tries < 2000; tries++)
             ;
@@ -100,14 +100,14 @@ void far FUN_M364B0(void)
     FUN_M3C03F(0);
     FUN_M3C03F(1);
     FUN_M3A1F7();
-    FUN_M3FA23(85);
+    Draw_Building_Worlds_Progress(85);
     FUN_M3B751();
     Set_Square_Movement_Costs(0);
     Set_Square_Movement_Costs(1);
-    FUN_M3FA23(90);
+    Draw_Building_Worlds_Progress(90);
     Build_Plane_Block_Exits(0);
     Build_Plane_Block_Exits(1);
-    FUN_M3FA23(95);
+    Draw_Building_Worlds_Progress(95);
     Explore_Starting_Area();
     FUN_M3FD65();
     Set_Lair_Starting_Guard_Counts();
@@ -2846,16 +2846,20 @@ int far FUN_M3F9DF(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M3FA23(int p1)
+/* Fills the "Building The Worlds..." box's progress bar (x 90-225, y 89-94) to percent of its
+   width, at most all of it, and shows it. Draws nothing for 0 and returns 0; else returns nothing. */
+int far Draw_Building_Worlds_Progress(int percent)
 {
-    int width;
+    int bar_width;
+
     Set_Draw_To_Back_Page();
-    if (!p1) return 0;
-    if (p1 >= 100)
-        VGA_Fill_Rectangle(0x5a, 0x59, 0xe1, 0x5e, 0xac);
-    else {
-        width = (p1 * 0x88) / 100;
-        VGA_Fill_Rectangle(0x5a, 0x59, width + 0x5a, 0x5e, 0xac);
+    if (percent == 0)
+        return 0;
+    if (percent >= 100) {
+        VGA_Fill_Rectangle(90, 89, 225, 94, 0xAC);
+    } else {
+        bar_width = (percent * 136) / 100;
+        VGA_Fill_Rectangle(90, 89, 90 + bar_width, 94, 0xAC);
     }
     Draw_Controls_And_Flip();
 }
