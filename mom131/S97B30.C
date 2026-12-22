@@ -64,7 +64,7 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                         }
                     }
                 }
-                FUN_3E82A(src);
+                Remove_City(src);
             }
         }
         if (wizard_records[side].alchemy > 0 && unit_list[unit_count].mutations == 0)

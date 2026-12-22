@@ -711,7 +711,7 @@ void far FUN_3BE07(void)
     Set_Font_Space_Width(1);
     Draw_String_Right(0xD0, 0x13, text_buf);
     FUN_3FFED(cur_city, 4, 0x1B);
-    FUN_3F5E1(cur_city, 6, 0x34);
+    Draw_City_Resources(cur_city, 6, 0x34);
     Draw_City_Spell_List(0x8B, 0x33);
     FUN_3CB90(city_unit_grid_left, city_unit_grid_top);
     colors[0] = 0xBE;
@@ -803,11 +803,11 @@ void far FUN_3C421(void)
         Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
         group_unit_controls[i] = Add_Click_Area(x1 + 1, y1 + 1, x2 + 1, y2 + 1, "", -1);
     }
-    FUN_3FEF6(0x8B, 0x33);
+    Add_City_Spell_List_Controls(0x8B, 0x33);
     Add_City_View_Area_Controls();
     Add_City_Buttons();
     FUN_401DF(cur_city, 4, 0x1B);
-    FUN_3F079(cur_city, 6, 0x34);
+    Add_City_Resource_Controls(cur_city, 6, 0x34);
 }
 
 /* Makes each area of the city view (its buildings and features) clickable:

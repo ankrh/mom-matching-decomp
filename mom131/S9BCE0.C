@@ -777,7 +777,7 @@ int far FUN_9E087(void)
         return 0x29A;
     } else {
         FUN_3E4F9(combat_target_idx, 5);
-        FUN_3E82A(combat_target_idx);
+        Remove_City(combat_target_idx);
         found = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == 5) {

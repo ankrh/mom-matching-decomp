@@ -566,9 +566,9 @@ void far FUN_538A9(int x, int y, int unit)
     total = base + extra + bonus;
     ypos = y;
     xpos = x;
-    FUN_3FA07(&xpos, ypos, total, base, resource_ten_pictures[2], resource_one_pictures[2]);
-    FUN_3FA07(&xpos, ypos, total, extra, resource_ten_pictures[3], resource_one_pictures[3]);
-    FUN_3FA07(&xpos, ypos, total, bonus, resource_ten_pictures[0], resource_one_pictures[0]);
+    Draw_Resource_Icons(&xpos, ypos, total, base, resource_ten_pictures[2], resource_one_pictures[2]);
+    Draw_Resource_Icons(&xpos, ypos, total, extra, resource_ten_pictures[3], resource_one_pictures[3]);
+    Draw_Resource_Icons(&xpos, ypos, total, bonus, resource_ten_pictures[0], resource_one_pictures[0]);
 }
 
 /*

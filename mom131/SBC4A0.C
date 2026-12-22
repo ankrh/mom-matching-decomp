@@ -592,7 +592,7 @@ void far FUN_BD98D(void)
                     Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[i]);
                     num_deserted_outposts = num_deserted_outposts + 1;
                 }
-                FUN_3E82A(i);
+                Remove_City(i);
             }
             if (city_list[i].population_tens >= 10) {
                 city_list[i].population = 1;

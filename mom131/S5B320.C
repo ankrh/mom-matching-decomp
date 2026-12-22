@@ -101,7 +101,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 group_unit_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             }
         }
-        FUN_3FEF6(x + 0x72, y + 0x36);
+        Add_City_Spell_List_Controls(x + 0x72, y + 0x36);
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
         input = FUN_1FC38();
         if (input == cancel) {

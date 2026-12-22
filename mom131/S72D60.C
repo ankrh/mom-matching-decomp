@@ -178,12 +178,12 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     FUN_737AA(attacker, defender);
     if (flag == 1) {
         FUN_3E4F9(combat_target_idx, attacker);
-        FUN_3E82A(combat_target_idx);
+        Remove_City(combat_target_idx);
         city_razed = 0;
     }
     if (city_razed == 1) {
         FUN_3E4F9(combat_target_idx, attacker);
-        FUN_3E82A(combat_target_idx);
+        Remove_City(combat_target_idx);
         city_razed = 0;
     }
     combat_target_idx = -1;
