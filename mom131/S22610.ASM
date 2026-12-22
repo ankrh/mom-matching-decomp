@@ -43,9 +43,9 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         PUBLIC  _FUN_23296, _FUN_2329C, _FUN_232C6, _FUN_232CC, _FUN_232D2
         PUBLIC  _FUN_232D8, _FUN_232DE, _FUN_232E4, _FUN_232EA, _FUN_23302
         PUBLIC  _FUN_23308, _FUN_23314, _FUN_2331A, _FUN_23326, _FUN_2348A
-        PUBLIC  _FUN_234C1, _FUN_234F8, _FUN_2353F, _FUN_2354E, _FUN_23565
-        PUBLIC  _FUN_235A0, _FUN_23653, _FUN_2366D, _FUN_2368C, _FUN_236C0
-        PUBLIC  _FUN_23715, _FUN_2373C, _FUN_23893, _FUN_238E6, _FUN_23911
+        PUBLIC  _FUN_234C1, _FUN_234F8, _Get_VOC_Block_Type, _Get_VOC_Marker_Number, _VOC_Time_Constant_To_Rate
+        PUBLIC  _DIGPAK_Massage_Samples, _DIGPAK_Set_Callback, _VOC_Piece_End_Callback, _Sound_Buffer_Piece_End_Callback, _Next_VOC_Block
+        PUBLIC  _Find_Waiting_Sound_Buffer, _Play_VOC_Blocks, _Play_Sound_Buffer, _DIGPAK_Play_Samples, _FUN_23911
         PUBLIC  _FUN_239E8, _FUN_23A68, _FUN_23A76, _FUN_23ADB, _FUN_23B0E
         PUBLIC  _FUN_23C34, _FUN_23C93, _FUN_23CA8, _FUN_23D4E, _FUN_23E3C
         PUBLIC  _FUN_23E79, _FUN_23EC1, _FUN_23F05
@@ -1852,7 +1852,7 @@ L23442 LABEL BYTE                       ; ... and segment
         db      0, 0
 L23444 LABEL BYTE                       ; frequency, Hz
         db      0, 0
-; The DIGPAK sound being converted (FUN_235A0)
+; The DIGPAK sound being converted (DIGPAK_Massage_Samples)
 L23446 LABEL BYTE                       ; far address of the samples: offset
         db      0, 0
 L23448 LABEL BYTE                       ; ... and segment
@@ -2026,12 +2026,12 @@ _FUN_234F8 PROC FAR
         ret
 _FUN_234F8 ENDP
 
-; int far FUN_2353F(void)
+; int far Get_VOC_Block_Type(void)
 ;
 ; Returns AX = the type (VOC_*) of the VOC block at L23470.
 ;
 ; Changes AX; saves DS, SI and DI.
-_FUN_2353F PROC FAR
+_Get_VOC_Block_Type PROC FAR
         push    ds
         push    si
         push    di
@@ -2042,14 +2042,14 @@ _FUN_2353F PROC FAR
         pop     si
         pop     ds
         ret
-_FUN_2353F ENDP
+_Get_VOC_Block_Type ENDP
 
-; int far FUN_2354E(void)
+; int far Get_VOC_Marker_Number(void)
 ;
 ; Returns AX = the number of the VOC block at L23470 if it is a marker (VOC_MARKER), else -1.
 ;
 ; Changes AX; saves DS, SI and DI.
-_FUN_2354E PROC FAR
+_Get_VOC_Marker_Number PROC FAR
         push    ds
         push    si
         push    di
@@ -2063,15 +2063,15 @@ L23561:
         pop     si
         pop     ds
         ret
-_FUN_2354E ENDP
+_Get_VOC_Marker_Number ENDP
 
-; unsigned long far FUN_23565(int time_constant)
+; unsigned long far VOC_Time_Constant_To_Rate(int time_constant)
 ;
 ; Returns DX:AX = the sample rate in Hz of a VOC time constant, the low byte of [bp+6]:
 ; 1000000 / (256 - time_constant).
 ;
 ; Changes AX, BX, CX and DX; saves DS, SI and DI.
-_FUN_23565 PROC FAR
+_VOC_Time_Constant_To_Rate PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2104,22 +2104,22 @@ _FUN_23565 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23565 ENDP
+_VOC_Time_Constant_To_Rate ENDP
 
-; Stack slots of FUN_235A0 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of DIGPAK_Massage_Samples (far call: [bp+2] return offset, [bp+4] return segment)
 fmt_rate        EQU     <word ptr [bp+6]>       ; sample rate, Hz
 fmt_data        EQU     <dword ptr [bp+8]>      ; far address of the samples
 fmt_len_lo      EQU     <word ptr [bp+0Ch]>     ; bytes of samples, low word
 fmt_len_hi      EQU     <word ptr [bp+0Eh]>     ; ... high word
 
-; void far FUN_235A0(int fmt_rate, void far *fmt_data, unsigned long fmt_len)
+; void far DIGPAK_Massage_Samples(int fmt_rate, void far *fmt_data, unsigned long fmt_len)
 ;
 ; Converts fmt_len ([bp+0Ch]) bytes of samples at fmt_data ([bp+8]), played at fmt_rate
 ; ([bp+6]) Hz, to the DIGPAK driver's own form in place (DIGPAK_MASSAGE), 32 KB at a time.
 ; Nothing for a driver that plays samples as they are (no DIGPAK_CAP_MASSAGE).
 ;
 ; Returns nothing. Changes AX and CX, and what the driver changes; saves DS, SI and DI.
-_FUN_235A0 PROC FAR
+_DIGPAK_Massage_Samples PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2209,19 +2209,19 @@ L2364E:
         pop     ds
         pop     bp
         ret
-_FUN_235A0 ENDP
+_DIGPAK_Massage_Samples ENDP
 
-; Stack slots of FUN_23653 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of DIGPAK_Set_Callback (far call: [bp+2] return offset, [bp+4] return segment)
 cb_off          EQU     <word ptr [bp+6]>       ; far routine to call: offset
 cb_seg          EQU     <word ptr [bp+8]>       ; ... and segment; 0:0 for none
 
-; void far FUN_23653(void (far *cb)(void))
+; void far DIGPAK_Set_Callback(void (far *cb)(void))
 ;
 ; Has the DIGPAK driver call cb ([bp+6]) when the sound playing ends, with DS set to this
 ; segment (DIGPAK_SET_CALLBACK); 0:0 for no call.
 ;
 ; Returns nothing. Changes AX, BX and DX, and what the driver changes; saves DS, SI and DI.
-_FUN_23653 PROC FAR
+_DIGPAK_Set_Callback PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2238,16 +2238,16 @@ _FUN_23653 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23653 ENDP
+_DIGPAK_Set_Callback ENDP
 
-; FUN_2366D: the DIGPAK driver's callback (FUN_23653) at the end of a piece of a VOC file
+; VOC_Piece_End_Callback: the DIGPAK driver's callback (DIGPAK_Set_Callback) at the end of a piece of a VOC file
 ;
 ; Called by the driver from its interrupt, with DS = this segment. Takes INT_TIMER back for
 ; the runtime (FUN_234C1), then plays the next 32 KB of the block, or else goes on to the
-; blocks after it (FUN_2373C).
+; blocks after it (Play_VOC_Blocks).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes.
-_FUN_2366D PROC FAR
+_VOC_Piece_End_Callback PROC FAR
         cld
         call    _FUN_234C1
 
@@ -2262,21 +2262,21 @@ _FUN_2366D PROC FAR
         ; Else the next block
 L23683:
         push    cs
-        call    near ptr _FUN_236C0
+        call    near ptr _Next_VOC_Block
         push    cs
-        call    near ptr _FUN_2373C
+        call    near ptr _Play_VOC_Blocks
 L2368B:
         ret
-_FUN_2366D ENDP
+_VOC_Piece_End_Callback ENDP
 
-; FUN_2368C: the DIGPAK driver's callback (FUN_23653) at the end of a piece of a sound buffer
+; Sound_Buffer_Piece_End_Callback: the DIGPAK driver's callback (DIGPAK_Set_Callback) at the end of a piece of a sound buffer
 ;
 ; Called by the driver from its interrupt, with DS = this segment. Takes INT_TIMER back for
 ; the runtime (FUN_234C1), then plays the next 32 KB of the buffer; or else marks the buffer
-; done and starts the other one if it waits (FUN_23715).
+; done and starts the other one if it waits (Find_Waiting_Sound_Buffer).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes.
-_FUN_2368C PROC FAR
+_Sound_Buffer_Piece_End_Callback PROC FAR
         cld
         call    _FUN_234C1
 
@@ -2293,24 +2293,24 @@ L236A2:
         mov     bx, word ptr cs:L2346E
         mov     word ptr cs:L23466[bx], AIL_DAC_DONE
         push    cs
-        call    near ptr _FUN_23715
+        call    near ptr _Find_Waiting_Sound_Buffer
         cmp     ax, 0FFFFh
         je      short L236BF
         push    ax
         push    cs
-        call    near ptr _FUN_23893
+        call    near ptr _Play_Sound_Buffer
         add     sp, 2
 L236BF:
         ret
-_FUN_2368C ENDP
+_Sound_Buffer_Piece_End_Callback ENDP
 
-; FUN_236C0 (no arguments)
+; Next_VOC_Block (no arguments)
 ;
 ; Steps L23470 on to the next VOC block: past the type byte, the 24-bit length and the body,
 ; normalized (offset under 16).
 ;
 ; Returns nothing. Changes AX and DX; saves DS, SI and DI.
-_FUN_236C0 PROC FAR
+_Next_VOC_Block PROC FAR
         push    ds
         push    si
         push    di
@@ -2355,15 +2355,15 @@ _FUN_236C0 PROC FAR
         pop     si
         pop     ds
         ret
-_FUN_236C0 ENDP
+_Next_VOC_Block ENDP
 
-; int far FUN_23715(void)
+; int far Find_Waiting_Sound_Buffer(void)
 ;
 ; Picks the sound buffer to play next: AX = 0 if buffer 0 waits (AIL_DAC_STOPPED), else 1 if
 ; buffer 1 does, else -1, setting the playback status L2346C to AIL_DAC_DONE.
 ;
 ; Changes AX; saves DS, SI and DI.
-_FUN_23715 PROC FAR
+_Find_Waiting_Sound_Buffer PROC FAR
         push    ds
         push    si
         push    di
@@ -2380,25 +2380,25 @@ L23738:
         pop     si
         pop     ds
         ret
-_FUN_23715 ENDP
+_Find_Waiting_Sound_Buffer ENDP
 
-; FUN_2373C (no arguments)
+; Play_VOC_Blocks (no arguments)
 ;
 ; Plays the VOC file on from its block at L23470: follows repeats (VOC_REPEAT, VOC_REPEAT_END)
 ; and skips other blocks up to the next block of samples, which it starts playing through
-; DIGPAK with FUN_2366D to be called at its end (and so on through the file). At the file's
+; DIGPAK with VOC_Piece_End_Callback to be called at its end (and so on through the file). At the file's
 ; end or a marker (VOC_MARKER), sets the playback status L2346C to AIL_DAC_DONE instead.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
-_FUN_2373C PROC FAR
+_Play_VOC_Blocks PROC FAR
         push    ds
         push    si
         push    di
 
         ; By the type of the block
 L2373F:
-        call    _FUN_2353F
+        call    _Get_VOC_Block_Type
         cmp     ax, VOC_END
         je      short L23766
         cmp     ax, VOC_SOUND
@@ -2422,7 +2422,7 @@ L23766:
 
         ; Any other block: skip it
 L23770:
-        call    _FUN_236C0
+        call    _Next_VOC_Block
         jmp     short L2373F
 
         ; Repeat: keep its count, and the block after it to come back to
@@ -2430,7 +2430,7 @@ L23776:
         lds     si, dword ptr cs:L23470
         mov     ax, word ptr [si+VOC_BLOCK_BODY]
         mov     word ptr cs:L23478, ax
-        call    _FUN_236C0
+        call    _Next_VOC_Block
         lds     si, dword ptr cs:L23470
         mov     word ptr cs:L23474, si
         mov     word ptr cs:L23476, ds
@@ -2449,13 +2449,13 @@ L23797:
         dec     word ptr cs:L23478
         jmp     short L2373F
 
-        ; More samples at the last rate: have FUN_2366D called at their end ...
+        ; More samples at the last rate: have VOC_Piece_End_Callback called at their end ...
 L237BD:
         lds     si, dword ptr cs:L23470
-        mov     ax, offset _FUN_2366D
+        mov     ax, offset _VOC_Piece_End_Callback
         push    cs
         push    ax
-        call    _FUN_23653
+        call    _DIGPAK_Set_Callback
         add     sp, 4
 
         ; ... and play the body, from its address made linear and normalized
@@ -2496,21 +2496,21 @@ L237BD:
         push    ds
         push    si
         push    cs
-        call    near ptr _FUN_238E6
+        call    near ptr _DIGPAK_Play_Samples
         add     sp, 8
         jmp     short L2388F
 
-        ; Samples with their rate: the rate for DIGPAK, FUN_2366D called at their end ...
+        ; Samples with their rate: the rate for DIGPAK, VOC_Piece_End_Callback called at their end ...
 L2381D:
         lds     si, dword ptr cs:L23470
         push    word ptr [si+VOC_BLOCK_BODY]
-        call    _FUN_23565
+        call    _VOC_Time_Constant_To_Rate
         add     sp, 2
         mov     word ptr cs:L23444, ax
-        mov     ax, offset _FUN_2366D
+        mov     ax, offset _VOC_Piece_End_Callback
         push    cs
         push    ax
-        call    _FUN_23653
+        call    _DIGPAK_Set_Callback
         add     sp, 4
 
         ; ... and play the samples after the rate and packing bytes
@@ -2553,26 +2553,26 @@ L2381D:
         push    ds
         push    si
         push    cs
-        call    near ptr _FUN_238E6
+        call    near ptr _DIGPAK_Play_Samples
         add     sp, 8
 L2388F:
         pop     di
         pop     si
         pop     ds
         ret
-_FUN_2373C ENDP
+_Play_VOC_Blocks ENDP
 
-; Stack slots of FUN_23893 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Play_Sound_Buffer (far call: [bp+2] return offset, [bp+4] return segment)
 play_buffer     EQU     <word ptr [bp+6]>       ; sound buffer, 0 or 1
 
-; void far FUN_23893(int play_buffer)
+; void far Play_Sound_Buffer(int play_buffer)
 ;
 ; Starts playing sound buffer play_buffer ([bp+6]) through DIGPAK, at its own rate, with
-; FUN_2368C to be called at its end.
+; Sound_Buffer_Piece_End_Callback to be called at its end.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
-_FUN_23893 PROC FAR
+_Play_Sound_Buffer PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2585,15 +2585,15 @@ _FUN_23893 PROC FAR
         mov     word ptr cs:L23466[si], AIL_DAC_PLAYING
         mov     word ptr cs:L2346E, si
 
-        ; Its rate for DIGPAK, and FUN_2368C called at its end
+        ; Its rate for DIGPAK, and Sound_Buffer_Piece_End_Callback called at its end
         push    word ptr cs:L23462[si]
-        call    _FUN_23565
+        call    _VOC_Time_Constant_To_Rate
         add     sp, 2
         mov     word ptr cs:L23444, ax
-        mov     ax, offset _FUN_2368C
+        mov     ax, offset _Sound_Buffer_Piece_End_Callback
         push    cs
         push    ax
-        call    _FUN_23653
+        call    _DIGPAK_Set_Callback
         add     sp, 4
 
         ; Play its samples
@@ -2602,21 +2602,21 @@ _FUN_23893 PROC FAR
         push    word ptr cs:L23456[si]
         push    word ptr cs:L23452[si]
         push    cs
-        call    near ptr _FUN_238E6
+        call    near ptr _DIGPAK_Play_Samples
         add     sp, 8
         pop     di
         pop     si
         pop     ds
         pop     bp
         ret
-_FUN_23893 ENDP
+_Play_Sound_Buffer ENDP
 
-; Stack slots of FUN_238E6 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of DIGPAK_Play_Samples (far call: [bp+2] return offset, [bp+4] return segment)
 play_data       EQU     <dword ptr [bp+6]>      ; far address of the samples
 play_len_lo     EQU     <word ptr [bp+0Ah]>     ; bytes of samples, low word
 play_len_hi     EQU     <word ptr [bp+0Ch]>     ; ... high word
 
-; void far FUN_238E6(void far *play_data, unsigned long play_len)
+; void far DIGPAK_Play_Samples(void far *play_data, unsigned long play_len)
 ;
 ; Starts playing play_len ([bp+0Ah]) bytes of samples at play_data ([bp+6]) through DIGPAK,
 ; at the rate in L23444: keeps them as the samples left and plays the first 32 KB (FUN_23911).
@@ -2624,7 +2624,7 @@ play_len_hi     EQU     <word ptr [bp+0Ch]>     ; ... high word
 ;
 ; Returns nothing. Changes AX, BX, DX and ES, and what the driver changes; saves DS, SI and
 ; DI.
-_FUN_238E6 PROC FAR
+_DIGPAK_Play_Samples PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2644,7 +2644,7 @@ _FUN_238E6 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_238E6 ENDP
+_DIGPAK_Play_Samples ENDP
 
 ; Stack slots of FUN_23911 (far call: [bp+2] return offset, [bp+4] return segment)
 chunk_len       EQU     <word ptr [bp-2]>       ; bytes played this time
@@ -3253,12 +3253,12 @@ _FUN_23CA8 PROC FAR
         cmp     pvoc_marker, -1
         je      short L23D40
 L23D28:
-        call    _FUN_2353F
+        call    _Get_VOC_Block_Type
         cmp     ax, VOC_END
         je      short L23D47
-        call    _FUN_2354E
+        call    _Get_VOC_Marker_Number
         mov     si, ax
-        call    _FUN_236C0
+        call    _Next_VOC_Block
         cmp     si, pvoc_marker
         jne     short L23D28
 
@@ -3286,7 +3286,7 @@ fvoc_rate       EQU     <word ptr [bp-8]>       ; its sample rate, Hz
 
 ; void far FUN_23D4E(int driver, void far *fvoc_file, int fvoc_marker)
 ;
-; AIL_FORMAT_VOC_FILE for the DIGPAK driver: converts in place (FUN_235A0) the samples of every
+; AIL_FORMAT_VOC_FILE for the DIGPAK driver: converts in place (DIGPAK_Massage_Samples) the samples of every
 ; sound and continuation block of the VOC file at fvoc_file ([bp+8]), from its start or, for a
 ; marker ([bp+0Ch]) other than -1, from the block after that marker, to the file's end. Only
 ; 8-bit samples (packing 0) are converted; continuation blocks take the packing and rate of
@@ -3345,18 +3345,18 @@ _FUN_23D4E PROC FAR
         cmp     fvoc_marker, -1
         je      short L23DCB
 L23DB3:
-        call    _FUN_2353F
+        call    _Get_VOC_Block_Type
         cmp     ax, VOC_END
         je      short L23E35
-        call    _FUN_2354E
+        call    _Get_VOC_Marker_Number
         mov     si, ax
-        call    _FUN_236C0
+        call    _Next_VOC_Block
         cmp     si, fvoc_marker
         jne     short L23DB3
 
         ; Each block to the end of the file
 L23DCB:
-        call    _FUN_2353F
+        call    _Get_VOC_Block_Type
         cmp     ax, VOC_END
         je      short L23E35
         cmp     ax, VOC_SOUND
@@ -3365,7 +3365,7 @@ L23DCB:
         ; Sound: its rate and packing, and its samples after them
         lds     si, dword ptr cs:L23470
         push    word ptr [si+VOC_BLOCK_BODY]
-        call    _FUN_23565
+        call    _VOC_Time_Constant_To_Rate
         add     sp, 2
         mov     fvoc_rate, ax
         mov     al, byte ptr [si+VOC_SOUND_PACK]
@@ -3398,12 +3398,12 @@ L23E1B:
         push    ds
         push    si
         push    fvoc_rate
-        call    _FUN_235A0
+        call    _DIGPAK_Massage_Samples
         add     sp, 0Ah
 
         ; Next block
 L23E2F:
-        call    _FUN_236C0
+        call    _Next_VOC_Block
         jmp     short L23DCB
 L23E35:
         pop     di
@@ -3423,10 +3423,10 @@ fsb_len_hi      EQU     <word ptr [bp-2]>       ; ... high word
 ; void far FUN_23E3C(int driver, void far *fsb_buffer)
 ;
 ; AIL_FORMAT_SOUND_BUFFER for the DIGPAK driver: converts the samples of the sound buffer at
-; fsb_buffer ([bp+8]) in place, at its rate (FUN_235A0).
+; fsb_buffer ([bp+8]) in place, at its rate (DIGPAK_Massage_Samples).
 ;
-; Bug: it takes 4 bytes off the stack after FUN_23565 for the 2 it pushed, so the
-; FUN_235A0 call's arguments overwrite the saved DI, and it returns with DI = the caller's SI,
+; Bug: it takes 4 bytes off the stack after VOC_Time_Constant_To_Rate for the 2 it pushed, so the
+; DIGPAK_Massage_Samples call's arguments overwrite the saved DI, and it returns with DI = the caller's SI,
 ; SI = the caller's DS, and DS = the length's low word. The game never calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, SI, DI and DS, and what the driver changes.
@@ -3445,7 +3445,7 @@ _FUN_23E3C PROC FAR
         mov     fsb_len_lo, ax
         mov     fsb_len_hi, dx
         push    word ptr [si+AIL_SB_RATE]
-        call    _FUN_23565
+        call    _VOC_Time_Constant_To_Rate
         add     sp, 4                   ; 4 for the 2 pushed: the bug in the header
 
         ; Convert its samples
@@ -3454,7 +3454,7 @@ _FUN_23E3C PROC FAR
         push    word ptr [si+AIL_SB_DATA+2]
         push    word ptr [si+AIL_SB_DATA]
         push    ax
-        call    _FUN_235A0
+        call    _DIGPAK_Massage_Samples
         add     sp, 0Ah
         pop     di
         pop     si
@@ -3467,8 +3467,8 @@ _FUN_23E3C ENDP
 ; void far FUN_23E79(int driver)
 ;
 ; AIL_START_DIGITAL_PLAYBACK for the DIGPAK driver. In buffer mode, unless a buffer is
-; playing, starts the buffer that waits (FUN_23715, FUN_23893), if any; in VOC file mode, if
-; the file is ready (AIL_DAC_STOPPED), starts playing it (FUN_2373C).
+; playing, starts the buffer that waits (Find_Waiting_Sound_Buffer, Play_Sound_Buffer), if any; in VOC file mode, if
+; the file is ready (AIL_DAC_STOPPED), starts playing it (Play_VOC_Blocks).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
@@ -3484,12 +3484,12 @@ _FUN_23E79 PROC FAR
         je      short L23EA9
         cmp     word ptr cs:L2346C, AIL_DAC_PLAYING
         je      short L23EBC
-        call    _FUN_23715
+        call    _Find_Waiting_Sound_Buffer
         cmp     ax, 0FFFFh
         je      short L23EBC
         mov     word ptr cs:L2346C, AIL_DAC_PLAYING
         push    ax
-        call    _FUN_23893
+        call    _Play_Sound_Buffer
         add     sp, 2
         jmp     short L23EBC
 
@@ -3498,7 +3498,7 @@ L23EA9:
         cmp     word ptr cs:L2346C, AIL_DAC_STOPPED
         jne     short L23EBC
         mov     word ptr cs:L2346C, AIL_DAC_PLAYING
-        call    _FUN_2373C
+        call    _Play_VOC_Blocks
 L23EBC:
         pop     di
         pop     si
@@ -3523,7 +3523,7 @@ _FUN_23EC1 PROC FAR
         push    di
         mov     word ptr cs:L2346C, AIL_DAC_STOPPED
 
-        ; No callback: FUN_23653(0:0)
+        ; No callback: DIGPAK_Set_Callback(0:0)
         push    ax                      ; push 0
         push    bp
         mov     bp, sp
@@ -3534,7 +3534,7 @@ _FUN_23EC1 PROC FAR
         mov     bp, sp
         mov     word ptr [bp+2], 0
         pop     bp
-        call    _FUN_23653
+        call    _DIGPAK_Set_Callback
         add     sp, 4
 
         ; Stop the sound
