@@ -698,7 +698,7 @@ void far FUN_A6061(int p)
     FUN_B1D29(0x1A);
     if (spell_sound != -1) FUN_2467B(spell_sound);
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     FUN_13913(0x3A, 0x21, portrait_frame_picture);
     FUN_13913(0x44, 0x29, spell_animation);
@@ -714,7 +714,7 @@ void far FUN_A6061(int p)
             FUN_124D9(FUN_0FFA8(4) + 1, FUN_0FFA8(3) + 1);
         } else {
             Set_Draw_To_Back_Page();
-            FUN_D24E0();
+            Reset_Map_Draw();
             FUN_44927();
             FUN_13913(0x3A, 0x21, portrait_frame_picture);
             FUN_13913(0x44, 0x29, spell_animation);

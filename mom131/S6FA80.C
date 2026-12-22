@@ -38,7 +38,7 @@ void far FUN_6FA80(void)
     surveyor_guard2_name = FUN_07B09(50);
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4A5FE();
     FUN_1FC82(1);
     Clear_Help_Regions();
@@ -59,7 +59,7 @@ void far FUN_6FA80(void)
         if (ctl == plane_control) {
             FUN_071FF();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_D24E0();
+            Reset_Map_Draw();
             FUN_4A5FE();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_6FD69, 1);
@@ -74,7 +74,7 @@ void far FUN_6FA80(void)
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
-            FUN_D24E0();
+            Reset_Map_Draw();
         }
         if (-map_grid_control == ctl) {
             map_view_target_x += map_grid_col - 6;
@@ -119,7 +119,7 @@ void far FUN_6FD69(void)
     FUN_13913(240, 76, surveyor_panel_picture);
     FUN_13913(240, 173, cancel_panel_picture);
     FUN_6FE21();
-    FUN_D24E0();
+    Reset_Map_Draw();
 }
 
 void far FUN_6FE21(void)

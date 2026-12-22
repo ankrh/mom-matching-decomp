@@ -470,7 +470,7 @@ void far FUN_5A539(void)
             FUN_4E310();
             Clear_Group_Draw_Priority();
             FUN_4DCE7(map_view_x, map_view_y, map_plane);
-            FUN_D24E0();
+            Reset_Map_Draw();
         }
         if (!done) {
             FUN_5A6F0();

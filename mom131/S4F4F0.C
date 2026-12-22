@@ -69,7 +69,7 @@ int far FUN_4F4F0(void)
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4A5FE();
     Clear_Help_Regions();
     FUN_7B5B1();
@@ -105,7 +105,7 @@ int far FUN_4F4F0(void)
             FUN_071FF();
             x = (map_view_x + map_grid_col) % 60;
             y = map_view_y + map_grid_row;
-            FUN_D24E0();
+            Reset_Map_Draw();
             FUN_4FD24(x, y);
         }
         if (input == minimap_control) {
@@ -118,7 +118,7 @@ int far FUN_4F4F0(void)
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_44F1A();
-            FUN_D24E0();
+            Reset_Map_Draw();
         }
         if (-map_grid_control == input) {
             map_view_target_x += map_grid_col - 6;
@@ -158,7 +158,7 @@ void far FUN_4F98D(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_13913(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);

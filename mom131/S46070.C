@@ -64,7 +64,7 @@ void far FUN_46209(void)
     FUN_459C4();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_957C0();
     FUN_3A631();
     FUN_46070();

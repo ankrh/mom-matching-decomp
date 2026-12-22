@@ -538,7 +538,7 @@ int far FUN_ACA3D(register int a)
                 for (i = 100; i >= 0x32; i -= 10) {
                     FUN_1312F(h, spell_animation);
                     Set_Draw_To_Back_Page();
-                    FUN_D24E0();
+                    Reset_Map_Draw();
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
@@ -550,7 +550,7 @@ int far FUN_ACA3D(register int a)
                 for (i = 0x32; i <= 100; i += 10) {
                     FUN_1312F(h, spell_animation);
                     Set_Draw_To_Back_Page();
-                    FUN_D24E0();
+                    Reset_Map_Draw();
                     FUN_44927();
                     FUN_17775(h, i);
                     FUN_152D2(sx, sy, h);
@@ -590,7 +590,7 @@ int far FUN_ACA3D(register int a)
             for (i = 100; i >= 0; i -= 5) {
                 FUN_1312F(h, spell_animation);
                 Set_Draw_To_Back_Page();
-                FUN_D24E0();
+                Reset_Map_Draw();
                 FUN_44927();
                 FUN_17775(h, i);
                 FUN_152D2(sx, sy, h);

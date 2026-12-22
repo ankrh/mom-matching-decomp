@@ -269,12 +269,12 @@ void far FUN_73838(void)
     map_view_y = y;
     FUN_4E310();
     FUN_4DCE7(x, y, combat_plane);
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4A5FE();
     FUN_4948F(&x, &y, combat_plane, x, y, human_player);
     FUN_06DC3();
     FUN_127E3();
-    FUN_D24E0();
+    Reset_Map_Draw();
     Mark_Time();
     Wait_Ticks_After_Mark(6);
     map_view_x = oldx;

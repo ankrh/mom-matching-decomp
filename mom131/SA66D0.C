@@ -237,7 +237,7 @@ int far FUN_A6E16(int player)
             Mark_Time();
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
-            FUN_D24E0();
+            Reset_Map_Draw();
             FUN_44927();
             FUN_15C35();
             FUN_06DC3();
@@ -372,7 +372,7 @@ int far FUN_A70B8(int player)
                     }
                 }
                 Set_Draw_To_Back_Page();
-                FUN_D24E0();
+                Reset_Map_Draw();
                 FUN_44927();
                 FUN_13D2C(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
@@ -680,7 +680,7 @@ int far FUN_A8017(int player)
                     square_flags[p][y][x] = square_flags[p][y][x] | 0x20;
                 }
                 Set_Draw_To_Back_Page();
-                FUN_D24E0();
+                Reset_Map_Draw();
                 FUN_44927();
                 FUN_13D2C(spell_animation, i);
                 FUN_13A01(vx - 20, vy - 18, spell_animation);
@@ -778,7 +778,7 @@ int far FUN_A8690(int player)
                 Mark_Time();
                 Set_Draw_To_Back_Page();
                 VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
-                FUN_D24E0();
+                Reset_Map_Draw();
                 FUN_44927();
                 FUN_15C35();
                 FUN_06DC3();

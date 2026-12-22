@@ -137,7 +137,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_5B9BC, 1);
                 redraw = 1;
-                FUN_D24E0();
+                Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B54B();
                 break;

@@ -35,13 +35,13 @@
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
-   * FUN_D3F24 checks whether a map tile modulo 0x2FA falls in certain ranges, excluding 1.
+   * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1.
    FUN_M3E983(plane): clears square_flags map plane, then for each pair of city_list records on the plane with f_12 5, in the same square_landmass region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
    * FUN_M3FEBC checks whether any of the 30 magic_nodes records has the given coordinates and plane.
    * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
-   FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass FUN_D3F24, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
+   FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
    FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
-   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail FUN_D3F24 and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
+   FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
    FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
    FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
    FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
@@ -49,9 +49,9 @@
    FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record unit_count for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and magic_exe_level_experience experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances unit_count.
    FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
    FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
-   FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing FUN_D3F24 or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
+   FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing Square_Is_Ocean_Or_Shore or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
    FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
-   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from FUN_D3F24 squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a FUN_D3F24 neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
+   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
 int next_landmass; /* square_landmass number the next new landmass gets */
@@ -170,8 +170,8 @@ void far FUN_M367F4(int plane)
                 if (tower_sites[i].y == y && tower_sites[i].x == x)
                     found = 1;
             if (tile == 0xA8 || tile == 0xA9 || tile == 0xAA || found == 1) {
-                if (FUN_D3F24(x, y - 1, plane) == 1 && FUN_D3F24(x - 1, y, plane) == 1 &&
-                    FUN_D3F24(x + 1, y, plane) == 1 && FUN_D3F24(x, y + 1, plane) == 1 &&
+                if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 && Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 &&
+                    Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 && Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 &&
                     FUN_0FFA8(3) > 1) {
                     n = FUN_0FFA8(8) + 1;
                     for (i = 0; i < n; i++) {
@@ -1019,7 +1019,7 @@ void far FUN_M39336(void)
         plane = FUN_0FFA8(2) - 1;
         x = FUN_0FFA8(54) + 2;
         y = FUN_0FFA8(34) + 2;
-        if (FUN_D3F24(x, y, plane) == 1)
+        if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry1;
         for (j = 0; j < i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
@@ -1035,7 +1035,7 @@ void far FUN_M39336(void)
         plane = FUN_0FFA8(2) - 1;
         x = FUN_0FFA8(54) + 2;
         y = FUN_0FFA8(34) + 2;
-        if (FUN_D3F24(x, y, plane) == 1)
+        if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1)
             goto retry2;
         for (j = 0; j < n + i + 42; j++)
             if (Wrapped_Distance(x, y, lair_sites[j].x, lair_sites[j].y, 60) < 2)
@@ -1602,15 +1602,15 @@ int far FUN_M3BB93(int plane)
     x = FUN_0FFA8(0x34) + 4;
     y = FUN_0FFA8(0x20) + 4;
     if (square_terrain_specials[plane][y][x] != 0) return 0;
-    if (FUN_D3F24(x - 1, y - 1, plane) == 1) return 0;
-    if (FUN_D3F24(x - 1, y, plane) == 1) return 0;
-    if (FUN_D3F24(x - 1, y + 1, plane) == 1) return 0;
-    if (FUN_D3F24(x, y - 1, plane) == 1) return 0;
-    if (FUN_D3F24(x, y, plane) == 1) return 0;
-    if (FUN_D3F24(x, y + 1, plane) == 1) return 0;
-    if (FUN_D3F24(x + 1, y - 1, plane) == 1) return 0;
-    if (FUN_D3F24(x + 1, y, plane) == 1) return 0;
-    if (FUN_D3F24(x + 1, y + 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x - 1, y - 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x - 1, y + 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x, y, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x + 1, y - 1, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1) return 0;
+    if (Square_Is_Ocean_Or_Shore(x + 1, y + 1, plane) == 1) return 0;
     if (FUN_M400DE(x, y, plane) == 1) return 0;
     if (FUN_M40129(x, y, plane) == 1) return 0;
     if (FUN_M3FEBC(x, y, plane) == 1) return 0;
@@ -1646,11 +1646,11 @@ int far FUN_M3BB93(int plane)
         xs[n] = nx;
         ys[n] = ny;
         n++;
-        if (FUN_D3F24(nx, ny - 1, plane) == 1) done = 1;
-        if (FUN_D3F24(nx - 1, ny, plane) == 1) done = 1;
-        if (FUN_D3F24(nx, ny, plane) == 1) done = 1;
-        if (FUN_D3F24(nx + 1, ny, plane) == 1) done = 1;
-        if (FUN_D3F24(nx, ny + 1, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(nx, ny - 1, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(nx - 1, ny, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(nx, ny, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(nx + 1, ny, plane) == 1) done = 1;
+        if (Square_Is_Ocean_Or_Shore(nx, ny + 1, plane) == 1) done = 1;
         if (n > 28) return 0;
         prev = d;
     }
@@ -1681,10 +1681,10 @@ void far FUN_M3C03F(int plane)
                 tile = 1000;
             if (tile == 1000) {
                 mask = 0;
-                if (FUN_D3F24(x, y - 1, plane) == 1 || FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
-                if (FUN_D3F24(x + 1, y, plane) == 1 || FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
-                if (FUN_D3F24(x, y + 1, plane) == 1 || FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
-                if (FUN_D3F24(x - 1, y, plane) == 1 || FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
+                if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 || FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
+                if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 || FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
+                if (Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 || FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
+                if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 || FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
                 square_terrain[plane][y][x] = river_tiles[mask][FUN_0FFA8(4) - 1];
             }
             mask = 0;
@@ -2824,14 +2824,25 @@ void far FUN_M3FD65(void)
             }
 }
 
-int far FUN_D3F24(int x, int y, int plane)
+/*
+ * Square_Is_Ocean_Or_Shore: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod
+ * 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.
+ */
+int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {
-    register int tile = square_terrain[plane][y][x] % 0x2FA;
-    if (tile == 1) return 0;
-    if (tile < 0xA2) return 1;
-    if (tile > 0xC4 && tile < 0xE9) return 1;
-    if (tile > 0x1C3 && tile < 0x1D4) return 1;
-    if (tile > 0x1D8 && tile < 0x25A) return 1;
+    register int tile;
+
+    tile = square_terrain[plane][y][x] % 0x2FA;
+    if (tile == 1)
+        return 0;
+    if (tile < 0xA2)
+        return 1;
+    if (tile > 0xC4 && tile < 0xE9)
+        return 1;
+    if (tile > 0x1C3 && tile < 0x1D4)
+        return 1;
+    if (tile > 0x1D8 && tile < 0x25A)
+        return 1;
     return 0;
 }
 

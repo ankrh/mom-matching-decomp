@@ -11,8 +11,8 @@
  * FUN_B1427: checks a spell against its preconditions; when one fails, loads message 12-17
  *            into message_buffer with FUN_08C3F, shows it and replaces *result with its answer
  *            (with 0 for spell 0x7C).
- * FUN_B16B3: calls Set_Draw_To_Back_Page, FUN_D24E0, FUN_44927 and FUN_06DC3 in turn.
- * FUN_B16CC: calls Set_Draw_To_Back_Page, FUN_D24E0, FUN_44927 and FUN_11964 in turn.
+ * FUN_B16B3: calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_06DC3 in turn.
+ * FUN_B16CC: calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and FUN_11964 in turn.
  * FUN_B16E5: unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
  *            target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
  *            FUN_D0CC4 and a picture loaded by FUN_08283.
@@ -31,7 +31,7 @@ void far FUN_B06C0(void)
 {
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
     FUN_13913(16, 10, spell_book_picture);
@@ -399,7 +399,7 @@ void far FUN_B1427(int spell, int *result)
 void far FUN_B16B3(void)
 {
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     FUN_06DC3();
 }
@@ -407,7 +407,7 @@ void far FUN_B16B3(void)
 void far FUN_B16CC(void)
 {
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     FUN_11964();
 }

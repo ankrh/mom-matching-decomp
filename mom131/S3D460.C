@@ -162,7 +162,7 @@ void far FUN_3D460(void)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3D97D, 1);
                 redraw = 1;
-                FUN_D24E0();
+                Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B4D1();
                 break;

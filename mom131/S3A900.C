@@ -231,7 +231,7 @@ void far FUN_3A900(void)
     FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
     Stop_Group_Blink();
     FUN_4DCE7(city_map_x, city_map_y, map_plane);
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_3CB30(cur_city);
     FUN_3FDA8();
     minpop = FUN_C1A99(cur_city);
@@ -319,7 +319,7 @@ void far FUN_3A900(void)
                 for (i = 0; i < 5; i++)
                     FUN_0D1F0(i, k, map_view_squares[k][i]);
             getch();
-            FUN_D24E0();
+            Reset_Map_Draw();
         }
         if (input == city_spells_up_control) {
             FUN_071FF();
@@ -401,7 +401,7 @@ void far FUN_3A900(void)
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_3BAEF, 1);
             redraw = 1;
-            FUN_D24E0();
+            Reset_Map_Draw();
             Clear_Help_Regions();
             FUN_7B31F();
         }
@@ -427,7 +427,7 @@ void far FUN_3A900(void)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 redraw = 1;
-                FUN_D24E0();
+                Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B31F();
                 break;
@@ -503,7 +503,7 @@ void far FUN_3A900(void)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 redraw = 1;
-                FUN_D24E0();
+                Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B31F();
                 break;
@@ -540,7 +540,7 @@ void far FUN_3A900(void)
                 y = city_list[cur_city].y;
                 FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
                 FUN_3FDA8();
-                FUN_D24E0();
+                Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B31F();
                 break;
@@ -629,7 +629,7 @@ void far FUN_3BAEF(void)
     help_region14_entry = -1;
     Reset_Window();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     Set_Minimap_Size(0x3A, 0x1E);
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_3D00C();

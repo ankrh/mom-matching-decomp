@@ -58,7 +58,7 @@ int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plan
     uplane = unit_list[unit].plane;
     forced = 0;
     Stop_Group_Blink();
-    FUN_D24E0();
+    Reset_Map_Draw();
     cnt = FUN_73FE8(units, count);
     if (cnt < 1) {
 fail:
@@ -285,12 +285,12 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         map_view_y = *py;
         FUN_4E310();
         FUN_4DCE7(*px, *py, plane);
-        FUN_D24E0();
+        Reset_Map_Draw();
         FUN_4A5FE();
         FUN_4948F(px, py, plane, *px, *py, player);
         FUN_06DC3();
         FUN_127E3();
-        FUN_D24E0();
+        Reset_Map_Draw();
     }
     moves = 1;
     for (i = 0; i < count; i++) {
@@ -398,7 +398,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         }
         if (visible == 1) {
             if (Scroll_Map_View_At_Edge(px, py, cx, cy, 12, 10) == 1) {
-                FUN_D24E0();
+                Reset_Map_Draw();
                 if (player != human_player) {
                     map_view_x = *px;
                     map_view_y = *py;
@@ -426,7 +426,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 sx = sx + dx;
                 sy = sy + dy;
                 if (j == 1 && player == human_player) {
-                    FUN_D24E0();
+                    Reset_Map_Draw();
                     FUN_45B1F(cx, cy, plane, moves);
                     FUN_4A5FE();
                 }
@@ -448,7 +448,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         ly = path_y[i];
     }
     Reset_Window();
-    FUN_D24E0();
+    Reset_Map_Draw();
 }
 int far FUN_7216E(int a, int x, int y, int plane, int range)
 {

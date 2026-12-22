@@ -290,7 +290,7 @@ void far FUN_45A86(void)
         }
     wizard_records[human_player].enchantments[7] = 1;
     FUN_6DA79();
-    FUN_D24E0();
+    Reset_Map_Draw();
 }
 
 /* Empty, and never called. */
@@ -346,7 +346,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         case -2:
             *p4 = old;
             FUN_CF636("The selected units cannot Planar Travel at this location.");
-            FUN_D24E0();
+            Reset_Map_Draw();
             break;
         case -1:
             for (i = 0; i < num_cur_group_units; i++) {
@@ -363,7 +363,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             FUN_45B1F(x, y, *p4, result);
             FUN_7216E(p1, x, y, *p4, result);
             FUN_6DA79();
-            FUN_D24E0();
+            Reset_Map_Draw();
             break;
         }
     } else if (status != 99) {

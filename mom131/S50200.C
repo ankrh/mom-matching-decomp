@@ -69,7 +69,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_50F0A();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4A5FE();
     Clear_Help_Regions();
     FUN_7B57E();
@@ -92,7 +92,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         if (input == plane_control) {
             FUN_071FF();
             FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
-            FUN_D24E0();
+            Reset_Map_Draw();
             FUN_4A5FE();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_50B84, 1);
@@ -192,7 +192,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50F0A();
                                 Clear_Help_Regions();
                                 FUN_7B57E();
-                                FUN_D24E0();
+                                Reset_Map_Draw();
                                 FUN_4A5FE();
                                 redraw = 1;
                             }
@@ -214,7 +214,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 FUN_50CFA(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
-                                FUN_D24E0();
+                                Reset_Map_Draw();
                                 FUN_4A5FE();
                                 Clear_Help_Regions();
                                 FUN_7B57E();
@@ -245,7 +245,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
             FUN_50F0A();
-            FUN_D24E0();
+            Reset_Map_Draw();
             redraw = 1;
         }
         if (input == -map_grid_control) {
@@ -264,7 +264,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_50CC9();
                             FUN_50CFA(spell_target_kind, spell);
                             FUN_50F0A();
-                            FUN_D24E0();
+                            Reset_Map_Draw();
                             FUN_4A5FE();
                             Clear_Help_Regions();
                             FUN_7B57E();
@@ -280,7 +280,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_50CC9();
                             FUN_50CFA(spell_target_kind, spell);
                             FUN_50F0A();
-                            FUN_D24E0();
+                            Reset_Map_Draw();
                             FUN_4A5FE();
                             Clear_Help_Regions();
                             FUN_7B57E();
@@ -318,7 +318,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         FUN_50CC9();
                         FUN_50CFA(spell_target_kind, spell);
                         FUN_50F0A();
-                        FUN_D24E0();
+                        Reset_Map_Draw();
                         FUN_4A5FE();
                         Clear_Help_Regions();
                         FUN_7B57E();
@@ -343,7 +343,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Disable_Redraw_Routine();
     Clear_Controls();
     Reset_Window();
-    FUN_D24E0();
+    Reset_Map_Draw();
     *p2 = spell_target;
     *p3 = spell_target_y;
     *p4 = spell_target_plane;
@@ -372,7 +372,7 @@ void far FUN_50B84(void)
 {
     Reset_Window();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_13913(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);

@@ -170,7 +170,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Stop_Shortage_Flash();
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
@@ -301,7 +301,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Stop_Shortage_Flash();
     FUN_4A5D0();
     Set_Draw_To_Back_Page();
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_44927();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();

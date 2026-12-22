@@ -183,7 +183,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
     unused = 0;
     r = 0;
     done = 0;
-    FUN_D24E0();
+    Reset_Map_Draw();
     FUN_485E0(player);
     while (done == 0) {
         g_C064 = 0;

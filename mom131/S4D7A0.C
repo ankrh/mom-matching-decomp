@@ -4,7 +4,7 @@
  * FUN_4D9C7, uncalled, copies its argument to a local, leaving it in AX.
  * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
  * Hide_Active_Group hides the active group.
- * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls FUN_D24E0.
+ * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls Reset_Map_Draw.
  * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * Set_Minimap_Size sets the minimap's size in map squares.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
@@ -144,7 +144,7 @@ void far FUN_4D9ED(void)
 {
     if (all_units_moved == 0 && num_cur_group_units > 0)
         group_blink_frame = 0;
-    FUN_D24E0();
+    Reset_Map_Draw();
 }
 
 void far FUN_4DA0B(int p1, int p2, int plane)
@@ -347,14 +347,14 @@ void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
     if (mapy + height >= 39) height--;
     if (mapy - p5 + height > 10) height--;
     if (mapy + height >= 39) mapy = 40 - (height + 1);
-    FUN_D24F1();
-    FUN_D24E0();
+    Save_Map_Draw_State();
+    Reset_Map_Draw();
     if (mapy - map_view_y < 0) {
         mapy++;
         y += 18;
     }
     FUN_D2525(x, y, width, height, mapx, mapy, p3);
-    FUN_D250E();
+    Restore_Map_Draw_State();
 }
 
 void far FUN_4E310(void)

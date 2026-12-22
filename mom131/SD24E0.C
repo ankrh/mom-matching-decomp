@@ -1,9 +1,9 @@
 /*
- * FUN_D24E0: sets last_map_x and last_map_y to -1.
- * FUN_D24F1: saves last_map_x, last_map_y and map_redraw_countdown into saved_map_x, saved_map_y and saved_map_redraw_countdown, then sets last_map_x to -1.
- * FUN_D250E: restores last_map_x, last_map_y and map_redraw_countdown from saved_map_x, saved_map_y and saved_map_redraw_countdown.
- * FUN_D2525: draws the map window's layers: sets redraw_all_squares to 1 if (x0, y0) differs from the last (last_map_x, last_map_y) or until the map_redraw_countdown countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then FUN_D2837.
- * FUN_D2837: toggles animation_toggle; every second call advances the counters terrain_frame (mod 4), node_aura_frame (mod 30000) and enchanted_road_frame (mod 6).
+ * Reset_Map_Draw: forgets the map window's last position (last_map_x, last_map_y = -1), so the next draw redraws every square.
+ * Save_Map_Draw_State: saves last_map_x, last_map_y and map_redraw_countdown into saved_map_x, saved_map_y and saved_map_redraw_countdown, then sets last_map_x to -1.
+ * Restore_Map_Draw_State: restores last_map_x, last_map_y and map_redraw_countdown from saved_map_x, saved_map_y and saved_map_redraw_countdown.
+ * FUN_D2525: draws the map window's layers: sets redraw_all_squares to 1 if (x0, y0) differs from the last (last_map_x, last_map_y) or until the map_redraw_countdown countdown goes negative, else 0; records x0, y0; calls FUN_D266B, FUN_D330B, FUN_D3182, FUN_D3452, FUN_D2954, FUN_D2BC3, FUN_D2D04, FUN_D3724, FUN_D2E21 and FUN_D2877 with the window, then Advance_Map_Animation.
+ * Advance_Map_Animation: toggles animation_toggle; every second call advances the counters terrain_frame (mod 4), node_aura_frame (mod 30000) and enchanted_road_frame (mod 6).
  * FUN_D2877: for each map square of a w x h window on a plane (x wrapping at 60), draws the overlay picture unexplored_edge_pictures[square_explored value] at 20 x 18 pixel steps, unless the value is 0 or 15 or redraw_all_squares is not 1 and the square's terrain_picture_table entry (by square_terrain tile) lacks bit 0x80.
  * FUN_D2954: for each city_list record on the plane whose square is set in square_explored and lies in the w x h window (x wrapping at 60), recolours picture walled_city_picture or unwalled_city_picture (by f_42) at frame (f_14 - 1) / 4 into scratch_picture, with colours 0xD6-0xDA from 0x33 for kind 5 or from banner_city_colors by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
  * FUN_D2BC3: for each of the 6 tower_sites records whose square is set in square_explored on the plane and lies in the w x h window (x wrapping at 60), copies picture tower_picture (kind -1) or owned_tower_picture into scratch_picture, recolouring the latter's colours 0xE0-0xE4 by wizard_records[kind].f_16, and draws it at 20 x 18 pixel steps.
@@ -15,7 +15,7 @@
  * FUN_D3724: for each cell of a w x h window of the map_view_squares grid (offset, when w is 3, by x0 - map_view_x wrapped at 60 and y0 - map_view_y), calls FUN_498CB(sx, sy, value, 2) at 20 x 18 pixel steps for each value other than -1 and below 1000.
  * FUN_D37D3: builds a w x h minimap (one byte per square, column-major) in the buffer Segment_To_Far_Pointer(pic + 1) after FUN_136B6(w, h, pic, 1): each square of the plane set in square_explored (x wrapping at 60) gets colour terrain_minimap_colors[square_terrain tile + (0x2FA on plane 1)], each city_list record on it gets neutral_minimap_color for kind 5 or banner_minimap_colors[wizard_records[kind].f_16], and, if mark is set, the square (mark_x, mark_y) gets colour 15.
  * FUN_D3A4A: builds a 240 x 160 overview picture of a plane in pic + 0x10 (after FUN_13176(0xF0, 0xA0, ...)): maps the 256 colours of the palette_seg palette to grey shades 0xE0 + (r + g + b / 2) / 5 (0x66 and 0x67 to 0) in pic's first bytes, draws each explored square (square_explored) as a 4 x 4 sample of its square_terrain tile's picture (terrain_picture_table entry, animated by terrain_frame, at segment emm_page_frame + 24 * index) through that map, then blanks the edge pixels each square_explored value 1-14 marks as unexplored.
- * FUN_D3F24: returns 1 if the square_terrain tile at (x, y) on a plane, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
+ * Square_Is_Ocean_Or_Shore: returns 1 if the square at (x, y) on a plane is ocean or shore: its square_terrain tile, taken mod 0x2FA, is not 1 and lies below 0xA2 or in 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, else 0.
  *
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
  * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
@@ -97,23 +97,19 @@ signed char warped_node_offsets[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 long warped_node_seed = 0xF9F9B;     /* kept apart from the game's own random seed */
 
 /*
- * FUN_D24E0: game logic. Forgets the map window's last position (last_map_x, last_map_y = -1), so that
- * the next FUN_D2525 redraws every square.
- * No arguments. Returns nothing.
+ * Reset_Map_Draw: forgets the map window's last position, so that the next FUN_D2525 redraws every square.
  */
-void far FUN_D24E0(void)
+void far Reset_Map_Draw(void)
 {
     last_map_x = -1;
     last_map_y = -1;
 }
 
 /*
- * FUN_D24F1: game logic. Saves the map window's last position and redraw countdown (last_map_x,
- * last_map_y, map_redraw_countdown) in saved_map_x, saved_map_y and saved_map_redraw_countdown for FUN_D250E, then forgets the last x so that the
- * next FUN_D2525 redraws every square.
- * No arguments. Returns nothing.
+ * Save_Map_Draw_State: saves the map window's last position and redraw countdown for Restore_Map_Draw_State, then forgets
+ * the last x, so that the next FUN_D2525 (of a small window drawn over the map) redraws every square.
  */
-void far FUN_D24F1(void)
+void far Save_Map_Draw_State(void)
 {
     saved_map_x = last_map_x;
     saved_map_y = last_map_y;
@@ -122,11 +118,9 @@ void far FUN_D24F1(void)
 }
 
 /*
- * FUN_D250E: game logic. Restores the map window's last position and redraw countdown (last_map_x,
- * last_map_y, map_redraw_countdown) that FUN_D24F1 saved.
- * No arguments. Returns nothing.
+ * Restore_Map_Draw_State: restores the map window's last position and redraw countdown that Save_Map_Draw_State saved.
  */
-void far FUN_D250E(void)
+void far Restore_Map_Draw_State(void)
 {
     last_map_x = saved_map_x;
     last_map_y = saved_map_y;
@@ -139,7 +133,7 @@ void far FUN_D250E(void)
  * (FUN_D266B), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182),
  * roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units
  * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (FUN_D2877); then it
- * advances the animation counters (FUN_D2837).
+ * advances the animation counters (Advance_Map_Animation).
  * redraw_all_squares tells the terrain layers whether to redraw every square (1) or only animated ones (0):
  * every square in the call that moves the window and in the call after it, by the countdown
  * map_redraw_countdown.
@@ -170,7 +164,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     FUN_D3724(scr_x, scr_y, w, h, x0, y0);
     FUN_D2E21(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D2877(scr_x, scr_y, w, h, x0, y0, plane);
-    FUN_D2837();
+    Advance_Map_Animation();
 }
 
 /*
@@ -257,12 +251,10 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D2837: game logic. Advances the map's animation counters every second call (animation_toggle
- * toggles): the terrain frame terrain_frame (0-3), the node aura step node_aura_frame (0-29999) and the
- * enchanted road frame enchanted_road_frame (0-5).
- * No arguments. Returns nothing.
+ * Advance_Map_Animation: every second call (animation_toggle), advances the map's animation frames: terrain
+ * (terrain_frame, 0-3), node auras (node_aura_frame, 0-29999) and enchanted roads (enchanted_road_frame, 0-5).
  */
-void far FUN_D2837(void)
+void far Advance_Map_Animation(void)
 {
     animation_toggle = 1 - animation_toggle;
     if (animation_toggle == 0) {
@@ -1251,28 +1243,24 @@ void far FUN_D3A4A(int plane, int pic)
 }
 
 /*
- * FUN_D3F24: game logic. Tells whether the tile at square (x, y) on plane (square_terrain, taken mod
- * 0x2FA, the tiles of one plane) is one of the ranges 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 and
- * 0x1D9-0x259, other than tile 1.
- * Arguments: x [bp+6], y [bp+8], plane [bp+10]. Returns 1 or 0 in AX.
+ * Square_Is_Ocean_Or_Shore: returns 1 if square (x, y) on plane is ocean or shore: its square_terrain tile, mod
+ * 0x2FA (one plane's tiles), in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, but not tile 1.
  */
-int far FUN_D3F24(int x, int y, int plane)
+int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
 {
-    register int t;
+    register int tile;
 
-    t = square_terrain[plane][y][x] % 0x2FA;
-    if (t == 1)
+    tile = square_terrain[plane][y][x] % 0x2FA;
+    if (tile == 1)
         return 0;
-    if (t < 0xA2)
-        goto in_range;
-    if (t > 0xC4 && t < 0xE9)
-        goto in_range;
-    if (t > 0x1C3 && t < 0x1D4)
-        goto in_range;
-    if (t > 0x1D8 && t < 0x25A) {
-in_range:
+    if (tile < 0xA2)
         return 1;
-    }
+    if (tile > 0xC4 && tile < 0xE9)
+        return 1;
+    if (tile > 0x1C3 && tile < 0x1D4)
+        return 1;
+    if (tile > 0x1D8 && tile < 0x25A)
+        return 1;
     return 0;
 }
 
