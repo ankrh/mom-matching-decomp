@@ -345,7 +345,7 @@
       "Draw_Map_Roads", "Draw_Map_Units", "Build_Minimap", "Build_Cartographer_Map", "Square_Is_Ocean_Or_Shore"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["Allocate_Game_Data"],
-    "SD5A00.C": ["FUN_D5A00", "Draw_Combat_Map", "Draw_Combat_Draw_List", "Randomize_Figure_Hit_Frames", "Add_Combat_Decorations", "Add_Combat_Terrain_Features",
+    "SD5A00.C": ["Allocate_And_Set_Up_Combat_Map", "Draw_Combat_Map", "Draw_Combat_Draw_List", "Randomize_Figure_Hit_Frames", "Add_Combat_Decorations", "Add_Combat_Terrain_Features",
       "Add_Combat_Structures", "Add_Combat_City_Walls", "Add_Combat_Wall_Of_Darkness", "Add_Combat_Wall_Of_Fire", "Add_Combat_Vortexes", "Add_Combat_Figure", "Add_Combat_Spell_Effect",
       "Clear_Combat_Draw_List", "Draw_Figure_Picture_To_Bitmap", "Add_Combat_Missiles", "Get_Combat_Figure_Position", "Add_Combat_Draw_Entry", "Sort_Combat_Draw_Entry", "Reset_Figure_EMM_Space",
       "Reset_Combat_Tile_EMM_Space", "FUN_D85F0", "Draw_Battle_Unit_Figure_Bitmaps", "FUN_D887C"],

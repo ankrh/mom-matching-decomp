@@ -82,11 +82,12 @@ int attacker_melee_frame = 1; /* 1 or 3, flipped each frame */
 int defender_melee_frame = 3; /* 1 or 3, opposite attacker_melee_frame */
 int skip_combat_map_build = 0; /* nonzero: Set_Up_Combat_Map skips building the combat map with Build_Combat_Map */
 
-/* Calls Allocate_Combat_Buffers, then passes its three arguments on to Set_Up_Combat_Map. */
-void far FUN_D5A00(int a, int b, int c)
+/* Allocates a battle's combat buffers and sets up the combat map for the overland square (x, y,
+   plane); nothing in the game calls it. */
+void far Allocate_And_Set_Up_Combat_Map(int x, int y, int plane)
 {
     Allocate_Combat_Buffers();
-    Set_Up_Combat_Map(a, b, c);
+    Set_Up_Combat_Map(x, y, plane);
 }
 
 /*

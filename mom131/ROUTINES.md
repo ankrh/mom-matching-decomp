@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2013 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2014 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -145,7 +145,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD24E0.C`](#sd24e0c): 18 routines, 18 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 1 named
-- [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
+- [`SD5A00.C`](#sd5a00c): 24 routines, 22 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 19 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 58 named
@@ -9180,8 +9180,8 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SD5A00.C
 
-- <a id="fun_d5a00"></a>**`FUN_D5A00`**: Calls Allocate_Combat_Buffers, then passes its three arguments on to Set_Up_Combat_Map.  
-  `void far FUN_D5A00(int a, int b, int c)`  
+- <a id="allocate_and_set_up_combat_map"></a>**`Allocate_And_Set_Up_Combat_Map`**: Allocates a battle's combat buffers and sets up the combat map for the overland square (x, y, plane); nothing in the game calls it.  
+  `void far Allocate_And_Set_Up_Combat_Map(int x, int y, int plane)`  
   WIZARDS.EXE 0xD5A00  
   Calls [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="draw_combat_map"></a>**`Draw_Combat_Map`**: Draws the combat map: readies each battle unit's figure picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square animation), the mouse and active unit's square cursors, steps the animation frames, and draws the combat draw list over it.  
@@ -9299,7 +9299,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Set_Up_Combat_Map(int x, int y, int plane)`  
   WIZARDS.EXE 0xD89F0  
   Calls [`Build_Combat_Map`](#build_combat_map), [`Draw_Combat_Background`](#draw_combat_background), [`Get_Random_Seed`](#get_random_seed), [`Load_Combat_Terrain_Pictures`](#load_combat_terrain_pictures), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_D5A00`](#fun_d5a00).
+  Called by [`Allocate_And_Set_Up_Combat_Map`](#allocate_and_set_up_combat_map), [`FUN_6B110`](#fun_6b110).
 - <a id="build_combat_map"></a>**`Build_Combat_Map`**: Builds the combat map: the site's structure, a city's houses and walls, its Wall of Fire and Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles, move costs, decorations and terrain features. site_kind: 0 open land, 1 outpost, 2 city, 3 city with fortress, 4 tower, 5-7 chaos, nature, sorcery node, 8-14 lairs; terrain_kind: 0 water, 1 grasslands, swamp or river  
   `void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,`  
   WIZARDS.EXE 0xD8FC8  
@@ -10267,7 +10267,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Allocate_Combat_Buffers(void)`  
   WIZARDS.EXE 0xF2B08  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_D5A00`](#fun_d5a00).
+  Called by [`Allocate_And_Set_Up_Combat_Map`](#allocate_and_set_up_combat_map), [`FUN_6B110`](#fun_6b110).
 - <a id="start_ranged_attack_missiles"></a>**`Start_Ranged_Attack_Missiles`**: Starts a ranged attack's missiles: one from each of the shooter's num_figures figures on square (from_x, from_y) to a figure on square (to_x, to_y), facing one of 8 ways, drawn from missile_pictures[picture].  
   `void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, int from_x, int from_y, int to_x, int to_y,`  
   WIZARDS.EXE 0xF2BC2  

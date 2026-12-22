@@ -2205,7 +2205,7 @@ void far Save_Back_Page_Under_Cursor(int, int);
 void far Draw_Cursor_Back_Page(int, int);
 void far Restore_Back_Page_Under_Cursor(void);
 void far Copy_Back_Page_Under_Cursor(void);
-void far FUN_D5A00(int, int, int);
+void far Allocate_And_Set_Up_Combat_Map(int, int, int);
 void far Draw_Combat_Map(void);
 void far Draw_Combat_Draw_List(void);
 void far Randomize_Figure_Hit_Frames(void);
