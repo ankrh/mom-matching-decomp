@@ -3,8 +3,8 @@
    * FUN_4FA0E: draws road construction controls and displays the time remaining or a blocked message.
    * FUN_4FBBF: draws the road path with cycling colors, skipping a segment at the map edge.
    * FUN_4FD24: computes a road path and its construction time, stopping at blocked terrain or the turn limit.
-   * FUN_4FE69: returns the lowest f_04 among selected units with f_07 zero, or zero if none qualifies.
-   * FUN_4FEDE: collects selected units with positive f_08, zero f_07, and a positive type f_16.
+   * Lowest_Group_Movement: returns the lowest Movement among the group's selected units whose turn is not finished, or 0 if none.
+   * List_Group_Road_Builders: lists the group's selected units that can build roads now: Construction, moves left, turn not finished.
    * FUN_4F98D: prepares and draws the road construction screen and its controls.
    * FUN_4FF70: orders the given units to build a road to (x, y), setting each builder's turns from road_construction_total and its start square. */
 #include "MOM.H"
@@ -91,7 +91,7 @@ int far FUN_4F4F0(void)
             if (road_turns > 0) {
                 Clear_Controls();
                 Disable_Redraw_Routine();
-                FUN_4FEDE(&count, units);
+                List_Group_Road_Builders(&count, units);
                 if (count > 0) {
                     FUN_4FF70(count, units, road_dest_x, road_dest_y);
                     FUN_46C43(human_player, units[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
@@ -256,7 +256,7 @@ int far FUN_4FD24(int x, int y)
         road_dest_x = road_start_x;
         road_dest_y = road_start_y;
     }
-    lowest = FUN_4FE69();
+    lowest = Lowest_Group_Movement();
     copy = lowest;
     status = 0;
     road_turns = 0;
@@ -285,7 +285,8 @@ int far FUN_4FD24(int x, int y)
     }
 }
 
-int far FUN_4FE69(void)
+/* Returns the lowest Movement (in half moves) among the group's selected units whose turn is not finished, or 0 if none. */
+int far Lowest_Group_Movement(void)
 {
     register int unit;
     register int i;
@@ -301,21 +302,23 @@ int far FUN_4FE69(void)
     return lowest;
 }
 
-void far FUN_4FEDE(int *count, int *units)
+/* Lists the unit_list index of each selected unit of the group that can build a road now (Construction,
+   moves left, turn not finished) in units[] and stores how many in *count. */
+void far List_Group_Road_Builders(int *count, int *units)
 {
-    int n;
+    int num_units;
     register int i, unit;
-    n = 0;
+    num_units = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected != 0 &&
             unit_list[unit].moves > 0 && unit_list[unit].finished == 0 &&
             unit_types[unit_list[unit].unit_type].construction > 0) {
-            units[n] = unit;
-            n++;
+            units[num_units] = unit;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 int far FUN_4FF70(int count, int *units, int x, int y)
