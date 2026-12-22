@@ -149,23 +149,21 @@ void far List_Units_At(int x, int y, int plane, register int *count, int *units)
     *count = n;
 }
 
-/*
- * Checks the listed units for a type flag and sets special_action when their location passes
- * City_Site_Problem.
- */
-int far FUN_456D0(int count, int *units)
+/* Offers Create Outpost (special_action 1) when one of the count units has Create Outpost (0x20)
+   and is not undead (mutation 0x20), and a city may be built where the first stands; returns 1 if so. */
+int far Check_Create_Outpost_Action(int count, int *units)
 {
-    int found, type;
+    int can_settle, type;
     register int unit, i;
-    found = 0;
-    for (i = 0; i < count && found == 0; i++) {
+    can_settle = 0;
+    for (i = 0; i < count && can_settle == 0; i++) {
         unit = units[i];
         type = unit_list[unit].unit_type;
         if ((unit_types[type].abilities & 0x20) && (unit_list[unit].mutations & 0x20) == 0)
-            found = 1;
+            can_settle = 1;
     }
     unit = units[0];
-    if (found == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
+    if (can_settle == 1 && City_Site_Problem(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) == 0) {
         special_action = 1;
         return 1;
     }
@@ -259,10 +257,11 @@ void far Update_Units_In_Towers(void)
     }
 }
 
-/* Removes the specified battle unit via Remove_Unit with mode 1. */
-void far FUN_45A73(int p1)
+/* Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be
+   hired again); the unit view's Dismiss button and units lost to a rebellion or drowning use it. */
+void far Disband_Unit(int unit)
 {
-    Remove_Unit(p1, 1);
+    Remove_Unit(unit, 1);
 }
 
 /* Fills both maps with 15, initializes player flags, and refreshes the display. */
@@ -336,7 +335,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
         }
     }
     if (status == 1) {
-        choice = FUN_45E34(cur_group_units[0].unit, *p4);
+        choice = Check_Planar_Travel(cur_group_units[0].unit, *p4);
         switch (choice) {
         case -2:
             *p4 = old;
@@ -386,54 +385,54 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     FUN_4DCE7(*p2, *p3, *p4);
 }
 
-/*
- * Checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can
- * and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9
- * units).
- */
-int far FUN_45E34(int p1, int plane)
+/* Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if
+   so; -2 if water there they cannot cross, a lair, a city not theirs or Spell Warded, enemy units,
+   or more than 9 units together bar the way. */
+int far Check_Planar_Travel(int lead_unit, int plane)
 {
-    int count, x, y, idx, res;
-    int list[9];
-    int buf[6];
+    int count, x, y, site, warded;
+    int units[9];
+    int move_types[6];
     register int unit;
     register int result;
 
-    unit = p1;
+    unit = lead_unit;
     result = -1;
-    Get_Selected_Move_Types(buf);
+    Get_Selected_Move_Types(move_types);
     if (Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
         result = -2;
-        if (buf[3] > 0 || buf[4] > 0 || buf[5] > 0)
+        /* swimming, sailing or flying */
+        if (move_types[3] > 0 || move_types[4] > 0 || move_types[5] > 0)
             result = -1;
     }
     if (result == -1) {
         x = unit_list[unit].x;
         y = unit_list[unit].y;
-        idx = Find_Lair_At(x, y, plane);
-        if (idx != -1) {
+        site = Find_Lair_At(x, y, plane);
+        if (site != -1) {
             result = -2;
         } else {
-            idx = Find_City_On_Square(x, y, plane);
-            if (idx != -1) {
-                res = Spell_Ward_Bars_Group(idx, &count, list);
-                if (res == 1) {
+            site = Find_City_On_Square(x, y, plane);
+            if (site != -1) {
+                /* count and units are not yet filled here: the original's oversight */
+                warded = Spell_Ward_Bars_Group(site, &count, units);
+                if (warded == 1) {
                     result = -2;
-                } else if (city_list[idx].owner != unit_list[unit].owner) {
+                } else if (city_list[site].owner != unit_list[unit].owner) {
                     result = -2;
                 } else {
-                    List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, list);
+                    List_Owner_Units_At(x, y, plane, unit_list[unit].owner, &count, units);
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }
             } else {
                 count = 0;
-                List_Enemy_Units_At(x, y, plane, unit_list[unit].owner, &count, list);
+                List_Enemy_Units_At(x, y, plane, unit_list[unit].owner, &count, units);
                 if (count > 0) {
                     result = -2;
                 } else {
                     count = 0;
-                    List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, list);
+                    List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, plane, unit_list[unit].owner, &count, units);
                     if (num_cur_group_units + count > 9)
                         result = -2;
                 }

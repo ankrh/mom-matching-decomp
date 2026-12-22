@@ -225,7 +225,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             Clear_Help_Regions();
             if (FUN_CF300(text_buf) == 1) {
                 done = 1;
-                FUN_45A73(unit_view_unit);
+                Disband_Unit(unit_view_unit);
                 FUN_485E0(human_player);
                 FUN_485E9(human_player, &map_view_x, &map_view_y, map_plane,
                           unit_list[unit_view_unit].x, unit_list[unit_view_unit].y);

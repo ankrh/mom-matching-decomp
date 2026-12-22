@@ -379,7 +379,7 @@ void far FUN_600E7(void)
         List_City_Garrison(event_city, &count, units);
         for (i = 0; i < count; i++) {
             if (unit_types[unit_list[units[i]].unit_type].race >= 15)
-                FUN_45A73(units[i]);
+                Disband_Unit(units[i]);
             else unit_list[units[i]].owner = 5;
         }
         FUN_3E4F9(event_city, 5);

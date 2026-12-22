@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1166 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1169 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -51,7 +51,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 1 named
 - [`S44E70.C`](#s44e70c): 9 routines, 2 named
-- [`S451E0.C`](#s451e0c): 20 routines, 12 named
+- [`S451E0.C`](#s451e0c): 20 routines, 15 named
 - [`S46070.C`](#s46070c): 7 routines, 2 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
 - [`S485E0.C`](#s485e0c): 10 routines, 3 named
@@ -3945,11 +3945,11 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_3D460`](#fun_3d460), [`FUN_45E34`](#fun_45e34), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_710D0`](#fun_710d0), [`FUN_723F5`](#fun_723f5) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_710D0`](#fun_710d0), [`FUN_723F5`](#fun_723f5) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
-  Called by [`FUN_45E34`](#fun_45e34), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_73940`](#fun_73940).
 - <a id="list_first_9_units_at"></a>**`List_First_9_Units_At`**: Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
   `void far List_First_9_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45534  
@@ -3961,8 +3961,8 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_units_at"></a>**`List_Units_At`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
   `void far List_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45642
-- <a id="fun_456d0"></a>**`FUN_456D0`**: Checks the listed units for a type flag and sets special_action when their location passes City_Site_Problem.  
-  `int far FUN_456D0(int count, int *units)`  
+- <a id="check_create_outpost_action"></a>**`Check_Create_Outpost_Action`**: Offers Create Outpost (special_action 1) when one of the count units has Create Outpost (0x20) and is not undead (mutation 0x20), and a city may be built where the first stands; returns 1 if so.  
+  `int far Check_Create_Outpost_Action(int count, int *units)`  
   WIZARDS.EXE 0x456D0  
   Calls [`City_Site_Problem`](#city_site_problem).  
   Called by [`FUN_473EA`](#fun_473ea).
@@ -3987,8 +3987,8 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   WIZARDS.EXE 0x459C4  
   Calls [`Planar_Seal_In_Effect`](#planar_seal_in_effect).  
   Called by [`FUN_46209`](#fun_46209).
-- <a id="fun_45a73"></a>**`FUN_45A73`**: Removes the specified battle unit via Remove_Unit with mode 1.  
-  `void far FUN_45A73(int p1)`  
+- <a id="disband_unit"></a>**`Disband_Unit`**: Disbands a unit, or dismisses a hero (Remove_Unit mode 1: its items are lost and it can be hired again); the unit view's Dismiss button and units lost to a rebellion or drowning use it.  
+  `void far Disband_Unit(int unit)`  
   WIZARDS.EXE 0x45A73  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_5219F`](#fun_5219f), [`FUN_600E7`](#fun_600e7), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae).
@@ -4008,10 +4008,10 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
-  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`FUN_45E34`](#fun_45e34), [`FUN_485E9`](#fun_485e9), [`FUN_4A0CE`](#fun_4a0ce), [`FUN_4DCE7`](#fun_4dce7), [`FUN_4E310`](#fun_4e310), [`FUN_6DA79`](#fun_6da79), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect) and 1 more.  
+  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`FUN_485E9`](#fun_485e9), [`FUN_4A0CE`](#fun_4a0ce), [`FUN_4DCE7`](#fun_4dce7), [`FUN_4E310`](#fun_4e310), [`FUN_6DA79`](#fun_6da79), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect) and 1 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80).
-- <a id="fun_45e34"></a>**`FUN_45E34`**: Checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9 units).  
-  `int far FUN_45E34(int p1, int plane)`  
+- <a id="check_planar_travel"></a>**`Check_Planar_Travel`**: Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if so; -2 if water there they cannot cross, a lair, a city not theirs or Spell Warded, enemy units, or more than 9 units together bar the way.  
+  `int far Check_Planar_Travel(int lead_unit, int plane)`  
   WIZARDS.EXE 0x45E34  
   Calls [`Find_City_On_Square`](#find_city_on_square), [`Find_Lair_At`](#find_lair_at), [`Get_Selected_Move_Types`](#get_selected_move_types), [`List_Enemy_Units_At`](#list_enemy_units_at), [`List_Owner_Units_At`](#list_owner_units_at), [`Spell_Ward_Bars_Group`](#spell_ward_bars_group), [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`FUN_45BD4`](#fun_45bd4).
@@ -4085,7 +4085,7 @@ FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses
 - <a id="fun_473ea"></a>**`FUN_473EA`**: (no description yet)  
   `void far FUN_473EA(void)`  
   WIZARDS.EXE 0x473EA  
-  Calls [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Meld_Action`](#check_meld_action), [`Check_Purify_Action`](#check_purify_action), [`FUN_456D0`](#fun_456d0), [`List_Selected_Group_Units`](#list_selected_group_units).  
+  Calls [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`Check_Meld_Action`](#check_meld_action), [`Check_Purify_Action`](#check_purify_action), [`List_Selected_Group_Units`](#list_selected_group_units).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_46890`](#fun_46890), [`FUN_485E9`](#fun_485e9).
 - <a id="list_selected_group_units"></a>**`List_Selected_Group_Units`**: Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count.  
   `void far List_Selected_Group_Units(int *count, int *units)`  
@@ -4659,7 +4659,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `void far Get_Selected_Move_Types(int *move_types)`  
   WIZARDS.EXE 0x51540  
   Calls [`Get_Group_Move_Types`](#get_group_move_types).  
-  Called by [`FUN_45E34`](#fun_45e34), [`FUN_49F6C`](#fun_49f6c).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_49F6C`](#fun_49f6c).
 - <a id="get_group_move_types"></a>**`Get_Group_Move_Types`**: Sets move_types[0..5] to 1 for each move type the num_units units have as a group, else 0: 1 forester, 2 mountaineer, 3 swimming, 4 sailing, 5 flying ([0] is always cleared).  
   `void far Get_Group_Move_Types(int *move_types, int *units, int num_units)`  
   WIZARDS.EXE 0x515F8  
@@ -4734,7 +4734,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x5219F  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_071FF`](#fun_071ff) and 35 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Disband_Unit`](#disband_unit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3) and 35 more.  
   Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4).
 - <a id="fun_529d6"></a>**`FUN_529D6`**: Draws the unit information screen and its available buttons.  
   `void far FUN_529D6()`  
@@ -5032,7 +5032,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `int far City_Site_Problem(int x, int y, int plane)`  
   WIZARDS.EXE 0x5BEBE  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_456D0`](#fun_456d0), [`FUN_5B320`](#fun_5b320), [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
+  Called by [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`FUN_5B320`](#fun_5b320), [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
 - <a id="fun_5c048"></a>**`FUN_5C048`**: Updates each record's visibility for the given player.  
   `void far FUN_5C048(int p1)`  
   WIZARDS.EXE 0x5C048  
@@ -5086,7 +5086,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
   WIZARDS.EXE 0x600E7  
-  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_45A73`](#fun_45a73), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_61010`](#fun_61010) and 16 more.  
+  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_61010`](#fun_61010) and 16 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
@@ -5162,7 +5162,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x61F20  
-  Called by [`Find_Land_Square_Near`](#find_land_square_near), [`FUN_45E34`](#fun_45e34), [`FUN_62050`](#fun_62050), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_77F8D`](#fun_77f8d), [`FUN_785E8`](#fun_785e8).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Find_Land_Square_Near`](#find_land_square_near), [`FUN_62050`](#fun_62050), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_77F8D`](#fun_77f8d), [`FUN_785E8`](#fun_785e8).
 - <a id="clear_lair"></a>**`Clear_Lair`**: Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same square of the other plane.  
   `void far Clear_Lair(int lair)`  
   WIZARDS.EXE 0x61F97  
@@ -5547,16 +5547,16 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6a7c0"></a>**`FUN_6A7C0`**: Asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.  
   `int far FUN_6A7C0(int unit, long flag, char *msg)`  
   WIZARDS.EXE 0x6A7C0  
-  Calls [`FUN_45130`](#fun_45130), [`FUN_45A73`](#fun_45a73), [`FUN_CF300`](#fun_cf300), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Square_Is_Sailable`](#square_is_sailable), [`Toggle_Unit_Enchantment`](#toggle_unit_enchantment), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Disband_Unit`](#disband_unit), [`FUN_45130`](#fun_45130), [`FUN_CF300`](#fun_cf300), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Square_Is_Sailable`](#square_is_sailable), [`Toggle_Unit_Enchantment`](#toggle_unit_enchantment), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_5219F`](#fun_5219f).
 - <a id="toggle_unit_enchantment"></a>**`Toggle_Unit_Enchantment`**: Turns a unit's enchantment (its bit in unit_list enchantments) on if off, off if on.  
   `void far Toggle_Unit_Enchantment(int unit, long enchantment)`  
   WIZARDS.EXE 0x6AB74  
   Called by [`FUN_6A7C0`](#fun_6a7c0).
-- <a id="fun_6abae"></a>**`FUN_6ABAE`**: Checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.  
+- <a id="fun_6abae"></a>**`FUN_6ABAE`**: Checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls Disband_Unit on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.  
   `void far FUN_6ABAE(int unit)`  
   WIZARDS.EXE 0x6ABAE  
-  Calls [`FUN_45A73`](#fun_45a73), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).
+  Calls [`Disband_Unit`](#disband_unit), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).
 - <a id="fun_6aea4"></a>**`FUN_6AEA4`**: If a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.  
   `int far FUN_6AEA4(int unit, int *count_out, int *out)`  
   WIZARDS.EXE 0x6AEA4  
@@ -5883,7 +5883,7 @@ FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, e
 - <a id="find_city_on_square"></a>**`Find_City_On_Square`**: Returns the index in city_list of the city at x, y on plane, or -1 if there is none (the movement code's own copy of Find_City_At).  
   `int far Find_City_On_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x73F83  
-  Called by [`FUN_45E34`](#fun_45e34), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_73940`](#fun_73940).
 - <a id="listed_units_moves"></a>**`Listed_Units_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the num_units units have left, as Selected_Units_Moves does: the lowest of theirs, or the first transport ship's or Wind Walking unit's; 0 if none.  
   `int far Listed_Units_Moves(int *units, int num_units)`  
   WIZARDS.EXE 0x73FE8  
@@ -5893,7 +5893,7 @@ FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, e
   `int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)`  
   WIZARDS.EXE 0x74096  
   Calls [`Find_Barring_Spell_Wards`](#find_barring_spell_wards).  
-  Called by [`FUN_45E34`](#fun_45e34), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_73940`](#fun_73940).
 - <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which FUN_7433F lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
   `int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)`  
   WIZARDS.EXE 0x740F9  
@@ -7070,7 +7070,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`FUN_45A73`](#fun_45a73), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_77F8D`](#fun_77f8d), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0) and 15 more.
+  Called by [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_77F8D`](#fun_77f8d), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -10021,7 +10021,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_45E34`](#fun_45e34), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6FE21`](#fun_6fe21) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`City_Site_Problem`](#city_site_problem), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_52AB9`](#fun_52ab9), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6FE21`](#fun_6fe21) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  

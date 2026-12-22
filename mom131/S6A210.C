@@ -257,11 +257,11 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
         Toggle_Unit_Enchantment(unit, flag);
         if (warn == 1) {
             if (others == 0) {
-                FUN_45A73(unit);
+                Disband_Unit(unit);
             } else {
                 for (i = 0; i < count; i++) {
                     if (Unit_Is_Flying(list[i]) != 1 && Items_Give_Flight(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && Items_Give_Water_Walking(list[i]) != 1)
-                        FUN_45A73(list[i]);
+                        Disband_Unit(list[i]);
                 }
             }
             FUN_45130();
@@ -281,7 +281,7 @@ void far Toggle_Unit_Enchantment(int unit, long enchantment)
 
 /*
  * Checks a unit's stack for units whose type has f_14 > 0 and the
- * Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack
+ * Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls Disband_Unit on the unit or on stack
  * members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
  */
 void far FUN_6ABAE(int unit)
@@ -326,12 +326,12 @@ void far FUN_6ABAE(int unit)
             n = 0;
             for (i = 0; i < count; i++) {
                 if (unit_list[units[i]].unit_type <= 0x22 || unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) continue;
-                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1)) FUN_45A73(units[i]);
+                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1)) Disband_Unit(units[i]);
                 n++;
             }
         }
     }
-    if (doit == 1) FUN_45A73(unit);
+    if (doit == 1) Disband_Unit(unit);
 }
 
 /*

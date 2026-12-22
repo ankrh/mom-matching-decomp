@@ -308,7 +308,7 @@ void far FUN_473EA(void)
     special_action = -1;
     List_Selected_Group_Units(&count, list);
     Check_Build_Road_Action(count, list);
-    FUN_456D0(count, list);
+    Check_Create_Outpost_Action(count, list);
     Check_Purify_Action(count, list);
     Check_Meld_Action(count, list);
 }
