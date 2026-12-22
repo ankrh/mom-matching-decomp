@@ -1,4 +1,4 @@
-/* * FUN_C60E0: clears the word new_building_percent.
+/* * Start_Building_Dissolve: starts new_building dissolving into the city view from 0 percent.
    * FUN_C60EB: draws the scene of player's record of city_list at (x, y): picks city_ground_frame by flags f_43[],
    *            loads city_view_buf/city_view_areas/city_view_grid from screen_space, seeds the random generator by map cell, sets
    *            city_has_fortress/city_has_summoning_circle from matching wizard_fortresses/wizard_records records, lays out and draws the grid, steps
@@ -14,15 +14,15 @@
    * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
    * FUN_C8021: draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
-   *            adding hit boxes via FUN_CA247, plus a fixed record in city_view_areas if f_42 is 1.
+   *            adding hit boxes via Add_City_View_Areas, plus a fixed record in city_view_areas if f_42 is 1.
    * FUN_C8765: lays out the grid city_view_grid for player's record of city_list: blocks off edges, marks -2 roads,
    *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
    *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
-   * FUN_CA247: appends 3 records to city_view_areas at num_city_view_areas with value v and boxes city_view_area_boxes[n][i] offset
-   *            by (x, y), f_0C = y + 1, and sets their f_0A to the mid of their f_02 min/f_06 max - 3.
+   * Add_City_View_Areas: adds the three clickable areas of a building drawn at (x, y) to city_view_areas, its
+   *            name label centred over them.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
    *            generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
@@ -48,7 +48,8 @@ int road_columns[4] = {4, 9, 13, 18};
 int road_rows[4] = {0, 5, 9, 14};
 int city_view_area_boxes[5][3][4] = /* per building_data shape (4 the fortress): three boxes x1, y1, x2, y2 from the lot's spot */ {{{0, -12, 18, 0}, {5, -20, 24, -13}, {19, -13, 24, -7}}, {{0, -14, 29, 0}, {4, -17, 31, -4}, {7, -21, 35, -6}}, {{0, -15, 19, 0}, {6, -20, 23, -6}, {10, -25, 30, -11}}, {{0, -14, 29, 0}, {6, -19, 34, -5}, {11, -25, 39, -11}}, {{6, -41, 30, -3}, {11, -47, 30, -42}, {25, -41, 30, -9}}};
 
-void far FUN_C60E0(void)
+/* Starts new_building dissolving into the city view: each draw shows 10 percent more of it. */
+void far Start_Building_Dissolve(void)
 {
     new_building_percent = 0;
 }
@@ -785,7 +786,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 }
             }
             if (v >= 3 && v <= 0x22) {
-                FUN_CA247(sx, sy, v, building_data[v].shape);
+                Add_City_View_Areas(sx, sy, v, building_data[v].shape);
                 if (city_list[player].buildings[v] == 2) {
                     pic = sold_building_pictures[building_data[v].shape];
                     FUN_13D2C(pic, city_view_frame);
@@ -812,7 +813,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x69, 1);
+                Add_City_View_Areas(sx, sy, 0x69, 1);
             }
             if (v == 0x64 && extra != 0x64) {
                 FUN_13D2C(city_rock_pictures[0], city_view_frame);
@@ -820,7 +821,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x64, 1);
+                Add_City_View_Areas(sx, sy, 0x64, 1);
             }
             if (v == 0x65 && extra != 0x65) {
                 FUN_13D2C(earth_gate_picture, city_view_frame);
@@ -828,7 +829,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x65, 0);
+                Add_City_View_Areas(sx, sy, 0x65, 0);
             }
             if (v == 0x66 && extra != 0x66) {
                 FUN_13D2C(stream_of_life_picture, city_view_frame);
@@ -837,7 +838,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_15FD4(work_picture_buf);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x66, 0);
+                Add_City_View_Areas(sx, sy, 0x66, 0);
             }
             if (v == 0x67 && extra != 0x67) {
                 FUN_13D2C(astral_gate_picture, city_view_frame);
@@ -845,7 +846,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x67, 0);
+                Add_City_View_Areas(sx, sy, 0x67, 0);
             }
             if (v == 0x68 && extra != 0x68) {
                 FUN_13D2C(fortress_picture, city_view_frame);
@@ -853,7 +854,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x2F, work_picture_buf);
-                FUN_CA247(sx, sy, 0x68, 4);
+                Add_City_View_Areas(sx, sy, 0x68, 4);
             }
             if (v == 0x6A && extra != 0x6A) {
                 FUN_13D2C(altar_of_battle_picture, city_view_frame);
@@ -861,7 +862,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
                 FUN_15FD4(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
-                FUN_CA247(sx, sy, 0x6A, 1);
+                Add_City_View_Areas(sx, sy, 0x6A, 1);
             }
         }
     }
@@ -1290,27 +1291,29 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         }
     }
 }
-void far FUN_CA247(int x, int y, int v, int n)
+/* Adds the three clickable areas of building (a building_data index, or 100 and up for a feature)
+   drawn at (x, y) to city_view_areas, from its shape's boxes, its name label centred over them. */
+void far Add_City_View_Areas(int x, int y, int building, int shape)
 {
-    int hi;
-    int lo;
+    int right;
+    int left;
     int i;
 
-    hi = 0;
-    lo = 1000;
+    right = 0;
+    left = 1000;
     for (i = 0; i < 3; i++) {
-        city_view_areas[num_city_view_areas].building = v;
-        city_view_areas[num_city_view_areas].x1 = x + city_view_area_boxes[n][i][0];
-        city_view_areas[num_city_view_areas].y1 = y + city_view_area_boxes[n][i][1];
-        city_view_areas[num_city_view_areas].x2 = x + city_view_area_boxes[n][i][2];
-        city_view_areas[num_city_view_areas].y2 = y + city_view_area_boxes[n][i][3];
+        city_view_areas[num_city_view_areas].building = building;
+        city_view_areas[num_city_view_areas].x1 = x + city_view_area_boxes[shape][i][0];
+        city_view_areas[num_city_view_areas].y1 = y + city_view_area_boxes[shape][i][1];
+        city_view_areas[num_city_view_areas].x2 = x + city_view_area_boxes[shape][i][2];
+        city_view_areas[num_city_view_areas].y2 = y + city_view_area_boxes[shape][i][3];
         city_view_areas[num_city_view_areas].label_y = y + 1;
-        if (city_view_areas[num_city_view_areas].x1 < lo) lo = city_view_areas[num_city_view_areas].x1;
-        if (city_view_areas[num_city_view_areas].x2 > hi) hi = city_view_areas[num_city_view_areas].x2;
+        if (city_view_areas[num_city_view_areas].x1 < left) left = city_view_areas[num_city_view_areas].x1;
+        if (city_view_areas[num_city_view_areas].x2 > right) right = city_view_areas[num_city_view_areas].x2;
         num_city_view_areas++;
     }
     for (i = num_city_view_areas - 3; i < num_city_view_areas; i++) {
-        city_view_areas[i].label_x = (lo + hi) / 2 - 3;
+        city_view_areas[i].label_x = (left + right) / 2 - 3;
     }
 }
 void far FUN_CA3D8(int player, int x, int y)

@@ -357,7 +357,7 @@ int far FUN_B7148(int a, int b, int c)
     Near_Allocate_Undo();
     Clear_Controls();
     Disable_Redraw_Routine();
-    FUN_C60E0();
+    Start_Building_Dissolve();
 }
 
 void far FUN_B73AF(int a, int b, int c)
