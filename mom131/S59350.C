@@ -183,7 +183,7 @@ void far FUN_599B1(void)
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    historian_background = FUN_08266("RELOAD", 0, screen_space);
+    historian_background = Load_LBX_Entry_Into_Space("RELOAD", 0, screen_space);
     Set_Draw_To_Back_Page();
     Load_Picture_Base_Palette(historian_background);
     Flag_Palette_Range(0, 255);
@@ -360,7 +360,7 @@ void far FUN_5A0F5(void)
 
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    astrologer_background = FUN_08266("RELOAD", 1, screen_space);
+    astrologer_background = Load_LBX_Entry_Into_Space("RELOAD", 1, screen_space);
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
@@ -619,11 +619,11 @@ void far FUN_5A906(int plane)
     colors[4] = banner_colors[6][4];
     colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
-    pic = FUN_08266("RELOAD", 2, screen_space);
+    pic = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);
     Draw_Picture(0, 0, pic);
     cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9c4);
     for (i = 0; i < 6; i++)
-        pics[i] = FUN_08283("RELOAD", i + 3, screen_space);
+        pics[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);
     Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     Set_Font(1, 1, 0, 0);

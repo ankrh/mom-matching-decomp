@@ -257,11 +257,11 @@ void far FUN_576CB(void)
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(20);
     mirror_book_pictures = Near_Allocate_Next(40);
-    wizard_portrait_pictures[0] = FUN_08266("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
+    wizard_portrait_pictures[0] = Load_LBX_Entry_Into_Space("LILWIZ", wizard_records[mirror_wizard].portrait * 5 + wizard_records[mirror_wizard].banner, screen_space);
     for (i = 0; i < 18; i++)
-        spell_book_pictures[i] = FUN_08283("MAGIC", i + 0x21, screen_space);
+        spell_book_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x21, screen_space);
     for (i = 0; i < 15; i++)
-        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3C, screen_space);
+        treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x3C, screen_space);
     mirror_num_books = 0;
     for (realm = 0; realm < 5; realm++) {
         base = realm * 3;

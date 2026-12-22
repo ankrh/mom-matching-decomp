@@ -41,7 +41,7 @@ void far FUN_EB900(int entry)
         if (next == -1) e++;
         else e = next;
         if (help_record->picture_lbx[0] != 0) {
-            pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
+            pics[count] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pics[count]);
             Draw_Picture_To_Bitmap(pics[count], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &picDy, &w, &h);
@@ -63,8 +63,8 @@ void far FUN_EB900(int entry)
         lineH = fontH + 2;
     }
     textX = maxW;
-    pic1 = FUN_08283("help", 0, screen_space);
-    pic2 = FUN_08283("help", 1, screen_space);
+    pic1 = Append_LBX_Entry_To_Space("help", 0, screen_space);
+    pic2 = Append_LBX_Entry_To_Space("help", 1, screen_space);
     y = 2;
     e = entry;
     for (i = 0; i < count; i++) {
@@ -98,7 +98,7 @@ void far FUN_EB900(int entry)
         if (next == -1) e++;
         else e = next;
         if (pics[i] != 0) {
-            pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
+            pics[i] = Append_LBX_Entry_To_Space(help_record->picture_lbx, help_record->picture_entry, screen_space);
             Reset_Picture_Frame(pics[i]);
             Draw_Picture_To_Bitmap(pics[i], pic);
             Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);

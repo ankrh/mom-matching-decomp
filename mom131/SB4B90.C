@@ -91,10 +91,10 @@ void far FUN_B4CDD(void)
     Reset_Screen_Space();
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
-    background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
-    g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
-    g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
-    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
+    background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
+    g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
+    g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
+    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     Reset_Color_Cycle();
 }
 
@@ -208,10 +208,10 @@ void far FUN_B518E(void)
 
     Mark_Space(screen_space);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x28);
-    background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
-    g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
-    g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
-    g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
+    background_picture = Append_LBX_Entry_To_Space(spellscr_lbx, 5, screen_space);
+    g_CA42 = Append_LBX_Entry_To_Space(spellscr_lbx, 3, screen_space);
+    g_CA40 = Append_LBX_Entry_To_Space(spellscr_lbx, 4, screen_space);
+    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 0x2A, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
@@ -364,7 +364,7 @@ void far FUN_B57C8(int arg)
     active_enchantment_spells = Near_Allocate_Next(0x120);
     active_enchantment_owners = Near_Allocate_Next(0x90);
     Mark_Space(screen_space);
-    g_CA30 = FUN_08283(spellscr_lbx, 1, screen_space);
+    g_CA30 = Append_LBX_Entry_To_Space(spellscr_lbx, 1, screen_space);
     x = 0x32;
     y = (5 - num_players) * 0x17;
     Set_Draw_To_Back_Page();
@@ -382,17 +382,17 @@ void far FUN_B57C8(int arg)
     Set_Draw_To_Shown_Page();
     Undo_Space_To_Mark(screen_space);
     Mark_Space(screen_space);
-    selection_highlight = FUN_08283(spellscr_lbx, 7, screen_space);
+    selection_highlight = Append_LBX_Entry_To_Space(spellscr_lbx, 7, screen_space);
     FUN_B1A03(arg);
     for (i = 1; i < num_players; i++) {
-        wizard_portrait_pictures[i] = FUN_08283(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
+        wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
     }
-    wizard_gem_picture = FUN_08283(magic_lbx, 6, screen_space);
-    defeated_wizard_gem_picture = FUN_08283(magic_lbx, 0x33, screen_space);
+    wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 6, screen_space);
+    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_lbx, 0x33, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x64);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x64);
-    list_box_up_button = FUN_08283(resource_lbx, 0x20, screen_space);
-    list_box_down_button = FUN_08283(resource_lbx, 0x21, screen_space);
+    list_box_up_button = Append_LBX_Entry_To_Space(resource_lbx, 0x20, screen_space);
+    list_box_down_button = Append_LBX_Entry_To_Space(resource_lbx, 0x21, screen_space);
     for (j = 0; j < num_players; j++) {
         num_wizard_enchantments[j] = 0;
     }

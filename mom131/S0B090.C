@@ -70,8 +70,8 @@ void far FUN_0B188(char *name)
 {
     int i;
     strcpy(font_file_name, name);
-    fonts_seg = ((int (far *)(char *, int))FUN_0824A)(name, 0);
-    (&fonts_seg)[1] = ((int (far *)(char *, int))FUN_0824A)(name, 1);
+    fonts_seg = ((int (far *)(char *, int))Load_LBX_Entry)(name, 0);
+    (&fonts_seg)[1] = ((int (far *)(char *, int))Load_LBX_Entry)(name, 1);
     palette_buffer_seg = Allocate_Far_Space(0x15c);
     palette_seg = Allocate_Far_Space(0x40);
     palette_flags_seg = palette_seg + 0x30;

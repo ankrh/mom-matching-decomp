@@ -99,7 +99,7 @@ void far FUN_45064(void)
         Fade_Music_And_Stop_Sound();
         track = Pick_Background_Music_Track();
         background_music_track = track;
-        pic = FUN_08266("MUSIC", track, music_buf);
+        pic = Load_LBX_Entry_Into_Space("MUSIC", track, music_buf);
         Play_Music_Or_Sound(pic);
     } else {
         Fade_Music_And_Stop_Sound();

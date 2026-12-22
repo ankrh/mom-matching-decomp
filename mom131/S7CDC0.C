@@ -25,7 +25,7 @@ void far FUN_7CDC0(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
-    i = FUN_08266("HALOFAM", 0, screen_space);
+    i = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);
     Draw_Picture(0, 0, i);
     Apply_Palette();
     Unflag_Palette_Range(0, 255);
@@ -36,11 +36,11 @@ void far FUN_7CDC0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    score_year_picture = FUN_08266("HALOFAM", 0x1D, screen_space);
-    score_spell_picture = FUN_08283("HALOFAM", 0x1E, screen_space);
-    score_fame_picture = FUN_08283("HALOFAM", 0x1F, screen_space);
-    score_spell_of_mastery_picture = FUN_08283("HALOFAM", 0x20, screen_space);
-    score_townsfolk_picture = FUN_08283("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
+    score_year_picture = Load_LBX_Entry_Into_Space("HALOFAM", 0x1D, screen_space);
+    score_spell_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x1E, screen_space);
+    score_fame_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x1F, screen_space);
+    score_spell_of_mastery_picture = Append_LBX_Entry_To_Space("HALOFAM", 0x20, screen_space);
+    score_townsfolk_picture = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[human_player].capital_race + 15, screen_space);
     Set_Redraw_Routine(Draw_Final_Score_Screen, 2);
     if (spell_of_mastery_winner == human_player)
         for (i = 1; i < num_players; i++)
@@ -48,7 +48,7 @@ void far FUN_7CDC0(void)
     count = 0;
     for (i = 0; i < num_players; i++)
         if (Near_Test_Bit(i, wizard_records[human_player].pad354) == 1) {
-            banished_wizard_portraits[count] = FUN_08283("HALOFAM", wizard_records[i].portrait + 1, screen_space);
+            banished_wizard_portraits[count] = Append_LBX_Entry_To_Space("HALOFAM", wizard_records[i].portrait + 1, screen_space);
             count++;
         }
     Clear_Help_Regions();

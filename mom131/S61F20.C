@@ -84,7 +84,7 @@ int far FUN_62084(int p1, int p2)
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
-            h = FUN_08266("MUSIC", 0x69, music_buf);
+            h = Load_LBX_Entry_Into_Space("MUSIC", 0x69, music_buf);
             Play_Music_Or_Sound(h);
         }
         result = FUN_623EE(idx);
@@ -199,9 +199,9 @@ int far FUN_623EE(int p1)
     if (kind > 0 && kind < 4)
         anim = 1;
     Save_Screen_Space_To_EMM();
-    h = FUN_08266("RELOAD", kind + 9, screen_space);
-    confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
-    confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
+    h = Load_LBX_Entry_Into_Space("RELOAD", kind + 9, screen_space);
+    confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
+    confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     result = FUN_62F3C(0xA0, 0x3C, treasure_text, h, 0, 0, guarded, anim);
     Restore_Screen_Space_From_EMM();
     if (guarded == 0)
@@ -225,7 +225,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     buf = Near_Allocate_Next(100);
     for (i = 0; i < 3; i++)
         names[i] = Near_Allocate_Next(20);
-    h = FUN_08266("RELOAD", 20, screen_space);
+    h = Load_LBX_Entry_Into_Space("RELOAD", 20, screen_space);
     strcpy(treasure_text, "Inside you find ");
     if (total < 1)
         strcat(treasure_text, "absolutely nothing");

@@ -16,7 +16,7 @@ void far FUN_7C8F0(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
-    picture = FUN_08266("HALOFAM", 0, screen_space);
+    picture = Load_LBX_Entry_Into_Space("HALOFAM", 0, screen_space);
     Draw_Picture(0, 0, picture);
     Apply_Palette();
     Save_Back_Page_To_Page_2();

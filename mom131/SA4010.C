@@ -724,14 +724,14 @@ void far FUN_A6061(int p)
 
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
-    spell_music = FUN_08266("music", 0x1B, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 0x1B, music_buf);
     if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
     Reset_Screen_Space();
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
-    spell_animation = FUN_08283("Specfx", 0x17, screen_space);
-    portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);
+    spell_animation = Append_LBX_Entry_To_Space("Specfx", 0x17, screen_space);
+    portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x12, screen_space);
     FUN_B1D29(0x1A);
     if (spell_sound != -1) Play_Music_Or_Sound(spell_sound);
     Set_Draw_To_Back_Page();

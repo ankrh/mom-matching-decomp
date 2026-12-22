@@ -60,13 +60,13 @@ void far FUN_799B0(void)
     Mark_Space(world_data_space);
     Mark_Space(screen_space);
     Allocate_Next_Space_Block(screen_space, 0x3DE);
-    combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, world_data_space);
-    combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, world_data_space);
-    effect_frame_picture = FUN_08283(compix_lbx, 0x3B, world_data_space);
+    combat_info_bottom_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x38, world_data_space);
+    combat_info_middle_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x39, world_data_space);
+    effect_frame_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3B, world_data_space);
     for (i = 0; i < 14; i++) {
-        (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, world_data_space);
+        (&crusade_picture)[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x2A, world_data_space);
     }
-    combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, screen_space);
+    combat_info_top_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x3A, screen_space);
     Fill_Combat_Effects();
     combat_info_left = 0x32;
     combat_info_top = 0xA;
@@ -726,48 +726,48 @@ void far FUN_7AB77(void)
     holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
     resistance_to_all_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
     leadership_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 6));
-    combat_spell_button = FUN_08283(compix_lbx, 1, screen_space);
-    combat_wait_button = FUN_08283(compix_lbx, 2, screen_space);
-    combat_done_button = FUN_08283(compix_lbx, 3, screen_space);
-    combat_auto_button = FUN_08283(compix_lbx, 4, screen_space);
-    combat_info_button = FUN_08283(compix_lbx, 0x14, screen_space);
-    combat_flee_button = FUN_08283(compix_lbx, 0x15, screen_space);
+    combat_spell_button = Append_LBX_Entry_To_Space(compix_lbx, 1, screen_space);
+    combat_wait_button = Append_LBX_Entry_To_Space(compix_lbx, 2, screen_space);
+    combat_done_button = Append_LBX_Entry_To_Space(compix_lbx, 3, screen_space);
+    combat_auto_button = Append_LBX_Entry_To_Space(compix_lbx, 4, screen_space);
+    combat_info_button = Append_LBX_Entry_To_Space(compix_lbx, 0x14, screen_space);
+    combat_flee_button = Append_LBX_Entry_To_Space(compix_lbx, 0x15, screen_space);
     combat_wide_enchantments = (signed char far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 3));
     for (i = 0; i < 30; i++) {
         combat_wide_enchantments[i] = 0;
     }
-    combat_enchantment_icons[0] = FUN_08283(compix_lbx, 5, screen_space);
-    combat_enchantment_icons[1] = FUN_08283(compix_lbx, 6, screen_space);
-    combat_enchantment_icons[2] = FUN_08283(compix_lbx, 7, screen_space);
-    combat_enchantment_icons[3] = FUN_08283(compix_lbx, 8, screen_space);
-    combat_enchantment_icons[4] = FUN_08283(compix_lbx, 9, screen_space);
-    combat_enchantment_icons[5] = FUN_08283(compix_lbx, 0xA, screen_space);
-    combat_enchantment_icons[6] = FUN_08283(compix_lbx, 0xB, screen_space);
-    combat_enchantment_icons[7] = FUN_08283(compix_lbx, 0xC, screen_space);
-    combat_enchantment_icons[8] = FUN_08283(compix_lbx, 0xD, screen_space);
-    combat_enchantment_icons[9] = FUN_08283(compix_lbx, 0xE, screen_space);
-    combat_enchantment_icons[10] = FUN_08283(compix_lbx, 0xF, screen_space);
-    combat_enchantment_icons[11] = FUN_08283(compix_lbx, 0x29, screen_space);
-    combat_enchantment_icons[12] = FUN_08283(compix_lbx, 0x3C, screen_space);
-    combat_enchantment_icons[13] = FUN_08283(compix_lbx, 0x4F, screen_space);
-    combat_enchantment_icons[14] = FUN_08283(compix_lbx, 0x50, screen_space);
-    combat_cancel_button = FUN_08283(compix_lbx, 0x16, screen_space);
-    combat_spell_button_disabled = FUN_08283(compix_lbx, 0x17, screen_space);
-    combat_wait_button_disabled = FUN_08283(compix_lbx, 0x18, screen_space);
-    combat_done_button_disabled = FUN_08283(compix_lbx, 0x1C, screen_space);
-    g_C428 = FUN_08283(compix_lbx, 0x1A, screen_space);
-    combat_info_button_disabled = FUN_08283(compix_lbx, 0x19, screen_space);
-    combat_flee_button_disabled = FUN_08283(compix_lbx, 0x1B, screen_space);
+    combat_enchantment_icons[0] = Append_LBX_Entry_To_Space(compix_lbx, 5, screen_space);
+    combat_enchantment_icons[1] = Append_LBX_Entry_To_Space(compix_lbx, 6, screen_space);
+    combat_enchantment_icons[2] = Append_LBX_Entry_To_Space(compix_lbx, 7, screen_space);
+    combat_enchantment_icons[3] = Append_LBX_Entry_To_Space(compix_lbx, 8, screen_space);
+    combat_enchantment_icons[4] = Append_LBX_Entry_To_Space(compix_lbx, 9, screen_space);
+    combat_enchantment_icons[5] = Append_LBX_Entry_To_Space(compix_lbx, 0xA, screen_space);
+    combat_enchantment_icons[6] = Append_LBX_Entry_To_Space(compix_lbx, 0xB, screen_space);
+    combat_enchantment_icons[7] = Append_LBX_Entry_To_Space(compix_lbx, 0xC, screen_space);
+    combat_enchantment_icons[8] = Append_LBX_Entry_To_Space(compix_lbx, 0xD, screen_space);
+    combat_enchantment_icons[9] = Append_LBX_Entry_To_Space(compix_lbx, 0xE, screen_space);
+    combat_enchantment_icons[10] = Append_LBX_Entry_To_Space(compix_lbx, 0xF, screen_space);
+    combat_enchantment_icons[11] = Append_LBX_Entry_To_Space(compix_lbx, 0x29, screen_space);
+    combat_enchantment_icons[12] = Append_LBX_Entry_To_Space(compix_lbx, 0x3C, screen_space);
+    combat_enchantment_icons[13] = Append_LBX_Entry_To_Space(compix_lbx, 0x4F, screen_space);
+    combat_enchantment_icons[14] = Append_LBX_Entry_To_Space(compix_lbx, 0x50, screen_space);
+    combat_cancel_button = Append_LBX_Entry_To_Space(compix_lbx, 0x16, screen_space);
+    combat_spell_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x17, screen_space);
+    combat_wait_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x18, screen_space);
+    combat_done_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1C, screen_space);
+    g_C428 = Append_LBX_Entry_To_Space(compix_lbx, 0x1A, screen_space);
+    combat_info_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x19, screen_space);
+    combat_flee_button_disabled = Append_LBX_Entry_To_Space(compix_lbx, 0x1B, screen_space);
     for (i = 0; i < 9; i++) {
-        active_unit_attack_icons[i] = FUN_08283(compix_lbx, i + 0x1D, screen_space);
+        active_unit_attack_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x1D, screen_space);
     }
     for (i = 0; i < 3; i++) {
-        movement_icons[i] = FUN_08283(compix_lbx, i + 0x26, screen_space);
+        movement_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x26, screen_space);
     }
     for (i = 0; i < 18; i++) {
-        combat_stat_icons[i] = FUN_08283(compix_lbx, i + 0x3D, screen_space);
+        combat_stat_icons[i] = Append_LBX_Entry_To_Space(compix_lbx, i + 0x3D, screen_space);
     }
-    damage_bar_picture = FUN_08283(compix_lbx, 0x12, screen_space);
+    damage_bar_picture = Append_LBX_Entry_To_Space(compix_lbx, 0x12, screen_space);
     Mark_Space(screen_space);
     for (i = 0; i < 18; i++) {
         figure_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x37);

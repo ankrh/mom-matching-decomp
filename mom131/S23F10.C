@@ -154,10 +154,10 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (music_driver > 1) {
-        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", (drv - 1) * 2));
+        music_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", (drv - 1) * 2));
     }
     if (digi_driver > 0) {
-        digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX",
+        digi_driver_image = Segment_To_Far_Pointer(((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX",
                                                                     (digi_driver - 1) * 2 + 1));
     }
     AIL_Startup();
@@ -284,13 +284,13 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     handle3 = Allocate_Far_Space(20);
     timbre_buffer = Segment_To_Far_Pointer(handle3);
     if (music_driver == 9) {
-        pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
+        pic1 = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 20);
         Play_Music_Or_Sound(pic1);
         while (Get_Music_Status() != 2) {
         }
     }
     if (music_driver == 10) {
-        pic2 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 21);
+        pic2 = ((int (far *)(char *, int))Load_LBX_Entry)("SNDDRV.LBX", 21);
         Play_Music_Or_Sound(pic2);
         while (Get_Music_Status() != 2) {
         }

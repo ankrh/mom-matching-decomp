@@ -619,28 +619,28 @@ void far FUN_561EE(void)
         active_enchantment_spells[i] = 0;
         active_enchantment_owners[i] = -1;
     }
-    magic_background_picture = FUN_08266("MAGIC", 0, screen_space);
-    magic_alchemy_button_picture = FUN_08283("MAGIC", 13, screen_space);
-    magic_ok_button_picture = FUN_08283("MAGIC", 14, screen_space);
+    magic_background_picture = Load_LBX_Entry_Into_Space("MAGIC", 0, screen_space);
+    magic_alchemy_button_picture = Append_LBX_Entry_To_Space("MAGIC", 13, screen_space);
+    magic_ok_button_picture = Append_LBX_Entry_To_Space("MAGIC", 14, screen_space);
     for (i = 0; i < num_opponent_wizards; i++) {
         wizard_portrait_pictures[i] = 0;
         if (opponent_wizards[i] > -1)
-            wizard_portrait_pictures[i] = FUN_08283("LILWIZ",
+            wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space("LILWIZ",
                 wizard_records[opponent_wizards[i]].portrait * 5 + wizard_records[opponent_wizards[i]].banner, screen_space);
     }
-    wizard_gem_picture = FUN_08283("MAGIC", 6, screen_space);
-    defeated_wizard_gem_picture = FUN_08283("MAGIC", 0x33, screen_space);
-    mana_staff_empty_picture = FUN_08283("MAGIC", 7, screen_space);
-    mana_staff_full_picture = FUN_08283("MAGIC", 8, screen_space);
-    research_staff_empty_picture = FUN_08283("MAGIC", 9, screen_space);
-    research_staff_full_picture = FUN_08283("MAGIC", 10, screen_space);
-    skill_staff_empty_picture = FUN_08283("MAGIC", 11, screen_space);
-    skill_staff_full_picture = FUN_08283("MAGIC", 12, screen_space);
-    mana_staff_locked_picture = FUN_08283("MAGIC", 15, screen_space);
-    research_staff_locked_picture = FUN_08283("MAGIC", 16, screen_space);
-    skill_staff_locked_picture = FUN_08283("MAGIC", 17, screen_space);
+    wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 6, screen_space);
+    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space("MAGIC", 0x33, screen_space);
+    mana_staff_empty_picture = Append_LBX_Entry_To_Space("MAGIC", 7, screen_space);
+    mana_staff_full_picture = Append_LBX_Entry_To_Space("MAGIC", 8, screen_space);
+    research_staff_empty_picture = Append_LBX_Entry_To_Space("MAGIC", 9, screen_space);
+    research_staff_full_picture = Append_LBX_Entry_To_Space("MAGIC", 10, screen_space);
+    skill_staff_empty_picture = Append_LBX_Entry_To_Space("MAGIC", 11, screen_space);
+    skill_staff_full_picture = Append_LBX_Entry_To_Space("MAGIC", 12, screen_space);
+    mana_staff_locked_picture = Append_LBX_Entry_To_Space("MAGIC", 15, screen_space);
+    research_staff_locked_picture = Append_LBX_Entry_To_Space("MAGIC", 16, screen_space);
+    skill_staff_locked_picture = Append_LBX_Entry_To_Space("MAGIC", 17, screen_space);
     for (i = 0; i < 15; i++)
-        treaty_pictures[i] = FUN_08283("MAGIC", i + 0x3c, screen_space);
+        treaty_pictures[i] = Append_LBX_Entry_To_Space("MAGIC", i + 0x3c, screen_space);
 }
 
 void far FUN_56437(int x, int y)
@@ -658,14 +658,14 @@ void far FUN_56437(int x, int y)
     Set_Redraw_Routine(Draw_Alchemy_Panel, 1);
     Set_Alchemy_Help();
     alchemy_picture_buf = Allocate_First_Space_Block(screen_space, 0x28);
-    alchemy_panel_picture = FUN_08283("MAGIC", 0x34, screen_space);
-    alchemy_cancel_button_picture = FUN_08283("MAGIC", 0x35, screen_space);
-    alchemy_ok_button_picture = FUN_08283("MAGIC", 0x36, screen_space);
-    alchemy_to_mana_button_picture = FUN_08283("MAGIC", 0x38, screen_space);
-    alchemy_to_gold_button_picture = FUN_08283("MAGIC", 0x37, screen_space);
-    alchemy_bar_picture = FUN_08283("MAGIC", 0x39, screen_space);
-    alchemy_slider_picture = FUN_08283("MAGIC", 0x3a, screen_space);
-    alchemy_mana_to_gold_picture = FUN_08283("MAGIC", 0x3b, screen_space);
+    alchemy_panel_picture = Append_LBX_Entry_To_Space("MAGIC", 0x34, screen_space);
+    alchemy_cancel_button_picture = Append_LBX_Entry_To_Space("MAGIC", 0x35, screen_space);
+    alchemy_ok_button_picture = Append_LBX_Entry_To_Space("MAGIC", 0x36, screen_space);
+    alchemy_to_mana_button_picture = Append_LBX_Entry_To_Space("MAGIC", 0x38, screen_space);
+    alchemy_to_gold_button_picture = Append_LBX_Entry_To_Space("MAGIC", 0x37, screen_space);
+    alchemy_bar_picture = Append_LBX_Entry_To_Space("MAGIC", 0x39, screen_space);
+    alchemy_slider_picture = Append_LBX_Entry_To_Space("MAGIC", 0x3a, screen_space);
+    alchemy_mana_to_gold_picture = Append_LBX_Entry_To_Space("MAGIC", 0x3b, screen_space);
     alchemy_ratio = 2;
     if (wizard_records[human_player].alchemy == 1) alchemy_ratio = 1;
     Clear_Controls();

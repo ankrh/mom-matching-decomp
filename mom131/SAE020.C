@@ -531,7 +531,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        sound = FUN_08283("soundfx", 11, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", 11, world_data_space);
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
@@ -594,7 +594,7 @@ void far FUN_AF07F(int unit, int x, int y)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        sound = FUN_08283("soundfx", 12, world_data_space);
+        sound = Append_LBX_Entry_To_Space("soundfx", 12, world_data_space);
         Play_Music_Or_Sound(sound);
     }
     Draw_Unit_Figures_Picture(unit);
@@ -668,7 +668,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
-        spell_sound = FUN_08283("SOUNDFX", 0x6B, world_data_space);
+        spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", 0x6B, world_data_space);
     } else {
         spell_sound = -1;
     }
@@ -871,7 +871,7 @@ void far FUN_AFA31(void)
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        spell_sound = FUN_08283("soundfx", 7, world_data_space);
+        spell_sound = Append_LBX_Entry_To_Space("soundfx", 7, world_data_space);
         Undo_Space_To_Mark(world_data_space);
     }
     for (i = 0; i < num_vortexes; i++) {
@@ -994,14 +994,14 @@ int far FUN_AFE51(int unit, int animate)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Save_Screen_Space_To_EMM();
-    pics[0] = FUN_08266("monster", 0x2F, screen_space);
-    pics[1] = FUN_08283("specfx", 3, screen_space);
-    pics[2] = FUN_08283("specfx", 2, screen_space);
+    pics[0] = Load_LBX_Entry_Into_Space("monster", 0x2F, screen_space);
+    pics[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
+    pics[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
     pics[3] = pics[2];
-    pics[4] = FUN_08283("cmbtfx", 0x21, screen_space);
-    pics[5] = FUN_08283("cmbtfx", 3, screen_space);
+    pics[4] = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space);
+    pics[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
     pics[6] = pics[2];
-    pics[7] = FUN_08283("cmbtfx", 4, screen_space);
+    pics[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
     for (i = 0; i < num_battle_units; i++) {
         actions[i] = Roll_Die(8) - 1;
         frames = Get_Picture_Frame_Count(pics[actions[i]]);
@@ -1026,14 +1026,14 @@ int far FUN_AFE51(int unit, int animate)
             Draw_Spell_Cast_Message(unit, 0x73);
             Save_Back_Page_To_Page_2();
             Save_Screen_Space_To_EMM();
-            pics[0] = FUN_08266("monster", 0x2F, screen_space);
-            pics[1] = FUN_08283("specfx", 3, screen_space);
-            pics[2] = FUN_08283("specfx", 2, screen_space);
+            pics[0] = Load_LBX_Entry_Into_Space("monster", 0x2F, screen_space);
+            pics[1] = Append_LBX_Entry_To_Space("specfx", 3, screen_space);
+            pics[2] = Append_LBX_Entry_To_Space("specfx", 2, screen_space);
             pics[3] = pics[2];
-            pics[4] = FUN_08283("cmbtfx", 0x21, screen_space);
-            pics[5] = FUN_08283("cmbtfx", 3, screen_space);
+            pics[4] = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space);
+            pics[5] = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space);
             pics[6] = pics[2];
-            pics[7] = FUN_08283("cmbtfx", 4, screen_space);
+            pics[7] = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space);
         }
         Restore_Back_Page_From_Page_2();
         for (i = 0; i < num_battle_units; i++) {

@@ -127,12 +127,12 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     num_combat_effects = Count_Combat_Effects();
     Calc_Combat_Bonuses(combat_terrain);
     Save_World_Data_Space();
-    silent_sound = FUN_08266("SOUNDFX", 0x6A, world_data_space);
+    silent_sound = Load_LBX_Entry_Into_Space("SOUNDFX", 0x6A, world_data_space);
     if (combat_opponent != 5) {
-        combat_music = FUN_08283("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + 70, world_data_space);
+        combat_music = Append_LBX_Entry_To_Space("MUSIC", wizard_records[combat_opponent].portrait * 2 + Roll_Die(2) + 70, world_data_space);
     } else {
         i = Roll_Die(2) + 101;
-        combat_music = FUN_08283("MUSIC", i, world_data_space);
+        combat_music = Append_LBX_Entry_To_Space("MUSIC", i, world_data_space);
     }
     if (background_music == 1) Play_Music_Or_Sound(combat_music);
     units_immobilized = 0;

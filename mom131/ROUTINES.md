@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1716 of 2221 routines are named, 2113 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1723 of 2221 routines are named, 2113 described.
 
 ## Files
 
@@ -13,7 +13,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S07980.ASM`](#s07980asm): 10 routines, 10 named
 - [`S07AA0.C`](#s07aa0c): 19 routines, 19 named
 - [`S08130.ASM`](#s08130asm): 7 routines, 7 named
-- [`S08240.C`](#s08240c): 17 routines, 10 named
+- [`S08240.C`](#s08240c): 17 routines, 17 named
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
 - [`S09750.C`](#s09750c): 32 routines, 32 named
@@ -169,7 +169,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
 - [`I060B0.C`](#i060b0c): 34 routines, 24 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
-- [`I0D6B0.C`](#i0d6b0c): 16 routines, 9 named
+- [`I0D6B0.C`](#i0d6b0c): 16 routines, 16 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 80 named
 
 ## S068C0.C
@@ -342,7 +342,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
   Calls [`Dos_Free_KB`](#dos_free_kb).  
-  Called by [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
+  Called by [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
 - <a id="quit_with_text_screen"></a>**`Quit_With_Text_Screen`**: Leaves the game as Quit_With_Message does, showing the text screen in file name first.  
   `void far Quit_With_Text_Screen(char *name)`  
   WIZARDS.EXE 0x77AD, MAGIC.EXE 0x6C89, ITEMMAKE.EXE 0xCC75  
@@ -396,7 +396,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="check_space_signature"></a>**`Check_Space_Signature`**: Returns -1 if the far allocator's header at space_seg carries its signature (12FAh at offset 4, 4ECFh at 6), else 0: callers report "Allocation space has been corrupted" on 0.  
   `int far Check_Space_Signature(unsigned space_seg)`  
   WIZARDS.EXE 0x7A02, MAGIC.EXE 0x6EDE, ITEMMAKE.EXE 0xCECA  
-  Called by [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
+  Called by [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
 - <a id="far_peek_byte"></a>**`Far_Peek_Byte`**: Returns the byte at far_seg:far_off, zero-extended.  
   `unsigned far Far_Peek_Byte(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A29, MAGIC.EXE 0x6F05, ITEMMAKE.EXE 0xCEF1  
@@ -408,7 +408,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_peek_dword"></a>**`Far_Peek_Dword`**: Returns in DX:AX the doubleword at far_seg:far_off (low word first in memory).  
   `long far Far_Peek_Dword(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A4F, MAGIC.EXE 0x6F2B, ITEMMAKE.EXE 0xCF17  
-  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="far_poke_byte"></a>**`Far_Poke_Byte`**: Writes the low byte of far_value at far_seg:far_off.  
   `void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A68, MAGIC.EXE 0x6F44, ITEMMAKE.EXE 0xCF30  
@@ -416,7 +416,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
-  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08361`](#fun_08361) and 19 more.
+  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_D05B4`](#fun_d05b4) and 19 more.
 - <a id="far_poke_dword"></a>**`Far_Poke_Dword`**: Writes the doubleword far_value at far_seg:far_off: its low word first, then far_value_high.  
   `void far Far_Poke_Dword(unsigned far_seg, unsigned far_off, long far_value)`  
   WIZARDS.EXE 0x7A92, MAGIC.EXE 0x6F6E, ITEMMAKE.EXE 0xCF5A
@@ -459,12 +459,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
   Calls [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="allocate_entry_space"></a>**`Allocate_Entry_Space`**: Allocates a space of num_blocks paragraphs with no space header, for an LBX entry being loaded; returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Entry_Space(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C78, MAGIC.EXE 0x7154, ITEMMAKE.EXE 0xD140; also in `I0CF70.C`  
   Calls [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_08361`](#fun_08361), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
+  Called by [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
 - <a id="mark_space"></a>**`Mark_Space`**: Marks how many blocks of the space (its header word 10) are used, in its header word 14, for Undo_Space_To_Mark to return to.  
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
@@ -494,7 +494,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
+  Called by [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
@@ -520,22 +520,22 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="lbx_open"></a>**`LBX_Open`**: Opens a file for reading with DOS.  
   `int far LBX_Open(char *path)`  
   WIZARDS.EXE 0x8136, MAGIC.EXE 0x7612, ITEMMAKE.EXE 0xD5A8  
-  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="lbx_close"></a>**`LBX_Close`**: Closes a file that LBX_Open opened.  
   `void far LBX_Close(int handle)`  
   WIZARDS.EXE 0x8156, MAGIC.EXE 0x7632, ITEMMAKE.EXE 0xD5C8  
-  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="lbx_seek"></a>**`LBX_Seek`**: Moves a file's read position to a byte offset from its start: an LBX file's header or one of its entries.  
   `int far LBX_Seek(long position, int handle)`  
   WIZARDS.EXE 0x816A, MAGIC.EXE 0x7646, ITEMMAKE.EXE 0xD5DC  
-  Called by [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_size"></a>**`LBX_Size`**: Gives a file's length by moving its position to the end; the position stays there.  
   `long far LBX_Size(int handle)`  
   WIZARDS.EXE 0x8193, MAGIC.EXE 0x766F, ITEMMAKE.EXE 0xD605
 - <a id="lbx_read_segment"></a>**`LBX_Read_Segment`**: Reads bytes from a file's current position to the start of a segment: an LBX entry into the memory allocated for it, up to 8000h bytes at a time, or a file's header into lbx_header_seg.  
   `int far LBX_Read_Segment(unsigned segment, unsigned count, int handle)`  
   WIZARDS.EXE 0x81BC, MAGIC.EXE 0x7698, ITEMMAKE.EXE 0xD62E  
-  Called by [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="lbx_read_buffer"></a>**`LBX_Read_Buffer`**: Reads bytes from a file's current position into a buffer in the data segment: an LBX entry's record count and record size, or a run of its records.  
   `int far LBX_Read_Buffer(void *buffer, unsigned count, int handle)`  
   WIZARDS.EXE 0x81E9, MAGIC.EXE 0x76C5, ITEMMAKE.EXE 0xD65B  
@@ -547,20 +547,20 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 
 ## S08240.C
 
-- <a id="fun_0824a"></a>**`FUN_0824A`**: Calls FUN_08361 with the given name and entry and three zero arguments.  
-  `void far FUN_0824A(char *name, int entry)`  
+- <a id="load_lbx_entry"></a>**`Load_LBX_Entry`**: Loads an LBX entry into newly allocated memory; returns its segment.  
+  `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
   Called by [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`FUN_M05F2A`](#fun_m05f2a), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
-- <a id="fun_08266"></a>**`FUN_08266`**: Loads the given LBX entry into the given segment via FUN_08361 (arguments 1, 0) and returns its result.  
-  `int far FUN_08266(char *name, int entry, int seg)`  
+- <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
+  `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
   Called by [`FUN_0F19E`](#fun_0f19e), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_45064`](#fun_45064), [`FUN_4D351`](#fun_4d351), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320) and 49 more.
-- <a id="fun_08283"></a>**`FUN_08283`**: Like FUN_08266 but with arguments 2, 0 to FUN_08361; returns its result.  
-  `int far FUN_08283(char *name, int entry, int seg)`  
+- <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
+  `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
   Called by [`FUN_392B5`](#fun_392b5), [`FUN_3968D`](#fun_3968d), [`FUN_396EF`](#fun_396ef), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
@@ -575,23 +575,23 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82E5, MAGIC.EXE 0x77C1, ITEMMAKE.EXE 0xD757; also in `I0D6B0.C`  
   Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
-- <a id="fun_08308"></a>**`FUN_08308`**: Calls FUN_08361 with the given name and entry and arguments 0, 0, 1.  
-  `void far FUN_08308(char *name, int entry)`  
+- <a id="load_header2_lbx_entry"></a>**`Load_Header2_LBX_Entry`**: Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory; returns its segment.  
+  `int far Load_Header2_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x8308, MAGIC.EXE 0x77E4, ITEMMAKE.EXE 0xD77A; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).
-- <a id="fun_08325"></a>**`FUN_08325`**: Like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result.  
-  `int far FUN_08325(char *name, int entry, int seg)`  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
+- <a id="load_header2_entry_into_space"></a>**`Load_Header2_Entry_Into_Space`**: Loads an LBX entry counted in the file's second header into the start of the given space, replacing what it held; returns the entry's segment.  
+  `int far Load_Header2_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8325, MAGIC.EXE 0x7801, ITEMMAKE.EXE 0xD797; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).
-- <a id="fun_08343"></a>**`FUN_08343`**: Like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result.  
-  `int far FUN_08343(char *name, int entry, int seg)`  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
+- <a id="append_header2_entry_to_space"></a>**`Append_Header2_Entry_To_Space`**: Loads an LBX entry counted in the file's second header into the given space after the blocks it already uses; returns the entry's segment.  
+  `int far Append_Header2_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8343, MAGIC.EXE 0x781F, ITEMMAKE.EXE 0xD7B5; also in `I0D6B0.C`  
-  Calls [`FUN_08361`](#fun_08361).
-- <a id="fun_08361"></a>**`FUN_08361`**: Loads an LBX entry into new memory, a given block, or the end of a block.  
-  `int far FUN_08361(char *name, int entry, int seg, int mode, int flag)`  
+  Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
+- <a id="load_lbx_entry_by_mode"></a>**`Load_LBX_Entry_By_Mode`**: Loads an LBX entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space already uses.  
+  `int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, int second_header)`  
   WIZARDS.EXE 0x8361, MAGIC.EXE 0x783D, ITEMMAKE.EXE 0xD7D3; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Normalize_LBX_Name`](#normalize_lbx_name) and 3 more.  
-  Called by [`FUN_0824A`](#fun_0824a), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_08308`](#fun_08308), [`FUN_08325`](#fun_08325), [`FUN_08343`](#fun_08343).
+  Called by [`Append_Header2_Entry_To_Space`](#append_header2_entry_to_space), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_Header2_Entry_Into_Space`](#load_header2_entry_into_space), [`Load_Header2_LBX_Entry`](#load_header2_lbx_entry), [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space).
 - <a id="load_lbx_records_by_mode"></a>**`Load_LBX_Records_By_Mode`**: Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space already uses.  
   `int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x8777, MAGIC.EXE 0x7C53, ITEMMAKE.EXE 0xDBA2; also in `I0D6B0.C`  
@@ -614,11 +614,11 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)`  
   WIZARDS.EXE 0x919A, MAGIC.EXE 0x8676, ITEMMAKE.EXE 0xE4C3; also in `I0D6B0.C`  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="normalize_lbx_name"></a>**`Normalize_LBX_Name`**: Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60, 'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0).  
   `void far Normalize_LBX_Name(char *name)`  
   WIZARDS.EXE 0x9359, MAGIC.EXE 0x8835, ITEMMAKE.EXE 0xE683; also in `I0D6B0.C`  
-  Called by [`FUN_08361`](#fun_08361), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="set_required_free_memory"></a>**`Set_Required_Free_Memory`**: Sets the free memory, in K, that the "Insufficient memory" LBX error asks for.  
   `void far Set_Required_Free_Memory(int kilobytes)`  
   WIZARDS.EXE 0x9396, MAGIC.EXE 0x8872, ITEMMAKE.EXE 0xE6C0; also in `I0D6B0.C`  
@@ -753,7 +753,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `int far Load_EMM_LBX_Entry(int name, int entry, unsigned seg, int mode, int second_header)`  
   WIZARDS.EXE 0x9FCB, MAGIC.EXE 0x94A7, ITEMMAKE.EXE 0xF2F5  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Find_EMM_Handle`](#find_emm_handle), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`FUN_08361`](#fun_08361).
+  Called by [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).
 - <a id="load_reserved_emm_picture"></a>**`Load_Reserved_EMM_Picture`**: Loads the 16-byte header of picture entry of LBX file name, in reserved EMM under handle, into one new paragraph, paragraph of space seg or paragraph at its end (mode 0, 1, 2), and points it at the picture's data in EMM (handle, 16K page, offset); returns its segment. second_header is unused.  
   `int far Load_Reserved_EMM_Picture(int handle, int name, int entry, unsigned seg, int mode, int second_header)`  
   WIZARDS.EXE 0xA269, MAGIC.EXE 0x9745, ITEMMAKE.EXE 0xF593  
@@ -861,7 +861,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="fun_0b188"></a>**`FUN_0B188`**: (no description yet)  
   `void far FUN_0B188(char *name)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
-  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Far_Poke_Byte`](#far_poke_byte), [`FUN_0824A`](#fun_0824a).  
+  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Far_Poke_Byte`](#far_poke_byte), [`Load_LBX_Entry`](#load_lbx_entry).  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
@@ -1445,7 +1445,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
 - <a id="fun_0f19e"></a>**`FUN_0F19E`**: Loads palette p, entry p + 2 of the LBX file named in font_file_name, into the block at segment palette_buffer_seg, and copies its colours first..last (all 256 if first is -1) into the shadow palette, flagging each entry whose red, green or blue changes.  
   `void far FUN_0F19E(int p, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
-  Calls [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`Set_Font`](#set_font).  
+  Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
   Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_9545B`](#fun_9545b), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
@@ -3245,7 +3245,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
 - <a id="fun_23fd3"></a>**`FUN_23FD3`**: Starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks types 4/5), sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through Quit_With_Sound_Error(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and returns 1.  
   `int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,`  
   WIZARDS.EXE 0x23FD3, MAGIC.EXE 0x22515, ITEMMAKE.EXE 0x28A29  
-  Calls [`AIL_Define_Timbre_Cache`](#ail_define_timbre_cache), [`AIL_Describe_Driver`](#ail_describe_driver), [`AIL_Detect_Device`](#ail_detect_device), [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Startup`](#ail_startup), [`AIL_State_Table_Size`](#ail_state_table_size), [`AIL_Timbre_Cache_Size`](#ail_timbre_cache_size), [`Allocate_Far_Space`](#allocate_far_space), [`Far_String_Copy`](#far_string_copy), [`FUN_0824A`](#fun_0824a) and 5 more.  
+  Calls [`AIL_Define_Timbre_Cache`](#ail_define_timbre_cache), [`AIL_Describe_Driver`](#ail_describe_driver), [`AIL_Detect_Device`](#ail_detect_device), [`AIL_Init_Driver`](#ail_init_driver), [`AIL_Register_Driver`](#ail_register_driver), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Startup`](#ail_startup), [`AIL_State_Table_Size`](#ail_state_table_size), [`AIL_Timbre_Cache_Size`](#ail_timbre_cache_size), [`Allocate_Far_Space`](#allocate_far_space), [`Far_String_Copy`](#far_string_copy), [`Get_Music_Status`](#get_music_status) and 5 more.  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
 - <a id="play_music_or_sound"></a>**`Play_Music_Or_Sound`**: Plays the loaded LBX entry at segment entry_seg: music (type 1, XMIDI, with its timbres from the FAT. file) only in playback mode 2, a sound (type 2, VOC) in modes 1 and 2.  
   `int far Play_Music_Or_Sound(int entry_seg)`  
@@ -3336,7 +3336,7 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="set_unit_type_upkeep"></a>**`Set_Unit_Type_Upkeep`**: Sets the gold upkeep of every hero and normal unit type from its cost: a hero's (the first 35 types) is cost / 100, a normal unit's cost / 50.  
   `void far Set_Unit_Type_Upkeep(void)`  
   WIZARDS.EXE 0x38BA0  
-  Calls [`FUN_0824A`](#fun_0824a).  
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).  
   Called by [`FUN_38AB0`](#fun_38ab0).
 - <a id="fun_38bee"></a>**`FUN_38BEE`**: (no description yet)  
   `void far FUN_38BEE(void)`  
@@ -3354,7 +3354,7 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_392b5"></a>**`FUN_392B5`**: (no description yet)  
   `void far FUN_392B5(void)`  
   WIZARDS.EXE 0x392B5  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A631`](#fun_3a631).
 - <a id="fun_3959f"></a>**`FUN_3959F`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
   `void far FUN_3959F(void)`  
@@ -3421,12 +3421,12 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_3968d"></a>**`FUN_3968D`**: (no description yet)  
   `void far FUN_3968D(void)`  
   WIZARDS.EXE 0x3968D  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A663`](#fun_3a663).
 - <a id="fun_396ef"></a>**`FUN_396EF`**: (no description yet)  
   `void far FUN_396EF(void)`  
   WIZARDS.EXE 0x396EF  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A681`](#fun_3a681).
 - <a id="fun_39af6"></a>**`FUN_39AF6`**: Empty, and called nowhere.  
   `void far FUN_39AF6(void)`  
@@ -3434,7 +3434,7 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_39afb"></a>**`FUN_39AFB`**: (no description yet)  
   `void far FUN_39AFB(void)`  
   WIZARDS.EXE 0x39AFB  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e).
 - <a id="fun_3a11b"></a>**`FUN_3A11B`**: Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body.  
   `void far FUN_3A11B(void)`  
@@ -3443,17 +3443,17 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_3a120"></a>**`FUN_3A120`**: (no description yet)  
   `void far FUN_3A120(void)`  
   WIZARDS.EXE 0x3A120  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A64E`](#fun_3a64e), [`FUN_3A663`](#fun_3a663).
 - <a id="fun_3a3d2"></a>**`FUN_3A3D2`**: (no description yet)  
   `void far FUN_3A3D2(void)`  
   WIZARDS.EXE 0x3A3D2  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e).
 - <a id="fun_3a5a6"></a>**`FUN_3A5A6`**: (no description yet)  
   `void far FUN_3A5A6(void)`  
   WIZARDS.EXE 0x3A5A6  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A681`](#fun_3a681).
 - <a id="fun_3a631"></a>**`FUN_3A631`**: (no description yet)  
   `void far FUN_3A631(void)`  
@@ -3532,7 +3532,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3c6f1"></a>**`FUN_3C6F1`**: Displays a city's completed construction message and illustration.  
   `void far FUN_3C6F1(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0x3C6F1  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_D0CC4`](#fun_d0cc4), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Indefinite_Article`](#indefinite_article) and 5 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_D0CC4`](#fun_d0cc4), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 5 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="fun_3c94e"></a>**`FUN_3C94E`**: Generates and edits a city name, retaining the generated name if the edit is empty.  
   `void far FUN_3C94E(int p1)`  
@@ -3754,7 +3754,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_4065a"></a>**`FUN_4065A`**: Runs the Draw_Resource_Breakdown screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via City_Food_Breakdown/City_Production_Break  
   `void far FUN_4065A(int page)`  
   WIZARDS.EXE 0x4065A  
-  Calls [`Add_Click_Area`](#add_click_area), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Research_Breakdown`](#city_research_breakdown), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_08266`](#fun_08266) and 10 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Research_Breakdown`](#city_research_breakdown), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Resource_Breakdown`](#draw_resource_breakdown) and 10 more.  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="draw_resource_breakdown"></a>**`Draw_Resource_Breakdown`**: Draws the window of a city's breakdown of food, production, building maintenance, gold, power or research (breakdown_page): each amount as icons and what gives or takes it, "(Replaced)" after a building another has replaced; building maintenance lists up to 17 buildings from breakdown_first_row.  
   `void far Draw_Resource_Breakdown(void)`  
@@ -3915,7 +3915,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45064"></a>**`FUN_45064`**: Calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via Play_Music_Or_Sound.  
   `void far FUN_45064(void)`  
   WIZARDS.EXE 0x45064  
-  Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
+  Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_06EA7`](#fun_06ea7), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_44F3E`](#fun_44f3e), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f) and 14 more.
 - <a id="fun_450aa"></a>**`FUN_450AA`**: Selects a location from unit_list, refreshes state and displays it.  
   `void far FUN_450AA(int i)`  
@@ -4333,7 +4333,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4b56e"></a>**`FUN_4B56E`**: Allocates buffers and loads RELOAD and ARMYLIST resources.  
   `void far FUN_4B56E(void)`  
   WIZARDS.EXE 0x4B56E  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_4AFA0`](#fun_4afa0).
 - <a id="fun_4b622"></a>**`FUN_4B622`**: Draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.  
   `void far FUN_4B622(void)`  
@@ -4408,7 +4408,7 @@ FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loo
 - <a id="fun_4d351"></a>**`FUN_4D351`**: (no description yet)  
   `void far FUN_4D351(void)`  
   WIZARDS.EXE 0x4D351  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4C040`](#fun_4c040).
 - <a id="draw_hyphenated_text"></a>**`Draw_Hyphenated_Text`**: Draws text wrapped within width; if it cannot be wrapped there at all (a single word too wide), draws its first half with a hyphen and its second half line_height lower.  
   `void far Draw_Hyphenated_Text(int x, int y, int width, int line_height, int align, char *text)`  
@@ -4724,17 +4724,17 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52040"></a>**`FUN_52040`**: Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.  
   `void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x52040  
-  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_08283`](#fun_08283), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A681`](#fun_3a681), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A681`](#fun_3a681), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="fun_520e4"></a>**`FUN_520E4`**: Prepares the unit portrait and displays its information screen with the alternate screen setup.  
   `void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x520E4  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_08283`](#fun_08283), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Show_Overland_Unit_View`](#show_overland_unit_view).
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x5219F  
-  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine) and 35 more.  
+  Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page) and 35 more.  
   Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4).
 - <a id="fun_529d6"></a>**`FUN_529D6`**: Draws the unit information screen and its available buttons.  
   `void far FUN_529D6()`  
@@ -4804,7 +4804,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_5458b"></a>**`FUN_5458B`**: Initializes unit information state and loads a portrait when the unit has one.  
   `void far FUN_5458B(int unit, int count)`  
   WIZARDS.EXE 0x5458B  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
 - <a id="init_build_view_abilities"></a>**`Init_Build_View_Abilities`**: Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities, first page, no scrolling; FUN_5458B does it for a unit.  
   `void far Init_Build_View_Abilities(int ability_count)`  
@@ -4837,12 +4837,12 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_561ee"></a>**`FUN_561EE`**: (no description yet)  
   `void far FUN_561EE(void)`  
   WIZARDS.EXE 0x561EE  
-  Calls [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_54860`](#fun_54860).
 - <a id="fun_56437"></a>**`FUN_56437`**: (no description yet)  
   `void far FUN_56437(int x, int y)`  
   WIZARDS.EXE 0x56437  
-  Calls [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Add_Mana`](#add_mana), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 10 more.  
+  Calls [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Add_Mana`](#add_mana), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`FUN_1FC38`](#fun_1fc38) and 10 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0).
 - <a id="draw_alchemy_panel"></a>**`Draw_Alchemy_Panel`**: Draws the alchemy panel: the gold or mana the slider gives (its share of all the wizard has, at most 999), what it turns into, and the bar flowing the conversion's way, one frame further on each call.  
   `void far Draw_Alchemy_Panel(void)`  
@@ -4870,7 +4870,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_576cb"></a>**`FUN_576CB`**: Allocates the mirror's buffers, loads the wizard's portrait and the spellbook images, and builds the row of book images from the wizard's spell books per realm.  
   `void far FUN_576CB(void)`  
   WIZARDS.EXE 0x576CB  
-  Calls [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_56D20`](#fun_56d20).
 
 ## S578B0.C
@@ -4893,7 +4893,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_58266"></a>**`FUN_58266`**: Allocates buffers and loads army list and available hero portrait resources.  
   `void far FUN_58266(void)`  
   WIZARDS.EXE 0x58266  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_578B0`](#fun_578b0).
 - <a id="same_location_as_item_source"></a>**`Same_Location_As_Item_Source`**: Returns 1 if moving the held item from source to destination (hero 0-5, 6 the vault, 7 the square it was found on) needs no Item Teleport: the vault, or a hero on the same square.  
   `int far Same_Location_As_Item_Source(int source, int destination)`  
@@ -4949,7 +4949,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_599b1"></a>**`FUN_599B1`**: Opens the wizard power history screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_599B1(void)`  
   WIZARDS.EXE 0x599B1  
-  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Historian_Screen`](#draw_historian_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Historian_Screen`](#draw_historian_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first) and 8 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_historian_screen"></a>**`Draw_Historian_Screen`**: The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current month and year, a line per met wizard whose fortress stands, and the names in banner colours.  
   `void far Draw_Historian_Screen(void)`  
@@ -4964,7 +4964,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5a0f5"></a>**`FUN_5A0F5`**: Opens the wizard status screen, redraws it until Escape is pressed, and restores the display.  
   `void far FUN_5A0F5(void)`  
   WIZARDS.EXE 0x5A0F5  
-  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time) and 11 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time) and 11 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_astrologer_screen"></a>**`Draw_Astrologer_Screen`**: The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).  
   `void far Draw_Astrologer_Screen(void)`  
@@ -4984,7 +4984,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5a906"></a>**`FUN_5A906`**: Draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with Save_Back_Page_To_Page_2 or Save_Back_Page_To_Page_3.  
   `void far FUN_5A906(int plane)`  
   WIZARDS.EXE 0x5A906  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Cartographer_Map`](#build_cartographer_map), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font) and 9 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Cartographer_Map`](#build_cartographer_map), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font) and 9 more.  
   Called by [`FUN_5A539`](#fun_5a539).
 - <a id="fun_5b0a0"></a>**`FUN_5B0A0`**: Toggles Grand Vizier building selection, asking for confirmation before enabling it.  
   `void far FUN_5B0A0(void)`  
@@ -4997,7 +4997,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b320"></a>**`FUN_5B320`**: int outpost_units[10]; unit_list indices  
   `int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)`  
   WIZARDS.EXE 0x5B320  
-  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_CF636`](#fun_cf636) and 6 more.  
+  Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_45064`](#fun_45064), [`FUN_5B593`](#fun_5b593), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
   Called by [`FUN_77BCA`](#fun_77bca).
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
@@ -5098,7 +5098,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_61010"></a>**`FUN_61010`**: Shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with Build_Event_Message, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.  
   `int far FUN_61010(void)`  
   WIZARDS.EXE 0x61010  
-  Calls [`Build_Event_Message`](#build_event_message), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_D0CC4`](#fun_d0cc4) and 8 more.  
+  Calls [`Build_Event_Message`](#build_event_message), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
   Called by [`FUN_600E7`](#fun_600e7).
 - <a id="build_event_message"></a>**`Build_Event_Message`**: Builds the random event's message in event_message_text from its EVENTMSG text, filling in the codes 0x80-0x94 with city names and sizes, the wizard, item or mineral name, and numbers.  
   `void far Build_Event_Message(void)`  
@@ -5174,17 +5174,17 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
-  Calls [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064), [`FUN_623EE`](#fun_623ee) and 13 more.  
+  Calls [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064), [`FUN_623EE`](#fun_623ee), [`FUN_62617`](#fun_62617) and 13 more.  
   Called by [`FUN_62050`](#fun_62050), [`FUN_710D0`](#fun_710d0).
 - <a id="fun_623ee"></a>**`FUN_623EE`**: (no description yet)  
   `int far FUN_623EE(int p1)`  
   WIZARDS.EXE 0x623EE  
-  Calls [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_62F3C`](#fun_62f3c), [`Indefinite_Article`](#indefinite_article), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_62F3C`](#fun_62f3c), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="fun_62617"></a>**`FUN_62617`**: (no description yet)  
   `void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6, int count, int *ids)`  
   WIZARDS.EXE 0x62617  
-  Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`FUN_08266`](#fun_08266), [`FUN_D0744`](#fun_d0744), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Add_List_Separator`](#add_list_separator), [`Far_String_Copy`](#far_string_copy), [`FUN_D0744`](#fun_d0744), [`Get_Item_Type_Name`](#get_item_type_name), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="award_lair_gold_and_mana"></a>**`Award_Lair_Gold_And_Mana`**: Gives player the gold and mana of the treasure of lair_sites[lair].  
   `void far Award_Lair_Gold_And_Mana(register int lair, register int player)`  
@@ -5295,12 +5295,12 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_64c83"></a>**`FUN_64C83`**: Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.  
   `void far FUN_64C83(void)`  
   WIZARDS.EXE 0x64C83  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_64E3C`](#fun_64e3c) and 8 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_64E3C`](#fun_64e3c), [`FUN_65006`](#fun_65006) and 8 more.  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
 - <a id="fun_64e3c"></a>**`FUN_64E3C`**: Allocates diplomacy buffers and loads the wizard, background, and diplomacy images.  
   `void far FUN_64E3C(void)`  
   WIZARDS.EXE 0x64E3C  
-  Calls [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_64C83`](#fun_64c83), [`FUN_65CBF`](#fun_65cbf).
 - <a id="draw_relations_images"></a>**`Draw_Relations_Images`**: Draws the two images beside the portrait that show the diplomacy wizard's Relations toward the human player, -100 to 100 in eleven steps.  
   `void far Draw_Relations_Images(void)`  
@@ -5310,7 +5310,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_65006"></a>**`FUN_65006`**: Loads and draws a wizard-specific diplomacy image over five frames.  
   `void far FUN_65006(void)`  
   WIZARDS.EXE 0x65006  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_64C83`](#fun_64c83).
 - <a id="fun_650ad"></a>**`FUN_650AD`**: An empty routine: does nothing, and nothing calls it.  
   `void far FUN_650AD(void)`  
@@ -5529,7 +5529,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6a2d5"></a>**`FUN_6A2D5`**: Loads a figure from its numbered FIGURES LBX file into unit_figure_picture.  
   `void far FUN_6A2D5(int p1, int p2)`  
   WIZARDS.EXE 0x6A2D5  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4).
 - <a id="get_unit_enchantment_names"></a>**`Get_Unit_Enchantment_Names`**: Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities, and stores how many in count.  
   `void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)`  
@@ -5568,7 +5568,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6b110"></a>**`FUN_6B110`**: Runs a battle: sets up the combat screen, loops on the player's input (map clicks, buttons, unit info) until a side wins or flees, then reports the outcome; returns 1 if the side in combat_attacker won.  
   `int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,`  
   WIZARDS.EXE 0x6B110  
-  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells), [`Build_Remap_Tables`](#build_remap_tables), [`Calc_Combat_Bonuses`](#calc_combat_bonuses) and 67 more.  
+  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells), [`Build_Remap_Tables`](#build_remap_tables) and 67 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 
 ## S6C580.C
@@ -5673,7 +5673,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e3dc"></a>**`FUN_6E3DC`**: (no description yet)  
   `int far FUN_6E3DC(int winner, int loser)`  
   WIZARDS.EXE 0x6E3DC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Append_Possessive`](#append_possessive), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266) and 23 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Append_Possessive`](#append_possessive), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range) and 23 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
 - <a id="fun_6e80f"></a>**`FUN_6E80F`**: Draws the conquest animation for scene_frame, plays its sound when needed, draws text_buf, and advances the frame.  
   `void far FUN_6E80F(void)`  
@@ -5688,7 +5688,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e9ea"></a>**`FUN_6E9EA`**: Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like Draw_Conqueror_Approaching, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.  
   `int far FUN_6E9EA(void)`  
   WIZARDS.EXE 0x6E9EA  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Window`](#set_window).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Window`](#set_window).  
   Called by [`FUN_6E80F`](#fun_6e80f).
 - <a id="draw_conquest_effect"></a>**`Draw_Conquest_Effect`**: Conquest scene: draws the conqueror's effect animation (nothing for raiders). forward 1 (frames 7 to 10) plays it forward over the lab; 0 (frames 19 to 22) plays it backward while the defeated wizard's animation plays, each of its frames drawn over those before it.  
   `int far Draw_Conquest_Effect(int forward)`  
@@ -5712,7 +5712,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6ee2f"></a>**`FUN_6EE2F`**: (no description yet)  
   `void far FUN_6EE2F(int player)`  
   WIZARDS.EXE 0x6EE2F  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266) and 22 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0F19E`](#fun_0f19e) and 22 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_6f0f9"></a>**`FUN_6F0F9`**: Draws the victory animation and timed text, then advances scene_frame.  
   `void far FUN_6F0F9(void)`  
@@ -5722,7 +5722,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f208"></a>**`FUN_6F208`**: (no description yet)  
   `void far FUN_6F208(int player)`  
   WIZARDS.EXE 0x6F208  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38) and 16 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98).
 - <a id="fun_6f3f4"></a>**`FUN_6F3F4`**: Updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances scene_frame and defeat_frame_idx.  
   `void far FUN_6F3F4(void)`  
@@ -5737,7 +5737,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f66a"></a>**`FUN_6F66A`**: Displays the Spell of Return casting animation until a key press or 40 frames pass.  
   `void far FUN_6F66A(int player)`  
   WIZARDS.EXE 0x6F66A  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
   Called by [`FUN_6F48A`](#fun_6f48a).
 - <a id="draw_spell_of_return_frame"></a>**`Draw_Spell_Of_Return_Frame`**: Draws one frame of the Spell of Return scene over the saved screen: the CMBTFX box with the VORTEX animation in it and the "begins casting" text in text_buf below; advances scene_frame.  
   `void far Draw_Spell_Of_Return_Frame(void)`  
@@ -6132,7 +6132,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_78920"></a>**`FUN_78920`**: Advances a hero's level and displays the level-up panel.  
   `int far FUN_78920(int p1)`  
   WIZARDS.EXE 0x78920  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e) and 18 more.  
   Called by [`FUN_BF11F`](#fun_bf11f).
 - <a id="draw_hero_level_up_panel"></a>**`Draw_Hero_Level_Up_Panel`**: Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities.  
   `void far Draw_Hero_Level_Up_Panel(void)`  
@@ -6149,7 +6149,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_799b0"></a>**`FUN_799B0`**: Loads the panel's pictures and entries, centres the panel, then redraws it with Draw_Combat_Info_Panel until Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.  
   `void far FUN_799B0(void)`  
   WIZARDS.EXE 0x799B0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Fill_Combat_Effects`](#fill_combat_effects), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 10 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Info_Panel`](#draw_combat_info_panel), [`Fill_Combat_Effects`](#fill_combat_effects), [`FUN_1FC38`](#fun_1fc38), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="draw_combat_info_panel"></a>**`Draw_Combat_Info_Panel`**: Draws the combat info panel: its frame sized to num_common_effects and num_enchantment_rows, a "<name> Spells" heading over each wizard's column and each effect in play, recording its help area.  
   `void far Draw_Combat_Info_Panel(void)`  
@@ -6201,7 +6201,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7ab77"></a>**`FUN_7AB77`**: Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with Allocate_Combat_Near_Buffers.  
   `void far FUN_7AB77(void)`  
   WIZARDS.EXE 0x7AB77  
-  Calls [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="allocate_combat_near_buffers"></a>**`Allocate_Combat_Near_Buffers`**: Allocates combat's near-heap buffers from its start: the movement and path tables, combat_mouse_region, combat_grid's 22 rows and text_buf; again after screens that reuse it.  
   `void far Allocate_Combat_Near_Buffers(void)`  
@@ -6405,7 +6405,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7c8f0"></a>**`FUN_7C8F0`**: Displays the Hall of Fame screen until the exit key is pressed.  
   `void far FUN_7C8F0(void)`  
   WIZARDS.EXE 0x7C8F0, MAGIC.EXE 0x49BD0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Picture`](#draw_picture), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Picture`](#draw_picture), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0F19E`](#fun_0f19e) and 16 more.  
   Called by [`FUN_7CDC0`](#fun_7cdc0), [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="draw_hall_of_fame"></a>**`Draw_Hall_Of_Fame`**: Draws the Hall of Fame screen: its title, then for each entry with a score its rank, the wizard's name and race, the score, and the score as a percentage of 8000.  
   `void far Draw_Hall_Of_Fame(void)`  
@@ -6420,7 +6420,7 @@ FUN_7CDC0 runs the final score screen (HALOFAM pictures) until Esc, then enters 
 - <a id="fun_7cdc0"></a>**`FUN_7CDC0`**: int score_townsfolk_picture; HALOFAM picture of the player's capital race  
   `void far FUN_7CDC0(void)`  
   WIZARDS.EXE 0x7CDC0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Flag_Palette_Range`](#flag_palette_range) and 22 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Picture`](#draw_picture), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 22 more.  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac).
 - <a id="draw_final_score_screen"></a>**`Draw_Final_Score_Screen`**: Redraws the final score screen: the player's known spells, townsfolk, banished wizards, fame, year and Spell of Mastery, each with its points, and the Final Score, scaled by difficulty, into final_score.  
   `void far Draw_Final_Score_Screen(void)`  
@@ -6615,7 +6615,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="fun_85b59"></a>**`FUN_85B59`**: Builds a value from a string of this file's data with screen_space and passes it to Draw_Picture at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (Set_Spell_Target_Cursor).  
   `void far FUN_85B59(void)`  
   WIZARDS.EXE 0x85B59  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_85BF7`](#fun_85bf7).
 - <a id="fun_85bf7"></a>**`FUN_85BF7`**: Picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.  
   `int far FUN_85BF7(int spell, int *px, int *py)`  
@@ -6625,7 +6625,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="fun_86989"></a>**`FUN_86989`**: Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit (Start_Battle_Unit_Hit_Animation, Clear_Figures_Hit).  
   `void far FUN_86989(int unit, int target, int arg, int x, int y)`  
   WIZARDS.EXE 0x86989  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Battle_Unit_Distance`](#battle_unit_distance), [`Clear_Figures_Hit`](#clear_figures_hit), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Start_Battle_Unit_Hit_Animation`](#start_battle_unit_hit_animation), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_9AD04`](#fun_9ad04).
 - <a id="fun_86e69"></a>**`FUN_86E69`**: Calls Start_Battle_Unit_Hit_Animation on a unit and its target (unless 99), points each one's f_48/f_4A at the other's square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.  
   `void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)`  
@@ -6737,7 +6737,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="fun_8b3d0"></a>**`FUN_8B3D0`**: Allocates this screen's buffers, loads its background into one, and loads the picture entries of one LBX file into globals.  
   `void far FUN_8B3D0(void)`  
   WIZARDS.EXE 0x8B3D0  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_8C445`](#fun_8c445).
 - <a id="draw_new_item_screen"></a>**`Draw_New_Item_Screen`**: Draws the new-item screen of Enchant Item and Create Artifact: the listed item powers in three columns, the chosen ones lit (Spell Charges as the spell and its charges), the cost less the caster's reduction, and the item's picture.  
   `void far Draw_New_Item_Screen(void)`  
@@ -6936,12 +6936,12 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_932c0"></a>**`FUN_932C0`**: Plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (Draw_Spell_Book_Page) on either side, forwards (mode >= 1, mode 0x29A ending on research_spell_book_page) or backwards (mode 0), with the frame's curl lines via Shear_Bitmap_Columns.  
   `void far FUN_932C0(register int mode)`  
   WIZARDS.EXE 0x932C0  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_08283`](#fun_08283), [`FUN_93854`](#fun_93854), [`Mark_Space`](#mark_space), [`Open_EMM_Animation`](#open_emm_animation), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap) and 6 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_93854`](#fun_93854), [`Mark_Space`](#mark_space), [`Open_EMM_Animation`](#open_emm_animation), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap) and 6 more.  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc).
 - <a id="fun_93854"></a>**`FUN_93854`**: Draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.  
   `void far FUN_93854(void)`  
   WIZARDS.EXE 0x93854  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_String`](#draw_string), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_String`](#draw_string), [`Mark_Space`](#mark_space), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_932C0`](#fun_932c0), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103).
 - <a id="draw_wizlab_frame"></a>**`Draw_Wizlab_Frame`**: Draws one frame of the Wizlab scene that opens a newly learned spell: the lab, Wizlab pictures 20 and 21, the wizard's portrait held at its first frame and the animated familiar.  
   `void far Draw_Wizlab_Frame(void)`  
@@ -6956,12 +6956,12 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_93a35"></a>**`FUN_93A35`**: Loads Wizlab graphics, displays an initial image, and prepares graphics handles.  
   `void far FUN_93A35(void)`  
   WIZARDS.EXE 0x93A35  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_93B00`](#fun_93b00).
 - <a id="fun_93b00"></a>**`FUN_93B00`**: Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of  
   `int far FUN_93B00(int spell, int mode)`  
   WIZARDS.EXE 0x93B00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Blank_Screen`](#blank_screen), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Picture`](#draw_picture) and 37 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Blank_Screen`](#blank_screen), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame) and 37 more.  
   Called by [`FUN_BE765`](#fun_be765).
 - <a id="draw_learned_spell_frame"></a>**`Draw_Learned_Spell_Frame`**: Draws frame anim_frame of a newly learned spell appearing in the spell book: its entry, drawn in work_picture_buf1, gives way from the middle to the page's own entry (row g_C926 of the page on side spell_book_mode) over frames 22-27, under the SPECFX sparkle of frames 16-28.  
   `void far Draw_Learned_Spell_Frame(void)`  
@@ -6976,7 +6976,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_946dc"></a>**`FUN_946DC`**: Runs the spell book browser: opens at page research_spell_book_page with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in research_spell_book_page.  
   `void far FUN_946DC(void)`  
   WIZARDS.EXE 0x946DC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 11 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_1FC38`](#fun_1fc38), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 11 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_spell_book_page"></a>**`Draw_Spell_Book_Page`**: Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched), its casting cost and turns, or on the research pages its research cost and turns, and its description, then the page's title, centred for a left page (left_page 1) or a right one.  
   `void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)`  
@@ -6986,7 +6986,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_95103"></a>**`FUN_95103`**: Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.  
   `int far FUN_95103(void)`  
   WIZARDS.EXE 0x95103  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_93854`](#fun_93854), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Descriptions`](#load_spell_descriptions) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`FUN_1FC38`](#fun_1fc38), [`FUN_93854`](#fun_93854), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Descriptions`](#load_spell_descriptions) and 8 more.  
   Called by [`FUN_9545B`](#fun_9545b), [`FUN_A2C70`](#fun_a2c70), [`FUN_BE657`](#fun_be657).
 - <a id="fun_9545b"></a>**`FUN_9545B`**: Updates the selected spell's cost and optionally refreshes the display when its status is 2.  
   `void far FUN_9545B(int mode)`  
@@ -7280,7 +7280,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9d71c"></a>**`FUN_9D71C`**: Loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only) pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.  
   `void far FUN_9D71C(void)`  
   WIZARDS.EXE 0x9D71C  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_9FACE`](#fun_9face), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`FUN_1FC38`](#fun_1fc38), [`FUN_9FACE`](#fun_9face), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
 - <a id="draw_combat_report_text"></a>**`Draw_Combat_Report_Text`**: Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y.  
   `int far Draw_Combat_Report_Text(void)`  
@@ -7329,20 +7329,20 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9EAAF  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
   Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Computer_Should_Flee_Combat`](#computer_should_flee_combat), [`FUN_B9B60`](#fun_b9b60).
-- <a id="fun_9ec30"></a>**`FUN_9EC30`**: Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).  
+- <a id="fun_9ec30"></a>**`FUN_9EC30`**: Returns Append_LBX_Entry_To_Space of the unit_types f_22 / 16 of a battle_units record's unit_list type ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).  
   `int far FUN_9EC30(int unit)`  
   WIZARDS.EXE 0x9EC30  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_764C5`](#fun_764c5), [`FUN_8A90D`](#fun_8a90d).
-- <a id="fun_9ecb2"></a>**`FUN_9ECB2`**: Returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).  
+- <a id="fun_9ecb2"></a>**`FUN_9ECB2`**: Returns Append_LBX_Entry_To_Space of the unit_types f_22 & 0xF of a battle_units record's unit_list type ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).  
   `int far FUN_9ECB2(int unit)`  
   WIZARDS.EXE 0x9ECB2  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_86E69`](#fun_86e69).
-- <a id="fun_9ed16"></a>**`FUN_9ED16`**: If sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0) or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.  
+- <a id="fun_9ed16"></a>**`FUN_9ED16`**: If sound_effects is 1, sets spell_sound to Append_LBX_Entry_To_Space of "SOUNDFX" (spell_data field 0x1E >= 0) or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.  
   `void far FUN_9ED16(int wizard)`  
   WIZARDS.EXE 0x9ED16  
-  Calls [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFE51`](#fun_afe51).
 - <a id="fun_9edaa"></a>**`FUN_9EDAA`**: If combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear, Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and Apply_Battle_Unit_Damage.  
   `void far FUN_9EDAA(int unit)`  
@@ -7392,7 +7392,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9face"></a>**`FUN_9FACE`**: Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images, and loops Draw_Combat_Confirm_Box until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.  
   `int far FUN_9FACE(char *msg)`  
   WIZARDS.EXE 0x9FACE  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`FUN_1FC38`](#fun_1fc38), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7).
 - <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws FUN_9FACE's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
   `void far Draw_Combat_Confirm_Box(void)`  
@@ -7405,7 +7405,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9fe90"></a>**`FUN_9FE90`**: int settings_screen_state = -1; -1 none, 2 settings opened from the load screen, 3 back from settings  
   `void far FUN_9FE90(void)`  
   WIZARDS.EXE 0x9FE90, MAGIC.EXE 0x2F880  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 6 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
   Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516).
 - <a id="draw_settings_screen"></a>**`Draw_Settings_Screen`**: Draws the settings screen: each option's on or off mark and name, the group headings, and the OK button, drawn pressed while it is held.  
   `void far Draw_Settings_Screen(void)`  
@@ -7437,7 +7437,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a09f7"></a>**`FUN_A09F7`**: Calls Reset_Screen_Space and loads three Scroll resources into report_scroll_pic, scroll_up_arrow_pic and scroll_down_arrow_pic.  
   `void far FUN_A09F7(void)`  
   WIZARDS.EXE 0xA09F7  
-  Calls [`FUN_08283`](#fun_08283), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_A0A45`](#fun_a0a45).
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
@@ -7457,7 +7457,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a1bd0"></a>**`FUN_A1BD0`**: int hire_price; in gold  
   `void far FUN_A1BD0(void)`  
   WIZARDS.EXE 0xA1BD0  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_44927`](#fun_44927), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_A1D62`](#fun_a1d62).
 - <a id="draw_merchant_offer"></a>**`Draw_Merchant_Offer`**: Draws the merchant's offer: the HIRE panel, the item for sale with its picture, and the message naming it and its price in gold.  
   `void far Draw_Merchant_Offer(void)`  
@@ -7472,7 +7472,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a1eb4"></a>**`FUN_A1EB4`**: (no description yet)  
   `void far FUN_A1EB4(int n)`  
   WIZARDS.EXE 0xA1EB4  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_08283`](#fun_08283), [`FUN_6A2D5`](#fun_6a2d5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_6A2D5`](#fun_6a2d5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
 - <a id="fun_a1f6e"></a>**`FUN_A1F6E`**: (no description yet)  
   `void far FUN_A1F6E(void)`  
@@ -7552,7 +7552,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.  
   `int far FUN_A3D26(int p1, int p2)`  
   WIZARDS.EXE 0xA3D26  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_B16B3`](#fun_b16b3), [`FUN_BE765`](#fun_be765), [`FUN_D0CC4`](#fun_d0cc4), [`List_Exchange_Spells`](#list_exchange_spells), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_B16B3`](#fun_b16b3), [`FUN_BE765`](#fun_be765), [`FUN_D0CC4`](#fun_d0cc4), [`List_Exchange_Spells`](#list_exchange_spells), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
 
 ## SA4010.C
@@ -7635,7 +7635,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a6061"></a>**`FUN_A6061`**: Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first), then in each of p's cities kills unprotected units on a 15% roll and queues Damage_City(c, 0, 5).  
   `void far FUN_A6061(int p)`  
   WIZARDS.EXE 0xA6061  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Damage_City`](#damage_city), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Damage_City`](#damage_city), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064) and 16 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SA66D0.C
@@ -7667,7 +7667,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a6e16"></a>**`FUN_A6E16`**: Player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.  
   `int far FUN_A6E16(int player)`  
   WIZARDS.EXE 0xA6E16  
-  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_EMM_Animation`](#draw_emm_animation), [`Explore_Square`](#explore_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_BFDD2`](#fun_bfdd2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation) and 8 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_EMM_Animation`](#draw_emm_animation), [`Explore_Square`](#explore_square), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_BFDD2`](#fun_bfdd2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation) and 8 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a6f8f"></a>**`FUN_A6F8F`**: Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.  
   `int far FUN_A6F8F(int player)`  
@@ -7692,7 +7692,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a8017"></a>**`FUN_A8017`**: Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at leas  
   `int far FUN_A8017(int player)`  
   WIZARDS.EXE 0xA8017  
-  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636), [`Get_Picture_Frame_Count`](#get_picture_frame_count) and 14 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636), [`Get_Picture_Frame_Count`](#get_picture_frame_count) and 14 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via FUN_50200(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.  
   `int far FUN_A8518(int player)`  
@@ -7702,7 +7702,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via FUN_50200(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.  
   `int far FUN_A8690(int player)`  
   WIZARDS.EXE 0xA8690  
-  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 9 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
@@ -7733,12 +7733,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a90f0"></a>**`FUN_A90F0`**: Combat-wide dispel: rolls to remove the other side's combat enchantments (combat_wide_enchantments), the side's matching magic_nodes entries, vortexes entries and global enchantments, then dispels at every unit's square through FUN_A9746.  
   `void far FUN_A90F0(int c, int d)`  
   WIZARDS.EXE 0xA90F0  
-  Calls [`City_Spell_To_Spell`](#city_spell_to_spell), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_A9746`](#fun_a9746), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Spell_To_Spell`](#city_spell_to_spell), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_A9746`](#fun_a9746), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_a9746"></a>**`FUN_A9746`**: Dispels at map square (x, y): rolls to remove the square's vortexes entries, the enchantments on enemy units (and on own units of the side given), announcing up to five.  
   `void far FUN_A9746(int x, int y, int c, int d, int *count)`  
   WIZARDS.EXE 0xA9746  
-  Calls [`Calc_Unit_Level`](#calc_unit_level), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Draw_Combat_Background`](#draw_combat_background), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next) and 3 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Calc_Unit_Level`](#calc_unit_level), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cost_Against_Dispel`](#cost_against_dispel), [`Draw_Combat_Background`](#draw_combat_background), [`Far_Delete_Record`](#far_delete_record), [`Far_String_Copy`](#far_string_copy), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next) and 3 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_A90F0`](#fun_a90f0).
 - <a id="apply_cracks_call"></a>**`Apply_Cracks_Call`**: Cracks Call at combat square (x, y): each unit there that is neither Flying nor Non Corporeal has a 1-in-4 chance of being destroyed by 200 irreversible damage, and a standing city wall there breaks.  
   `void far Apply_Cracks_Call(int x, int y)`  
@@ -7831,7 +7831,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
   `int far FUN_ACA3D(register int a)`  
   WIZARDS.EXE 0xACA3D  
-  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200) and 18 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200) and 18 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="great_wasting_corrupt_land"></a>**`Great_Wasting_Corrupt_Land`**: Great Wasting's effect each turn: Corruption on 4 to 6 random land squares (up to 50 tries each) not yet corrupted and not within 2 squares of one of the casting wizard's own cities.  
   `void far Great_Wasting_Corrupt_Land(int player)`  
@@ -7929,17 +7929,17 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_aedf4"></a>**`FUN_AEDF4`**: Teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.  
   `void far FUN_AEDF4(int unit, int x, int y)`  
   WIZARDS.EXE 0xAEDF4  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag) and 4 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag) and 4 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
 - <a id="fun_af07f"></a>**`FUN_AF07F`**: Like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.  
   `void far FUN_AF07F(int unit, int x, int y)`  
   WIZARDS.EXE 0xAF07F  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
 - <a id="fun_af380"></a>**`FUN_AF380`**: Plays the unit's arrival at (x, y) over 16 frames of Draw_Spell_Cast_Message(b, a), with sound 0x6B when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.  
   `void far FUN_AF380(int unit, int x, int y, int a, int b)`  
   WIZARDS.EXE 0xAF380  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_767A0`](#fun_767a0), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
 - <a id="fun_af5d2"></a>**`FUN_AF5D2`**: Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2 frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over Draw_Spell_Cast_Message(arg, 0x5B) if arg > -1.  
   `void far FUN_AF5D2(int x, int y, int arg)`  
@@ -7963,7 +7963,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_afa31"></a>**`FUN_AFA31`**: Loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.  
   `void far FUN_AFA31(void)`  
   WIZARDS.EXE 0xAFA31  
-  Calls [`FUN_08283`](#fun_08283), [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFBDC`](#fun_afbdc), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFBDC`](#fun_afbdc), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
 - <a id="fun_afbdc"></a>**`FUN_AFBDC`**: Animates vortexes[index] moving to (x, y) over 8 frames, adds 5 to collateral_damage inside (5-8, 10-13), then hits each unit on (x, y) with Apply_Battle_Unit_Damage and, on a 1 in 3, each unit next to it via FUN_87036(0x5B).  
   `void far FUN_AFBDC(int index, int x, int y)`  
@@ -7973,7 +7973,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_afe51"></a>**`FUN_AFE51`**: Picks a random effect 1-8 per enemy unit of the caster's player and, unless animate is 0, plays its picture over each unit with random delays, applying them via FUN_B02BC halfway through.  
   `int far FUN_AFE51(int unit, int animate)`  
   WIZARDS.EXE 0xAFE51  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time) and 10 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
 - <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, Apply_Warp_Creature, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  
@@ -8018,30 +8018,30 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`FUN_44927`](#fun_44927), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_61010`](#fun_61010), [`FUN_78920`](#fun_78920), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A1D62`](#fun_a1d62), [`FUN_A6E16`](#fun_a6e16), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8690`](#fun_a8690), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B6C92`](#fun_b6c92), [`FUN_B73AF`](#fun_b73af) and 2 more.
-- <a id="fun_b16e5"></a>**`FUN_B16E5`**: Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from target's and caster's wizard_records names, `name` and spell `spell`, and shows it with FUN_D0CC4 and a picture loaded by FUN_08283.  
+- <a id="fun_b16e5"></a>**`FUN_B16E5`**: Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from target's and caster's wizard_records names, `name` and spell `spell`, and shows it with FUN_D0CC4 and a picture loaded by Append_LBX_Entry_To_Space.  
   `int far FUN_B16E5(int caster, int target, int spell, char *name)`  
   WIZARDS.EXE 0xB16E5  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064), [`FUN_D0CC4`](#fun_d0cc4), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page) and 1 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064), [`FUN_D0CC4`](#fun_d0cc4), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page) and 1 more.  
   Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_b1904"></a>**`FUN_B1904`**: Loads into spell_music with FUN_08266 picture `base` of "MUSIC", offset by spell `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).  
+- <a id="fun_b1904"></a>**`FUN_B1904`**: Loads into spell_music with Load_LBX_Entry_Into_Space picture `base` of "MUSIC", offset by spell `spell`'s f_17 (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).  
   `void far FUN_B1904(int spell, int base)`  
   WIZARDS.EXE 0xB1904  
-  Calls [`FUN_08266`](#fun_08266).  
+  Calls [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space).  
   Called by [`FUN_B7148`](#fun_b7148).
-- <a id="fun_b1a03"></a>**`FUN_B1A03`**: Loads into spell_animation with FUN_08283 the animation for spell `spell` (a fixed picture per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.  
+- <a id="fun_b1a03"></a>**`FUN_B1A03`**: Loads into spell_animation with Append_LBX_Entry_To_Space the animation for spell `spell` (a fixed picture per spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.  
   `int far FUN_B1A03(int spell)`  
   WIZARDS.EXE 0xB1A03  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017), [`FUN_A8518`](#fun_a8518), [`FUN_AA6DD`](#fun_aa6dd) and 11 more.
-- <a id="fun_b1d29"></a>**`FUN_B1D29`**: When sound_effects is 1, loads into spell_sound with FUN_08283 spell `spell`'s f_1E picture (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.  
+- <a id="fun_b1d29"></a>**`FUN_B1D29`**: When sound_effects is 1, loads into spell_sound with Append_LBX_Entry_To_Space spell `spell`'s f_1E picture (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.  
   `void far FUN_B1D29(int spell)`  
   WIZARDS.EXE 0xB1D29  
-  Calls [`FUN_08283`](#fun_08283).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6061`](#fun_a6061), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017) and 10 more.
 - <a id="fun_b1d9f"></a>**`FUN_B1D9F`**: Plays the spell_animation animation at map square x,y,z (at least 12 frames, from the fourth frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.  
   `void far FUN_B1D9F(int x, int y, int z)`  
   WIZARDS.EXE 0xB1D9F  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_44927`](#fun_44927), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8518`](#fun_a8518), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 1 more.
 
 ## SB2010.C
@@ -8059,7 +8059,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b20f4"></a>**`FUN_B20F4`**: Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage.  
   `int far FUN_B20F4(int x, int y, int plane, int p, int power)`  
   WIZARDS.EXE 0xB20F4  
-  Calls [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_String_Copy`](#far_string_copy), [`FUN_D0CC4`](#fun_d0cc4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="square_has_dispel_target"></a>**`Square_Has_Dispel_Target`**: (no description yet)  
   `int far Square_Has_Dispel_Target(int x, int y, int plane)`  
@@ -8085,7 +8085,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b4cdd"></a>**`FUN_B4CDD`**: Calls Reset_Screen_Space and Mark_Space(screen_space), sets work_picture_buf2 from Allocate_Next_Space_Block, loads entries 5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls Reset_Color_Cycle.  
   `void far FUN_B4CDD(void)`  
   WIZARDS.EXE 0xB4CDD  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B4FCD`](#fun_b4fcd).
 - <a id="fun_b4d64"></a>**`FUN_B4D64`**: Draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and draws the bar and the markers at animation_frame and additional_power_slider.  
   `void far FUN_B4D64(void)`  
@@ -8100,7 +8100,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b518e"></a>**`FUN_B518E`**: Loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without Reset_Screen_Space), sets work_picture_buf1 from Allocate_Next_Space_Block, fills realm_bar_pictures[0..5] the same way, each passed to Draw_Picture_To_Bitmap with realm_bar_segment_pictures[i], then calls Reset_Color_Cycle.  
   `void far FUN_B518E(void)`  
   WIZARDS.EXE 0xB518E  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Mark_Space`](#mark_space), [`Reset_Color_Cycle`](#reset_color_cycle).  
   Called by [`FUN_B54BD`](#fun_b54bd).
 - <a id="draw_combat_additional_power"></a>**`Draw_Combat_Additional_Power`**: Draws the combat spell book of caster g_CA28 with the Additional Power slider over spell slot g_CA50: sets g_CA12 to the spell's cost plus the extra power picked (up to max_additional_power) and wizard_records[0].casting_cost_left to it, less the wizard's spell cost reduction only when the wizard casts (g_CA28 over 0x13, past the battle units).  
   `void far Draw_Combat_Additional_Power(void)`  
@@ -8115,7 +8115,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b57c8"></a>**`FUN_B57C8`**: Allocates active_enchantment_spells/active_enchantment_owners, draws a backdrop sized by num_players, loads g_CA30, selection_highlight, wizard_portrait_pictures[1..] (from wizard_records[i]), wizard_gem_picture/2, work_picture_buf1/6 and list_box_down_button/4, then counts active_enchantment_owners into num_wizard_enchantments, points wizard1_enchantments..wizard4_enchantments at the running sums  
   `void far FUN_B57C8(int arg)`  
   WIZARDS.EXE 0xB57C8  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_B1A03`](#fun_b1a03), [`List_Active_Enchantments`](#list_active_enchantments), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2) and 5 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_44927`](#fun_44927), [`FUN_B1A03`](#fun_b1a03), [`List_Active_Enchantments`](#list_active_enchantments), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2) and 5 more.  
   Called by [`FUN_B5DC0`](#fun_b5dc0).
 - <a id="draw_disjunction_screen"></a>**`Draw_Disjunction_Screen`**: Draws the Disjunction or Spell Binding screen: each rival wizard's portrait or gem with up to three of their global enchantments, the highlight on the one pointed at, and the prompt or result.  
   `void far Draw_Disjunction_Screen(void)`  
@@ -8143,7 +8143,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b6960"></a>**`FUN_B6960`**: Loads a screen's pictures from the spellscr_capitalized_lbx/monster_lbx files (background, a picture by record a's f_03 or a's special value, one by wizard_records[b].f_00), draws it and shows it.  
   `void far FUN_B6960(int a, int b)`  
   WIZARDS.EXE 0xB6960  
-  Calls [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Space`](#mark_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`FUN_44927`](#fun_44927), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Space`](#mark_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B6C92`](#fun_b6c92).
 - <a id="draw_summoning_screen"></a>**`Draw_Summoning_Screen`**: Redraws the summoning screen: the casting wizard, the summoned unit (rising for the first 30 frames when the player casts it with spell animations on), and the caption "<unit> Summoned", "Item Enchanted", "Hero Summoned" or "Champion Summoned" by g_CA2C.  
   `void far Draw_Summoning_Screen(void)`  
@@ -8153,12 +8153,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b6c92"></a>**`FUN_B6C92`**: Plays item b + 13 of the music_lbx file, sets that screen up for a and c and redraws it for 130 or 40 frames (by spell_animations) or until the key Add_Click_Area set up is pressed.  
   `void far FUN_B6C92(int a, int b, int c)`  
   WIZARDS.EXE 0xB6C92  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_B6960`](#fun_b6960), [`Mark_Time`](#mark_time) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_B6960`](#fun_b6960), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b6dd9"></a>**`FUN_B6DD9`**: Draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.  
   `void far FUN_B6DD9(int a, int b)`  
   WIZARDS.EXE 0xB6DD9  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_08266`](#fun_08266), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Mark`](#near_allocate_mark), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Mark`](#near_allocate_mark), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B7148`](#fun_b7148).
 - <a id="fun_b6f75"></a>**`FUN_B6F75`**: Draws Draw_City_View's picture for g_CA50, then labels each city_view_areas entry whose city_view_area_controls value is g_CA2C: a city_size_names text (f_00 >= 100), or building_data[f_00], with destroyed_text first if city_list[g_CA50].f_1F[f_00] is 2.  
   `void far FUN_B6F75(void)`  
@@ -8178,7 +8178,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b753f"></a>**`FUN_B753F`**: Loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx 18, two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 + 15 (23/24/41 for 199/75/209) or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to Reset_Picture_Frame except when g_CA12 < 10.  
   `void far FUN_B753F(int a, int b)`  
   WIZARDS.EXE 0xB753F  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`Reset_Picture_Frame`](#reset_picture_frame).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Picture_Frame`](#reset_picture_frame).  
   Called by [`FUN_B79D0`](#fun_b79d0).
 - <a id="fun_b76de"></a>**`FUN_B76DE`**: Unless leave_screen is 1, draws that unit screen's frame by stage g_CA12 (if spell_animations), with a caption completed_casting_text or wizard_records[g_CA50]'s name + has_cast_text, and from g_CA12 34 spell_data[cur_spell]'s name.  
   `void far FUN_B76DE(void)`  
@@ -8188,12 +8188,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b79d0"></a>**`FUN_B79D0`**: Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the key Add_Click_Area set up is pressed.  
   `void far FUN_B79D0(int a, int b)`  
   WIZARDS.EXE 0xB79D0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064), [`FUN_B16CC`](#fun_b16cc), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064), [`FUN_B16CC`](#fun_b16cc), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Space`](#mark_space), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
   Called by [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b7ba5"></a>**`FUN_B7BA5`**: Draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one lilwiz_capitalized_lbx picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx 6/51 by wizard_fortresses[i + 1].f_03, then Load_LBX_Records_To_Buffer.  
   `void far FUN_B7BA5(int a)`  
   WIZARDS.EXE 0xB7BA5  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`FUN_44927`](#fun_44927), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_B8101`](#fun_b8101).
 - <a id="draw_target_wizard_screen"></a>**`Draw_Target_Wizard_Screen`**: Redraws the screen for choosing the wizard a spell such as Spell Blast or Subversion targets: each known wizard's relation (for Spell Blast the spell being cast, and the hovered one's mana cost to blast), then "Choose target for a <spell> spell" or the spell's result on the target.  
   `void far Draw_Target_Wizard_Screen(void)`  
@@ -8211,7 +8211,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8a10"></a>**`FUN_B8A10`**: Loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E, draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into message_buffer and sets work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900).  
   `void far FUN_B8A10(int p1)`  
   WIZARDS.EXE 0xB8A10  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_B8F98`](#fun_b8f98).
 - <a id="draw_spell_of_mastery_loss_frame"></a>**`Draw_Spell_Of_Mastery_Loss_Frame`**: Draws frame animation_frame of the human player's defeat by another wizard's Spell of Mastery: the winner's message, the player's wizard warped and shrunk as losing_wizard_animation fades in.  
   `void far Draw_Spell_Of_Mastery_Loss_Frame(void)`  
@@ -8221,7 +8221,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8f98"></a>**`FUN_B8F98`**: Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.  
   `void far FUN_B8F98(void)`  
   WIZARDS.EXE 0xB8F98  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs Draw_EMM_Animation Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
   `void far FUN_B90A3(void)`  
@@ -8231,12 +8231,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b9123"></a>**`FUN_B9123`**: Shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.  
   `void far FUN_B9123(int p1)`  
   WIZARDS.EXE 0xB9123  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927) and 12 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064) and 12 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="fun_b931a"></a>**`FUN_B931A`**: Draws a wizlab image and loads splmastr images for the selected wizard.  
   `void far FUN_B931A(void)`  
   WIZARDS.EXE 0xB931A  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b93ab"></a>**`FUN_B93AB`**: Draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.  
   `void far FUN_B93AB(void)`  
@@ -8246,12 +8246,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b94ac"></a>**`FUN_B94AC`**: Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.  
   `void far FUN_B94AC(int p1)`  
   WIZARDS.EXE 0xB94AC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38) and 19 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b970e"></a>**`FUN_B970E`**: Resets the resource space and loads combat effects and a selected monster image.  
   `void far FUN_B970E(int p1)`  
   WIZARDS.EXE 0xB970E  
-  Calls [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space).  
   Called by [`FUN_B990D`](#fun_b990d).
 - <a id="draw_raise_undead_frame"></a>**`Draw_Raise_Undead_Frame`**: Draws frame animation_frame of fallen units raised as undead after combat: the raised unit's picture climbs out of the ground over rise_frames frames, with message_buffer below.  
   `void far Draw_Raise_Undead_Frame(void)`  
@@ -8941,7 +8941,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf300"></a>**`FUN_CF300`**: Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a click elsewhere gives 0), redrawing it with Draw_Confirm_Box until one is picked.  
   `int far FUN_CF300(char *msg)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`FUN_1FC38`](#fun_1fc38), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_5B593`](#fun_5b593), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws FUN_CF300's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
@@ -8961,7 +8961,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf64a"></a>**`FUN_CF64A`**: After Save_Screen_Space_To_EMM, loads the two Draw_Warning_Box box pictures (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture) and places the given message at (0x44, centred), then tears down via Restore_Screen_Space_From_EMM.  
   `void far FUN_CF64A(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Play_Warning_Sound`](#play_warning_sound), [`Reset_Window`](#reset_window), [`Restore_Redraw_Routine`](#restore_redraw_routine), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Save_Redraw_Routine`](#save_redraw_routine), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm) and 5 more.  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Warning_Box`](#draw_warning_box), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Play_Warning_Sound`](#play_warning_sound), [`Reset_Window`](#reset_window), [`Restore_Redraw_Routine`](#restore_redraw_routine), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Save_Redraw_Routine`](#save_redraw_routine), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm) and 5 more.  
   Called by [`FUN_CF622`](#fun_cf622), [`FUN_CF636`](#fun_cf636).
 - <a id="draw_warning_box"></a>**`Draw_Warning_Box`**: Draws FUN_CF64A's warning box on the back page: its frame cut to the height of message_box_text, the text in shadow and face colours and its bottom, in the alternate style if warning_alt_style is set.  
   `void far Draw_Warning_Box(void)`  
@@ -8971,7 +8971,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf89d"></a>**`FUN_CF89D`**: Loads the list box pictures and shows a Draw_List_Box list of the given items and title, scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning its item index) or Escape/a click elsewhere (returning -1) is picked.  
   `int far FUN_CF89D(int rows, char **items, int mode, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width) and 8 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`FUN_1FC38`](#fun_1fc38), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
   Called by [`FUN_59350`](#fun_59350), [`FUN_596A8`](#fun_596a8), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B4B90`](#fun_b4b90).
 - <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws FUN_CF89D's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
@@ -8986,7 +8986,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_d05b4"></a>**`FUN_D05B4`**: After Save_Screen_Space_To_EMM, loads from the "RESOURCE" file the three box pictures of the given style (into notice_box_pictures, notice_side_pictures, notice_alt_side_pictures) and the 5 portraits of notice_realm_pictures.  
   `void far FUN_D05B4(int style, unsigned need)`  
   WIZARDS.EXE 0xD05B4, MAGIC.EXE 0x41A44, ITEMMAKE.EXE 0xA5EF; also in `M40790.C`  
-  Calls [`Far_Poke_Word`](#far_poke_word), [`FUN_08283`](#fun_08283), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Far_Poke_Word`](#far_poke_word), [`Save_Screen_Space_To_EMM`](#save_screen_space_to_emm).  
   Called by [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
 - <a id="fun_d0744"></a>**`FUN_D0744`**: Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade honoured, then shows it with Draw_Notice_Box (or Wait_For_Input) and tears down.  
   `void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,`  
@@ -9871,7 +9871,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_eb900"></a>**`FUN_EB900`**: Shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.  
   `void far FUN_EB900(int entry)`  
   WIZARDS.EXE 0xEB900, MAGIC.EXE 0x493B0, ITEMMAKE.EXE 0xC175  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`FUN_08283`](#fun_08283), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds) and 18 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds) and 18 more.  
   Called by [`FUN_1A15E`](#fun_1a15e).
 - <a id="help_redraw_nothing"></a>**`Help_Redraw_Nothing`**: The redraw routine FUN_EB900 sets while it waits on the help box: draws nothing, since the box was drawn once before the wait and stays on the screen.  
   `void far Help_Redraw_Nothing(void)`  
@@ -9888,7 +9888,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ebf00"></a>**`FUN_EBF00`**: Runs the load-game screen: lists SAVE1-8.GAM slots, then loads a save, quits to MAGIC.EXE, opens settings or starts a new game.  
   `void far FUN_EBF00(void)`  
   WIZARDS.EXE 0xEBF00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Fade_In_4_Steps`](#fade_in_4_steps) and 22 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Text_Field`](#add_text_field), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Tables`](#build_remap_tables), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Save_Screen`](#draw_load_save_screen) and 22 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="draw_load_save_screen"></a>**`Draw_Load_Save_Screen`**: Draws the in-game load/save screen (FUN_EBF00's redraw routine): the used save slots' boxes, the buttons (Load greyed until a saved game is chosen, Save until a slot is) and the copyright line.  
   `void far Draw_Load_Save_Screen(void)`  
@@ -10247,7 +10247,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_f2710"></a>**`FUN_F2710`**: Picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).  
   `int far FUN_F2710(int kind, int alt)`  
   WIZARDS.EXE 0xF2710  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_08283`](#fun_08283), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space).  
   Called by [`FUN_D89F0`](#fun_d89f0).
 - <a id="draw_combat_background"></a>**`Draw_Combat_Background`**: Draws the combat screen's background (the squares' ground, a Chaos Node's picture, the combat panel) and saves it as page 2; steps the combat animations' frames.  
   `void far Draw_Combat_Background(void)`  
@@ -10257,7 +10257,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_f2a2d"></a>**`FUN_F2A2D`**: Stores kind in wall_rise_kind, fills figure_pictures[0-17] from Allocate_Next_Space_Block and loads the kind's WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.  
   `void far FUN_F2A2D(int kind)`  
   WIZARDS.EXE 0xF2A2D  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_AE656`](#fun_ae656).
 - <a id="allocate_combat_buffers"></a>**`Allocate_Combat_Buffers`**: Allocates a battle's combat map, draw list, missiles and vortexes at the start of screen_space, and its movement and path tables at the start of the near heap (Allocate_Combat_Near_Buffers redoes these).  
   `void far Allocate_Combat_Buffers(void)`  
@@ -10272,7 +10272,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_f2d72"></a>**`FUN_F2D72`**: Allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it, then returns unit.  
   `int far FUN_F2D72(int type, int unit)`  
   WIZARDS.EXE 0xF2D72  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`FUN_08283`](#fun_08283), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_6C580`](#fun_6c580), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
 
 ## SF2EF0.C
@@ -10331,7 +10331,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05f2a"></a>**`FUN_M05F2A`**: (no description yet)  
   `void far FUN_M05F2A(void)`  
   MAGIC.EXE 0x5F2A  
-  Calls [`FUN_0824A`](#fun_0824a), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm).
+  Calls [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm).
 - <a id="fun_m05fea"></a>**`FUN_M05FEA`**: The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with Draw_Main_Menu until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).  
   `int far FUN_M05FEA(void)`  
   MAGIC.EXE 0x5FEA  
@@ -10376,7 +10376,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m30516"></a>**`FUN_M30516`**: (no description yet)  
   `void far FUN_M30516(void)`  
   MAGIC.EXE 0x30516  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Screen`](#draw_load_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266) and 14 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Screen`](#draw_load_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file) and 14 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="draw_load_screen"></a>**`Draw_Load_Screen`**: Draws the load-game screen (FUN_M30516's redraw routine): the save slots with their names, the chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen), the greyed OK and Save buttons, and the copyright line.  
   `void far Draw_Load_Screen(void)`  
@@ -10386,7 +10386,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m30b4e"></a>**`FUN_M30B4E`**: (no description yet)  
   `int far FUN_M30B4E(void)`  
   MAGIC.EXE 0x30B4E  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file), [`FUN_08266`](#fun_08266) and 14 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file) and 14 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_new_game_screen"></a>**`Draw_New_Game_Screen`**: Draws the new-game options screen (FUN_M30B4E's redraw routine): a button with the shadowed setting for difficulty, opponents, land size and magic, each shown pressed while clicked.  
   `void far Draw_New_Game_Screen(void)`  
@@ -10401,7 +10401,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m31510"></a>**`FUN_M31510`**: (no description yet)  
   `int far FUN_M31510(void)`  
   MAGIC.EXE 0x31510  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 7 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 7 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_select_wizard_screen"></a>**`Draw_Select_Wizard_Screen`**: Draws the Select Wizard screen, or with wizard_screen_mode 7 the Select Picture screen: the 14 portraits' name buttons (and Custom), the hovered wizard's portrait and name, and on Select Wizard its retort and spell books.  
   `void far Draw_Select_Wizard_Screen(void)`  
@@ -10411,12 +10411,12 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m31d36"></a>**`FUN_M31D36`**: (no description yet)  
   `int far FUN_M31D36(void)`  
   MAGIC.EXE 0x31D36  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 6 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="fun_m31f20"></a>**`FUN_M31F20`**: (no description yet)  
   `int far FUN_M31F20(void)`  
   MAGIC.EXE 0x31F20  
-  Calls [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`Edit_Text`](#edit_text), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Set_Font`](#set_font), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine), [`Trim_String`](#trim_string).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Wizards_Name_Screen`](#draw_wizards_name_screen), [`Edit_Text`](#edit_text), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine), [`Trim_String`](#trim_string).  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_wizards_name_screen"></a>**`Draw_Wizards_Name_Screen`**: Draws the Wizard's Name screen (FUN_M31F20's redraw routine): player 0's portrait and name and, for a preset wizard rather than a Custom one, its spell books and retorts.  
   `void far Draw_Wizards_Name_Screen(void)`  
@@ -10426,7 +10426,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m32148"></a>**`FUN_M32148`**: (no description yet)  
   `int far FUN_M32148(void)`  
   MAGIC.EXE 0x32148  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`FUN_1FC38`](#fun_1fc38), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 5 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_select_banner_screen"></a>**`Draw_Select_Banner_Screen`**: Draws the Select Banner screen (FUN_M32148's redraw routine): player 0's portrait, name, spell books (Life, Sorcery, Nature, Death, Chaos in turn) and retorts beside the banner panel.  
   `void far Draw_Select_Banner_Screen(void)`  
@@ -10436,7 +10436,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m32550"></a>**`FUN_M32550`**: (no description yet)  
   `int far FUN_M32550(void)`  
   MAGIC.EXE 0x32550  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_String`](#draw_string), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Race_Screen`](#draw_select_race_screen), [`Draw_String`](#draw_string), [`FUN_1FC38`](#fun_1fc38) and 9 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_select_race_screen"></a>**`Draw_Select_Race_Screen`**: Draws the Select Race screen (FUN_M32550's redraw routine): player 0's portrait, name, spell books and retorts, and the Arcanian and Myrran race names, the Myrran ones greyed without the Myrran retort.  
   `void far Draw_Select_Race_Screen(void)`  
@@ -10456,7 +10456,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m32fed"></a>**`FUN_M32FED`**: (no description yet)  
   `int far FUN_M32FED(void)`  
   MAGIC.EXE 0x32FED  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Slider_Control`](#add_slider_control), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Cancel`](#disable_cancel), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`FUN_08266`](#fun_08266) and 9 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Slider_Control`](#add_slider_control), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Cancel`](#disable_cancel), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen) and 9 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="draw_custom_picks_screen"></a>**`Draw_Custom_Picks_Screen`**: Draws the custom wizard's picks screen (FUN_M32FED's redraw routine): sets player 0's spell books from the sliders as far as the 11 picks allow, works out which retorts may be picked, drops those no longer allowed (setting pick_error 3), and draws the books, retorts and picks left.  
   `void far Draw_Custom_Picks_Screen(void)`  
@@ -10466,7 +10466,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m343cf"></a>**`FUN_M343CF`**: (no description yet)  
   `int far FUN_M343CF(void)`  
   MAGIC.EXE 0x343CF  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`FUN_1FC38`](#fun_1fc38), [`FUN_CF636`](#fun_cf636) and 5 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="add_spell_pick_controls"></a>**`Add_Spell_Pick_Controls`**: Adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help.  
   `void far Add_Spell_Pick_Controls(void)`  
@@ -10885,7 +10885,7 @@ FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) 
 - <a id="fun_m48e70"></a>**`FUN_M48E70`**: int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32}; frames shown of each INTRO.LBX scene of the opening animation  
   `void far FUN_M48E70(void)`  
   MAGIC.EXE 0x48E70  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps) and 13 more.
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps) and 13 more.
 - <a id="fade_out_2_steps"></a>**`Fade_Out_2_Steps`**: Fades the whole screen to black in two steps (50% and 100%), one tick each; the intro's quick fade-out.  
   `void far Fade_Out_2_Steps(void)`  
   MAGIC.EXE 0x4920F  
@@ -10933,11 +10933,11 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - <a id="fun_i06559"></a>**`FUN_I06559`**: Loads entries 34, 35, and 36 of special2.LBX into globals.  
   `void far FUN_I06559(void)`  
   ITEMMAKE.EXE 0x6559  
-  Calls [`FUN_0824A`](#fun_0824a).
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).
 - <a id="fun_i06594"></a>**`FUN_I06594`**: Allocates buffers and loads item power data and spell screen resources.  
   `void far FUN_I06594(void)`  
   ITEMMAKE.EXE 0x6594  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).
 - <a id="draw_item_editor"></a>**`Draw_Item_Editor`**: Draws the item editor screen: the three columns of item powers, chosen ones lit, a bonus as "+n" right-aligned before its word, the embedded spell with its charges; the cost, the item number and the item's glowing picture.  
   `void far Draw_Item_Editor(void)`  
   ITEMMAKE.EXE 0x676A  
@@ -11020,7 +11020,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - <a id="fun_i08e5d"></a>**`FUN_I08E5D`**: Loads SOUNDFX.LBX entries 0 and 2 into globals.  
   `void far FUN_I08E5D(void)`  
   ITEMMAKE.EXE 0x8E5D  
-  Calls [`FUN_0824A`](#fun_0824a).
+  Calls [`Load_LBX_Entry`](#load_lbx_entry).
 - <a id="step_item_glow"></a>**`Step_Item_Glow`**: Advances the item picture's glow, itemmake_item_glow_step, one frame every second call.  
   `void far Step_Item_Glow(void)`  
   ITEMMAKE.EXE 0x8E85  
@@ -11075,16 +11075,16 @@ The game's credits, which scroll up through a window of the main menu: their lin
 
 ## I0D6B0.C
 
-- [`FUN_0824A`](#fun_0824a): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08266`](#fun_08266): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08283`](#fun_08283): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Entry`](#load_lbx_entry): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space): compiled here too, from the same code as in `S08240.C`.
+- [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records`](#load_lbx_records): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_Into_Space`](#load_lbx_records_into_space): compiled here too, from the same code as in `S08240.C`.
 - [`Append_LBX_Records_To_Space`](#append_lbx_records_to_space): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08308`](#fun_08308): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08325`](#fun_08325): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08343`](#fun_08343): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08361`](#fun_08361): compiled here too, from the same code as in `S08240.C`.
+- [`Load_Header2_LBX_Entry`](#load_header2_lbx_entry): compiled here too, from the same code as in `S08240.C`.
+- [`Load_Header2_Entry_Into_Space`](#load_header2_entry_into_space): compiled here too, from the same code as in `S08240.C`.
+- [`Append_Header2_Entry_To_Space`](#append_header2_entry_to_space): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer): compiled here too, from the same code as in `S08240.C`.
 - [`Open_LBX_Entry`](#open_lbx_entry): compiled here too, from the same code as in `S08240.C`.

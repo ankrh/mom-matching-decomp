@@ -99,7 +99,7 @@ void far FUN_85B59(void)
 
     FUN_767A0();
     Mark_Space(screen_space);
-    width = FUN_08283("cmbtfx",0x1C, screen_space);
+    width = Append_LBX_Entry_To_Space("cmbtfx",0x1C, screen_space);
     Undo_Space_To_Mark(screen_space);
     Draw_Picture(0xEE, 0xA4, width);
     Set_Text_Shadow_Color(0xF0);
@@ -443,63 +443,63 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     case 10:
         fig = 4;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x0F, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x0F, world_data_space);
         break;
     case 11:
         fig = 0x0E;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x10, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x10, world_data_space);
         break;
     case 20:
         fig = 1;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x11, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x11, world_data_space);
         break;
     case 21:
         fig = 5;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x12, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x12, world_data_space);
         break;
     case 30:
         fig = 0;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x13, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x13, world_data_space);
         break;
     case 31:
         fig = 2;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x14, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x14, world_data_space);
         break;
     case 32:
         fig = 3;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x15, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x15, world_data_space);
         break;
     case 33:
         fig = 6;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x16, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x16, world_data_space);
         break;
     case 34:
         fig = 7;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x17, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x17, world_data_space);
         break;
     case 35:
         fig = 9;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x18, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x18, world_data_space);
         break;
     case 36:
         fig = 0x0A;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x19, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x19, world_data_space);
         break;
     case 37:
     case 38:
         fig = 0x0B;
         if (sound_effects == 1)
-            width = FUN_08283("soundfx", 0x1A, world_data_space);
+            width = Append_LBX_Entry_To_Space("soundfx", 0x1A, world_data_space);
         break;
     }
     if (sound_effects == 0)

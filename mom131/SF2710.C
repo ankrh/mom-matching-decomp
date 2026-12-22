@@ -24,11 +24,11 @@ int far FUN_F2710(int kind, int alt)
         strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
     handle = Allocate_First_Space_Block(emm_page_frame, 1);
     for (i = 0; i < 0x30; i++)
-        combat_tile_pictures[i] = FUN_08283(name, i, emm_page_frame);
+        combat_tile_pictures[i] = Append_LBX_Entry_To_Space(name, i, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_decoration_pictures[i] = FUN_08283(name, i + 0x30, emm_page_frame);
+        terrain_decoration_pictures[i] = Append_LBX_Entry_To_Space(name, i + 0x30, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_feature_pictures[i] = FUN_08283(name, i + 0x35, emm_page_frame);
+        terrain_feature_pictures[i] = Append_LBX_Entry_To_Space(name, i + 0x35, emm_page_frame);
 }
 
 /*
@@ -122,15 +122,15 @@ void far FUN_F2A2D(int kind)
     switch (kind) {
     case 0:
         for (i = 0; i < 0xC; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", city_walls_style * 12 + i, screen_space);
+            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", city_walls_style * 12 + i, screen_space);
         break;
     case 1:
         for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x24, screen_space);
+            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", i + 0x24, screen_space);
         break;
     case 2:
         for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x32, screen_space);
+            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", i + 0x32, screen_space);
         break;
     }
     Undo_Space_To_Mark(screen_space);
@@ -243,7 +243,7 @@ int far FUN_F2D72(int type, int unit)
     strcat(name, "");
     base = type % 15 * 8;
     for (i = 0; i < 8; i++)
-        pics[i] = FUN_08283(name, base + i, emm_page_frame + off);
+        pics[i] = Append_LBX_Entry_To_Space(name, base + i, emm_page_frame + off);
     Draw_Figure_Picture_To_Bitmap(unit, 0, 0, 0, 0);
     return unit;
 }

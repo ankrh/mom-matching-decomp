@@ -16,9 +16,9 @@ void far FUN_M48E70(void)
 
     colors[0] = 0x4F;
     colors[1] = 0xA3;
-    music = FUN_08266("music.lbx", 0x70, screen_space);
+    music = Load_LBX_Entry_Into_Space("music.lbx", 0x70, screen_space);
     Mark_Space(screen_space);
-    sound_a = FUN_08283("soundfx.lbx", 0x73, screen_space);
+    sound_a = Append_LBX_Entry_To_Space("soundfx.lbx", 0x73, screen_space);
     if (background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
@@ -49,29 +49,29 @@ void far FUN_M48E70(void)
             if (scene == 5 && frame == 10) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
-                sound_a = FUN_08283("soundfx.lbx", 4, screen_space);
-                sound_b = FUN_08283("soundfx.lbx", 0x74, screen_space);
+                sound_a = Append_LBX_Entry_To_Space("soundfx.lbx", 4, screen_space);
+                sound_b = Append_LBX_Entry_To_Space("soundfx.lbx", 0x74, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 6 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(sound_b);
             if (scene == 7 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
-                sound_a = FUN_08283("soundfx.lbx", 1, screen_space);
-                sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
+                sound_a = Append_LBX_Entry_To_Space("soundfx.lbx", 1, screen_space);
+                sound_c = Append_LBX_Entry_To_Space("soundfx.lbx", 0x1B, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 9 && frame == 0) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
-                sound_a = FUN_08283("soundfx.lbx", 0x76, screen_space);
-                sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
+                sound_a = Append_LBX_Entry_To_Space("soundfx.lbx", 0x76, screen_space);
+                sound_c = Append_LBX_Entry_To_Space("soundfx.lbx", 0x1B, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 11 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
-                sound_a = FUN_08283("soundfx.lbx", 3, screen_space);
+                sound_a = Append_LBX_Entry_To_Space("soundfx.lbx", 3, screen_space);
                 if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 8 && frame == 3 && sound_effects == 1) Play_Music_Or_Sound(sound_c);

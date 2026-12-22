@@ -17,10 +17,10 @@ int far FUN_78920(int p1)
     Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
     Load_Battle_Unit(p1, battle_unit);
-    level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
-    level_up_bottom_pic = FUN_08283("RELOAD", 24, screen_space);
-    hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, screen_space);
-    if (event_music == 1) { music = FUN_08266("MUSIC", 115, music_buf); Play_Music_Or_Sound(music); }
+    level_up_top_pic = Load_LBX_Entry_Into_Space("RELOAD", 23, screen_space);
+    level_up_bottom_pic = Append_LBX_Entry_To_Space("RELOAD", 24, screen_space);
+    hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", battle_unit->portrait, screen_space);
+    if (event_music == 1) { music = Load_LBX_Entry_Into_Space("MUSIC", 115, music_buf); Play_Music_Or_Sound(music); }
     text_buf = Near_Allocate_First(100);
     unit_abilities = Near_Allocate_Next(0x5f0);
     num_abilities = 0;

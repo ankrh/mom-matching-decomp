@@ -892,7 +892,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ".");
     if (event_music == 1) {
-        music = FUN_08266("MUSIC", 108, music_buf);
+        music = Load_LBX_Entry_Into_Space("MUSIC", 108, music_buf);
         Play_Music_Or_Sound(music);
     }
     x = 0;

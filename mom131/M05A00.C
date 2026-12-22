@@ -220,7 +220,7 @@ void far main(int argc, char **argv)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     Stop_Music();
-    music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
+    music = ((int (far *)(char *, int))Load_LBX_Entry)("music", 0x68);
     if (background_music == 1)
         Play_Music_Or_Sound(music);
     FUN_0F19E(0, -1);
@@ -272,16 +272,16 @@ void far FUN_M05F2A(void)
 {
     int i;
     Load_LBX_To_Reserved_EMM("MAINSCRN");
-    main_menu_animation = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 0);
-    continue_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 1);
-    hall_of_fame_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 2);
-    load_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 5);
-    new_game_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 4);
-    quit_button = ((int (far *)(char *, int))FUN_0824A)("VORTEX", 3);
-    main_menu_background = ((int (far *)(char *, int))FUN_0824A)("MAINSCRN", 5);
+    main_menu_animation = ((int (far *)(char *, int))Load_LBX_Entry)("MAINSCRN", 0);
+    continue_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 1);
+    hall_of_fame_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 2);
+    load_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 5);
+    new_game_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 4);
+    quit_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 3);
+    main_menu_background = ((int (far *)(char *, int))Load_LBX_Entry)("MAINSCRN", 5);
     Load_LBX_To_Reserved_EMM("WIZARDS");
     for (i = 0; i < 14; i++)
-        wizard_portraits[i] = ((int (far *)(char *, int))FUN_0824A)("WIZARDS", i);
+        wizard_portraits[i] = ((int (far *)(char *, int))Load_LBX_Entry)("WIZARDS", i);
     Load_LBX_To_Reserved_EMM("SPELLDAT");
 }
 

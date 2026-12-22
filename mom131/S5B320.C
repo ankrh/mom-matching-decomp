@@ -23,7 +23,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             if (owner == human_player) {
                 Fade_Music_And_Stop_Sound();
                 if (event_music == 1) {
-                    music = FUN_08266("MUSIC", 0x6b, music_buf);
+                    music = Load_LBX_Entry_Into_Space("MUSIC", 0x6b, music_buf);
                     Play_Music_Or_Sound(music);
                 }
                 FUN_5B593(1, -1, -1);

@@ -564,17 +564,17 @@ void far FUN_4D351(void)
     army_hero_units = Near_Allocate_Next(12);
     army_row_controls = Near_Allocate_Next(12);
     Set_Draw_To_Back_Page();
-    item_slot_pictures[0] = FUN_08266("ARMYLIST", 0, screen_space);
+    item_slot_pictures[0] = Load_LBX_Entry_Into_Space("ARMYLIST", 0, screen_space);
     Draw_Picture(0, 0, item_slot_pictures[0]);
     Save_Back_Page_To_Page_2();
-    army_list_up_arrow_picture = FUN_08266("ARMYLIST", 1, screen_space);
-    army_list_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
-    army_list_info_button_picture = FUN_08283("ARMYLIST", 3, screen_space);
-    army_list_ok_button_picture = FUN_08283("ARMYLIST", 4, screen_space);
+    army_list_up_arrow_picture = Load_LBX_Entry_Into_Space("ARMYLIST", 1, screen_space);
+    army_list_down_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 2, screen_space);
+    army_list_info_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 3, screen_space);
+    army_list_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
         unit = wizard_records[human_player].heroes[i].unit_idx;
         if (unit > -1 && unit_list[unit].owner != -1)
-            hero_portrait_pictures[i] = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     }
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);
 }

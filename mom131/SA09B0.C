@@ -27,9 +27,9 @@ void far Draw_Event_Report_Arrows(void)
 void far FUN_A09F7(void)
 {
     Reset_Screen_Space();
-    report_scroll_pic = FUN_08283("Scroll", 5, screen_space);
-    scroll_up_arrow_pic = FUN_08283("Scroll", 0, screen_space);
-    scroll_down_arrow_pic = FUN_08283("Scroll", 1, screen_space);
+    report_scroll_pic = Append_LBX_Entry_To_Space("Scroll", 5, screen_space);
+    scroll_up_arrow_pic = Append_LBX_Entry_To_Space("Scroll", 0, screen_space);
+    scroll_down_arrow_pic = Append_LBX_Entry_To_Space("Scroll", 1, screen_space);
 }
 
 /* Prepares and displays the month's event report in a scrollable window. */

@@ -229,7 +229,7 @@ int far FUN_A6E16(int player)
         Mark_Space(screen_space);
         ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
-    pic = FUN_08283("soundfx", 0x6A, screen_space);
+    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
         Open_EMM_Animation("specfx", 0x2D);
@@ -652,7 +652,7 @@ int far FUN_A8017(int player)
     saveX = map_view_x;
     saveY = map_view_y;
     if (player == 0) {
-        pic = FUN_08283("soundfx", 0x6A, screen_space);
+        pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
         done = 0;
         ok = 1;
         while (done == 0 && ok == 1) {
@@ -807,7 +807,7 @@ int far FUN_A8690(int player)
     saveY = map_view_y;
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    pic = FUN_08283("soundfx", 0x6A, screen_space);
+    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     if (player == 0) {
         ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
     } else {

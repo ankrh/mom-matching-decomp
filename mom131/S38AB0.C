@@ -367,8 +367,8 @@ void far Set_Unit_Type_Upkeep(void)
     }
 }
 
-/* FUN_0824A is defined void but returns FUN_08361's result in AX (as in S23F10.C) */
-#define LBX_LOAD ((int (far *)(char *, int))FUN_0824A)
+/* Load_LBX_Entry is defined void but returns Load_LBX_Entry_By_Mode's result in AX (as in S23F10.C) */
+#define LBX_LOAD ((int (far *)(char *, int))Load_LBX_Entry)
 
 void far FUN_38BEE(void)
 {
@@ -484,40 +484,40 @@ void far FUN_38F1B(void)
 void far FUN_392B5(void)
 {
     register int i;
-    city_screen_background_picture = FUN_08283("BACKGRND", 6, picture_space);
-    city_buy_button_picture = FUN_08283("BACKGRND", 7, picture_space);
-    city_change_button_picture = FUN_08283("BACKGRND", 8, picture_space);
-    city_ok_button_picture = FUN_08283("BACKGRND", 9, picture_space);
-    building_backdrop_picture = FUN_08283("BACKGRND", 10, picture_space);
-    production_empty_picture = FUN_08283("BACKGRND", 11, picture_space);
-    production_filled_picture = FUN_08283("BACKGRND", 12, picture_space);
-    production_note_backdrop_picture = FUN_08283("BACKGRND", 13, picture_space);
-    city_buy_disabled_picture = FUN_08283("BACKGRND", 14, picture_space);
-    city_spells_up_arrow_picture = FUN_08283("BACKGRND", 15, picture_space);
-    city_spells_down_arrow_picture = FUN_08283("BACKGRND", 16, picture_space);
-    blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
+    city_screen_background_picture = Append_LBX_Entry_To_Space("BACKGRND", 6, picture_space);
+    city_buy_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 7, picture_space);
+    city_change_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 8, picture_space);
+    city_ok_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 9, picture_space);
+    building_backdrop_picture = Append_LBX_Entry_To_Space("BACKGRND", 10, picture_space);
+    production_empty_picture = Append_LBX_Entry_To_Space("BACKGRND", 11, picture_space);
+    production_filled_picture = Append_LBX_Entry_To_Space("BACKGRND", 12, picture_space);
+    production_note_backdrop_picture = Append_LBX_Entry_To_Space("BACKGRND", 13, picture_space);
+    city_buy_disabled_picture = Append_LBX_Entry_To_Space("BACKGRND", 14, picture_space);
+    city_spells_up_arrow_picture = Append_LBX_Entry_To_Space("BACKGRND", 15, picture_space);
+    city_spells_down_arrow_picture = Append_LBX_Entry_To_Space("BACKGRND", 16, picture_space);
+    blank_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 24, picture_space);
     for (i = 0; i < 14; i++)
-        worker_pictures[i] = FUN_08283("BACKGRND", i + 45, picture_space);
+        worker_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 45, picture_space);
     for (i = 0; i < 14; i++)
-        farmer_pictures[i] = FUN_08283("BACKGRND", i + 59, picture_space);
+        farmer_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 59, picture_space);
     for (i = 0; i < 14; i++)
-        rebel_pictures[i] = FUN_08283("BACKGRND", i + 74, picture_space);
+        rebel_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 74, picture_space);
     for (i = 0; i < 5; i++)
-        resource_one_pictures[i] = FUN_08283("BACKGRND", i + 40, picture_space);
-    food_deficit_one_picture = FUN_08283("BACKGRND", 94, picture_space);
+        resource_one_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 40, picture_space);
+    food_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        resource_ten_pictures[i] = FUN_08283("BACKGRND", i + 88, picture_space);
-    food_deficit_ten_picture = FUN_08283("BACKGRND", 95, picture_space);
-    outpost_background_picture = FUN_08283("BACKGRND", 32, picture_space);
-    name_dialog_picture = FUN_08283("BACKGRND", 33, picture_space);
+        resource_ten_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 88, picture_space);
+    food_deficit_ten_picture = Append_LBX_Entry_To_Space("BACKGRND", 95, picture_space);
+    outpost_background_picture = Append_LBX_Entry_To_Space("BACKGRND", 32, picture_space);
+    name_dialog_picture = Append_LBX_Entry_To_Space("BACKGRND", 33, picture_space);
     for (i = 0; i < 3; i++)
-        outpost_full_house_pictures[i] = FUN_08283("BACKGRND", i + 34, picture_space);
+        outpost_full_house_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 34, picture_space);
     for (i = 0; i < 3; i++)
-        outpost_empty_house_pictures[i] = FUN_08283("BACKGRND", i + 37, picture_space);
-    treasure_box_top_picture = FUN_08283("BACKGRND", 25, picture_space);
-    treasure_box_yes_no_picture = FUN_08283("BACKGRND", 26, picture_space);
-    treasure_box_bottom_picture = FUN_08283("BACKGRND", 27, picture_space);
-    shared_square_picture = FUN_08283("BACKGRND", 0, picture_space);
+        outpost_empty_house_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 37, picture_space);
+    treasure_box_top_picture = Append_LBX_Entry_To_Space("BACKGRND", 25, picture_space);
+    treasure_box_yes_no_picture = Append_LBX_Entry_To_Space("BACKGRND", 26, picture_space);
+    treasure_box_bottom_picture = Append_LBX_Entry_To_Space("BACKGRND", 27, picture_space);
+    shared_square_picture = Append_LBX_Entry_To_Space("BACKGRND", 0, picture_space);
 }
 
 /* Empty: one of FUN_38AB0's loading steps, left with no body. */
@@ -604,9 +604,9 @@ void far FUN_3968D(void)
 {
     int i;
     for (i = 0; i < 120; i++)
-        unit_types[i].picture = FUN_08283("UNITS1", i, picture_space);
+        unit_types[i].picture = Append_LBX_Entry_To_Space("UNITS1", i, picture_space);
     for (i = 120; i < 198; i++)
-        unit_types[i].picture = FUN_08283("UNITS2", i - 120, picture_space);
+        unit_types[i].picture = Append_LBX_Entry_To_Space("UNITS2", i - 120, picture_space);
 }
 
 void far FUN_396EF(void)
@@ -615,52 +615,52 @@ void far FUN_396EF(void)
     register int j;
     for (i = 0; i < 15; i++)
         for (j = 0; j < 8; j++)
-            missile_pictures[i][j] = FUN_08283("CMBMAGIC", i * 8 + j, picture_space);
-    vortex_picture = FUN_08283("CMBMAGIC", 120, picture_space);
+            missile_pictures[i][j] = Append_LBX_Entry_To_Space("CMBMAGIC", i * 8 + j, picture_space);
+    vortex_picture = Append_LBX_Entry_To_Space("CMBMAGIC", 120, picture_space);
     for (i = 0; i < 5; i++)
-        hit_pictures[i + 1] = FUN_08283("CMBTCITY", i + 24, picture_space);
-    g_D27C = FUN_08283("CMBTCITY", 119, picture_space);
-    tile_spell_animation = FUN_08283("CMBTCITY", 120, picture_space);
+        hit_pictures[i + 1] = Append_LBX_Entry_To_Space("CMBTCITY", i + 24, picture_space);
+    g_D27C = Append_LBX_Entry_To_Space("CMBTCITY", 119, picture_space);
+    tile_spell_animation = Append_LBX_Entry_To_Space("CMBTCITY", 120, picture_space);
     for (i = 0; i < 15; i++)
-        combat_house_pictures[i] = FUN_08283("CMBTCITY", i + 2, picture_space);
-    combat_fortress_picture = FUN_08283("CMBTCITY", 17, picture_space);
-    combat_outpost_picture = FUN_08283("CMBTCITY", 18, picture_space);
-    combat_cave_picture = FUN_08283("CMBTCITY", 19, picture_space);
-    combat_tower_picture = FUN_08283("CMBTCITY", 20, picture_space);
-    combat_ruins_picture = FUN_08283("CMBTCITY", 21, picture_space);
-    combat_abandoned_keep_picture = FUN_08283("CMBTCITY", 22, picture_space);
-    combat_ancient_temple_picture = FUN_08283("CMBTCITY", 23, picture_space);
-    combat_city_ground_picture = FUN_08283("CMBTCITY", 0, picture_space);
-    combat_outpost_ground_picture = FUN_08283("CMBTCITY", 1, picture_space);
-    combat_fallen_temple_picture = FUN_08283("CMBTCITY", 121, picture_space);
-    combat_nature_node_picture = FUN_08283("CMBTCITY", 65, picture_space);
-    combat_sorcery_node_picture = FUN_08283("CMBTCITY", 66, picture_space);
-    mouse_tile_cursor_picture = FUN_08283("CMBTCITY", 67, picture_space);
-    active_tile_cursor_picture = FUN_08283("CMBTCITY", 68, picture_space);
-    mud_picture = FUN_08283("CMBTCITY", 118, picture_space);
-    floating_island_picture = FUN_08283("CMBTCITY", 117, picture_space);
-    flying_fortress_pictures[0] = FUN_08283("CMBTCITY", 113, picture_space);
+        combat_house_pictures[i] = Append_LBX_Entry_To_Space("CMBTCITY", i + 2, picture_space);
+    combat_fortress_picture = Append_LBX_Entry_To_Space("CMBTCITY", 17, picture_space);
+    combat_outpost_picture = Append_LBX_Entry_To_Space("CMBTCITY", 18, picture_space);
+    combat_cave_picture = Append_LBX_Entry_To_Space("CMBTCITY", 19, picture_space);
+    combat_tower_picture = Append_LBX_Entry_To_Space("CMBTCITY", 20, picture_space);
+    combat_ruins_picture = Append_LBX_Entry_To_Space("CMBTCITY", 21, picture_space);
+    combat_abandoned_keep_picture = Append_LBX_Entry_To_Space("CMBTCITY", 22, picture_space);
+    combat_ancient_temple_picture = Append_LBX_Entry_To_Space("CMBTCITY", 23, picture_space);
+    combat_city_ground_picture = Append_LBX_Entry_To_Space("CMBTCITY", 0, picture_space);
+    combat_outpost_ground_picture = Append_LBX_Entry_To_Space("CMBTCITY", 1, picture_space);
+    combat_fallen_temple_picture = Append_LBX_Entry_To_Space("CMBTCITY", 121, picture_space);
+    combat_nature_node_picture = Append_LBX_Entry_To_Space("CMBTCITY", 65, picture_space);
+    combat_sorcery_node_picture = Append_LBX_Entry_To_Space("CMBTCITY", 66, picture_space);
+    mouse_tile_cursor_picture = Append_LBX_Entry_To_Space("CMBTCITY", 67, picture_space);
+    active_tile_cursor_picture = Append_LBX_Entry_To_Space("CMBTCITY", 68, picture_space);
+    mud_picture = Append_LBX_Entry_To_Space("CMBTCITY", 118, picture_space);
+    floating_island_picture = Append_LBX_Entry_To_Space("CMBTCITY", 117, picture_space);
+    flying_fortress_pictures[0] = Append_LBX_Entry_To_Space("CMBTCITY", 113, picture_space);
     for (i = 0; i < 4; i++)
-        arcanus_ocean_pictures[i] = FUN_08283("CMBTCITY", i + 109, picture_space);
+        arcanus_ocean_pictures[i] = Append_LBX_Entry_To_Space("CMBTCITY", i + 109, picture_space);
     for (i = 0; i < 28; i++)
-        road_pictures[i] = FUN_08283("CMBTCITY", i + 69, picture_space);
+        road_pictures[i] = Append_LBX_Entry_To_Space("CMBTCITY", i + 69, picture_space);
     for (i = 0; i < 12; i++)
-        arcanus_river_pictures[i] = FUN_08283("CMBTCITY", i + 97, picture_space);
+        arcanus_river_pictures[i] = Append_LBX_Entry_To_Space("CMBTCITY", i + 97, picture_space);
     for (i = 0; i < 12; i++)
-        myrror_river_pictures[i] = FUN_08283("CHRIVER", i, picture_space);
+        myrror_river_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i, picture_space);
     for (i = 0; i < 4; i++)
-        myrror_ocean_pictures[i] = FUN_08283("CHRIVER", i + 12, picture_space);
+        myrror_ocean_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i + 12, picture_space);
     for (i = 0; i < 9; i++)
-        combat_chaos_node_pictures[i] = FUN_08283("CHRIVER", i + 24, picture_space);
+        combat_chaos_node_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i + 24, picture_space);
     for (i = 0; i < 14; i++)
-        combat_wall_of_fire_pictures[i] = FUN_08283("CITYWALL", i + 36, picture_space);
+        combat_wall_of_fire_pictures[i] = Append_LBX_Entry_To_Space("CITYWALL", i + 36, picture_space);
     for (i = 0; i < 14; i++)
-        combat_wall_of_darkness_pictures[i] = FUN_08283("CITYWALL", i + 50, picture_space);
+        combat_wall_of_darkness_pictures[i] = Append_LBX_Entry_To_Space("CITYWALL", i + 50, picture_space);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 12; j++)
-            combat_city_walls_pictures[i][j] = FUN_08283("CITYWALL", i * 12 + j, picture_space);
+            combat_city_walls_pictures[i][j] = Append_LBX_Entry_To_Space("CITYWALL", i * 12 + j, picture_space);
     for (i = 0; i < 8; i++)
-        combat_spell_pictures[i] = FUN_08283("CHRIVER", i + 16, picture_space);
+        combat_spell_pictures[i] = Append_LBX_Entry_To_Space("CHRIVER", i + 16, picture_space);
 }
 
 /* Empty, and called nowhere. */
@@ -672,75 +672,75 @@ void far FUN_39AFB(void)
 {
     int i, j;
 
-    arcanus_city_backdrop_picture = FUN_08283("CITYSCAP", 0, picture_space);
-    small_flying_fortress_picture = FUN_08283("CITYSCAP", 0x57, picture_space);
-    small_gaias_blessing_picture = FUN_08283("CITYSCAP", 0x5A, picture_space);
-    g_9370 = FUN_08283("CITYSCAP", 0x59, picture_space);
-    small_cursed_lands_picture = FUN_08283("CITYSCAP", 0x56, picture_space);
-    arcanus_city_river_picture = FUN_08283("CITYSCAP", 3, picture_space);
-    arcanus_city_ocean_picture = FUN_08283("CITYSCAP", 4, picture_space);
-    arcanus_city_hills_picture = FUN_08283("CITYSCAP", 1, picture_space);
-    arcanus_city_mountain_picture = FUN_08283("CITYSCAP", 2, picture_space);
-    arcanus_cloud_of_shadow_picture = FUN_08283("CITYSCAP", 0x5B, picture_space);
-    arcanus_heavenly_light_picture = FUN_08283("CITYSCAP", 0x5D, picture_space);
-    arcanus_chaos_rift_picture = FUN_08283("CITYSCAP", 0x5C, picture_space);
-    small_famine_picture = FUN_08283("CITYSCAP", 0x58, picture_space);
-    arcanus_city_plains_picture = FUN_08283("CITYSCAP", 7, picture_space);
-    myrror_city_backdrop_picture = FUN_08283("CITYSCAP", 8, picture_space);
-    myrror_city_hills_picture = FUN_08283("CITYSCAP", 9, picture_space);
-    myrror_city_mountain_picture = FUN_08283("CITYSCAP", 0xA, picture_space);
-    myrror_city_plains_picture = FUN_08283("CITYSCAP", 0xB, picture_space);
-    myrror_heavenly_light_picture = FUN_08283("CITYSCAP", 0x71, picture_space);
-    myrror_cloud_of_shadow_picture = FUN_08283("CITYSCAP", 0x6F, picture_space);
-    myrror_chaos_rift_picture = FUN_08283("CITYSCAP", 0x70, picture_space);
-    myrror_city_river_picture = FUN_08283("CITYSCAP", 0x73, picture_space);
-    myrror_city_ocean_picture = FUN_08283("CITYSCAP", 0x74, picture_space);
-    death_ward_picture = FUN_08283("CITYSCAP", 0x5E, picture_space);
-    chaos_ward_picture = FUN_08283("CITYSCAP", 0x5F, picture_space);
-    nature_ward_picture = FUN_08283("CITYSCAP", 0x62, picture_space);
-    life_ward_picture = FUN_08283("CITYSCAP", 0x60, picture_space);
-    sorcery_ward_picture = FUN_08283("CITYSCAP", 0x61, picture_space);
-    natures_eye_picture = FUN_08283("CITYSCAP", 0x63, picture_space);
-    inspirations_picture = FUN_08283("CITYSCAP", 0x64, picture_space);
-    prosperity_picture = FUN_08283("CITYSCAP", 0x65, picture_space);
-    consecration_picture = FUN_08283("CITYSCAP", 0x66, picture_space);
-    wall_of_fire_picture = FUN_08283("CITYSCAP", 0x4D, picture_space);
-    wall_of_darkness_picture = FUN_08283("CITYSCAP", 0x4F, picture_space);
+    arcanus_city_backdrop_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0, picture_space);
+    small_flying_fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x57, picture_space);
+    small_gaias_blessing_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5A, picture_space);
+    g_9370 = Append_LBX_Entry_To_Space("CITYSCAP", 0x59, picture_space);
+    small_cursed_lands_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x56, picture_space);
+    arcanus_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 3, picture_space);
+    arcanus_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 4, picture_space);
+    arcanus_city_hills_picture = Append_LBX_Entry_To_Space("CITYSCAP", 1, picture_space);
+    arcanus_city_mountain_picture = Append_LBX_Entry_To_Space("CITYSCAP", 2, picture_space);
+    arcanus_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5B, picture_space);
+    arcanus_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5D, picture_space);
+    arcanus_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5C, picture_space);
+    small_famine_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x58, picture_space);
+    arcanus_city_plains_picture = Append_LBX_Entry_To_Space("CITYSCAP", 7, picture_space);
+    myrror_city_backdrop_picture = Append_LBX_Entry_To_Space("CITYSCAP", 8, picture_space);
+    myrror_city_hills_picture = Append_LBX_Entry_To_Space("CITYSCAP", 9, picture_space);
+    myrror_city_mountain_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xA, picture_space);
+    myrror_city_plains_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xB, picture_space);
+    myrror_heavenly_light_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x71, picture_space);
+    myrror_cloud_of_shadow_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x6F, picture_space);
+    myrror_chaos_rift_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x70, picture_space);
+    myrror_city_river_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x73, picture_space);
+    myrror_city_ocean_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x74, picture_space);
+    death_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5E, picture_space);
+    chaos_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x5F, picture_space);
+    nature_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x62, picture_space);
+    life_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x60, picture_space);
+    sorcery_ward_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x61, picture_space);
+    natures_eye_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x63, picture_space);
+    inspirations_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x64, picture_space);
+    prosperity_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x65, picture_space);
+    consecration_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x66, picture_space);
+    wall_of_fire_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4D, picture_space);
+    wall_of_darkness_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4F, picture_space);
     for (i = 3; i <= 30; i++)
-        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x2A, picture_space);
-    building_pictures[31] = FUN_08283("CITYSCAP", 0x4E, picture_space);
+        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x2A, picture_space);
+    building_pictures[31] = Append_LBX_Entry_To_Space("CITYSCAP", 0x4E, picture_space);
     for (i = 32; i <= 34; i++)
-        building_pictures[i] = FUN_08283("CITYSCAP", i + 0x29, picture_space);
-    city_ground_picture = FUN_08283("CITYSCAP", 5, picture_space);
+        building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x29, picture_space);
+    city_ground_picture = Append_LBX_Entry_To_Space("CITYSCAP", 5, picture_space);
     for (i = 0; i < 3; i++)
         for (j = 0; j < 5; j++)
-            city_house_pictures[i][j + 1] = FUN_08283("CITYSCAP", i * 5 + j + 0x19, picture_space);
+            city_house_pictures[i][j + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i * 5 + j + 0x19, picture_space);
     for (i = 0; i < 3; i++)
-        city_tree_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x13, picture_space);
+        city_tree_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x13, picture_space);
     for (i = 0; i < 3; i++)
-        city_rock_pictures[i + 1] = FUN_08283("CITYSCAP", i + 0x16, picture_space);
-    city_rock_pictures[0] = FUN_08283("CITYSCAP", 6, picture_space);
-    earth_gate_picture = FUN_08283("CITYSCAP", 0x53, picture_space);
-    stream_of_life_picture = FUN_08283("CITYSCAP", 0x54, picture_space);
-    astral_gate_picture = FUN_08283("CITYSCAP", 0x55, picture_space);
-    altar_of_battle_picture = FUN_08283("CITYSCAP", 0xC, picture_space);
-    dark_rituals_picture = FUN_08283("CITYSCAP", 0x51, picture_space);
-    evil_presence_picture = FUN_08283("CITYSCAP", 0x52, picture_space);
-    city_walls_picture = FUN_08283("CITYSCAP", 0x4C, picture_space);
-    fortress_picture = FUN_08283("CITYSCAP", 0x28, picture_space);
-    building_pictures[36] = FUN_08283("CITYSCAP", 0x29, picture_space);
-    building_pictures[37] = FUN_08283("CITYSCAP", 0x2A, picture_space);
-    building_pictures[38] = FUN_08283("CITYSCAP", 0x2B, picture_space);
-    building_pictures[39] = FUN_08283("CITYSCAP", 0x2C, picture_space);
-    unit_water_backdrop = FUN_08283("UNITVIEW", 0x22, picture_space);
-    unit_land_backdrop = FUN_08283("CITYSCAP", 0x67, picture_space);
-    building_pictures[35] = FUN_08283("CITYSCAP", 0x68, picture_space);
+        city_rock_pictures[i + 1] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x16, picture_space);
+    city_rock_pictures[0] = Append_LBX_Entry_To_Space("CITYSCAP", 6, picture_space);
+    earth_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x53, picture_space);
+    stream_of_life_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x54, picture_space);
+    astral_gate_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x55, picture_space);
+    altar_of_battle_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0xC, picture_space);
+    dark_rituals_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x51, picture_space);
+    evil_presence_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x52, picture_space);
+    city_walls_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x4C, picture_space);
+    fortress_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x28, picture_space);
+    building_pictures[36] = Append_LBX_Entry_To_Space("CITYSCAP", 0x29, picture_space);
+    building_pictures[37] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2A, picture_space);
+    building_pictures[38] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2B, picture_space);
+    building_pictures[39] = Append_LBX_Entry_To_Space("CITYSCAP", 0x2C, picture_space);
+    unit_water_backdrop = Append_LBX_Entry_To_Space("UNITVIEW", 0x22, picture_space);
+    unit_land_backdrop = Append_LBX_Entry_To_Space("CITYSCAP", 0x67, picture_space);
+    building_pictures[35] = Append_LBX_Entry_To_Space("CITYSCAP", 0x68, picture_space);
     for (i = 0; i < 4; i++)
-        sold_building_pictures[i] = FUN_08283("CITYSCAP", i + 0x69, picture_space);
-    g_CA80 = FUN_08283("CITYSCAP", 0x6D, picture_space);
-    g_CA7E = FUN_08283("CITYSCAP", 0x6E, picture_space);
-    city_walls_build_picture = FUN_08283("CITYSCAP", 0x72, picture_space);
-    gold_deficit_one_picture = FUN_08283("BACKGRND", 0x49, picture_space);
+        sold_building_pictures[i] = Append_LBX_Entry_To_Space("CITYSCAP", i + 0x69, picture_space);
+    g_CA80 = Append_LBX_Entry_To_Space("CITYSCAP", 0x6D, picture_space);
+    g_CA7E = Append_LBX_Entry_To_Space("CITYSCAP", 0x6E, picture_space);
+    city_walls_build_picture = Append_LBX_Entry_To_Space("CITYSCAP", 0x72, picture_space);
+    gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x49, picture_space);
 }
 
 /* Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body. */
@@ -752,74 +752,74 @@ void far FUN_3A120(void)
 {
     register int i;
     for (i = 0; i < 111; i++)
-        ability_icon_pictures[i] = FUN_08283("SPECIAL", i, picture_space);
+        ability_icon_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL", i, picture_space);
     for (i = 0; i < 34; i++)
-        special2_pictures[i] = FUN_08283("SPECIAL2", i, picture_space);
-    build_view_background_picture = FUN_08283("UNITVIEW", 0, picture_space);
-    unit_view_background_picture = FUN_08283("UNITVIEW", 1, picture_space);
-    unit_view_button_panel_picture = FUN_08283("UNITVIEW", 2, picture_space);
-    ability_up_arrow_picture = FUN_08283("UNITVIEW", 3, picture_space);
-    ability_down_arrow_picture = FUN_08283("UNITVIEW", 4, picture_space);
+        special2_pictures[i] = Append_LBX_Entry_To_Space("SPECIAL2", i, picture_space);
+    build_view_background_picture = Append_LBX_Entry_To_Space("UNITVIEW", 0, picture_space);
+    unit_view_background_picture = Append_LBX_Entry_To_Space("UNITVIEW", 1, picture_space);
+    unit_view_button_panel_picture = Append_LBX_Entry_To_Space("UNITVIEW", 2, picture_space);
+    ability_up_arrow_picture = Append_LBX_Entry_To_Space("UNITVIEW", 3, picture_space);
+    ability_down_arrow_picture = Append_LBX_Entry_To_Space("UNITVIEW", 4, picture_space);
     for (i = 0; i < 8; i++)
-        ability_frame_pictures[i] = FUN_08283("UNITVIEW", i + 5, picture_space);
+        ability_frame_pictures[i] = Append_LBX_Entry_To_Space("UNITVIEW", i + 5, picture_space);
     for (i = 0; i < 15; i++)
-        stat_icon_pictures[i] = FUN_08283("UNITVIEW", i + 13, picture_space);
+        stat_icon_pictures[i] = Append_LBX_Entry_To_Space("UNITVIEW", i + 13, picture_space);
     for (i = 0; i < 15; i++)
-        bonus_stat_icon_pictures[i] = FUN_08283("UNITVIEW", i + 35, picture_space);
-    group_list_top_picture = FUN_08283("UNITVIEW", 28, picture_space);
-    group_list_bottom_picture = FUN_08283("UNITVIEW", 29, picture_space);
-    g_9548 = FUN_08283("UNITVIEW", 30, picture_space);
-    blank_button_picture = FUN_08283("BACKGRND", 24, picture_space);
-    gold_deficit_one_picture = FUN_08283("BACKGRND", 73, picture_space);
-    maintenance_gold_picture = FUN_08283("BACKGRND", 42, picture_space);
-    build_building_row_picture = FUN_08283("UNITVIEW", 31, picture_space);
-    build_unit_row_picture = FUN_08283("UNITVIEW", 32, picture_space);
-    hero_portrait_frame_picture = FUN_08283("UNITVIEW", 33, picture_space);
-    unit_water_backdrop = FUN_08283("UNITVIEW", 34, picture_space);
-    unit_land_backdrop = FUN_08283("CITYSCAP", 103, picture_space);
+        bonus_stat_icon_pictures[i] = Append_LBX_Entry_To_Space("UNITVIEW", i + 35, picture_space);
+    group_list_top_picture = Append_LBX_Entry_To_Space("UNITVIEW", 28, picture_space);
+    group_list_bottom_picture = Append_LBX_Entry_To_Space("UNITVIEW", 29, picture_space);
+    g_9548 = Append_LBX_Entry_To_Space("UNITVIEW", 30, picture_space);
+    blank_button_picture = Append_LBX_Entry_To_Space("BACKGRND", 24, picture_space);
+    gold_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 73, picture_space);
+    maintenance_gold_picture = Append_LBX_Entry_To_Space("BACKGRND", 42, picture_space);
+    build_building_row_picture = Append_LBX_Entry_To_Space("UNITVIEW", 31, picture_space);
+    build_unit_row_picture = Append_LBX_Entry_To_Space("UNITVIEW", 32, picture_space);
+    hero_portrait_frame_picture = Append_LBX_Entry_To_Space("UNITVIEW", 33, picture_space);
+    unit_water_backdrop = Append_LBX_Entry_To_Space("UNITVIEW", 34, picture_space);
+    unit_land_backdrop = Append_LBX_Entry_To_Space("CITYSCAP", 103, picture_space);
     for (i = 0; i < 5; i++)
-        resource_one_pictures[i] = FUN_08283("BACKGRND", i + 40, picture_space);
-    food_deficit_one_picture = FUN_08283("BACKGRND", 94, picture_space);
+        resource_one_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 40, picture_space);
+    food_deficit_one_picture = Append_LBX_Entry_To_Space("BACKGRND", 94, picture_space);
     for (i = 0; i < 6; i++)
-        resource_ten_pictures[i] = FUN_08283("BACKGRND", i + 88, picture_space);
-    food_deficit_ten_picture = FUN_08283("BACKGRND", 95, picture_space);
+        resource_ten_pictures[i] = Append_LBX_Entry_To_Space("BACKGRND", i + 88, picture_space);
+    food_deficit_ten_picture = Append_LBX_Entry_To_Space("BACKGRND", 95, picture_space);
 }
 
 void far FUN_3A3D2(void)
 {
     register int i;
     for (i = 0; i < 116; i++)
-        item_pictures[i] = FUN_08283("ITEMS", i, picture_space);
+        item_pictures[i] = Append_LBX_Entry_To_Space("ITEMS", i, picture_space);
     for (i = 0; i < 19; i++)
-        g_976E[i] = FUN_08283("ITEMISC", i, picture_space);
-    g_976E[19] = FUN_08283("ITEMISC", 33, picture_space);
-    g_976E[20] = FUN_08283("ITEMISC", 34, picture_space);
-    g_976E[21] = FUN_08283("ITEMISC", 35, picture_space);
-    item_slot_pictures[1] = FUN_08283("ITEMISC", 19, picture_space);
-    item_slot_pictures[2] = FUN_08283("ITEMISC", 20, picture_space);
-    item_slot_pictures[3] = FUN_08283("ITEMISC", 21, picture_space);
-    item_slot_pictures[4] = FUN_08283("ITEMISC", 22, picture_space);
-    item_slot_pictures[5] = FUN_08283("ITEMISC", 24, picture_space);
-    item_slot_pictures[6] = FUN_08283("ITEMISC", 23, picture_space);
-    item_popup_background_picture = FUN_08283("ITEMISC", 25, picture_space);
-    row_marker_picture = FUN_08283("ITEMISC", 26, picture_space);
-    g_975E = FUN_08283("ITEMISC", 27, picture_space);
-    g_9760 = FUN_08283("ITEMISC", 28, picture_space);
-    g_9762 = FUN_08283("ITEMISC", 29, picture_space);
-    g_9764 = FUN_08283("ITEMISC", 30, picture_space);
-    g_9766 = FUN_08283("ITEMISC", 32, picture_space);
-    g_9768 = FUN_08283("ITEMISC", 31, picture_space);
+        g_976E[i] = Append_LBX_Entry_To_Space("ITEMISC", i, picture_space);
+    g_976E[19] = Append_LBX_Entry_To_Space("ITEMISC", 33, picture_space);
+    g_976E[20] = Append_LBX_Entry_To_Space("ITEMISC", 34, picture_space);
+    g_976E[21] = Append_LBX_Entry_To_Space("ITEMISC", 35, picture_space);
+    item_slot_pictures[1] = Append_LBX_Entry_To_Space("ITEMISC", 19, picture_space);
+    item_slot_pictures[2] = Append_LBX_Entry_To_Space("ITEMISC", 20, picture_space);
+    item_slot_pictures[3] = Append_LBX_Entry_To_Space("ITEMISC", 21, picture_space);
+    item_slot_pictures[4] = Append_LBX_Entry_To_Space("ITEMISC", 22, picture_space);
+    item_slot_pictures[5] = Append_LBX_Entry_To_Space("ITEMISC", 24, picture_space);
+    item_slot_pictures[6] = Append_LBX_Entry_To_Space("ITEMISC", 23, picture_space);
+    item_popup_background_picture = Append_LBX_Entry_To_Space("ITEMISC", 25, picture_space);
+    row_marker_picture = Append_LBX_Entry_To_Space("ITEMISC", 26, picture_space);
+    g_975E = Append_LBX_Entry_To_Space("ITEMISC", 27, picture_space);
+    g_9760 = Append_LBX_Entry_To_Space("ITEMISC", 28, picture_space);
+    g_9762 = Append_LBX_Entry_To_Space("ITEMISC", 29, picture_space);
+    g_9764 = Append_LBX_Entry_To_Space("ITEMISC", 30, picture_space);
+    g_9766 = Append_LBX_Entry_To_Space("ITEMISC", 32, picture_space);
+    g_9768 = Append_LBX_Entry_To_Space("ITEMISC", 31, picture_space);
 }
 
 void far FUN_3A5A6(void)
 {
     register int i;
-    spell_book_picture = FUN_08283("special2", 34, picture_space);
-    spell_book_left_arrow_picture = FUN_08283("special2", 35, picture_space);
-    spell_book_right_arrow_picture = FUN_08283("special2", 36, picture_space);
+    spell_book_picture = Append_LBX_Entry_To_Space("special2", 34, picture_space);
+    spell_book_left_arrow_picture = Append_LBX_Entry_To_Space("special2", 35, picture_space);
+    spell_book_right_arrow_picture = Append_LBX_Entry_To_Space("special2", 36, picture_space);
     for (i = 0; i <= 5; i++)
-        realm_bar_segment_pictures[i] = FUN_08283("special2", i + 37, picture_space);
-    spell_book_page_picture = FUN_08283("special2", 43, picture_space);
+        realm_bar_segment_pictures[i] = Append_LBX_Entry_To_Space("special2", i + 37, picture_space);
+    spell_book_page_picture = Append_LBX_Entry_To_Space("special2", 43, picture_space);
 }
 
 void far FUN_3A631(void)

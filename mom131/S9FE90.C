@@ -39,14 +39,14 @@ void far FUN_9FE90(void)
     int i;
     int j;
 
-    load_screen_background = FUN_08266("LOAD.LBX", 11, screen_space);
-    ok_button = FUN_08283("LOAD.LBX", 4, screen_space);
+    load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 11, screen_space);
+    ok_button = Append_LBX_Entry_To_Space("LOAD.LBX", 4, screen_space);
     for (i = 0; i < 3; i++)
-        option_on_marks[i] = FUN_08283("LOAD.LBX", i + 13, screen_space);
+        option_on_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 13, screen_space);
     for (i = 0; i < 3; i++)
-        option_off_marks[i] = FUN_08283("LOAD.LBX", i + 16, screen_space);
+        option_off_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++)
-        g_C986[i] = FUN_08283("LOAD.LBX", i + 19, screen_space);
+        g_C986[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
     if (Find_File("MAGIC.SET", buf) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {

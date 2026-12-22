@@ -31,7 +31,7 @@ void far FUN_0F19E(int p, int first, int last)
 {
     int count, start;
     /* Load the entry and point the tables that follow its colours. */
-    palette_data_seg = FUN_08266(font_file_name, p + 2, palette_buffer_seg);
+    palette_data_seg = Load_LBX_Entry_Into_Space(font_file_name, p + 2, palette_buffer_seg);
     color_sets_seg = palette_data_seg + 0x30;
     g_E826 = color_sets_seg + 0x10;
     cursor_shapes_seg = g_E826 + 0x10;

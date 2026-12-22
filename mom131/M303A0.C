@@ -171,15 +171,15 @@ void far FUN_M30516(void)
     register int i;
     register int done;
 
-    screen_background = FUN_08266("LOAD.LBX", 0, screen_space);
-    back_button = FUN_08283("LOAD.LBX", 2, screen_space);
-    load_screen_load_button = FUN_08283("LOAD.LBX", 1, screen_space);
-    load_button_disabled = FUN_08283("LOAD.LBX", 5, screen_space);
-    save_button_disabled = FUN_08283("LOAD.LBX", 7, screen_space);
-    ok_button_disabled = FUN_08283("LOAD.LBX", 8, screen_space);
-    save_slot_box = FUN_08283("LOAD.LBX", 9, screen_space);
-    load_screen_settings_button = FUN_08283("LOAD.LBX", 12, screen_space);
-    selection_mark = FUN_08283("LOAD.LBX", 10, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 0, screen_space);
+    back_button = Append_LBX_Entry_To_Space("LOAD.LBX", 2, screen_space);
+    load_screen_load_button = Append_LBX_Entry_To_Space("LOAD.LBX", 1, screen_space);
+    load_button_disabled = Append_LBX_Entry_To_Space("LOAD.LBX", 5, screen_space);
+    save_button_disabled = Append_LBX_Entry_To_Space("LOAD.LBX", 7, screen_space);
+    ok_button_disabled = Append_LBX_Entry_To_Space("LOAD.LBX", 8, screen_space);
+    save_slot_box = Append_LBX_Entry_To_Space("LOAD.LBX", 9, screen_space);
+    load_screen_settings_button = Append_LBX_Entry_To_Space("LOAD.LBX", 12, screen_space);
+    selection_mark = Append_LBX_Entry_To_Space("LOAD.LBX", 10, screen_space);
     fade_in_pending = 0;
     done = 0;
     faded = 0;
@@ -338,14 +338,14 @@ int far FUN_M30B4E(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     FUN_0F19E(0, -1);
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 1, screen_space);
-    new_game_ok_button = FUN_08283("NEWGAME.LBX", 2, screen_space);
-    back_button = FUN_08283("NEWGAME.LBX", 3, screen_space);
-    new_game_pictures = FUN_08283("NEWGAME.LBX", 4, screen_space);
-    opponents_setting_button = FUN_08283("NEWGAME.LBX", 5, screen_space);
-    land_size_setting_button = FUN_08283("NEWGAME.LBX", 6, screen_space);
-    magic_setting_button = FUN_08283("NEWGAME.LBX", 7, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 1, screen_space);
+    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 2, screen_space);
+    back_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 3, screen_space);
+    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 4, screen_space);
+    opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 5, screen_space);
+    land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 6, screen_space);
+    magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 7, screen_space);
     if (Find_File("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
@@ -539,15 +539,15 @@ int far FUN_M31510(void)
         count = 7;
     else
         count = 8;
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
-        (&new_game_pictures)[i] = FUN_08283("NEWGAME.LBX", i + 9, screen_space);
+        (&new_game_pictures)[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
     if (count == 0)
-        new_game_panel = FUN_08283("NEWGAME.LBX", 8, screen_space);
+        new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 8, screen_space);
     else
-        new_game_panel = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
+        new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x27, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -700,10 +700,10 @@ int far FUN_M31D36(void)
     register int done;
     register int faded;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     for (i = 0; i < 15; i++)
-        (&new_game_pictures)[i] = FUN_08283("NEWGAME.LBX", i + 9, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
+        (&new_game_pictures)[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 9, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x27, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -751,8 +751,8 @@ int far FUN_M31F20(void)
     int result;
     char name[16];
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 0x28, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x28, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Set_Redraw_Routine(Draw_Wizards_Name_Screen, 1);
@@ -809,11 +809,11 @@ int far FUN_M32148(void)
     register int i;
     register int done;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 0x2E, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2E, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    building_worlds_picture = FUN_08283("NEWGAME.LBX", 0x35, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
+    building_worlds_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x35, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -930,13 +930,13 @@ int far FUN_M32550(void)
     int esc;
     register int i, j;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 0x36, screen_space);
-    new_game_pictures = FUN_08283("NEWGAME.LBX", 0x37, screen_space);
-    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x36, screen_space);
+    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x37, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     done = 0;
@@ -1219,14 +1219,14 @@ int far FUN_M32FED(void)
     int esc;
     register int i, j;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0x29, screen_space);
-    new_game_ok_button = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
-    ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0x29, screen_space);
+    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2A, screen_space);
+    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
-    selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
+    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x34, screen_space);
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
     Disable_Cancel();
@@ -1703,19 +1703,19 @@ int far FUN_M343CF(void)
     char text[150];
     register int i, k;
 
-    screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
-    new_game_panel = FUN_08283("NEWGAME.LBX", 0x2F, screen_space);
-    new_game_pictures = FUN_08283("NEWGAME.LBX", 0x30, screen_space);
-    opponents_setting_button = FUN_08283("NEWGAME.LBX", 0x31, screen_space);
-    land_size_setting_button = FUN_08283("NEWGAME.LBX", 0x32, screen_space);
-    magic_setting_button = FUN_08283("NEWGAME.LBX", 0x33, screen_space);
-    new_game_ok_button = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
-    ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
+    screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
+    new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2F, screen_space);
+    new_game_pictures = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x30, screen_space);
+    opponents_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x31, screen_space);
+    land_size_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x32, screen_space);
+    magic_setting_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x33, screen_space);
+    new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2A, screen_space);
+    ok_button_disabled = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
-        new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
-    warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
-    selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
+        new_game_book_pictures[i] = Append_LBX_Entry_To_Space("NEWGAME.LBX", i + 0x18, screen_space);
+    warning_box_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2C, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x2D, screen_space);
+    selection_mark = Append_LBX_Entry_To_Space("NEWGAME.LBX", 0x34, screen_space);
     picks_left = 0;
     pick_error = 0;
     Set_Redraw_Routine(Draw_Select_Spells_Screen, 1);

@@ -10,23 +10,22 @@ int g_7392 = 0;
 char lbx_fallback_path[50] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};  /* directory prefixed to NAME.LBX when it does not open as is; "" for none */
 
 char lbx_extension[] = ".LBX";
-/* Calls FUN_08361 with the given name and entry and three zero arguments. */
-void far FUN_0824A(char *name, int entry)
+/* Loads an LBX entry into newly allocated memory; returns its segment. */
+int far Load_LBX_Entry(char *name, int entry)
 {
-    FUN_08361(name, entry, 0, 0, 0);
+    Load_LBX_Entry_By_Mode(name, entry, 0, 0, 0);  /* result stays in AX: no return */
 }
-/*
- * Loads the given LBX entry into the given segment via FUN_08361 (arguments 1, 0) and returns its
- * result.
- */
-int far FUN_08266(char *name, int entry, int seg)
+/* Loads an LBX entry into the start of the given space, replacing what it held; returns the
+   entry's segment. */
+int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)
 {
-    FUN_08361(name, entry, seg, 1, 0);  /* result stays in AX: no return, no jmp to the epilogue */
+    Load_LBX_Entry_By_Mode(name, entry, space, 1, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
-/* Like FUN_08266 but with arguments 2, 0 to FUN_08361; returns its result. */
-int far FUN_08283(char *name, int entry, int seg)
+/* Loads an LBX entry into the given space after the blocks it already uses; returns the entry's
+   segment. */
+int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)
 {
-    FUN_08361(name, entry, seg, 2, 0);  /* result stays in AX: no return, no jmp to the epilogue */
+    Load_LBX_Entry_By_Mode(name, entry, space, 2, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
 /* Loads count records, from record first, of an LBX data entry into newly allocated memory;
    returns its segment. */
@@ -48,35 +47,43 @@ int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsig
 {
     Load_LBX_Records_By_Mode(name, entry, space, 2, first, count, record_size);  /* result stays in AX: no return */
 }
-/* Calls FUN_08361 with the given name and entry and arguments 0, 0, 1. */
-void far FUN_08308(char *name, int entry)
+/* Loads an LBX entry counted in the file's second header (at 0x200) into newly allocated memory;
+   returns its segment. */
+int far Load_Header2_LBX_Entry(char *name, int entry)
 {
-    FUN_08361(name, entry, 0, 0, 1);
+    Load_LBX_Entry_By_Mode(name, entry, 0, 0, 1);  /* result stays in AX: no return */
 }
-/* Like FUN_08266 but with arguments 1, 1 to FUN_08361; returns its result. */
-int far FUN_08325(char *name, int entry, int seg)
+/* Loads an LBX entry counted in the file's second header into the start of the given space,
+   replacing what it held; returns the entry's segment. */
+int far Load_Header2_Entry_Into_Space(char *name, int entry, unsigned space)
 {
-    FUN_08361(name, entry, seg, 1, 1);  /* result stays in AX: no return, no jmp to the epilogue */
+    Load_LBX_Entry_By_Mode(name, entry, space, 1, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
-/* Like FUN_08266 but with arguments 2, 1 to FUN_08361; returns its result. */
-int far FUN_08343(char *name, int entry, int seg)
+/* Loads an LBX entry counted in the file's second header into the given space after the blocks
+   it already uses; returns the entry's segment. */
+int far Append_Header2_Entry_To_Space(char *name, int entry, unsigned space)
 {
-    FUN_08361(name, entry, seg, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
+    Load_LBX_Entry_By_Mode(name, entry, space, 2, 1);  /* result stays in AX: no return, no jmp to the epilogue */
 }
-/* Loads an LBX entry into new memory, a given block, or the end of a block. */
-int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
+/*
+ * Loads an LBX entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of
+ * the given space, 2 after the blocks the space already uses. The entry is counted in the file's
+ * second header (at 0x200) when second_header is set and g_7392 is not 2. Quits on any error;
+ * returns the entry's segment.
+ */
+int far Load_LBX_Entry_By_Mode(char *name, int entry, unsigned space, int mode, int second_header)
 {
-    int result;
-    int offs;
-    int hdr;
-    unsigned paras;
-    int dst;
-    unsigned chunk;
-    long pos;
-    long start;
-    long end;
-    long size;
-    char file[20];
+    int segment;
+    int header_offset;
+    int use_second_header;
+    unsigned num_blocks;
+    int read_segment;
+    unsigned read_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long num_bytes;
+    char file_name[20];
     char path[60];
 
     if (entry < 0) {
@@ -87,44 +94,45 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    if (flag == 0 || g_7392 == 2) {
-        hdr = 0;
+    if (second_header == 0 || g_7392 == 2) {
+        use_second_header = 0;
     } else {
-        hdr = 1;
+        use_second_header = 1;
     }
-    result = Load_EMM_LBX_Entry((int)name, entry, seg, mode, hdr);
-    if (result == 0) {
-        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
-            lbx_second_header = hdr;
+    segment = Load_EMM_LBX_Entry((int)name, entry, space, mode, use_second_header);
+    if (segment == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != use_second_header) {
+            lbx_second_header = use_second_header;
             if (lbx_file_handle != -1) {
                 LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
-            strcpy(file, name);
-            strcat(file, lbx_extension);
-            lbx_file_handle = LBX_Open(file);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
                     Quit_With_LBX_Error(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
-                strcat(path, file);
+                strcat(path, file_name);
                 lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
                     Quit_With_LBX_Error(name, 1, entry);
                 }
             }
             if (lbx_second_header) {
-                pos = 0x200;
+                header_pos = 0x200;
             } else {
-                pos = 0;
+                header_pos = 0;
             }
-            if (!LBX_Seek(pos, lbx_file_handle)) {
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
                 Quit_With_LBX_Error(name, 2, entry);
             } else {
                 LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
                 Quit_With_LBX_Error(name, 7, entry);
             }
             lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
@@ -132,60 +140,63 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         if (entry >= lbx_num_entries) {
             Quit_With_LBX_Error(name, 8, entry);
         }
-        offs = entry * 4 + 8;
-        start = Far_Peek_Dword(lbx_header_seg, offs);
-        end = Far_Peek_Dword(lbx_header_seg, offs + 4);
-        size = end - start;
-        if (!LBX_Seek(start, lbx_file_handle)) {
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        num_bytes = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
             Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
-        paras = size / 16 + 1;
+        num_blocks = num_bytes / 16 + 1;
         switch (mode) {
         case 0:
-            result = Allocate_Entry_Space(paras);
-            if (result == 0) {
+            segment = Allocate_Entry_Space(num_blocks);
+            if (segment == 0) {
                 Quit_With_LBX_Error(name, 3, entry);
             }
             break;
         case 1:
-            if (!Check_Space_Signature(seg)) {
+            if (!Check_Space_Signature(space)) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            if (Far_Peek_Word(seg, 8) - 1 < paras) {
-                Quit_With_LBX_Error(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
+            /* space header word 8: its size in blocks; word 10: the blocks it uses */
+            if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
-            result = seg + 1;
-            Far_Poke_Word(seg, 10, paras + 1);
+            segment = space + 1;
+            Far_Poke_Word(space, 10, num_blocks + 1);
             break;
         case 2:
-            if (!Check_Space_Signature(seg)) {
+            if (!Check_Space_Signature(space)) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            if (Space_Free_Blocks(seg) < paras) {
-                Quit_With_LBX_Error(name, 5, entry, paras - Space_Free_Blocks(seg));
+            if (Space_Free_Blocks(space) < num_blocks) {
+                Quit_With_LBX_Error(name, 5, entry, num_blocks - Space_Free_Blocks(space));
             }
-            result = seg + Far_Peek_Word(seg, 10);
-            Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
+            segment = space + Far_Peek_Word(space, 10);
+            Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
             break;
         }
-        dst = result;
-        chunk = 0x8000;
-        while (size >= 0x8000L) {
-            size -= 0x8000L;
-            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
+        /* read in 32K pieces, 0x800 paragraphs apart */
+        read_segment = segment;
+        read_size = 0x8000;
+        while (num_bytes >= 0x8000L) {
+            num_bytes -= 0x8000L;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            dst += 0x800;
+            read_segment += 0x800;
         }
-        if (size > 0) {
-            chunk = size;
-            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
+        if (num_bytes > 0) {
+            read_size = num_bytes;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
         }
     }
     Update_Worst_Free();
-    return result;
+    return segment;
 }
 
 /*
@@ -220,7 +231,7 @@ int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode
     }
     Normalize_LBX_Name(name);
     segment = Load_EMM_LBX_Records((int)name, entry, space, mode, first, count, record_size);
-    second_header = 0;  /* always the header at 0; a variable, as in FUN_08361, for the bytes */
+    second_header = 0;  /* always the header at 0; a variable, as in Load_LBX_Entry_By_Mode, for the bytes */
     if (segment == 0) {
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
             || lbx_second_header != second_header) {
@@ -360,7 +371,7 @@ void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int fir
     }
     Normalize_LBX_Name(name);
     emm_result = Read_EMM_LBX_Records((int)name, entry, (int)buffer, first, count, record_size);
-    second_header = 0;  /* always the header at 0; a variable, as in FUN_08361, for the bytes */
+    second_header = 0;  /* always the header at 0; a variable, as in Load_LBX_Entry_By_Mode, for the bytes */
     if (emm_result == 0) {
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
             || lbx_second_header != second_header) {

@@ -100,10 +100,10 @@ int far FUN_CF300(char *msg)
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
     Save_Screen_Space_To_EMM();
-    confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
-    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
-    confirm_yes_button = FUN_08283("RESOURCE", 3, screen_space);
-    confirm_no_button = FUN_08283("RESOURCE", 4, screen_space);
+    confirm_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0, screen_space);
+    confirm_box_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 1, screen_space);
+    confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
+    confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 15);
@@ -187,10 +187,10 @@ void far FUN_CF64A(char *msg)
     int done;
 
     Save_Screen_Space_To_EMM();
-    warning_box_picture = FUN_08266("RESOURCE", 0x26, screen_space);
-    warning_bottom_picture = FUN_08283("RESOURCE", 0x27, screen_space);
-    warning_alt_box_picture = FUN_08283("RESOURCE", 0x31, screen_space);
-    warning_alt_bottom_picture = FUN_08283("RESOURCE", 0x32, screen_space);
+    warning_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0x26, screen_space);
+    warning_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x27, screen_space);
+    warning_alt_box_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x31, screen_space);
+    warning_alt_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x32, screen_space);
     Save_Redraw_Routine();
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
@@ -260,22 +260,22 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     Save_Screen_Space_To_EMM();
-    list_box_left_picture = FUN_08266("RESOURCE", 5, screen_space);
-    list_box_bottom_left_picture = FUN_08283("RESOURCE", 6, screen_space);
-    list_box_top_picture = FUN_08283("RESOURCE", 7, screen_space);
-    list_box_bottom_picture = FUN_08283("RESOURCE", 9, screen_space);
-    list_box_right_picture = FUN_08283("RESOURCE", 8, screen_space);
-    list_box_bottom_right_picture = FUN_08283("RESOURCE", 10, screen_space);
-    list_box_scroll_bar_picture = FUN_08283("RESOURCE", 11, screen_space);
-    list_box_up_button = FUN_08283("RESOURCE", 0x20, screen_space);
-    list_box_down_button = FUN_08283("RESOURCE", 0x21, screen_space);
-    list_box_scroll_top_picture = FUN_08283("RESOURCE", 0x22, screen_space);
-    list_box_scroll_bottom_picture = FUN_08283("RESOURCE", 0x23, screen_space);
-    list_box_up_arrow_picture = FUN_08283("RESOURCE", 0x24, screen_space);
-    list_box_down_arrow_picture = FUN_08283("RESOURCE", 0x25, screen_space);
+    list_box_left_picture = Load_LBX_Entry_Into_Space("RESOURCE", 5, screen_space);
+    list_box_bottom_left_picture = Append_LBX_Entry_To_Space("RESOURCE", 6, screen_space);
+    list_box_top_picture = Append_LBX_Entry_To_Space("RESOURCE", 7, screen_space);
+    list_box_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 9, screen_space);
+    list_box_right_picture = Append_LBX_Entry_To_Space("RESOURCE", 8, screen_space);
+    list_box_bottom_right_picture = Append_LBX_Entry_To_Space("RESOURCE", 10, screen_space);
+    list_box_scroll_bar_picture = Append_LBX_Entry_To_Space("RESOURCE", 11, screen_space);
+    list_box_up_button = Append_LBX_Entry_To_Space("RESOURCE", 0x20, screen_space);
+    list_box_down_button = Append_LBX_Entry_To_Space("RESOURCE", 0x21, screen_space);
+    list_box_scroll_top_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x22, screen_space);
+    list_box_scroll_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x23, screen_space);
+    list_box_up_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x24, screen_space);
+    list_box_down_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x25, screen_space);
     for (i = 0; i < 5; i++) {
-        list_box_row_pictures[i] = FUN_08283("RESOURCE", i + 12, screen_space);
-        list_box_row_right_pictures[i] = FUN_08283("RESOURCE", 0x16, screen_space);
+        list_box_row_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 12, screen_space);
+        list_box_row_right_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", 0x16, screen_space);
     }
     for (i = 5; i < 10; i++) {
         list_box_row_pictures[i] = list_box_row_pictures[i - 5];
@@ -482,28 +482,28 @@ void far FUN_D05B4(int style, unsigned need)
     Far_Poke_Word(screen_space, 10, screen_space + 0x5DC < need ? 1 : 0x5DC);
     switch (style) {
     case 0:
-        notice_box_pictures[0] = FUN_08283("RESOURCE", 0x2E, screen_space);
-        notice_side_pictures[0] = FUN_08283("RESOURCE", 0x2F, screen_space);
-        notice_alt_side_pictures[0] = FUN_08283("RESOURCE", 0x30, screen_space);
+        notice_box_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 0x2E, screen_space);
+        notice_side_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 0x2F, screen_space);
+        notice_alt_side_pictures[0] = Append_LBX_Entry_To_Space("RESOURCE", 0x30, screen_space);
         break;
     case 1:
-        notice_box_pictures[1] = FUN_08283("RESOURCE", 0x2B, screen_space);
-        notice_side_pictures[1] = FUN_08283("RESOURCE", 0x2C, screen_space);
-        notice_alt_side_pictures[1] = FUN_08283("RESOURCE", 0x2D, screen_space);
+        notice_box_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 0x2B, screen_space);
+        notice_side_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 0x2C, screen_space);
+        notice_alt_side_pictures[1] = Append_LBX_Entry_To_Space("RESOURCE", 0x2D, screen_space);
         break;
     case 2:
-        notice_box_pictures[2] = FUN_08283("RESOURCE", 0x28, screen_space);
-        notice_side_pictures[2] = FUN_08283("RESOURCE", 0x29, screen_space);
-        notice_alt_side_pictures[2] = FUN_08283("RESOURCE", 0x2A, screen_space);
+        notice_box_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 0x28, screen_space);
+        notice_side_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 0x29, screen_space);
+        notice_alt_side_pictures[2] = Append_LBX_Entry_To_Space("RESOURCE", 0x2A, screen_space);
         break;
     case 3:
-        notice_box_pictures[3] = FUN_08283("RESOURCE", 0x38, screen_space);
-        notice_side_pictures[3] = FUN_08283("RESOURCE", 0x39, screen_space);
-        notice_alt_side_pictures[3] = FUN_08283("RESOURCE", 0x3A, screen_space);
+        notice_box_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 0x38, screen_space);
+        notice_side_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 0x39, screen_space);
+        notice_alt_side_pictures[3] = Append_LBX_Entry_To_Space("RESOURCE", 0x3A, screen_space);
         break;
     }
     for (i = 0; i < 5; i++)
-        notice_realm_pictures[i] = FUN_08283("RESOURCE", i + 0x33, screen_space);
+        notice_realm_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 0x33, screen_space);
 }
 /*
  * Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade

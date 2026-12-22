@@ -26,8 +26,8 @@ void far FUN_A1BD0(void)
     FUN_44927();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    hire_background = FUN_08283("HIRE", 2, screen_space);
-    merchant_button = FUN_08283("HIRE", 1, screen_space);
+    hire_background = Append_LBX_Entry_To_Space("HIRE", 2, screen_space);
+    merchant_button = Append_LBX_Entry_To_Space("HIRE", 1, screen_space);
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 1200);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 30);
 }
@@ -109,9 +109,9 @@ void far FUN_A1EB4(int n)
     Near_Allocate_Reset();
     Allocate_Unit_View_Buffers();
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x12F);
-    hire_background = FUN_08283("HIRE", 0, screen_space);
+    hire_background = Append_LBX_Entry_To_Space("HIRE", 0, screen_space);
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
-    g_C9E4 = FUN_08283("HIRE", 4, screen_space);
+    g_C9E4 = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
     hero_name = Near_Allocate_Next(13);
     if (i > 34)
         FUN_6A2D5(i, 1);

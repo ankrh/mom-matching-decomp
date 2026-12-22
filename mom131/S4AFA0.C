@@ -197,10 +197,10 @@ void far FUN_4B56E(void)
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
-    cities_screen_background_picture = FUN_08283("RELOAD", 0x15, screen_space);
-    cities_screen_ok_button_picture = FUN_08283("RELOAD", 0x16, screen_space);
-    cities_screen_up_arrow_picture = FUN_08283("ARMYLIST", 1, screen_space);
-    cities_screen_down_arrow_picture = FUN_08283("ARMYLIST", 2, screen_space);
+    cities_screen_background_picture = Append_LBX_Entry_To_Space("RELOAD", 0x15, screen_space);
+    cities_screen_ok_button_picture = Append_LBX_Entry_To_Space("RELOAD", 0x16, screen_space);
+    cities_screen_up_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 1, screen_space);
+    cities_screen_down_arrow_picture = Append_LBX_Entry_To_Space("ARMYLIST", 2, screen_space);
 }
 
 /*

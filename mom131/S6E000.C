@@ -161,7 +161,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_0F19E(3, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
-    i = FUN_08266("WIZLAB", 0x13, screen_space);
+    i = Load_LBX_Entry_Into_Space("WIZLAB", 0x13, screen_space);
     Draw_Picture(0, 0, i);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
@@ -193,17 +193,17 @@ int far FUN_6E3DC(int winner, int loser)
         }
         strcat(text_buf, ".");
     }
-    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[winner].portrait, screen_space);
-    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[loser].portrait, screen_space);
-    conquest_front_picture = FUN_08283("CONQUEST", 0xE, screen_space);
-    conquest_back_picture = FUN_08283("CONQUEST", 0xF, screen_space);
+    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[winner].portrait, screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[loser].portrait, screen_space);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xE, screen_space);
+    conquest_back_picture = Append_LBX_Entry_To_Space("CONQUEST", 0xF, screen_space);
     Open_EMM_Animation("CONQUEST", 0x11);
     if (background_music == 1) {
         i = 0x6D;
         if (winner == human_player) {
             i = 0x6E;
         }
-        h = FUN_08266("MUSIC", i, music_buf);
+        h = Load_LBX_Entry_Into_Space("MUSIC", i, music_buf);
         Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6E80F, 6);
@@ -372,11 +372,11 @@ int far FUN_6E9EA(void)
     y = 0x3C - (scene_frame - 1) * 10;
     Draw_Clipped_Picture(x + 0x64, y + 0x78, conquest_front_picture);
     Save_Back_Page_To_Page_2();
-    conquest_lab_picture = FUN_08266("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
-    conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
-    conquest_defeated_animation = FUN_08283("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, screen_space);
-    conquest_effect_animation = FUN_08283("CONQUEST", 0x10, screen_space);
-    conquest_front_picture = FUN_08283("CONQUEST", 0x20, screen_space);
+    conquest_lab_picture = Load_LBX_Entry_Into_Space("WIZLAB", wizard_records[conquest_defeated].portrait, screen_space);
+    conquest_conqueror_picture = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_conqueror].portrait + 0x21, screen_space);
+    conquest_defeated_animation = Append_LBX_Entry_To_Space("CONQUEST", wizard_records[conquest_defeated].portrait + 0x12, screen_space);
+    conquest_effect_animation = Append_LBX_Entry_To_Space("CONQUEST", 0x10, screen_space);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CONQUEST", 0x20, screen_space);
     if (sound_effects == 1) {
         switch (wizard_records[conquest_defeated].portrait) {
         case 2:
@@ -389,7 +389,7 @@ int far FUN_6E9EA(void)
             sound = 0x23;
             break;
         }
-        conquest_sound = FUN_08283("SOUNDFX", sound, screen_space);
+        conquest_sound = Append_LBX_Entry_To_Space("SOUNDFX", sound, screen_space);
     }
 }
 
@@ -525,7 +525,7 @@ void far FUN_6EE2F(int player)
     FUN_0F19E(5, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
-    pic = FUN_08266("WIN", 0, screen_space);
+    pic = Load_LBX_Entry_Into_Space("WIN", 0, screen_space);
     Draw_Picture(0, 0, pic);
     switch (wizard_records[player].portrait) {
     case 1:
@@ -549,16 +549,16 @@ void far FUN_6EE2F(int player)
         n = 0x11;
         break;
     }
-    pic = FUN_08266("WIN", n, screen_space);
+    pic = Load_LBX_Entry_Into_Space("WIN", n, screen_space);
     Draw_Picture(0x16, 0x8F, pic);
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
-    ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, screen_space);
-    win_overlay_picture = FUN_08266("WIN", 1, world_data_space);
+    ending_wizard_picture = Load_LBX_Entry_Into_Space("WIN", wizard_records[player].portrait + 3, screen_space);
+    win_overlay_picture = Load_LBX_Entry_Into_Space("WIN", 1, world_data_space);
     Open_EMM_Animation("WIN", 2);
     if (background_music == 1) {
         pic = 0x6D;
-        h = FUN_08266("MUSIC", pic, music_buf);
+        h = Load_LBX_Entry_Into_Space("MUSIC", pic, music_buf);
         Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6F0F9, 4);
@@ -652,11 +652,11 @@ void far FUN_6F208(int player)
     Apply_Palette();
     Set_Draw_To_Back_Page();
     defeat_frame_idx = 0;
-    ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);
+    ending_wizard_picture = Load_LBX_Entry_Into_Space("LOSE", wizard_records[player].portrait + 1, screen_space);
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
     Open_EMM_Animation("LOSE", 0);
     if (background_music == 1) {
-        h = FUN_08266("MUSIC", 0x6E, music_buf);
+        h = Load_LBX_Entry_Into_Space("MUSIC", 0x6E, music_buf);
         Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6F3F4, 4);
@@ -778,8 +778,8 @@ void far FUN_6F66A(int player)
     text_buf = Near_Allocate_First(100);
     strcpy(text_buf, wizard_records[player].name);
     strcat(text_buf, " begins casting the Spell Of Return.");
-    conquest_defeated_animation = FUN_08266("VORTEX", 0, screen_space);
-    conquest_front_picture = FUN_08283("CMBTFX", 0x1B, screen_space);
+    conquest_defeated_animation = Load_LBX_Entry_Into_Space("VORTEX", 0, screen_space);
+    conquest_front_picture = Append_LBX_Entry_To_Space("CMBTFX", 0x1B, screen_space);
     Set_Redraw_Routine(Draw_Spell_Of_Return_Frame, 6);
     scene_frame = 0;
     done = 0;

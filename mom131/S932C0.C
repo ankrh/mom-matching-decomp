@@ -29,8 +29,8 @@ void far FUN_932C0(register int mode)
     Open_EMM_Animation("book", 1);
     Mark_Space(screen_space);
     color = Allocate_Next_Space_Block(screen_space, 0x708);
-    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
-    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
+    realm_bar_segment_pictures[9] = Append_LBX_Entry_To_Space("scroll", 7, screen_space);
+    realm_bar_segment_pictures[8] = Append_LBX_Entry_To_Space("scroll", 8, screen_space);
     for (i = 0; i < 4; i++) {
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_2();
@@ -134,8 +134,8 @@ void far FUN_93854(void)
     Cycle_Palette_Color(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
     Mark_Space(screen_space);
     color = Allocate_Next_Space_Block(screen_space, 0x708);
-    realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
-    realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
+    realm_bar_segment_pictures[9] = Append_LBX_Entry_To_Space("scroll", 7, screen_space);
+    realm_bar_segment_pictures[8] = Append_LBX_Entry_To_Space("scroll", 8, screen_space);
     Restore_Back_Page_From_Page_2();
     if (spell_book_mode > 1) {
         if (cur_spell_book_page != 0)
@@ -180,17 +180,17 @@ void far FUN_93A35(void)
 {
     signed char value;
     value = wizard_records[0].primary_realm;
-    wizard_picture = FUN_08266("Wizlab", wizard_records[0].portrait, screen_space);
+    wizard_picture = Load_LBX_Entry_Into_Space("Wizlab", wizard_records[0].portrait, screen_space);
     Load_Picture_Base_Palette(wizard_picture);
-    g_C96E = FUN_08266("Wizlab", 19, screen_space);
+    g_C96E = Load_LBX_Entry_Into_Space("Wizlab", 19, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, g_C96E);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    g_C96E = FUN_08266("Wizlab", 20, screen_space);
-    familiar_picture = FUN_08283("Wizlab", value + 14, screen_space);
-    g_C96C = FUN_08283("Wizlab", 21, screen_space);
-    wizard_picture = FUN_08283("Wizlab", wizard_records[0].portrait, screen_space);
+    g_C96E = Load_LBX_Entry_Into_Space("Wizlab", 20, screen_space);
+    familiar_picture = Append_LBX_Entry_To_Space("Wizlab", value + 14, screen_space);
+    g_C96C = Append_LBX_Entry_To_Space("Wizlab", 21, screen_space);
+    wizard_picture = Append_LBX_Entry_To_Space("Wizlab", wizard_records[0].portrait, screen_space);
 }
 
 /*
@@ -220,7 +220,7 @@ int far FUN_93B00(int spell, int mode)
     if (spell_animations == 1) {
         if (background_music == 1) {
             Fade_Music_And_Stop_Sound();
-            spell_music = FUN_08266("music", 0x28, music_buf);
+            spell_music = Load_LBX_Entry_Into_Space("music", 0x28, music_buf);
             Play_Music_Or_Sound(spell_music);
         }
         Fade_Out_4_Steps();
@@ -252,7 +252,7 @@ int far FUN_93B00(int spell, int mode)
         Build_Remap_Table_Range(10, 11);
         Build_Remap_Table_Range(0, 0);
         Build_Overland_Spell_Book(2, 4);
-        spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
+        spell_book_screen_picture = Load_LBX_Entry_Into_Space("Scroll", 6, screen_space);
         Set_Draw_To_Back_Page();
         Draw_Picture(0, 0, spell_book_screen_picture);
         Save_Back_Page_To_Page_2();
@@ -303,7 +303,7 @@ int far FUN_93B00(int spell, int mode)
         Mark_Space(screen_space);
         work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x708);
         work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x145);
-        spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space("SPECFX", 0x31, screen_space);
         Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
         Create_Blank_Bitmap(0x81, 0x25, work_picture_buf1);
         cost = Calculate_Spell_Cost(0, cur_spell, 0);
@@ -379,7 +379,7 @@ int far FUN_93B00(int spell, int mode)
     } else {
         Reset_Space(screen_space);
         Reset_Screen_Space();
-        pic = FUN_08283("Spellscr", 0x3C, screen_space);
+        pic = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
         Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();
         FUN_44927();
@@ -498,7 +498,7 @@ void far FUN_946DC(void)
     Build_Overland_Spell_Book(2, 4);
     cur_spell_book_page = research_spell_book_page;
     spell_book_mode = 2;
-    spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
+    spell_book_screen_picture = Load_LBX_Entry_Into_Space("Scroll", 6, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
@@ -716,7 +716,7 @@ int far FUN_95103(void)
             done++;
     if (done == 0)
         return 0;
-    spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
+    spell_book_screen_picture = Load_LBX_Entry_Into_Space("Scroll", 6, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();

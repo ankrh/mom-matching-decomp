@@ -501,30 +501,30 @@ void far FUN_9D71C(void)
 
     flag = 0;
     if (combat_report_heading == 4) {
-        report_scroll_pic = FUN_08283("scroll", 11, screen_space);
+        report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 11, screen_space);
     } else if (combat_target_type == 1) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (combat_attacker == 0) {
-                report_scroll_pic = FUN_08283("scroll", 9, screen_space);
+                report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 9, screen_space);
                 flag = 1;
             } else {
-                report_scroll_pic = FUN_08283("scroll", 10, screen_space);
+                report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 10, screen_space);
             }
         } else {
             if (combat_attacker == 0) {
-                report_scroll_pic = FUN_08283("scroll", 10, screen_space);
+                report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 10, screen_space);
             } else {
-                report_scroll_pic = FUN_08283("scroll", 9, screen_space);
+                report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 9, screen_space);
             }
         }
     } else {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
-            report_scroll_pic = FUN_08283("scroll", 10, screen_space);
+            report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 10, screen_space);
         } else {
-            report_scroll_pic = FUN_08283("scroll", 11, screen_space);
+            report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 11, screen_space);
         }
     }
-    report_scroll_bottom_picture = FUN_08283("help", 1, screen_space);
+    report_scroll_bottom_picture = Append_LBX_Entry_To_Space("help", 1, screen_space);
     Set_Draw_To_Back_Page();
     report_view_height = Draw_Combat_Report_Text();
     report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;

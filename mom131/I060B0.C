@@ -209,7 +209,7 @@ void far main(void)
     FUN_0F19E(0, -1);
     Build_Remap_Tables();
     for (j = 0; j < 0x74; j++)
-        itemmake_item_pictures[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
+        itemmake_item_pictures[j] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", j);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x36d));
     FUN_I06594();
@@ -232,9 +232,9 @@ void far main(void)
 /* Loads entries 34, 35, and 36 of special2.LBX into globals. */
 void far FUN_I06559(void)
 {
-    spell_list_picture = ((int (far *)(char *, int))FUN_0824A)("special2.LBX", 34);
-    spell_list_prev_picture = ((int (far *)(char *, int))FUN_0824A)("special2.LBX", 35);
-    spell_list_next_picture = ((int (far *)(char *, int))FUN_0824A)("special2.LBX", 36);
+    spell_list_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 34);
+    spell_list_prev_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 35);
+    spell_list_next_picture = ((int (far *)(char *, int))Load_LBX_Entry)("special2.LBX", 36);
 }
 
 /* Allocates buffers and loads item power data and spell screen resources. */
@@ -249,24 +249,24 @@ void far FUN_I06594(void)
     selected_type_pictures = Near_Allocate_Next(0x14);
     embeddable_spells = Near_Allocate_Next(0x82);
     Load_LBX_Records_To_Buffer("ITEMPOW.LBX", 0, (char *)item_power_records, 0, 0x43, 0x1e);
-    temp = FUN_08266("SPELLSCR.LBX", 13, screen_space);
+    temp = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 13, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, temp);
     Apply_Palette();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    done_button_picture = FUN_08266("SPELLSCR.LBX", 24, screen_space);
+    done_button_picture = Load_LBX_Entry_Into_Space("SPELLSCR.LBX", 24, screen_space);
     for (i = 0; i < 10; i++)
-        type_pictures[i] = FUN_08283("SPELLSCR.LBX", i + 14, screen_space);
+        type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 14, screen_space);
     for (i = 0; i < 10; i++)
-        selected_type_pictures[i] = FUN_08283("SPELLSCR.LBX", i + 25, screen_space);
-    left_arrow_picture = FUN_08283("SPELLSCR.LBX", 35, screen_space);
-    right_arrow_picture = FUN_08283("SPELLSCR.LBX", 36, screen_space);
-    charges_picture = FUN_08283("SPELLSCR.LBX", 37, screen_space);
+        selected_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 25, screen_space);
+    left_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 35, screen_space);
+    right_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 36, screen_space);
+    charges_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 37, screen_space);
     for (i = 0; i < 4; i++)
-        charges_button_pictures[i] = FUN_08283("SPELLSCR.LBX", i + 38, screen_space);
-    up_arrow_picture = FUN_08283("SPELLSCR.LBX", 43, screen_space);
-    down_arrow_picture = FUN_08283("SPELLSCR.LBX", 44, screen_space);
+        charges_button_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR.LBX", i + 38, screen_space);
+    up_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 43, screen_space);
+    down_arrow_picture = Append_LBX_Entry_To_Space("SPELLSCR.LBX", 44, screen_space);
     item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
     spell_embedded = 0;
 }
@@ -1081,8 +1081,8 @@ void far Fade_In_4_Steps(void)
 /* Loads SOUNDFX.LBX entries 0 and 2 into globals. */
 void far FUN_I08E5D(void)
 {
-    warning_sound = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 0);
-    itemmake_button_click_sound = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 2);
+    warning_sound = ((int (far *)(char *, int))Load_LBX_Entry)("SOUNDFX.LBX", 0);
+    itemmake_button_click_sound = ((int (far *)(char *, int))Load_LBX_Entry)("SOUNDFX.LBX", 2);
 }
 
 /* Advances the item picture's glow, itemmake_item_glow_step, one frame every second call. */

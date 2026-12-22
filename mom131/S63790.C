@@ -644,14 +644,14 @@ void far FUN_64C83(void)
     Clear_Pictures_For_Diplomacy();
     Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
-    wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
-    wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
+    wizard_music_1 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
+    wizard_music_2 = Append_LBX_Entry_To_Space("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);
     unused = (wizard_records[0].relations[diplomacy_wizard] + 100) / 20;
     left_relation_images = Near_Allocate_First(22);
     right_relation_images = Near_Allocate_Next(22);
-    diplomacy_background = FUN_08266("DIPLOMAC", 0, screen_space);
-    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
+    diplomacy_background = Load_LBX_Entry_Into_Space("DIPLOMAC", 0, screen_space);
+    for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Picture(0, 0, diplomacy_background);
@@ -685,11 +685,11 @@ void far FUN_64E3C(void)
     ally_list = Near_Allocate_Next(20);
     left_relation_images = Near_Allocate_Next(22);
     right_relation_images = Near_Allocate_Next(22);
-    mood_portrait_picture = FUN_08266("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
-    portrait_frame_picture = FUN_08283("BACKGRND", 18, screen_space);
-    portrait_appear_image = FUN_08283("DIPLOMAC", mood, screen_space);
-    for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
-    for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
+    mood_portrait_picture = Load_LBX_Entry_Into_Space("MOODWIZ", wizard_records[diplomacy_wizard].portrait, screen_space);
+    portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
+    portrait_appear_image = Append_LBX_Entry_To_Space("DIPLOMAC", mood, screen_space);
+    for (i = 0; i < 11; i++) left_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 2, screen_space);
+    for (i = 0; i < 11; i++) right_relation_images[i] = Append_LBX_Entry_To_Space("DIPLOMAC", i + 13, screen_space);
 }
 
 /* Draws the two images beside the portrait that show the diplomacy wizard's Relations toward the
@@ -708,8 +708,8 @@ void far FUN_65006(void)
     int mood, image;
     register int i;
     mood = wizard_records[diplomacy_wizard].portrait + 38;
-    image = FUN_08266("DIPLOMAC", mood, screen_space);
-    portrait_frame_picture = FUN_08283("BACKGRND", 18, screen_space);
+    image = Load_LBX_Entry_Into_Space("DIPLOMAC", mood, screen_space);
+    portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 18, screen_space);
     Mark_Time();
     Wait_Ticks_After_Mark(6);
     for (i = 0; i < 5; i++) {

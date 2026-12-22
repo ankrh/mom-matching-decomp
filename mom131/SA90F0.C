@@ -60,7 +60,7 @@ void far FUN_A90F0(int c, int d)
                     }
                     combat_wide_enchantments[i + k] = 0;
                     Mark_Space(screen_space);
-                    pic = FUN_08283(specfx_caps_lbx, 0x34, screen_space);
+                    pic = Append_LBX_Entry_To_Space(specfx_caps_lbx, 0x34, screen_space);
                     if (count < 5) {
                         if (count < 4) {
                             Far_String_Copy(message_buffer, 0, &spell_data[spell]);
@@ -111,7 +111,7 @@ void far FUN_A90F0(int c, int d)
             if (Roll_Die(250) <= chance) {
                 p[k] = 0;
                 Mark_Space(screen_space);
-                pic = FUN_08283(specfx_lbx, 0x34, screen_space);
+                pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x34, screen_space);
                 if (spell == 0x57) {
                     combat_map->wall_of_fire = 0;
                 }
@@ -249,7 +249,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             }
                             if (*count < 5) {
                                 Mark_Space(screen_space);
-                                pic = FUN_08283(specfx_lbx, 0x33, screen_space);
+                                pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
                                 if (*count < 4) {
                                     Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
@@ -278,7 +278,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         chance = 250L * d / chance;
                         if (Roll_Die(250) <= chance) {
                             Mark_Space(screen_space);
-                            pic = FUN_08283(specfx_lbx, 0x33, screen_space);
+                            pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
                             battle_units[u].combat_enchantments = battle_units[u].combat_enchantments ^ mask;
                             if (j == 24) {
                                 unit_list[battle_units[u].unit_idx].level = Calc_Unit_Level(battle_units[u].unit_idx);
@@ -307,7 +307,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 chance = 250L * d / chance;
                 if (Roll_Die(250) <= chance) {
                     Mark_Space(screen_space);
-                    pic = FUN_08283(specfx_lbx, 0x33, screen_space);
+                    pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
                     if (*count < 5) {
                         if (*count < 4) {
@@ -333,7 +333,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     } else {
                         battle_units[u].owner = combat_attacker;
                     }
-                    pic = FUN_08283(specfx_lbx, 0x33, screen_space);
+                    pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
                     if (*count < 5) {
                         if (*count < 4) {
@@ -362,7 +362,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             battle_units[u].web_hit_points = 0;
                         }
                         Mark_Space(screen_space);
-                        pic = FUN_08283(specfx_lbx, 0x33, screen_space);
+                        pic = Append_LBX_Entry_To_Space(specfx_lbx, 0x33, screen_space);
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {

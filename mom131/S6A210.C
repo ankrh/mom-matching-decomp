@@ -46,7 +46,7 @@ void far FUN_6A2D5(int p1, int p2)
     strcat(name, number);
     strcat(name, ".LBX");
     item = (index % 15) * 8 + 2;
-    unit_figure_picture = FUN_08283(name, item, screen_space);
+    unit_figure_picture = Append_LBX_Entry_To_Space(name, item, screen_space);
 }
 
 /* Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities,

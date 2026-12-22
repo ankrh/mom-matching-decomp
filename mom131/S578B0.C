@@ -261,14 +261,14 @@ void far FUN_58266(void)
         hero_item_slot_fields[i] = Near_Allocate_Next(6);
     hero_portrait_fields = Near_Allocate_Next(12);
     hero_items_picture_buf = Allocate_First_Space_Block(screen_space, 30);
-    hero_items_background_picture = FUN_08283("ARMYLIST", 5, screen_space);
-    hero_items_row_picture = FUN_08283("ARMYLIST", 6, screen_space);
-    hero_alchemy_button_picture = FUN_08283("ARMYLIST", 7, screen_space);
-    hero_items_ok_button_picture = FUN_08283("ARMYLIST", 8, screen_space);
+    hero_items_background_picture = Append_LBX_Entry_To_Space("ARMYLIST", 5, screen_space);
+    hero_items_row_picture = Append_LBX_Entry_To_Space("ARMYLIST", 6, screen_space);
+    hero_alchemy_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 7, screen_space);
+    hero_items_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
         hero = wizard_records[human_player].heroes[i].unit_idx;
         if (hero > -1 && unit_list[hero].owner != -1)
-            hero_portrait_pictures[i] = FUN_08283("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
     }
 }
 

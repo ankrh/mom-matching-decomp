@@ -479,7 +479,7 @@ int far FUN_ACA3D(register int a)
         if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, z) != 0)) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            hdl = FUN_08283("soundfx", 0x6A, screen_space);
+            hdl = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
             FUN_B1D29(0x84);
             spell_animation = Allocate_Next_Space_Block(screen_space, 0x1E);
             h = Allocate_Next_Space_Block(screen_space, 0x1E);

@@ -261,7 +261,7 @@ int far Rate_Combat_Odds(int player)
     return odds;
 }
 /*
- * Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
+ * Returns Append_LBX_Entry_To_Space of the unit_types f_22 / 16 of a battle_units record's unit_list type
  * ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
  */
 int far FUN_9EC30(int unit)
@@ -270,16 +270,16 @@ int far FUN_9EC30(int unit)
 
     result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds / 16;
     if (result == 0) {
-        result = FUN_08283("soundfx", 0x6A, world_data_space);
+        result = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
     } else if (result == 13) {
-        result = FUN_08283("newsound", 0, world_data_space);
+        result = Append_LBX_Entry_To_Space("newsound", 0, world_data_space);
     } else {
-        result = FUN_08283("soundfx", result, world_data_space);
+        result = Append_LBX_Entry_To_Space("soundfx", result, world_data_space);
     }
     return result;
 }
 /*
- * Returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
+ * Returns Append_LBX_Entry_To_Space of the unit_types f_22 & 0xF of a battle_units record's unit_list type
  * ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
  */
 int far FUN_9ECB2(int unit)
@@ -288,14 +288,14 @@ int far FUN_9ECB2(int unit)
 
     result = unit_types[unit_list[battle_units[unit].unit_idx].unit_type].sounds & 0xF;
     if (result == 8) {
-        result = FUN_08283("soundfx", 0x6A, world_data_space);
+        result = Append_LBX_Entry_To_Space("soundfx", 0x6A, world_data_space);
     } else {
-        result = FUN_08283("cmbtsnd", result, world_data_space);
+        result = Append_LBX_Entry_To_Space("cmbtsnd", result, world_data_space);
     }
     return result;
 }
 /*
- * If sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
+ * If sound_effects is 1, sets spell_sound to Append_LBX_Entry_To_Space of "SOUNDFX" (spell_data field 0x1E >= 0)
  * or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
  */
 void far FUN_9ED16(int wizard)
@@ -304,9 +304,9 @@ void far FUN_9ED16(int wizard)
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         if (spell_data[wizard].sound > -1) {
-            spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, world_data_space);
+            spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", spell_data[wizard].sound, world_data_space);
         } else {
-            spell_sound = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), world_data_space);
+            spell_sound = Append_LBX_Entry_To_Space("NEWSOUND", abs(spell_data[wizard].sound), world_data_space);
         }
         Undo_Space_To_Mark(world_data_space);
     } else {
@@ -731,10 +731,10 @@ int far FUN_9FACE(char *msg)
     Save_Text_Background_Colors();
     Set_Font_Colors(0, message_text_colors);
     Save_Screen_Space_To_EMM();
-    confirm_box_picture = FUN_08266("RESOURCE", 0, screen_space);
-    confirm_box_bottom_picture = FUN_08283("RESOURCE", 1, screen_space);
-    confirm_yes_button = FUN_08283("compix", 0x51, screen_space);
-    confirm_no_button = FUN_08283("compix", 0x52, screen_space);
+    confirm_box_picture = Load_LBX_Entry_Into_Space("RESOURCE", 0, screen_space);
+    confirm_box_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 1, screen_space);
+    confirm_yes_button = Append_LBX_Entry_To_Space("compix", 0x51, screen_space);
+    confirm_no_button = Append_LBX_Entry_To_Space("compix", 0x52, screen_space);
     Copy_Shown_Page_To_Back_Page();
     message_box_text = msg;
     Set_Font(4, 4, 15);

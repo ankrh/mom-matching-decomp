@@ -410,7 +410,7 @@ void far FUN_B16CC(void)
 /*
  * Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
  * target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
- * FUN_D0CC4 and a picture loaded by FUN_08283.
+ * FUN_D0CC4 and a picture loaded by Append_LBX_Entry_To_Space.
  */
 int far FUN_B16E5(int caster, int target, int spell, char *name)
 {
@@ -428,8 +428,8 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
     Mark_Space(screen_space);
-    pic = FUN_08283("Specfx", 0x32, screen_space);
-    spell_music = FUN_08283("MUSIC", 0x11, screen_space);
+    pic = Append_LBX_Entry_To_Space("Specfx", 0x32, screen_space);
+    spell_music = Append_LBX_Entry_To_Space("MUSIC", 0x11, screen_space);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     if (target == 0) {
@@ -470,27 +470,27 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 }
 
 /*
- * Loads into spell_music with FUN_08266 picture `base` of "MUSIC", offset by spell `spell`'s f_17
+ * Loads into spell_music with Load_LBX_Entry_Into_Space picture `base` of "MUSIC", offset by spell `spell`'s f_17
  * (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
  */
 void far FUN_B1904(int spell, int base)
 {
     if (spell_data[spell].realm == 3)
-        spell_music = FUN_08266("MUSIC", base + 3, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 3, music_buf);
     else if (spell_data[spell].realm == 2)
-        spell_music = FUN_08266("MUSIC", base + 1, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 1, music_buf);
     else if (spell_data[spell].realm == 1)
-        spell_music = FUN_08266("MUSIC", base + 5, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 5, music_buf);
     else if (spell_data[spell].realm == 4)
-        spell_music = FUN_08266("MUSIC", base + 2, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 2, music_buf);
     else if (spell_data[spell].realm == 0)
-        spell_music = FUN_08266("MUSIC", base + 4, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 4, music_buf);
     else
-        spell_music = FUN_08266("MUSIC", base, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base, music_buf);
 }
 
 /*
- * Loads into spell_animation with FUN_08283 the animation for spell `spell` (a fixed picture per
+ * Loads into spell_animation with Append_LBX_Entry_To_Space the animation for spell `spell` (a fixed picture per
  * spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
  */
 int far FUN_B1A03(int spell)
@@ -500,58 +500,58 @@ int far FUN_B1A03(int spell)
     Allocate_Next_Space_Block(screen_space, 0x3F2);
     big = 0;
     switch (spell) {
-    case 0x60: spell_animation = FUN_08283("cmbtfx", 0x17, screen_space); break;
-    case 0x69: spell_animation = FUN_08283("cmbtfx", 0x19, screen_space); break;
-    case 0x6D: spell_animation = FUN_08283("cmbtfx", 0x21, screen_space); break;
-    case 0x53: spell_animation = FUN_08283("cmbtfx", 0, screen_space); break;
-    case 0x52: spell_animation = FUN_08283("cmbtfx", 1, screen_space); break;
-    case 0x51: spell_animation = FUN_08283("cmbtfx", 2, screen_space); break;
-    case 0x65: spell_animation = FUN_08283("cmbtfx", 3, screen_space); break;
-    case 0x70: spell_animation = FUN_08283("cmbtfx", 4, screen_space); break;
-    case 0x68: spell_animation = FUN_08283("cmbtfx", 5, screen_space); break;
-    case 0xA7: spell_animation = FUN_08283("cmbtfx", 6, screen_space); break;
-    case 0xAC: spell_animation = FUN_08283("cmbtfx", 8, screen_space); break;
-    case 0x7A: spell_animation = FUN_08283("cmbtfx", 9, screen_space); break;
-    case 0x86: spell_animation = FUN_08283("cmbtfx", 10, screen_space); break;
-    case 0x0D: spell_animation = FUN_08283("cmbtfx", 11, screen_space); break;
-    case 0x16: spell_animation = FUN_08283("cmbtfx", 12, screen_space); break;
-    case 0x05: spell_animation = FUN_08283("cmbtfx", 13, screen_space); break;
-    case 0x01: spell_animation = FUN_08283("cmbtfx", 14, screen_space); big = 1; break;
-    case 0x0B: spell_animation = FUN_08283("cmbtfx", 15, screen_space); break;
-    case 0x32: spell_animation = FUN_08283("cmbtfx", 16, screen_space); break;
-    case 0x35: spell_animation = FUN_08283("cmbtfx", 17, screen_space); break;
-    case 0x40: spell_animation = FUN_08283("cmbtfx", 19, screen_space); break;
-    case 0x2E: spell_animation = FUN_08283("cmbtfx", 20, screen_space); break;
-    case 0x43: spell_animation = FUN_08283("cmbtfx", 21, screen_space); break;
+    case 0x60: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x17, screen_space); break;
+    case 0x69: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x19, screen_space); break;
+    case 0x6D: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x21, screen_space); break;
+    case 0x53: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0, screen_space); break;
+    case 0x52: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 1, screen_space); break;
+    case 0x51: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 2, screen_space); break;
+    case 0x65: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 3, screen_space); break;
+    case 0x70: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 4, screen_space); break;
+    case 0x68: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 5, screen_space); break;
+    case 0xA7: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 6, screen_space); break;
+    case 0xAC: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 8, screen_space); break;
+    case 0x7A: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 9, screen_space); break;
+    case 0x86: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 10, screen_space); break;
+    case 0x0D: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 11, screen_space); break;
+    case 0x16: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 12, screen_space); break;
+    case 0x05: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 13, screen_space); break;
+    case 0x01: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 14, screen_space); big = 1; break;
+    case 0x0B: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 15, screen_space); break;
+    case 0x32: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 16, screen_space); break;
+    case 0x35: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 17, screen_space); break;
+    case 0x40: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 19, screen_space); break;
+    case 0x2E: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 20, screen_space); break;
+    case 0x43: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 21, screen_space); break;
     case 0x2A:
-    case 0xCA: spell_animation = FUN_08283("cmbtfx", 0x1A, screen_space); break;
-    case 0x0F: spell_animation = FUN_08283("specfx", 8, screen_space); break;
-    case 0x44: spell_animation = FUN_08283("specfx", 0x35, screen_space); break;
-    case 0x34: spell_animation = FUN_08283("specfx", 9, screen_space); break;
-    case 0x3A: spell_animation = FUN_08283("specfx", 0x28, screen_space); break;
-    case 0x3D: spell_animation = FUN_08283("specfx", 0x2F, screen_space); break;
-    case 0x4C: spell_animation = FUN_08283("specfx", 0x2C, screen_space); break;
-    case 0x55: spell_animation = FUN_08283("specfx", 7, screen_space); break;
-    case 0xBA: spell_animation = FUN_08283("specfx", 13, screen_space); break;
-    case 0x62: spell_animation = FUN_08283("SPECFX", 11, screen_space); break;
-    case 0x77: spell_animation = FUN_08283("specfx", 12, screen_space); break;
-    case 0xB1: spell_animation = FUN_08283("specfx", 0x2B, screen_space); break;
+    case 0xCA: spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x1A, screen_space); break;
+    case 0x0F: spell_animation = Append_LBX_Entry_To_Space("specfx", 8, screen_space); break;
+    case 0x44: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x35, screen_space); break;
+    case 0x34: spell_animation = Append_LBX_Entry_To_Space("specfx", 9, screen_space); break;
+    case 0x3A: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x28, screen_space); break;
+    case 0x3D: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2F, screen_space); break;
+    case 0x4C: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2C, screen_space); break;
+    case 0x55: spell_animation = Append_LBX_Entry_To_Space("specfx", 7, screen_space); break;
+    case 0xBA: spell_animation = Append_LBX_Entry_To_Space("specfx", 13, screen_space); break;
+    case 0x62: spell_animation = Append_LBX_Entry_To_Space("SPECFX", 11, screen_space); break;
+    case 0x77: spell_animation = Append_LBX_Entry_To_Space("specfx", 12, screen_space); break;
+    case 0xB1: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2B, screen_space); break;
     case 0xBB:
     case 0xC0:
-    case 0xC2: big = 1; spell_animation = FUN_08283("specfx", 14, screen_space); break;
-    case 0xAB: spell_animation = FUN_08283("specfx", 0x2A, screen_space); break;
-    case 0xBF: spell_animation = FUN_08283("specfx", 0x29, screen_space); break;
-    case 0xCC: spell_animation = FUN_08283("specfx", 9, screen_space); break;
-    case 0xD2: spell_animation = FUN_08283("specfx", 0x30, screen_space); break;
-    case 0x6B: spell_animation = FUN_08283("specfx", 6, screen_space); break;
-    case 0x19: spell_animation = FUN_08283("specfx", 10, screen_space); break;
-    case 0x23: spell_animation = FUN_08283("CMBTFX", 0x18, screen_space); break;
+    case 0xC2: big = 1; spell_animation = Append_LBX_Entry_To_Space("specfx", 14, screen_space); break;
+    case 0xAB: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x2A, screen_space); break;
+    case 0xBF: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x29, screen_space); break;
+    case 0xCC: spell_animation = Append_LBX_Entry_To_Space("specfx", 9, screen_space); break;
+    case 0xD2: spell_animation = Append_LBX_Entry_To_Space("specfx", 0x30, screen_space); break;
+    case 0x6B: spell_animation = Append_LBX_Entry_To_Space("specfx", 6, screen_space); break;
+    case 0x19: spell_animation = Append_LBX_Entry_To_Space("specfx", 10, screen_space); break;
+    case 0x23: spell_animation = Append_LBX_Entry_To_Space("CMBTFX", 0x18, screen_space); break;
     default:
         if ((spell_data[spell].type == 0 && spell != 0x2B) || spell == 0x89 || spell == 0xC3) {
-            spell_animation = FUN_08283("cmbtfx", 0x16, screen_space);
+            spell_animation = Append_LBX_Entry_To_Space("cmbtfx", 0x16, screen_space);
             big = 0;
         } else {
-            spell_animation = FUN_08283("specfx", spell_data[spell].realm, screen_space);
+            spell_animation = Append_LBX_Entry_To_Space("specfx", spell_data[spell].realm, screen_space);
             big = 1;
         }
         break;
@@ -560,16 +560,16 @@ int far FUN_B1A03(int spell)
 }
 
 /*
- * When sound_effects is 1, loads into spell_sound with FUN_08283 spell `spell`'s f_1E picture
+ * When sound_effects is 1, loads into spell_sound with Append_LBX_Entry_To_Space spell `spell`'s f_1E picture
  * (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
  */
 void far FUN_B1D29(int spell)
 {
     if (sound_effects == 1) {
         if (spell_data[spell].sound > -1)
-            spell_sound = FUN_08283("SOUNDFX", spell_data[spell].sound, screen_space);
+            spell_sound = Append_LBX_Entry_To_Space("SOUNDFX", spell_data[spell].sound, screen_space);
         else
-            spell_sound = FUN_08283("NEWSOUND", abs(spell_data[spell].sound), screen_space);
+            spell_sound = Append_LBX_Entry_To_Space("NEWSOUND", abs(spell_data[spell].sound), screen_space);
     } else {
         spell_sound = -1;
     }
@@ -592,7 +592,7 @@ void far FUN_B1D9F(int x, int y, int z)
 
     sx = x;
     sy = y;
-    pic = FUN_08283("soundfx", 0x6A, screen_space);
+    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
     frames = Get_Picture_Frame_Count(spell_animation);
     if (frames < 12)
         frames = 12;

@@ -15,8 +15,8 @@ int raise_background_picture;
  */
 void far FUN_B8A10(int p1)
 {
-    background_picture = FUN_08266("spellose", 0x1C, screen_space);
-    familiar_picture = FUN_08283("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
+    background_picture = Load_LBX_Entry_Into_Space("spellose", 0x1C, screen_space);
+    familiar_picture = Append_LBX_Entry_To_Space("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
     Load_Picture_Base_Palette(background_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -24,9 +24,9 @@ void far FUN_B8A10(int p1)
     Save_Back_Page_To_Page_2();
     strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
     strcat(message_buffer, " has cast the");
-    g_CA5A = FUN_08266("spellose", 0x1D, screen_space);
-    losing_wizard_animation = FUN_08283("spellose", p1, screen_space);
-    wizard_picture = FUN_08283("spellose", p1 + 0xE, screen_space);
+    g_CA5A = Load_LBX_Entry_Into_Space("spellose", 0x1D, screen_space);
+    losing_wizard_animation = Append_LBX_Entry_To_Space("spellose", p1, screen_space);
+    wizard_picture = Append_LBX_Entry_To_Space("spellose", p1 + 0xE, screen_space);
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x384);
 }
 
@@ -104,7 +104,7 @@ void far FUN_B8F98(void)
 {
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
-    spell_music = FUN_08266("music", 0x6F, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 0x6F, music_buf);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Fade_Out_4_Steps();
@@ -169,7 +169,7 @@ void far FUN_B9123(int p1)
     Fade_Music_And_Stop_Sound();
     strcpy(message_buffer, wizard_records[p1].name);
     strcat(message_buffer, " has started casting the");
-    spell_music = FUN_08266("music", 0xC, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Open_EMM_Animation("spellscr", 0x43);
     g_CA2C = 0x43;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -219,13 +219,13 @@ void far FUN_B9123(int p1)
 void far FUN_B931A(void)
 {
     Set_Draw_To_Back_Page();
-    wizlab_background = FUN_08266("wizlab", 0x13, screen_space);
+    wizlab_background = Load_LBX_Entry_Into_Space("wizlab", 0x13, screen_space);
     Draw_Picture(0, 0, wizlab_background);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    g_C96C = FUN_08266("splmastr", 0x1D, screen_space);
-    casting_wizard_picture = FUN_08266("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, world_data_space);
-    mastery_transition_animation = FUN_08283("splmastr", 0x1C, world_data_space);
+    g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1D, screen_space);
+    casting_wizard_picture = Load_LBX_Entry_Into_Space("splmastr", wizard_records[spell_of_mastery_wizard].portrait + 0xE, world_data_space);
+    mastery_transition_animation = Append_LBX_Entry_To_Space("splmastr", 0x1C, world_data_space);
 }
 
 /*
@@ -274,7 +274,7 @@ void far FUN_B94AC(int p1)
     animation_frame = 0;
     spell_of_mastery_wizard = p1;
     Fade_Music_And_Stop_Sound();
-    spell_music = FUN_08266("music", 0xC, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
     FUN_B931A();
@@ -305,10 +305,10 @@ void far FUN_B94AC(int p1)
         if (end - 6 == animation_frame) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            g_C96C = FUN_08266("splmastr", 0x1F, screen_space);
+            g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1F, screen_space);
         }
         if (animation_frame == 7)
-            g_C96C = FUN_08266("splmastr", 0x1E, screen_space);
+            g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1E, screen_space);
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B93AB();
@@ -336,16 +336,16 @@ void far FUN_B970E(int p1)
 {
     register int i = p1;
     Mark_Space(screen_space);
-    raise_background_picture = FUN_08283("cmbtfx", 0x1B, screen_space);
-    g_CA62 = FUN_08283("cmbtfx", 0x1D, screen_space);
-    g_CA60 = FUN_08283("cmbtfx", 0x1E, screen_space);
-    g_CA5E = FUN_08283("cmbtfx", 0x1F, screen_space);
+    raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1B, screen_space);
+    g_CA62 = Append_LBX_Entry_To_Space("cmbtfx", 0x1D, screen_space);
+    g_CA60 = Append_LBX_Entry_To_Space("cmbtfx", 0x1E, screen_space);
+    g_CA5E = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
     if (i > 10)
-        raised_unit_picture = FUN_08283("Monster", i - spell_data[201].f_20.w, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", i - spell_data[201].f_20.w, screen_space);
     else if (i == 10)
-        raised_unit_picture = FUN_08283("Monster", 0x2E, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2E, screen_space);
     else
-        raised_unit_picture = FUN_08283("Monster", 0x2F, screen_space);
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2F, screen_space);
 }
 
 /*

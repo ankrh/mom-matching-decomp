@@ -45,26 +45,26 @@ void far FUN_8B3D0(void)
     chosen_item_type_pictures = Near_Allocate_Next(0x14);
     known_embeddable_spells = Near_Allocate_Next(0x78);
     Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
-    entry = FUN_08266("SPELLSCR", 0xD, screen_space);
+    entry = Load_LBX_Entry_Into_Space("SPELLSCR", 0xD, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, entry);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    item_done_button_picture = FUN_08266("SPELLSCR", 0x18, screen_space);
+    item_done_button_picture = Load_LBX_Entry_Into_Space("SPELLSCR", 0x18, screen_space);
     for (i = 0; i < 0x10; i++) {
         item_name_field_colors[i] = i % 4 + 0xB1;
     }
     for (i = 0; i < 10; i++) {
-        item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0xE, screen_space);
+        item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0xE, screen_space);
     }
     for (i = 0; i < 10; i++) {
-        chosen_item_type_pictures[i] = FUN_08283("SPELLSCR", i + 0x19, screen_space);
+        chosen_item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0x19, screen_space);
     }
-    g_CA42 = FUN_08283("SPELLSCR", 0x23, screen_space);
-    g_CA40 = FUN_08283("SPELLSCR", 0x24, screen_space);
-    charges_label_picture = FUN_08283("SPELLSCR", 0x25, screen_space);
+    g_CA42 = Append_LBX_Entry_To_Space("SPELLSCR", 0x23, screen_space);
+    g_CA40 = Append_LBX_Entry_To_Space("SPELLSCR", 0x24, screen_space);
+    charges_label_picture = Append_LBX_Entry_To_Space("SPELLSCR", 0x25, screen_space);
     for (i = 0; i < 4; i++) {
-        charges_choice_pictures[i] = FUN_08283("SPELLSCR", i + 0x26, screen_space);
+        charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0x26, screen_space);
     }
     item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 0x1E);
     item_spell_embedded = 0;

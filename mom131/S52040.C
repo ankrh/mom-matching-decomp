@@ -36,7 +36,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (unit_list[unit].unit_type > 0x22)
         FUN_6A2D5(unit, 0);
     else
-        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
     FUN_5219F(x, y, a, b, c, d, mode, unit);
     Undo_Space_To_Mark(screen_space);
@@ -58,7 +58,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     if (unit_list[i].unit_type > 0x22)
         FUN_6A2D5(i, 0);
     else
-        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
     FUN_5219F(x, y, a, b, c, d, mode, i);
     Undo_Space_To_Mark(screen_space);
     FUN_3A631();
@@ -160,7 +160,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
-                        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;
@@ -194,7 +194,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
-                        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
+                        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     Load_Battle_Unit(unit_view_unit, battle_unit);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
@@ -997,7 +997,7 @@ void far FUN_5458B(int unit, int count)
     if (unit_list[i].hero_idx != -1) {
         unit_view_is_hero = 1;
         first_shown_ability = 4;
-        hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
+        hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
     }
     if (unit_view_is_hero == 1 && num_abilities > 4)
         abilities_scroll = 1;

@@ -65,8 +65,8 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     register int i;
 
     count = 0;
-    pic1 = FUN_08283("SpEcFx", 0x33, screen_space);
-    pic2 = FUN_08283("SpEcFx", 0x34, screen_space);
+    pic1 = Append_LBX_Entry_To_Space("SpEcFx", 0x33, screen_space);
+    pic2 = Append_LBX_Entry_To_Space("SpEcFx", 0x34, screen_space);
     spells[0] = 0x63;
     spells[1] = 0x2c;
     spells[2] = 0xb3;

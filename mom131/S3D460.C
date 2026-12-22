@@ -58,7 +58,7 @@ void far FUN_3D460(void)
             i++;
         }
     }
-    city_view_background_picture = FUN_08266("RELOAD", 0x1A, screen_space);
+    city_view_background_picture = Load_LBX_Entry_Into_Space("RELOAD", 0x1A, screen_space);
     Fill_City_Spell_List();
     Update_City_Economy(cur_city);
     hovered_city_control = -1;
@@ -1453,8 +1453,8 @@ void far FUN_4065A(int page)
     for (i = 0; i < 0xF; i++) {
         breakdown_labels[i] = Near_Allocate_Next(50);
     }
-    breakdown_top_picture = FUN_08266("HELP", 0, screen_space);
-    breakdown_bottom_picture = FUN_08283("HELP", 1, screen_space);
+    breakdown_top_picture = Load_LBX_Entry_Into_Space("HELP", 0, screen_space);
+    breakdown_bottom_picture = Append_LBX_Entry_To_Space("HELP", 1, screen_space);
     Clear_Controls();
     Clear_Help_Regions();
     Disable_Redraw_Routine();

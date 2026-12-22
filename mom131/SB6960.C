@@ -61,8 +61,8 @@ void far FUN_B6960(int a, int b)
     }
     pic = pic + 46;
     Mark_Space(screen_space);
-    summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, screen_space);
-    handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
+    summon_background_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 9, screen_space);
+    handle = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, pic, screen_space);
     Load_Picture_Base_Palette(handle);
     Set_Draw_To_Back_Page();
     FUN_44927();
@@ -70,23 +70,23 @@ void far FUN_B6960(int a, int b)
     Save_Back_Page_To_Page_2();
     Undo_Space_To_Mark(screen_space);
     Mark_Space(screen_space);
-    summon_back_picture = FUN_08283(spellscr_capitalized_lbx, 10, screen_space);
-    summon_front_picture = FUN_08283(spellscr_capitalized_lbx, 11, screen_space);
+    summon_back_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 10, screen_space);
+    summon_front_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 11, screen_space);
     if (a > 0) {
-        summoned_picture = FUN_08283(monster_lbx, a - spell_data[201].f_20.w, screen_space);
+        summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, a - spell_data[201].f_20.w, screen_space);
     } else {
         if (a == -1) {
-            summoned_picture = FUN_08283(monster_lbx, 46, screen_space);
+            summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 46, screen_space);
         }
         if (a == -2 || a == -20) {
-            summoned_picture = FUN_08283(monster_lbx, 45, screen_space);
+            summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 45, screen_space);
         }
         if (a == -3 || a == -30) {
-            summoned_picture = FUN_08283(monster_lbx, 44, screen_space);
+            summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 44, screen_space);
         }
     }
-    casting_wizard_picture = FUN_08283(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
-    handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
+    casting_wizard_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
+    handle = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, pic, screen_space);
     Load_Picture_Base_Palette(handle);
     Apply_Palette();
 }
@@ -141,7 +141,7 @@ void far FUN_B6C92(int a, int b, int c)
     int limit;
 
     Fade_Music_And_Stop_Sound();
-    spell_music = FUN_08266(music_lbx,b + 13, music_buf);
+    spell_music = Load_LBX_Entry_Into_Space(music_lbx,b + 13, music_buf);
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
@@ -191,7 +191,7 @@ void far FUN_B6DD9(int a, int b)
     char name[26];
 
     Copy_Shown_Page_To_Back_Page();
-    city_spell_view_picture = FUN_08266(spellscr_lower_lbx, 73, screen_space);
+    city_spell_view_picture = Load_LBX_Entry_Into_Space(spellscr_lower_lbx, 73, screen_space);
     Set_Draw_To_Back_Page();
     Draw_Picture(53, 38, city_spell_view_picture);
     Set_Text_Shadow_Color(17);
@@ -424,8 +424,8 @@ void far FUN_B753F(int a, int b)
     register int unit;
 
     unit = a;
-    casting_wizard_mood_picture = FUN_08283(moodwiz_lbx, wizard_records[b].portrait, screen_space);
-    portrait_frame_picture = FUN_08283(backgrnd_lbx, 18, screen_space);
+    casting_wizard_mood_picture = Append_LBX_Entry_To_Space(moodwiz_lbx, wizard_records[b].portrait, screen_space);
+    portrait_frame_picture = Append_LBX_Entry_To_Space(backgrnd_lbx, 18, screen_space);
     if (unit == 199) {
         pic = 23;
     } else if (unit == 75) {
@@ -438,19 +438,19 @@ void far FUN_B753F(int a, int b)
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x302);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x302);
     if (g_CA12 == 20 || spell_animations == 0) {
-        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, pic + 15, screen_space);
+        g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 54, screen_space);
         Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 == 30) {
-        spell_animation = FUN_08283(specfx_capitalized_lbx, pic + 15, screen_space);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, pic + 15, screen_space);
+        g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 55, screen_space);
         Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 < 10) {
-        background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 54, screen_space);
+        background_picture = Append_LBX_Entry_To_Space(diplomac_lbx, 1, screen_space);
+        g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 54, screen_space);
     } else if (g_CA12 < 20) {
-        background_picture = FUN_08283(diplomac_lbx, 1, screen_space);
-        g_CA28 = FUN_08283(specfx_capitalized_lbx, 55, screen_space);
+        background_picture = Append_LBX_Entry_To_Space(diplomac_lbx, 1, screen_space);
+        g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 55, screen_space);
         Reset_Picture_Frame(g_CA28);
     }
 }
@@ -543,9 +543,9 @@ void far FUN_B79D0(int a, int b)
         pic = spell_data[b].f_20.w;
     }
     if (pic > 21) {
-        spell_music = FUN_08266(music_lbx, 40, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space(music_lbx, 40, music_buf);
     } else {
-        spell_music = FUN_08266(music_lbx, pic + 19, music_buf);
+        spell_music = Load_LBX_Entry_Into_Space(music_lbx, pic + 19, music_buf);
     }
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
@@ -613,15 +613,15 @@ void far FUN_B7BA5(int a)
     y = 20;
     Reset_Screen_Space();
     if (a != 0x3a) {
-        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0, screen_space);
+        wizard_target_background = Append_LBX_Entry_To_Space(spellscr_caps_lbx, 0, screen_space);
     } else {
-        wizard_target_background = FUN_08283(spellscr_caps_lbx, 0x48, screen_space);
+        wizard_target_background = Append_LBX_Entry_To_Space(spellscr_caps_lbx, 0x48, screen_space);
     }
-    cancel_button = FUN_08283(spellscr_capitalized_lbx, 0x47, screen_space);
-    wizard_gem_picture = FUN_08283(magic_caps_lbx, 6, screen_space);
-    defeated_wizard_gem_picture = FUN_08283(magic_caps_lbx, 0x33, screen_space);
+    cancel_button = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 0x47, screen_space);
+    wizard_gem_picture = Append_LBX_Entry_To_Space(magic_caps_lbx, 6, screen_space);
+    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_caps_lbx, 0x33, screen_space);
     for (n = 1; n < num_players; n++) {
-        wizard_portrait_pictures[n] = FUN_08283(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
+        wizard_portrait_pictures[n] = Append_LBX_Entry_To_Space(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
     }
     Set_Draw_To_Back_Page();
     FUN_44927();
