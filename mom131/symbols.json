@@ -41,7 +41,7 @@
   "Mark_Time": {"WIZARDS.EXE": "0x7246", "MAGIC.EXE": "0x6722", "ITEMMAKE.EXE": "0xC70E"},
   "Ticks_Since_Mark": {"WIZARDS.EXE": "0x725C", "MAGIC.EXE": "0x6738", "ITEMMAKE.EXE": "0xC724"},
   "Wait_Ticks_After_Mark": {"WIZARDS.EXE": "0x726C", "MAGIC.EXE": "0x6748", "ITEMMAKE.EXE": "0xC734"},
-  "FUN_072A2": {"WIZARDS.EXE": "0x72A2", "MAGIC.EXE": "0x677E", "ITEMMAKE.EXE": "0xC76A"},
+  "Pause_Until_Ticks_Or_Input": {"WIZARDS.EXE": "0x72A2", "MAGIC.EXE": "0x677E", "ITEMMAKE.EXE": "0xC76A"},
   "Wait_For_Vertical_Retrace": {"WIZARDS.EXE": "0x7303", "MAGIC.EXE": "0x67DF", "ITEMMAKE.EXE": "0xC7CB"},
   "Check_Floppy_Disk": {"WIZARDS.EXE": "0x7317", "MAGIC.EXE": "0x67F3", "ITEMMAKE.EXE": "0xC7DF"},
   "Get_Current_Drive": {"WIZARDS.EXE": "0x7371", "MAGIC.EXE": "0x684D", "ITEMMAKE.EXE": "0xC839"},
