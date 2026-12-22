@@ -1177,7 +1177,7 @@
   "FUN_6F48A": {"WIZARDS.EXE": "0x6F48A"},
   "FUN_6F66A": {"WIZARDS.EXE": "0x6F66A"},
   "Draw_Spell_Of_Return_Frame": {"WIZARDS.EXE": "0x6F78B"},
-  "FUN_6FA80": {"WIZARDS.EXE": "0x6FA80"},
+  "Run_Surveyor_Screen": {"WIZARDS.EXE": "0x6FA80"},
   "Add_Surveyor_Controls": {"WIZARDS.EXE": "0x6FCAF"},
   "Draw_Surveyor_Screen": {"WIZARDS.EXE": "0x6FD69"},
   "Draw_Surveyor_Panel": {"WIZARDS.EXE": "0x6FE21"},

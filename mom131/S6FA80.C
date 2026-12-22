@@ -1,28 +1,21 @@
 /*
- * FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane.
- * Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel.
- * Draw_Surveyor_Screen sets up and draws the surveyor screen.
- * Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
- * Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
- * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
- * Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0.
- * Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0.
- * Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources").
- * Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards).
- * Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
+ * The Surveyor advisor's screen: the map with a panel describing the square under the mouse (its
+ * terrain, special, site or city, and whether and how well a city could be built there).
  */
 #include "MOM.H"
 char *surveyor_guard2_name;   /* second guard unit type's name, or "" */
 char *surveyor_guard1_text;   /* first guard unit type's name, "Unexplored", or a node's "Warped"/spirit */
 char *surveyor_site_name;   /* lair or node name, e.g. "Cave", "Chaos Node" */
-void far FUN_6FA80(void)
+/* Runs the Surveyor advisor's screen: the map, scrolled by right-click or the minimap, with a panel on
+   the square under the mouse, until Cancel or Esc; the plane switch lasts only while it is open. */
+void far Run_Surveyor_Screen(void)
 {
-    int ctl2;
-    int dx;
-    int dy;
+    int hovered;    /* set but never read */
+    int origin_x;   /* the minimap's top-left square */
+    int origin_y;
     int saved_plane;
-    int cancel;
-    register int ctl;
+    int esc_hotkey;
+    register int input;
     register int done;
 
     Stop_Group_Blink();
@@ -30,7 +23,7 @@ void far FUN_6FA80(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
     saved_plane = map_plane;
-    minimap_picture = Allocate_First_Space_Block(screen_space, 0x99);
+    minimap_picture = Allocate_First_Space_Block(screen_space, 153);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     surveyor_site_name = Near_Allocate_Next(100);
@@ -48,15 +41,15 @@ void far FUN_6FA80(void)
         Mark_Time();
         Clear_Controls();
         Add_Surveyor_Controls();
-        cancel = Add_Hotkey("\033");
-        ctl = Get_Input();
-        ctl2 = Get_Hovered_Control();
-        if (ctl == map_cancel_control || ctl == cancel) {
+        esc_hotkey = Add_Hotkey("\033");
+        input = Get_Input();
+        hovered = Get_Hovered_Control();
+        if (input == map_cancel_control || input == esc_hotkey) {
             Play_Click_Sound();
-            cur_screen = 5;
+            cur_screen = 5;     /* back to the main screen */
             done = -1;
         }
-        if (ctl == plane_control) {
+        if (input == plane_control) {
             Play_Click_Sound();
             Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
@@ -64,11 +57,11 @@ void far FUN_6FA80(void)
             Disable_Redraw_Routine();
             Set_Redraw_Routine(Draw_Surveyor_Screen, 1);
         }
-        if (ctl == minimap_control) {
+        if (input == minimap_control) {
             Play_Click_Sound();
-            Get_Minimap_Origin(&dx, &dy, (map_view_x + 6) % 60, map_view_y + 5, 0x3a, 0x1e);
-            map_view_target_x = minimap_grid_col + dx;
-            map_view_target_y = minimap_grid_row + dy;
+            Get_Minimap_Origin(&origin_x, &origin_y, (map_view_x + 6) % 60, map_view_y + 5, 58, 30);
+            map_view_target_x = minimap_grid_col + origin_x;
+            map_view_target_y = minimap_grid_row + origin_y;
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
             Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
@@ -76,7 +69,7 @@ void far FUN_6FA80(void)
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
-        if (-map_grid_control == ctl) {
+        if (-map_grid_control == input) {   /* a right-click on the map scrolls it there */
             map_view_target_x += map_grid_col - 6;
             map_view_target_y += map_grid_row - 5;
             Clamp_Map_View_Target();

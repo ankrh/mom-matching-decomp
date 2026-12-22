@@ -71,7 +71,7 @@ void far FUN_59350(int p1)
     }
     switch (choice) {
     case 0:
-        FUN_6FA80();
+        Run_Surveyor_Screen();
         break;
     case 1:
         Run_Cartographer_Screen();

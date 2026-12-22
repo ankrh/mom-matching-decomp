@@ -42,7 +42,7 @@ int far Run_Item_Editor(void);
 void far Store_Edited_Item(void);
 void far Load_Edited_Item(void);
 int far Add_Item(int);
-void far FUN_6FA80(void);
+void far Run_Surveyor_Screen(void);
 void far Add_Surveyor_Controls(void);
 void far Draw_Surveyor_Screen(void);
 void far Draw_Surveyor_Panel(void);
