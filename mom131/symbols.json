@@ -1634,7 +1634,7 @@
   "FUN_B1D9F": {"WIZARDS.EXE": "0xB1D9F"},
   "City_Spell_To_Spell": {"WIZARDS.EXE": "0xB2010"},
   "Cost_Against_Dispel": {"WIZARDS.EXE": "0xB207C"},
-  "FUN_B20F4": {"WIZARDS.EXE": "0xB20F4"},
+  "Apply_Overland_Disenchant_Area": {"WIZARDS.EXE": "0xB20F4"},
   "Square_Has_Dispel_Target": {"WIZARDS.EXE": "0xB28AD"},
   "FUN_B29D4": {"WIZARDS.EXE": "0xB29D4"},
   "Enchantment_To_Spell": {"WIZARDS.EXE": "0xB48EE"},

@@ -3,9 +3,6 @@
    City_Spell_To_Spell returns the spell of a city spell slot (Spell Ward for the five ward slots), or 0.
    Cost_Against_Dispel returns a spell's cost against a dispel, raised by its wizard's realm Mastery retort
    and Archmage.
-   FUN_B20F4 dispels at map square x,y,plane with the given power: each magic_nodes entry's f_2E bit 0,
-   other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
-   with chance 250*power/(cost+power), listing what wizard 0 dispelled.
    Square_Has_Dispel_Target returns 1 if map square x,y,plane holds a city, a warped node or a unit.
    Enchantment_To_Spell returns the spell of a wizard's enchantment slot 0..23. */
 #include "MOM.H"
@@ -25,6 +22,9 @@ int far City_Spell_To_Spell(int slot)
     }
     return spell;
 }
+
+/* Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard
+   (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage. */
 int far Cost_Against_Dispel(int cost, int wizard, int realm)
 {
     int multiplier;
@@ -53,81 +53,84 @@ int far Cost_Against_Dispel(int cost, int wizard, int realm)
     return cost * multiplier;
 }
 
-/* Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard
-   (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage. */
-int far FUN_B20F4(int x, int y, int plane, int p, int power)
+/* Casts Disenchant Area (or Disenchant True) of the given strength on map square x,y,plane for a
+   wizard: may unwarp a Warped node there, and dispel other wizards' city spells and unit enchantments
+   there and Stasis on the wizard's own units, each with chance 250*strength/(cost+strength) in 250,
+   showing the human player (wizard 0) a notice for each Stasis and up to five other spells dispelled. */
+void far Apply_Overland_Disenchant_Area(int x, int y, int plane, int wizard, int strength)
 {
-    int j, id;
-    unsigned char far *fp;
-    int tmp, count, pic1, pic2;
-    long mask;
-    int spells[32];
+    int slot, spell;
+    unsigned char far *city_spells;
+    int chance, notices, unit_picture, city_picture;
+    long bit;
+    int enchantment_spells[32];  /* per bit of unit_list enchantments, its spell */
     register int i;
 
-    count = 0;
-    pic1 = Append_LBX_Entry_To_Space("SpEcFx", 0x33, screen_space);
-    pic2 = Append_LBX_Entry_To_Space("SpEcFx", 0x34, screen_space);
-    spells[0] = 0x63;
-    spells[1] = 0x2c;
-    spells[2] = 0xb3;
-    spells[3] = 0xa4;
-    spells[4] = 0xaf;
-    spells[5] = 0xb5;
-    spells[6] = 0x1f;
-    spells[7] = 0x10;
-    spells[8] = 8;
-    spells[9] = 2;
-    spells[10] = 0x15;
-    spells[11] = 7;
-    spells[12] = 0x18;
-    spells[13] = 0x7b;
-    spells[14] = 0x36;
-    spells[15] = 0x3e;
-    spells[16] = 0x3f;
-    spells[17] = 0x38;
-    spells[18] = 0x29;
-    spells[19] = 0x45;
-    spells[20] = 0x5e;
-    spells[21] = 0x56;
-    spells[22] = 0x83;
-    spells[23] = 0x7c;
-    spells[24] = 0x82;
-    spells[25] = 0x79;
-    spells[26] = 0x8d;
-    spells[27] = 4;
-    spells[28] = 0x8a;
-    spells[29] = 0x7e;
-    spells[30] = 0x90;
-    spells[31] = 0x8f;
+    notices = 0;
+    unit_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x33, screen_space);
+    city_picture = Append_LBX_Entry_To_Space("SpEcFx", 0x34, screen_space);
+    /* set one by one: an initialized local array would be copied from the data segment */
+    enchantment_spells[0] = 0x63;   /* Immolation */
+    enchantment_spells[1] = 0x2c;   /* Guardian Wind */
+    enchantment_spells[2] = 0xb3;   /* Berserk */
+    enchantment_spells[3] = 0xa4;   /* Cloak of Fear */
+    enchantment_spells[4] = 0xaf;   /* Black Channels */
+    enchantment_spells[5] = 0xb5;   /* Wraith Form */
+    enchantment_spells[6] = 0x1f;   /* Regeneration */
+    enchantment_spells[7] = 0x10;   /* Path Finding */
+    enchantment_spells[8] = 8;      /* Water Walking */
+    enchantment_spells[9] = 2;      /* Resist Elements */
+    enchantment_spells[10] = 0x15;  /* Elemental Armor */
+    enchantment_spells[11] = 7;     /* Stone Skin */
+    enchantment_spells[12] = 0x18;  /* Iron Skin */
+    enchantment_spells[13] = 0x7b;  /* Endurance */
+    enchantment_spells[14] = 0x36;  /* Spell Lock */
+    enchantment_spells[15] = 0x3e;  /* Invisibility */
+    enchantment_spells[16] = 0x3f;  /* Wind Walking */
+    enchantment_spells[17] = 0x38;  /* Flight */
+    enchantment_spells[18] = 0x29;  /* Resist Magic */
+    enchantment_spells[19] = 0x45;  /* Magic Immunity */
+    enchantment_spells[20] = 0x5e;  /* Flame Blade */
+    enchantment_spells[21] = 0x56;  /* Eldritch Weapon */
+    enchantment_spells[22] = 0x83;  /* True Sight */
+    enchantment_spells[23] = 0x7c;  /* Holy Weapon */
+    enchantment_spells[24] = 0x82;  /* Heroism */
+    enchantment_spells[25] = 0x79;  /* Bless */
+    enchantment_spells[26] = 0x8d;  /* Lionheart */
+    enchantment_spells[27] = 4;     /* Giant Strength */
+    enchantment_spells[28] = 0x8a;  /* Planar Travel */
+    enchantment_spells[29] = 0x7e;  /* Holy Armor */
+    enchantment_spells[30] = 0x90;  /* Righteousness */
+    enchantment_spells[31] = 0x8f;  /* Invulnerability */
 
-    for (i = 0; i < 0x1e; i++) {
+    for (i = 0; i < 30; i++) {
         if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
             magic_nodes[i].plane == plane) {
-            tmp = Cost_Against_Dispel(spell_data[0xba].cost, -1, 2) + power;
-            tmp = 250L * power / tmp;
-            if (Roll_Die(250) <= tmp)
+            chance = Cost_Against_Dispel(spell_data[186].cost, -1, 2) + strength;  /* Warp Node */
+            chance = 250L * strength / chance;
+            if (Roll_Die(250) <= chance)
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
         }
     }
 
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
-            fp = city_list[i].city_spells;
-            for (j = 0; j < 0x1a; j++) {
-                if (fp[j] > 0 && fp[j] != p + 1) {
-                    id = City_Spell_To_Spell(j);
-                    tmp = Cost_Against_Dispel(spell_data[id].cost, fp[j] - 1, spell_data[id].realm) + power;
-                    tmp = 250L * power / tmp;
-                    if (Roll_Die(250) <= tmp) {
-                        fp[j] = 0;
-                        if (p == 0 && count < 5) {
-                            if (count < 4) {
-                                Far_String_Copy(message_buffer, 0, spell_data + id);
+            city_spells = city_list[i].city_spells;
+            for (slot = 0; slot < 26; slot++) {
+                if (city_spells[slot] > 0 && city_spells[slot] != wizard + 1) {
+                    spell = City_Spell_To_Spell(slot);
+                    chance = Cost_Against_Dispel(spell_data[spell].cost, city_spells[slot] - 1, spell_data[spell].realm) + strength;
+                    chance = 250L * strength / chance;
+                    if (Roll_Die(250) <= chance) {
+                        city_spells[slot] = 0;
+                        if (wizard == 0 && notices < 5) {
+                            if (notices < 4) {
+                                Far_String_Copy(message_buffer, 0, spell_data + spell);
                                 strcat(message_buffer, " has been dispelled.");
                             } else
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x12, 1, 0x96);
-                            Show_Realm_Notice(0xa0, count * 25 + 40, 2, message_buffer, 0, pic2, 0, 8, 0, 0, 0, 1, 0);
-                            count++;
+                            Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, city_picture, 0, 8, 0, 0, 0, 1, 0);
+                            notices++;
                         }
                     }
                 }
@@ -137,41 +140,46 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
-            if (unit_list[i].owner != p) {
+            if (unit_list[i].owner != wizard) {
                 if (unit_list[i].enchantments & 0x4000L) {
-                    tmp = Cost_Against_Dispel(0x96, unit_list[i].owner, 1) + power;
-                    tmp = 250L * power / tmp;
-                    if (Roll_Die(250) <= tmp)
+                    /* Spell Lock: it alone can be dispelled, at a cost of 150 */
+                    chance = Cost_Against_Dispel(150, unit_list[i].owner, 1) + strength;
+                    chance = 250L * strength / chance;
+                    if (Roll_Die(250) <= chance)
                         unit_list[i].enchantments = unit_list[i].enchantments ^ 0x4000L;
                 } else {
-                    for (j = 0; j < 0x1f; j++) {
-                        mask = 1L << j;
-                        if ((unit_list[i].enchantments & mask) > 0) {
-                            tmp = Cost_Against_Dispel(spell_data[spells[j]].cost * 5, unit_list[i].owner, spell_data[spells[j]].realm) + power;
-                            tmp = 250L * power / tmp;
-                            if (Roll_Die(250) <= tmp) {
-                                unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
-                                if (p == 0 && count < 5) {
-                                    if (count < 4) {
-                                        Far_String_Copy(message_buffer, 0, spell_data + spells[j]);
+                    /* BUG: stops before bit 31, so Invulnerability is never dispelled; and as
+                       enchantments is signed, the > 0 test below would miss that bit anyway. */
+                    for (slot = 0; slot < 31; slot++) {
+                        bit = 1L << slot;
+                        if ((unit_list[i].enchantments & bit) > 0) {
+                            chance = Cost_Against_Dispel(spell_data[enchantment_spells[slot]].cost * 5, unit_list[i].owner, spell_data[enchantment_spells[slot]].realm) + strength;
+                            chance = 250L * strength / chance;
+                            if (Roll_Die(250) <= chance) {
+                                unit_list[i].enchantments = unit_list[i].enchantments ^ bit;
+                                if (wizard == 0 && notices < 5) {
+                                    if (notices < 4) {
+                                        Far_String_Copy(message_buffer, 0, spell_data + enchantment_spells[slot]);
                                         strcat(message_buffer, " has been dispelled.");
                                     } else
                                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x13, 1, 0x96);
-                                    Show_Realm_Notice(0xa0, count * 25 + 40, 2, message_buffer, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
-                                    count++;
+                                    Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
+                                    notices++;
                                 }
                             }
                         }
                     }
                 }
-            } else if (unit_list[i].mutations & 0xc0) {
-                tmp = Cost_Against_Dispel(spell_data[0x44].cost, unit_list[i].owner, spell_data[0x44].realm) + power;
-                tmp = 250L * power / tmp;
-                if (Roll_Die(250) <= tmp) {
+            } else if (unit_list[i].mutations & 0xc0) {  /* Stasis, first turn 0x40, later 0x80 */
+                chance = Cost_Against_Dispel(spell_data[68].cost, unit_list[i].owner, spell_data[68].realm) + strength;  /* Stasis */
+                chance = 250L * strength / chance;
+                if (Roll_Die(250) <= chance) {
+                    /* BUG: tests mutations == 0x40, not & 0x40: a unit in its first turn of Stasis that also
+                       has magic weapons, Chaos Channels or is undead gets 0x80 set and stays in Stasis. */
                     unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
-                    if (p == 0) {
+                    if (wizard == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x14, 1, 0x96);
-                        Show_Realm_Notice(0xa0, count * 25 + 40, 2, message_buffer, 0, pic1, 4, 8, 0, 0, 0, 1, 0);
+                        Show_Realm_Notice(160, notices * 25 + 40, 2, message_buffer, 0, unit_picture, 4, 8, 0, 0, 0, 1, 0);
                     }
                 }
             }
@@ -765,7 +773,7 @@ int far FUN_B29D4(int p)
                         wizard_records[p].casting_cost *= 2;
                     if (id == 0x34)
                         wizard_records[p].casting_cost *= 3;
-                    FUN_B20F4(v1, v2, v3, p, wizard_records[p].casting_cost);
+                    Apply_Overland_Disenchant_Area(v1, v2, v3, p, wizard_records[p].casting_cost);
                 }
                 break;
             case 20:

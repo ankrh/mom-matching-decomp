@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (103)
+## Bugs (105)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -48,6 +48,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: hit_units holds 36 hits, one per figure that fails, but an army of many-figure units can fail more often: the rest write past it over the other locals
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: this runs once for each of the unit's hits and deals all its hits each time: a unit whose n figures fail takes n * n damage, not n
 - [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
+- [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: stops before bit 31, so Invulnerability is never dispelled; and as enchantments is signed, the > 0 test below would miss that bit anyway.
+- [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: tests mutations == 0x40, not & 0x40: a unit in its first turn of Stasis that also has magic weapons, Chaos Channels or is undead gets 0x80 set and stays in Stasis.
 - [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last 6 frames, over the final picture, still play the animation FUN_B94AC opened for the wizard record after the players', a stray portrait, with its flash.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: g_9294 and g_9296 are set nowhere, so bonus is always 0: the enemy's spell realms add nothing to a protective spell's score, and Counter Magic scores only its 30 for them. enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is never read.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it.
