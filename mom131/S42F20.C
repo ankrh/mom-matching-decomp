@@ -454,7 +454,7 @@ void far FUN_42F20(void)
             }
         }
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
-            (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && FUN_484DF() == 1)) {
+            (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && Any_Unit_Without_Standing_Order() == 1)) {
             FUN_071FF();
             FUN_96496(human_player, &b38, &b36, &b3A);
             redraw = 1;

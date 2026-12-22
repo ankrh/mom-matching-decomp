@@ -93,7 +93,7 @@ int far FUN_77BA1(void)
     int count;
     int units[9];
 
-    FUN_47441(&count, units);
+    List_Selected_Group_Units(&count, units);
     return FUN_77BCA(count, units);
 }
 

@@ -41,7 +41,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     p6 = unit_list[cur_unit].y;
     FUN_489B8(p2, p3, p5, p6, p4);
     FUN_473EA();
-    FUN_47441(&count, list);
+    List_Selected_Group_Units(&count, list);
     FUN_48B72(count, list);
     FUN_45805(count, list, p4);
     if (num_cur_group_units < 1) path_shown = 0;

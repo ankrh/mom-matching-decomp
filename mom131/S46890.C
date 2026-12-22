@@ -5,16 +5,16 @@
  * FUN_46F75 repeatedly picks the player's next unit with FUN_4716D and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets special_action and runs four checks on the collected unit list.
- * FUN_47441 lists the f_00 of each cur_group_units entry whose f_02 is 1 and stores how many it found.
+ * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
  * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
  * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
  * FUN_47D06 checks a list of units for a qualifying type and clears special_action when found.
- * FUN_47DBA checks unit types and the first unit's map tile, setting special_action when both qualify.
+ * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
  * FUN_47E7A checks for a qualifying spirit and node, setting special_action when the node can be claimed or guarded.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
  * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via List_Owner_Units_At, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
- * FUN_484DF checks whether any entry for human_player has a type other than 1, 3 or 8.
+ * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
  */
 #include "MOM.H"
 int far FUN_46890(int index)
@@ -304,26 +304,27 @@ void far FUN_473EA(void)
     int list[9];
 
     special_action = -1;
-    FUN_47441(&count, list);
+    List_Selected_Group_Units(&count, list);
     FUN_47D06(count, list);
     FUN_456D0(count, list);
-    FUN_47DBA(count, list);
+    Check_Purify_Action(count, list);
     FUN_47E7A(count, list);
 }
 
-void far FUN_47441(int *count, int *list)
+/* Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count. */
+void far List_Selected_Group_Units(int *count, int *units)
 {
-    int n;
+    int num_units;
     int i;
 
-    n = 0;
+    num_units = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         if (cur_group_units[i].selected == 1) {
-            list[n] = cur_group_units[i].unit;
-            n++;
+            units[num_units] = cur_group_units[i].unit;
+            num_units++;
         }
     }
-    *count = n;
+    *count = num_units;
 }
 
 void far FUN_4747F(int *count, int *list)
@@ -533,22 +534,24 @@ int far FUN_47D06(int count, int *list)
     return 0;
 }
 
-int far FUN_47DBA(int count, int *list)
+/* Offers Purify (special_action 2) when one of the count units has the Purify ability (0x4000)
+   and the first stands on Corruption (square flag 0x20) on the plane shown; returns 1 if so. */
+int far Check_Purify_Action(int count, int *group_units)
 {
-    int unit, type, found, x, y;
-    register int *p = list;
+    int unit, type, has_purify, x, y;
+    register int *units = group_units;
     register int i;
 
-    found = 0;
-    for (i = 0; i < count && found == 0; i++) {
-        unit = p[i];
+    has_purify = 0;
+    for (i = 0; i < count && has_purify == 0; i++) {
+        unit = units[i];
         type = unit_list[unit].unit_type;
         if (unit_types[type].abilities & 0x4000)
-            found = 1;
+            has_purify = 1;
     }
-    if (found == 1) {
-        x = unit_list[*p].x;
-        y = unit_list[*p].y;
+    if (has_purify == 1) {
+        x = unit_list[units[0]].x;
+        y = unit_list[units[0]].y;
         if (((unsigned char)square_flags[map_plane][y][x] & 0x20) == 0x20) {
             special_action = 2;
             return 1;
@@ -608,7 +611,7 @@ void far FUN_47FD1(void)
     int count;
     int list[9];
 
-    FUN_47441(&count, list);
+    List_Selected_Group_Units(&count, list);
     FUN_47FF7(count, list);
 }
 
@@ -727,17 +730,22 @@ void far FUN_481ED(void)
     }
 }
 
-int far FUN_484DF(void)
+/* Returns 1 if human_player has a unit without a standing order (patrol 1, go to 3 or purify 8),
+   0 if all of them have one; the turn then ends by itself only in the first case. */
+int far Any_Unit_Without_Standing_Order(void)
 {
     register int i;
     register int count;
+
     count = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == human_player && unit_list[i].order != 1 &&
             unit_list[i].order != 3 && unit_list[i].order != 8)
             count++;
     }
-    if (count > 0) return 1;
-    else return 0;
+    if (count > 0)  /* not "return count > 0", nor without the else: the bytes need both returns */
+        return 1;
+    else
+        return 0;
 }
 
