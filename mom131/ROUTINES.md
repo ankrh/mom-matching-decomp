@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1847 of 2221 routines are named, 2153 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1848 of 2221 routines are named, 2154 described.
 
 ## Files
 
@@ -104,7 +104,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 7 named
-- [`S83180.C`](#s83180c): 12 routines, 7 named
+- [`S83180.C`](#s83180c): 12 routines, 8 named
 - [`S858B0.C`](#s858b0c): 16 routines, 11 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 13 named
@@ -6022,7 +6022,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Draw_Combat_Screen(void)`  
   WIZARDS.EXE 0x767A0  
   Calls [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Map`](#draw_combat_map), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Reset_Window`](#reset_window) and 5 more.  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_831CB`](#fun_831cb), [`FUN_85B59`](#fun_85b59), [`FUN_85BF7`](#fun_85bf7), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69), [`FUN_8A90D`](#fun_8a90d), [`FUN_9AD04`](#fun_9ad04), [`FUN_AA6DD`](#fun_aa6dd) and 16 more.
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_81DBE`](#fun_81dbe), [`FUN_831CB`](#fun_831cb), [`FUN_85B59`](#fun_85b59), [`FUN_85BF7`](#fun_85bf7), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69), [`FUN_8A90D`](#fun_8a90d), [`FUN_9AD04`](#fun_9ad04), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AAE11`](#fun_aae11) and 16 more.
 - <a id="draw_active_unit_panel"></a>**`Draw_Active_Unit_Panel`**: Draws the active unit's panel in the combat status bar: its figure centred in a 32x25 box, its Melee, Range and Moves, its hero or unit type name and its damage bar; with no active unit (a Magic Vortex being moved) the vortex and "Move Magic Vortex 1 Space".  
   `void far Draw_Active_Unit_Panel(void)`  
   WIZARDS.EXE 0x76D57  
@@ -6549,14 +6549,14 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and Draw_Combat_Screen, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2. Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
-- <a id="fun_83180"></a>**`FUN_83180`**: (no description yet)  
-  `void far FUN_83180(void)`  
+- <a id="save_combat_spell_book_screen"></a>**`Save_Combat_Spell_Book_Screen`**: Draws the battlefield with the open spell book over it on the back page and saves it in page 2, for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open.  
+  `void far Save_Combat_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0x83180  
   Calls [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Picture`](#draw_picture), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="draw_combat_spell_book_screen"></a>**`Draw_Combat_Spell_Book_Screen`**: Redraws the combat spell book screen: the battlefield FUN_83180 saved in page 2, under the open spell book of combat_caster; the spell book's redraw routine.  
+- <a id="draw_combat_spell_book_screen"></a>**`Draw_Combat_Spell_Book_Screen`**: Redraws the combat spell book screen: the battlefield Save_Combat_Spell_Book_Screen saved in page 2, under the open spell book of combat_caster; the spell book's redraw routine.  
   `void far Draw_Combat_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0x831AD  
   Calls [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
@@ -6564,7 +6564,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and Draw_Combat_
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8) and 11 more.  
+  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
   `int far FUN_83F12(int unit, int *slot)`  
@@ -10257,7 +10257,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_83180`](#fun_83180), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_A9746`](#fun_a9746), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_A9746`](#fun_a9746), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
 - <a id="fun_f2a2d"></a>**`FUN_F2A2D`**: Stores kind in wall_rise_kind, fills figure_pictures[0-17] from Allocate_Next_Space_Block and loads the kind's WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.  
   `void far FUN_F2A2D(int kind)`  
   WIZARDS.EXE 0xF2A2D  

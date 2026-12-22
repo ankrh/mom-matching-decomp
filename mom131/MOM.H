@@ -1700,7 +1700,7 @@ int far Pick_Disrupt_Target(int, int *, int *);
 int far Pick_Cracks_Call_Target(int, int *, int *);
 int far FUN_854F9(int);
 int far Pick_Recall_Hero_Target(int);
-void far FUN_83180(void);
+void far Save_Combat_Spell_Book_Screen(void);
 void far Draw_Combat_Spell_Book_Screen(void);
 int far FUN_831CB(int);
 int far FUN_83F12(int, int *);

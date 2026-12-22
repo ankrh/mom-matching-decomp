@@ -1,5 +1,4 @@
-/* FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and Draw_Combat_Screen, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2.
-   Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
+/* Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
    FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
@@ -19,7 +18,9 @@
    Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress. */
 #include "MOM.H"
 
-void far FUN_83180(void)
+/* Draws the battlefield with the open spell book over it on the back page and saves it in page 2,
+   for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open. */
+void far Save_Combat_Spell_Book_Screen(void)
 {
     Draw_Combat_Background();
     Set_Draw_To_Back_Page();
@@ -28,7 +29,7 @@ void far FUN_83180(void)
     Save_Back_Page_To_Page_2();
 }
 
-/* Redraws the combat spell book screen: the battlefield FUN_83180 saved in page 2, under the open
+/* Redraws the combat spell book screen: the battlefield Save_Combat_Spell_Book_Screen saved in page 2, under the open
    spell book of combat_caster; the spell book's redraw routine. */
 void far Draw_Combat_Spell_Book_Screen(void)
 {
@@ -75,11 +76,11 @@ int far FUN_831CB(int unit)
             if (v2 == 0)
                 return 0;
             do {
-                FUN_83180();
+                Save_Combat_Spell_Book_Screen();
                 spell = FUN_83F12(unit, &v8);
                 if (spell <= 0 || spell_data[spell].type < 0x11) {
                     screen_transition = 3;
-                    FUN_83180();
+                    Save_Combat_Spell_Book_Screen();
                 }
             } while (FUN_846C8(spell) != 0);
             if (spell_data[spell].type < 0x11 || flag == 1) {
