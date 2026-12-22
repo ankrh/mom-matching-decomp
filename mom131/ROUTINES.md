@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1124 of 2221 routines are named, 1995 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1129 of 2221 routines are named, 1995 described.
 
 ## Files
 
@@ -165,7 +165,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M40790.C`](#m40790c): 22 routines, 1 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 9 named
-- [`M48E70.C`](#m48e70c): 6 routines, 0 named
+- [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 0 named
 - [`I060B0.C`](#i060b0c): 34 routines, 12 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 10 named
@@ -256,14 +256,14 @@ Segment at file offset 0x7240, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="mark_time"></a>**`Mark_Time`**: Takes the mark: copies the BIOS timer's tick count (ticks since midnight, 18.2 a second) into timer_mark_lo (low word) and timer_mark_hi (high word).  
   `void far Mark_Time(void)`  
   WIZARDS.EXE 0x7246, MAGIC.EXE 0x6722, ITEMMAKE.EXE 0xC70E  
-  Called by [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_2253B`](#fun_2253b), [`FUN_22575`](#fun_22575), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 85 more.
+  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
 - <a id="ticks_since_mark"></a>**`Ticks_Since_Mark`**: Returns in AX the timer ticks since the mark (Mark_Time), from the low words only, so modulo 65536.  
   `int far Ticks_Since_Mark(void)`  
   WIZARDS.EXE 0x725C, MAGIC.EXE 0x6738, ITEMMAKE.EXE 0xC724
 - <a id="wait_ticks_after_mark"></a>**`Wait_Ticks_After_Mark`**: Waits until delay_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), so that a frame begun at the mark lasts that long.  
   `void far Wait_Ticks_After_Mark(int delay_ticks)`  
   WIZARDS.EXE 0x726C, MAGIC.EXE 0x6748, ITEMMAKE.EXE 0xC734  
-  Called by [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_2253B`](#fun_2253b), [`FUN_22575`](#fun_22575), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a) and 85 more.
+  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_10731`](#fun_10731), [`FUN_11AEB`](#fun_11aeb), [`FUN_1CC21`](#fun_1cc21), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7) and 85 more.
 - <a id="pause_until_ticks_or_input"></a>**`Pause_Until_Ticks_Or_Input`**: Pauses until pause_ticks ([bp+6]) timer ticks have passed since the mark (Mark_Time), or until the player presses a key, holds a mouse button or clicks.  
   `int far Pause_Until_Ticks_Or_Input(int pause_ticks)`  
   WIZARDS.EXE 0x72A2, MAGIC.EXE 0x677E, ITEMMAKE.EXE 0xC76A  
@@ -1466,7 +1466,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Flag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3BB, MAGIC.EXE 0xE897, ITEMMAKE.EXE 0x146E5  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_0F19E`](#fun_0f19e), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010) and 20 more.
+  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_0F19E`](#fun_0f19e), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040) and 20 more.
 - <a id="unflag_palette_range"></a>**`Unflag_Palette_Range`**: Clears the changed flags of shadow palette entries first..last, so that Apply_Palette leaves those DAC entries as they are.  
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
@@ -1519,7 +1519,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
   Calls [`Apply_Palette`](#apply_palette).  
-  Called by [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70), [`FUN_M4920F`](#fun_m4920f), [`FUN_M49247`](#fun_m49247), [`FUN_M4927F`](#fun_m4927f), [`FUN_M492B7`](#fun_m492b7), [`FUN_M492EE`](#fun_m492ee).
+  Called by [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`FUN_06E38`](#fun_06e38), [`FUN_06E70`](#fun_06e70).
 - <a id="apply_tinted_palette"></a>**`Apply_Tinted_Palette`**: Fades the DAC toward a colour: writes entries 1 to 255 of the shadow palette (palette_seg) as their colour times (100 - percent) / 100 plus red, green, blue times percent / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Tinted_Palette(int percent, int red, int green, int blue)`  
   WIZARDS.EXE 0xF95C, MAGIC.EXE 0xEE38, ITEMMAKE.EXE 0x14C86  
@@ -10885,29 +10885,29 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="fun_m48e70"></a>**`FUN_M48E70`**: int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32}; frames shown of each INTRO.LBX scene of the opening animation  
   `void far FUN_M48E70(void)`  
   MAGIC.EXE 0x48E70  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_String_Centered`](#draw_string_centered), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`FUN_1FC38`](#fun_1fc38), [`FUN_225C1`](#fun_225c1), [`FUN_2467B`](#fun_2467b) and 13 more.
-- <a id="fun_m4920f"></a>**`FUN_M4920F`**: Repeats two timed updates, calling Apply_Faded_Palette with 50 and 100.  
-  `void far FUN_M4920F(void)`  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283) and 13 more.
+- <a id="fade_out_2_steps"></a>**`Fade_Out_2_Steps`**: Fades the whole screen to black in two steps (50% and 100%), one tick each; the intro's quick fade-out.  
+  `void far Fade_Out_2_Steps(void)`  
   MAGIC.EXE 0x4920F  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_m49247"></a>**`FUN_M49247`**: Repeats ten timed updates, calling Apply_Faded_Palette with values from 10 to 100.  
-  `void far FUN_M49247(void)`  
+- <a id="fade_out_10_steps"></a>**`Fade_Out_10_Steps`**: Fades the whole screen to black in ten steps of 10%, one tick each.  
+  `void far Fade_Out_10_Steps(void)`  
   MAGIC.EXE 0x49247  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_m4927f"></a>**`FUN_M4927F`**: Repeats twenty timed updates, calling Apply_Faded_Palette with values from 5 to 100.  
-  `void far FUN_M4927F(void)`  
+- <a id="fade_out_20_steps"></a>**`Fade_Out_20_Steps`**: Fades the whole screen to black in twenty steps of 5%, one tick each.  
+  `void far Fade_Out_20_Steps(void)`  
   MAGIC.EXE 0x4927F  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_m492b7"></a>**`FUN_M492B7`**: Repeats three timed updates, calling Apply_Faded_Palette with 100, 50 and 0.  
-  `void far FUN_M492B7(void)`  
+- <a id="fade_in_3_steps"></a>**`Fade_In_3_Steps`**: Fades the whole screen in from black in three steps (100%, 50%, 0% faded), one tick each.  
+  `void far Fade_In_3_Steps(void)`  
   MAGIC.EXE 0x492B7  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_m492ee"></a>**`FUN_M492EE`**: Repeats timed updates, calling Apply_Faded_Palette with values from 100 down to 0 in steps of 2.  
-  `void far FUN_M492EE(void)`  
+- <a id="fade_in_51_steps"></a>**`Fade_In_51_Steps`**: Fades the whole screen in from black in 51 steps of 2%, one tick each; the intro's slow fade-in.  
+  `void far Fade_In_51_Steps(void)`  
   MAGIC.EXE 0x492EE  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_M48E70`](#fun_m48e70).

@@ -416,7 +416,7 @@
     "M45880.C": ["FUN_M45880", "FUN_M45943", "Init_Wizard_Relations", "Clear_Item_List", "Set_Summoning_Circle_And_Mastery", "FUN_M45D32",
       "Init_Wizard_AI_State", "Init_Wizard_Starting_Values", "FUN_M465BE", "FUN_M46FA6", "Init_Random_Events", "FUN_M47CED",
       "Clear_End_Of_Turn_Summary", "Get_Hero_Item_Slots", "FUN_M48411", "Calculate_Skill", "FUN_06F96"],
-    "M48E70.C": ["FUN_M48E70", "FUN_M4920F", "FUN_M49247", "FUN_M4927F", "FUN_M492B7", "FUN_M492EE"],
+    "M48E70.C": ["FUN_M48E70", "Fade_Out_2_Steps", "Fade_Out_10_Steps", "Fade_Out_20_Steps", "Fade_In_3_Steps", "Fade_In_51_Steps"],
     "M499B0.C": ["FUN_M499B0", "FUN_M49B83"],
     "S07240.ASM": ["Mark_Time", "Ticks_Since_Mark", "Wait_Ticks_After_Mark", "Pause_Until_Ticks_Or_Input", "Wait_For_Vertical_Retrace"],
     "S07310.ASM": ["Check_Floppy_Disk", "Get_Current_Drive", "Delete_File", "Get_File_Size", "Get_File_Time_Stamp", "Drive_Exists",

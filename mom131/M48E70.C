@@ -28,11 +28,11 @@ void far FUN_M48E70(void)
         FUN_15BC0("INTRO.LBX", scene);
         skip = 0;
         if (scene == 0 || scene > 3) {
-            FUN_M4920F();
+            Fade_Out_2_Steps();
         } else {
-            if (scene == 3) FUN_M4927F();
-            if (scene == 1) FUN_M4927F();
-            if (scene == 2) FUN_M49247();
+            if (scene == 3) Fade_Out_20_Steps();
+            if (scene == 1) Fade_Out_20_Steps();
+            if (scene == 2) Fade_Out_10_Steps();
         }
         for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
             Mark_Time();
@@ -79,9 +79,9 @@ void far FUN_M48E70(void)
             if (scene == 10 && frame == 2 && sound_effects == 1) FUN_2467B(sound_c);
             FUN_225C1();
             if (frame == 0 && scene > 2) {
-                FUN_M492B7();
+                Fade_In_3_Steps();
             } else if (frame == 0 && (scene == 2 || scene == 0 || scene == 1)) {
-                FUN_M492EE();
+                Fade_In_51_Steps();
             }
             Copy_Shown_Page_To_Back_Page();
             Wait_Ticks_After_Mark(3);
@@ -91,69 +91,67 @@ void far FUN_M48E70(void)
     }
 }
 
-/* Repeats two timed updates, calling Apply_Faded_Palette with 50 and 100. */
-void far FUN_M4920F(void)
+/* Fades the whole screen to black in two steps (50% and 100%), one tick each; the intro's quick fade-out. */
+void far Fade_Out_2_Steps(void)
 {
-    int i;
+    int fade_percent;
 
-    for (i = 50; i < 101; i += 50) {
+    for (fade_percent = 50; fade_percent < 101; fade_percent += 50) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/* Repeats ten timed updates, calling Apply_Faded_Palette with values from 10 to 100. */
-void far FUN_M49247(void)
+/* Fades the whole screen to black in ten steps of 10%, one tick each. */
+void far Fade_Out_10_Steps(void)
 {
-    int i;
+    int fade_percent;
 
-    for (i = 10; i < 101; i += 10) {
+    for (fade_percent = 10; fade_percent < 101; fade_percent += 10) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/* Repeats twenty timed updates, calling Apply_Faded_Palette with values from 5 to 100. */
-void far FUN_M4927F(void)
+/* Fades the whole screen to black in twenty steps of 5%, one tick each. */
+void far Fade_Out_20_Steps(void)
 {
-    int i;
+    int fade_percent;
 
-    for (i = 5; i < 101; i += 5) {
+    for (fade_percent = 5; fade_percent < 101; fade_percent += 5) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/* Repeats three timed updates, calling Apply_Faded_Palette with 100, 50 and 0. */
-void far FUN_M492B7(void)
+/* Fades the whole screen in from black in three steps (100%, 50%, 0% faded), one tick each. */
+void far Fade_In_3_Steps(void)
 {
-    int i;
+    int fade_percent;
 
-    for (i = 100; i >= 0; i -= 50) {
+    for (fade_percent = 100; fade_percent >= 0; fade_percent -= 50) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/*
- * Repeats timed updates, calling Apply_Faded_Palette with values from 100 down to 0 in steps of 2.
- */
-void far FUN_M492EE(void)
+/* Fades the whole screen in from black in 51 steps of 2%, one tick each; the intro's slow fade-in. */
+void far Fade_In_51_Steps(void)
 {
-    int i;
+    int fade_percent;
 
-    for (i = 100; i >= 0; i -= 2) {
+    for (fade_percent = 100; fade_percent >= 0; fade_percent -= 2) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }

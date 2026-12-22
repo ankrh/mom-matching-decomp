@@ -531,11 +531,11 @@ int far Find_Summoning_Circle_City(int);
 void far List_City_Garrison(int, int *, int *);
 /* M48E70.C: its routines, in the order of its stub's thunks */
 void far FUN_M48E70(void);
-void far FUN_M4920F(void);
-void far FUN_M4927F(void);
-void far FUN_M49247(void);
-void far FUN_M492B7(void);
-void far FUN_M492EE(void);
+void far Fade_Out_2_Steps(void);
+void far Fade_Out_20_Steps(void);
+void far Fade_Out_10_Steps(void);
+void far Fade_In_3_Steps(void);
+void far Fade_In_51_Steps(void);
 extern int intro_scene_frame_counts[13];
 void far List_Owner_Units_At(int, int, int, int, int *, int *);
 void far List_Enemy_Units_At(int, int, int, int, int *, int *);
