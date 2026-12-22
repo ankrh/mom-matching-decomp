@@ -718,7 +718,7 @@ int far FUN_9F89B(int wizard, int city)
 }
 /*
  * Shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
- * and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or
+ * and loops Draw_Combat_Confirm_Box until a key: returns 1 for the confirm_yes_button button, 0 for the other or
  * escape.
  */
 int far FUN_9FACE(char *msg)
@@ -752,7 +752,7 @@ int far FUN_9FACE(char *msg)
     no = Add_Button(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "R", -1);
     box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     background = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-    Set_Redraw_Routine(FUN_9FCBF, 1);
+    Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {
         key = abs(FUN_1FC38());
@@ -764,7 +764,7 @@ int far FUN_9FACE(char *msg)
             done = 1;
             result = 1;
         }
-        FUN_9FCBF();
+        Draw_Combat_Confirm_Box();
         FUN_06DC3();
     }
     Disable_Redraw_Routine();
@@ -775,22 +775,20 @@ int far FUN_9FACE(char *msg)
     return result;
 }
 /*
- * With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text)
- * + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y),
- * then draws message_box_text three times with Draw_Wrapped_Text at offsets 9-10 from (message_box_x,
- * message_box_y), with message_shadow_colors/message_text_colors colours.
+ * Draws FUN_9FACE's combat confirmation box on the back page: its frame cut to the message's
+ * height, its bottom edge, and message_box_text in shadow and face colours.
  */
-void far FUN_9FCBF(void)
+void far Draw_Combat_Confirm_Box(void)
 {
-    int width;
+    int text_height;
 
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 0x13F, message_box_y + width + 12);
+    Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
-    Draw_Picture(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
+    Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);

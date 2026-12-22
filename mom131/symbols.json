@@ -1507,7 +1507,7 @@
   "Computer_Should_Flee_Combat": {"WIZARDS.EXE": "0x9F7B8"},
   "FUN_9F89B": {"WIZARDS.EXE": "0x9F89B"},
   "FUN_9FACE": {"WIZARDS.EXE": "0x9FACE"},
-  "FUN_9FCBF": {"WIZARDS.EXE": "0x9FCBF"},
+  "Draw_Combat_Confirm_Box": {"WIZARDS.EXE": "0x9FCBF"},
   "FUN_9FE90": {"WIZARDS.EXE": "0x9FE90", "MAGIC.EXE": "0x2F880"},
   "FUN_A0248": {"WIZARDS.EXE": "0xA0248", "MAGIC.EXE": "0x2FC38"},
   "Load_Settings_File": {"WIZARDS.EXE": "0xA06B7", "MAGIC.EXE": "0x300A7"},

@@ -1753,7 +1753,7 @@ void far FUN_9F3E7(int, int *);
 int far Last_Ranged_Battle_Unit_Range(int);
 int far Last_Ranged_Battle_Unit_Range(int);
 void far Block_Moves_Through_City_Walls(int);
-void far FUN_9FCBF(void);
+void far Draw_Combat_Confirm_Box(void);
 void far Block_Ring_Around_City_Walls(void);
 int far FUN_9FACE(char *);
 int far FUN_9F89B(int, int);
