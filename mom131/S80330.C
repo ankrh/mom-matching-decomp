@@ -894,7 +894,7 @@ apply:
         }
         break;
     case 0:
-        count = ((int (far *)(int, int, int, int, int, int))FUN_97B30)(
+        count = ((int (far *)(int, int, int, int, int, int))Add_Unit)(
             spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);

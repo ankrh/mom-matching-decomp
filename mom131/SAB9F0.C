@@ -254,14 +254,14 @@ void far Stream_Of_Life_Heal_Garrison(int city)
 }
 
 /*
- * Sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links it
+ * Sets up the last unit_list record (made by Add_Unit) as slot c of wizard_records[a], links it
  * there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
  */
 int far FUN_AC2B6(int a, int b, int c, int d)
 {
     int i;
 
-    FUN_97B30(b, a, wizard_fortresses[a].x, wizard_fortresses[a].y, wizard_fortresses[a].plane, -1);
+    Add_Unit(b, a, wizard_fortresses[a].x, wizard_fortresses[a].y, wizard_fortresses[a].plane, -1);
     unit_list[unit_count - 1].finished = 0;
     unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
     unit_list[unit_count - 1].hero_idx = c;
@@ -734,7 +734,7 @@ void far Armageddon_Raise_Volcanoes(int player)
  * Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
  * Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else
  * AI_Pick_Square_Spell_Target), animates it if shown (spell_animations == 1), then makes a unit_list record there
- * with FUN_97B30.
+ * with Add_Unit.
  */
 void far FUN_AD52E(int arg)
 {
@@ -788,7 +788,7 @@ void far FUN_AD52E(int arg)
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
         }
-        FUN_97B30(spell_data[43].f_20.w, a, x, y, z, -1);
+        Add_Unit(spell_data[43].f_20.w, a, x, y, z, -1);
     }
 }
 

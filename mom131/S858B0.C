@@ -882,7 +882,7 @@ void far Deploy_Battle_Units(int side)
 
 /*
  * Cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled),
- * calls FUN_97B30 for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
+ * calls Add_Unit for its side, picks a random empty square (x = 14 - Roll_Die(3) if its side is
  * combat_attacker, else Roll_Die(3) + 7; y = Roll_Die(3) + 8), and places it there (Add_Summoned_Battle_Unit,
  * FUN_AF380).
  */
@@ -901,7 +901,7 @@ void far FUN_87BAA(int unit)
     } else {
         battle_units[unit].immunities = battle_units[unit].immunities ^ 0x800;
     }
-    FUN_97B30(0xA9, battle_units[unit].owner, 0, 0, 9, 0x7D0);
+    Add_Unit(0xA9, battle_units[unit].owner, 0, 0, 9, 0x7D0);
     do {
         if (battle_units[unit].owner == combat_attacker)
             x = 14 - Roll_Die(3);

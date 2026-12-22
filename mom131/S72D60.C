@@ -204,7 +204,7 @@ void far FUN_734F2(int unit)
     limit = lair_sites[unit].guard1_count & 15;
     count = 0;
     for (i = 0; i < limit && count < 9; i++) {
-        if (FUN_97B30(lair_sites[unit].guard1_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
+        if (Add_Unit(lair_sites[unit].guard1_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
             if (lair_sites[unit].guard1_unit_type < 154)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
             count++;
@@ -212,7 +212,7 @@ void far FUN_734F2(int unit)
     }
     limit = lair_sites[unit].guard2_count & 15;
     for (i = 0; i < limit && count < 9; i++) {
-        if (FUN_97B30(lair_sites[unit].guard2_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
+        if (Add_Unit(lair_sites[unit].guard2_unit_type, 5, lair_sites[unit].x, lair_sites[unit].y, lair_sites[unit].plane, 2000) == 1) {
             if (lair_sites[unit].guard2_unit_type < 154)
                 unit_list[unit_count - 1].mutations = unit_list[unit_count - 1].mutations | 0x20;
             count++;

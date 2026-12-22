@@ -313,7 +313,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     num_mercenaries = p2;
     hire_price = p4;
     Set_Pressed_Text_Offset(1, 1);
-    FUN_97B30(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
+    Add_Unit(mercenary_unit_type, 0, wizard_fortresses->x, wizard_fortresses->y, wizard_fortresses->plane, -1);
     unit_list[unit_count - 1].level = p3;
     unit_list[unit_count - 1].experience = level_experience[p3];
     Load_Hire_Screen(unit);

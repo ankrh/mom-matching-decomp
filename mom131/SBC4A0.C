@@ -87,7 +87,7 @@ void far FUN_BC4F0(int unit)
             city_list[unit].production_accumulated = city_list[unit].production_accumulated + city_list[unit].production;
             if (city_list[unit].production_accumulated >= limit) {
                 if (unit_count + 1 < 1000) {
-                    FUN_97B30(city_list[unit].producing - 100, city_list[unit].owner,
+                    Add_Unit(city_list[unit].producing - 100, city_list[unit].owner,
                               city_list[unit].x, city_list[unit].y,
                               city_list[unit].plane, unit);
                     Make_Room_In_Group(unit_count - 1);
@@ -834,7 +834,7 @@ void far FUN_BE267(void)
                 if (ok == 1) {
                     wizard_records[i].gold -= cost;
                     for (k = 0; k < count; k++) {
-                        FUN_97B30(a, i, x, y, z, -1);
+                        Add_Unit(a, i, x, y, z, -1);
                         unit_list[unit_count - 1].level = type;
                         unit_list[unit_count - 1].experience = level_experience[type];
                         unit_list[unit_count - 1].finished = 0;

@@ -268,7 +268,7 @@
       "Wizard_Net_Income", "Total_Mana_Upkeep", "Unit_Mana_Upkeep", "City_Spells_Upkeep", "Enchantments_Upkeep", "Units_On_Same_Square", "Remove_Unit",
       "Sort_Bytes_Descending", "List_Square_Units", "FUN_96F0A", "Distribute_Power", "Mana_Research_Skill_Income", "Spell_Research_Bonus", "Wizard_Fame",
       "First_Empty_Hero_Slot", "City_Building_Maintenance", "Calc_Unit_Level", "Calc_Unit_Base_Level", "Move_Unit_Nearby_Or_Disband", "Make_Room_In_Group"],
-    "S97B30.C": ["FUN_97B30", "Calculate_Wizard_Skill", "Calculate_Spell_Cost", "Spell_Cost_Reduction", "Count_Wizard_Heroes", "Count_Dead_Heroes",
+    "S97B30.C": ["Add_Unit", "Calculate_Wizard_Skill", "Calculate_Spell_Cost", "Spell_Cost_Reduction", "Count_Wizard_Heroes", "Count_Dead_Heroes",
       "Pick_Random_Hero", "Calculate_Unit_Movement", "Unit_Not_Fantastic_Or_Undead", "Power_Cheat", "Unit_Type_Rating", "Unit_Rating", "Set_Unit_Type_Upkeep_And_Sounds",
       "Remove_City_Production_Reports"],
     "S98F60.C": ["Roll_Attack_Hits", "Roll_Defense_Blocks", "Roll_Resist", "Battle_Unit_Resistance", "Attack_Immunity_Flags", "FUN_99292",

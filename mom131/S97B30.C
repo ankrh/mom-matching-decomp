@@ -1,32 +1,33 @@
 #include "MOM.H"
 
 /*
- * Adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types),
- * returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a
- * source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by City_Weapon_Quality,
- * uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if
- * the source's square matches a wizard_fortresses entry), then applies the side's wizard_records
- * f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src)
- * - 1]; on success counts unit_count up and returns 1.
+ * Adds a unit of unit_type for the owner at square (x, y) of the plane as unit_list's last unit, its
+ * turn done; returns 1, or 0 if the unit limit is reached or a Settlers would empty a fortress city.
+ * home_city 0..1999 is the city that built it: its Fighters Guild, War College and Altar of Battle
+ * give experience, its Alchemists Guild and ores its weapon quality (the owner's Alchemy at least
+ * magic weapons), the owner's Doom Mastery Chaos Channels; Settlers cost it a thousand people, and
+ * a city they empty is removed. home_city 2000 (combat summons,
+ * lair guardians) passes the computer's 951 and everyone's 981 limits; -2 .. -4 start the unit at
+ * level 1 .. 3; -1 is none.
  */
-int far FUN_97B30(int type, int side, int x, int y, int z, int src)
+int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)
 {
-    int i;
+    int player;
 
-    if (side != 0 && unit_count > 950 && src != 2000) return 0;
-    if (src != 2000 && unit_count > 980) return 0;
+    if (owner != 0 && unit_count > 950 && home_city != 2000) return 0;
+    if (home_city != 2000 && unit_count > 980) return 0;
     if (unit_count == 1000) return 0;
     unit_list[unit_count].x = x;
     unit_list[unit_count].y = y;
-    unit_list[unit_count].plane = z;
-    unit_list[unit_count].owner = side;
-    unit_list[unit_count].movement = unit_types[type].movement;
-    unit_list[unit_count].unit_type = type;
+    unit_list[unit_count].plane = plane;
+    unit_list[unit_count].owner = owner;
+    unit_list[unit_count].movement = unit_types[unit_type].movement;
+    unit_list[unit_count].unit_type = unit_type;
     unit_list[unit_count].hero_idx = -1;
     unit_list[unit_count].in_tower = 0;
     unit_list[unit_count].finished = 1;
     unit_list[unit_count].moves = 0;
-    unit_list[unit_count].scouting = unit_types[type].scouting;
+    unit_list[unit_count].scouting = unit_types[unit_type].scouting;
     unit_list[unit_count].dest_x = 0;
     unit_list[unit_count].dest_y = 0;
     unit_list[unit_count].order = 0;
@@ -38,25 +39,30 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
     unit_list[unit_count].mutations = 0;
     unit_list[unit_count].f_10 = 0;
     unit_list[unit_count].road_turns_left = -1;
-    if (src >= 0 && src < 2000) {
-        if (city_list[src].buildings[5] == 1 || city_list[src].buildings[5] == 0)
+    if (home_city >= 0 && home_city < 2000) {
+        /* buildings: 1 built, 0 replaced by a better one */
+        if (city_list[home_city].buildings[5] == 1 || city_list[home_city].buildings[5] == 0)  /* Fighters Guild */
             unit_list[unit_count].experience = level_experience[1];
-        if (city_list[src].buildings[7] == 1 || city_list[src].buildings[7] == 0)
+        if (city_list[home_city].buildings[7] == 1 || city_list[home_city].buildings[7] == 0)  /* War College */
             unit_list[unit_count].experience = level_experience[2];
-        if ((signed char)city_list[src].city_spells[0x18] > 0)
+        if ((signed char)city_list[home_city].city_spells[0x18] > 0)  /* Altar of Battle */
             unit_list[unit_count].experience = level_experience[3];
-        unit_list[unit_count].mutations = City_Weapon_Quality(src);
-        if (unit_types[type].abilities & 0x20) {
-            city_list[src].population = city_list[src].population - 1;
-            if (city_list[src].population == 0) {
-                city_list[src].population_tens = 3;
-                if (city_list[src].owner < num_players) {
-                    for (i = 0; i < num_players; i++) {
-                        if (city_list[src].x == wizard_fortresses[i].x
-                            && city_list[src].y == wizard_fortresses[i].y
-                            && city_list[src].plane == wizard_fortresses[i].plane) {
-                            city_list[src].population = city_list[src].population + 1;
-                            if (i == 0) {
+        unit_list[unit_count].mutations = City_Weapon_Quality(home_city);
+        if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost: Settlers take a thousand people */
+            city_list[home_city].population = city_list[home_city].population - 1;
+            if (city_list[home_city].population == 0) {
+                /* BUG: set before the fortress test below, so a fortress city refused its Settlers
+                   gets its thousand back but loses its growth toward the next one. */
+                city_list[home_city].population_tens = 3;
+                if (city_list[home_city].owner < num_players) {
+                    /* BUG: tests no fortress's active flag, so a city that was once a wizard's fortress
+                       still may not give up its last thousand, and the human is warned if it was theirs. */
+                    for (player = 0; player < num_players; player++) {
+                        if (city_list[home_city].x == wizard_fortresses[player].x
+                            && city_list[home_city].y == wizard_fortresses[player].y
+                            && city_list[home_city].plane == wizard_fortresses[player].plane) {
+                            city_list[home_city].population = city_list[home_city].population + 1;
+                            if (player == 0) {
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0xB, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
@@ -64,17 +70,17 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
                         }
                     }
                 }
-                Remove_City(src);
+                Remove_City(home_city);
             }
         }
-        if (wizard_records[side].alchemy > 0 && unit_list[unit_count].mutations == 0)
-            unit_list[unit_count].mutations = 1;
-        if (wizard_records[side].enchantments[11] > 0 && !(unit_types[type].abilities & 1))
+        if (wizard_records[owner].alchemy > 0 && unit_list[unit_count].mutations == 0)
+            unit_list[unit_count].mutations = 1;  /* Magic Weapon */
+        if (wizard_records[owner].enchantments[11] > 0 && !(unit_types[unit_type].abilities & 1))  /* Doom Mastery, normal units */
             Apply_Chaos_Channels(unit_count);
         unit_list[unit_count].level = Calc_Unit_Level(unit_count);
-    } else if (src < -1) {
-        src = abs(src) - 1;
-        unit_list[unit_count].experience = level_experience[src];
+    } else if (home_city < -1) {
+        home_city = abs(home_city) - 1;  /* now the level */
+        unit_list[unit_count].experience = level_experience[home_city];
         unit_list[unit_count].level = Calc_Unit_Level(unit_count);
     }
     unit_count++;

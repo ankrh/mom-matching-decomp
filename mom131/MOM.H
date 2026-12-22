@@ -1890,7 +1890,7 @@ void far Concentrate_Spell_Books(int);
 int far Calculate_Skill(int);
 void far Init_Wizard_Relations(void);
 int far Pick_By_Weight(int *, int);
-int far FUN_97B30(int, int, int, int, int, int);
+int far Add_Unit(int, int, int, int, int, int);
 int far Calculate_Wizard_Skill(int);
 int far Calculate_Spell_Cost(int, int, int);
 int far Spell_Cost_Reduction(int, int);

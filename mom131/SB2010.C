@@ -277,7 +277,7 @@ int far FUN_B29D4(int p)
                         ai_refresh_needed = 1;
                         FUN_AD52E(p);
                     } else {
-                        FUN_97B30(spell_data[id].f_20.w, p, wizard_records[p].summoning_circle_x, wizard_records[p].summoning_circle_y, wizard_records[p].summoning_circle_plane, -1);
+                        Add_Unit(spell_data[id].f_20.w, p, wizard_records[p].summoning_circle_x, wizard_records[p].summoning_circle_y, wizard_records[p].summoning_circle_plane, -1);
                         Make_Room_In_Group(unit_count - 1);
                     }
                     flag = (id - 1) % 40;

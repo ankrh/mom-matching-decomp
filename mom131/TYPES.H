@@ -424,7 +424,7 @@ struct Magic_Node {
     signed char f_2E;
     char pad2F;
 };
-/* A unit on the overland map (FUN_97B30 adds one). */
+/* A unit on the overland map (Add_Unit adds one). */
 struct Overland_Unit {
     char x, y, plane, owner;
     char movement;         /* in halves of a move */

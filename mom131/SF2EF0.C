@@ -90,7 +90,7 @@ int far FUN_F3092(void)
     strength = (Roll_Die(game_difficulty + 1) + Roll_Die(game_difficulty + 1)) * game_turn / 5;
     if (nearby == 1) strength /= 2;
     n = Pick_Random_Monsters(strength, kind, units);
-    for (i = 0; i < n; i++) FUN_97B30(units[i], 5, tx, ty, plane, -1);
+    for (i = 0; i < n; i++) Add_Unit(units[i], 5, tx, ty, plane, -1);
 }
 
 /*
@@ -142,7 +142,7 @@ int far FUN_F34EA(void)
         for (j = 0; j < strength; j++) {
             unit = unit_list[units[Roll_Die(count) - 1]].unit_type;
             if (unit > 40 && unit_types[unit].transport_capacity == 0 && !(unit_types[unit].abilities & 0x20)) {
-                FUN_97B30(unit, 5, tx, ty, plane, owner);
+                Add_Unit(unit, 5, tx, ty, plane, owner);
                 spawned++;
             }
         }
