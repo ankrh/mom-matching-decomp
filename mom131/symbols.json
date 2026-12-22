@@ -1369,7 +1369,7 @@
   "FUN_89ED6": {"WIZARDS.EXE": "0x89ED6"},
   "FUN_8A6F6": {"WIZARDS.EXE": "0x8A6F6"},
   "FUN_8A90D": {"WIZARDS.EXE": "0x8A90D"},
-  "FUN_8B3D0": {"WIZARDS.EXE": "0x8B3D0"},
+  "Load_New_Item_Screen": {"WIZARDS.EXE": "0x8B3D0"},
   "Draw_New_Item_Screen": {"WIZARDS.EXE": "0x8B5BD"},
   "Get_Item_Type_Name": {"WIZARDS.EXE": "0x8BC18"},
   "Make_New_Item_Name": {"WIZARDS.EXE": "0x8BD00"},

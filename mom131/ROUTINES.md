@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1854 of 2221 routines are named, 2156 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1855 of 2221 routines are named, 2156 described.
 
 ## Files
 
@@ -107,7 +107,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S83180.C`](#s83180c): 12 routines, 8 named
 - [`S858B0.C`](#s858b0c): 16 routines, 13 named
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
-- [`S8B3D0.C`](#s8b3d0c): 16 routines, 13 named
+- [`S8B3D0.C`](#s8b3d0c): 16 routines, 14 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
 - [`S932C0.C`](#s932c0c): 12 routines, 5 named
@@ -1865,7 +1865,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_93A35`](#fun_93a35), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8) and 10 more.
+  Called by [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_93A35`](#fun_93a35), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC91B`](#fun_ac91b), [`FUN_B06C0`](#fun_b06c0), [`FUN_B57C8`](#fun_b57c8), [`FUN_B7BA5`](#fun_b7ba5) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
@@ -6736,8 +6736,8 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 
 ## S8B3D0.C
 
-- <a id="fun_8b3d0"></a>**`FUN_8B3D0`**: Allocates this screen's buffers, loads its background into one, and loads the picture entries of one LBX file into globals.  
-  `void far FUN_8B3D0(void)`  
+- <a id="load_new_item_screen"></a>**`Load_New_Item_Screen`**: Loads the new-item screen of Enchant Item and Create Artifact: its buffers, the ITEMPOW.LBX item powers, its background (kept on page 2 for redraws) and its SPELLSCR.LBX pictures.  
+  `void far Load_New_Item_Screen(void)`  
   WIZARDS.EXE 0x8B3D0  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_8C445`](#fun_8c445).
@@ -6771,7 +6771,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty choice; returns its total less a percentage.  
   `int far FUN_8C445(int player, int full)`  
   WIZARDS.EXE 0x8C445  
-  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_8B3D0`](#fun_8b3d0), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers) and 9 more.  
+  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`FUN_CF636`](#fun_cf636), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells) and 9 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  

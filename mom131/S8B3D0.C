@@ -27,46 +27,47 @@ int new_item_cost;   /* mana */
 int item_type_bit;   /* 1 << item type */
 
 /*
- * Allocates this screen's buffers, loads its background into one, and loads the picture entries of
- * one LBX file into globals.
+ * Loads the new-item screen of Enchant Item and Create Artifact: its buffers, the ITEMPOW.LBX item
+ * powers, its background (kept on page 2 for redraws) and its SPELLSCR.LBX pictures.
  */
-void far FUN_8B3D0(void)
+void far Load_New_Item_Screen(void)
 {
     int i;
-    int entry;
+    int background;
 
-    itempow_records = Near_Allocate_First(0x7DA);
-    listed_item_powers = Near_Allocate_Next(0x6C);
-    listed_power_chosen = Near_Allocate_Next(0x6C);
-    item_type_pictures = Near_Allocate_Next(0x14);
-    item_type_buttons = Near_Allocate_Next(0x14);
-    item_name_field_colors = Near_Allocate_Next(0x10);
-    item_power_fields = Near_Allocate_Next(0x6C);
-    chosen_item_type_pictures = Near_Allocate_Next(0x14);
-    known_embeddable_spells = Near_Allocate_Next(0x78);
-    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 0x43, 0x1E);
-    entry = Load_LBX_Entry_Into_Space("SPELLSCR", 0xD, screen_space);
+    itempow_records = Near_Allocate_First(67 * sizeof(struct Item_Power_Record));
+    listed_item_powers = Near_Allocate_Next(54 * sizeof(int));
+    listed_power_chosen = Near_Allocate_Next(54 * sizeof(int));
+    item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    item_type_buttons = Near_Allocate_Next(10 * sizeof(int));
+    item_name_field_colors = Near_Allocate_Next(16);
+    item_power_fields = Near_Allocate_Next(54 * sizeof(int));
+    chosen_item_type_pictures = Near_Allocate_Next(10 * sizeof(int));
+    known_embeddable_spells = Near_Allocate_Next(120);
+    Load_LBX_Records_To_Buffer("ITEMPOW", 0, itempow_records, 0, 67, sizeof(struct Item_Power_Record));
+    background = Load_LBX_Entry_Into_Space("SPELLSCR", 13, screen_space);
     Set_Draw_To_Back_Page();
-    Draw_Picture(0, 0, entry);
+    Draw_Picture(0, 0, background);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    item_done_button_picture = Load_LBX_Entry_Into_Space("SPELLSCR", 0x18, screen_space);
-    for (i = 0; i < 0x10; i++) {
+    /* the background is drawn and saved, so the pictures may load over it */
+    item_done_button_picture = Load_LBX_Entry_Into_Space("SPELLSCR", 24, screen_space);
+    for (i = 0; i < 16; i++) {
         item_name_field_colors[i] = i % 4 + 0xB1;
     }
-    for (i = 0; i < 10; i++) {
-        item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0xE, screen_space);
+    for (i = 0; i < 10; i++) {   /* i: item type, Sword .. Plate Mail */
+        item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 14, screen_space);
     }
     for (i = 0; i < 10; i++) {
-        chosen_item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0x19, screen_space);
+        chosen_item_type_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 25, screen_space);
     }
-    g_CA42 = Append_LBX_Entry_To_Space("SPELLSCR", 0x23, screen_space);
-    g_CA40 = Append_LBX_Entry_To_Space("SPELLSCR", 0x24, screen_space);
-    charges_label_picture = Append_LBX_Entry_To_Space("SPELLSCR", 0x25, screen_space);
+    g_CA42 = Append_LBX_Entry_To_Space("SPELLSCR", 35, screen_space);   /* the previous-picture arrow */
+    g_CA40 = Append_LBX_Entry_To_Space("SPELLSCR", 36, screen_space);   /* the next-picture arrow */
+    charges_label_picture = Append_LBX_Entry_To_Space("SPELLSCR", 37, screen_space);
     for (i = 0; i < 4; i++) {
-        charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 0x26, screen_space);
+        charges_choice_pictures[i] = Append_LBX_Entry_To_Space("SPELLSCR", i + 38, screen_space);
     }
-    item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 0x1E);
+    item_picture_work_buf = Allocate_Next_Space_Block(screen_space, 30);
     item_spell_embedded = 0;
     item_type_bit = 1;
 }
@@ -476,7 +477,7 @@ int far FUN_8C445(int player, int full)
     count = 0;
     item_type_bit = 1;
     named = 0;
-    FUN_8B3D0();
+    Load_New_Item_Screen();
     List_Available_Item_Powers(player, limit);
     Set_Redraw_Routine(Draw_New_Item_Screen, 2);
     num_chosen_item_powers = 0;
