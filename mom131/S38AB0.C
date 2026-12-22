@@ -322,7 +322,7 @@ int move_walking_picture;	/* a group with no movement ability */
 char g_998A[2];
 void far FUN_38AB0(void)
 {
-    FUN_A06B7();
+    Load_Settings_File();
     FUN_0991C("MAIN.LBX");
     FUN_0991C("BACKGRND.LBX");
     FUN_0991C("UNITS1.LBX");

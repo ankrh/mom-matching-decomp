@@ -210,35 +210,41 @@ void far FUN_A0248(void)
     Draw_String(0xC0, 0x5C, "Display");
 }
 
-/* Loads or initializes settings, validates options and clears player names when needed. */
-void far FUN_A06B7(void)
+/* Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the
+   wrong size; turns a bad Movement Animations or Raze City on, and clears an empty Hall of Fame. */
+void far Load_Settings_File(void)
 {
-    char buf[30];
-    int fh;
+    char found_name[30];
+    int settings_file;
     int i;
 
-    if (Find_File("MAGIC.SET", buf) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
+    /* MAGIC.SET is the 0x1D2 bytes from sound_effects through the hall of fame. */
+    if (Find_File("MAGIC.SET", found_name) == 0 || Get_File_Size("MAGIC.SET") != 0x1D2L) {
         Reset_Settings_And_Hall_Of_Fame();
-        fh = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 0x1D2, 1, fh);
+        settings_file = fopen("MAGIC.SET", "wb");
+        fwrite(&sound_effects, 0x1D2, 1, settings_file);
     } else {
-        fh = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, fh);
+        settings_file = fopen("MAGIC.SET", "rb");
+        fread(&sound_effects, 0x1D2, 1, settings_file);
     }
-    fclose(fh);
-    if (movement_animations > 1) movement_animations = 1;
-    if (movement_animations < 0) movement_animations = 1;
-    if (raze_city > 1) raze_city = 1;
-    if (raze_city < 0) raze_city = 1;
+    fclose(settings_file);
+    if (movement_animations > 1)
+        movement_animations = 1;
+    if (movement_animations < 0)
+        movement_animations = 1;
+    if (raze_city > 1)
+        raze_city = 1;
+    if (raze_city < 0)
+        raze_city = 1;
     if (hall_of_fame_scores[0] == 0) {
         for (i = 0; i < 10; i++) {
             hall_of_fame_scores[i] = 0;
             hall_of_fame_races[i] = 0;
             strcpy(hall_of_fame_names[i], "");
         }
-        fh = fopen("MAGIC.SET", "wb");
-        fwrite(&sound_effects, 0x1D2, 1, fh);
-        fclose(fh);
+        settings_file = fopen("MAGIC.SET", "wb");
+        fwrite(&sound_effects, 0x1D2, 1, settings_file);
+        fclose(settings_file);
     }
 }
 

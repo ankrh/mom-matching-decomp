@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1222 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1223 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -117,7 +117,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 12 named
-- [`S9FE90.C`](#s9fe90c): 5 routines, 1 named
+- [`S9FE90.C`](#s9fe90c): 5 routines, 2 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 0 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
@@ -292,7 +292,7 @@ Every routine is far, takes its arguments on the stack in C's order (near pointe
   `long far Get_File_Size(char *path)`  
   WIZARDS.EXE 0x7396, MAGIC.EXE 0x6872, ITEMMAKE.EXE 0xC85E  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game), [`Quit_With_Text_Screen`](#quit_with_text_screen).
+  Called by [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game`](#load_game), [`Load_Settings_File`](#load_settings_file), [`Quit_With_Text_Screen`](#quit_with_text_screen).
 - <a id="get_file_time_stamp"></a>**`Get_File_Time_Stamp`**: Returns the time a file was last written, found with DOS's find first.  
   `long far Get_File_Time_Stamp(char *path)`  
   WIZARDS.EXE 0x73FE, MAGIC.EXE 0x68DA, ITEMMAKE.EXE 0xC8C6  
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`main`](#main), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M30516`](#fun_m30516), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -7412,15 +7412,15 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_9FE90`](#fun_9fe90).
-- <a id="fun_a06b7"></a>**`FUN_A06B7`**: Loads or initializes settings, validates options and clears player names when needed.  
-  `void far FUN_A06B7(void)`  
+- <a id="load_settings_file"></a>**`Load_Settings_File`**: Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the wrong size; turns a bad Movement Animations or Raze City on, and clears an empty Hall of Fame.  
+  `void far Load_Settings_File(void)`  
   WIZARDS.EXE 0xA06B7, MAGIC.EXE 0x300A7  
   Calls [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Reset_Settings_And_Hall_Of_Fame`](#reset_settings_and_hall_of_fame).  
   Called by [`FUN_38AB0`](#fun_38ab0), [`FUN_M05FEA`](#fun_m05fea), [`main`](#main).
 - <a id="reset_settings_and_hall_of_fame"></a>**`Reset_Settings_And_Hall_Of_Fame`**: Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro, 4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame.  
   `void far Reset_Settings_And_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0xA07DE, MAGIC.EXE 0x301CE  
-  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_A06B7`](#fun_a06b7), [`FUN_M30B4E`](#fun_m30b4e).
+  Called by [`FUN_9FE90`](#fun_9fe90), [`FUN_M30B4E`](#fun_m30b4e), [`Load_Settings_File`](#load_settings_file).
 - <a id="fun_a08c3"></a>**`FUN_A08C3`**: Loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them.  
   `void far FUN_A08C3(void)`  
   WIZARDS.EXE 0xA08C3, MAGIC.EXE 0x302B3  

@@ -112,7 +112,7 @@ void far main(void)
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_file_digi_io, 0x12, 1, fp);
     fclose(fp);
-    FUN_A06B7();
+    Load_Settings_File();
     io = config_file_digi_io;
     irq = config_file_digi_irq;
     dma = -1;

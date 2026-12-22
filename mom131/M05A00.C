@@ -135,7 +135,7 @@ void far main(int argc, char **argv)
     fp = fopen("CONFIG.MOM", "rb");
     fread(&config_digi_io, 0x12, 1, fp);
     fclose(fp);
-    FUN_A06B7();
+    Load_Settings_File();
     io = config_digi_io;
     irq = config_digi_irq;
     dma = -1;
@@ -327,7 +327,7 @@ int far FUN_M05FEA(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     FUN_0F19E(2, -1);
-    FUN_A06B7();
+    Load_Settings_File();
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;
     help_regions[2].help_entry = -1;
