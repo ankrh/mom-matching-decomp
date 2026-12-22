@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1912 of 2221 routines are named, 2166 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1913 of 2221 routines are named, 2166 described.
 
 ## Files
 
@@ -93,7 +93,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
 - [`S77930.C`](#s77930c): 13 routines, 8 named
-- [`S788C0.C`](#s788c0c): 1 routines, 0 named
+- [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 10 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`main`](#main).
 - <a id="pick_by_weight"></a>**`Pick_By_Weight`**: Picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Weight(int *weight_list, int count)`  
@@ -4078,7 +4078,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `void far Advance_To_Next_Unit(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x46F75  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Reset_Map_Draw`](#reset_map_draw), [`Select_Group_At_Square`](#select_group_at_square), [`Select_Next_Unit`](#select_next_unit), [`Stop_Group_Blink`](#stop_group_blink).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_5219F`](#fun_5219f), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Reset_Overland_View`](#reset_overland_view).
 - <a id="select_next_unit"></a>**`Select_Next_Unit`**: Makes cur_unit the player's unfinished unit nearest map_focus_x/y on *plane, skipping those purifying (8) or with order 100 and taking a waiting one (5) only when no other is left, which wakes them all; then tries the other plane.  
   `int far Select_Next_Unit(int player, int *plane_ptr)`  
   WIZARDS.EXE 0x4716D  
@@ -4144,7 +4144,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
   WIZARDS.EXE 0x485E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_788C0`](#fun_788c0), [`FUN_BE267`](#fun_be267), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_38820`](#fun_38820), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_46AAC`](#fun_46aac), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_BE267`](#fun_be267), [`Reset_Overland_View`](#reset_overland_view), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
 - <a id="select_group_at_square"></a>**`Select_Group_At_Square`**: Selects the player's group on square x, y of the plane, strongest first; for the human player whose units all go to, finds the path to show; brings the current unit's square into the map view at view_x, *view_y, updates the special action and enters or leaves a tower.  
   `int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)`  
   WIZARDS.EXE 0x485E9  
@@ -5649,7 +5649,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Change_Planes`](#change_planes), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Update_Wizard_Contacts`](#update_wizard_contacts).
+  Called by [`Apply_Nature_Awareness`](#apply_nature_awareness), [`Change_Planes`](#change_planes), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate), [`Reset_Overland_View`](#reset_overland_view), [`Update_Wizard_Contacts`](#update_wizard_contacts).
 - <a id="set_squares_visible_in_range"></a>**`Set_Squares_Visible_In_Range`**: Puts in the human player's sight the explored squares of a plane within range squares of (x, y), wrapping east-west; the map's edges cut it north and south.  
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
@@ -6123,8 +6123,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 
 ## S788C0.C
 
-- <a id="fun_788c0"></a>**`FUN_788C0`**: Sets display and battle coordinates, then updates human_player and its associated values.  
-  `void far FUN_788C0(void)`  
+- <a id="reset_overland_view"></a>**`Reset_Overland_View`**: Readies the overland view for play after a game is loaded: places the main screen's group grid, clears the combat square, works out the human player's sight and moves on to their next unit.  
+  `void far Reset_Overland_View(void)`  
   WIZARDS.EXE 0x788C0  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`FUN_485E0`](#fun_485e0), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
@@ -9907,7 +9907,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_788C0`](#fun_788c0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Play_Background_Music`](#play_background_music), [`Reset_Computer_Unit_Turns`](#reset_computer_unit_turns), [`Reset_Overland_View`](#reset_overland_view), [`Set_Unit_Type_Upkeep_And_Sounds`](#set_unit_type_upkeep_and_sounds), [`Update_All_Cities`](#update_all_cities) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C

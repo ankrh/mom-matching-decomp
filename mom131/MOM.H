@@ -162,7 +162,7 @@ void far FUN_46209(void);
 void far Reset_Computer_Unit_Turns(void);
 void far Reset_Unit_Turns(void);
 void far Update_Wizard_Contacts(void);
-void far FUN_788C0(void);
+void far Reset_Overland_View(void);
 void far FUN_957C0(void);
 void far Update_All_Cities(void);
 void far Update_Wizard_Cities(int);

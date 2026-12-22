@@ -200,7 +200,7 @@ void far FUN_EC67E(void)
     Update_Road_Connections();
     Delete_Dead_Units();
     Reset_Computer_Unit_Turns();
-    FUN_788C0();
+    Reset_Overland_View();
     if (game_difficulty == 0) random_events_enabled = 0;
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
