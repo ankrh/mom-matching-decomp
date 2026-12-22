@@ -502,7 +502,7 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
  * player human_player's greyed out) via Run_List_Menu; a paid amount comes off wizard_records[0].f_356
  * and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold
  * rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0
- * and is stored in wizard_records f_1B2; ends with FUN_6423A.
+ * and is stored in wizard_records f_1B2; ends with Show_Diplomacy_Reply.
  */
 void far FUN_66AB0(void)
 {
@@ -570,7 +570,7 @@ void far FUN_66AB0(void)
         }
         if (wizard_records[0].relations[diplomacy_wizard] > 100) wizard_records[0].relations[diplomacy_wizard] = 100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
-        FUN_6423A(1, 3);
+        Show_Diplomacy_Reply(1, 3);
         return;
     }
     List_Exchange_Spells_And_Costs(0, diplomacy_wizard, exchange_wanted_costs[i]);
@@ -603,10 +603,10 @@ void far FUN_66AB0(void)
             wizard_records[0].hidden_relations[diplomacy_wizard] += Roll_Die(8) + 2;
             if (wizard_records[0].hidden_relations[diplomacy_wizard] > 30) wizard_records[0].hidden_relations[diplomacy_wizard] = 30;
             wizard_records[0].tribute_spell[diplomacy_wizard] = tradable_spells[choice];
-            FUN_6423A(1, 3);
+            Show_Diplomacy_Reply(1, 3);
         }
     } else {
-        FUN_6423A(0x47, 3);
+        Show_Diplomacy_Reply(0x47, 3);
     }
 }
 /*
@@ -614,7 +614,7 @@ void far FUN_66AB0(void)
  * (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one
  * of theirs and then one to get back via Run_List_Menu, swaps them with FUN_65CBF and, when the one
  * given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0,
- * diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps
+ * diplomacy_wizard); else Show_Diplomacy_Reply(0x48, 3); always lowers relations three times more and caps
  * wizard_records f_146 of diplomacy_wizard at 50.
  */
 void far FUN_67051(void)
@@ -701,10 +701,10 @@ void far FUN_67051(void)
                 }
             }
         } else {
-            FUN_6423A(0x48, 3);
+            Show_Diplomacy_Reply(0x48, 3);
         }
     } else {
-        FUN_6423A(0x48, 3);
+        Show_Diplomacy_Reply(0x48, 3);
     }
     Lower_Diplomacy_Interest(0, diplomacy_wizard);
     Lower_Diplomacy_Interest(0, diplomacy_wizard);

@@ -55,7 +55,7 @@ int far FUN_63790(void)
         input = Get_Input();
         switch (diplomacy_mode) {
         case 6:
-            FUN_6423A(cur_message, 3);
+            Show_Diplomacy_Reply(cur_message, 3);
             done = 1;
             break;
         case 0:
@@ -182,7 +182,7 @@ void far FUN_63B23(void)
         List_Exchange_Spells_And_Costs(human_player, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && num_tradable_spells == 0) active[2] = 0;
         if (Lowest_Diplomacy_Interest() < -100) {
-            FUN_6423A(71, 3);
+            Show_Diplomacy_Reply(71, 3);
             done = 1;
             continue;
         }
@@ -278,7 +278,7 @@ void far FUN_63CC5(void)
         msg = 53;
         break;
     case 3:
-        war_target = FUN_64104(0);
+        war_target = Choose_Diplomacy_Target_Wizard(0);
         result = 2;
         msg = 56;
         if (war_target != 0) {
@@ -295,7 +295,7 @@ void far FUN_63CC5(void)
         } else choice = -1;
         break;
     case 4:
-        requested_target = FUN_64104(1);
+        requested_target = Choose_Diplomacy_Target_Wizard(1);
         if (requested_target != 0) {
             if (wizard_records[diplomacy_wizard].relations[0] > 24) {
                 result = Roll_Proposal_Acceptance(wizard_records[diplomacy_wizard].relations[requested_target] + 175, 0);
@@ -309,47 +309,51 @@ void far FUN_63CC5(void)
         choice = -1;
         break;
     }
-    if (choice != -1 && result != 1) FUN_6423A(msg, result);
+    if (choice != -1 && result != 1) Show_Diplomacy_Reply(msg, result);
 }
 
-/* Prompts for a wizard to declare war on or break a treaty with and returns the selection. */
-int far FUN_64104(int mode)
+/* Asks the player which wizard diplomacy_wizard should declare war on (break_alliance 0, from
+   war_target_list) or break its alliance with (1, from ally_list); returns that wizard, 0 for Forget It. */
+int far Choose_Diplomacy_Target_Wizard(int break_alliance)
 {
-    int choice, count;
+    int choice, num_wizards;
     int i;
-    count = mode == 0 ? num_war_targets : num_allies;
-    for (i = 0; i < count; i++) {
+    num_wizards = break_alliance == 0 ? num_war_targets : num_allies;
+    for (i = 0; i < num_wizards; i++) {
         strcpy(menu_options[i], "[ ");
-        if (mode == 0) strcat(menu_options[i], wizard_records[war_target_list[i]].name);
+        if (break_alliance == 0) strcat(menu_options[i], wizard_records[war_target_list[i]].name);
         else strcat(menu_options[i], wizard_records[ally_list[i]].name);
     }
     strcpy(menu_options[i], "[ Forget It");
     menu_options[i + 1][0] = 0;
-    strcpy(message_text, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
+    strcpy(message_text, break_alliance == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
+    /* BUG: choice is never set before the menu reads it as its highlighted entry, so the list may
+       open with whichever wizard (or Forget It) a leftover stack value names highlighted, not the first. */
     choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
-    if (choice == count) return 0;
-    if (mode == 0) return war_target_list[choice];
+    if (choice == num_wizards) return 0;
+    if (break_alliance == 0) return war_target_list[choice];
     else return ally_list[choice];
 }
 
 /*
- * Picks the reply message (a stored or random variant for proposal messages by result), shows it,
- * and waits until the player dismisses it.
+ * Shows diplomacy_wizard's reply message (DIPLOMSG) until the player clicks. For a proposal's reply
+ * (51-66) a refusal (result 0-2) shows instead a stored reply, the broken-treaty rebuke (58) or the
+ * plain refusal (57); an acceptance (result 3) may instead hand over the wizard's owed tribute spell (54).
  */
-void far FUN_6423A(int msg, int result)
+void far Show_Diplomacy_Reply(int message, int result)
 {
-    int done, handle;
-    register int m, special;
-    m = msg;
-    special = 0;
-    if (m == 57) special = 1;
-    if (m >= 58 && m <= 66) special = 1;
-    if (m >= 51 && m <= 56) special = 1;
-    cur_message = m;
-    if (special == 1) {
+    int done, click_area;
+    register int reply, is_proposal_reply;
+    reply = message;
+    is_proposal_reply = 0;
+    if (reply == 57) is_proposal_reply = 1;
+    if (reply >= 58 && reply <= 66) is_proposal_reply = 1;
+    if (reply >= 51 && reply <= 56) is_proposal_reply = 1;
+    cur_message = reply;
+    if (is_proposal_reply == 1) {
         switch (result) {
         case 0:
         case 1:
@@ -367,17 +371,17 @@ void far FUN_6423A(int msg, int result)
                 reply_spell = wizard_records[0].tribute_spell[diplomacy_wizard];
                 wizard_records[0].tribute_spell[diplomacy_wizard] = 0;
                 cur_message = 54;
-            } else cur_message = m;
+            } else cur_message = reply;
             break;
         }
-    } else cur_message = m;
+    } else cur_message = reply;
     Set_Redraw_Routine(Draw_Diplomacy_Reply_Screen, 3);
     Set_Input_Delay(1);
     message_variant = -1;
     Build_Diplomacy_Message(cur_message, diplomacy_wizard);
     done = 0;
     Clear_Controls();
-    handle = Add_Click_Area(0, 0, 319, 199, "", -1);
+    click_area = Add_Click_Area(0, 0, 319, 199, "", -1);
     while (done == 0) {
         Mark_Time();
         if (Get_Input()) done = 1;
@@ -538,7 +542,7 @@ void far FUN_646A2(void)
         ;
     }
     for (i = 0; i < 10; i++) Lower_Diplomacy_Interest(0, diplomacy_wizard);
-    if (choice != -1 && result != 1 && choice != 3) FUN_6423A(msg, result);
+    if (choice != -1 && result != 1 && choice != 3) Show_Diplomacy_Reply(msg, result);
 }
 
 /*

@@ -113,7 +113,7 @@ int far FUN_67690(void)
             }
             break;
         case 6:
-            FUN_6423A(cur_message, 3);
+            Show_Diplomacy_Reply(cur_message, 3);
             done = 1;
             break;
         case 0:
