@@ -1,22 +1,22 @@
 /* * FUN_I06559: loads entries 34, 35, and 36 of special2.LBX into globals.
    * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
    * FUN_I06E5D: constructs an item name from its type and selected powers.
-   * FUN_I07201: calculates an item's cost from its type and selected powers.
-   * FUN_I072FE: collects indices of spell records whose field at 0x18 is less than one.
+   * Calculate_Item_Cost: returns the edited item's cost in mana from its type and chosen powers.
+   * List_Embeddable_Spells: lists the spells that may be embedded in an item.
    * FUN_I07364: creates item editor controls and lays out the available powers.
    * FUN_I07E0F: builds an item record from the selected type and powers.
    * FUN_I08202: loads an item record into the editor's selected powers and cost.
-   * FUN_I084D9: collects eligible item powers into groups and returns their count.
+   * List_Item_Powers: lists the item powers the edited item's type allows in three columns and returns their count.
    * FUN_I08BCC: loads an item record and copies it into an available slot.
    * FUN_I08C29: copies an item into the first available slot and returns its index.
    * FUN_I08C8D: selects an unused random item within power and cost limits.
-   * FUN_I08D1D: clears the cost of an item record.
+   * Delete_Item: deletes an item, marking its record unused with a cost of 0.
    * FUN_I08D36: plays the sound resource held in itemmake_button_click_sound.
    * FUN_I08D54: plays the sound resource held in itemmake_button_click_sound.
    * FUN_06E38: applies four timed steps with values from 25 through 100.
    * FUN_06E70: applies four timed steps with values from 75 down to 0.
    * FUN_I08E5D: loads SOUNDFX.LBX entries 0 and 2 into globals.
-   * FUN_I08E85: advances the item picture animation frame every two calls.
+   * Step_Item_Glow: advances the item picture's glow one frame every second call.
    * FUN_I08EAD: draws the item picture itemmake_item_pictures[shown_item_picture] into a 19x19 picture and, when a shown_item_powers power flag is set, outlines it in the colour category of the first flag found (itemmake_realm_glow_colors, frame itemmake_item_glow_step).
    * FUN_071F5: returns without doing anything.
    * FUN_071FA: returns without doing anything.
@@ -24,10 +24,10 @@
    * FUN_I08635: draws the item editor's spell-choice screen: up to 26 spell names in two columns of 13 from first_spell_entry on, and the "Charges" label beside the selected entry chosen_spell_entry.
    * FUN_06DC3: performs the selected screen operation, resets it, and optionally displays elapsed time.
    * FUN_I08875: runs the item editor's spell-choice screen: scrolls the spell list 26 at a time, sets the current item's spell f_2B and, from four charge buttons, its charges f_2C, and returns the chosen spell (0 on cancel).
-   * FUN_I09202: returns without doing anything.
-   * FUN_I09207: returns without doing anything.
+   * FUN_I09202: returns without doing anything; not called.
+   * FUN_I09207: returns without doing anything; not called.
    * FUN_I09218: loads MAGIC.SET or initializes and writes it if absent.
-   * FUN_I0928E: initializes item editor settings and clears eight entries.
+   * Default_Game_Settings: sets MAGIC.SET's settings to their defaults and marks the eight save slots empty.
    * FUN_I0920C: calls FUN_1FC38.
    * FUN_I0765C: runs the item editor: cycles item slots and pictures, switches item type, toggles powers (one per group, at most four, a spell via the spell-choice screen), keeps the name and cost current, and returns the cost.
    * main: the item editor's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts and sound, loads spell data, item pictures and ITEMDATA.LBX's 250 items, runs the editor FUN_I0765C and writes the items back. */
@@ -404,7 +404,7 @@ void far FUN_I0676A(void)
     FUN_10336(shown_item_name, &item_data[cur_item], 50);
     FUN_I08EAD(item_picture_buf);
     FUN_152D2(6, 5, item_picture_buf);
-    FUN_I08E85();
+    Step_Item_Glow();
 }
 
 char *far FUN_I06E5D(int type)
@@ -472,42 +472,47 @@ char *far FUN_I06E5D(int type)
     return result;
 }
 
-int far FUN_I07201(void)
+/* Returns the edited item's cost in mana: its type's base cost plus each chosen power's, an
+   embedded spell's being 20 times its casting cost per charge. */
+int far Calculate_Item_Cost(void)
 {
-    int value, category;
-    int costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
-    register int i, total;
-    value = itemmake_item_type_bit;
-    category = 0;
-    while (value > 1) { category++; value = value >> 1; }
-    total = costs[category];
+    int bit, item_type;
+    int base_costs[10] = {100, 100, 100, 100, 300, 200, 50, 100, 100, 300};
+    register int i, cost;
+    bit = itemmake_item_type_bit;
+    item_type = 0;
+    while (bit > 1) { item_type++; bit = bit >> 1; }
+    cost = base_costs[item_type];
     for (i = 0; i < 4; i++) {
         if (chosen_powers[i] > -1) {
             if (chosen_powers[i] == 65)
-                total += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
-            else if (value == 6 && chosen_powers[i] < 33)
-                total += item_power_records[chosen_powers[i]].cost * 2;
+                cost += spelldat_records[item_data[cur_item].spell].cost * item_data[cur_item].charges * 20;
+            /* bit is 1 here, never 6: probably meant item_type == 6, doubling a Misc item's bonuses */
+            else if (bit == 6 && chosen_powers[i] < 33)
+                cost += item_power_records[chosen_powers[i]].cost * 2;
             else
-                total += item_power_records[chosen_powers[i]].cost;
+                cost += item_power_records[chosen_powers[i]].cost;
         }
     }
-    return total;
+    return cost;
 }
 
 char item_picture_ranges[0xF3] = { 0x00, 0x00, 0x09, 0x00, 0x09, 0x00, 0x0b, 0x00, 0x14, 0x00, 0x09, 0x00, 0x1d, 0x00, 0x09, 0x00, 0x26, 0x00, 0x09, 0x00, 0x6b, 0x00, 0x09, 0x00, 0x48, 0x00, 0x23, 0x00, 0x3e, 0x00, 0x0a, 0x00, 0x2f, 0x00, 0x08, 0x00, 0x37, 0x00, 0x07, 0x00, 0x41, 0x6c, 0x63, 0x68, 0x65, 0x6d, 0x79, 0x00, 0x57, 0x61, 0x72, 0x6c, 0x6f, 0x72, 0x64, 0x00, 0x43, 0x68, 0x61, 0x6f, 0x73, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x4e, 0x61, 0x74, 0x75, 0x72, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x53, 0x6f, 0x72, 0x63, 0x65, 0x72, 0x79, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x49, 0x6e, 0x66, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x44, 0x69, 0x76, 0x69, 0x6e, 0x65, 0x20, 0x50, 0x6f, 0x77, 0x65, 0x72, 0x00, 0x53, 0x61, 0x67, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x6e, 0x6e, 0x65, 0x6c, 0x65, 0x72, 0x00, 0x4d, 0x79, 0x72, 0x72, 0x61, 0x6e, 0x00, 0x41, 0x72, 0x63, 0x68, 0x6d, 0x61, 0x67, 0x65, 0x00, 0x4d, 0x61, 0x6e, 0x61, 0x20, 0x46, 0x6f, 0x63, 0x75, 0x73, 0x69, 0x6e, 0x67, 0x00, 0x4e, 0x6f, 0x64, 0x65, 0x20, 0x4d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x79, 0x00, 0x46, 0x61, 0x6d, 0x6f, 0x75, 0x73, 0x00, 0x52, 0x75, 0x6e, 0x65, 0x6d, 0x61, 0x73, 0x74, 0x65, 0x72, 0x00, 0x43, 0x6f, 0x6e, 0x6a, 0x75, 0x72, 0x65, 0x72, 0x00, 0x43, 0x68, 0x61, 0x72, 0x69, 0x73, 0x6d, 0x61, 0x74, 0x69, 0x63, 0x00, 0x41, 0x72, 0x74, 0x69, 0x66, 0x69, 0x63, 0x65, 0x72, 0x00 };   /* by item type: int first picture, int count; then the retort names' strings */
 
-void far FUN_I072FE(void)
+/* Lists in embeddable_spells the spells, of all six realms' 40 each, that may be embedded in an
+   item, and counts them in num_embeddable_spells. */
+void far List_Embeddable_Spells(void)
 {
-    int j, unused;
-    unsigned char index;
-    register int i;
+    int n, unused;
+    unsigned char spell;
+    register int realm;
     num_embeddable_spells = 0;
-    for (i = 0; i < 6; i++) {
-        for (j = 0; j < 40; j++) {
+    for (realm = 0; realm < 6; realm++) {
+        for (n = 0; n < 40; n++) {
             unused = 0;
-            index = i * 40 + j + 1;
-            if (spelldat_records[index].eligibility < 1) {
-                ((char *)embeddable_spells)[num_embeddable_spells] = index;
+            spell = realm * 40 + n + 1;
+            if (spelldat_records[spell].eligibility < 1) {
+                ((char *)embeddable_spells)[num_embeddable_spells] = spell;
                 num_embeddable_spells++;
             }
         }
@@ -568,7 +573,7 @@ int far FUN_I0765C(void)
     unused = 0;
     edited = 1;
     for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
-    FUN_I084D9();
+    List_Item_Powers();
     FUN_I08202();
     value = itemmake_item_type_bit;
     category = 0;
@@ -576,7 +581,7 @@ int far FUN_I0765C(void)
     FUN_224B9(FUN_I0676A, 2);
     itemmake_screen_transition = 3;
     done = 0;
-    item_cost = FUN_I07201();
+    item_cost = Calculate_Item_Cost();
     FUN_I07364();
     while (done == 0) {
         input = FUN_1FC38();
@@ -626,7 +631,7 @@ int far FUN_I0765C(void)
                     FUN_CF636("Only four powers may be enchanted into an item");
                 else if (toggled != 1) {
                     if (listed_powers[i + offset] == 65) {
-                        FUN_I072FE();
+                        List_Embeddable_Spells();
                         value = (unsigned char)FUN_I08875();
                         if (value > 0) {
                             item_data[cur_item].spell = value;
@@ -648,7 +653,7 @@ int far FUN_I0765C(void)
                 }
                 toggled = 0;
                 if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
-                item_cost = FUN_I07201();
+                item_cost = Calculate_Item_Cost();
             }
         }
         for (i = 0; i < 10; i++) {
@@ -659,7 +664,7 @@ int far FUN_I0765C(void)
                 while (value > 1) { category++; value = value >> 1; }
                 item_picture = ranges.r[category].first;
                 item_data[cur_item].picture = item_picture;
-                FUN_I084D9();
+                List_Item_Powers();
                 third_column_scroll = 0;
                 for (value = 0; column_lengths[0] + column_lengths[1] + column_lengths[2] > value; value++) {
                     listed_power_selected[value] = 0;
@@ -684,7 +689,7 @@ int far FUN_I0765C(void)
                     }
                 }
                 if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
-                item_cost = FUN_I07201();
+                item_cost = Calculate_Item_Cost();
                 break;
             }
         }
@@ -782,53 +787,56 @@ void far FUN_I08202(void)
     if (item_data[cur_item].spell > 0) chosen_powers[count++] = 65;
     num_chosen_powers = count;
     for (k = count; k < 4; k++) chosen_powers[k] = -2;
-    FUN_I084D9();
+    List_Item_Powers();
     for (i = 0; i < column_lengths[0] + column_lengths[1] + column_lengths[2]; i++)
         for (j = 0; j < 4; j++)
             if (listed_powers[i] == chosen_powers[j]) listed_power_selected[i] = 1;
-    item_cost = FUN_I07201();
+    item_cost = Calculate_Item_Cost();
 }
 
-int far FUN_I084D9(void)
+/* Lists in listed_powers the item powers the edited item's type allows: the bonuses (0-32) in
+   columns 0 and 1, a -1 gap between groups, the other powers in column 2; returns how many. */
+int far List_Item_Powers(void)
 {
-    int category, last;
-    register int count, group, i;
-    count = 0;
-    last = 0;
-    group = 0;
-    for (i = 0; i < 3; i++) column_lengths[i] = 0;
-    for (i = 0; i < 33; i++) {
-        if ((item_power_records[i].item_types & itemmake_item_type_bit) > 0) {
-            if (count && item_power_records[i].group != category) {
-                listed_powers[count] = -1;
-                last = count;
-                column_lengths[group] = column_lengths[group] + 1;
-                count++;
+    int prev_group, last_gap;
+    register int num_listed, column, power;
+    num_listed = 0;
+    last_gap = 0;
+    column = 0;
+    for (power = 0; power < 3; power++) column_lengths[power] = 0;
+    for (power = 0; power < 33; power++) {
+        if ((item_power_records[power].item_types & itemmake_item_type_bit) > 0) {
+            if (num_listed && item_power_records[power].group != prev_group) {
+                listed_powers[num_listed] = -1;
+                last_gap = num_listed;
+                column_lengths[column] = column_lengths[column] + 1;
+                num_listed++;
             }
-            category = item_power_records[i].group;
-            column_lengths[group] = column_lengths[group] + 1;
-            if (column_lengths[group] > 17 && listed_powers[count - 1] == -1) {
-                count--;
-                column_lengths[group] = column_lengths[group] - 1;
+            prev_group = item_power_records[power].group;
+            column_lengths[column] = column_lengths[column] + 1;
+            if (column_lengths[column] > 17 && listed_powers[num_listed - 1] == -1) {
+                num_listed--;
+                column_lengths[column] = column_lengths[column] - 1;
             }
-            if (column_lengths[group] > 16) {
-                column_lengths[group + 1] = column_lengths[group] - last;
-                column_lengths[group] = last;
-                group++;
+            /* a full column: its last group moves on to the next column */
+            if (column_lengths[column] > 16) {
+                column_lengths[column + 1] = column_lengths[column] - last_gap;
+                column_lengths[column] = last_gap;
+                column++;
             }
-            listed_powers[count] = i;
-            count++;
+            listed_powers[num_listed] = power;
+            num_listed++;
         }
     }
-    group = 2;
-    for (i = 33; i < 66; i++) {
-        if ((item_power_records[i].item_types & itemmake_item_type_bit) > 0) {
-            listed_powers[count] = i;
-            column_lengths[group] = column_lengths[group] + 1;
-            count++;
+    column = 2;
+    for (power = 33; power < 66; power++) {
+        if ((item_power_records[power].item_types & itemmake_item_type_bit) > 0) {
+            listed_powers[num_listed] = power;
+            column_lengths[column] = column_lengths[column] + 1;
+            num_listed++;
         }
     }
-    return count;
+    return num_listed;
 }
 
 void far FUN_I08635(void)
@@ -986,9 +994,10 @@ int far FUN_I08C8D(int unused, int *limits, int cost)
     return item;
 }
 
-void far FUN_I08D1D(int n)
+/* Deletes an item: a cost of 0 marks its item_data record unused. */
+void far Delete_Item(int item_idx)
 {
-    item_data[n].cost = 0;
+    item_data[item_idx].cost = 0;
 }
 
 void far FUN_I08D36(void)
@@ -1047,7 +1056,8 @@ void far FUN_I08E5D(void)
     itemmake_button_click_sound = ((int (far *)(char *, int))FUN_0824A)("SOUNDFX.LBX", 2);
 }
 
-void far FUN_I08E85(void)
+/* Advances the item picture's glow, itemmake_item_glow_step, one frame every second call. */
+void far Step_Item_Glow(void)
 {
     itemmake_item_glow_delay = (itemmake_item_glow_delay + 1) % 2;
     if (itemmake_item_glow_delay < 1)
@@ -1103,10 +1113,12 @@ void far FUN_I08EAD(int p1)
     }
 }
 
+/* Does nothing; nothing in ITEMMAKE.EXE calls it. */
 void far FUN_I09202(void)
 {
 }
 
+/* Does nothing; nothing in ITEMMAKE.EXE calls it. */
 void far FUN_I09207(void)
 {
 }
@@ -1123,7 +1135,7 @@ void far FUN_I09218(void)
     int file;
 
     if (!FUN_074B0("MAGIC.SET", name)) {
-        FUN_I0928E();
+        Default_Game_Settings();
         file = fopen("MAGIC.SET", "wb");
         fwrite(&itemmake_sound_effects, 0x1d2, 1, file);
     } else {
@@ -1133,9 +1145,11 @@ void far FUN_I09218(void)
     fclose(file);
 }
 
-void far FUN_I0928E(void)
+/* Sets MAGIC.SET's settings to their defaults (options off; Intro, 4 opponents, medium land,
+   normal magic) and marks every save slot empty. */
+void far Default_Game_Settings(void)
 {
-    int i;
+    int slot;
     itemmake_sound_effects = 0;
     itemmake_background_music = 0;
     itemmake_event_music = 0;
@@ -1159,8 +1173,8 @@ void far FUN_I0928E(void)
     itemmake_setup_land_size = 1;
     itemmake_input_mode = 1;
     itemmake_sound_mode = 2;
-    for (i = 0; i < 8; i++)
-        itemmake_save_slot_used[i] = 0;
+    for (slot = 0; slot < 8; slot++)
+        itemmake_save_slot_used[slot] = 0;
 }
 
 void far FUN_071F5(void)
