@@ -26,7 +26,7 @@ _DATA   ENDS
 
 S16970_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16970_TEXT, DS:DGROUP
-        PUBLIC  _FUN_16980, _FUN_16C78, _FUN_16CA4
+        PUBLIC  _FUN_16980, _FUN_16C78, _Draw_Clipped_EMM_Remap_Frame
 
 ; Variables in the code segment, which the routines use while DS points at the page frame
 L16972 LABEL BYTE
@@ -48,7 +48,7 @@ cs_ems_page     EQU     <word ptr cs:L1697A>
 cs_ems_handle   EQU     <word ptr cs:L1697C>
 cs_pic_width    EQU     <word ptr cs:L1697E>
 
-; Stack slots of FUN_16980 and FUN_16CA4, after their push bp; mov bp, sp
+; Stack slots of FUN_16980 and Draw_Clipped_EMM_Remap_Frame, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 pic_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
 pic_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
@@ -68,7 +68,7 @@ pic_frame       EQU     <word ptr [bp+14h]>     ; FUN_16980 only: number of the 
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame. Maps the frame's pages
 ; into the page frame, then draws as Draw_Clipped_Frame does, moving the mapping on by three pages
 ; (FUN_16C78) whenever a column starts past the third; a picture with remap colours goes to
-; FUN_16CA4 instead. FUN_13A01 clips and calls it for pictures whose header has an EMS handle.
+; Draw_Clipped_EMM_Remap_Frame instead. FUN_13A01 clips and calls it for pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's
@@ -166,7 +166,7 @@ L169F5:
         call    _EMM_Map_Four_Pages_Multiple
         add     sp, 4
 
-        ; Remap colours: FUN_16CA4 draws it, from DS:SI, with the first six arguments
+        ; Remap colours: Draw_Clipped_EMM_Remap_Frame draws it, from DS:SI, with the first six arguments
         cmp     di, 0
         je      L16A43
         push    skip_rows
@@ -175,7 +175,7 @@ L169F5:
         push    pic_width
         push    pic_y
         push    pic_x
-        call    far ptr _FUN_16CA4
+        call    far ptr _Draw_Clipped_EMM_Remap_Frame
         add     sp, 0Ch
         pop     ds
         pop     es
@@ -594,10 +594,11 @@ _FUN_16C78 PROC NEAR
         ret
 _FUN_16C78 ENDP
 
-; void far FUN_16CA4(int x, int y, int width, int height, int skip_columns, int skip_rows)
+; void far Draw_Clipped_EMM_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows)
 ;
-; Draws a frame whose first column is at DS:SI, which FUN_16980 has mapped into the EMS page
-; frame, as FUN_16687 does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
+; Draws a clipped frame of a picture in EMM that has remap colours, as FUN_16687 does. The
+; frame's first column is at DS:SI, which FUN_16980 has mapped into the EMS page frame. It
+; goes at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
 ; ([bp+0Eh]) columns and skip_rows ([bp+10h]) rows into the frame; a pixel of colour E8h-FFh
 ; recolours the pixel already on the page through colour-remap table (colour - E8h), at
@@ -607,7 +608,7 @@ _FUN_16C78 ENDP
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
-_FUN_16CA4 PROC FAR
+_Draw_Clipped_EMM_Remap_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -1093,7 +1094,7 @@ L16F7F:
         pop     ds
         pop     si
         jmp     short L16F1C
-_FUN_16CA4 ENDP
+_Draw_Clipped_EMM_Remap_Frame ENDP
 
 S16970_TEXT ENDS
         END
