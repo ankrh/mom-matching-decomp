@@ -1555,7 +1555,9 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     a names_data run's names.txt."""
     src, base = os.path.join(run_dir, 'src'), os.path.join(run_dir, '_base')
     changed = [f for f in version_files(base) if read_lf(os.path.join(src, f)) != read_lf(os.path.join(base, f))]
-    names = kind == 'names_data' and os.path.exists(os.path.join(run_dir, 'names.txt'))
+    nf = os.path.join(run_dir, 'names.txt')
+    names = kind == 'names_data' and os.path.exists(nf) and any(
+        ln.split('#')[0].strip() for ln in open(nf, encoding='utf-8'))
     if not changed and not names:
         return 'no_change', ''
     saved = {f: read_lf(os.path.join(VERSION, f)) for f in (version_files(VERSION) if names else changed)}
