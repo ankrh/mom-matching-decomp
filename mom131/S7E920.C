@@ -1,10 +1,10 @@
 /*
  * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from screen_space.
- * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (FUN_7FF43/7FFC2/800CA), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.
+ * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.
  * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/FUN_8FF09 keeping f_07.
- * FUN_7FF43: returns value * 3 scaled by level: x1/2, x3/5, x7/10, x4/5 for levels 0-3, x(level-2)^2/2 above 3.
- * FUN_7FFC2: returns 0 for level 0, else value * 40 x1/7, x1/3, x2/3 for levels 1-3 or (level-2) * value * 20 above, then applies flag bits: x2 (0x10) or x5/4 (1), +value*60 each for 4/8/0x20/0x80/0x200, x5 (0x40), x5/4 (0x4000).
- * FUN_800CA: like FUN_7FFC2 for level plus a second level term (value * 60 scaled, or (level2-2) * value * 30), with an extra x5/4 for flag 2, then +300 for kind >= 0x67 and +900 more for kind 0x68.
+ * Defense_Rating: a unit's defensive worth for Strategic Combat and the AI: its hit points * 3, scaled by its defense.
+ * Ranged_Attack_Rating: a unit's ranged attack worth: from its range and figures, raised by its attack_flags bits.
+ * Melee_Attack_Rating: a unit's melee attack worth: from its melee, Thrown/Breath/Gaze range and figures, raised by its attack_flags bits and Gazes.
  */
 #include "MOM.H"
 int far *leadership_bonus;    /* per player: best Leadership attack bonus in this combat */
@@ -144,29 +144,29 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             weights[i] = 30 - battle_units[i].defense;
             if (battle_units[i].owner == combat_attacker) {
                 tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
-                attack_a += FUN_7FF43(tmp, battle_units[i].defense);
+                attack_a += Defense_Rating(tmp, battle_units[i].defense);
                 if (FUN_9BB03(i)) {
-                    ranged_a += FUN_7FFC2(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
+                    ranged_a += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
                 if (battle_units[i].ranged_attack_type >= 100) {
                     tmp = battle_units[i].range;
                 } else {
                     tmp = 0;
                 }
-                melee_a += FUN_800CA(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                melee_a += Melee_Attack_Rating(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
                 hp_a += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             } else {
                 tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
-                attack_b += FUN_7FF43(tmp, battle_units[i].defense);
+                attack_b += Defense_Rating(tmp, battle_units[i].defense);
                 if (FUN_9BB03(i)) {
-                    ranged_b += FUN_7FFC2(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
+                    ranged_b += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
                 if (battle_units[i].ranged_attack_type >= 100) {
                     tmp = battle_units[i].range;
                 } else {
                     tmp = 0;
                 }
-                melee_b += FUN_800CA(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                melee_b += Melee_Attack_Rating(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
                 hp_b += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             }
         }
@@ -493,15 +493,17 @@ void far FUN_7FCBA(int unit, int amount, int flag)
     battle_units[unit].moves = saved;
 }
 
-int far FUN_7FF43(int value, int level)
+/* A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3,
+   scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above). */
+int far Defense_Rating(int hit_points, int defense)
 {
     int result;
 
-    result = value * 3;
-    if (level > 3) {
-        result *= (level - 2) * (level - 2) / 2;
+    result = hit_points * 3;
+    if (defense > 3) {
+        result *= (defense - 2) * (defense - 2) / 2;
     } else {
-        switch (level) {
+        switch (defense) {
         case 0:
             result = result / 2;
             break;
@@ -519,19 +521,21 @@ int far FUN_7FF43(int value, int level)
     return result;
 }
 
-int far FUN_7FFC2(int level, int value, int flags)
+/* A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and
+   figures, raised by its attack_flags bits; 0 with no range. */
+int far Ranged_Attack_Rating(int range, int figures, int attack_flags)
 {
     int result;
 
-    result = 0;
-    if (level == 0) {
+    result = 0;  /* needed for the bytes, though the return below makes it moot */
+    if (range == 0) {
         return 0;
     }
-    if (level > 3) {
-        result = (level - 2) * value * 20;
+    if (range > 3) {
+        result = (range - 2) * figures * 20;
     } else {
-        result = value * 40;
-        switch (level) {
+        result = figures * 40;
+        switch (range) {
         case 1:
             result /= 7;
             break;
@@ -543,51 +547,53 @@ int far FUN_7FFC2(int level, int value, int flags)
             break;
         }
     }
-    if (flags > 0) {
-        if (flags & 0x10) {
+    if (attack_flags > 0) {
+        if (attack_flags & 0x10) {
             result = result * 2;
-        } else if (flags & 1) {
+        } else if (attack_flags & 1) {
             result = result * 5 / 4;
         }
-        if (flags & 4) {
-            result += value * 60;
+        if (attack_flags & 4) {
+            result += figures * 60;
         }
-        if (flags & 8) {
-            result += value * 60;
+        if (attack_flags & 8) {
+            result += figures * 60;
         }
-        if (flags & 0x20) {
-            result += value * 60;
+        if (attack_flags & 0x20) {
+            result += figures * 60;
         }
-        if (flags & 0x80) {
-            result += value * 60;
+        if (attack_flags & 0x80) {
+            result += figures * 60;
         }
-        if (flags & 0x200) {
-            result += value * 60;
+        if (attack_flags & 0x200) {
+            result += figures * 60;
         }
-        if (flags & 0x40) {
+        if (attack_flags & 0x40) {
             result = result * 5;
         }
-        if (flags & 0x4000) {
+        if (attack_flags & 0x4000) {
             result = result * 5 / 4;
         }
     }
     return result;
 }
 
-int far FUN_800CA(int level, int level2, int value, int flags, int kind)
+/* A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and
+   Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits and Gazes. */
+int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)
 {
     int result;
-    int extra;
+    int thrown;
 
-    if (level == 0) {
+    if (melee == 0) {
         return 0;
     }
-    if (level > 3) {
-        result = (level - 2) * value * 20;
+    if (melee > 3) {
+        result = (melee - 2) * figures * 20;
     } else {
-        result = value * 40;
-        switch (level) {
-        case 0:
+        result = figures * 40;
+        switch (melee) {
+        case 0:  /* never reached, but its case is in the switch's table */
             result = 0;
             break;
         case 1:
@@ -601,63 +607,63 @@ int far FUN_800CA(int level, int level2, int value, int flags, int kind)
             break;
         }
     }
-    extra = 0;
-    if (level2 > 0) {
-        if (level2 > 3) {
-            extra = (level2 - 2) * value * 30;
+    thrown = 0;
+    if (thrown_range > 0) {
+        if (thrown_range > 3) {
+            thrown = (thrown_range - 2) * figures * 30;
         } else {
-            extra = value * 60;
-            switch (level2) {
-            case 0:
-                extra = 0;
+            thrown = figures * 60;
+            switch (thrown_range) {
+            case 0:  /* never reached, but its case is in the switch's table */
+                thrown = 0;
                 break;
             case 1:
-                extra /= 7;
+                thrown /= 7;
                 break;
             case 2:
-                extra /= 3;
+                thrown /= 3;
                 break;
             case 3:
-                extra = extra * 2 / 3;
+                thrown = thrown * 2 / 3;
                 break;
             }
         }
     }
-    result += extra;
-    if (flags > 0) {
-        if (flags & 0x10) {
+    result += thrown;
+    if (attack_flags > 0) {
+        if (attack_flags & 0x10) {
             result = result * 2;
-        } else if (flags & 1) {
+        } else if (attack_flags & 1) {
             result = result * 5 / 4;
         }
-        if (flags & 4) {
-            result += value * 60;
+        if (attack_flags & 4) {
+            result += figures * 60;
         }
-        if (flags & 8) {
-            result += value * 60;
+        if (attack_flags & 8) {
+            result += figures * 60;
         }
-        if (flags & 0x20) {
-            result += value * 60;
+        if (attack_flags & 0x20) {
+            result += figures * 60;
         }
-        if (flags & 0x80) {
-            result += value * 60;
+        if (attack_flags & 0x80) {
+            result += figures * 60;
         }
-        if (flags & 0x200) {
-            result += value * 60;
+        if (attack_flags & 0x200) {
+            result += figures * 60;
         }
-        if (flags & 0x40) {
+        if (attack_flags & 0x40) {
             result = result * 5;
         }
-        if (flags & 2) {
+        if (attack_flags & 2) {
             result = result * 5 / 4;
         }
-        if (flags & 0x4000) {
+        if (attack_flags & 0x4000) {
             result = result * 5 / 4;
         }
     }
-    if (kind >= 0x67) {
+    if (ranged_attack_type >= 103) {  /* Stoning, Doom or Death Gaze */
         result += 300;
-        if (kind == 0x68) {
+        if (ranged_attack_type == 104) {  /* Doom Gaze */
             result += 900;
         }
     }

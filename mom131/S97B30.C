@@ -9,8 +9,8 @@
    FUN_98494: returns unit n's value from its type's unit_types f_09: raised to 6 if its flags (f_18 or'd with its wizard_records slot's three item_list f_2E) have 0x20000, to 4 if f_17 has 8, plus 2 for flag 0x2000, plus the slot items' f_27; for types with unit_types f_14 it is times 3/2 or halved as more or fewer players with wizard_records f_482[4] are its owner than not.
    FUN_986BD: returns 0 if unit n's type has unit_types f_1E bit 1 or its f_17 has 0x20, else 1.
    FUN_98706: clears wizard_records[0].f_34[0..7]; for each player sets f_25C, f_356 and the long f_25E to 10000, f_56 and f_54 to FUN_9801A(p), and turns each odd byte of the 6x40 table f_264 into 2; then sets wizard_records[0].f_482[22] to 1 and wizard_records[0].f_262 to 0.
-   FUN_987FF: returns type n's rating from its unit_types fields: FUN_7FF43(f_12 * f_15, f_07), plus twice FUN_7FFC2(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus FUN_800CA(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
-   FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: FUN_7FF43(f_0D * f_10 - f_39, f_05), plus twice FUN_7FFC2(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus FUN_800CA(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
+   FUN_987FF: returns type n's rating from its unit_types fields: Defense_Rating(f_12 * f_15, f_07), plus twice Ranged_Attack_Rating(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus Melee_Attack_Rating(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
+   FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    FUN_98A30: sets unit_types f_0C for types 0..0x99 to (unit_types f_0A - 1) / 50 + 1, or 0 for the 14 types 0x27, 0x2E, ..., 0x93, then stores a constant in unit_types f_22 for each of types 0..197.
    FUN_98EAF: for the num_production_reports entries of production_reports, lowers each f_00 above n by 1 and removes each entry whose f_00 equals n by shifting the later entries' f_00 down and lowering num_production_reports (without rechecking the entry moved into its place).
  */
@@ -295,10 +295,10 @@ int far FUN_987FF(int n)
 
     v = 0;
     t = unit_types[n].hit_points * unit_types[n].figures;
-    v += FUN_7FF43(t, unit_types[n].defense);
+    v += Defense_Rating(t, unit_types[n].defense);
     if (unit_types[n].ranged_attack_type / 10 <= 3)
-        v += FUN_7FFC2(unit_types[n].range, unit_types[n].figures, unit_types[n].attack_flags) * 2;
-    v += FUN_800CA(unit_types[n].melee, t, unit_types[n].figures, unit_types[n].attack_flags,
+        v += Ranged_Attack_Rating(unit_types[n].range, unit_types[n].figures, unit_types[n].attack_flags) * 2;
+    v += Melee_Attack_Rating(unit_types[n].melee, t, unit_types[n].figures, unit_types[n].attack_flags,
                    unit_types[n].ranged_attack_type >= 100 ? (t = unit_types[n].range, unit_types[n].ranged_attack_type)
                                          : (t = 0, -1));
     return v;
@@ -313,10 +313,10 @@ int far FUN_98918(int n)
     v = 0;
     FUN_8EAB9(n, battle_unit);
     t = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
-    v += FUN_7FF43(t, battle_unit->defense);
+    v += Defense_Rating(t, battle_unit->defense);
     if (battle_unit->ranged_attack_type / 10 <= 3 && battle_unit->ranged_attack_type != -1)
-        v += FUN_7FFC2(battle_unit->range, battle_unit->figures, battle_unit->attack_flags | battle_unit->ranged_attack_flags) * 2;
-    v += FUN_800CA(battle_unit->melee, t, battle_unit->figures, battle_unit->attack_flags | battle_unit->melee_attack_flags,
+        v += Ranged_Attack_Rating(battle_unit->range, battle_unit->figures, battle_unit->attack_flags | battle_unit->ranged_attack_flags) * 2;
+    v += Melee_Attack_Rating(battle_unit->melee, t, battle_unit->figures, battle_unit->attack_flags | battle_unit->melee_attack_flags,
                    battle_unit->ranged_attack_type >= 100 ? (t = battle_unit->range, battle_unit->ranged_attack_type)
                                        : (t = 0, -1));
     return v;

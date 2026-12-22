@@ -244,7 +244,7 @@
     "S7CDC0.C": ["FUN_7CDC0", "FUN_7D1A1"],
     "S7DAD0.C": ["FUN_7DAD0", "FUN_7DAD5", "FUN_7DADA"],
     "S7DAF0.C": ["FUN_7DAF0", "Destroy_Item", "FUN_7DB7D", "FUN_7DDD5", "FUN_7E443"],
-    "S7E920.C": ["FUN_7E920", "FUN_7E9E9", "FUN_7FCBA", "FUN_7FF43", "FUN_7FFC2", "FUN_800CA"],
+    "S7E920.C": ["FUN_7E920", "FUN_7E9E9", "FUN_7FCBA", "Defense_Rating", "Ranged_Attack_Rating", "Melee_Attack_Rating"],
     "S80330.C": ["FUN_80330", "FUN_81353", "FUN_813C3", "FUN_814CD", "FUN_8162B", "FUN_81810",
       "FUN_81987", "FUN_81DBE", "FUN_82FA1"],
     "S83180.C": ["FUN_83180", "FUN_831AD", "FUN_831CB", "FUN_83F12", "FUN_846C8", "FUN_84DF8",
