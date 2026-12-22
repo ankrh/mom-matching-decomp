@@ -143,7 +143,7 @@ fail:
         keep = 0;
     }
     if (spell_ward_blocked == 1 && player == human_player)
-        FUN_7433F();
+        Show_Spell_Ward_Warning();
     if (flag == 1 || forced == 1) {
         lead = unit;
         g_C044 = 0;

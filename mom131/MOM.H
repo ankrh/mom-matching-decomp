@@ -490,7 +490,7 @@ int far Find_City_On_Square(int, int, int);
 int far Listed_Units_Moves(int *, int);
 int far Spell_Ward_Bars_Group(int, int *, int *);
 int far Find_Barring_Spell_Wards(int, int *, int *, int *, int *);
-void far FUN_7433F(void);
+void far Show_Spell_Ward_Warning(void);
 void far Draw_Half_Moves(int, int, int, int);
 int far FUN_67690(void);
 int far FUN_67A20(void);

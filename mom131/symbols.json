@@ -1206,7 +1206,7 @@
   "Listed_Units_Moves": {"WIZARDS.EXE": "0x73FE8"},
   "Spell_Ward_Bars_Group": {"WIZARDS.EXE": "0x74096"},
   "Find_Barring_Spell_Wards": {"WIZARDS.EXE": "0x740F9"},
-  "FUN_7433F": {"WIZARDS.EXE": "0x7433F"},
+  "Show_Spell_Ward_Warning": {"WIZARDS.EXE": "0x7433F"},
   "Draw_Half_Moves": {"WIZARDS.EXE": "0x743C3"},
   "List_Combat_Enchantment_Icons": {"WIZARDS.EXE": "0x744A0"},
   "Battle_Unit_Can_Cast_Spells": {"WIZARDS.EXE": "0x7458C"},

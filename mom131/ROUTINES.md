@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1910 of 2221 routines are named, 2164 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1911 of 2221 routines are named, 2165 described.
 
 ## Files
 
@@ -89,7 +89,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6FA80.C`](#s6fa80c): 11 routines, 10 named
 - [`S710D0.C`](#s710d0c): 6 routines, 5 named
 - [`S72D60.C`](#s72d60c): 6 routines, 2 named
-- [`S73940.C`](#s73940c): 8 routines, 7 named
+- [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
 - [`S77930.C`](#s77930c): 13 routines, 8 named
@@ -5196,7 +5196,7 @@ FUN_623EE builds the "You have found ..." text for a lair_sites record (adding t
 - <a id="add_list_separator"></a>**`Add_List_Separator`**: Counts one more entry of a list of total entries into *listed and appends to text the separator that goes before it: none before the first, " and " before the last, ", " otherwise.  
   `void far Add_List_Separator(int *listed_count, int total, char *list_text)`  
   WIZARDS.EXE 0x62B5C, MAGIC.EXE 0x35E99; also in `M303A0.C`  
-  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Unit_View`](#draw_unit_view), [`FUN_7433F`](#fun_7433f), [`Show_Lair_Treasure`](#show_lair_treasure).
+  Called by [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Unit_View`](#draw_unit_view), [`Show_Lair_Treasure`](#show_lair_treasure), [`Show_Spell_Ward_Warning`](#show_spell_ward_warning).
 - <a id="indefinite_article"></a>**`Indefinite_Article`**: Returns the article for the name at name_address (a string's address, as the callers pass it), "an" before a vowel, else "a".  
   `char *far Indefinite_Article(int name_address)`  
   WIZARDS.EXE 0x62B9B  
@@ -5811,7 +5811,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with Move_Group_Along_Path, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport) and 10 more.  
+  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_72D60`](#fun_72d60), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`Listed_Units_Moves`](#listed_units_moves) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_46AAC`](#fun_46aac).
 - <a id="move_group_along_path"></a>**`Move_Group_Along_Path`**: Moves a player's group of num_units units along the first path_length squares of the path (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y) square by square when the human player can see it, exploring and making contacts on the way.  
   `void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,`  
@@ -5872,7 +5872,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 
 ## S73940.C
 
-Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships. Find_Enemy_City_At finds the city at a square that a given player does not own. Find_City_On_Square finds the city at a square. Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left. Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so. Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does. FUN_7433F displays the reasons troops cannot enter the city. Draw_Half_Moves draws a Moves value given in half moves.
+Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships. Find_Enemy_City_At finds the city at a square that a given player does not own. Find_City_On_Square finds the city at a square. Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left. Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so. Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does. Draw_Half_Moves draws a Moves value given in half moves.
 
 - <a id="cut_group_path"></a>**`Cut_Group_Path`**: Walks player's group of units along its path of *num_steps squares and cuts the path where the group must stop: its moves run out, a Spell Ward, a lair, an enemy city or enemy units (the last three giving combat), a square where it would make more than 9 units, or boarding a ship.  
   `void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, int plane,`  
@@ -5896,12 +5896,12 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
   WIZARDS.EXE 0x74096  
   Calls [`Find_Barring_Spell_Wards`](#find_barring_spell_wards).  
   Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path).
-- <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which FUN_7433F lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
+- <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
   `int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)`  
   WIZARDS.EXE 0x740F9  
   Called by [`Spell_Ward_Bars_Group`](#spell_ward_bars_group).
-- <a id="fun_7433f"></a>**`FUN_7433F`**: (no description yet)  
-  `void far FUN_7433F(void)`  
+- <a id="show_spell_ward_warning"></a>**`Show_Spell_Ward_Warning`**: Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[0xB4..0xB8] keep the player's troops out of the city: "A Chaos Ward and Death Ward prevents your troops ...".  
+  `void far Show_Spell_Ward_Warning(void)`  
   WIZARDS.EXE 0x7433F  
   Calls [`Add_List_Separator`](#add_list_separator), [`Show_Warning`](#show_warning).  
   Called by [`FUN_710D0`](#fun_710d0).
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Change_Planes`](#change_planes), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7433F`](#fun_7433f), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_97B30`](#fun_97b30), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
+  Called by [`Change_Planes`](#change_planes), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_5B320`](#fun_5b320), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_97B30`](#fun_97b30), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  

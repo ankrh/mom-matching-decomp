@@ -4,7 +4,6 @@
    Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left.
    Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so.
    Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does.
-   FUN_7433F displays the reasons troops cannot enter the city.
    Draw_Half_Moves draws a Moves value given in half moves.
  */
 #include "MOM.H"
@@ -252,7 +251,7 @@ int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)
     return barred;
 }
 
-/* Marks, in path_x[0xB4..0xB8] (which FUN_7433F lists), each of city's Nature, Sorcery, Chaos,
+/* Marks, in path_x[0xB4..0xB8] (which Show_Spell_Ward_Warning lists), each of city's Nature, Sorcery, Chaos,
    Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos
    and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic
    units to -1 in units. Returns 1 if any ward bars a unit, else 0. The last two parameters go unused. */
@@ -327,19 +326,21 @@ int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, 
     return barred;
 }
 
-void far FUN_7433F(void)
+/* Warns that the Spell Wards Find_Barring_Spell_Wards marked in path_x[0xB4..0xB8] keep the
+   player's troops out of the city: "A Chaos Ward and Death Ward prevents your troops ...". */
+void far Show_Spell_Ward_Warning(void)
 {
-    register int i, count;
-    int current;
-    count = 0;
+    register int i, num_wards;
+    int listed;
+    num_wards = 0;
     for (i = 0; i < 5; i++)
         if (path_x[0xB4 + i])
-            count++;
+            num_wards++;
     strcpy(message_buffer, "A ");
-    current = 0;
+    listed = 0;
     for (i = 0; i < 5; i++) {
         if (path_x[0xB4 + i]) {
-            Add_List_Separator(&current, count, message_buffer);
+            Add_List_Separator(&listed, num_wards, message_buffer);
             strcat(message_buffer, city_spell_names[9 + i]);
         }
     }
