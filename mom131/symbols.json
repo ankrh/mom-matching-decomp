@@ -1380,7 +1380,7 @@
   "Store_New_Item": {"WIZARDS.EXE": "0x8CB9C"},
   "List_Available_Item_Powers": {"WIZARDS.EXE": "0x8CF0D"},
   "Draw_Spell_Charges_Screen": {"WIZARDS.EXE": "0x8D0D2"},
-  "FUN_8D364": {"WIZARDS.EXE": "0x8D364"},
+  "Choose_Spell_Charges": {"WIZARDS.EXE": "0x8D364"},
   "Add_Premade_Or_Random_Item": {"WIZARDS.EXE": "0x8D69B"},
   "Add_New_Item": {"WIZARDS.EXE": "0x8D70B"},
   "Build_Random_Item": {"WIZARDS.EXE": "0x8D76F"},

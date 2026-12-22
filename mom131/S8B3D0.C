@@ -447,7 +447,7 @@ void far Add_New_Item_Controls(void)
 
 /*
  * Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of
- * distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty
+ * distinct groups, entry 0x41 picking a city with Choose_Spell_Charges) until done, confirming an empty
  * choice; returns its total less a percentage.
  */
 int far FUN_8C445(int player, int full)
@@ -544,7 +544,7 @@ again:
             } else if (toggled == 1) {
             } else if (listed_item_powers[i] == 0x41) {
                 List_Known_Embeddable_Spells();
-                j = (unsigned char)FUN_8D364();
+                j = (unsigned char)Choose_Spell_Charges();
                 if (j > 0) {
                     item_list[0x89].spell = j;
                     item_spell_embedded = 1;
@@ -867,83 +867,86 @@ void far Draw_Spell_Charges_Screen(void)
 }
 
 /*
- * Runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a city is
- * picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the spell_data
- * number picked, or 0 if done.
+ * Runs the Spell Charges spell book of the new-item screen: the player picks a spell to embed, then
+ * 1-4 charges into item_list[0x89].charges; returns the spell_data number, or 0 if done without one.
  */
-char far FUN_8D364(void)
+char far Choose_Spell_Charges(void)
 {
-    int result;
+    int spell;
     int input;
-    int ok;
-    int k;
+    int done_button;
+    int choice;
     int left;
     int top;
-    int up;
-    int down;
-    int ctrls[0x1C];
-    char saved[30];
+    int next_page_button;
+    int prev_page_button;
+    int fields[28];   /* the page's spell rows, then the four charges buttons */
+    char item_name[30];
     register int i;
     register int done;
 
-    strcpy(saved, message_buffer);
-    left = 0x1C;
-    top = 0xC;
+    strcpy(item_name, message_buffer);
+    left = 28;
+    top = 12;
     Load_Picture_Base_Palette(spell_book_picture);
     Build_Shade_Remap_Table();
     chosen_spell_list_entry = -1;
     Clear_Controls();
     first_shown_spell_entry = 0;
     Set_Redraw_Routine(Draw_Spell_Charges_Screen, 2);
-    ok = Add_Click_Area(0xBB, 0xA8, 0xCD, 0xC7, (char *)-1, -1);
-    up = Add_Click_Area(left + 0x103, top + 2, left + 0x110, top + 0xF, "F", -1);
-    down = Add_Click_Area(left + 0xD, top + 2, left + 0x1A, top + 0xE, "B", -1);
-    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 0xF);
-    for (i = 0; i < 0x1C; i++) {
-        ctrls[i] = Add_Click_Area(left + i / 14 * 0x82 + 0x1C, top + i % 14 * 10 + 7,
-                             left + i / 14 * 0x82 + 0x85, top + i % 14 * 10 + 0x10, "", -1);
+    done_button = Add_Click_Area(187, 168, 205, 199, (char *)-1, -1);
+    next_page_button = Add_Click_Area(left + 259, top + 2, left + 272, top + 15, "F", -1);
+    prev_page_button = Add_Click_Area(left + 13, top + 2, left + 26, top + 14, "B", -1);
+    ((void (far *)(int, int))Set_Font_Style_Shadow_Down)(3, 15);
+    for (i = 0; i < 28; i++) {
+        fields[i] = Add_Click_Area(left + i / 14 * 130 + 28, top + i % 14 * 10 + 7,
+                                   left + i / 14 * 130 + 133, top + i % 14 * 10 + 16, "", -1);
     }
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        if (input == ok) {
-            result = 0;
+        if (input == done_button) {
+            spell = 0;
             done = 1;
         }
-        if (input == up && first_shown_spell_entry + 0x1C < g_C926) {
-            first_shown_spell_entry += 0x1C;
+        if (input == next_page_button && first_shown_spell_entry + 28 < g_C926) {
+            first_shown_spell_entry += 28;
         }
-        if (input == down && first_shown_spell_entry > 0) {
-            first_shown_spell_entry -= 0x1C;
+        if (input == prev_page_button && first_shown_spell_entry > 0) {
+            first_shown_spell_entry -= 28;
         }
-        for (i = 0; i < 0x1C; i++) {
-            if (ctrls[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > 0) {
-                result = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
+        for (i = 0; i < 28; i++) {
+            /* BUG: List_Known_Embeddable_Spells clears only the first 92 of the list's 120 entries, so
+               on a fourth page (more than 84 spells known) a blank row may pick a stale spell */
+            if (fields[i] == input && (unsigned char)known_embeddable_spells[i + first_shown_spell_entry] > 0) {
+                spell = (unsigned char)known_embeddable_spells[i + first_shown_spell_entry];
                 chosen_spell_list_entry = i;
                 item_list[0x89].charges = 0;
                 Clear_Controls();
-                if (i > 0xD) {
+                /* the charges buttons go in the other column, by the spell's row: done serves as the
+                   spell's column, i as its row */
+                if (i > 13) {
                     done = 1;
-                    i = i - 0xE;
+                    i = i - 14;
                     if (i > 10) {
                         i = 10;
                     }
                 } else {
                     done = 0;
-                    if (i > 0xB) {
-                        i = 0xB;
+                    if (i > 11) {
+                        i = 11;
                     }
                 }
-                for (k = 0; k < 4; k++) {
-                    ctrls[k] = Add_Button(left + 0x9E - done * 0x8C + k * 0x17,
-                                         top + done * 10 + i * 10 + 0xB, "", charges_choice_pictures[k], "", -1);
+                for (choice = 0; choice < 4; choice++) {
+                    fields[choice] = Add_Button(left + 158 - done * 140 + choice * 23,
+                                                top + done * 10 + i * 10 + 11, "", charges_choice_pictures[choice], "", -1);
                 }
-                i = g_C926;
+                i = g_C926;   /* meant to end the rows' loop, as the break below does; the bytes keep it */
                 while (item_list[0x89].charges == 0) {
                     input = Get_Input();
-                    for (k = 0; k < 4; k++) {
-                        if (ctrls[k] == input) {
-                            item_list[0x89].charges = k + 1;
+                    for (choice = 0; choice < 4; choice++) {
+                        if (fields[choice] == input) {
+                            item_list[0x89].charges = choice + 1;
                         }
                     }
                     if (item_list[0x89].charges == 0) {
@@ -962,8 +965,8 @@ char far FUN_8D364(void)
             Show_Back_Page();
         }
     }
-    strcpy(message_buffer, saved);
-    return result;
+    strcpy(message_buffer, item_name);
+    return spell;
 }
 
 /* Adds to the item list premade item premade_item, marking it given out, or with -1 the item

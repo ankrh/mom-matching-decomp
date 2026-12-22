@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1979 of 2221 routines are named, 2190 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1980 of 2221 routines are named, 2190 described.
 
 ## Files
 
@@ -107,7 +107,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S83180.C`](#s83180c): 12 routines, 9 named
 - [`S858B0.C`](#s858b0c): 16 routines, 14 named
 - [`S886A0.C`](#s886a0c): 9 routines, 5 named
-- [`S8B3D0.C`](#s8b3d0c): 16 routines, 14 named
+- [`S8B3D0.C`](#s8b3d0c): 16 routines, 15 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
 - [`S932C0.C`](#s932c0c): 12 routines, 8 named
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View_Screen`](#draw_city_view_screen) and 51 more.
+  Called by [`Army_List_Draw`](#army_list_draw), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen_Details`](#draw_city_screen_details) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice) and 2 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen) and 8 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2771,7 +2771,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
-  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460) and 92 more.
+  Called by [`Add_City_Screen_Controls`](#add_city_screen_controls), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Edit_Text`](#edit_text), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_3A900`](#fun_3a900) and 92 more.
 - <a id="set_list_color_set_2"></a>**`Set_List_Color_Set_2`**: Sets list_color_set_2, the third argument the list entries' text is drawn with (Set_Font), to color_set if it is 1 to 14, else to 0.  
   `void far Set_List_Color_Set_2(int color_set)`  
   WIZARDS.EXE 0x1E9F6, MAGIC.EXE 0x1CF38, ITEMMAKE.EXE 0x2344C; also in `I1DB90.C`
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593) and 72 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2848,7 +2848,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_redraw_routine"></a>**`Set_Redraw_Routine`**: Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2).  
   `void far Set_Redraw_Routine(void (far *draw)(void), int ticks)`  
   WIZARDS.EXE 0x224B9, MAGIC.EXE 0x209FB, ITEMMAKE.EXE 0x26F0F; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f) and 78 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200) and 78 more.
 - <a id="save_redraw_routine"></a>**`Save_Redraw_Routine`**: Remembers the redraw routine, so a pop-up can set its own and Restore_Redraw_Routine bring it back.  
   `void far Save_Redraw_Routine(void)`  
   WIZARDS.EXE 0x224E9, MAGIC.EXE 0x20A2B, ITEMMAKE.EXE 0x26F3F; also in `I1DB90.C`  
@@ -6768,10 +6768,10 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   WIZARDS.EXE 0x8C1E5  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Text_Entry`](#add_text_entry), [`Clear_Controls`](#clear_controls), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_8C445`](#fun_8c445).
-- <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with FUN_8D364) until done, confirming an empty choice; returns its total less a percentage.  
+- <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with Choose_Spell_Charges) until done, confirming an empty choice; returns its total less a percentage.  
   `int far FUN_8C445(int player, int full)`  
   WIZARDS.EXE 0x8C445  
-  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_8D364`](#fun_8d364), [`FUN_CF300`](#fun_cf300), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 9 more.  
+  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Choose_Spell_Charges`](#choose_spell_charges), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_CF300`](#fun_cf300), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 9 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  
@@ -6786,9 +6786,9 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Draw_Spell_Charges_Screen(void)`  
   WIZARDS.EXE 0x8D0D2  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_8D364`](#fun_8d364).
-- <a id="fun_8d364"></a>**`FUN_8D364`**: Runs the screen's city list (scroll arrows, 28 entry controls, a done button) until a city is picked, then four choice buttons beside it into item_list[0x89].f_2C; returns the spell_data number picked, or 0 if done.  
-  `char far FUN_8D364(void)`  
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges).
+- <a id="choose_spell_charges"></a>**`Choose_Spell_Charges`**: Runs the Spell Charges spell book of the new-item screen: the player picks a spell to embed, then 1-4 charges into item_list[0x89].charges; returns the spell_data number, or 0 if done without one.  
+  `char far Choose_Spell_Charges(void)`  
   WIZARDS.EXE 0x8D364  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_8C445`](#fun_8c445).
