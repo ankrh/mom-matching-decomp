@@ -12,7 +12,7 @@ match into the version's source.
     batch_dos.py prepare FUN_X DIR         make one task directory, run no agent
     batch_dos.py integrate RUN_DIR... [--commit] [--asm-ok]
                                            judge and integrate finished runs, run no agent
-    batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit]
+    batch_dos.py sweep KIND SUBJECTS.json [--plan] [--only NAME,...] [--jobs N] [--commit] [--judge-only]
                                            one agent per subject over the matched source
                                            (uncontort, asm_hw, names_data, names_code): see SWEEPS
 
@@ -99,6 +99,8 @@ AGENT = 'opus-high'                                     # the default matching a
 MATCHERS = {'opus-high': 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',   # AGENTS.md:
             'terra-high': 'Matched by GPT-6.1 Terra on high effort.'}               # the agents whose
                                                         # matches are merged, and their commit line
+SWEEPERS = {**MATCHERS,                                 # the agents a sweep may run (user, 2026-12-22)
+            'opus56-high': 'Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>'}
 NUDGE = (8, 10, 2)      # an agent that gives up before 8 checks and 10 minutes is resumed, twice at most
 DEFAULT_RUNS = os.path.join(os.path.dirname(REPO), 'matching-runs')
 BIND = re.compile(r'^\s+_(\w+) = (code|ds):0x([0-9A-F]+)$', re.M)
@@ -1483,7 +1485,7 @@ def sweep_one(a, lock, kind, subject, agent):
     left = len(subject_rows(subject, os.path.join(run_dir, 'src'))) if rows else 0
     with lock:
         outcome = verdict
-        if verdict == 'pass':
+        if verdict == 'pass' and not a.judge_only:
             outcome, detail = integrate_all(run_dir, a.exe, a.commit, agent,
                                             f'{os.path.basename(VERSION)}: {kind.replace("_", "-")} '
                                             f'{subject["name"]}', kind)
@@ -1635,7 +1637,7 @@ def integrate_all(run_dir, exe_path, commit, agent, message, kind=''):
     ov = os.path.join(VERSION, overview.NAME)        # the routine overview follows the source
     saved.setdefault(overview.NAME, read_lf(ov) if os.path.exists(ov) else None)
     write_lf(ov, overview.build(VERSION))
-    return settle(run_dir, saved, exe_path, commit, message, trailer=MATCHERS[agent])
+    return settle(run_dir, saved, exe_path, commit, message, trailer=SWEEPERS[agent])
 
 
 def merge_include(ours, base, theirs):
@@ -1668,8 +1670,8 @@ def sweep(a):
     if a.plan:
         return 0
     agents = a.agent.split(',')
-    if any(x not in MATCHERS for x in agents):
-        sys.exit(f'agents AGENTS.md accepts: {", ".join(MATCHERS)}')
+    if any(x not in SWEEPERS for x in agents):
+        sys.exit(f'agents a sweep accepts: {", ".join(SWEEPERS)}')
     ensure_python(a.runs_dir)
     lock, gate = VersionLock(), threading.Lock()
     hold = [0.0]                                # no run starts before this time
@@ -1748,6 +1750,8 @@ def main():
         p.add_argument('--max-cost', type=float, help='USD; no agent starts past it')
         p.add_argument('--timeout', type=float, default=60, help='minutes per agent')
         p.add_argument('--commit', action='store_true', help='commit each integrated subject')
+        p.add_argument('--judge-only', action='store_true',
+                       help='judge each run and keep it, integrating none (to compare agents)')
     p = sub.add_parser('prepare')
     p.add_argument('routine')
     p.add_argument('dir')

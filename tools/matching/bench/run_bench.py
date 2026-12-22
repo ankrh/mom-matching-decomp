@@ -39,6 +39,7 @@ MODELS = {
     'haiku': ('claude', 'claude-haiku-5-5'),
     'sonnet': ('claude', 'claude-sonnet-5-5'),
     'opus': ('claude', 'claude-opus-5-5'),
+    'opus56': ('claude', 'claude-opus-5-6'),
     'fable': ('claude', 'claude-fable-5-2'),
     'luna': ('codex', 'gpt-6-luna'),
     'terra': ('codex', 'gpt-6.1-terra'),
