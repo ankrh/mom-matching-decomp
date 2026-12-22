@@ -61,7 +61,7 @@
    *            0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395
    *            for f_482[12]/[13]/[14]).
    * FUN_BF5BF: on both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is
-   *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
+   *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then Count_Volcanoes.
    * FUN_BF643: from turn 100 (game_turn), marks the unit_list records in other players' city_list records
    *            (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48 in
    *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
@@ -689,7 +689,7 @@ void far FUN_BD98D(void)
             FUN_AD71F(i);
         }
     }
-    FUN_C4655();
+    Count_Volcanoes();
 }
 
 int far FUN_BDED6(int player)
@@ -1248,7 +1248,7 @@ void far FUN_BF5BF(void)
             }
         }
     }
-    FUN_C4655();
+    Count_Volcanoes();
 }
 
 int far FUN_BF643(void)

@@ -366,7 +366,7 @@ int far FUN_A70B8(int player)
                     }
                     if (FUN_EDAB1(x, y, p)) {
                         FUN_C489E(x, y, p);
-                        FUN_C4655();
+                        Count_Volcanoes();
                     } else if (FUN_ED904(x, y, p)) {
                         FUN_C4918(x, y, p);
                     }
@@ -390,7 +390,7 @@ int far FUN_A70B8(int player)
             }
             if (FUN_EDAB1(x, y, p)) {
                 FUN_C489E(x, y, p);
-                FUN_C4655();
+                Count_Volcanoes();
             } else if (FUN_ED904(x, y, p)) {
                 FUN_C4918(x, y, p);
             }
@@ -500,7 +500,7 @@ int far FUN_A7607(int player)
         FUN_C4570(x, y, p, player);
         FUN_B16B3();
         wizard_records[player].volcanoes++;
-        FUN_C4655();
+        Count_Volcanoes();
         if (count > 0) {
             City_Attack_Spell_Relations(player, 0x62, list[0]);
             if (count > 1) {

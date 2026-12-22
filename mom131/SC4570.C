@@ -1,8 +1,8 @@
 /*
  * FUN_C4570: sets a square's square_terrain tile to 0xB3, ORs player + 1 into its square_flags value, re-picks
  *   it and its neighbours with FUN_C4992, clears its square_terrain_specials byte and lets FUN_C5146 roll a new one.
- * FUN_C4655: counts, for each of the num_players players, the squares of both planes' 60x40 square_flags
- *   map whose low three bits name that player (as player + 1), and stores each count in wizard_records f_28.
+ * Count_Volcanoes: recounts each wizard's volcanoes: the squares of both planes whose square_flags low
+ *   three bits name that wizard as owner (player + 1), stored in wizard_records' volcanoes.
  * FUN_C46FA: sets a square's square_terrain tile to one of grasslands_terrains picked by FUN_0FFA8(2), re-picks it and
  *   its neighbours with FUN_C4992, and clears the low three (owner) bits of its square_flags value.
  * FUN_C4786: like FUN_C46FA, but picks the square's tile from forest_terrains by FUN_0FFA8(3).
@@ -13,8 +13,8 @@
  *   re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
  * FUN_C4A65: for a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight
  *   neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from terrain_type_tables.
- * FUN_C5019: wraps x around the 60-wide map, returns 0 off its top or bottom, and otherwise
- *   classifies the plane's square_terrain terrain value (mod 762) into a terrain class from 0 to 6.
+ * Terrain_Class: the terrain class of a square (x wrapping round the 60-wide map; 0 off its top or bottom):
+ *   0 node or volcano, 1 ocean or shore, 2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra.
  * FUN_C5146: with a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it
  *   to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.
  * FUN_C5229: loads record `record` of 20 14-byte names from the "CITYNAME" file, picks one at random
@@ -23,8 +23,9 @@
  *   whose square_terrain_specials low nibble is 1-7; returns the record and sets x, y, plane, value (its outer loop runs only while found == 0, so as written it returns -1 at once).
  * FUN_C54B8: like FUN_C5309, but wants a square of terrain class 4 or 5 whose square_terrain_specials low nibble is 0, and sets
  *   value to 2 (1 in 4) or FUN_0FFA8(4) + 3; it too returns -1 at once as written.
- * FUN_C565F: sets the low nibble of a square's square_terrain_specials byte to value, keeping its top four bits.
- * FUN_C56AE: clears the low nibble of a square's square_terrain_specials byte, keeping its top four bits.
+ * Set_Terrain_Special: puts terrain special `special` (the low nibble of square_terrain_specials) on a square,
+ *   as the New Mine event does; the byte's top four bits stay.
+ * Remove_Terrain_Special: removes a square's terrain special (the low nibble), as the Depletion event does.
  * FUN_C56FA: clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8 square marks those squares
  *   of its square_landmass type in path_map, runs FUN_CDC64 from it and FUN_103D1-links it with each later same-type record it reaches.
  * FUN_C5A51: like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of square (x, y, plane).
@@ -47,30 +48,31 @@ void far FUN_C4570(int x, int y, int plane, int player)
     FUN_C5146(x, y, plane);
 }
 
-void far FUN_C4655(void)
+/* Recounts each wizard's volcanoes from the owners (player + 1) in square_flags' low three bits. */
+void far Count_Volcanoes(void)
 {
     int y;
     int owner;
-    int counts[10];
-    register int i;
+    int volcanoes[10];
+    register int player;
     register int plane;
     register int x;
 
-    for (i = 0; i < num_players; i++) {
-        counts[i] = 0;
+    for (player = 0; player < num_players; player++) {
+        volcanoes[player] = 0;
     }
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
                 owner = (unsigned char)square_flags[plane][y][x] & 7;
                 if (owner > 0) {
-                    counts[owner - 1]++;
+                    volcanoes[owner - 1]++;
                 }
             }
         }
     }
-    for (i = 0; i < num_players; i++) {
-        wizard_records[i].volcanoes = counts[i];
+    for (player = 0; player < num_players; player++) {
+        wizard_records[player].volcanoes = volcanoes[player];
     }
 }
 void far FUN_C46FA(int x, int y, int plane)
@@ -127,48 +129,48 @@ int far FUN_C4A65(int x, int y, int plane)
     if (y >= 40) {
         return 0;
     }
-    if (FUN_C5019(x, y, plane) == 3) {
+    if (Terrain_Class(x, y, plane) == 3) {
         mask = 0;
-        if (FUN_C5019(x - 1, y - 1, plane) != 3) mask += 1;
-        if (FUN_C5019(x, y - 1, plane) != 3) mask += 2;
-        if (FUN_C5019(x + 1, y - 1, plane) != 3) mask += 4;
-        if (FUN_C5019(x + 1, y, plane) != 3) mask += 8;
-        if (FUN_C5019(x + 1, y + 1, plane) != 3) mask += 0x10;
-        if (FUN_C5019(x, y + 1, plane) != 3) mask += 0x20;
-        if (FUN_C5019(x - 1, y + 1, plane) != 3) mask += 0x40;
-        if (FUN_C5019(x - 1, y, plane) != 3) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) != 3) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != 3) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != 3) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != 3) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != 3) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != 3) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != 3) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != 3) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x122;
         } else {
             square_terrain[plane][y][x] = 0xA5;
         }
     }
-    if (FUN_C5019(x, y, plane) == 6) {
+    if (Terrain_Class(x, y, plane) == 6) {
         mask = 0;
-        if (FUN_C5019(x - 1, y - 1, plane) != 6) mask += 1;
-        if (FUN_C5019(x, y - 1, plane) != 6) mask += 2;
-        if (FUN_C5019(x + 1, y - 1, plane) != 6) mask += 4;
-        if (FUN_C5019(x + 1, y, plane) != 6) mask += 8;
-        if (FUN_C5019(x + 1, y + 1, plane) != 6) mask += 0x10;
-        if (FUN_C5019(x, y + 1, plane) != 6) mask += 0x20;
-        if (FUN_C5019(x - 1, y + 1, plane) != 6) mask += 0x40;
-        if (FUN_C5019(x - 1, y, plane) != 6) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) != 6) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) != 6) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) != 6) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) != 6) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) != 6) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) != 6) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) != 6) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) != 6) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x258;
         } else {
             square_terrain[plane][y][x] = 0xB5;
         }
     }
-    if (FUN_C5019(x, y, plane) == 5) {
+    if (Terrain_Class(x, y, plane) == 5) {
         mask = 0;
-        if (FUN_C5019(x - 1, y - 1, plane) == 5) mask += 1;
-        if (FUN_C5019(x, y - 1, plane) == 5) mask += 2;
-        if (FUN_C5019(x + 1, y - 1, plane) == 5) mask += 4;
-        if (FUN_C5019(x + 1, y, plane) == 5) mask += 8;
-        if (FUN_C5019(x + 1, y + 1, plane) == 5) mask += 0x10;
-        if (FUN_C5019(x, y + 1, plane) == 5) mask += 0x20;
-        if (FUN_C5019(x - 1, y + 1, plane) == 5) mask += 0x40;
-        if (FUN_C5019(x - 1, y, plane) == 5) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) == 5) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == 5) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == 5) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == 5) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == 5) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == 5) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == 5) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == 5) mask += 0x80;
         if (mask > 0) {
             square_terrain[plane][y][x] = terrain_type_tables[1][mask];
         } else {
@@ -176,16 +178,16 @@ int far FUN_C4A65(int x, int y, int plane)
         }
     }
     FUN_0AD61();
-    if (FUN_C5019(x, y, plane) == 4) {
+    if (Terrain_Class(x, y, plane) == 4) {
         mask = 0;
-        if (FUN_C5019(x - 1, y - 1, plane) == 4) mask += 1;
-        if (FUN_C5019(x, y - 1, plane) == 4) mask += 2;
-        if (FUN_C5019(x + 1, y - 1, plane) == 4) mask += 4;
-        if (FUN_C5019(x + 1, y, plane) == 4) mask += 8;
-        if (FUN_C5019(x + 1, y + 1, plane) == 4) mask += 0x10;
-        if (FUN_C5019(x, y + 1, plane) == 4) mask += 0x20;
-        if (FUN_C5019(x - 1, y + 1, plane) == 4) mask += 0x40;
-        if (FUN_C5019(x - 1, y, plane) == 4) mask += 0x80;
+        if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
+        if (Terrain_Class(x, y - 1, plane) == 4) mask += 2;
+        if (Terrain_Class(x + 1, y - 1, plane) == 4) mask += 4;
+        if (Terrain_Class(x + 1, y, plane) == 4) mask += 8;
+        if (Terrain_Class(x + 1, y + 1, plane) == 4) mask += 0x10;
+        if (Terrain_Class(x, y + 1, plane) == 4) mask += 0x20;
+        if (Terrain_Class(x - 1, y + 1, plane) == 4) mask += 0x40;
+        if (Terrain_Class(x - 1, y, plane) == 4) mask += 0x80;
         if (mask > 0) {
             if (terrain_type_tables[1][mask] >= 0x103) {
                 square_terrain[plane][y][x] = terrain_type_tables[1][mask] + 0x10;
@@ -202,7 +204,9 @@ int far FUN_C4A65(int x, int y, int plane)
 
 
 
-int far FUN_C5019(int x, int y, int plane)
+/* The terrain class FUN_C4A65 matches neighbours by: 0 node or volcano, 1 ocean or shore,
+   2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0. */
+int far Terrain_Class(int x, int y, int plane)
 {
     int terrain;
 
@@ -244,7 +248,7 @@ int far FUN_C5019(int x, int y, int plane)
         return 2;
     case 0xA7: case 0xB5: case 0xB6:
         return 6;
-    case 0xA8:
+    case 0xA8:    /* cases of one class return apart, as written: merged, the code differs */
         return 0;
     case 0xA9:
         return 0;
@@ -395,7 +399,7 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
                     continue;
                 }
                 *plane = city_list[idx].plane;
-                if (FUN_C5019(*x, *y, *plane) == 4 || FUN_C5019(*x, *y, *plane) == 5) {
+                if (Terrain_Class(*x, *y, *plane) == 4 || Terrain_Class(*x, *y, *plane) == 5) {
                     if ((square_terrain_specials[*plane][*y][*x] & 0xF) == 0) {
                         found = idx;
                         if (FUN_0FFA8(4) == 1) {
@@ -410,11 +414,13 @@ int far FUN_C54B8(int player, register int *x, register int *y, int *plane, int 
     }
     return found;
 }
-void far FUN_C565F(int x, int y, int plane, int value)
+/* Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte. */
+void far Set_Terrain_Special(int x, int y, int plane, int special)
 {
-    square_terrain_specials[plane][y][x] = (square_terrain_specials[plane][y][x] & 0xF0) | value;
+    square_terrain_specials[plane][y][x] = (square_terrain_specials[plane][y][x] & 0xF0) | special;
 }
-void far FUN_C56AE(int x, int y, int plane)
+/* Removes a square's terrain special (Depletion), keeping the top four bits of its byte. */
+void far Remove_Terrain_Special(int x, int y, int plane)
 {
     square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
 }

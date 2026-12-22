@@ -29,7 +29,7 @@
    (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
    FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
-   within 2 of a city_list entry of side a on that plane; then FUN_C4655.
+   within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
    FUN_ED6A5 passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
@@ -715,7 +715,7 @@ void far FUN_AD395(int arg)
                 FUN_C4570(x, y, plane, arg);
         }
     }
-    FUN_C4655();
+    Count_Volcanoes();
 }
 
 void far FUN_AD52E(int arg)

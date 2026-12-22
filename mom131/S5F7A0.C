@@ -403,7 +403,7 @@ void far FUN_600E7(void)
         i = FUN_C5309(player, &q1, &q2, &q3, &q4);
         random_events->depletion_city = i;
         event_city = random_events->depletion_city;
-        FUN_C56AE(q1, q2, q3);
+        Remove_Terrain_Special(q1, q2, q3);
         event_value = q4;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
@@ -417,7 +417,7 @@ void far FUN_600E7(void)
         i = FUN_C54B8(player, &q1, &q2, &q3, &q4);
         random_events->new_mine_city = i;
         event_city = i;
-        FUN_C565F(q1, q2, q3, q4);
+        Set_Terrain_Special(q1, q2, q3, q4);
         event_value = q4;
         if (player == human_player) event_message_variant = 0;
         else event_message_variant = 4;
