@@ -153,7 +153,7 @@ int far FUN_67690(void)
  * Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j
  * (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores
  * f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or
- * trades via FUN_A3252/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
+ * trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
  * x3, Break_Conflicting_Alliances, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls Declare_War(j, k) for each
  * third k at f_158 3 with i but not with j.
  */
@@ -190,9 +190,9 @@ int far FUN_67A20(void)
             } else if (v + wizard_records[i].treaty_interest[j] > 150 && wizard_records[i].treaty[j] != 1) {
                 Set_Treaty(i, j, 1);
             } else if (wizard_records[i].exchange_interest[j] + 80 < v) {
-                ra = FUN_A3252(i, j, 1, tradable_spells);
+                ra = List_Exchange_Spells(i, j, 1, tradable_spells);
                 ca = tradable_spells[0];
-                rb = FUN_A3252(j, i, 1, tradable_spells);
+                rb = List_Exchange_Spells(j, i, 1, tradable_spells);
                 cb = tradable_spells[0];
                 if (ra > 0 && rb > 0) {
                     FUN_65CBF(j, ca);

@@ -5,7 +5,7 @@
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape.
    Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
    Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
-   FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
+   FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
    Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
    Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure.
@@ -390,7 +390,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     if (kind > 0) {
         switch (kind) {
         case 0: case 1: case 2: case 3: case 4:
-            *p4 = FUN_A2F89(player, kind);
+            *p4 = Random_Treasure_Spell(player, kind);
             if (*p4 < 1) {
                 kind = 0;
                 *p4 = -1;

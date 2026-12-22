@@ -479,7 +479,7 @@ int far Break_Treaty(int wizard, int other_wizard)
     wizard_records[other_wizard].hostility_timer = Roll_Die(10) + 15;
 }
 /*
- * Stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns
+ * Stores the count List_Exchange_Spells(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns
  * 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b,
  * tradable_spells[i]).
  */
@@ -490,7 +490,7 @@ int far FUN_66A49(int a, int b, int c)
 
     num_tradable_spells = 0;
     n = 0;
-    n = FUN_A3252(b, a, c, tradable_spells);
+    n = List_Exchange_Spells(b, a, c, tradable_spells);
     if (n < 1) {
         num_tradable_spells = 0;
         return 0;

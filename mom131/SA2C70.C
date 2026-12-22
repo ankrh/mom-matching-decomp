@@ -118,67 +118,68 @@ void far List_Research_Candidates(int wizard, int *list)
     }
 }
 
-/*
- * Picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in
- * groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns
- * row*40+index+1, or 0 if none is found.
- */
-int far FUN_A2F89(int p1, int p2)
+/* Picks a lair's treasure spell of the rarity (1 Common .. 4 Very Rare) for the player: one not yet
+   known, from a random realm of its spell books, trying the next rarities its books allow when
+   none is left; returns the spell, or 0 if none is found. */
+int far Random_Treasure_Spell(int player, int rarity)
 {
-    int k;
-    int res;
-    int count;
-    int r;
+    int step;
+    int spell;
+    int num_realms;
+    int roll;
     int found;
-    int mod;
-    int open[6];
+    int num_rarities;
+    int skip[6];
     int i;
-    int j;
+    int realm;
 
-    count = 0;
+    num_realms = 0;
     found = 0;
+    /* i == 6 never holds, so Arcane counts only if spell_books[5], the bytes past the array
+       (alchemy and warlord), is positive: as in the original */
     for (i = 0; i < 6; i++) {
-        if (i == 6 || wizard_records[p1].spell_books[i] > 0) {
-            count++;
-            open[i] = 0;
+        if (i == 6 || wizard_records[player].spell_books[i] > 0) {
+            num_realms++;
+            skip[i] = 0;
         } else {
-            open[i] = 1;
+            skip[i] = 1;
         }
     }
-    while (count > 0 && found == 0) {
-        r = Roll_Die(count);
-        for (i = 0, j = 0; r != i; j++) {
-            if (open[j] == 0)
+    while (num_realms > 0 && found == 0) {
+        /* the roll'th realm not skipped */
+        roll = Roll_Die(num_realms);
+        for (i = 0, realm = 0; roll != i; realm++) {
+            if (skip[realm] == 0)
                 i++;
         }
-        j--;
-        if (j == 5)
-            mod = 3;
-        else if (wizard_records[p1].spell_books[j] == 1)
-            mod = 2;
-        else if (wizard_records[p1].spell_books[j] == 2)
-            mod = 3;
+        realm--;
+        if (realm == 5)
+            num_rarities = 3;
+        else if (wizard_records[player].spell_books[realm] == 1)
+            num_rarities = 2;
+        else if (wizard_records[player].spell_books[realm] == 2)
+            num_rarities = 3;
         else
-            mod = 4;
-        for (k = 0; k < 4 && found == 0; k++) {
-            r = Roll_Die(10) - 1;
+            num_rarities = 4;
+        for (step = 0; step < 4 && found == 0; step++) {
+            roll = Roll_Die(10) - 1;
             for (i = 0; i < 10 && found == 0; i++) {
-                if (j == 5)
-                    res = Roll_Die(11) - 1;
+                if (realm == 5)
+                    spell = Roll_Die(11) - 1;   /* any Arcane spell but Summon Champion and Spell of Mastery */
                 else
-                    res = (r + i) % 10 + (p2 + k - 1) % mod * 10;
-                if (wizard_records[p1].spell_status[j][res] != 2) {
+                    spell = (roll + i) % 10 + (rarity + step - 1) % num_rarities * 10;
+                if (wizard_records[player].spell_status[realm][spell] != 2) {
                     found = 1;
-                    res = j * 40 + res + 1;
+                    spell = realm * 40 + spell + 1;
                 }
             }
         }
-        open[j] = 0;
-        count--;
+        skip[realm] = 0;   /* not 1: the realm tried stays in the draw, as in the original */
+        num_realms--;
     }
     if (found == 0)
-        res = 0;
-    return res;
+        spell = 0;
+    return spell;
 }
 
 /* The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm
@@ -205,42 +206,42 @@ int far Wizard_Research_Cost(int wizard, int spell)
     return cost;
 }
 
-/*
- * Picks up to ten random spells known by player p2 but not player p1, subject to realm
- * availability and a minimum cost.
- */
-int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)
+/* Lists into spells up to ten random spells, of realms both wizards have spell books in, that
+   the other wizard knows and the wizard does not, costing the wizard at least min_cost to
+   research; the spells to exchange in diplomacy or found in ruins. Returns their count. */
+int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)
 {
-    int i, cost, count, val, index, pick;
+    int i, cost, count, spell, index, pick;
     unsigned char list[60];
     register int realm;
-    register int n;
+    register int num_listed;
 
-    for (i = 0; i < 10; i++) p4[i] = 0;
-    n = 0;
+    for (i = 0; i < 10; i++) spells[i] = 0;
+    num_listed = 0;
     for (i = 1; i < 214; i++) {
         realm = spell_data[i].realm;
         index = (i - 1) % 40;
-        if (realm != 5 && (wizard_records[p1].spell_books[realm] == 0 || wizard_records[p2].spell_books[realm] == 0)) {
-            i += 39;
+        if (realm != 5 && (wizard_records[wizard].spell_books[realm] == 0 || wizard_records[other_wizard].spell_books[realm] == 0)) {
+            i += 39;   /* skip the rest of the realm */
             continue;
         }
-        if (wizard_records[p2].spell_status[realm][index] != 2 || wizard_records[p1].spell_status[realm][index] == 2)
+        if (wizard_records[other_wizard].spell_status[realm][index] != 2 || wizard_records[wizard].spell_status[realm][index] == 2)
             continue;
-        list[n++] = i;
+        list[num_listed++] = i;
     }
     count = 0;
-    if (n > 0) {
+    if (num_listed > 0) {
+        /* 100 draws at most; a drawn entry is cleared, so it is not taken twice */
         for (i = 0; i < 100 && count < 10; i++) {
-            pick = Roll_Die(n) - 1;
-            val = list[pick];
+            pick = Roll_Die(num_listed) - 1;
+            spell = list[pick];
             list[pick] = 0;
-            if (val == 0) continue;
-            cost = Wizard_Research_Cost(p1, val);
-            if (cost < p3) continue;
-            realm = spell_data[val].realm;
-            index = (val - 1) % 40;
-            p4[count++] = val;
+            if (spell == 0) continue;
+            cost = Wizard_Research_Cost(wizard, spell);
+            if (cost < min_cost) continue;
+            realm = spell_data[spell].realm;   /* realm and index go unused here, as in the original */
+            index = (spell - 1) % 40;
+            spells[count++] = spell;
         }
     }
     return count;
@@ -445,7 +446,7 @@ void far FUN_A3CFC(int p1)
 
 /*
  * Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from
- * FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in
+ * List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in
  * the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an
  * uninitialized char local, as in the original.
  */
@@ -463,7 +464,7 @@ int far FUN_A3D26(int p1, int p2)
     if (p1 == 5 || p2 == 5) {
         return 0;
     }
-    count = FUN_A3252(p1, p2, 0, list);
+    count = List_Exchange_Spells(p1, p2, 0, list);
     i = 0;
     while (i < count && i < 2) {
         k = Roll_Die(count) - 1;

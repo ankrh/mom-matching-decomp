@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1621 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1623 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -120,7 +120,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 1 named
-- [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
+- [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 4 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 0 named
@@ -5157,7 +5157,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 
 ## S61F20.C
 
-FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
+FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites record's loot (gold, mana, prisoner, spell, books/retorts, items, duplicates merged) and shows it with FUN_D0744. FUN_623EE builds the "You have found ..." text for a lair_sites record (adding the scouted guardians and an enter prompt when it is guarded), shows it via FUN_62F3C and returns the answer, or 1 if unguarded. FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 1 if none exists. FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via Attack_Lair, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record. FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via Draw_Treasure_Box until a click or key, and returns 1 for yes, 0 for no/escape. Draw_Treasure_Box draws the treasure message box: message_box_text's text sized by Get_Wrapped_Text_Height (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1. Indefinite_Article returns the article for a name: "an" before a vowel, else "a". FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via Create_Random_Item, resolves its kind (books/retorts via Random_Treasure_Spell, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7. FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from Lair_Spell_Book_Realm via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n. Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and "). Award_Lair_Gold_And_Mana gives a player the gold and mana of a lair's treasure. Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1. Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
 
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
@@ -5202,7 +5202,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_62bf2"></a>**`FUN_62BF2`**: (no description yet)  
   `void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)`  
   WIZARDS.EXE 0x62BF2  
-  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`FUN_A2F89`](#fun_a2f89), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero).  
+  Calls [`Create_Random_Item`](#create_random_item), [`Far_Test_Bit`](#far_test_bit), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_6334B`](#fun_6334b), [`List_Owner_Units_At`](#list_owner_units_at), [`Pick_Random_Hero`](#pick_random_hero), [`Random_Treasure_Spell`](#random_treasure_spell).  
   Called by [`FUN_62084`](#fun_62084).
 - <a id="fun_62f3c"></a>**`FUN_62F3C`**: (no description yet)  
   `int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8)`  
@@ -5389,10 +5389,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
-- <a id="fun_66a49"></a>**`FUN_66A49`**: Stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b, tradable_spells[i]).  
+- <a id="fun_66a49"></a>**`FUN_66A49`**: Stores the count List_Exchange_Spells(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to Wizard_Research_Cost(b, tradable_spells[i]).  
   `int far FUN_66A49(int a, int b, int c)`  
   WIZARDS.EXE 0x66A49  
-  Calls [`FUN_A3252`](#fun_a3252), [`Wizard_Research_Cost`](#wizard_research_cost).  
+  Calls [`List_Exchange_Spells`](#list_exchange_spells), [`Wizard_Research_Cost`](#wizard_research_cost).  
   Called by [`FUN_63B23`](#fun_63b23), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd).
 - <a id="fun_66ab0"></a>**`FUN_66AB0`**: Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_  
   `void far FUN_66AB0(void)`  
@@ -5416,10 +5416,10 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x67690  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
-- <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via FUN_A3252/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_Conflicting  
+- <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_  
   `int far FUN_67A20(void)`  
   WIZARDS.EXE 0x67A20  
-  Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`FUN_A3252`](#fun_a3252), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
+  Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
   `int far FUN_67DB6(void)`  
@@ -7511,17 +7511,17 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far List_Research_Candidates(int wizard, int *list)`  
   WIZARDS.EXE 0xA2EBF  
   Called by [`FUN_A2C70`](#fun_a2c70).
-- <a id="fun_a2f89"></a>**`FUN_A2F89`**: Picks a random row of player p1 (row 5, or one whose f_5A entry is positive) and searches it, in groups chosen by p2 and the row's f_5A value, for an f_264 entry not equal to 2; returns row*40+index+1, or 0 if none is found.  
-  `int far FUN_A2F89(int p1, int p2)`  
+- <a id="random_treasure_spell"></a>**`Random_Treasure_Spell`**: Picks a lair's treasure spell of the rarity (1 Common .. 4 Very Rare) for the player: one not yet known, from a random realm of its spell books, trying the next rarities its books allow when none is left; returns the spell, or 0 if none is found.  
+  `int far Random_Treasure_Spell(int player, int rarity)`  
   WIZARDS.EXE 0xA2F89  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_62BF2`](#fun_62bf2).
 - <a id="wizard_research_cost"></a>**`Wizard_Research_Cost`**: The research cost of the spell for the wizard: -1 if the wizard's spell books in its realm cannot hold it (one book only common and uncommon spells, two up to rare), 0 if already known, 10% less if it is among the research choices (status 3), half again more if unknown (status 0).  
   `int far Wizard_Research_Cost(int wizard, int spell)`  
   WIZARDS.EXE 0xA312E  
-  Called by [`FUN_66A49`](#fun_66a49), [`FUN_A3252`](#fun_a3252).
-- <a id="fun_a3252"></a>**`FUN_A3252`**: Picks up to ten random spells known by player p2 but not player p1, subject to realm availability and a minimum cost.  
-  `int far FUN_A3252(int p1, int p2, int p3, unsigned char * p4)`  
+  Called by [`FUN_66A49`](#fun_66a49), [`List_Exchange_Spells`](#list_exchange_spells).
+- <a id="list_exchange_spells"></a>**`List_Exchange_Spells`**: Lists into spells up to ten random spells, of realms both wizards have spell books in, that the other wizard knows and the wizard does not, costing the wizard at least min_cost to research; the spells to exchange in diplomacy or found in ruins.  
+  `int far List_Exchange_Spells(int wizard, int other_wizard, int min_cost, unsigned char *spells)`  
   WIZARDS.EXE 0xA3252  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Research_Cost`](#wizard_research_cost).  
   Called by [`FUN_66A49`](#fun_66a49), [`FUN_67A20`](#fun_67a20), [`FUN_A3D26`](#fun_a3d26).
@@ -7549,10 +7549,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far FUN_A3CFC(int p1)`  
   WIZARDS.EXE 0xA3CFC  
   Calls [`FUN_BE765`](#fun_be765).
-- <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from FUN_A3252(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.  
+- <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with FUN_D0CC4; spell names go through an uninitialized char local, as in the original.  
   `int far FUN_A3D26(int p1, int p2)`  
   WIZARDS.EXE 0xA3D26  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_A3252`](#fun_a3252), [`FUN_B16B3`](#fun_b16b3), [`FUN_BE765`](#fun_be765), [`FUN_D0CC4`](#fun_d0cc4), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2).  
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_08283`](#fun_08283), [`FUN_B16B3`](#fun_b16b3), [`FUN_BE765`](#fun_be765), [`FUN_D0CC4`](#fun_d0cc4), [`List_Exchange_Spells`](#list_exchange_spells), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
 
 ## SA4010.C
