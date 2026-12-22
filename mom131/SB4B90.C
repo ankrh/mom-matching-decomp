@@ -42,7 +42,7 @@ char no_global_spells_text[31] = "There are no global spells to ";
 
 /*
  * Builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
- * the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most
+ * the_text and the unit_types name), with blank_text after them; shows it with Show_List_Box (at most
  * 6 rows, with a flag set when count is over 6), redraws the screen and returns the list entry
  * picked.
  */
@@ -71,7 +71,7 @@ int far FUN_B4B90(int count, int *list)
         n = count;
         more = 0;
     }
-    pick = FUN_CF89D(n, labels, more, select_hero_to_resurrect_text);
+    pick = Show_List_Box(n, labels, more, select_hero_to_resurrect_text);
     Clear_Controls();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();

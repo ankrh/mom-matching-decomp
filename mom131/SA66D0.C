@@ -857,7 +857,7 @@ int far FUN_A8690(int player)
 }
 
 /*
- * Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the
+ * Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until Show_List_Box picks one of the
  * five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player
  * 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0)
  * around setting f_43[9+kind] to player + 1.
@@ -930,7 +930,7 @@ int far FUN_A889C(int player)
                         kinds[n] = 4;
                         n++;
                     }
-                    choice = FUN_CF89D(n, list, 0, "Select a Spell Ward To Cast");
+                    choice = Show_List_Box(n, list, 0, "Select a Spell Ward To Cast");
                     if (choice != -1) {
                         done = 1;
                         choice = kinds[choice] + 9;

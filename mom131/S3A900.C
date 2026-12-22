@@ -374,7 +374,7 @@ void far FUN_3A900(void)
                 strcat(text_buf, " ");
                 strcat(text_buf, producing_name);
                 strcat(text_buf, "?");
-                if (FUN_CF300(text_buf) == 1)
+                if (Show_Confirm_Box(text_buf) == 1)
                     Buy_Production(human_player, cur_city);
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(Draw_City_Screen, 1);
@@ -398,7 +398,7 @@ void far FUN_3A900(void)
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
-                if (FUN_CF300(text_buf) == 1) {
+                if (Show_Confirm_Box(text_buf) == 1) {
                     Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
@@ -453,7 +453,7 @@ void far FUN_3A900(void)
                         itoa(cost, text_part_buf, 10);
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, " gold?");
-                        if (FUN_CF300(text_buf) == 1) {
+                        if (Show_Confirm_Box(text_buf) == 1) {
                             Sell_Building(bld, cur_city, cost);
                             if (k == 1)
                                 city_list[cur_city].producing = 2;

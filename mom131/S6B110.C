@@ -304,7 +304,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 units_immobilized = 0;
                 Play_Click_Sound();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                if (FUN_CF300("Do you wish to flee?") == 1) {
+                if (Show_Confirm_Box("Do you wish to flee?") == 1) {
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == human_side) {
                             battle_units[i].action = 150;

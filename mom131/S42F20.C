@@ -444,7 +444,7 @@ void far FUN_42F20(void)
                     if (time_stop_player > 0 && human_player + 1 != time_stop_player) {
                         confirm = 1;
                     } else if (b36 < 0) {
-                        confirm = FUN_CF300("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");
+                        confirm = Show_Confirm_Box("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");
                     }
                     if (confirm == 1) {
                         done = -1;

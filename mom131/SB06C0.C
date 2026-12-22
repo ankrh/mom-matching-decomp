@@ -138,7 +138,7 @@ void far FUN_B0748(void)
                         Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell?");
-                        answer = FUN_CF300(message_buffer);
+                        answer = Show_Confirm_Box(message_buffer);
                         if (answer == 1) {
                             wizard_records[0].casting_cost_left = 0;
                             wizard_records[0].casting_cost = 0;
@@ -161,7 +161,7 @@ void far FUN_B0748(void)
                         Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell?");
-                        answer = FUN_CF300(message_buffer);
+                        answer = Show_Confirm_Box(message_buffer);
                         if (answer == 1) {
                             wizard_records[0].casting_cost_left = 0;
                             wizard_records[0].casting_cost = 0;
@@ -179,7 +179,7 @@ void far FUN_B0748(void)
                     Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                     strcat(message_buffer, buf);
                     strcat(message_buffer, " spell?");
-                    answer = FUN_CF300(message_buffer);
+                    answer = Show_Confirm_Box(message_buffer);
                     if (answer == 1) {
                         wizard_records[0].casting_cost_left = wizard_records[0].casting_cost_left - wizard_records[0].casting_cost;
                         wizard_records[0].casting_cost = 0;
@@ -338,14 +338,14 @@ void far FUN_B1427(int spell, int *result)
         }
         if (found == 1) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 12, 1, 150);
-            value = FUN_CF300(message_buffer);
+            value = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell == 0x8E || spell == 0xD0 || spell == 0xD4) {
         found = First_Empty_Hero_Slot(0);
         if (found == -1) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 13, 1, 150);
-            value = FUN_CF300(message_buffer);
+            value = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell == 0x3D || spell == 0xD2 || spell == 0x4C) {
@@ -359,7 +359,7 @@ void far FUN_B1427(int spell, int *result)
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 14, 1, 150);
-            value = FUN_CF300(message_buffer);
+            value = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell_data[spell].type == 6 || spell_data[spell].type == 0x11) {
@@ -370,14 +370,14 @@ void far FUN_B1427(int spell, int *result)
         }
         if (found == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 15, 1, 150);
-            value = FUN_CF300(message_buffer);
+            value = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell_data[spell].type == 9) {
         p = (unsigned char far *)wizard_records[0].enchantments;
         if (p[spell_data[spell].f_20.w] > 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 16, 1, 150);
-            value = FUN_CF300(message_buffer);
+            value = Show_Confirm_Box(message_buffer);
         }
     }
     if (spell == 0x7C && wizard_records[0].enchantments[19] > 0) {

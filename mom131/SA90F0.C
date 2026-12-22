@@ -732,7 +732,7 @@ int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int
 }
 /*
  * Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9),
- * picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side
+ * picked through Show_List_Box for side 0 or the first one otherwise, at a random free square for side
  * != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.
  */
 void far FUN_AB04D(int side, int c, int x, int y)
@@ -766,9 +766,9 @@ void far FUN_AB04D(int side, int c, int x, int y)
         } else if (count == 1) {
             choice = 0;
         } else if (count < 7) {
-            choice = FUN_CF89D(count, names, 0, select_unit_to_raise_text);
+            choice = Show_List_Box(count, names, 0, select_unit_to_raise_text);
         } else {
-            choice = FUN_CF89D(6, names, 1, select_unit_to_raise_text);
+            choice = Show_List_Box(6, names, 1, select_unit_to_raise_text);
         }
     }
     Set_Draw_To_Back_Page();
@@ -817,7 +817,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
 }
 /*
  * Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked
- * through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20
+ * through Show_List_Box, at a random free square, resetting its state, flagging unit_list f_17 0x20
  * and placing it with Animate_Unit_Appearing spell 0xC3.
  */
 void far FUN_AB474(int side, int c)
@@ -848,9 +848,9 @@ void far FUN_AB474(int side, int c)
         }
     }
     if (count < 7) {
-        choice = FUN_CF89D(count, names, 0, "Select a unit to Animate");
+        choice = Show_List_Box(count, names, 0, "Select a unit to Animate");
     } else {
-        choice = FUN_CF89D(6, names, 1, "Select a unit to Animate");
+        choice = Show_List_Box(6, names, 1, "Select a unit to Animate");
     }
     if (choice == -1) {
         return;

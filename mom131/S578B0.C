@@ -337,7 +337,7 @@ void far FUN_585CC(void)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " mana crystals?");
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    if (FUN_CF300(text_buf) == 1) {
+    if (Show_Confirm_Box(text_buf) == 1) {
         Add_Mana(human_player, amount);
         item_list[held_item].cost = -1;
         held_item_source = -1;
@@ -410,7 +410,7 @@ void far FUN_58724(int slot, int idx)
                 itoa(20, text_part_buf, 10);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " mana crystals\001?");
-                flag = FUN_CF300(text_buf);
+                flag = Show_Confirm_Box(text_buf);
                 Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 if (flag == 1)
                     wizard_records[human_player].mana = wizard_records[human_player].mana - 20;

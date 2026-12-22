@@ -219,7 +219,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 strcat(text_buf, "\x01?");
             }
             Clear_Help_Regions();
-            if (FUN_CF300(text_buf) == 1) {
+            if (Show_Confirm_Box(text_buf) == 1) {
                 done = 1;
                 Disband_Unit(unit_view_unit);
                 FUN_485E0(human_player);

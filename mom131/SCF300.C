@@ -82,19 +82,19 @@ int notice_realm_text_x[5] = {70, 73, 62, 68, 70};
 int picture_grow_step = 1;
 
 /*
- * Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button
- * or a click elsewhere gives 0), redrawing it with Draw_Confirm_Box until one is picked.
+ * Asks the player the given question in the Yes/No confirmation box until Yes (returns 1) or No
+ * (returns 0) is picked; a click elsewhere on the screen does nothing.
  */
-int far FUN_CF300(char *msg)
+int far Show_Confirm_Box(char *question)
 {
-    int height;
+    int box_height;
     int picked;
-    int yes;
-    int no;
-    int anywhere;
-    int box;
-    int result;
-    register int width;
+    int yes_button;
+    int no_button;
+    int anywhere;    /* set and never read: takes Esc and clicks outside the box */
+    int box_area;    /* set and never read: takes clicks on the box */
+    int answer;
+    register int text_height;
     register int done;
 
     Save_Text_Background_Colors();
@@ -105,28 +105,32 @@ int far FUN_CF300(char *msg)
     confirm_yes_button = Append_LBX_Entry_To_Space("RESOURCE", 3, screen_space);
     confirm_no_button = Append_LBX_Entry_To_Space("RESOURCE", 4, screen_space);
     Copy_Shown_Page_To_Back_Page();
-    message_box_text = msg;
+    message_box_text = question;
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, msg);
-    height = width + 0x22;
-    message_box_x = confirm_box_x_offset + 0x44;
-    message_box_y = (200 - height) / 2 + confirm_box_y_offset;
+    text_height = Get_Wrapped_Text_Height(166, question);
+    box_height = text_height + 34;
+    message_box_x = confirm_box_x_offset + 68;
+    message_box_y = (200 - box_height) / 2 + confirm_box_y_offset;
     Clear_Controls();
-    yes = Add_Button(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
-    no = Add_Button(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
-    box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
-    anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
+    yes_button = Add_Button(message_box_x + 101, message_box_y + text_height + 15, "", confirm_yes_button, "Y", -1);
+    no_button = Add_Button(message_box_x + 18, message_box_y + text_height + 15, "", confirm_no_button, "N", -1);
+    box_area = Add_Click_Area(message_box_x, message_box_y, message_box_x + 185, message_box_y + 63, "", -1);
+    anywhere = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
         picked = abs(Get_Input());
-        if (picked == -1 || picked == no) {
+        /* abs() lets a right-click on a button (-its control) count as a click on it.
+           BUG: it also turns the -1 Get_Input gives for Esc without a mouse into 1, the Yes button
+           (the first control added), so the test for -1 is never true: playing without a mouse,
+           Esc answers Yes instead of No ("Do you wish to flee?" flees the battle, for one) */
+        if (picked == -1 || picked == no_button) {
             done = 1;
-            result = 0;
+            answer = 0;
         }
-        if (picked == yes) {
+        if (picked == yes_button) {
             done = 1;
-            result = 1;
+            answer = 1;
         }
         Draw_Confirm_Box();
         Show_Back_Page();
@@ -136,10 +140,10 @@ int far FUN_CF300(char *msg)
     Restore_Text_Background_Colors();
     Reset_Window();
     Restore_Screen_Space_From_EMM();
-    return result;
+    return answer;
 }
 /*
- * Draws FUN_CF300's Yes/No confirmation box on the back page: its frame cut to the height of
+ * Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of
  * message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.
  */
 void far Draw_Confirm_Box(void)
@@ -240,18 +244,18 @@ void far Draw_Warning_Box(void)
 }
 
 /*
- * Loads the list box pictures and shows a Draw_List_Box list of the given items and title, scrolled by
- * up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row
- * (returning its item index) or Escape/a click elsewhere (returning -1) is picked.
+ * Lets the player pick one of the items (ended by an empty string) in a list box of the given rows
+ * and title, with up/down arrows if scrolling is 1; returns the item picked, or -1 for Esc or a
+ * click outside the box.
  */
-int far FUN_CF89D(int rows, char **items, int mode, char *title)
+int far Show_List_Box(int rows, char **items, int scrolling, char *title)
 {
     int done;
-    int up;
-    int down;
-    int cancel;
-    int result;
-    int box;
+    int up_button;
+    int down_button;
+    int cancel_area;
+    int choice;
+    int box_area;    /* set and never read: takes clicks on the box */
     register int i;
     register int picked;
 
@@ -266,21 +270,24 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     list_box_right_picture = Append_LBX_Entry_To_Space("RESOURCE", 8, screen_space);
     list_box_bottom_right_picture = Append_LBX_Entry_To_Space("RESOURCE", 10, screen_space);
     list_box_scroll_bar_picture = Append_LBX_Entry_To_Space("RESOURCE", 11, screen_space);
-    list_box_up_button = Append_LBX_Entry_To_Space("RESOURCE", 0x20, screen_space);
-    list_box_down_button = Append_LBX_Entry_To_Space("RESOURCE", 0x21, screen_space);
-    list_box_scroll_top_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x22, screen_space);
-    list_box_scroll_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x23, screen_space);
-    list_box_up_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x24, screen_space);
-    list_box_down_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 0x25, screen_space);
+    list_box_up_button = Append_LBX_Entry_To_Space("RESOURCE", 32, screen_space);
+    list_box_down_button = Append_LBX_Entry_To_Space("RESOURCE", 33, screen_space);
+    list_box_scroll_top_picture = Append_LBX_Entry_To_Space("RESOURCE", 34, screen_space);
+    list_box_scroll_bottom_picture = Append_LBX_Entry_To_Space("RESOURCE", 35, screen_space);
+    list_box_up_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 36, screen_space);
+    list_box_down_arrow_picture = Append_LBX_Entry_To_Space("RESOURCE", 37, screen_space);
     for (i = 0; i < 5; i++) {
         list_box_row_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", i + 12, screen_space);
-        list_box_row_right_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", 0x16, screen_space);
+        list_box_row_right_pictures[i] = Append_LBX_Entry_To_Space("RESOURCE", 22, screen_space);
     }
+    /* rows 5 to 9 reuse the five row pictures; entry 9, one past each 9-entry table, is the
+       list_box_last_row_picture (list_box_last_row_right_picture) that follows it, which
+       Draw_List_Box draws the last row with */
     for (i = 5; i < 10; i++) {
         list_box_row_pictures[i] = list_box_row_pictures[i - 5];
         list_box_row_right_pictures[i] = list_box_row_right_pictures[i - 5];
     }
-    list_box_scrolling = mode;
+    list_box_scrolling = scrolling;
     list_box_rows = rows;
     list_box_items = items;
     list_box_title = title;
@@ -289,32 +296,32 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     Center_List_Box(rows, list_box_items, title);
     Set_Redraw_Routine(Draw_List_Box, 1);
     done = 0;
-    up = -1000;
-    down = -1000;
+    up_button = -1000;
+    down_button = -1000;
     for (i = 0; i < 10; i++)
         list_box_row_controls[i] = -1000;
-    cancel = -1000;
+    cancel_area = -1000;
     while (!done) {
         picked = Get_Input();
-        if (picked == cancel) {
+        if (picked == cancel_area) {
             done = 1;
-            result = -1;
+            choice = -1;
         }
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
             if (list_box_row_controls[i] == picked) {
                 done = 1;
-                result = i + list_box_first_item;
+                choice = i + list_box_first_item;
             }
         }
-        if (picked == up)
+        if (picked == up_button)
             list_box_first_item--;
-        if (picked == down)
+        if (picked == down_button)
             list_box_first_item++;
         Set_Draw_To_Back_Page();
         Draw_List_Box();
         Clear_Controls();
-        up = -1000;
-        down = -1000;
+        up_button = -1000;
+        down_button = -1000;
         for (i = 0; i < 10; i++)
             list_box_row_controls[i] = -1000;
         for (i = 0; i < list_box_rows && i < list_box_num_items; i++) {
@@ -333,24 +340,24 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         }
         if (list_box_scrolling == 1) {
             if (list_box_first_item > 0)
-                up = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
+                up_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
                                "", list_box_up_button, "", -1);
             if (list_box_first_item + rows < list_box_num_items)
-                down = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                down_button = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
                                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 - Get_Bitmap_Height(list_box_down_button),
                                  "", list_box_down_button, "", -1);
         }
-        box = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
-        cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
+        box_area = Add_Click_Area(list_box_left, list_box_top, list_box_right, list_box_bottom, "", -1);
+        cancel_area = Add_Click_Area(0, 0, 319, 199, "\x1B", -1);
         Show_Back_Page();
     }
     Disable_Redraw_Routine();
     Restore_Text_Background_Colors();
     Restore_Screen_Space_From_EMM();
-    return result;
+    return choice;
 }
 /*
- * Draws FUN_CF89D's list box over the saved screen: its frame, list_box_rows rows (with a scroll
+ * Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll
  * bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.
  */
 void far Draw_List_Box(void)

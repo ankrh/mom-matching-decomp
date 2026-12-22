@@ -90,7 +90,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             strcpy(message_buffer, "You have a treaty with ");
             strcat(message_buffer, wizard_records[defender].name);
             strcat(message_buffer, ".  Do you still wish to attack?");
-            if (FUN_CF300(message_buffer) == 0) {
+            if (Show_Confirm_Box(message_buffer) == 0) {
                 combat_target_idx = -1;
                 combat_target_type = -1;
                 return 0;

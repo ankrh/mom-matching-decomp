@@ -19,7 +19,7 @@ int city_view_x;
  * List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input
  * hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area:
  * dumps fields via Draw_Debug_Labeled_Number/Draw_Debug_Number on hotkey "X", clears via Remove_City_Spell a clicked list
- * name owned by human_player once FUN_CF300 confirms, scrolls the list by 6 on
+ * name owned by human_player once Show_Confirm_Box confirms, scrolls the list by 6 on
  * city_spells_up_control/city_spells_down_control and otherwise redraws via Draw_City_View_Screen; finally
  * sets screen_transition to 3.
  */
@@ -116,7 +116,7 @@ void far FUN_3D460(void)
                 strcpy(text_buf, "Do you wish to turn off the \002");
                 strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
-                if (FUN_CF300(text_buf) == 1) {
+                if (Show_Confirm_Box(text_buf) == 1) {
                     Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;

@@ -258,7 +258,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
         else
             strcat(msg, "  This unit and other units will die if the spell is removed!");
     }
-    if (FUN_CF300(msg) == 1) {
+    if (Show_Confirm_Box(msg) == 1) {
         Toggle_Unit_Enchantment(unit, flag);
         if (warn == 1) {
             if (others == 0) {

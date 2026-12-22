@@ -788,7 +788,7 @@ void far Allocate_Combat_Near_Buffers(void)
     text_buf = Near_Allocate_Next(0x14);
 }
 /*
- * If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
+ * If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run
  * FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
  * for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.
  */
@@ -804,7 +804,7 @@ void far FUN_7AFEE(int unit)
         list[2] = "Cancel";
         list[3] = empty_text;
         Clear_Controls();
-        choice = FUN_CF89D(3, list, 0, "Who Will Cast");
+        choice = Show_List_Box(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:
             result = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 0x14, combat_x, combat_y, combat_plane);

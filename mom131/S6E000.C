@@ -748,7 +748,7 @@ int far FUN_6F48A(int player, int winner)
         strcpy(message_buffer, "There are at least ");
         strcat(message_buffer, num);
         strcat(message_buffer, " turns remaining until you may return. Do you wish to resign?");
-        r = FUN_CF300(message_buffer);
+        r = Show_Confirm_Box(message_buffer);
     } else if (player != 5) {
         Save_Back_Page_To_Page_2();
         Show_Spell_Of_Return_Scene(player);

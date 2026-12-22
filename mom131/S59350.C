@@ -9,7 +9,7 @@ int astrologer_background;
 int historian_background;
 /*
  * The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9
- * (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then
+ * (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then
  * opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.
  */
 void far FUN_59350(int p1)
@@ -64,7 +64,7 @@ void far FUN_59350(int p1)
         for (i = 0; i < 10; i++)
             labels[i] = names[i];
         Set_Advisor_Menu_Help();
-        choice = FUN_CF89D(9, labels, 0, "Select An Advisor");
+        choice = Show_List_Box(9, labels, 0, "Select An Advisor");
         Clear_Help_Regions();
     } else {
         choice = p1;
@@ -105,7 +105,7 @@ void far FUN_59350(int p1)
 /*
  * Builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player
  * human_player's current rate wizard_records f_58 (capped at 6) with "*", shows them with
- * FUN_CF89D titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
+ * Show_List_Box titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
  */
 void far FUN_596A8(void)
 {
@@ -165,7 +165,7 @@ void far FUN_596A8(void)
     strcpy(buf[7], "");
     labels[7] = buf[7];
     Set_Tax_Collector_Help();
-    choice = FUN_CF89D(7, labels, 0, " Tax Per Population ");
+    choice = Show_List_Box(7, labels, 0, " Tax Per Population ");
     Clear_Help_Regions();
     if (choice != -1)
         wizard_records[human_player].tax_rate = choice;
@@ -724,7 +724,7 @@ void far Draw_Cartographer_Map(int plane)
 void far FUN_5B0A0(void)
 {
     if (grand_vizier == 0) {
-        if (FUN_CF300("Do you wish to allow the Grand Vizier to select what buildings your cities create?") == 1)
+        if (Show_Confirm_Box("Do you wish to allow the Grand Vizier to select what buildings your cities create?") == 1)
             grand_vizier = 1;
     } else {
         grand_vizier = 0;

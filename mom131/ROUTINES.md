@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2014 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2016 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -141,7 +141,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 7 named
-- [`SCF300.C`](#scf300c): 22 routines, 20 named
+- [`SCF300.C`](#scf300c): 22 routines, 22 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 18 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 1 named
@@ -162,7 +162,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M303A0.C`](#m303a0c): 38 routines, 35 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
-- [`M40790.C`](#m40790c): 22 routines, 20 named
+- [`M40790.C`](#m40790c): 22 routines, 22 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 17 named
 - [`M48E70.C`](#m48e70c): 6 routines, 6 named
@@ -1062,12 +1062,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
   Calls [`Far_Peek_Byte`](#far_peek_byte).  
-  Called by [`Ask_Raze_City`](#ask_raze_city), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`Show_Confirm_Box`](#show_confirm_box), [`Show_List_Box`](#show_list_box), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_text_background_colors"></a>**`Restore_Text_Background_Colors`**: Restores the background colours that Save_Text_Background_Colors saved.  
   `void far Restore_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC7E6, MAGIC.EXE 0xBCC2, ITEMMAKE.EXE 0x11B10  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Ask_Raze_City`](#ask_raze_city), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`Show_Confirm_Box`](#show_confirm_box), [`Show_List_Box`](#show_list_box), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Treasure_Box`](#show_treasure_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="draw_far_string"></a>**`Draw_Far_String`**: Draws the far string text at (x, y) (Draw_String), copied first into near_buffer; callers pass a record whose name comes first (a spell, building or city).  
   `int far Draw_Far_String(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC863, MAGIC.EXE 0xBD3F, ITEMMAKE.EXE 0x11B8D  
@@ -1394,7 +1394,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Ask_Raze_City`](#ask_raze_city), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`FUN_CF300`](#fun_cf300) and 4 more.
+  Called by [`Ask_Raze_City`](#ask_raze_city), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Treasure_Box`](#draw_treasure_box), [`Draw_Warning_Box`](#draw_warning_box), [`FUN_643DB`](#fun_643db), [`Get_Proposal_Reply`](#get_proposal_reply) and 4 more.
 - <a id="get_wrapped_text_width"></a>**`Get_Wrapped_Text_Width`**: Returns the width in pixels that text wrapped within width spans when its lines are aligned left (0), right (1), centred (2) or justified (3).  
   `int far Get_Wrapped_Text_Width(int width, char *text, int align)`  
   WIZARDS.EXE 0xED06, MAGIC.EXE 0xE1E2, ITEMMAKE.EXE 0x14030  
@@ -2039,12 +2039,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`Init_Button_Control`](#init_button_control), [`Show_List_Box`](#show_list_box).
 - <a id="get_bitmap_height"></a>**`Get_Bitmap_Height`**: returns the height of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Height(unsigned bitmap)`  
   WIZARDS.EXE 0x13DE7, MAGIC.EXE 0x12329, ITEMMAKE.EXE 0x1890F  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`FUN_CF89D`](#fun_cf89d), [`Init_Button_Control`](#init_button_control).
+  Called by [`Add_Clipped_Picture_Area`](#add_clipped_picture_area), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Picture_Area`](#add_picture_area), [`Center_List_Box`](#center_list_box), [`Draw_List_Box`](#draw_list_box), [`Init_Button_Control`](#init_button_control), [`Show_List_Box`](#show_list_box).
 - <a id="draw_rotated_bitmap"></a>**`Draw_Rotated_Bitmap`**: draws bitmap at screen column x, row y, turned by angle degrees about its centre.  
   `void far Draw_Rotated_Bitmap(int x, int y, int angle, unsigned bitmap)`  
   WIZARDS.EXE 0x13DFC, MAGIC.EXE 0x1233E, ITEMMAKE.EXE 0x18924  
@@ -4909,12 +4909,12 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_585cc"></a>**`FUN_585CC`**: Asks whether to destroy the held item for half its value in mana crystals.  
   `void far FUN_585CC(void)`  
   WIZARDS.EXE 0x585CC  
-  Calls [`Add_Mana`](#add_mana), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_CF300`](#fun_cf300), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item), [`Hero_Items_Redraw`](#hero_items_redraw), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Back_Page`](#show_back_page).  
+  Calls [`Add_Mana`](#add_mana), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item), [`Hero_Items_Redraw`](#hero_items_redraw), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Back_Page`](#show_back_page), [`Show_Confirm_Box`](#show_confirm_box).  
   Called by [`FUN_578B0`](#fun_578b0).
 - <a id="fun_58724"></a>**`FUN_58724`**: Picks up or drops the held item (held_item) at hero slot's item slot idx (slot 6 is the vault), checking the slot type, drowning and, between heroes, a 20-mana transfer cost.  
   `void far FUN_58724(int slot, int idx)`  
   WIZARDS.EXE 0x58724  
-  Calls [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_CF300`](#fun_cf300), [`Same_Location_As_Item_Source`](#same_location_as_item_source), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Swap_Ints`](#swap_ints).  
+  Calls [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Same_Location_As_Item_Source`](#same_location_as_item_source), [`Set_Mouse_Regions`](#set_mouse_regions), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Show_Confirm_Box`](#show_confirm_box), [`Swap_Ints`](#swap_ints).  
   Called by [`FUN_578B0`](#fun_578b0).
 - <a id="hero_items_add_controls"></a>**`Hero_Items_Add_Controls`**: Adds the hero item screen's controls: each hero's portrait and item slots, the vault, the Alchemy ("A") and OK ("O") buttons while no item is held, the destroy-item area, the window and the screen.  
   `void far Hero_Items_Add_Controls(void)`  
@@ -4938,15 +4938,15 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 
 ## S59350.C
 
-- <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
+- <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
   `void far FUN_59350(int p1)`  
   WIZARDS.EXE 0x59350  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_596A8`](#fun_596a8), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_A0A45`](#fun_a0a45), [`FUN_CF89D`](#fun_cf89d), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_596A8`](#fun_596a8), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_A0A45`](#fun_a0a45), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
 - <a id="fun_596a8"></a>**`FUN_596A8`**: Builds the seven tax-rate rows ("0 gold, 0% unrest" ..  
   `void far FUN_596A8(void)`  
   WIZARDS.EXE 0x596A8  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_CF89D`](#fun_cf89d), [`Set_Tax_Collector_Help`](#set_tax_collector_help), [`Update_All_City_Economies`](#update_all_city_economies).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Set_Tax_Collector_Help`](#set_tax_collector_help), [`Show_List_Box`](#show_list_box), [`Update_All_City_Economies`](#update_all_city_economies).  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="run_historian_screen"></a>**`Run_Historian_Screen`**: The Historian's screen: loads its background (RELOAD 0) and shows the History Of Wizards Power graph until Esc or a click anywhere on the screen.  
   `void far Run_Historian_Screen(void)`  
@@ -4991,7 +4991,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b0a0"></a>**`FUN_5B0A0`**: Toggles Grand Vizier building selection, asking for confirmation before enabling it.  
   `void far FUN_5B0A0(void)`  
   WIZARDS.EXE 0x5B0A0  
-  Calls [`FUN_CF300`](#fun_cf300).  
+  Calls [`Show_Confirm_Box`](#show_confirm_box).  
   Called by [`FUN_59350`](#fun_59350).
 
 ## S5B320.C
@@ -5004,7 +5004,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5b593"></a>**`FUN_5B593`**: Runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.  
   `void far FUN_5B593(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x5B593  
-  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_CF300`](#fun_cf300), [`Get_Input`](#get_input), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box) and 17 more.  
+  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Click_Area`](#add_click_area), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Outpost_Screen`](#draw_outpost_screen), [`Fill_City_Spell_List`](#fill_city_spell_list), [`Get_Input`](#get_input), [`Get_Outpost_Unit_Box`](#get_outpost_unit_box), [`List_City_Garrison`](#list_city_garrison) and 17 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5B320`](#fun_5b320).
 - <a id="draw_outpost_screen"></a>**`Draw_Outpost_Screen`**: Draws the outpost screen of cur_city: its view, units, houses (full ones for its population), title ("New Outpost Founded" or "Outpost Of" its name), city spells and race.  
   `void far Draw_Outpost_Screen(void)`  
@@ -5549,7 +5549,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 - <a id="fun_6a7c0"></a>**`FUN_6A7C0`**: Asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.  
   `int far FUN_6A7C0(int unit, long flag, char *msg)`  
   WIZARDS.EXE 0x6A7C0  
-  Calls [`Disband_Unit`](#disband_unit), [`FUN_CF300`](#fun_cf300), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group), [`Square_Is_Sailable`](#square_is_sailable), [`Toggle_Unit_Enchantment`](#toggle_unit_enchantment), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Disband_Unit`](#disband_unit), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group), [`Show_Confirm_Box`](#show_confirm_box), [`Square_Is_Sailable`](#square_is_sailable), [`Toggle_Unit_Enchantment`](#toggle_unit_enchantment), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_5219F`](#fun_5219f).
 - <a id="toggle_unit_enchantment"></a>**`Toggle_Unit_Enchantment`**: Turns a unit's enchantment (its bit in unit_list enchantments) on if off, off if on.  
   `void far Toggle_Unit_Enchantment(int unit, long enchantment)`  
@@ -5734,7 +5734,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
   WIZARDS.EXE 0x6F48A  
-  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_A3D26`](#fun_a3d26), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Conquest_Scene`](#show_conquest_scene) and 1 more.  
+  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_A3D26`](#fun_a3d26), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Conquest_Scene`](#show_conquest_scene) and 1 more.  
   Called by [`FUN_6E000`](#fun_6e000).
 - <a id="show_spell_of_return_scene"></a>**`Show_Spell_Of_Return_Scene`**: Shows player, a banished computer wizard, beginning to cast the Spell of Return in a box over the saved screen; a click, Esc or 41 frames end it.  
   `void far Show_Spell_Of_Return_Scene(int player)`  
@@ -6210,10 +6210,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
+- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
   `void far FUN_7AFEE(int unit)`  
   WIZARDS.EXE 0x7AFEE  
-  Calls [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_831CB`](#fun_831cb), [`FUN_CF89D`](#fun_cf89d), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning).  
+  Calls [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_831CB`](#fun_831cb), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_List_Box`](#show_list_box).  
   Called by [`FUN_6B110`](#fun_6b110).
 
 ## S7B220.C
@@ -6771,7 +6771,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_8c445"></a>**`FUN_8C445`**: Runs the screen that builds item_list[0x89] (kind buttons, level arrows, up to four entries of distinct groups, entry 0x41 picking a city with Choose_Spell_Charges) until done, confirming an empty choice; returns its total less a percentage.  
   `int far FUN_8C445(int player, int full)`  
   WIZARDS.EXE 0x8C445  
-  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Choose_Spell_Charges`](#choose_spell_charges), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`FUN_CF300`](#fun_cf300), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 9 more.  
+  Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Choose_Spell_Charges`](#choose_spell_charges), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_New_Item_Screen`](#load_new_item_screen) and 9 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  
@@ -7706,10 +7706,10 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   WIZARDS.EXE 0xA8690  
   Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_50200`](#fun_50200), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Open_EMM_Animation`](#open_emm_animation) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
+- <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until Show_List_Box picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
   WIZARDS.EXE 0xA889C  
-  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`FUN_CF89D`](#fun_cf89d), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
+  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_List_Box`](#show_list_box), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player, since Holy Arms now gives it to them all.  
   `void far Remove_Holy_Weapon_Enchantments(int player)`  
@@ -7772,15 +7772,15 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   WIZARDS.EXE 0xAAE11  
   Calls [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Cracks_Call`](#animate_cracks_call), [`Animate_Lightning_Bolt`](#animate_lightning_bolt), [`Animate_Spell_On_Square`](#animate_spell_on_square), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Flag_Palette_Range`](#flag_palette_range), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound), [`Load_Spell_Animation`](#load_spell_animation), [`Mark_Space`](#mark_space) and 3 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.  
+- <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through Show_List_Box for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with Animate_Unit_Appearing spell 0x89.  
   `void far FUN_AB04D(int side, int c, int x, int y)`  
   WIZARDS.EXE 0xAB04D  
-  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ab474"></a>**`FUN_AB474`**: Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20 and placing it with Animate_Unit_Appearing spell 0xC3.  
+- <a id="fun_ab474"></a>**`FUN_AB474`**: Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked through Show_List_Box, at a random free square, resetting its state, flagging unit_list f_17 0x20 and placing it with Animate_Unit_Appearing spell 0xC3.  
   `void far FUN_AB474(int side, int c)`  
   WIZARDS.EXE 0xAB474  
-  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
 
 ## SAB9F0.C
@@ -8008,7 +8008,7 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
 - <a id="fun_b1427"></a>**`FUN_B1427`**: Checks a spell against its preconditions; when one fails, loads message 12-17 into message_buffer with Load_LBX_Records_To_Buffer, shows it and replaces *result with its answer (with 0 for spell 0x7C).  
   `void far FUN_B1427(int spell, int *result)`  
   WIZARDS.EXE 0xB1427  
-  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_CF300`](#fun_cf300), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Warning`](#show_warning).  
+  Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B0748`](#fun_b0748).
 - <a id="redraw_and_show_main_screen"></a>**`Redraw_And_Show_Main_Screen`**: Redraws the overland main screen on the back page and shows it.  
   `void far Redraw_And_Show_Main_Screen(void)`  
@@ -8079,10 +8079,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SB4B90.C
 
-- <a id="fun_b4b90"></a>**`FUN_B4B90`**: Builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows, with a flag set when count is over 6), redraws the screen and returns the list entry picked.  
+- <a id="fun_b4b90"></a>**`FUN_B4B90`**: Builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then the_text and the unit_types name), with blank_text after them; shows it with Show_List_Box (at most 6 rows, with a flag set when count is over 6), redraws the screen and returns the list entry picked.  
   `int far FUN_B4B90(int count, int *list)`  
   WIZARDS.EXE 0xB4B90  
-  Calls [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`FUN_CF89D`](#fun_cf89d), [`Near_Allocate_First`](#near_allocate_first), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page).  
+  Calls [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`Near_Allocate_First`](#near_allocate_first), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Show_List_Box`](#show_list_box).  
   Called by [`FUN_AC5A0`](#fun_ac5a0).
 - <a id="load_overland_additional_power"></a>**`Load_Overland_Additional_Power`**: Loads the overland Additional Power panel's pictures from SPELLSCR.LBX: its background (5), slider knob (3), slider bar (4, drawn animated through work_picture_buf2) and OK button (0x2A).  
   `void far Load_Overland_Additional_Power(void)`  
@@ -8940,16 +8940,16 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 
 ## SCF300.C
 
-- <a id="fun_cf300"></a>**`FUN_CF300`**: Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button or a click elsewhere gives 0), redrawing it with Draw_Confirm_Box until one is picked.  
-  `int far FUN_CF300(char *msg)`  
+- <a id="show_confirm_box"></a>**`Show_Confirm_Box`**: Asks the player the given question in the Yes/No confirmation box until Yes (returns 1) or No (returns 0) is picked; a click elsewhere on the screen does nothing.  
+  `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_5B593`](#fun_5b593), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a) and 4 more.
-- <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws FUN_CF300's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
+- <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
-  Called by [`FUN_CF300`](#fun_cf300).
+  Called by [`Show_Confirm_Box`](#show_confirm_box).
 - <a id="show_alt_warning"></a>**`Show_Alt_Warning`**: Shows the message in the warning box of the alternate style until a key or click.  
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
@@ -8970,21 +8970,21 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   WIZARDS.EXE 0xCF752, MAGIC.EXE 0x40BE2, ITEMMAKE.EXE 0x978D; also in `M40790.C`  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
   Called by [`Show_Warning_Box`](#show_warning_box).
-- <a id="fun_cf89d"></a>**`FUN_CF89D`**: Loads the list box pictures and shows a Draw_List_Box list of the given items and title, scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning its item index) or Escape/a click elsewhere (returning -1) is picked.  
-  `int far FUN_CF89D(int rows, char **items, int mode, char *title)`  
+- <a id="show_list_box"></a>**`Show_List_Box`**: Lets the player pick one of the items (ended by an empty string) in a list box of the given rows and title, with up/down arrows if scrolling is 1; returns the item picked, or -1 for Esc or a click outside the box.  
+  `int far Show_List_Box(int rows, char **items, int scrolling, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
   Called by [`FUN_59350`](#fun_59350), [`FUN_596A8`](#fun_596a8), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B4B90`](#fun_b4b90).
-- <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws FUN_CF89D's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
+- <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Hovered_Control`](#get_hovered_control), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Background_Color`](#set_text_background_color) and 2 more.  
-  Called by [`FUN_CF89D`](#fun_cf89d).
+  Called by [`Show_List_Box`](#show_list_box).
 - <a id="center_list_box"></a>**`Center_List_Box`**: Counts a list box's items (into list_box_num_items; the list ends with an empty string) and centres on screen a box sized to its widest item or title and the given rows (list_box_left..list_box_bottom).  
   `void far Center_List_Box(int rows, char **items, char *title)`  
   WIZARDS.EXE 0xD04A1, MAGIC.EXE 0x41931, ITEMMAKE.EXE 0xA4DC; also in `M40790.C`  
   Calls [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_String_Width`](#get_string_width), [`Set_Font`](#set_font).  
-  Called by [`FUN_CF89D`](#fun_cf89d).
+  Called by [`Show_List_Box`](#show_list_box).
 - <a id="load_notice_pictures"></a>**`Load_Notice_Pictures`**: Saves screen_space and loads into it a notice box's pictures of the given style (box, side, alternate side) and the five realm pictures: from block 0x5DC on, or from its start if keep_picture, a picture already in screen_space, lies beyond that block.  
   `void far Load_Notice_Pictures(int style, unsigned keep_picture)`  
   WIZARDS.EXE 0xD05B4, MAGIC.EXE 0x41A44, ITEMMAKE.EXE 0xA5EF; also in `M40790.C`  
@@ -9043,12 +9043,12 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Load_Notice_Pictures`](#load_notice_pictures), [`Show_Confirm_Box`](#show_confirm_box), [`Show_List_Box`](#show_list_box), [`Show_Warning_Box`](#show_warning_box).
 - <a id="restore_screen_space_from_emm"></a>**`Restore_Screen_Space_From_EMM`**: Restores the 64K of screen_space that Save_Screen_Space_To_EMM saved to the VGA file's EMM pages.  
   `void far Restore_Screen_Space_From_EMM(void)`  
   WIZARDS.EXE 0xD20F0, MAGIC.EXE 0x43580, ITEMMAKE.EXE 0xC12B; also in `M40790.C`  
   Calls [`Far_Copy`](#far_copy), [`Map_VGA_File_Pages`](#map_vga_file_pages).  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_CF300`](#fun_cf300), [`FUN_CF89D`](#fun_cf89d), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Ask_Raze_City`](#ask_raze_city), [`Cast_Call_Chaos`](#cast_call_chaos), [`Show_Confirm_Box`](#show_confirm_box), [`Show_List_Box`](#show_list_box), [`Show_Notice`](#show_notice), [`Show_Realm_Notice`](#show_realm_notice), [`Show_Warning_Box`](#show_warning_box).
 
 ## SD24E0.C
 
@@ -10781,13 +10781,13 @@ FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) 
 
 ## M40790.C
 
-- [`FUN_CF300`](#fun_cf300): compiled here too, from the same code as in `SCF300.C`.
+- [`Show_Confirm_Box`](#show_confirm_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Draw_Confirm_Box`](#draw_confirm_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Show_Alt_Warning`](#show_alt_warning): compiled here too, from the same code as in `SCF300.C`.
 - [`Show_Warning`](#show_warning): compiled here too, from the same code as in `SCF300.C`.
 - [`Show_Warning_Box`](#show_warning_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Draw_Warning_Box`](#draw_warning_box): compiled here too, from the same code as in `SCF300.C`.
-- [`FUN_CF89D`](#fun_cf89d): compiled here too, from the same code as in `SCF300.C`.
+- [`Show_List_Box`](#show_list_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Draw_List_Box`](#draw_list_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Center_List_Box`](#center_list_box): compiled here too, from the same code as in `SCF300.C`.
 - [`Load_Notice_Pictures`](#load_notice_pictures): compiled here too, from the same code as in `SCF300.C`.

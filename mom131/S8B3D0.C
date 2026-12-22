@@ -641,7 +641,7 @@ again:
     new_item_cost -= (long)new_item_cost * percent / 100;
     if (num_chosen_item_powers == 0) {
         Load_LBX_Records_To_Buffer("message", 0, text, 1, 1, 0x96);
-        done = FUN_CF300(text);
+        done = Show_Confirm_Box(text);
         new_item_cost = 0;
         if (done == 0) {
             goto again;
