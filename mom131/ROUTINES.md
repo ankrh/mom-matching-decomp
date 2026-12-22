@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1873 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1875 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -129,7 +129,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB06C0.C`](#sb06c0c): 12 routines, 4 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
-- [`SB6960.C`](#sb6960c): 13 routines, 3 named
+- [`SB6960.C`](#sb6960c): 13 routines, 5 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 4 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
@@ -426,7 +426,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_mark"></a>**`Near_Allocate_Mark`**: Marks how far the near buffer is used, for Near_Allocate_Undo to return to.  
   `void far Near_Allocate_Mark(void)`  
   WIZARDS.EXE 0x7AAB, MAGIC.EXE 0x6F87, ITEMMAKE.EXE 0xCF73; also in `I0CF70.C`  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`FUN_B6DD9`](#fun_b6dd9), [`FUN_EB900`](#fun_eb900).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`FUN_EB900`](#fun_eb900), [`Load_City_Spell_View`](#load_city_spell_view).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
@@ -2024,7 +2024,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f) and 6 more.
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_AED48`](#fun_aed48), [`FUN_B76DE`](#fun_b76de) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -8157,8 +8157,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB6C92  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_B6960`](#fun_b6960), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Time`](#mark_time), [`Play_Background_Music`](#play_background_music) and 8 more.  
   Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_b6dd9"></a>**`FUN_B6DD9`**: Draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text) with spell_data[a]'s.  
-  `void far FUN_B6DD9(int a, int b)`  
+- <a id="load_city_spell_view"></a>**`Load_City_Spell_View`**: Sets up the view of city g_CA50 that spell is cast on by player: its frame with "<size> of <city>" and "You cast <spell>" or "<wizard> casts <spell>", saved to page 2, and its area controls' table.  
+  `void far Load_City_Spell_View(int spell, int player)`  
   WIZARDS.EXE 0xB6DD9  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Mark`](#near_allocate_mark), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B7148`](#fun_b7148).
@@ -8167,18 +8167,18 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB6F75  
   Calls [`Draw_City_View`](#draw_city_view), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af).
-- <a id="fun_b7148"></a>**`FUN_B7148`**: Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the FUN_B6DD9/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.  
+- <a id="fun_b7148"></a>**`FUN_B7148`**: Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the Load_City_Spell_View/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.  
   `int far FUN_B7148(int a, int b, int c)`  
   WIZARDS.EXE 0xB7148  
-  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B6DD9`](#fun_b6dd9), [`Load_Spell_Music`](#load_spell_music), [`Load_Spell_Sound`](#load_spell_sound), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_City_Spell_View`](#load_city_spell_view), [`Load_Spell_Music`](#load_spell_music), [`Load_Spell_Sound`](#load_spell_sound), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b73af"></a>**`FUN_B73AF`**: Shows that screen for city a (Load_Spell_Sound(b) first unless b is 0x1A), sets a click area per city_view_areas entry into city_view_area_controls and redraws it with g_CA2C = Get_Hovered_Control() for up to 250 frames or until a key.  
   `void far FUN_B73AF(int a, int b, int c)`  
   WIZARDS.EXE 0xB73AF  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B16CC`](#fun_b16cc), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Time`](#mark_time), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Background_Music`](#play_background_music) and 8 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_b753f"></a>**`FUN_B753F`**: Loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx 18, two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 + 15 (23/24/41 for 199/75/209) or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to Reset_Picture_Frame except when g_CA12 < 10.  
-  `void far FUN_B753F(int a, int b)`  
+- <a id="load_global_spell_pictures"></a>**`Load_Global_Spell_Pictures`**: Loads the pictures of the screen of player casting a global spell, for stage g_CA12: the wizard's portrait and frame, the background (stages 0-19) or the spell's picture, and the dissolve mask.  
+  `void far Load_Global_Spell_Pictures(register int spell, int player)`  
   WIZARDS.EXE 0xB753F  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Picture_Frame`](#reset_picture_frame).  
   Called by [`FUN_B79D0`](#fun_b79d0).
@@ -8187,10 +8187,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB76DE  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mask_Bitmap`](#mask_bitmap), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B79D0`](#fun_b79d0).
-- <a id="fun_b79d0"></a>**`FUN_B79D0`**: Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the key Add_Click_Area set up is pressed.  
+- <a id="fun_b79d0"></a>**`FUN_B79D0`**: Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads Load_Global_Spell_Pictures's pictures for b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the key Add_Click_Area set up is pressed.  
   `void far FUN_B79D0(int a, int b)`  
   WIZARDS.EXE 0xB79D0  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B16CC`](#fun_b16cc), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Space`](#mark_space), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_B16CC`](#fun_b16cc), [`FUN_B76DE`](#fun_b76de), [`Get_Input`](#get_input), [`Load_Global_Spell_Pictures`](#load_global_spell_pictures), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Mark_Space`](#mark_space), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Screen_Space`](#reset_screen_space) and 5 more.  
   Called by [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b7ba5"></a>**`FUN_B7BA5`**: Draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one lilwiz_capitalized_lbx picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx 6/51 by wizard_fortresses[i + 1].f_03, then Load_LBX_Records_To_Buffer.  
   `void far FUN_B7BA5(int a)`  

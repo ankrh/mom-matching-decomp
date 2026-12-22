@@ -182,13 +182,12 @@ void far FUN_B6C92(int a, int b, int c)
 }
 
 /*
- * Draws picture 73 of the spellscr_lower_lbx file and two captions: city_size_names's text by
- * city_list[g_CA50].f_13 with that record's name, and wizard_records[b]'s name (or you_cast_text)
- * with spell_data[a]'s.
+ * Sets up the view of city g_CA50 that spell is cast on by player: its frame with "<size> of <city>"
+ * and "You cast <spell>" or "<wizard> casts <spell>", saved to page 2, and its area controls' table.
  */
-void far FUN_B6DD9(int a, int b)
+void far Load_City_Spell_View(int spell, int player)
 {
-    char name[26];
+    char name[26];  /* the city's name, then the spell's */
 
     Copy_Shown_Page_To_Back_Page();
     city_spell_view_picture = Load_LBX_Entry_Into_Space(spellscr_lower_lbx, 73, screen_space);
@@ -204,13 +203,13 @@ void far FUN_B6DD9(int a, int b)
     Set_Text_Shadow_Color(17);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(24);
-    if (b == 0) {
+    if (player == 0) {
         strcpy(message_buffer, you_cast_text);
     } else {
-        strcpy(message_buffer, wizard_records[b].name);
+        strcpy(message_buffer, wizard_records[player].name);
         strcat(message_buffer, casts_text);
     }
-    Far_String_Copy(name, 0, &spell_data[a]);
+    Far_String_Copy(name, 0, &spell_data[spell]);
     strcat(message_buffer, name);
     Draw_String_Centered(160, 164, message_buffer);
     Save_Back_Page_To_Page_2();
@@ -253,7 +252,7 @@ void far Draw_City_Spell_View(void)
 
 /*
  * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
- * FUN_B6DD9/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
+ * Load_City_Spell_View/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
  * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.
  */
 int far FUN_B7148(int a, int b, int c)
@@ -303,7 +302,7 @@ int far FUN_B7148(int a, int b, int c)
         g_CA52 = 0;
         break;
     }
-    FUN_B6DD9(b, c);
+    Load_City_Spell_View(b, c);
     Reset_Space(screen_space);
     Set_Redraw_Routine(Draw_City_Spell_View, 2);
     showing_prompt = 0;
@@ -413,36 +412,32 @@ void far FUN_B73AF(int a, int b, int c)
 }
 
 /*
- * Loads pictures for unit type a and record b: moodwiz_lbx by wizard_records[b].f_00, backgrnd_lbx
- * 18, two 0x302 buffers, then by g_CA12/spell_animations the specfx_capitalized_lbx picture f_20 +
- * 15 (23/24/41 for 199/75/209) or diplomac_lbx 1, and specfx_capitalized_lbx 54 or 55, passed to
- * Reset_Picture_Frame except when g_CA12 < 10.
+ * Loads the pictures of the screen of player casting a global spell, for stage g_CA12: the wizard's
+ * portrait and frame, the background (stages 0-19) or the spell's picture, and the dissolve mask.
  */
-void far FUN_B753F(int a, int b)
+void far Load_Global_Spell_Pictures(register int spell, int player)
 {
-    register int pic;
-    register int unit;
+    register int animation;     /* the spell's specfx_capitalized_lbx picture, less 15 */
 
-    unit = a;
-    casting_wizard_mood_picture = Append_LBX_Entry_To_Space(moodwiz_lbx, wizard_records[b].portrait, screen_space);
+    casting_wizard_mood_picture = Append_LBX_Entry_To_Space(moodwiz_lbx, wizard_records[player].portrait, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space(backgrnd_lbx, 18, screen_space);
-    if (unit == 199) {
-        pic = 23;
-    } else if (unit == 75) {
-        pic = 24;
-    } else if (unit == 209) {
-        pic = 41;
+    if (spell == 199) {             /* Death Wish */
+        animation = 23;
+    } else if (spell == 75) {       /* Great Unsummoning */
+        animation = 24;
+    } else if (spell == 209) {      /* Awareness */
+        animation = 41;
     } else {
-        pic = spell_data[unit].f_20.w;
+        animation = spell_data[spell].f_20.w;   /* an enchantment's index */
     }
     work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x302);
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 0x302);
     if (g_CA12 == 20 || spell_animations == 0) {
-        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, pic + 15, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, animation + 15, screen_space);
         g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 54, screen_space);
         Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 == 30) {
-        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, pic + 15, screen_space);
+        spell_animation = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, animation + 15, screen_space);
         g_CA28 = Append_LBX_Entry_To_Space(specfx_capitalized_lbx, 55, screen_space);
         Reset_Picture_Frame(g_CA28);
     } else if (g_CA12 < 10) {
@@ -524,7 +519,7 @@ void far FUN_B76DE(void)
 }
 
 /*
- * Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads FUN_B753F's pictures for
+ * Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads Load_Global_Spell_Pictures's pictures for
  * b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the
  * key Add_Click_Area set up is pressed.
  */
@@ -556,7 +551,7 @@ void far FUN_B79D0(int a, int b)
     Reset_Space(screen_space);
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    FUN_B753F(b, a);
+    Load_Global_Spell_Pictures(b, a);
     Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
     Set_Redraw_Routine(FUN_B76DE, 2);
@@ -572,15 +567,15 @@ void far FUN_B79D0(int a, int b)
         if (g_CA12 == 10) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            FUN_B753F(b, a);
+            Load_Global_Spell_Pictures(b, a);
         } else if (g_CA12 == 20) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            FUN_B753F(b, a);
+            Load_Global_Spell_Pictures(b, a);
         } else if (g_CA12 == 30) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
-            FUN_B753F(b, a);
+            Load_Global_Spell_Pictures(b, a);
         }
         if (g_CA12 == 34) {
             screen_transition = 3;
