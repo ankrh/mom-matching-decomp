@@ -114,7 +114,7 @@ void far FUN_6FD69(void)
     Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
-    FUN_493B0();
+    Draw_Gold_And_Mana();
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
     Draw_Picture(240, 76, surveyor_panel_picture);
     Draw_Picture(240, 173, cancel_panel_picture);

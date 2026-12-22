@@ -327,7 +327,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
     *p4 = (*p4 + 1) % 2;
     status = 0;
     if (all_units_moved == 0 && num_cur_group_units > 0) {
-        status = FUN_4A0CE();
+        status = Selected_Units_Can_Change_Planes();
         if (status == 1 && Planar_Seal_In_Effect() == 1) {
             FUN_CF636("Planar Seal prevents your units from changing planes.");
             *p4 = old;

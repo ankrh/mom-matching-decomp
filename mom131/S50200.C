@@ -378,7 +378,7 @@ void far FUN_50B84(void)
     FUN_4DB9D(251, 21, 58, 30);
     FUN_4AB9F();
     FUN_447D4();
-    FUN_493B0();
+    Draw_Gold_And_Mana();
     FUN_512D5();
     FUN_50F0A();
     Set_Picture_Frame(panel_cancel_button_picture, 0);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1170 of 2221 routines are named, 1997 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1173 of 2221 routines are named, 2000 described.
 
 ## Files
 
@@ -55,7 +55,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S46070.C`](#s46070c): 7 routines, 2 named
 - [`S46890.C`](#s46890c): 16 routines, 7 named
 - [`S485E0.C`](#s485e0c): 10 routines, 4 named
-- [`S493B0.C`](#s493b0c): 15 routines, 6 named
+- [`S493B0.C`](#s493b0c): 15 routines, 9 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 3 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
 - [`S4C040.C`](#s4c040c): 12 routines, 7 named
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_493B0`](#fun_493b0), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_54EF3`](#fun_54ef3) and 51 more.
+  Called by [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_54EF3`](#fun_54ef3) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1028,7 +1028,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="set_text_shadow_color"></a>**`Set_Text_Shadow_Color`**: Sets the colour (a DAC entry) of the font style's shadow and outline copies (text_shadow_color).  
   `void far Set_Text_Shadow_Color(int color)`  
   WIZARDS.EXE 0xC62F, MAGIC.EXE 0xBB0B, ITEMMAKE.EXE 0x11959  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_42F20`](#fun_42f20), [`FUN_493B0`](#fun_493b0), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662) and 64 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_41FAE`](#fun_41fae), [`FUN_42F20`](#fun_42f20), [`FUN_49959`](#fun_49959), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662) and 64 more.
 - <a id="set_font_line_spacing"></a>**`Set_Font_Line_Spacing`**: Sets the current font's line advance (44h) to its height plus gap.  
   `void far Set_Font_Line_Spacing(int gap)`  
   WIZARDS.EXE 0xC63A, MAGIC.EXE 0xBB16, ITEMMAKE.EXE 0x11964  
@@ -1057,7 +1057,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_493B0`](#fun_493b0), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f), [`FUN_54EF3`](#fun_54ef3) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_3C94E`](#fun_3c94e), [`FUN_41DEC`](#fun_41dec), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_5219F`](#fun_5219f), [`FUN_54EF3`](#fun_54ef3) and 47 more.
 - <a id="save_text_background_colors"></a>**`Save_Text_Background_Colors`**: Saves the background colours that Set_Text_Background_Color sets: colour 0 of the 16 colour sets in saved_color_set_backgrounds, of the current colours and blocks 0-2 in saved_font_backgrounds.  
   `void far Save_Text_Background_Colors(void)`  
   WIZARDS.EXE 0xC778, MAGIC.EXE 0xBC54, ITEMMAKE.EXE 0x11AA2  
@@ -1118,7 +1118,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_493B0`](#fun_493b0), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_52AB9`](#fun_52ab9), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_56E4C`](#fun_56e4c), [`FUN_57E31`](#fun_57e31), [`FUN_5EF82`](#fun_5ef82), [`FUN_6FE21`](#fun_6fe21), [`FUN_7724C`](#fun_7724c) and 3 more.
+  Called by [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`FUN_3BE07`](#fun_3be07), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_52AB9`](#fun_52ab9), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_56E4C`](#fun_56e4c), [`FUN_57E31`](#fun_57e31), [`FUN_5EF82`](#fun_5ef82), [`FUN_6FE21`](#fun_6fe21), [`FUN_7724C`](#fun_7724c) and 3 more.
 - <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -2160,12 +2160,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)`  
   WIZARDS.EXE 0x160C6, MAGIC.EXE 0x14608, ITEMMAKE.EXE 0x1ABEE  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_49568`](#fun_49568), [`FUN_7BD5E`](#fun_7bd5e).
+  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_7BD5E`](#fun_7bd5e).
 - <a id="replace_bitmap_color_scattered"></a>**`Replace_Bitmap_Color_Scattered`**: recolours every pixel of color in bitmap with a colour of the 8-byte table colors, the index moving on by 0, 1, 2, ... 7, 0, ...  
   `void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)`  
   WIZARDS.EXE 0x161A8, MAGIC.EXE 0x146EA, ITEMMAKE.EXE 0x1ACD0  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_49568`](#fun_49568), [`FUN_61AD4`](#fun_61ad4), [`FUN_7BD5E`](#fun_7bd5e), [`FUN_I08EAD`](#fun_i08ead).
+  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_61AD4`](#fun_61ad4), [`FUN_7BD5E`](#fun_7bd5e), [`FUN_I08EAD`](#fun_i08ead).
 - <a id="draw_rectangle_to_bitmap"></a>**`Draw_Rectangle_To_Bitmap`**: draws the outline of a box_width by box_height rectangle with its top left at (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.  
   `void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)`  
   WIZARDS.EXE 0x16217, MAGIC.EXE 0x14759, ITEMMAKE.EXE 0x1AD3F  
@@ -3881,7 +3881,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_449c0"></a>**`FUN_449C0`**: Without word alignment: at its address, -a puts a pad byte before the switch table, which the executable does not have.  
   `void far FUN_449C0(int dir)`  
   WIZARDS.EXE 0x449C0  
-  Calls [`FUN_44956`](#fun_44956), [`FUN_46AAC`](#fun_46aac), [`FUN_4A0CE`](#fun_4a0ce), [`FUN_CF636`](#fun_cf636), [`Selected_Units_Moves`](#selected_units_moves).  
+  Calls [`FUN_44956`](#fun_44956), [`FUN_46AAC`](#fun_46aac), [`FUN_CF636`](#fun_cf636), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Selected_Units_Moves`](#selected_units_moves).  
   Called by [`FUN_42F20`](#fun_42f20).
 
 ## S44E70.C
@@ -4008,7 +4008,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
-  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`FUN_485E9`](#fun_485e9), [`FUN_4A0CE`](#fun_4a0ce), [`FUN_4DCE7`](#fun_4dce7), [`FUN_4E310`](#fun_4e310), [`FUN_6DA79`](#fun_6da79), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect) and 1 more.  
+  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`FUN_485E9`](#fun_485e9), [`FUN_4DCE7`](#fun_4dce7), [`FUN_4E310`](#fun_4e310), [`FUN_6DA79`](#fun_6da79), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Reset_Map_Draw`](#reset_map_draw) and 1 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80).
 - <a id="check_planar_travel"></a>**`Check_Planar_Travel`**: Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if so; -2 if water there they cannot cross, a lair, a city not theirs or Spell Warded, enemy units, or more than 9 units together bar the way.  
   `int far Check_Planar_Travel(int lead_unit, int plane)`  
@@ -4188,20 +4188,20 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
 
 ## S493B0.C
 
-Displays the current player's gold and mana totals. FUN_4948F prepares and draws the main display, including units or resource panels. FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if Unit_Has_Invisibility returns 1) and draws with it. Step_Unit_Glow advances the enchanted units' outline glow one frame every second call. FUN_498CB draws a player color before drawing the unit when its mode permits. FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P). FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon. FUN_49E47 displays the selected units' movement points and movement icons when movement remains. FUN_49F6C selects and draws movement icons for a unit or the selected units. FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected. Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate. Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left. Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left. Find_City_At finds the city at a square of a plane, or returns -1. Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
+The overland main screen's panels: the gold and mana totals, the group's units with their glow, health and levels, their Moves, and whether they can change planes. FUN_4948F prepares and draws the main display, including units or resource panels. Step_Unit_Glow advances the enchanted units' outline glow one frame every second call. FUN_498CB draws a player color before drawing the unit when its mode permits. FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P). FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon. FUN_49E47 displays the selected units' movement points and movement icons when movement remains. FUN_49F6C selects and draws movement icons for a unit or the selected units. Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate. Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left. Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left. Find_City_At finds the city at a square of a plane, or returns -1. Planar_Seal_In_Effect checks whether any wizard has Planar Seal in effect.
 
-- <a id="fun_493b0"></a>**`FUN_493B0`**: (no description yet)  
-  `void far FUN_493B0(void)`  
+- <a id="draw_gold_and_mana"></a>**`Draw_Gold_And_Mana`**: Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0 instead of 1 when either has five digits.  
+  `void far Draw_Gold_And_Mana(void)`  
   WIZARDS.EXE 0x493B0  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4948F`](#fun_4948f), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69).
 - <a id="fun_4948f"></a>**`FUN_4948F`**: (no description yet)  
   `void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)`  
   WIZARDS.EXE 0x4948F  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_44E70`](#fun_44e70), [`FUN_493B0`](#fun_493b0), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d) and 2 more.  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Picture`](#draw_picture), [`FUN_444EF`](#fun_444ef), [`FUN_447D4`](#fun_447d4), [`FUN_44E70`](#fun_44e70), [`FUN_49E47`](#fun_49e47), [`FUN_4A662`](#fun_4a662), [`FUN_4AB36`](#fun_4ab36), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4AEA5`](#fun_4aea5), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d) and 2 more.  
   Called by [`FUN_44927`](#fun_44927), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838).
-- <a id="fun_49568"></a>**`FUN_49568`**: (no description yet)  
-  `void far FUN_49568(int type)`  
+- <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
+  `void far Add_Unit_Spell_Glow(int unit)`  
   WIZARDS.EXE 0x49568  
   Calls [`Outline_Bitmap_Skip_Remaps`](#outline_bitmap_skip_remaps), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered), [`Unit_Has_Invisibility`](#unit_has_invisibility).  
   Called by [`FUN_49959`](#fun_49959), [`FUN_6A454`](#fun_6a454).
@@ -4217,7 +4217,7 @@ Displays the current player's gold and mana totals. FUN_4948F prepares and draws
 - <a id="fun_49959"></a>**`FUN_49959`**: (no description yet)  
   `void far FUN_49959(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0x49959  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`FUN_49568`](#fun_49568), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
+  Calls [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Outline_Bitmap`](#outline_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
   Called by [`FUN_3D97D`](#fun_3d97d), [`FUN_498CB`](#fun_498cb), [`FUN_4C732`](#fun_4c732), [`FUN_5B9BC`](#fun_5b9bc).
 - <a id="fun_49c64"></a>**`FUN_49C64`**: (no description yet)  
   `void far FUN_49C64(int x, int y, int unit)`  
@@ -4232,10 +4232,10 @@ Displays the current player's gold and mana totals. FUN_4948F prepares and draws
 - <a id="fun_49f6c"></a>**`FUN_49F6C`**: (no description yet)  
   `int far FUN_49F6C(int x, int y, int unit)`  
   WIZARDS.EXE 0x49F6C  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_4A0CE`](#fun_4a0ce), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Selected_Move_Types`](#get_selected_move_types).  
+  Calls [`Draw_Picture`](#draw_picture), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Selected_Move_Types`](#get_selected_move_types), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).  
   Called by [`FUN_49E47`](#fun_49e47).
-- <a id="fun_4a0ce"></a>**`FUN_4A0CE`**: (no description yet)  
-  `int far FUN_4A0CE(void)`  
+- <a id="selected_units_can_change_planes"></a>**`Selected_Units_Can_Change_Planes`**: Returns 1 if every selected unit of the group (every unit, when none is selected) can change planes: by Planar Travel, its own or its items', by Plane Shift, or through an Astral Gate.  
+  `int far Selected_Units_Can_Change_Planes(void)`  
   WIZARDS.EXE 0x4A0CE  
   Calls [`Group_At_Astral_Gate`](#group_at_astral_gate), [`Items_Give_Planar_Travel`](#items_give_planar_travel).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_45BD4`](#fun_45bd4), [`FUN_49F6C`](#fun_49f6c).
@@ -4243,7 +4243,7 @@ Displays the current player's gold and mana totals. FUN_4948F prepares and draws
   `int far Group_At_Astral_Gate(void)`  
   WIZARDS.EXE 0x4A1D8  
   Calls [`Find_City_At`](#find_city_at).  
-  Called by [`FUN_4A0CE`](#fun_4a0ce).
+  Called by [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).
 - <a id="selected_units_moves"></a>**`Selected_Units_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the selected units of the group have left: the lowest of theirs, or a transport ship's or a Wind Walking unit's; 0 if none.  
   `int far Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x4A278  
@@ -4551,7 +4551,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4f98d"></a>**`FUN_4F98D`**: Prepares and draws the road construction screen and its controls.  
   `void far FUN_4F98D(void)`  
   WIZARDS.EXE 0x4F98D  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_493B0`](#fun_493b0), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_4FBBF`](#fun_4fbbf), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_4FBBF`](#fun_4fbbf), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
 - <a id="fun_4fa0e"></a>**`FUN_4FA0E`**: Draws road construction controls and displays the time remaining or a blocked message.  
   `void far FUN_4FA0E(void)`  
@@ -4599,7 +4599,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_50b84"></a>**`FUN_50B84`**: (no description yet)  
   `void far FUN_50B84(void)`  
   WIZARDS.EXE 0x50B84  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_493B0`](#fun_493b0), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_50F0A`](#fun_50f0a), [`FUN_512D5`](#fun_512d5), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4AB9F`](#fun_4ab9f), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_50F0A`](#fun_50f0a), [`FUN_512D5`](#fun_512d5), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_50200`](#fun_50200).
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
@@ -4703,7 +4703,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_3D460`](#fun_3d460), [`FUN_49568`](#fun_49568), [`FUN_49959`](#fun_49959), [`FUN_4E310`](#fun_4e310), [`FUN_5A906`](#fun_5a906), [`FUN_5EC80`](#fun_5ec80), [`FUN_6A454`](#fun_6a454), [`FUN_719EF`](#fun_719ef).
+  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`FUN_3D460`](#fun_3d460), [`FUN_49959`](#fun_49959), [`FUN_4E310`](#fun_4e310), [`FUN_5A906`](#fun_5a906), [`FUN_5EC80`](#fun_5ec80), [`FUN_6A454`](#fun_6a454), [`FUN_719EF`](#fun_719ef).
 - <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
@@ -4712,7 +4712,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Items_Give_Planar_Travel(register int unit)`  
   WIZARDS.EXE 0x51F32  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4A0CE`](#fun_4a0ce).
+  Called by [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes).
 - <a id="unit_is_non_corporeal"></a>**`Unit_Is_Non_Corporeal`**: 1 if the unit is non corporeal: its type has the ability (0x800), or its enchantment or items give Wraith Form (0x20); else 0.  
   `int far Unit_Is_Non_Corporeal(register int unit)`  
   WIZARDS.EXE 0x51F8A  
@@ -5538,7 +5538,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6a454"></a>**`FUN_6A454`**: Draws a unit's figures at positions in its formation, applying its colors and effects.  
   `void far FUN_6A454(int p1, int p2, int p3, int p4)`  
   WIZARDS.EXE 0x6A454  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_49568`](#fun_49568), [`Get_Figure_Position`](#get_figure_position), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Picture_Frame`](#set_picture_frame), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Step_Unit_Glow`](#step_unit_glow), [`Unit_Has_Invisibility`](#unit_has_invisibility).  
+  Calls [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Figure_Position`](#get_figure_position), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Picture_Frame`](#set_picture_frame), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Step_Unit_Glow`](#step_unit_glow), [`Unit_Has_Invisibility`](#unit_has_invisibility).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9).
 - <a id="get_figure_position"></a>**`Get_Figure_Position`**: Gets where one figure (0 first) of a unit of 1-8 figures is drawn, as an x/y offset from the unit's picture position, into x_out and y_out.  
   `void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)`  
@@ -5762,7 +5762,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_6fd69"></a>**`FUN_6FD69`**: (no description yet)  
   `void far FUN_6FD69(void)`  
   WIZARDS.EXE 0x6FD69  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_493B0`](#fun_493b0), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_6FE21`](#fun_6fe21), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DB9D`](#fun_4db9d), [`FUN_6FE21`](#fun_6fe21), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6FA80`](#fun_6fa80).
 - <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
   `void far FUN_6FE21(void)`  

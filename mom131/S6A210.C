@@ -103,7 +103,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         if (p4 != 0) {
             if (Unit_Has_Invisibility(unit) == 1)
                 Silhouette_Bitmap(unit_picture_buf, 0xE9);
-            FUN_49568(unit);
+            Add_Unit_Spell_Glow(unit);
         } else if (unit_types[type].abilities & 0x40)
             Silhouette_Bitmap(unit_picture_buf, 0xE9);
         Set_Bitmap_Remap_Flag(unit_picture_buf);

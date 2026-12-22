@@ -549,7 +549,7 @@ void far FUN_42F20(void)
                     x = (map_view_x + map_grid_col) % 60;
                     y = map_view_y + map_grid_row;
                     if (FUN_49009(x, y, map_plane) == 0) {
-                        if (FUN_4A0CE() == 0) {
+                        if (Selected_Units_Can_Change_Planes() == 0) {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
                             } else {
@@ -983,7 +983,7 @@ void far FUN_449C0(int dir)
     if (y >= 40) {
         y = 39;
     }
-    if (FUN_4A0CE() == 0) {
+    if (Selected_Units_Can_Change_Planes() == 0) {
         FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
     } else if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
         FUN_46AAC(x, y, human_player, &map_view_x, &map_view_y, &map_plane);

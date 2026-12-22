@@ -1,13 +1,12 @@
-/* Displays the current player's gold and mana totals.
+/* The overland main screen's panels: the gold and mana totals, the group's units with their
+ * glow, health and levels, their Moves, and whether they can change planes.
  * FUN_4948F prepares and draws the main display, including units or resource panels.
- * FUN_49568 picks a row of realm_glow_colors from the first set flag in the unit type's f_18 (none if Unit_Has_Invisibility returns 1) and draws with it.
  * Step_Unit_Glow advances the enchanted units' outline glow one frame every second call.
  * FUN_498CB draws a player color before drawing the unit when its mode permits.
  * FUN_49959 draws a unit's figure in its owner's colors, with its status overlays, and for the current player's units a type letter (B, G, C or P).
  * FUN_49C64 draws a unit's health bar (colored by remaining fraction), its experience-level pips and its weapon-quality icon.
  * FUN_49E47 displays the selected units' movement points and movement icons when movement remains.
  * FUN_49F6C selects and draws movement icons for a unit or the selected units.
- * FUN_4A0CE checks the selected units' flags and conditions, temporarily selecting all units if none are selected.
  * Group_At_Astral_Gate checks whether the group stands in a city under the human player's Astral Gate.
  * Selected_Units_Moves sets and returns group_moves, the Moves the group's selected units have left.
  * Update_Group_Moves sets and returns group_moves for the whole group, giving units out of Moves half a move if a Wind Walking unit has Moves left.
@@ -22,7 +21,9 @@ int glow_step = 0;	/* 0-7, column of realm_glow_colors */
 int glow_delay = 0;	/* 0-1; glow_step advances when it wraps to 0 */
 /* by realm: 0 Chaos, 1 Death, 2 Life, 3 Nature, 4 Sorcery; 8 steps of 8 palette colors */
 unsigned char realm_glow_colors[5][8][8] = {{"-,+*)*+,", ",+*)*+,-", "+*)*+,-,", "*)*+,-,+", ")*+,-,+*", "*+,-,+*)", "+,-,+*)*", ",-,+*)*+"}, {"$#\"! !\"#", "#\"! !\"#$", "\"! !\"#$#", "! !\"#$#\"", " !\"#$#\"!", "!\"#$#\"! ", "\"#$#\"! !", "#$#\"! !\""}, {{11, 12, 13, 14, 15, 14, 13, 12}, {12, 13, 14, 15, 14, 13, 12, 11}, {13, 14, 15, 14, 13, 12, 11, 12}, {14, 15, 14, 13, 12, 11, 12, 13}, {15, 14, 13, 12, 11, 12, 13, 14}, {14, 13, 12, 11, 12, 13, 14, 15}, {13, 12, 11, 12, 13, 14, 15, 14}, {12, 11, 12, 13, 14, 15, 14, 13}}, {"DCBA@ABC", "CBA@ABCD", "BA@ABCDC", "A@ABCDCB", "@ABCDCBA", "ABCDCBA@", "BCDCBA@A", "CDCBA@AB"}, {"dcba`abc", "cba`abcd", "ba`abcdc", "a`abcdcb", "`abcdcba", "abcdcba`", "bcdcba`a", "cdcba`ab"}};
-void far FUN_493B0(void)
+/* Draws the human player's gold (GP) and mana (MP) on the main screen, in font style 0
+ * instead of 1 when either has five digits. */
+void far Draw_Gold_And_Mana(void)
 {
     Set_Text_Shadow_Color(0);
     if (wizard_records[human_player].gold > 9999 || wizard_records[human_player].mana > 9999)
@@ -57,92 +58,92 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
         FUN_4AB9F();
         FUN_4AB36();
     }
-    FUN_493B0();
+    Draw_Gold_And_Mana();
     if (path_shown == 1)
         FUN_4AEA5(num_path_steps, path_x, path_y);
     FUN_447D4();
     FUN_49E47();
 }
 
-void far FUN_49568(int type)
+/* Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order
+ * below, in that spell's realm's colors at glow_step; an invisible unit gets no glow. */
+void far Add_Unit_Spell_Glow(int unit)
 {
-    unsigned long flags;
-    int result;
+    unsigned long enchantments;
+    int realm;	/* -1 none, else as realm_glow_colors */
 
-    flags = unit_list[type].enchantments;
-    result = -1;
-    if (Unit_Has_Invisibility(type) == 1) {
-        flags = 0;
+    enchantments = unit_list[unit].enchantments;
+    realm = -1;
+    if (Unit_Has_Invisibility(unit) == 1)
+        enchantments = 0;
+    if (enchantments != 0) {
+        if (enchantments & 0x40L)                   /* Regeneration */
+            realm = 3;
+        else if (enchantments & 0x40000L)           /* Resist Magic */
+            realm = 4;
+        else if (enchantments & 0x40000000L)        /* Righteousness */
+            realm = 2;
+        else if (enchantments & 0x10000000L)        /* Planar Travel */
+            realm = 2;
+        else if (enchantments & 0x10L)              /* Black Channels */
+            realm = 1;
+        else if (enchantments & 0x4000000L)         /* Lionheart */
+            realm = 2;
+        else if (enchantments & 0x1000L)            /* Iron Skin */
+            realm = 3;
+        else if (enchantments & 0x80000L)           /* Magic Immunity */
+            realm = 4;
+        else if (enchantments & 0x10000L)           /* Wind Walking */
+            realm = 4;
+        else if (enchantments & 0x400L)             /* Elemental Armor */
+            realm = 3;
+        else if (enchantments & 0x400000L)          /* True Sight */
+            realm = 2;
+        else if (enchantments & 0x80000000L)        /* Invulnerability */
+            realm = 2;
+        else if (enchantments & 0x80L)              /* Path Finding */
+            realm = 3;
+        else if (enchantments & 0x20000L)           /* Flight */
+            realm = 4;
+        else if (enchantments & 0x200000L)          /* Eldritch Weapon */
+            realm = 0;
+        else if (enchantments & 0x20L)              /* Wraith Form */
+            realm = 1;
+        else if (enchantments & 0x8000000L)         /* Giant Strength */
+            realm = 3;
+        else if (enchantments & 0x1L)               /* Immolation */
+            realm = 0;
+        else if (enchantments & 0x2L)               /* Guardian Wind */
+            realm = 4;
+        else if (enchantments & 0x4000L)            /* Spell Lock */
+            realm = 4;
+        else if (enchantments & 0x1000000L)         /* Heroism */
+            realm = 2;
+        else if (enchantments & 0x4L)               /* Berserk */
+            realm = 1;
+        else if (enchantments & 0x20000000L)        /* Holy Armor */
+            realm = 2;
+        else if (enchantments & 0x100L)             /* Water Walking */
+            realm = 3;
+        else if (enchantments & 0x2000L)            /* Endurance */
+            realm = 2;
+        else if (enchantments & 0x8L)               /* Cloak of Fear */
+            realm = 1;
+        else if (enchantments & 0x800L)             /* Stone Skin */
+            realm = 3;
+        else if (enchantments & 0x100000L)          /* Flame Blade */
+            realm = 0;
+        else if (enchantments & 0x2000000L)         /* Bless */
+            realm = 2;
+        else if (enchantments & 0x800000L)          /* Holy Weapon */
+            realm = 2;
+        else if (enchantments & 0x200L)             /* Resist Elements */
+            realm = 3;
     }
-    if (flags != 0) {
-        if ((flags & 0x40L) != 0) {
-            result = 3;
-        } else if ((flags & 0x40000L) != 0) {
-            result = 4;
-        } else if ((flags & 0x40000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x10000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x10L) != 0) {
-            result = 1;
-        } else if ((flags & 0x4000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x1000L) != 0) {
-            result = 3;
-        } else if ((flags & 0x80000L) != 0) {
-            result = 4;
-        } else if ((flags & 0x10000L) != 0) {
-            result = 4;
-        } else if ((flags & 0x400L) != 0) {
-            result = 3;
-        } else if ((flags & 0x400000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x80000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x80L) != 0) {
-            result = 3;
-        } else if ((flags & 0x20000L) != 0) {
-            result = 4;
-        } else if ((flags & 0x200000L) != 0) {
-            result = 0;
-        } else if ((flags & 0x20L) != 0) {
-            result = 1;
-        } else if ((flags & 0x8000000L) != 0) {
-            result = 3;
-        } else if ((flags & 0x1L) != 0) {
-            result = 0;
-        } else if ((flags & 0x2L) != 0) {
-            result = 4;
-        } else if ((flags & 0x4000L) != 0) {
-            result = 4;
-        } else if ((flags & 0x1000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x4L) != 0) {
-            result = 1;
-        } else if ((flags & 0x20000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x100L) != 0) {
-            result = 3;
-        } else if ((flags & 0x2000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x8L) != 0) {
-            result = 1;
-        } else if ((flags & 0x800L) != 0) {
-            result = 3;
-        } else if ((flags & 0x100000L) != 0) {
-            result = 0;
-        } else if ((flags & 0x2000000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x800000L) != 0) {
-            result = 2;
-        } else if ((flags & 0x200L) != 0) {
-            result = 3;
-        }
-    }
-    if (result != -1) {
+    if (realm != -1) {
         Outline_Bitmap_Skip_Remaps(unit_picture_buf, 0xFF);
-        Replace_Bitmap_Color_Scattered(unit_picture_buf, 0xFF, realm_glow_colors[result][glow_step]);
-        return;
+        Replace_Bitmap_Color_Scattered(unit_picture_buf, 0xFF, realm_glow_colors[realm][glow_step]);
+        return;	/* needless, but the original's bytes have its jump */
     }
 }
 
@@ -222,7 +223,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
         }
         if (p4 != 3 && unit_list[p3].order == 1 && Unit_Has_Invisibility(p3) == 0 && player == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);
-        FUN_49568(p3);
+        Add_Unit_Spell_Glow(p3);
     } else {
     }
     Set_Bitmap_Remap_Flag(unit_picture_buf);
@@ -349,7 +350,7 @@ int far FUN_49F6C(int x, int y, int unit)
         selected = unit;
         Get_Group_Move_Types(flags, &selected, 1);
     }
-    if (FUN_4A0CE() == 1)
+    if (Selected_Units_Can_Change_Planes() == 1)
         flags[6] = 1;
     count = 0;
     if (flags[6] == 1)
@@ -379,37 +380,39 @@ int far FUN_49F6C(int x, int y, int unit)
     }
 }
 
-int far FUN_4A0CE(void)
+/* Returns 1 if every selected unit of the group (every unit, when none is selected) can change
+ * planes: by Planar Travel, its own or its items', by Plane Shift, or through an Astral Gate. */
+int far Selected_Units_Can_Change_Planes(void)
 {
-    int unused, unit, check, result;
-    int i, all;
-    all = 1;
-    for (i = 0; i < num_cur_group_units && all == 1; i++)
+    int unused, unit, at_astral_gate, can_change;	/* unused is set but never read */
+    int i, none_selected;
+    none_selected = 1;
+    for (i = 0; i < num_cur_group_units && none_selected == 1; i++)
         if (cur_group_units[i].selected != 0)
-            all = 0;
-    if (all == 1)
+            none_selected = 0;
+    if (none_selected == 1)
         for (i = 0; i < num_cur_group_units; i++)
             cur_group_units[i].selected = 1;
-    result = 0;
-    check = Group_At_Astral_Gate();
+    can_change = 0;
+    at_astral_gate = Group_At_Astral_Gate();
     unused = 0;
     for (i = 0; i < num_cur_group_units; i++) {
         unit = cur_group_units[i].unit;
         if (cur_group_units[i].selected == 1) {
-            if ((unit_list[unit].enchantments & 0x10000000L) ||
-                (unit_types[unit_list[unit].unit_type].abilities & 4) ||
-                Items_Give_Planar_Travel(unit) == 1 || check != 0)
-                result = 1;
+            if ((unit_list[unit].enchantments & 0x10000000L) ||                  /* Planar Travel */
+                (unit_types[unit_list[unit].unit_type].abilities & 4) ||        /* Plane Shift */
+                Items_Give_Planar_Travel(unit) == 1 || at_astral_gate != 0)
+                can_change = 1;
             else {
-                result = 0;
+                can_change = 0;
                 break;
             }
         }
     }
-    if (all == 1)
+    if (none_selected == 1)
         for (i = 0; i < num_cur_group_units; i++)
             cur_group_units[i].selected = 0;
-    return result;
+    return can_change;
 }
 
 /* Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's

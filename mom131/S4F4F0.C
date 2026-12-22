@@ -160,7 +160,7 @@ void far FUN_4F98D(void)
     Draw_Picture(0, 0, main_screen_background_picture);
     FUN_4DB9D(251, 21, 58, 30);
     FUN_447D4();
-    FUN_493B0();
+    Draw_Gold_And_Mana();
     FUN_4FA0E();
     FUN_4FBBF();
 }
