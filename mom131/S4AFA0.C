@@ -320,8 +320,8 @@ void far FUN_4B622(void)
             Far_String_Copy(text_buf, 0, &building_data[bld]);
         }
         Draw_String(0xC4, i * 14 + 0x1B, text_buf);
-        a = FUN_42BB1(bld, city);
-        b = FUN_42C28(a, city);
+        a = City_Production_Left(bld, city);
+        b = City_Production_Turns(a, city);
         Draw_Number_Right(0x11F, i * 14 + 0x1B, b);
     }
     if (cities_screen_num_cities > 0) {

@@ -1,15 +1,15 @@
 /*
    FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
-   FUN_41D4C allocates six buffers and stores their addresses in globals.
+   Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap.
    FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
-   FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
+   Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
    FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
    List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it.
    List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings.
    City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area).
-   FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
-   FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
+   City_Production_Left returns the production a city still needs to finish a building or unit.
+   City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production.
    Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
  */
 #include "MOM.H"
@@ -66,7 +66,7 @@ void far FUN_418B0(void)
     building_column_x = build_screen_x;
     building_column_y = build_screen_y + 4;
     FUN_7B451();
-    FUN_41D4C();
+    Allocate_Build_Screen_Buffers();
     List_Build_Choices(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
     List_City_Garrison(cur_city, &count, list);
     city_garrison_full = 0;
@@ -113,7 +113,7 @@ void far FUN_418B0(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_41DEC();
+        Add_Build_Screen_Controls();
         escape = Add_Hotkey("\033");
         input = FUN_1FC38();
         other = Get_Hovered_Control();
@@ -187,14 +187,16 @@ void far FUN_418B0(void)
     FUN_3A631();
 }
 
-void far FUN_41D4C(void)
+/* Allocates the build screen's buffers from the near heap: text_buf, the chosen unit's abilities,
+   g_BFF4, the choices and their controls, and the chosen building's BUILDESC record. */
+void far Allocate_Build_Screen_Buffers(void)
 {
-    text_buf = Near_Allocate_First(0x50);
-    build_abilities = Near_Allocate_Next(0x5F0);
-    g_BFF4 = Near_Allocate_Next(0x6E);
-    build_choices = Near_Allocate_Next(0x28);
-    build_choice_controls = Near_Allocate_Next(0x32);
-    building_description = Near_Allocate_Next(0xC8);
+    text_buf = Near_Allocate_First(80);
+    build_abilities = Near_Allocate_Next(1520);
+    g_BFF4 = Near_Allocate_Next(110);
+    build_choices = Near_Allocate_Next(40);
+    build_choice_controls = Near_Allocate_Next(50);
+    building_description = Near_Allocate_Next(200);
 }
 
 void far FUN_41D9F(void)
@@ -208,31 +210,33 @@ void far FUN_41D9F(void)
     }
 }
 
-void far FUN_41DEC(void)
+/* Adds the build screen's controls: a click area and help for each choice's row (buildings in the
+   left column, units in the right), the chosen unit's ability icons, and the Cancel and Ok buttons. */
+void far Add_Build_Screen_Controls(void)
 {
-    int x, y, x2, y2, unused, n;
-    register int i, j;
-    unused = 0;
-    j = 0;
-    n = 0;
+    int x, y, right, bottom, unused, unit_row;
+    register int i, building_row;
+    unused = 0;  /* never read, but in the original */
+    building_row = 0;
+    unit_row = 0;
     for (i = 0; i < num_build_choices; i++) {
-        if (((int *)build_choices)[i] < 100) {
+        if (build_choices[i] < 100) {
             x = building_column_x;
-            y = building_column_y + j * build_row_spacing;
-            help_regions[j].help_entry = 0x176;
-            j++;
+            y = building_column_y + building_row * build_row_spacing;
+            help_regions[building_row].help_entry = 0x176;
+            building_row++;
         } else {
             x = unit_column_x;
-            y = unit_column_y + n * build_row_spacing;
-            help_regions[n + 13].help_entry = 0x177;
-            n++;
+            y = unit_column_y + unit_row * build_row_spacing;
+            help_regions[unit_row + 13].help_entry = 0x177;
+            unit_row++;
         }
-        x2 = build_row_width + x - 1;
-        y2 = build_row_height + y - 1;
-        ((int *)build_choice_controls)[i] = Add_Click_Area(x, y, x2, y2, "", -1);
+        right = build_row_width + x - 1;
+        bottom = build_row_height + y - 1;
+        build_choice_controls[i] = Add_Click_Area(x, y, right, bottom, "", -1);
     }
     Clear_Ability_Controls();
-    if (((int *)build_choices)[build_choice_idx] >= 100) {
+    if (build_choices[build_choice_idx] >= 100) {
         Add_Ability_Controls(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
         help_regions[38].help_entry = -1;
         help_regions[39].help_entry = -1;
@@ -244,7 +248,7 @@ void far FUN_41DEC(void)
     Set_Font(4, 4, 0, 0);
     Set_Text_Background_Color(0xcb);
     build_cancel_control = Add_Button(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
-    build_ok_control = -1000;
+    build_ok_control = -1000;  /* at once overwritten, as in the original */
     build_ok_control = Add_Button(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
 }
 
@@ -529,40 +533,41 @@ int far City_Has_Building_Terrain(register int city, int terrain)
     return found;
 }
 
-int far FUN_42BB1(int p1, int p2)
+/* Returns the production the city still needs to finish `producing` (a building, or a unit type
+   + 100), counting what it has accumulated toward what it is producing now; 0 if that is enough. */
+int far City_Production_Left(int producing, register int city)
 {
-    int saved;
-    register int result, index;
-    index = p2;
-    result = 0;
-    saved = city_list[index].producing;
-    city_list[index].producing = p1;
-    result = City_Production_Cost(index);
-    result = result - city_list[index].production_accumulated;
-    if (result < 0)
-        result = 0;
-    city_list[index].producing = saved;
-    return result;
+    int saved_producing;
+    register int left;
+    left = 0;  /* never read, but in the original */
+    saved_producing = city_list[city].producing;
+    city_list[city].producing = producing;
+    left = City_Production_Cost(city);
+    left = left - city_list[city].production_accumulated;  /* two statements: as one, the bytes differ */
+    if (left < 0)
+        left = 0;
+    city_list[city].producing = saved_producing;
+    return left;
 }
 
-int far FUN_42C28(int p1, int p2)
+/* Returns the turns the city needs to produce `left` more production, rounded up and at least 1;
+   with no production, 1 if what it is producing is finished, else 999 (never). */
+int far City_Production_Turns(int left, register int city)
 {
-    register int result, index;
-    index = p2;
-    result = 0;
-    if (city_list[index].production > 0) {
-        result = p1 / city_list[index].production;
-        if (p1 % city_list[index].production)
-            result++;
-        if (result == 0)
-            result = 1;
+    register int turns;
+    turns = 0;  /* never read, but in the original */
+    if (city_list[city].production > 0) {
+        turns = left / city_list[city].production;
+        if (left % city_list[city].production)
+            turns++;
+        if (turns == 0)
+            turns = 1;
+    } else if (City_Production_Left(city_list[city].producing, city) == 0) {
+        turns = 1;
     } else {
-        if (FUN_42BB1(city_list[index].producing, index) == 0)
-            result = 1;
-        else
-            result = 999;
+        turns = 999;
     }
-    return result;
+    return turns;
 }
 
 /* Returns `building` if the race of city cur_city may build it: neither it nor any building it

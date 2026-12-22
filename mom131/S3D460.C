@@ -728,14 +728,14 @@ int far Get_Building_Sell_Price(int building)
     return price;
 }
 
-/* Returns 1 if FUN_42BB1(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0. */
+/* Returns 1 if City_Production_Left(city_list[b].f_1C, b) is at most wizard_records[a].f_356, else 0. */
 int far FUN_3EF60(int a, int b)
 {
     int v;
     int limit;
     int ok;
 
-    v = FUN_42BB1(city_list[b].producing, b);
+    v = City_Production_Left(city_list[b].producing, b);
     limit = wizard_records[a].gold;
     if (v <= limit) {
         ok = 1;
@@ -746,7 +746,7 @@ int far FUN_3EF60(int a, int b)
 }
 
 /*
- * Subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds FUN_42BB1(city_list[b].f_1C, b) to
+ * Subtracts FUN_3F007(b) from wizard_records[a].f_356 and adds City_Production_Left(city_list[b].f_1C, b) to
  * city_list[b]'s int at 0x5E.
  */
 void far FUN_3EFB1(int a, int b)
@@ -755,17 +755,17 @@ void far FUN_3EFB1(int a, int b)
 
     cost = FUN_3F007(b);
     wizard_records[a].gold -= cost;
-    city_list[b].production_accumulated += FUN_42BB1(city_list[b].producing, b);
+    city_list[b].production_accumulated += City_Production_Left(city_list[b].producing, b);
 }
 /*
- * Returns v = FUN_42BB1(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if
+ * Returns v = City_Production_Left(city_list[a].f_1C, a) times 4 if its int at 0x5E is below 1, times 2 if
  * that is at least v / 2, else times 3.
  */
 int far FUN_3F007(int a)
 {
     int v;
 
-    v = FUN_42BB1(city_list[a].producing, a);
+    v = City_Production_Left(city_list[a].producing, a);
     if (city_list[a].production_accumulated < 1) {
         v = v * 4;
     } else if (city_list[a].production_accumulated >= v / 2) {

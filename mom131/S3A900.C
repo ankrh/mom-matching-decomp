@@ -229,8 +229,8 @@ void far FUN_3A900(void)
     if (city_list[cur_city].producing == 0)
         city_list[cur_city].producing = 2;
     FUN_95BA0(cur_city);
-    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-    production_turns_left = FUN_42C28(production_left, cur_city);
+    production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+    production_turns_left = City_Production_Turns(production_left, cur_city);
     if (city_list[cur_city].producing >= 100) {
         k = city_list[cur_city].producing - 100;
         strcpy(producing_name, unit_types[k].name);
@@ -242,8 +242,8 @@ void far FUN_3A900(void)
     hovered_city_control = -1;
     FUN_3CC78();
     FUN_95BA0(cur_city);
-    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-    production_turns_left = FUN_42C28(production_left, cur_city);
+    production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+    production_turns_left = City_Production_Turns(production_left, cur_city);
     Reset_Color_Cycle();
     Set_Input_Delay(2);
     redraw = 0;
@@ -332,8 +332,8 @@ void far FUN_3A900(void)
             FUN_7B31F();
             Set_Redraw_Routine(FUN_3BAEF, 1);
             FUN_95BA0(cur_city);
-            production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-            production_turns_left = FUN_42C28(production_left, cur_city);
+            production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+            production_turns_left = City_Production_Turns(production_left, cur_city);
             FUN_3CF93();
             if (city_list[cur_city].producing >= 100) {
                 k = city_list[cur_city].producing - 100;
@@ -379,8 +379,8 @@ void far FUN_3A900(void)
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
                 FUN_95BA0(cur_city);
-                production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-                production_turns_left = FUN_42C28(production_left, cur_city);
+                production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+                production_turns_left = City_Production_Turns(production_left, cur_city);
                 FUN_3CF93();
             } else {
             }
@@ -407,8 +407,8 @@ void far FUN_3A900(void)
                     else
                         first_shown_city_spell = 0;
                     FUN_95BA0(cur_city);
-                    production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-                    production_turns_left = FUN_42C28(production_left, cur_city);
+                    production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+                    production_turns_left = City_Production_Turns(production_left, cur_city);
                 }
                 Disable_Redraw_Routine();
                 Set_Redraw_Routine(FUN_3BAEF, 1);
@@ -459,8 +459,8 @@ void far FUN_3A900(void)
                                 city_list[cur_city].producing = 2;
                             Set_Buildings_Sellable(cur_city);
                             FUN_95BA0(cur_city);
-                            production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-                            production_turns_left = FUN_42C28(production_left, cur_city);
+                            production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+                            production_turns_left = City_Production_Turns(production_left, cur_city);
                             FUN_3CF93();
                             if (city_list[cur_city].producing >= 100) {
                                 k = city_list[cur_city].producing - 100;
@@ -551,8 +551,8 @@ void far FUN_3A900(void)
                         city_list[cur_city].farmers = i + 1;
                 }
                 FUN_95BA0(cur_city);
-                production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
-                production_turns_left = FUN_42C28(production_left, cur_city);
+                production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
+                production_turns_left = City_Production_Turns(production_left, cur_city);
                 FUN_95BA0(cur_city);
                 FUN_3CF93();
                 break;
