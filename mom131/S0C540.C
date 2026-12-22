@@ -5,7 +5,7 @@
  *
  * Every routine here is game logic. None touches a port, an interrupt or video memory itself:
  * the characters are drawn by S0DE20.ASM's routines (FUN_0DFCE, FUN_0E042, FUN_0E0B6,
- * FUN_0E2BF) on the screen page that draw_page_seg points at, and the font is read and written through
+ * Draw_Clipped_Glyph) on the screen page that draw_page_seg points at, and the font is read and written through
  * Far_Peek_Byte, Far_Peek_Word, Far_Poke_Byte and Far_Poke_Word (byte and word at segment:offset). The one
  * piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
  *
@@ -935,7 +935,7 @@ done:
 /*
  * FUN_0D6D3: game logic. Draws character c (20h-7Eh) of the current font at (x, y), clipped to
  * the clip window: whole with FUN_0DFCE when it lies inside, else the part inside with
- * FUN_0E2BF, or nothing when no column of it is inside. Returns the next character's x:
+ * Draw_Clipped_Glyph, or nothing when no column of it is inside. Returns the next character's x:
  * x + its width + the font's gap between characters, measured before clipping; x itself for a
  * character outside the font.
  * The routine is an even number of bytes, which keeps FUN_0DB23's word-aligned switch table
@@ -1006,7 +1006,7 @@ int far FUN_0D6D3(int x, int y, int c)
             skipy = 0;
         }
         rows = (y + h > clip_bottom) ? clip_bottom + 1 - y : h;
-        FUN_0E2BF(x, y, glyph, skipx, w, skipy, rows);
+        Draw_Clipped_Glyph(x, y, glyph, skipx, w, skipy, rows);
     }
 done:
     return adv;

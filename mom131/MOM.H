@@ -2453,7 +2453,7 @@ void far FUN_0D04E(void);
 void far FUN_0D075(void);
 int far FUN_0DFCE(int, int, int);
 int far FUN_0E042(int, int, int);
-void far FUN_0E2BF(int, int, int, int, int, int, int);
+void far Draw_Clipped_Glyph(int, int, int, int, int, int, int);
 int far FUN_0E0B6(int, int, int, int);
 int far FUN_0DB23(int, int, char *, int, int, int);
 void far FUN_0D915(int, int, char *, int, int);

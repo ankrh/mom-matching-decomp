@@ -39,7 +39,7 @@ _DATA   ENDS
 S0DE20_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0DE20_TEXT, DS:DGROUP
         PUBLIC  _FUN_0DE88, _FUN_0DFCE, _FUN_0E042, _FUN_0E0B6, _FUN_0E165
-        PUBLIC  _FUN_0E1E3, _FUN_0E26A, _FUN_0E2BF, _FUN_0E313
+        PUBLIC  _FUN_0E1E3, _FUN_0E26A, _Draw_Clipped_Glyph, _VGA_Write_Clipped_Glyph
 
 ; Variables in the code segment, reached through CS while DS and ES point elsewhere
 L0DE20 LABEL BYTE                               ; FUN_0DE88: colour set b
@@ -58,15 +58,15 @@ L0DE2C LABEL BYTE                               ; FUN_0E0B6: offset of the colum
         db      0, 0
 L0DE2E LABEL BYTE                               ; glyph writers: columns left to draw
         db      0, 0
-L0DE30 LABEL BYTE                               ; FUN_0E313: first glyph row drawn
+L0DE30 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: first glyph row drawn
         db      0, 0
-L0DE32 LABEL BYTE                               ; FUN_0E313: glyph row to stop before
+L0DE32 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: glyph row to stop before
         db      0, 0
-L0DE34 LABEL BYTE                               ; FUN_0E313: rows drawn per column
+L0DE34 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: rows drawn per column
         db      0, 0
-L0DE36 LABEL BYTE                               ; FUN_0E313: segment of the first row drawn
+L0DE36 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: segment of the first row drawn
         db      0, 0
-L0DE38 LABEL BYTE                               ; FUN_0E313: a column unpacked, 80 bytes,
+L0DE38 LABEL BYTE                               ; VGA_Write_Clipped_Glyph: a column unpacked, 80 bytes,
         db      0, 0, 0, 0, 0, 0                ; FFh where it is transparent
         db      0, 0, 0, 0, 0, 0, 0, 0
         db      0, 0, 0, 0, 0, 0, 0, 0
@@ -727,7 +727,7 @@ L0E2B5:
         ret
 _FUN_0E26A ENDP
 
-; Stack slots of FUN_0E2BF (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of Draw_Clipped_Glyph (far call: [bp+2] return offset, [bp+4] return segment)
 cg_x            EQU     <word ptr [bp+6]>       ; x of the first column drawn
 cg_y            EQU     <word ptr [bp+8]>       ; y of the first row drawn
 cg_glyph        EQU     <word ptr [bp+0Ah]>     ; the character less 20h
@@ -736,16 +736,16 @@ cg_cols         EQU     <word ptr [bp+0Eh]>     ; columns drawn
 cg_first_row    EQU     <word ptr [bp+10h]>     ; first glyph row drawn
 cg_end_row      EQU     <word ptr [bp+12h]>     ; glyph row to stop before
 
-; void far FUN_0E2BF(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)
+; void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)
 ;
 ; Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character
 ; that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to
 ; [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at
-; (x [bp+6], y [bp+8]). Through FUN_0E313, so colour index 0 is drawn, in current colour 0.
+; (x [bp+6], y [bp+8]). Through VGA_Write_Clipped_Glyph, so colour index 0 is drawn, in current colour 0.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
 ; SI and DI. Leaves the sequencer's index at SC_MAP_MASK.
-_FUN_0E2BF PROC FAR
+_Draw_Clipped_Glyph PROC FAR
         push    bp
         mov     bp, sp
         push    es
@@ -788,7 +788,7 @@ L0E2F5:
         mov     cx, cg_end_row
         mov     di, word ptr _fonts_seg
         mov     ds, di
-        call    far ptr _FUN_0E313
+        call    far ptr _VGA_Write_Clipped_Glyph
 
         pop     di
         pop     si
@@ -796,9 +796,9 @@ L0E2F5:
         pop     es
         pop     bp
         ret
-_FUN_0E2BF ENDP
+_Draw_Clipped_Glyph ENDP
 
-; FUN_0E313 (far, called from FUN_0E2BF with its inputs in registers)
+; VGA_Write_Clipped_Glyph (far, called from Draw_Clipped_Glyph with its inputs in registers)
 ;
 ; Writes part of a glyph to video memory in unchained mode: its next DX columns, and of each
 ; only rows AX to CX - 1. Each column is first unpacked into L0DE38, which starts as FFh for
@@ -811,7 +811,7 @@ _FUN_0E2BF ENDP
 ; flag clear. Returns nothing, with SI past the last column drawn. Changes AX, BX, CX, DX and
 ; DI; ES ends as it was given. Leaves the sequencer's index at SC_MAP_MASK and the map mask at
 ; the plane after the last column's.
-_FUN_0E313 PROC FAR
+_VGA_Write_Clipped_Glyph PROC FAR
         ; Keep the rows, the column count and the destination in the code segment
         mov     word ptr cs:L0DE30, ax
         mov     word ptr cs:L0DE32, cx
@@ -921,7 +921,7 @@ L0E3C5:
         xor     ch, ch
         add     di, cx
         jmp     short L0E362
-_FUN_0E313 ENDP
+_VGA_Write_Clipped_Glyph ENDP
 
 S0DE20_TEXT ENDS
         END
