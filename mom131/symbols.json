@@ -1012,7 +1012,7 @@
   "FUN_578B0": {"WIZARDS.EXE": "0x578B0"},
   "Hero_Items_Redraw": {"WIZARDS.EXE": "0x57E27"},
   "Hero_Items_Draw": {"WIZARDS.EXE": "0x57E31"},
-  "FUN_58266": {"WIZARDS.EXE": "0x58266"},
+  "Hero_Items_Allocate_And_Load": {"WIZARDS.EXE": "0x58266"},
   "Same_Location_As_Item_Source": {"WIZARDS.EXE": "0x5839E"},
   "Hero_Items_Draw_Held_Item": {"WIZARDS.EXE": "0x58567"},
   "FUN_585CC": {"WIZARDS.EXE": "0x585CC"},

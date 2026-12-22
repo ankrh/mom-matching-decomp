@@ -22,7 +22,7 @@ void far FUN_578B0(void)
     int done, input, mouse, x, y, esc, pic;
     int x1, y1, x2, y2;
     int i, j;
-    FUN_58266();
+    Hero_Items_Allocate_And_Load();
     hero_items_x = 17;
     hero_items_y = 2;
     held_item = -1;
@@ -47,7 +47,7 @@ void far FUN_578B0(void)
             held_item_source = 6;
             if (found_items_at_square == 1) held_item_source = 7;
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
-            FUN_58266();
+            Hero_Items_Allocate_And_Load();
             continue;
         }
         Mark_Time();
@@ -65,7 +65,7 @@ void far FUN_578B0(void)
             Play_Click_Sound();
             FUN_56437(hero_items_x + 63, hero_items_y + 58);
             Set_Redraw_Routine(Hero_Items_Redraw, 1);
-            FUN_58266();
+            Hero_Items_Allocate_And_Load();
             Clear_Help_Regions();
             Set_Hero_Items_Help();
             screen_transition = 3;
@@ -79,7 +79,7 @@ void far FUN_578B0(void)
                 Show_Overland_Unit_View(j, x1, y1, x2, y2);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
-                FUN_58266();
+                Hero_Items_Allocate_And_Load();
                 Clear_Help_Regions();
                 Set_Hero_Items_Help();
             }
@@ -96,7 +96,7 @@ void far FUN_578B0(void)
                     FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
-                    FUN_58266();
+                    Hero_Items_Allocate_And_Load();
                     Clear_Help_Regions();
                     Set_Hero_Items_Help();
                     break;
@@ -112,7 +112,7 @@ void far FUN_578B0(void)
                 FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
-                FUN_58266();
+                Hero_Items_Allocate_And_Load();
                 Clear_Help_Regions();
                 Set_Hero_Items_Help();
                 break;
@@ -250,10 +250,11 @@ void far Hero_Items_Draw(void)
     Advance_Item_Glow();
 }
 
-/* Allocates buffers and loads army list and available hero portrait resources. */
-void far FUN_58266(void)
+/* Allocates the hero item screen's buffers and control tables anew and loads its pictures: the
+   background, hero row, Alchemy and OK buttons (ARMYLIST 5-8) and the living heroes' portraits. */
+void far Hero_Items_Allocate_And_Load(void)
 {
-    int i, hero;
+    int i, hero_unit;
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
     vault_item_fields = Near_Allocate_Next(8);
@@ -266,9 +267,9 @@ void far FUN_58266(void)
     hero_alchemy_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 7, screen_space);
     hero_items_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 8, screen_space);
     for (i = 0; i < 6; i++) {
-        hero = wizard_records[human_player].heroes[i].unit_idx;
-        if (hero > -1 && unit_list[hero].owner != -1)
-            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero].unit_type].building_1_or_portrait, screen_space);
+        hero_unit = wizard_records[human_player].heroes[i].unit_idx;
+        if (hero_unit > -1 && unit_list[hero_unit].owner != -1)
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
 }
 

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1832 of 2221 routines are named, 2149 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1833 of 2221 routines are named, 2149 described.
 
 ## Files
 
@@ -67,7 +67,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S52040.C`](#s52040c): 19 routines, 16 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
 - [`S56D20.C`](#s56d20c): 3 routines, 2 named
-- [`S578B0.C`](#s578b0c): 12 routines, 7 named
+- [`S578B0.C`](#s578b0c): 12 routines, 8 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83), [`FUN_64E3C`](#fun_64e3c) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -4880,7 +4880,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_578b0"></a>**`FUN_578B0`**: int held_item; item_list index, -1 none  
   `void far FUN_578B0(void)`  
   WIZARDS.EXE 0x578B0  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_56437`](#fun_56437), [`FUN_58266`](#fun_58266), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5) and 17 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_56437`](#fun_56437), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`Get_Hovered_Control`](#get_hovered_control) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items).
 - <a id="hero_items_redraw"></a>**`Hero_Items_Redraw`**: The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw.  
   `void far Hero_Items_Redraw(void)`  
@@ -4892,8 +4892,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   WIZARDS.EXE 0x57E31  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hero_Items_Draw_Held_Item`](#hero_items_draw_held_item), [`Hero_Items_Hero_Rect`](#hero_items_hero_rect), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Same_Location_As_Item_Source`](#same_location_as_item_source) and 7 more.  
   Called by [`Hero_Items_Redraw`](#hero_items_redraw).
-- <a id="fun_58266"></a>**`FUN_58266`**: Allocates buffers and loads army list and available hero portrait resources.  
-  `void far FUN_58266(void)`  
+- <a id="hero_items_allocate_and_load"></a>**`Hero_Items_Allocate_And_Load`**: Allocates the hero item screen's buffers and control tables anew and loads its pictures: the background, hero row, Alchemy and OK buttons (ARMYLIST 5-8) and the living heroes' portraits.  
+  `void far Hero_Items_Allocate_And_Load(void)`  
   WIZARDS.EXE 0x58266  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_578B0`](#fun_578b0).

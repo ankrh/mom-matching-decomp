@@ -359,7 +359,7 @@ void far Draw_Double_Outline(int, int, int, int, int, int, int, int);
 void far FUN_578B0(void);
 void far Hero_Items_Redraw(void);
 void far Hero_Items_Draw(void);
-void far FUN_58266(void);
+void far Hero_Items_Allocate_And_Load(void);
 int far Same_Location_As_Item_Source(int, int);
 void far Hero_Items_Draw_Held_Item(int, int, int);
 void far FUN_585CC(void);
