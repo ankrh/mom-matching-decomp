@@ -41,7 +41,7 @@ int far FUN_DC440(int p)
     }
     wizard_records[p].researching_spell = 1;
     wizard_records[p].power_distribution_timer = 0;
-    FUN_CB353(p);
+    AI_Set_Power_Distribution(p);
     Mana_Research_Skill_Income(&v12, &v10, &v14, p);
     for (i = 0; i < n; i++) {
         if (units[i] == 0xD5)

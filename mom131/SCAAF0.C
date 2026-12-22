@@ -62,10 +62,10 @@ void far FUN_CAB1F(void)
         }
         if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
         Map_EMM_Data();
-        FUN_CB353(p);
+        AI_Set_Power_Distribution(p);
         AI_Cancel_Harmful_Enchantments(p);
-        FUN_CCBB3(p);
-        FUN_CD083(p);
+        AI_Balance_Gold_And_Mana(p);
+        AI_Set_Tax_Rate_And_Farmers(p);
         g_8FC4 = 0;
         g_8FC6 = 0;
         for (i = 0; i < num_players; i++)
@@ -87,7 +87,7 @@ void far FUN_CAB1F(void)
                 FUN_77930(p);
     Map_EMM_Data();
     FUN_E3F00(5);
-    FUN_CD1DD();
+    AI_Set_Neutral_City_Farmers();
     AI_Send_Neutral_Groups();
     FUN_77930(5);
     FUN_F34EA();
@@ -159,99 +159,98 @@ void far AI_Evaluate_Landmasses(int player)
     }
 }
 
-/*
- * Counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re-
- * rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else
- * five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30,
- * with f_2B the remainder of 100.
- */
-int far FUN_CB353(int p)
+/* Every 16..25 turns sets computer wizard `player`'s power distribution: with no spell left to
+   learn, half its research share to skill; else five rolls of 10% by its objective, mode, skill and
+   mana. Returns 0 while the timer runs; after setting it, falls off the end with no value. */
+int far AI_Set_Power_Distribution(int player)
 {
-    int j;
-    int k;
-    int found;
-    int n;
-    int a;
-    int c;
-    int r;
+    int realm;
+    int spell;
+    int learnable;
+    int roll;
+    int skill;
+    int mana;
+    int share;  /* 0 mana, 1 skill, 2 research */
 
-    a = Calculate_Wizard_Skill(p);
-    c = wizard_records[p].mana;
-    wizard_records[p].power_distribution_timer--;
-    if (wizard_records[p].power_distribution_timer > 0)
+    skill = Calculate_Wizard_Skill(player);
+    mana = wizard_records[player].mana;
+    wizard_records[player].power_distribution_timer--;
+    if (wizard_records[player].power_distribution_timer > 0)
         return 0;
-    wizard_records[p].power_distribution_timer = Roll_Die(10) + 15;
-    found = 0;
-    for (j = 0; j < 6 && found == 0; j++) {
-        for (k = 0; k < 40 && found == 0; k++) {
-            if (wizard_records[p].spell_status[j][k] == 1)
-                found++;
+    wizard_records[player].power_distribution_timer = Roll_Die(10) + 15;
+    learnable = 0;
+    for (realm = 0; realm < 6 && learnable == 0; realm++) {
+        for (spell = 0; spell < 40 && learnable == 0; spell++) {
+            if (wizard_records[player].spell_status[realm][spell] == 1)
+                learnable++;
         }
     }
-    if (found == 0) {
-        wizard_records[p].skill_percent = wizard_records[p].research_percent / 2;
-        wizard_records[p].research_percent = 0;
+    if (learnable == 0) {
+        wizard_records[player].skill_percent = wizard_records[player].research_percent / 2;
+        wizard_records[player].research_percent = 0;
     } else {
-        wizard_records[p].research_percent = 10;
-        wizard_records[p].skill_percent = 10;
-        wizard_records[p].mana_percent = 30;
-        for (n = 0; n < 5; n++) {
-            r = Roll_Die(3) - 1;
-            if (wizard_records[p].objective == 2 && Roll_Die(3) == 1)
-                r = 2;
-            if (wizard_records[p].objective == 1 && Roll_Die(3) == 1)
-                r = 1;
-            if (wizard_records[p].objective == 3 && Roll_Die(3) == 1)
-                r = 0;
-            if (Calculate_Wizard_Skill(p) > 100 && Roll_Die(3) == 1)
-                r = 2;
-            if (wizard_records[p].alchemy != 0 && Roll_Die(3) == 1)
-                r = 0;
-            if (wizard_records[p].ai_mode == 6 && Roll_Die(3) == 1)
-                r = 0;
-            if (wizard_records[p].ai_mode == 1 && Roll_Die(3) == 1)
-                r = 2;
-            if (wizard_records[p].ai_mode == 2 && Roll_Die(3) == 1)
-                r = 1;
-            if (wizard_records[p].mana < game_turn * 3 && Roll_Die(2) == 1)
-                r = 0;
-            if (wizard_records[p].mana > 1000) {
+        wizard_records[player].research_percent = 10;
+        wizard_records[player].skill_percent = 10;
+        wizard_records[player].mana_percent = 30;
+        for (roll = 0; roll < 5; roll++) {
+            share = Roll_Die(3) - 1;
+            if (wizard_records[player].objective == 2 && Roll_Die(3) == 1)  /* Theurgist */
+                share = 2;
+            if (wizard_records[player].objective == 1 && Roll_Die(3) == 1)  /* Militarist */
+                share = 1;
+            if (wizard_records[player].objective == 3 && Roll_Die(3) == 1)  /* Perfectionist */
+                share = 0;
+            if (Calculate_Wizard_Skill(player) > 100 && Roll_Die(3) == 1)
+                share = 2;
+            if (wizard_records[player].alchemy != 0 && Roll_Die(3) == 1)
+                share = 0;
+            if (wizard_records[player].ai_mode == 6 && Roll_Die(3) == 1)  /* never: FUN_F3F51 sets 0..5 */
+                share = 0;
+            if (wizard_records[player].ai_mode == 1 && Roll_Die(3) == 1)
+                share = 2;
+            if (wizard_records[player].ai_mode == 2 && Roll_Die(3) == 1)
+                share = 1;
+            if (wizard_records[player].mana < game_turn * 3 && Roll_Die(2) == 1)
+                share = 0;
+            if (wizard_records[player].mana > 1000) {
                 if (Roll_Die(2) == 1)
-                    r = 2;
+                    share = 2;
                 else
-                    r = 1;
+                    share = 1;
             }
-            if (r == 1 && (c << 2) < a)
-                r = 0;
-            switch (r) {
+            /* no more skill while mana is under a quarter of it */
+            if (share == 1 && mana * 4 < skill)
+                share = 0;
+            switch (share) {
             case 1:
-                wizard_records[p].skill_percent += 10;
+                wizard_records[player].skill_percent += 10;
                 break;
             case 0:
-                wizard_records[p].mana_percent += 10;
+                wizard_records[player].mana_percent += 10;
                 break;
             case 2:
-                wizard_records[p].research_percent += 10;
+                wizard_records[player].research_percent += 10;
                 break;
             }
         }
-        if (wizard_records[p].researching_spell == 0x5A) {
-            wizard_records[p].research_percent = 70;
-            wizard_records[p].skill_percent = 10;
-            wizard_records[p].mana_percent = 20;
+        if (wizard_records[player].researching_spell == 0x5A) {  /* Fire Elemental */
+            wizard_records[player].research_percent = 70;
+            wizard_records[player].skill_percent = 10;
+            wizard_records[player].mana_percent = 20;
         }
-        if (wizard_records[p].casting_spell == 0xD5) {
-            wizard_records[p].research_percent = 0;
-            wizard_records[p].skill_percent = 10;
-            wizard_records[p].mana_percent = 90;
+        if (wizard_records[player].casting_spell == 0xD5) {  /* Spell of Mastery */
+            wizard_records[player].research_percent = 0;
+            wizard_records[player].skill_percent = 10;
+            wizard_records[player].mana_percent = 90;
         }
         if (game_turn < 30) {
-            wizard_records[p].research_percent = 35;
-            wizard_records[p].skill_percent = 25;
-            wizard_records[p].mana_percent = 40;
+            wizard_records[player].research_percent = 35;
+            wizard_records[player].skill_percent = 25;
+            wizard_records[player].mana_percent = 40;
         }
     }
-    wizard_records[p].mana_percent = 100 - wizard_records[p].skill_percent - wizard_records[p].research_percent;
+    /* mana takes what research and skill leave */
+    wizard_records[player].mana_percent = 100 - wizard_records[player].skill_percent - wizard_records[player].research_percent;
 }
 
 /* Returns 1 if wizard `player` knows spell `spell` (a spell_data index, 0 for none), else 0. */
@@ -572,146 +571,141 @@ int far Count_Units_At(int x, int y, int plane)
     return count;
 }
 
-/*
- * Rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1)
- * into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds
- * an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each
- * capped at 30000.
- */
-void far FUN_CCBB3(int p)
+/* Computer wizard `player`'s alchemy: banished, its gold becomes its mana; with the Alchemy retort,
+   gold and mana split 90/10 (30/70 from turn 150); else, with no mana, half its gold at half rate,
+   and 1 turn in 10 half the richer at half rate to the poorer (mana to gold before turn 100). */
+void far AI_Balance_Gold_And_Mana(int player)
 {
-    long sum;
-    long x;
-    long y;
+    long total;
+    long gold;
+    long mana;
 
-    if (wizard_records[p].casting_spell == 0xD6) {
-        if (wizard_records[p].alchemy == 1)
-            wizard_records[p].mana = wizard_records[p].gold;
+    if (wizard_records[player].casting_spell == 0xD6) {  /* Spell of Return: banished */
+        /* BUG: sets mana to the gold instead of adding it, so the mana it had is lost */
+        if (wizard_records[player].alchemy == 1)  /* else at half rate */
+            wizard_records[player].mana = wizard_records[player].gold;
         else
-            wizard_records[p].mana = wizard_records[p].gold / 2;
-        wizard_records[p].gold = 0;
-    } else if (wizard_records[p].alchemy == 1) {
+            wizard_records[player].mana = wizard_records[player].gold / 2;
+        wizard_records[player].gold = 0;
+    } else if (wizard_records[player].alchemy == 1) {
         if (game_turn < 150) {
-            sum = (long)wizard_records[p].gold + (long)wizard_records[p].mana;
-            x = sum * 9 / 10;
-            if (x > 30000L) x = 30000L;
-            y = sum - x;
-            if (y > 30000L) y = 30000L;
+            total = (long)wizard_records[player].gold + (long)wizard_records[player].mana;
+            gold = total * 9 / 10;
+            if (gold > 30000L) gold = 30000L;
+            mana = total - gold;
+            if (mana > 30000L) mana = 30000L;
         } else {
-            sum = (long)wizard_records[p].gold + (long)wizard_records[p].mana;
-            y = sum * 7 / 10;
-            if (y > 30000L) y = 30000L;
-            x = sum - y;
-            if (x > 30000L) x = 30000L;
+            total = (long)wizard_records[player].gold + (long)wizard_records[player].mana;
+            mana = total * 7 / 10;
+            if (mana > 30000L) mana = 30000L;
+            gold = total - mana;
+            if (gold > 30000L) gold = 30000L;
         }
-        wizard_records[p].gold = x;
-        wizard_records[p].mana = y;
+        wizard_records[player].gold = gold;
+        wizard_records[player].mana = mana;
     } else {
-        if (wizard_records[p].mana == 0) {
-            wizard_records[p].mana = wizard_records[p].gold / 4;
-            wizard_records[p].gold = wizard_records[p].gold / 2;
+        if (wizard_records[player].mana == 0) {  /* half its gold at half rate */
+            wizard_records[player].mana = wizard_records[player].gold / 4;
+            wizard_records[player].gold = wizard_records[player].gold / 2;
         }
         if (Roll_Die(10) == 1) {
-            if (wizard_records[p].mana < wizard_records[p].gold / 5) {
-                if (wizard_records[p].gold > 100) {
-                    x = wizard_records[p].gold;
-                    y = wizard_records[p].mana;
-                    y += x / 4;
-                    x -= x / 2;
-                    if (y > 30000L) y = 30000L;
-                    if (x > 30000L) x = 30000L;
-                    wizard_records[p].gold = x;
-                    wizard_records[p].mana = y;
+            if (wizard_records[player].mana < wizard_records[player].gold / 5) {
+                if (wizard_records[player].gold > 100) {
+                    gold = wizard_records[player].gold;
+                    mana = wizard_records[player].mana;
+                    mana += gold / 4;
+                    gold -= gold / 2;
+                    if (mana > 30000L) mana = 30000L;
+                    if (gold > 30000L) gold = 30000L;
+                    wizard_records[player].gold = gold;
+                    wizard_records[player].mana = mana;
                 }
-            } else if (wizard_records[p].gold < wizard_records[p].mana / 4) {
-                if (wizard_records[p].mana > 100) {
-                    x = wizard_records[p].gold;
-                    y = wizard_records[p].mana;
-                    x += y / 4;
-                    y -= y / 2;
-                    if (y > 30000L) y = 30000L;
-                    if (x > 30000L) x = 30000L;
-                    wizard_records[p].gold = x;
-                    wizard_records[p].mana = y;
+            } else if (wizard_records[player].gold < wizard_records[player].mana / 4) {
+                if (wizard_records[player].mana > 100) {
+                    gold = wizard_records[player].gold;
+                    mana = wizard_records[player].mana;
+                    gold += mana / 4;
+                    mana -= mana / 2;
+                    if (mana > 30000L) mana = 30000L;
+                    if (gold > 30000L) gold = 30000L;
+                    wizard_records[player].gold = gold;
+                    wizard_records[player].mana = mana;
                 }
             } else if (game_turn < 100) {
-                if (wizard_records[p].mana > 50) {
-                    x = wizard_records[p].gold;
-                    y = wizard_records[p].mana;
-                    x += y / 4;
-                    y -= y / 2;
-                    if (y > 30000L) y = 30000L;
-                    if (x > 30000L) x = 30000L;
-                    wizard_records[p].gold = x;
-                    wizard_records[p].mana = y;
+                if (wizard_records[player].mana > 50) {
+                    gold = wizard_records[player].gold;
+                    mana = wizard_records[player].mana;
+                    gold += mana / 4;
+                    mana -= mana / 2;
+                    if (mana > 30000L) mana = 30000L;
+                    if (gold > 30000L) gold = 30000L;
+                    wizard_records[player].gold = gold;
+                    wizard_records[player].mana = mana;
                 }
             }
         }
     }
 }
 
-/*
- * Adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by
- * increasing f_15 in randomly selected owned cities.
- */
-void far FUN_CD083(int p1)
+/* Sets computer wizard `player`'s tax rate by its gold income (up when below 75 per 50 turns
+   played, down above 200, at most 4), then adds farmers in its cities to make up a food shortage. */
+void far AI_Set_Tax_Rate_And_Farmers(int player_arg)
 {
-    register int p = p1;
+    register int player = player_arg;  /* a copy in a register; a register parameter compiles otherwise */
     register int city;
-    int a, b, c, tries, value, other, deficit;
-    a = 0;
-    c = 0;
-    b = 0;
-    Wizard_Net_Income(p, &value, &deficit, &other);
-    if (game_turn / 50 * 75 > value && wizard_records[p].tax_rate < 6)
-        wizard_records[p].tax_rate++;
-    Wizard_Net_Income(p, &value, &deficit, &other);
-    if (value > 200 && wizard_records[p].tax_rate > 1)
-        wizard_records[p].tax_rate--;
-    if (wizard_records[p].tax_rate > 4)
-        wizard_records[p].tax_rate = 4;
+    int unused1, unused2, unused3;  /* set to 0 and never read: they hold their places in the frame */
+    int tries, gold, mana, food;
+    unused1 = 0;
+    unused3 = 0;
+    unused2 = 0;
+    Wizard_Net_Income(player, &gold, &food, &mana);
+    if (game_turn / 50 * 75 > gold && wizard_records[player].tax_rate < 6)
+        wizard_records[player].tax_rate++;
+    Wizard_Net_Income(player, &gold, &food, &mana);
+    if (gold > 200 && wizard_records[player].tax_rate > 1)
+        wizard_records[player].tax_rate--;
+    if (wizard_records[player].tax_rate > 4)
+        wizard_records[player].tax_rate = 4;
     tries = 0;
-    if (deficit < 0) {
-        deficit = -deficit;
-        while (deficit > 0 && tries < 50) {
+    if (food < 0) {
+        /* up to 50 tries at random cities, reckoning 2 food per farmer added */
+        food = -food;
+        while (food > 0 && tries < 50) {
             city = Roll_Die(city_count) - 1;
-            if (city_list[city].owner == p && city_list[city].farmers < city_list[city].population) {
+            if (city_list[city].owner == player && city_list[city].farmers < city_list[city].population) {
                 city_list[city].farmers = city_list[city].farmers + 1;
-                deficit -= 2;
+                food -= 2;
             }
             tries++;
         }
     }
 }
 
-/*
- * For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 ==
- * 1) or half of City_Minimum_Farmers(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
- */
-void far FUN_CD1DD(void)
+/* Sets each neutral city's farmers to feed its people and garrison: City_Minimum_Farmers plus the
+   units there, over the 3 or 2 food a farmer grows, rounded up and at most its population.
+   BUG: City_Minimum_Farmers is already a count of farmers, not food, yet it is divided by the food
+   a farmer grows too, so the city gets a half or a third of the farmers its people need. */
+void far AI_Set_Neutral_City_Farmers(void)
 {
-    int a;
-    register int i;
-    register int b;
+    int min_farmers;
+    register int city;
+    register int num_units;
 
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == 5) {
-            a = City_Minimum_Farmers(i);
-            b = Count_Units_At(city_list[i].x, city_list[i].y, city_list[i].plane);
-            if (city_list[i].race == 6 || city_list[i].buildings[0x29 - 0x1F] == 1) {
-                city_list[i].farmers = (a + b) / 3;
-                if ((a + b) % 3) {
-                    city_list[i].farmers = city_list[i].farmers + 1;
-                }
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner == 5) {
+            min_farmers = City_Minimum_Farmers(city);
+            num_units = Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane);
+            if (city_list[city].race == 6 || city_list[city].buildings[10] == 1) {  /* Halfling, Animists Guild */
+                city_list[city].farmers = (min_farmers + num_units) / 3;
+                if ((min_farmers + num_units) % 3)
+                    city_list[city].farmers = city_list[city].farmers + 1;
             } else {
-                city_list[i].farmers = (a + b) / 2;
-                if ((a + b) % 2) {
-                    city_list[i].farmers = city_list[i].farmers + 1;
-                }
+                city_list[city].farmers = (min_farmers + num_units) / 2;
+                if ((min_farmers + num_units) % 2)
+                    city_list[city].farmers = city_list[city].farmers + 1;
             }
-            if (city_list[i].farmers > city_list[i].population) {
-                city_list[i].farmers = city_list[i].population;
-            }
+            if (city_list[city].farmers > city_list[city].population)
+                city_list[city].farmers = city_list[city].population;
         }
     }
 }

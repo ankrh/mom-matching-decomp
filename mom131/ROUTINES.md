@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1650 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1654 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -137,7 +137,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 11 named
-- [`SCAAF0.C`](#scaaf0c): 18 routines, 13 named
+- [`SCAAF0.C`](#scaaf0c): 18 routines, 17 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 7 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Change_Square_To_Desert`](#change_square_to_desert), [`Change_Square_To_Forest`](#change_square_to_forest) and 173 more.
+  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -7045,7 +7045,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Wizard_Net_Income(int player, int *gold, int *food, int *mana)`  
   WIZARDS.EXE 0x96496  
   Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
-  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`Draw_Income_Panel`](#draw_income_panel), [`FUN_42F20`](#fun_42f20), [`FUN_CD083`](#fun_cd083), [`FUN_DCD26`](#fun_dcd26).
+  Called by [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`Draw_Income_Panel`](#draw_income_panel), [`FUN_42F20`](#fun_42f20), [`FUN_DCD26`](#fun_dcd26).
 - <a id="total_mana_upkeep"></a>**`Total_Mana_Upkeep`**: A wizard's mana upkeep: its units' (Unit_Mana_Upkeep), its city spells' and its global enchantments', halved by Channeler.  
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
@@ -7135,7 +7135,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
@@ -8538,7 +8538,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d), [`FUN_CD1DD`](#fun_cd1dd).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d).
 - <a id="update_outpost_growth"></a>**`Update_Outpost_Growth`**: At each turn's end, lets every outpost grow by d3 tens of people with a percent chance from its terrain's food, its race, Gaia's Blessing, Stream of Life and minerals (scaled by the difficulty), and shrink by d2 tens with 5 percent plus more for each curse on it.  
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
@@ -8789,14 +8789,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353) and 14 more.  
+  Calls [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
   WIZARDS.EXE 0xCAE63  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cb353"></a>**`FUN_CB353`**: Counts down wizard p's f_4AE (returns 0 until it reaches 0, then resets it to 16..25) and re- rolls its f_2A/f_2B/f_2C percentage split: no f_264 entry of 1 moves half of f_2A to f_2C, else five weighted rolls by its traits, overrides for f_262 == 0x5A, f_52 == 0xD5 and game_turn < 30, with f_2B the remainder of 100.  
-  `int far FUN_CB353(int p)`  
+- <a id="ai_set_power_distribution"></a>**`AI_Set_Power_Distribution`**: Every 16..25 turns sets computer wizard `player`'s power distribution: with no spell left to learn, half its research share to skill; else five rolls of 10% by its objective, mode, skill and mana.  
+  `int far AI_Set_Power_Distribution(int player)`  
   WIZARDS.EXE 0xCB353  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f), [`FUN_DC440`](#fun_dc440).
@@ -8823,19 +8823,19 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="count_units_at"></a>**`Count_Units_At`**: Returns how many units, of any owner, stand on square `x`, `y` of `plane`.  
   `int far Count_Units_At(int x, int y, int plane)`  
   WIZARDS.EXE 0xCCB59  
-  Called by [`FUN_CD1DD`](#fun_cd1dd), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd).
-- <a id="fun_ccbb3"></a>**`FUN_CCBB3`**: Rebalances wizard p's f_356 and f_25C: for f_52 == 0xD6 moves f_356 (halved unless f_64 is 1) into f_25C; for f_64 == 1 splits their sum 90/10 (70/30 once game_turn reaches 150); else seeds an empty f_25C and on a 1-in-10 roll shifts a quarter of the larger toward the smaller, each capped at 30000.  
-  `void far FUN_CCBB3(int p)`  
+  Called by [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd).
+- <a id="ai_balance_gold_and_mana"></a>**`AI_Balance_Gold_And_Mana`**: Computer wizard `player`'s alchemy: banished, its gold becomes its mana; with the Alchemy retort, gold and mana split 90/10 (30/70 from turn 150); else, with no mana, half its gold at half rate, and 1 turn in 10 half the richer at half rate to the poorer (mana to gold before turn 100).  
+  `void far AI_Balance_Gold_And_Mana(int player)`  
   WIZARDS.EXE 0xCCBB3  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cd083"></a>**`FUN_CD083`**: Adjusts wizard p's f_58 based on Wizard_Net_Income, then attempts to reduce a deficit by increasing f_15 in randomly selected owned cities.  
-  `void far FUN_CD083(int p1)`  
+- <a id="ai_set_tax_rate_and_farmers"></a>**`AI_Set_Tax_Rate_And_Farmers`**: Sets computer wizard `player`'s tax rate by its gold income (up when below 75 per 50 turns played, down above 200, at most 4), then adds farmers in its cities to make up a food shortage.  
+  `void far AI_Set_Tax_Rate_And_Farmers(int player_arg)`  
   WIZARDS.EXE 0xCD083  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cd1dd"></a>**`FUN_CD1DD`**: For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of City_Minimum_Farmers(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.  
-  `void far FUN_CD1DD(void)`  
+- <a id="ai_set_neutral_city_farmers"></a>**`AI_Set_Neutral_City_Farmers`**: Sets each neutral city's farmers to feed its people and garrison: City_Minimum_Farmers plus the units there, over the 3 or 2 food a farmer grows, rounded up and at most its population.  
+  `void far AI_Set_Neutral_City_Farmers(void)`  
   WIZARDS.EXE 0xCD1DD  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`Count_Units_At`](#count_units_at).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
@@ -9394,7 +9394,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="fun_dc440"></a>**`FUN_DC440`**: Weighs player p's candidate unit types (wizard_records[p].f_34) by adjusted cost and type and picks one by weighted chance into wizard_records[p].f_262; with none, clears it and returns 0.  
   `int far FUN_DC440(int p)`  
   WIZARDS.EXE 0xDC440  
-  Calls [`FUN_CB353`](#fun_cb353), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Pick_By_Long_Weight`](#pick_by_long_weight), [`Spell_Research_Bonus`](#spell_research_bonus).  
+  Calls [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Pick_By_Long_Weight`](#pick_by_long_weight), [`Spell_Research_Bonus`](#spell_research_bonus).  
   Called by [`FUN_A2C70`](#fun_a2c70), [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765).
 - <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice FUN_DCE25 returns (0, 0xCB, 0xD5 or a picker FUN_DDDD5 ..  
   `void far FUN_DCD26(int p)`  
