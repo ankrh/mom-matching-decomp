@@ -442,7 +442,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 Apply_Holy_Word(side);
             }
             if (spell == 0x6D && (frames + 4) / 2 == frame) {
-                FUN_AAA4A(side);
+                Apply_Flame_Strike(side);
             }
             if (spell == 0x95 && (frames + 4) / 2 == frame) {
                 for (i = 0; i < num_battle_units; i++) {
@@ -479,7 +479,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                     Apply_Holy_Word(side);
                 }
                 if (spell == 0x6D) {
-                    FUN_AAA4A(side);
+                    Apply_Flame_Strike(side);
                 }
                 if (spell == 0x95) {
                     for (i = 0; i < num_battle_units; i++) {
@@ -518,21 +518,22 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
     }
 }
 /*
- * For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A
- * | f_2C) lack 0x20 and 0x40000000, gets Roll_Spell_Damage 0x6D args and FUN_87389s them.
+ * Flame Strike's effect: every enemy unit in play without Wraith Form or Righteousness takes the
+ * spell's fire attack.
  */
-void far FUN_AAA4A(int side)
+void far Apply_Flame_Strike(int side)
 {
-    int args[3];
-    unsigned long flags;
+    int damage[3];
+    unsigned long enchantments;
     int i;
 
     for (i = 0; i < num_battle_units; i++) {
-        flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
-        if (battle_units[i].owner != side && battle_units[i].status == 0 && !(flags & 0x20) &&
-            !(flags & 0x40000000L)) {
-            Roll_Spell_Damage(0x6D, i, args, 0);
-            Apply_Battle_Unit_Damage(i, args);
+        enchantments = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+        if (battle_units[i].owner != side && battle_units[i].status == 0 &&
+            !(enchantments & 0x20) &&           /* Wraith Form */
+            !(enchantments & 0x40000000L)) {    /* Righteousness */
+            Roll_Spell_Damage(0x6D, i, damage, 0);    /* Flame Strike */
+            Apply_Battle_Unit_Damage(i, damage);
         }
     }
 }

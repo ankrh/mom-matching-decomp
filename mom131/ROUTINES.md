@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1865 of 2221 routines are named, 2157 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1866 of 2221 routines are named, 2157 described.
 
 ## Files
 
@@ -123,7 +123,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 4 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
-- [`SA90F0.C`](#sa90f0c): 10 routines, 3 named
+- [`SA90F0.C`](#sa90f0c): 10 routines, 4 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 6 named
 - [`SAE020.C`](#sae020c): 21 routines, 5 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 1 named
@@ -6638,12 +6638,12 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Roll_Spell_Damage(int spell, int unit, int *new_damage, int strength)`  
   WIZARDS.EXE 0x87036  
   Calls [`Battle_Unit_Defense`](#battle_unit_defense), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks).  
-  Called by [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
+  Called by [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_81DBE`](#fun_81dbe), [`FUN_999C9`](#fun_999c9), [`FUN_9B590`](#fun_9b590), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc), [`FUN_B02BC`](#fun_b02bc), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).
 - <a id="apply_battle_unit_damage"></a>**`Apply_Battle_Unit_Damage`**: Deals damage to a battle unit in play: new_damage[3] by kind (0 normal, 1 raising undead, 2 irreversible) is added to its tallies and kills whole figures.  
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
   Calls [`Battle_Unit_Is_Combat_Summon`](#battle_unit_is_combat_summon), [`Get_Combat_Winner`](#get_combat_winner), [`Set_Sees_Invisible`](#set_sees_invisible).  
-  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_A44A0`](#fun_a44a0), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
+  Called by [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_81DBE`](#fun_81dbe), [`FUN_9AD04`](#fun_9ad04), [`FUN_A44A0`](#fun_a44a0), [`FUN_AE126`](#fun_ae126), [`FUN_AE3E9`](#fun_ae3e9), [`FUN_AFBDC`](#fun_afbdc) and 1 more.
 - <a id="target_hidden_from_attacker"></a>**`Target_Hidden_From_Attacker`**: Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands behind a Wall of Darkness, seen from outside without True Sight.  
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
@@ -7750,10 +7750,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_aa6dd"></a>**`FUN_AA6DD`**: Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73 goes to FUN_AFE51), applying 0xC2/0x96/0x6D/0x95 effects midway.  
   `int far FUN_AA6DD(int side, int spell, int c, int d)`  
   WIZARDS.EXE 0xAA6DD  
-  Calls [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_AAA4A`](#fun_aaa4a), [`FUN_AFE51`](#fun_afe51), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound) and 9 more.  
+  Calls [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_AFE51`](#fun_afe51), [`FUN_B1A03`](#fun_b1a03), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Heal_Battle_Unit`](#heal_battle_unit), [`Load_Combat_Spell_Sound`](#load_combat_spell_sound) and 9 more.  
   Called by [`FUN_AAE11`](#fun_aae11).
-- <a id="fun_aaa4a"></a>**`FUN_AAA4A`**: For each unit not of the side given and with f_34 0, whose combined flags (unit_list f_18 | f_3A | f_2C) lack 0x20 and 0x40000000, gets Roll_Spell_Damage 0x6D args and FUN_87389s them.  
-  `void far FUN_AAA4A(int side)`  
+- <a id="apply_flame_strike"></a>**`Apply_Flame_Strike`**: Flame Strike's effect: every enemy unit in play without Wraith Form or Righteousness takes the spell's fire attack.  
+  `void far Apply_Flame_Strike(int side)`  
   WIZARDS.EXE 0xAAA4A  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Roll_Spell_Damage`](#roll_spell_damage).  
   Called by [`FUN_AA6DD`](#fun_aa6dd).

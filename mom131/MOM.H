@@ -1709,7 +1709,7 @@ void far FUN_A90F0(int, int);
 void far FUN_A9746(int, int, int, int, int *);
 void far Apply_Cracks_Call(int, int);
 int far FUN_AA6DD(int, int, int, int);
-void far FUN_AAA4A(int);
+void far Apply_Flame_Strike(int);
 void far Apply_Holy_Word(int);
 void far Apply_Death_Spell(int);
 int far FUN_AAE11(int, int, int, int, int, int);
