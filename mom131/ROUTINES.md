@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1360 of 2221 routines are named, 2055 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1361 of 2221 routines are named, 2055 described.
 
 ## Files
 
@@ -94,7 +94,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S767A0.C`](#s767a0c): 7 routines, 2 named
 - [`S77930.C`](#s77930c): 13 routines, 6 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
-- [`S78920.C`](#s78920c): 3 routines, 1 named
+- [`S78920.C`](#s78920c): 3 routines, 2 named
 - [`S799B0.C`](#s799b0c): 14 routines, 6 named
 - [`S7B220.C`](#s7b220c): 24 routines, 1 named
 - [`S7B750.C`](#s7b750c): 13 routines, 11 named
@@ -866,7 +866,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
@@ -1005,7 +1005,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Shadow_Down(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC54E, MAGIC.EXE 0xBA2A, ITEMMAKE.EXE 0x11878  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor) and 51 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Historian_Screen`](#draw_historian_screen) and 51 more.
 - <a id="set_font_style_shadow_up"></a>**`Set_Font_Style_Shadow_Up`**: Set_Font_Style_Shadow_Down with style 2, a shadow one pixel up-left.  
   `void far Set_Font_Style_Shadow_Up(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC57B, MAGIC.EXE 0xBA57, ITEMMAKE.EXE 0x118A5  
@@ -1052,7 +1052,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen) and 69 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Income_Panel`](#draw_income_panel) and 47 more.
+  Called by [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Historian_Screen`](#draw_historian_screen) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -2009,7 +2009,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6ED16`](#fun_6ed16), [`FUN_78C3C`](#fun_78c3c), [`FUN_79C5B`](#fun_79c5b) and 27 more.
+  Called by [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6ED16`](#fun_6ed16), [`FUN_79C5B`](#fun_79c5b) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -6132,10 +6132,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_78920"></a>**`FUN_78920`**: Advances a hero's level and displays the level-up panel.  
   `int far FUN_78920(int p1)`  
   WIZARDS.EXE 0x78920  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_3A631`](#fun_3a631) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38) and 18 more.  
   Called by [`FUN_BF11F`](#fun_bf11f).
-- <a id="fun_78c3c"></a>**`FUN_78C3C`**: Draws a hero's level-up panel and lists the resulting improvements.  
-  `void far FUN_78C3C(void)`  
+- <a id="draw_hero_level_up_panel"></a>**`Draw_Hero_Level_Up_Panel`**: Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities.  
+  `void far Draw_Hero_Level_Up_Panel(void)`  
   WIZARDS.EXE 0x78C3C  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
   Called by [`FUN_78920`](#fun_78920).

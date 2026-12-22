@@ -1649,7 +1649,7 @@ void far FUN_77379(void);
 void far FUN_774FB(void);
 void far Draw_Damage_Bar(int, int, int);
 int far FUN_78920(int);
-void far FUN_78C3C(void);
+void far Draw_Hero_Level_Up_Panel(void);
 void far List_Hero_Level_Up_Abilities(int, struct Ability_List *, int *);
 int far FUN_7B750(void);
 void far Set_Banner_Colors(int);

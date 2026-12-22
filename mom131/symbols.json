@@ -1252,7 +1252,7 @@
   "Group_Can_Change_Planes_At": {"WIZARDS.EXE": "0x785E8"},
   "FUN_788C0": {"WIZARDS.EXE": "0x788C0"},
   "FUN_78920": {"WIZARDS.EXE": "0x78920"},
-  "FUN_78C3C": {"WIZARDS.EXE": "0x78C3C"},
+  "Draw_Hero_Level_Up_Panel": {"WIZARDS.EXE": "0x78C3C"},
   "List_Hero_Level_Up_Abilities": {"WIZARDS.EXE": "0x78FA1"},
   "FUN_799B0": {"WIZARDS.EXE": "0x799B0"},
   "FUN_79C5B": {"WIZARDS.EXE": "0x79C5B"},

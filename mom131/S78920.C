@@ -14,7 +14,7 @@ int far FUN_78920(int p1)
     if (unit_list[p1].level > 7) return 0;
     Fade_Music_And_Stop_Sound(); FUN_4A5D0(); FUN_B16B3(); Copy_Shown_Page_To_Back_Page(); Save_Back_Page_To_Page_2(); FUN_3A64E();
     level_up_unit = p1; level_up_x = 31; level_up_y = 41;
-    Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(FUN_78C3C, 1);
+    Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(Draw_Hero_Level_Up_Panel, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
     Load_Battle_Unit(p1, battle_unit);
     level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
@@ -45,36 +45,37 @@ int far FUN_78920(int p1)
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }
         if (input == cancel) done = -1;
-        if (!done) { Restore_Back_Page_From_Page_2(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
+        if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
     FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
-/* Draws a hero's level-up panel and lists the resulting improvements. */
-void far FUN_78C3C(void)
+/* Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the
+ * Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities. */
+void far Draw_Hero_Level_Up_Panel(void)
 {
-    char colors[6];
+    char font_colors[6];
     int owner, y;
-    char text[6];
-    int level, defense, bottom;
+    char number[6];
+    int level, defense_bonus, bottom;
     int i, x;
     owner = unit_list[level_up_unit].owner;
-    level = unit_list[level_up_unit].level;
+    level = unit_list[level_up_unit].level; /* read but never used */
     Set_Draw_To_Back_Page();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
     Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);
     Draw_Clipped_Picture(level_up_x, level_up_y, level_up_top_pic);
     Draw_Picture(level_up_x, bottom, level_up_bottom_pic);
     Draw_Picture(level_up_x + 10, level_up_y + 10, hero_portrait_pic);
-    colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb3; colors[3] = 0xb4; colors[4] = 0xb4;
-    Set_Font_Colors(4, colors);
+    font_colors[0] = 0xf0; font_colors[1] = 0xb2; font_colors[2] = 0xb3; font_colors[3] = 0xb4; font_colors[4] = 0xb4;
+    Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Shadow_Color(0xf0);
     strcpy(text_buf, wizard_records[owner].heroes[unit_list[level_up_unit].hero_idx].name);
     strcat(text_buf, " has made a level.");
     Draw_String(level_up_x + 48, level_up_y + 9, text_buf);
-    colors[0] = 0xf0; colors[1] = 0xb2; colors[2] = 0xb2; colors[3] = 0xb2; colors[4] = 0xb2;
-    Set_Font_Colors(2, colors);
+    font_colors[0] = 0xf0; font_colors[1] = 0xb2; font_colors[2] = 0xb2; font_colors[3] = 0xb2; font_colors[4] = 0xb2;
+    Set_Font_Colors(2, font_colors);
     Set_Font_Style_Shadow_Down(2, 15, 0, 0);
     Set_Text_Shadow_Color(0xf0);
     Draw_Picture(level_up_x + 47, level_up_y + 25, row_marker_picture);
@@ -83,15 +84,15 @@ void far FUN_78C3C(void)
     Draw_String(level_up_x + 55, level_up_y + 34, "+1 Resistance");
     Draw_Picture(level_up_x + 139, level_up_y + 25, row_marker_picture);
     Draw_String(level_up_x + 147, level_up_y + 24, "+1 Attack");
-    defense = -1;
+    defense_bonus = -1;
     switch (unit_list[level_up_unit].level) {
-    case 1: case 3: case 5: case 7: defense = 1; break;
+    case 1: case 3: case 5: case 7: defense_bonus = 1; break;
     }
-    if (defense != -1) {
+    if (defense_bonus != -1) {
         Draw_Picture(level_up_x + 139, level_up_y + 35, row_marker_picture);
-        itoa(defense, text, 10);
+        itoa(defense_bonus, number, 10);
         strcpy(text_buf, "+");
-        strcat(text_buf, text);
+        strcat(text_buf, number);
         strcat(text_buf, " Defense");
         Draw_String(level_up_x + 147, level_up_y + 34, text_buf);
     }
