@@ -381,8 +381,8 @@
       "AI_Group_Send_Settlers", "AI_Group_Send_Some_Patrol_Rest", "FUN_EE7ED", "AI_Group_Send_Escorted_Settlers", "AI_Group_Send_Combat_Units", "AI_Group_Attack", "AI_Group_Send_Engineers",
       "AI_Group_Send_Non_Transports", "AI_Group_Send_To_Join", "AI_Group_Send_Melders", "AI_Group_Build_Road", "AI_Group_Send_Non_Settlers", "AI_Group_Send_Transports", "Nearest_Human_Unit_Distance",
       "FUN_EF84A", "FUN_EF9B6", "FUN_EFACC", "FUN_EFB62", "FUN_EFDBD", "Enemy_Group_On_Landmass", "AI_Find_Free_Node_City",
-      "FUN_F0046", "FUN_F034B", "FUN_F04BA", "FUN_F055F", "FUN_F05E0", "FUN_F086F", "FUN_F0909",
-      "FUN_F0AB2", "FUN_F1A3B", "FUN_F1EA4", "FUN_F2632"],
+      "AI_Landmass_Has_Node_To_Meld", "FUN_F034B", "AI_Count_Group_Units", "Count_Units_Near_Square", "FUN_F05E0", "FUN_F086F", "AI_Group_May_Leave_City",
+      "FUN_F0AB2", "FUN_F1A3B", "FUN_F1EA4", "AI_Clear_Unit_Orders"],
     "SF2710.C": ["FUN_F2710", "FUN_F2840", "FUN_F2A2D", "FUN_F2B08", "FUN_F2BC2", "FUN_F2D72"],
     "SF2EF0.C": ["FUN_F2EF0", "FUN_F3092", "FUN_F34EA", "FUN_F3877", "FUN_F3E70", "FUN_F3F51",
       "FUN_F419C", "FUN_F4477"]
