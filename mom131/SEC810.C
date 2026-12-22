@@ -16,67 +16,69 @@ int far Square_Is_Node(int x, int y, int plane)
     return 0;
 }
 
-/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
-int far FUN_EC8B1(int p1, int p2, int p3)
+/* The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the
+   shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square. */
+int far Square_Food_In_Quarters(int x, int y, int plane)
 {
-    register int cost = 0;
+    register int food = 0;  /* in halves until doubled below */
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0) return 0;
-    if (tile >= 0x259) return 0;
-    else if (tile == 1) cost = 3;
-    else if (tile < 0xA2) cost = 1;
-    else if (tile > 0x1D8) cost = 1;
-    else if (tile > 0x1D3) cost = 4;
-    else if (tile > 0x1C3) cost = 1;
-    else if (tile > 0x123) return 0;
-    else if (tile > 0x112) cost = 1;
-    else if (tile > 0x102) return 0;
-    else if (tile > 0xB8) cost = 4;
+    if (tile >= 0x259) return 0;        /* open Ocean, Tundra */
+    else if (tile == 1) food = 3;       /* Grasslands */
+    else if (tile < 0xA2) food = 1;     /* shore */
+    else if (tile > 0x1D8) food = 1;    /* shore */
+    else if (tile > 0x1D3) food = 4;    /* river */
+    else if (tile > 0x1C3) food = 1;    /* shore */
+    else if (tile > 0x123) return 0;    /* Desert */
+    else if (tile > 0x112) food = 1;    /* Hills */
+    else if (tile > 0x102) return 0;    /* Mountain */
+    else if (tile > 0xB8) food = 4;     /* river, and shore 0xC5-0xE8 */
     else switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: cost = 3; break;
-    case 0xA3: case 0xB7: case 0xB8: cost = 1; break;
-    case 0xA4: cost = 0; break;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: cost = 0; break;
-    case 0xA6: case 0xB1: case 0xB2: cost = 0; break;
-    case 0xA7: case 0xB5: case 0xB6: cost = 0; break;
-    case 0xA8: cost = 4; break;
-    case 0xA9: cost = 5; break;
-    case 0xAA: cost = 0; break;
-    case 0xB3: cost = 0; break;
-    case 0xAB: cost = 1; break;
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: food = 3; break;  /* Grasslands */
+    case 0xA3: case 0xB7: case 0xB8: food = 1; break;             /* Forest */
+    case 0xA4: food = 0; break;                                   /* Mountain */
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: food = 0; break;  /* Desert */
+    case 0xA6: case 0xB1: case 0xB2: food = 0; break;             /* Swamp */
+    case 0xA7: case 0xB5: case 0xB6: food = 0; break;             /* Tundra */
+    case 0xA8: food = 4; break;                                   /* Sorcery node */
+    case 0xA9: food = 5; break;                                   /* Nature node */
+    case 0xAA: food = 0; break;                                   /* Chaos node */
+    case 0xB3: food = 0; break;                                   /* Volcano */
+    case 0xAB: food = 1; break;                                   /* Hills */
     }
-    cost = cost + cost;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    food = food + food;  /* not "+=" or "*= 2": they compile differently */
+    if (Square_Is_Shared(x, y, plane)) food /= 2;
+    return food;
 }
 
-/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
-int far FUN_EC9EA(int p1, int p2, int p3, int p4)
+/* A square's bonus to a city's production, in percent: 5 Mountain and Chaos nodes, 3 Hills and Desert (but not its
+   tile 0xA5), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square. */
+int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)
 {
     register int tile;
-    register int cost = 0;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    register int bonus = 0;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 0x1C3)
         return 0;
-    if (tile > 0x112)
-        cost = 3;
-    else if (tile > 0x102)
-        cost = 5;
-    else if (tile == 0xA4 || tile == 0xAA)
-        cost = 5;
-    else if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) {
-        if (p4 == 1)
-            cost = 6;
+    if (tile > 0x112)           /* Hills, Desert */
+        bonus = 3;
+    else if (tile > 0x102)      /* Mountain */
+        bonus = 5;
+    else if (tile == 0xA4 || tile == 0xAA)  /* Mountain, Chaos node */
+        bonus = 5;
+    else if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) {  /* Forest, Nature node */
+        if (gaias_blessing == 1)
+            bonus = 6;
         else
-            cost = 3;
-    } else if (tile == 0xAB || tile == 0xAE || tile == 0xAF || tile == 0xB0)
-        cost = 3;
+            bonus = 3;
+    } else if (tile == 0xAB || tile == 0xAE || tile == 0xAF || tile == 0xB0)  /* Hills, Desert */
+        bonus = 3;
     else
         return 0;
-    if (Square_Is_Shared(p1, p2, p3))
-        cost /= 2;
-    return cost;
+    if (Square_Is_Shared(x, y, plane))
+        bonus /= 2;
+    return bonus;
 }
 
 /* A city's gold bonus in percent from its square: 20 on a river, 10 beside ocean or shore, 30 for both.
@@ -153,130 +155,136 @@ int far Square_Is_River(int map_x, int map_y, int plane)
     return 0;
 }
 
-/* Returns a modified cost based on the tile's square_terrain_specials low nibble. */
-int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)
+/* The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with
+   a Miners Guild, halved if two cities share the square. */
+int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int cost, value;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 3) cost = 2;
-    if (value == 4) cost = 3;
-    if (value == 5) cost = 5;
-    if (p5) cost *= 2;
-    if (p4) cost = cost * 3 / 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int gold, special;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    gold = 0;
+    if (special == 3) gold = 2;  /* Silver Ore */
+    if (special == 4) gold = 3;  /* Gold Ore */
+    if (special == 5) gold = 5;  /* Gems */
+    if (dwarven) gold *= 2;
+    if (miners_guild) gold = gold * 3 / 2;
+    if (Square_Is_Shared(x, y, plane)) gold /= 2;
+    return gold;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 3. */
-int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)
+/* The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
+int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 3) cost = 2;
-    if (p5) cost *= 2;
-    if (p4) cost = cost * 3 / 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int gold;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    gold = 0;
+    if (special == 3) gold = 2;
+    if (dwarven) gold *= 2;
+    if (miners_guild) gold = gold * 3 / 2;
+    if (Square_Is_Shared(x, y, plane)) gold /= 2;
+    return gold;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 4. */
-int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)
+/* The gold a square's Gold Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
+int far Square_Gold_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 4) cost = 3;
-    if (p5) cost *= 2;
-    if (p4) cost = cost * 3 / 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int gold;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    gold = 0;
+    if (special == 4) gold = 3;
+    if (dwarven) gold *= 2;
+    if (miners_guild) gold = gold * 3 / 2;
+    if (Square_Is_Shared(x, y, plane)) gold /= 2;
+    return gold;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 5. */
-int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)
+/* The gold a square's Gems give a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none. */
+int far Square_Gems_Gold(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 5) cost = 5;
-    if (p5) cost *= 2;
-    if (p4) cost = cost * 3 / 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int gold;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    gold = 0;
+    if (special == 5) gold = 5;
+    if (dwarven) gold *= 2;
+    if (miners_guild) gold = gold * 3 / 2;
+    if (Square_Is_Shared(x, y, plane)) gold /= 2;
+    return gold;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9. */
-int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)
+/* The magic power a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more
+   with a Miners Guild, halved if two cities share the square. */
+int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, int dwarven)
 {
-    register int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 6) cost = 1;
-    if (value == 7) cost = 2;
-    if (value == 8) cost = 3;
-    if (value == 9) cost = 5;
-    if (p5) cost *= 2;
-    if (p4) cost = cost * 3 / 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    register int special;
+    register int power;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    power = 0;
+    if (special == 6) power = 1;  /* Mithril Ore */
+    if (special == 7) power = 2;  /* Adamantium Ore */
+    if (special == 8) power = 3;  /* Quork Crystals */
+    if (special == 9) power = 5;  /* Crysx Crystals */
+    if (dwarven) power *= 2;
+    if (miners_guild) power = power * 3 / 2;
+    if (Square_Is_Shared(x, y, plane)) power /= 2;
+    return power;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 6. */
-int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)
+/* The magic power a square's Mithril Ore gives a city each turn, 0 if it has none; reckoned as in
+   Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
+int far Square_Mithril_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 6) cost = 1;
-    if (p5) cost *= 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int power;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    power = 0;
+    if (special == 6) power = 1;
+    if (dwarven) power *= 2;
+    if (Square_Is_Shared(x, y, plane)) power /= 2;
+    return power;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 7. */
-int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)
+/* The magic power a square's Adamantium Ore gives a city each turn, 0 if it has none; reckoned as in
+   Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
+int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 7) cost = 2;
-    if (p5) cost *= 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int power;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    power = 0;
+    if (special == 7) power = 2;
+    if (dwarven) power *= 2;
+    if (Square_Is_Shared(x, y, plane)) power /= 2;
+    return power;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 8. */
-int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)
+/* The magic power a square's Quork Crystals give a city each turn, 0 if it has none; reckoned as in
+   Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
+int far Square_Quork_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 8) cost = 3;
-    if (p5) cost *= 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int power;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    power = 0;
+    if (special == 8) power = 3;
+    if (dwarven) power *= 2;
+    if (Square_Is_Shared(x, y, plane)) power /= 2;
+    return power;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 9. */
-int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
+/* The magic power a square's Crysx Crystals give a city each turn, 0 if it has none; reckoned as in
+   Square_Terrain_Special_Power, but miners_guild is ignored, as written. */
+int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 9) cost = 5;
-    if (p5) cost *= 2;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    int special;
+    register int power;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    power = 0;
+    if (special == 9) power = 5;
+    if (dwarven) power *= 2;
+    if (Square_Is_Shared(x, y, plane)) power /= 2;
+    return power;
 }
 
 /* Returns 1 if the square's terrain special is Mithril Ore (6), else 0. */
@@ -299,24 +307,25 @@ int far Square_Has_Adamantium_Ore(int x, int y, int plane)
     return 0;
 }
 
-/* Returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2. */
-int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
+/* The percent by which a square's Iron Ore (5) or Coal (10) cuts the cost of a city's normal units: doubled with
+   a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square. */
+int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)
 {
-    int value;
-    register int cost;
-    value = square_terrain_specials[p3][p2][p1] & 15;
-    cost = 0;
-    if (value == 1) {
-        if (p4 == 1) cost = 10;
-        else cost = 5;
+    int special;
+    register int percent;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    percent = 0;
+    if (special == 1) {  /* Iron Ore */
+        if (miners_guild == 1) percent = 10;
+        else percent = 5;
     }
-    if (value == 2) {
-        if (p4 == 1) cost = 20;
-        else cost = 10;
+    if (special == 2) {  /* Coal */
+        if (miners_guild == 1) percent = 20;
+        else percent = 10;
     }
-    if (p5 == 1) cost = cost << 1;
-    if (Square_Is_Shared(p1, p2, p3)) cost /= 2;
-    return cost;
+    if (dwarven == 1) percent = percent * 2;  /* not "*= 2": that compiles differently */
+    if (Square_Is_Shared(x, y, plane)) percent /= 2;
+    return percent;
 }
 
 /* The weapon quality (unit_list mutations) a normal unit built in a city gets: 0 without an Alchemists
@@ -683,36 +692,38 @@ int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
     return 1;
 }
 
-/* Returns a tile-dependent cost, halved when Square_Is_Shared succeeds. */
-int far FUN_EDE68(int x, int y, int p)
+/* A value by the square's terrain, halved if two cities share the square: meant as 10 for ocean and shore, 25 for
+   rivers, 0 for other land, but every tile over 0xB8 gets 25 and tile 1, Grasslands, 10; no routine calls it. */
+int far FUN_EDE68(int x, int y, int plane)
 {
-    register int cost = 0;
+    register int value = 0;
     register int tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
-    if (tile >= 0x25A) cost = 0;
-    if (tile == 1) cost = 0;
-    if (tile < 0xA2) cost = 10;
-    if (tile > 0x1D8) cost = 10;
-    if (tile > 0x1D3) cost = 25;
-    if (tile > 0x1C3) cost = 10;
-    if (tile > 0x123) cost = 0;
-    if (tile > 0x112) cost = 0;
-    if (tile > 0x102) cost = 0;
-    if (tile > 0xB8) cost = 25;
+    tile = square_terrain[plane][y][x] % 0x2FA;
+    /* no "else" between these, as written: the last test that holds decides */
+    if (tile >= 0x25A) value = 0;   /* Tundra */
+    if (tile == 1) value = 0;       /* Grasslands */
+    if (tile < 0xA2) value = 10;    /* ocean, shore */
+    if (tile > 0x1D8) value = 10;   /* shore */
+    if (tile > 0x1D3) value = 25;   /* river */
+    if (tile > 0x1C3) value = 10;   /* shore */
+    if (tile > 0x123) value = 0;    /* Desert */
+    if (tile > 0x112) value = 0;    /* Hills */
+    if (tile > 0x102) value = 0;    /* Mountain */
+    if (tile > 0xB8) value = 25;    /* river */
     switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4: cost = 0; break;
-    case 0xA3: case 0xB7: case 0xB8: cost = 0; break;
-    case 0xA4: cost = 0; break;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0: cost = 0; break;
-    case 0xA6: case 0xB1: case 0xB2: cost = 0; break;
-    case 0xA7: case 0xB5: case 0xB6: cost = 0; break;
-    case 0xA8: cost = 0; break;
-    case 0xA9: cost = 0; break;
-    case 0xAA: cost = 0; break;
-    case 0xB3: cost = 0; break;
-    case 0xAB: cost = 0; break;
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4: value = 0; break;  /* Grasslands */
+    case 0xA3: case 0xB7: case 0xB8: value = 0; break;             /* Forest */
+    case 0xA4: value = 0; break;                                   /* Mountain */
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0: value = 0; break;  /* Desert */
+    case 0xA6: case 0xB1: case 0xB2: value = 0; break;             /* Swamp */
+    case 0xA7: case 0xB5: case 0xB6: value = 0; break;             /* Tundra */
+    case 0xA8: value = 0; break;                                   /* Sorcery node */
+    case 0xA9: value = 0; break;                                   /* Nature node */
+    case 0xAA: value = 0; break;                                   /* Chaos node */
+    case 0xB3: value = 0; break;                                   /* Volcano */
+    case 0xAB: value = 0; break;                                   /* Hills */
     }
-    if (Square_Is_Shared(x, y, p)) cost /= 2;
-    return cost;
+    if (Square_Is_Shared(x, y, plane)) value /= 2;
+    return value;
 }
 

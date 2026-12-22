@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1092 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1104 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -153,7 +153,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SE51D0.C`](#se51d0c): 38 routines, 28 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 0 named
-- [`SEC810.C`](#sec810c): 41 routines, 25 named
+- [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 32 named
 - [`SF2710.C`](#sf2710c): 6 routines, 1 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 1 named
@@ -8468,10 +8468,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
   Called by [`FUN_5B9BC`](#fun_5b9bc).
-- <a id="fun_bfede"></a>**`FUN_BFEDE`**: Sums FUN_EC8B1 over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.  
+- <a id="fun_bfede"></a>**`FUN_BFEDE`**: Sums Square_Food_In_Quarters over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.  
   `int far FUN_BFEDE(int i)`  
   WIZARDS.EXE 0xBFEDE  
-  Calls [`FUN_EC8B1`](#fun_ec8b1), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
+  Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Food_In_Quarters`](#square_food_in_quarters).  
   Called by [`FUN_C0162`](#fun_c0162), [`FUN_C030B`](#fun_c030b), [`FUN_C1A99`](#fun_c1a99), [`FUN_C1C0B`](#fun_c1c0b), [`FUN_C308C`](#fun_c308c).
 - <a id="city_wild_game_food"></a>**`City_Wild_Game_Food`**: Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its uncorrupted squares: 2 for each, 1 for one shared with another city.  
   `int far City_Wild_Game_Food(int city)`  
@@ -8492,15 +8492,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC030B  
   Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede).  
   Called by [`FUN_C0EF0`](#fun_c0ef0), [`FUN_C2746`](#fun_c2746).
-- <a id="fun_c039e"></a>**`FUN_C039E`**: Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus FUN_EC9EA over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) if byte 0x47 is  
+- <a id="fun_c039e"></a>**`FUN_C039E`**: Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus Square_Production_Bonus over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) i  
   `int far FUN_C039E(int i)`  
   WIZARDS.EXE 0xC039E  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_EC9EA`](#fun_ec9ea), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
+  Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Production_Bonus`](#square_production_bonus).  
   Called by [`FUN_95BA0`](#fun_95ba0).
-- <a id="fun_c066d"></a>**`FUN_C066D`**: Returns 0 if city_list record i has f_14 zero; else takes a percentage Road_Gold_Bonus(i) + Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over t  
+- <a id="fun_c066d"></a>**`FUN_C066D`**: Returns 0 if city_list record i has f_14 zero; else takes a percentage Road_Gold_Bonus(i) + Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus Square_Terrain_S  
   `int far FUN_C066D(int i)`  
   WIZARDS.EXE 0xC066D  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_ECD1F`](#fun_ecd1f), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus).  
+  Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold).  
   Called by [`FUN_95BA0`](#fun_95ba0).
 - <a id="city_research"></a>**`City_Research`**: Returns the city's research per turn from its Library, Sages Guild, University and Wizards Guild; 0 for an outpost or a neutral city.  
   `int far City_Research(int city)`  
@@ -8509,17 +8509,17 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_c0a7b"></a>**`FUN_C0A7B`**: Returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (p  
   `int far FUN_C0A7B(int i)`  
   WIZARDS.EXE 0xC0A7B  
-  Calls [`FUN_ECF38`](#fun_ecf38), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
+  Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Terrain_Special_Power`](#square_terrain_special_power).  
   Called by [`FUN_95BA0`](#fun_95ba0).
 - <a id="fun_c0ef0"></a>**`FUN_C0EF0`**: Returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent   
   `int far FUN_C0EF0(int i)`  
   WIZARDS.EXE 0xC0EF0  
   Calls [`City_Rebels`](#city_rebels), [`FUN_C030B`](#fun_c030b).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_c1257"></a>**`FUN_C1257`**: After Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the List_Uncorrupted_City_Squares tiles, floored at 50%.  
+- <a id="fun_c1257"></a>**`FUN_C1257`**: After Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting Square_Unit_Cost_Reduction over the List_Uncorrupted_City_Squares tiles, floored at 50%.  
   `int far FUN_C1257(int i)`  
   WIZARDS.EXE 0xC1257  
-  Calls [`FUN_ED20B`](#fun_ed20b), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Unit_Cost_Reduction`](#square_unit_cost_reduction).  
   Called by [`FUN_3FB79`](#fun_3fb79), [`FUN_42BB1`](#fun_42bb1), [`FUN_52AB9`](#fun_52ab9), [`FUN_BC4F0`](#fun_bc4f0).
 - <a id="find_fortress_unit_square"></a>**`Find_Fortress_Unit_Square`**: Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with the fortress city's square if it holds under 9 units, else 0, having stored the last square around it with room (and land, unless the type flies, swims or sails), if any.  
   `int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
@@ -8570,10 +8570,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_C039E`](#fun_c039e), [`FUN_C066D`](#fun_c066d), [`FUN_C0EF0`](#fun_c0ef0), [`FUN_C33BD`](#fun_c33bd), [`FUN_C38C0`](#fun_c38c0).
-- <a id="fun_c2746"></a>**`FUN_C2746`**: After Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the ti  
+- <a id="fun_c2746"></a>**`FUN_C2746`**: After Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums Square_Food_In_Quarters (+2 for square_terrain_specials bit 0x40), Square_Production_Bonus, Square_Unit_Cost_Reduction (capped at 50), Square_Terrain_Special_Gold and Square_Terrai  
   `void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *power, int *r4,`  
   WIZARDS.EXE 0xC2746  
-  Calls [`Far_Test_Bit`](#far_test_bit), [`FUN_C030B`](#fun_c030b), [`FUN_EC8B1`](#fun_ec8b1), [`FUN_EC9EA`](#fun_ec9ea), [`FUN_ECD1F`](#fun_ecd1f), [`FUN_ECF38`](#fun_ecf38), [`FUN_ED20B`](#fun_ed20b), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore) and 1 more.  
+  Calls [`Far_Test_Bit`](#far_test_bit), [`FUN_C030B`](#fun_c030b), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
   Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
 - <a id="fun_c2d99"></a>**`FUN_C2D99`**: After Map_EMM_Data, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via Far_Set_Bit if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_  
   `void far FUN_C2D99(void)`  
@@ -8584,7 +8584,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Square_Is_Shared(int x, int y, int plane)`  
   WIZARDS.EXE 0xC2F24  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_EC8B1`](#fun_ec8b1), [`FUN_EC9EA`](#fun_ec9ea), [`FUN_ECD1F`](#fun_ecd1f), [`FUN_ECDAC`](#fun_ecdac), [`FUN_ECE30`](#fun_ece30), [`FUN_ECEB4`](#fun_eceb4), [`FUN_ECF38`](#fun_ecf38), [`FUN_ECFCD`](#fun_ecfcd), [`FUN_ED03D`](#fun_ed03d), [`FUN_ED0AD`](#fun_ed0ad), [`FUN_ED11D`](#fun_ed11d) and 2 more.
+  Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_EDE68`](#fun_ede68), [`Square_Adamantium_Ore_Power`](#square_adamantium_ore_power), [`Square_Crysx_Crystals_Power`](#square_crysx_crystals_power), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gems_Gold`](#square_gems_gold), [`Square_Gold_Ore_Gold`](#square_gold_ore_gold), [`Square_Mithril_Ore_Power`](#square_mithril_ore_power), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Quork_Crystals_Power`](#square_quork_crystals_power), [`Square_Silver_Ore_Gold`](#square_silver_ore_gold), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold) and 2 more.
 - <a id="fun_c2f67"></a>**`FUN_C2F67`**: After Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.  
   `void far FUN_C2F67(int x, int y, int p)`  
   WIZARDS.EXE 0xC2F67  
@@ -8595,15 +8595,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC308C  
   Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_4065A`](#fun_4065a).
-- <a id="fun_c33bd"></a>**`FUN_C33BD`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the List_Uncorrupted_City_Squares tiles, out[5] half their total if byte 0x41 is 0 or   
+- <a id="fun_c33bd"></a>**`FUN_C33BD`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the Square_Silver_Ore_Gold/Square_Gold_Ore_Gold/Square_Gems_Gold sums over the List_Uncorrupted_City_Squares tiles, out[5] half th  
   `int far FUN_C33BD(int i, int *out)`  
   WIZARDS.EXE 0xC33BD  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_ECDAC`](#fun_ecdac), [`FUN_ECE30`](#fun_ece30), [`FUN_ECEB4`](#fun_eceb4), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus).  
+  Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gems_Gold`](#square_gems_gold), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Gold_Ore_Gold`](#square_gold_ore_gold), [`Square_Silver_Ore_Gold`](#square_silver_ore_gold).  
   Called by [`FUN_4065A`](#fun_4065a).
-- <a id="fun_c38c0"></a>**`FUN_C38C0`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E  
+- <a id="fun_c38c0"></a>**`FUN_C38C0`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the Square_Production_Bonus percentage over the List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to Square_Production_Bonus if byte 0x54 is positive, out[4]/ou  
   `int far FUN_C38C0(int i, int *out)`  
   WIZARDS.EXE 0xC38C0  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_EC9EA`](#fun_ec9ea), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Production_Bonus`](#square_production_bonus).  
   Called by [`FUN_4065A`](#fun_4065a).
 - <a id="fun_c3cf3"></a>**`FUN_C3CF3`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down City_Research's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).  
   `int far FUN_C3CF3(int i, int *out)`  
@@ -8613,7 +8613,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_c3e0c"></a>**`FUN_C3E0C`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's   
   `int far FUN_C3E0C(int i, int *out)`  
   WIZARDS.EXE 0xC3E0C  
-  Calls [`FUN_ECF38`](#fun_ecf38), [`FUN_ECFCD`](#fun_ecfcd), [`FUN_ED03D`](#fun_ed03d), [`FUN_ED0AD`](#fun_ed0ad), [`FUN_ED11D`](#fun_ed11d), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Adamantium_Ore_Power`](#square_adamantium_ore_power), [`Square_Crysx_Crystals_Power`](#square_crysx_crystals_power), [`Square_Mithril_Ore_Power`](#square_mithril_ore_power), [`Square_Quork_Crystals_Power`](#square_quork_crystals_power), [`Square_Terrain_Special_Power`](#square_terrain_special_power).  
   Called by [`FUN_4065A`](#fun_4065a).
 
 ## SC4570.C
@@ -9916,13 +9916,13 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Is_Node(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC85C  
   Called by [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
-- <a id="fun_ec8b1"></a>**`FUN_EC8B1`**: Returns a tile-dependent cost, halved when Square_Is_Shared succeeds.  
-  `int far FUN_EC8B1(int p1, int p2, int p3)`  
+- <a id="square_food_in_quarters"></a>**`Square_Food_In_Quarters`**: The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.  
+  `int far Square_Food_In_Quarters(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC8B1  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_BFEDE`](#fun_bfede), [`FUN_C2746`](#fun_c2746).
-- <a id="fun_ec9ea"></a>**`FUN_EC9EA`**: Returns a tile-dependent cost, halved when Square_Is_Shared succeeds.  
-  `int far FUN_EC9EA(int p1, int p2, int p3, int p4)`  
+- <a id="square_production_bonus"></a>**`Square_Production_Bonus`**: A square's bonus to a city's production, in percent: 5 Mountain and Chaos nodes, 3 Hills and Desert (but not its tile 0xA5), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square.  
+  `int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)`  
   WIZARDS.EXE 0xEC9EA  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C039E`](#fun_c039e), [`FUN_C2746`](#fun_c2746), [`FUN_C38C0`](#fun_c38c0).
@@ -9940,48 +9940,48 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
   Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_C9D32`](#fun_c9d32), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
-- <a id="fun_ecd1f"></a>**`FUN_ECD1F`**: Returns a modified cost based on the tile's square_terrain_specials low nibble.  
-  `int far FUN_ECD1F(int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
+  `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C066D`](#fun_c066d), [`FUN_C2746`](#fun_c2746).
-- <a id="fun_ecdac"></a>**`FUN_ECDAC`**: Returns a modified cost for tiles with square_terrain_specials low nibble 3.  
-  `int far FUN_ECDAC(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_silver_ore_gold"></a>**`Square_Silver_Ore_Gold`**: The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none.  
+  `int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECDAC  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C33BD`](#fun_c33bd).
-- <a id="fun_ece30"></a>**`FUN_ECE30`**: Returns a modified cost for tiles with square_terrain_specials low nibble 4.  
-  `int far FUN_ECE30(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_gold_ore_gold"></a>**`Square_Gold_Ore_Gold`**: The gold a square's Gold Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none.  
+  `int far Square_Gold_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECE30  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C33BD`](#fun_c33bd).
-- <a id="fun_eceb4"></a>**`FUN_ECEB4`**: Returns a modified cost for tiles with square_terrain_specials low nibble 5.  
-  `int far FUN_ECEB4(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_gems_gold"></a>**`Square_Gems_Gold`**: The gold a square's Gems give a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none.  
+  `int far Square_Gems_Gold(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECEB4  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C33BD`](#fun_c33bd).
-- <a id="fun_ecf38"></a>**`FUN_ECF38`**: Returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9.  
-  `int far FUN_ECF38(int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_terrain_special_power"></a>**`Square_Terrain_Special_Power`**: The magic power a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
+  `int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECF38  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C0A7B`](#fun_c0a7b), [`FUN_C2746`](#fun_c2746), [`FUN_C3E0C`](#fun_c3e0c).
-- <a id="fun_ecfcd"></a>**`FUN_ECFCD`**: Returns a modified cost for tiles with square_terrain_specials low nibble 6.  
-  `int far FUN_ECFCD(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_mithril_ore_power"></a>**`Square_Mithril_Ore_Power`**: The magic power a square's Mithril Ore gives a city each turn, 0 if it has none; reckoned as in Square_Terrain_Special_Power, but miners_guild is ignored, as written.  
+  `int far Square_Mithril_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECFCD  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C3E0C`](#fun_c3e0c).
-- <a id="fun_ed03d"></a>**`FUN_ED03D`**: Returns a modified cost for tiles with square_terrain_specials low nibble 7.  
-  `int far FUN_ED03D(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_adamantium_ore_power"></a>**`Square_Adamantium_Ore_Power`**: The magic power a square's Adamantium Ore gives a city each turn, 0 if it has none; reckoned as in Square_Terrain_Special_Power, but miners_guild is ignored, as written.  
+  `int far Square_Adamantium_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED03D  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C3E0C`](#fun_c3e0c).
-- <a id="fun_ed0ad"></a>**`FUN_ED0AD`**: Returns a modified cost for tiles with square_terrain_specials low nibble 8.  
-  `int far FUN_ED0AD(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_quork_crystals_power"></a>**`Square_Quork_Crystals_Power`**: The magic power a square's Quork Crystals give a city each turn, 0 if it has none; reckoned as in Square_Terrain_Special_Power, but miners_guild is ignored, as written.  
+  `int far Square_Quork_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED0AD  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C3E0C`](#fun_c3e0c).
-- <a id="fun_ed11d"></a>**`FUN_ED11D`**: Returns a modified cost for tiles with square_terrain_specials low nibble 9.  
-  `int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_crysx_crystals_power"></a>**`Square_Crysx_Crystals_Power`**: The magic power a square's Crysx Crystals give a city each turn, 0 if it has none; reckoned as in Square_Terrain_Special_Power, but miners_guild is ignored, as written.  
+  `int far Square_Crysx_Crystals_Power(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED11D  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C3E0C`](#fun_c3e0c).
@@ -9993,8 +9993,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Has_Adamantium_Ore(int x, int y, int plane)`  
   WIZARDS.EXE 0xED1CC  
   Called by [`FUN_C2746`](#fun_c2746).
-- <a id="fun_ed20b"></a>**`FUN_ED20B`**: Returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.  
-  `int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)`  
+- <a id="square_unit_cost_reduction"></a>**`Square_Unit_Cost_Reduction`**: The percent by which a square's Iron Ore (5) or Coal (10) cuts the cost of a city's normal units: doubled with a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.  
+  `int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED20B  
   Calls [`Square_Is_Shared`](#square_is_shared).  
   Called by [`FUN_C1257`](#fun_c1257), [`FUN_C2746`](#fun_c2746).
@@ -10082,8 +10082,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  
   Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`FUN_C9D32`](#fun_c9d32), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
-- <a id="fun_ede68"></a>**`FUN_EDE68`**: Returns a tile-dependent cost, halved when Square_Is_Shared succeeds.  
-  `int far FUN_EDE68(int x, int y, int p)`  
+- <a id="fun_ede68"></a>**`FUN_EDE68`**: A value by the square's terrain, halved if two cities share the square: meant as 10 for ocean and shore, 25 for rivers, 0 for other land, but every tile over 0xB8 gets 25 and tile 1, Grasslands, 10; no routine calls it.  
+  `int far FUN_EDE68(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDE68  
   Calls [`Square_Is_Shared`](#square_is_shared).
 

@@ -83,7 +83,7 @@ int far Outpost_Population(int city)
     return city_list[city].population_tens;
 }
 /*
- * Sums FUN_EC8B1 over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2
+ * Sums Square_Food_In_Quarters over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2
  * if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
  */
 int far FUN_BFEDE(int i)
@@ -99,7 +99,7 @@ int far FUN_BFEDE(int i)
     n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     sum = 0;
     for (k = 0; k < n; k++) {
-        sum += FUN_EC8B1(xs[k], ys[k], p);
+        sum += Square_Food_In_Quarters(xs[k], ys[k], p);
     }
     if ((signed char)city_list[i].city_spells[0x11] > 0) {
         sum = sum * 3 / 2;
@@ -241,7 +241,7 @@ int far FUN_C030B(int i)
 /*
  * Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 -
  * f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus
- * FUN_EC9EA over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that
+ * Square_Production_Bonus over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that
  * are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding
  * up) if byte 0x47 is positive, and returns it.
  */
@@ -282,7 +282,7 @@ int far FUN_C039E(int i)
     }
     pct = 100;
     for (k = 0; k < n; k++) {
-        pct += FUN_EC9EA(xs[k], ys[k], p, flag);
+        pct += Square_Production_Bonus(xs[k], ys[k], p, flag);
     }
     if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
         pct += 25;
@@ -310,7 +310,7 @@ int far FUN_C039E(int i)
  * Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is
  * 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 -
  * City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if
- * f_0E is 4, plus FUN_ECD1F over the List_Uncorrupted_City_Squares tiles, scales it by 100 percent
+ * f_0E is 4, plus Square_Terrain_Special_Gold over the List_Uncorrupted_City_Squares tiles, scales it by 100 percent
  * plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
  */
 int far FUN_C066D(int i)
@@ -368,7 +368,7 @@ int far FUN_C066D(int i)
         f2 = 0;
     }
     for (k = 0; k < n; k++) {
-        v += FUN_ECD1F(xs[k], ys[k], p, f1, f2);
+        v += Square_Terrain_Special_Gold(xs[k], ys[k], p, f1, f2);
     }
     v = v * (pct + 100L) / 100;
     if (city_list[i].producing == 1) {
@@ -411,7 +411,7 @@ int far City_Research(int city)
  * wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32,
  * subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the
  * owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's
- * wizard_fortresses location, adds FUN_ECF38 over the List_Uncorrupted_City_Squares tiles, adjusts
+ * wizard_fortresses location, adds Square_Terrain_Special_Power over the List_Uncorrupted_City_Squares tiles, adjusts
  * by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and
  * returns it.
  */
@@ -494,7 +494,7 @@ int far FUN_C0A7B(int i)
     }
     count = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     for (k = 0; k < count; k++) {
-        n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
+        n += Square_Terrain_Special_Power(xs[k], ys[k], p, f2, f1);
     }
     if (wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2) {
         n -= base / 2;
@@ -597,7 +597,7 @@ int far FUN_C0EF0(int i)
 /*
  * After Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C <
  * 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or
- * unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the
+ * unit_types f_1C bits 2/4 are set) to the percentage left after subtracting Square_Unit_Cost_Reduction over the
  * List_Uncorrupted_City_Squares tiles, floored at 50%.
  */
 int far FUN_C1257(int i)
@@ -648,7 +648,7 @@ int far FUN_C1257(int i)
         }
         if (ok == 1) {
             for (k = 0; k < n; k++) {
-                pct -= FUN_ED20B(xs[k], ys[k], p, f2, f1);
+                pct -= Square_Unit_Cost_Reduction(xs[k], ys[k], p, f2, f1);
             }
             if (pct < 50) {
                 pct = 50;
@@ -1257,8 +1257,8 @@ int far City_Rebels(int city)
 /*
  * After Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to
  * Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39)
- * with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA,
- * FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and
+ * with square_explored set sums Square_Food_In_Quarters (+2 for square_terrain_specials bit 0x40), Square_Production_Bonus,
+ * Square_Unit_Cost_Reduction (capped at 50), Square_Terrain_Special_Gold and Square_Terrain_Special_Power (halved, food with carry, if no city and
  * Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials
  * bit 0x80, Square_Has_Mithril_Ore and Square_Has_Adamantium_Ore (the latter clearing the former),
  * and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its
@@ -1317,31 +1317,31 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                 if (square_explored[p][ty][wx] != 0) {
                     t = ty * 60 + wx;
                     if (found == 0 && Far_Test_Bit(t, city_area_squares + p * 2400)) {
-                        v = FUN_EC8B1(wx, ty, p);
+                        v = Square_Food_In_Quarters(wx, ty, p);
                         if (square_terrain_specials[p][ty][wx] & 0x40) {
                             v += 2;
                         }
                         *food += (v + rem) / 2;
                         rem = (v + rem) % 2;
-                        *prod += FUN_EC9EA(wx, ty, p, 0) / 2;
-                        *power += FUN_ED20B(wx, ty, p, 0, 0) / 2;
+                        *prod += Square_Production_Bonus(wx, ty, p, 0) / 2;
+                        *power += Square_Unit_Cost_Reduction(wx, ty, p, 0, 0) / 2;
                         if (*power > 50) {
                             *power = 50;
                         }
-                        *r4 += FUN_ECD1F(wx, ty, p, 0, 0) / 2;
-                        *r5 += FUN_ECF38(wx, ty, p, 0, 0) / 2;
+                        *r4 += Square_Terrain_Special_Gold(wx, ty, p, 0, 0) / 2;
+                        *r5 += Square_Terrain_Special_Power(wx, ty, p, 0, 0) / 2;
                     } else {
-                        *food += FUN_EC8B1(wx, ty, p);
+                        *food += Square_Food_In_Quarters(wx, ty, p);
                         if (square_terrain_specials[p][ty][wx] & 0x40) {
                             *food += 2;
                         }
-                        *prod += FUN_EC9EA(wx, ty, p, 0);
-                        *power += FUN_ED20B(wx, ty, p, 0, 0);
+                        *prod += Square_Production_Bonus(wx, ty, p, 0);
+                        *power += Square_Unit_Cost_Reduction(wx, ty, p, 0, 0);
                         if (*power > 50) {
                             *power = 50;
                         }
-                        *r4 += FUN_ECD1F(wx, ty, p, 0, 0);
-                        *r5 += FUN_ECF38(wx, ty, p, 0, 0);
+                        *r4 += Square_Terrain_Special_Gold(wx, ty, p, 0, 0);
+                        *r5 += Square_Terrain_Special_Power(wx, ty, p, 0, 0);
                     }
                     if (square_terrain_specials[p][ty][wx] & 0x80) {
                         *r6 = 1;
@@ -1579,7 +1579,7 @@ int far FUN_C308C(int i, int *out)
  * After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero;
  * else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times
  * the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the
- * FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the List_Uncorrupted_City_Squares tiles, out[5] half
+ * Square_Silver_Ore_Gold/Square_Gold_Ore_Gold/Square_Gems_Gold sums over the List_Uncorrupted_City_Squares tiles, out[5] half
  * their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the Road_Gold_Bonus +
  * Square_Gold_Bonus percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8]
  * half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum
@@ -1623,17 +1623,17 @@ int far FUN_C33BD(int i, int *out)
     }
     sum = 0;
     for (k = 0; k < n; k++) {
-        sum += FUN_ECDAC(xs[k], ys[k], p, 0, f1);
+        sum += Square_Silver_Ore_Gold(xs[k], ys[k], p, 0, f1);
     }
     out[2] = sum;
     sum = 0;
     for (k = 0; k < n; k++) {
-        sum += FUN_ECE30(xs[k], ys[k], p, 0, f1);
+        sum += Square_Gold_Ore_Gold(xs[k], ys[k], p, 0, f1);
     }
     out[3] = sum;
     sum = 0;
     for (k = 0; k < n; k++) {
-        sum += FUN_ECEB4(xs[k], ys[k], p, 0, f1);
+        sum += Square_Gems_Gold(xs[k], ys[k], p, 0, f1);
     }
     out[4] = sum;
     if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
@@ -1645,9 +1645,9 @@ int far FUN_C33BD(int i, int *out)
         out[5] = (out[2] + out[3] + out[4]) / 2;
     }
     for (k = 0; k < n; k++) {
-        v += FUN_ECDAC(xs[k], ys[k], p, f2, f1);
-        v += FUN_ECE30(xs[k], ys[k], p, f2, f1);
-        v += FUN_ECEB4(xs[k], ys[k], p, f2, f1);
+        v += Square_Silver_Ore_Gold(xs[k], ys[k], p, f2, f1);
+        v += Square_Gold_Ore_Gold(xs[k], ys[k], p, f2, f1);
+        v += Square_Gems_Gold(xs[k], ys[k], p, f2, f1);
     }
     if (city_list[i].race == 4) {
         out[0] += out[0];
@@ -1684,8 +1684,8 @@ int far FUN_C33BD(int i, int *out)
 /*
  * After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero;
  * else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part,
- * out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the
- * List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54
+ * out[1] the f_15 part, out[2] v times the Square_Production_Bonus percentage over the
+ * List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to Square_Production_Bonus if byte 0x54
  * is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40
  * that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of
  * out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
@@ -1730,7 +1730,7 @@ int far FUN_C38C0(int i, int *out)
     flag = 0;
     pct = 0;
     for (k = 0; k < n; k++) {
-        pct += FUN_EC9EA(xs[k], ys[k], p, flag);
+        pct += Square_Production_Bonus(xs[k], ys[k], p, flag);
     }
     out[2] = (long)v * pct / 100;
     if ((signed char)city_list[i].city_spells[0x11] > 0) {
@@ -1740,7 +1740,7 @@ int far FUN_C38C0(int i, int *out)
     }
     pct2 = 0;
     for (k = 0; k < n; k++) {
-        pct2 += FUN_EC9EA(xs[k], ys[k], p, flag);
+        pct2 += Square_Production_Bonus(xs[k], ys[k], p, flag);
     }
     out[7] = (long)v * pct2 / 100 - out[2];
     if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
@@ -1804,8 +1804,8 @@ int far FUN_C3CF3(int i, int *out)
  * f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's
  * f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the
  * owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses
- * location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the
- * List_Uncorrupted_City_Squares tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41
+ * location, out[8..11] Square_Mithril_Ore_Power/Square_Adamantium_Ore_Power/Square_Quork_Crystals_Power/Square_Crysx_Crystals_Power over the
+ * List_Uncorrupted_City_Squares tiles, and out[12] the extra Square_Terrain_Special_Power gives there when byte 0x41
  * is 0 or 1 (no return value then).
  */
 int far FUN_C3E0C(int i, int *out)
@@ -1908,14 +1908,14 @@ int far FUN_C3E0C(int i, int *out)
     }
     count = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
     for (k = 0; k < count; k++) {
-        out[8] += FUN_ECFCD(xs[k], ys[k], p, 0, f1);
-        out[9] += FUN_ED03D(xs[k], ys[k], p, 0, f1);
-        out[10] += FUN_ED0AD(xs[k], ys[k], p, 0, f1);
-        out[11] += FUN_ED11D(xs[k], ys[k], p, 0, f1);
+        out[8] += Square_Mithril_Ore_Power(xs[k], ys[k], p, 0, f1);
+        out[9] += Square_Adamantium_Ore_Power(xs[k], ys[k], p, 0, f1);
+        out[10] += Square_Quork_Crystals_Power(xs[k], ys[k], p, 0, f1);
+        out[11] += Square_Crysx_Crystals_Power(xs[k], ys[k], p, 0, f1);
     }
     before = 0;
     for (k = 0; k < count; k++) {
-        before += FUN_ECF38(xs[k], ys[k], p, 0, f1);
+        before += Square_Terrain_Special_Power(xs[k], ys[k], p, 0, f1);
     }
     if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
         f2 = 1;
@@ -1924,7 +1924,7 @@ int far FUN_C3E0C(int i, int *out)
     }
     n = 0;
     for (k = 0; k < count; k++) {
-        n += FUN_ECF38(xs[k], ys[k], p, f2, f1);
+        n += Square_Terrain_Special_Power(xs[k], ys[k], p, f2, f1);
     }
     out[12] = n - before;
 }
