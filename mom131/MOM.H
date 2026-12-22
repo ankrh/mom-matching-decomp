@@ -503,7 +503,7 @@ void far FUN_37F90(int);
 void far FUN_38388(int);
 void far FUN_A0248(void);
 void far FUN_9FE90(void);
-void far FUN_A07DE(void);
+void far Reset_Settings_And_Hall_Of_Fame(void);
 void far FUN_A08C3(void);
 void far FUN_A06B7(void);
 void far FUN_EC474(void);

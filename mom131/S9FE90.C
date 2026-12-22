@@ -2,7 +2,7 @@
    FUN_9FE90: runs the settings screen: loads its LOAD.LBX images and MAGIC.SET (or defaults), toggles options on click until Esc or OK (OK saves MAGIC.SET).
    FUN_A0248: draws the settings screen: the on/off marks of each option and the option labels.
    FUN_A06B7: loads or initializes settings, validates options and clears player names when needed.
-   FUN_A07DE: initializes settings and clears player names and associated arrays.
+   Reset_Settings_And_Hall_Of_Fame: sets MAGIC.SET's settings to their defaults, marks the save slots empty and clears the Hall of Fame.
    FUN_A08C3: loads 21 help records from hlpentry.lbx entry 34 into help_regions and registers them.
  */
 #include "MOM.H"
@@ -55,7 +55,7 @@ void far FUN_9FE90(void)
     for (i = 0; i < 2; i++)
         g_C986[i] = FUN_08283("LOAD.LBX", i + 19, screen_space);
     if (FUN_074B0("MAGIC.SET", buf) == 0) {
-        FUN_A07DE();
+        Reset_Settings_And_Hall_Of_Fame();
     } else {
         fh = fopen("MAGIC.SET", "rb");
         fread(&sound_effects, 0x1D2, 1, fh);
@@ -223,7 +223,7 @@ void far FUN_A06B7(void)
     int i;
 
     if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2L) {
-        FUN_A07DE();
+        Reset_Settings_And_Hall_Of_Fame();
         fh = fopen("MAGIC.SET", "wb");
         fwrite(&sound_effects, 0x1D2, 1, fh);
     } else {
@@ -247,7 +247,9 @@ void far FUN_A06B7(void)
     }
 }
 
-void far FUN_A07DE(void)
+/* Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro,
+   4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame. */
+void far Reset_Settings_And_Hall_Of_Fame(void)
 {
     int i;
     sound_effects = 1;

@@ -384,7 +384,7 @@ int far FUN_M30B4E(void)
     land_size_setting_button = FUN_08283("NEWGAME.LBX", 6, screen_space);
     magic_setting_button = FUN_08283("NEWGAME.LBX", 7, screen_space);
     if (FUN_074B0("MAGIC.SET", buf) == 0 || FUN_07396("MAGIC.SET") != 0x1D2) {
-        FUN_A07DE();
+        Reset_Settings_And_Hall_Of_Fame();
     } else {
         fp = fopen("MAGIC.SET", "rb");
         fread(&sound_effects, 0x1D2, 1, fp);
