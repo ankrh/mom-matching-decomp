@@ -2,11 +2,11 @@
  * FUN_6A210: fills a battle unit record from unit type unit_types[type] (0x24 bytes), clears its per-battle flags and sets f_42 from the type's f_17.
  * FUN_6A2A4: allocates buffers text_buf and unit_abilities and a block from screen_space in unit_item_picture_buf.
  * FUN_6A2D5: loads a figure from its numbered FIGURES LBX file into unit_figure_picture.
- * FUN_6A390: copies names for a unit's set flags into a list and returns the count.
+ * Get_Unit_Enchantment_Names: copies the names of a unit's enchantments and Chaos Channels abilities into a list and stores the count.
  * FUN_6A454: draws a unit's figures at positions in its formation, applying its colors and effects.
- * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
+ * Get_Figure_Position: gets the x/y offset at which one figure of a unit with 1-8 figures is drawn.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
- * FUN_6AB74: toggles the specified bits in a unit_list record's f_18.
+ * Toggle_Unit_Enchantment: turns a unit's enchantment on if off, off if on.
  * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
  * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
@@ -55,22 +55,24 @@ void far FUN_6A2D5(int p1, int p2)
     unit_figure_picture = FUN_08283(name, item, screen_space);
 }
 
-void far FUN_6A390(int unit, char **names, int *count)
+/* Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities,
+   and stores how many in count. */
+void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
 {
-    long flags;
-    char flags2;
+    long enchantments;
+    signed char mutations;
     register int i, n;
-    flags = unit_list[unit].enchantments;
+    enchantments = unit_list[unit].enchantments;
     n = 0;
     for (i = 0; i < 32; i++) {
-        if (flags & unit_enchantment_table[i].flag) {
+        if (enchantments & unit_enchantment_table[i].flag) {
             strcpy(names[n], unit_enchantment_table[i].name);
             n++;
         }
     }
-    flags2 = unit_list[unit].mutations;
+    mutations = unit_list[unit].mutations;
     for (i = 0; i < 3; i++) {
-        if (flags2 & chaos_channel_abilities[i].flag) {
+        if (mutations & chaos_channel_abilities[i].flag) {
             strcpy(names[n], chaos_channel_abilities[i].name);
             n++;
         }
@@ -108,74 +110,76 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
         } else if (unit_types[type].abilities & 0x40)
             FUN_1387D(unit_picture_buf, 0xE9);
         FUN_15FD4(unit_picture_buf);
-        FUN_6A5E2(count, n, &x, &y);
+        Get_Figure_Position(count, n, &x, &y);
         FUN_152D2(p1 + x, p2 + y, unit_picture_buf);
     }
     Step_Unit_Glow();
 }
 
-void far FUN_6A5E2(int kind, int n, int *px, int *py)
+/* Gets where one figure (0 first) of a unit of 1-8 figures is drawn, as an x/y offset from
+   the unit's picture position, into x_out and y_out. */
+void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)
 {
     int x;
     int y;
-    switch (kind) {
+    switch (figures) {
     case 1:
         x = 1; y = 8;
         break;
     case 2:
-        if (n == 0) x = -8; else x = 8;
+        if (figure == 0) x = -8; else x = 8;
         y = 9;
         break;
     case 3:
-        if (n == 0) { x = 0; y = 4; }
+        if (figure == 0) { x = 0; y = 4; }
         else {
-            if (n == 1) x = -7; else x = 8;
+            if (figure == 1) x = -7; else x = 8;
             y = 10;
         }
         break;
     case 4:
-        if (n == 0) { x = 1; y = 3; }
-        else if (n == 1) { x = -9; y = 8; }
-        else if (n == 2) { x = 11; y = 8; }
+        if (figure == 0) { x = 1; y = 3; }
+        else if (figure == 1) { x = -9; y = 8; }
+        else if (figure == 2) { x = 11; y = 8; }
         else { x = 1; y = 13; }
         break;
     case 5:
-        if (n == 0) { x = 1; y = 3; }
-        else if (n == 1) { x = -9; y = 8; }
-        else if (n == 2) { x = 1; y = 8; }
-        else if (n == 3) { x = 9; y = 8; }
+        if (figure == 0) { x = 1; y = 3; }
+        else if (figure == 1) { x = -9; y = 8; }
+        else if (figure == 2) { x = 1; y = 8; }
+        else if (figure == 3) { x = 9; y = 8; }
         else { x = 1; y = 14; }
         break;
     case 6:
-        if (n == 0) { x = 1; y = 3; }
-        else if (n == 1) { x = 4; y = 7; }
-        else if (n == 2) { x = -10; y = 8; }
-        else if (n == 3) { x = 10; y = 10; }
-        else if (n == 4) { x = -3; y = 11; }
+        if (figure == 0) { x = 1; y = 3; }
+        else if (figure == 1) { x = 4; y = 7; }
+        else if (figure == 2) { x = -10; y = 8; }
+        else if (figure == 3) { x = 10; y = 10; }
+        else if (figure == 4) { x = -3; y = 11; }
         else { x = 1; y = 15; }
         break;
     case 7:
-        if (n == 0) { x = 1; y = 3; }
-        else if (n == 1) { x = 6; y = 6; }
-        else if (n == 2) { x = -9; y = 8; }
-        else if (n == 3) { x = 1; y = 8; }
-        else if (n == 4) { x = 10; y = 8; }
-        else if (n == 5) { x = -3; y = 11; }
+        if (figure == 0) { x = 1; y = 3; }
+        else if (figure == 1) { x = 6; y = 6; }
+        else if (figure == 2) { x = -9; y = 8; }
+        else if (figure == 3) { x = 1; y = 8; }
+        else if (figure == 4) { x = 10; y = 8; }
+        else if (figure == 5) { x = -3; y = 11; }
         else { x = 1; y = 14; }
         break;
     case 8:
-        if (n == 0) { x = 1; y = 3; }
-        else if (n == 1) { x = 6; y = 6; }
-        else if (n == 2) { x = -2; y = 7; }
-        else if (n == 3) { x = -10; y = 8; }
-        else if (n == 4) { x = 10; y = 8; }
-        else if (n == 5) { x = 3; y = 9; }
-        else if (n == 6) { x = -5; y = 11; }
+        if (figure == 0) { x = 1; y = 3; }
+        else if (figure == 1) { x = 6; y = 6; }
+        else if (figure == 2) { x = -2; y = 7; }
+        else if (figure == 3) { x = -10; y = 8; }
+        else if (figure == 4) { x = 10; y = 8; }
+        else if (figure == 5) { x = 3; y = 9; }
+        else if (figure == 6) { x = -5; y = 11; }
         else { x = 1; y = 14; }
         break;
     }
-    *px = x;
-    *py = y;
+    *x_out = x;
+    *y_out = y;
 }
 
 int far FUN_6A7C0(int unit, long flag, char *msg)
@@ -249,7 +253,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
             strcat(msg, "  This unit and other units will die if the spell is removed!");
     }
     if (FUN_CF300(msg) == 1) {
-        FUN_6AB74(unit, flag);
+        Toggle_Unit_Enchantment(unit, flag);
         if (warn == 1) {
             if (others == 0) {
                 FUN_45A73(unit);
@@ -267,9 +271,11 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     return 0;
 }
 
-void far FUN_6AB74(int index, long flags)
+/* Turns a unit's enchantment (its bit in unit_list enchantments) on if off, off if on. */
+void far Toggle_Unit_Enchantment(int unit, long enchantment)
 {
-    unit_list[index].enchantments = unit_list[index].enchantments ^ flags;
+    /* written out, not ^=, which compiles to other bytes */
+    unit_list[unit].enchantments = unit_list[unit].enchantments ^ enchantment;
 }
 
 void far FUN_6ABAE(int unit)
