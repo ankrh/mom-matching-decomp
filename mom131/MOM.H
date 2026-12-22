@@ -10,7 +10,7 @@ extern struct Credits_Line credits_lines[];
 extern char wizards_exe_name[];
 extern char *magic_exe_retort_names[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
-int far FUN_M499B0(void);
+int far Draw_Credits_Frame(void);
 void far FUN_M49B83(void);
 extern int personality_weights[][6];
 extern int objective_weights[][5];

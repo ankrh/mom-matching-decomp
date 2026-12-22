@@ -481,7 +481,7 @@ void far FUN_M064BA(void)
         FUN_13913(0, 0, main_menu_animation);
     FUN_13913(0, 0x29, main_menu_background);
     if (fade_in_pending == 0)
-        FUN_M499B0();
+        Draw_Credits_Frame();
     row = 0;
     if (saved_games_exist != 0) {
         if (hit == load_control)

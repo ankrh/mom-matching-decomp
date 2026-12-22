@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1129 of 2221 routines are named, 1995 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1130 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -166,7 +166,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 9 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
-- [`M499B0.C`](#m499b0c): 2 routines, 0 named
+- [`M499B0.C`](#m499b0c): 2 routines, 1 named
 - [`I060B0.C`](#i060b0c): 34 routines, 12 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 10 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 2 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`FUN_0D2B8`](#fun_0d2b8), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_4FBBF`](#fun_4fbbf), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e), [`FUN_6E9EA`](#fun_6e9ea) and 23 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_0D2B8`](#fun_0d2b8), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_4FBBF`](#fun_4fbbf), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44927`](#fun_44927), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040) and 60 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44927`](#fun_44927), [`FUN_4AFA0`](#fun_4afa0) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -1052,7 +1052,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Colors(int font, char *colors)`  
   WIZARDS.EXE 0xC6BD, MAGIC.EXE 0xBB99, ITEMMAKE.EXE 0x119E7  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5) and 69 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3E8CB`](#fun_3e8cb), [`FUN_3FDDD`](#fun_3fddd), [`FUN_40A89`](#fun_40a89), [`FUN_41FAE`](#fun_41fae), [`FUN_49959`](#fun_49959), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622), [`FUN_4C732`](#fun_4c732), [`FUN_4FA0E`](#fun_4fa0e) and 69 more.
 - <a id="set_text_background_color"></a>**`Set_Text_Background_Color`**: Sets the text's background colour, colour index 0, to color: in all 16 colour sets, in the current colours and in colour blocks 0, 1 and 2.  
   `void far Set_Text_Background_Color(int color)`  
   WIZARDS.EXE 0xC701, MAGIC.EXE 0xBBDD, ITEMMAKE.EXE 0x11A2B  
@@ -1278,7 +1278,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
-  Called by [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276), [`FUN_M499B0`](#fun_m499b0).
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276).
 - <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
   `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
@@ -1359,7 +1359,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_0D0F5`](#fun_0d0f5), [`FUN_0D2B8`](#fun_0d2b8) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_0D0F5`](#fun_0d0f5) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
@@ -1961,7 +1961,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)`  
   WIZARDS.EXE 0x13176, MAGIC.EXE 0x116B8, ITEMMAKE.EXE 0x17C9E  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_10731`](#fun_10731), [`FUN_11317`](#fun_11317), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_B6276`](#fun_b6276), [`FUN_D119D`](#fun_d119d) and 5 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_10731`](#fun_10731), [`FUN_11317`](#fun_11317), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_B6276`](#fun_b6276) and 5 more.
 - <a id="shear_bitmap_columns"></a>**`Shear_Bitmap_Columns`**: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1 at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
@@ -2073,7 +2073,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_4E759`](#fun_4e759), [`FUN_53E75`](#fun_53e75), [`FUN_56668`](#fun_56668), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_94275`](#fun_94275), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_4E759`](#fun_4e759), [`FUN_53E75`](#fun_53e75), [`FUN_56668`](#fun_56668), [`FUN_58567`](#fun_58567), [`FUN_76D57`](#fun_76d57), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_94275`](#fun_94275), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f) and 5 more.
 - <a id="draw_bitmap_to_bitmap"></a>**`Draw_Bitmap_To_Bitmap`**: draws bitmap src onto bitmap dst, colour 0 transparent, with src's top left at column x, row y of dst, clipped to dst (Copy_Bitmap_Part).  
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
@@ -10340,7 +10340,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m064ba"></a>**`FUN_M064BA`**: Clears the screen and redraws a menu: background main_menu_animation (all its frames) and main_menu_background, then up to five buttons at (0x7B, 0x8D + 12 * n), each reset to frame 0 when Get_Hovered_Control's hit is its control, else frame 1; then steps main_menu_frame modulo 20.  
   `void far FUN_M064BA(void)`  
   MAGIC.EXE 0x64BA  
-  Calls [`FUN_13913`](#fun_13913), [`FUN_M499B0`](#fun_m499b0), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
+  Calls [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_13913`](#fun_13913), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Picture_Frame`](#reset_picture_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Picture_Frame`](#set_picture_frame), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_M05FEA`](#fun_m05fea).
 - <a id="fun_m06694"></a>**`FUN_M06694`**: (no description yet)  
   `void far FUN_M06694(void)`  
@@ -10914,10 +10914,10 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 
 ## M499B0.C
 
-FUN_M499B0 draws one frame of the scrolling credits, fading the lines in and out at the edges. FUN_M49B83 initializes two globals and allocates and clears a 280 by 122 buffer.
+The game's credits, which scroll up through a window of the main menu: their lines, and the bitmap and scroll state they are drawn with.
 
-- <a id="fun_m499b0"></a>**`FUN_M499B0`**: (no description yet)  
-  `int far FUN_M499B0(void)`  
+- <a id="draw_credits_frame"></a>**`Draw_Credits_Frame`**: Draws one frame of the main menu's scrolling credits, after a 70-frame delay, fading lines in at the bottom and out at the top; starts over after the last line.  
+  `int far Draw_Credits_Frame(void)`  
   MAGIC.EXE 0x499B0  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Window`](#set_window).  
   Called by [`FUN_M064BA`](#fun_m064ba).

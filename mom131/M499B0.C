@@ -1,6 +1,5 @@
-/* FUN_M499B0 draws one frame of the scrolling credits, fading the lines in and out at the edges.
-   FUN_M49B83 initializes two globals and allocates and clears a 280 by 122 buffer.
- */
+/* The game's credits, which scroll up through a window of the main menu: their lines, and
+   the bitmap and scroll state they are drawn with. */
 #include "MOM.H"
 int credits_bitmap; /* segment of the 280 by 122 bitmap the credits are drawn into */
 
@@ -58,52 +57,57 @@ struct Credits_Line credits_lines[48] = {
     { "", "" }
 };
 
-int far FUN_M499B0(void)
+/* Draws one frame of the main menu's scrolling credits, after a 70-frame delay, fading lines
+   in at the bottom and out at the top; starts over after the last line. Returns 0 while waiting,
+   else nothing: the original falls off the end of an int routine, and its caller ignores it. */
+int far Draw_Credits_Frame(void)
 {
-    char colors[4];
-    char fade_in[10];
-    char fade_out[10];
+    char font_colors[4];
+    char fade_top[10];    /* colours of a line leaving at the top, by 10 - y: faintest last */
+    char fade_bottom[10]; /* colours of a line entering at the bottom, by 98 - y: faintest first */
     int i;
-    int w;
-    register int y;
-    register int x;
+    int role_width;
+    register int line_y;
+    register int dot_x;
 
     credits_frame_count++;
-    if (credits_frame_count > 30000) credits_frame_count = 0x46;
-    if (credits_frame_count < 0x46) return 0;
-    colors[0] = 0x44;
-    for (i = 0; i < 10; i++) fade_in[i] = i + 0xE0;
-    for (i = 0; i < 10; i++) fade_out[i] = 0xE9 - i;
-    fade_out[0] = 0xE8;
-    Create_Blank_Bitmap(0x118, 0x7A, credits_bitmap);
-    Set_Window(0, 0x28, 0x13F, 0x89);
-    y = credits_scroll_y;
+    if (credits_frame_count > 30000) credits_frame_count = 70;
+    if (credits_frame_count < 70) return 0;
+    font_colors[0] = 0x44;
+    for (i = 0; i < 10; i++) fade_top[i] = i + 0xE0;
+    for (i = 0; i < 10; i++) fade_bottom[i] = 0xE9 - i;
+    fade_bottom[0] = 0xE8;
+    Create_Blank_Bitmap(280, 122, credits_bitmap);
+    Set_Window(0, 40, 319, 137);
+    line_y = credits_scroll_y;
     for (i = 0; i < 10; i++) {
-        if (y < 0x63 && credits_top_line + i < 0x30) {
-            colors[1] = 0xE0;
-            if (y < 10) colors[1] = fade_in[10 - y];
-            if (y > 0x58) colors[1] = fade_out[10 - (y - 0x58)];
-            Set_Font_Colors(2, colors);
-            Draw_String_To_Bitmap(0, y, credits_lines[credits_top_line + i].role, credits_bitmap);
-            w = Get_String_Width(credits_lines[credits_top_line + i].role);
-            if (w > 1) {
-                for (x = w + 1; x < 0x66; x += 4) Draw_String_To_Bitmap(x, y, ".", credits_bitmap);
+        if (line_y < 99 && credits_top_line + i < 48) {
+            font_colors[1] = 0xE0;
+            if (line_y < 10) font_colors[1] = fade_top[10 - line_y];
+            if (line_y > 88) font_colors[1] = fade_bottom[10 - (line_y - 88)];
+            Set_Font_Colors(2, font_colors);
+            Draw_String_To_Bitmap(0, line_y, credits_lines[credits_top_line + i].role, credits_bitmap);
+            role_width = Get_String_Width(credits_lines[credits_top_line + i].role);
+            if (role_width > 1) {
+                /* a row of dots from the role to the name */
+                for (dot_x = role_width + 1; dot_x < 102; dot_x += 4)
+                    Draw_String_To_Bitmap(dot_x, line_y, ".", credits_bitmap);
             }
-            Draw_String_To_Bitmap(0x69, y, credits_lines[credits_top_line + i].name, credits_bitmap);
-            y += 10;
+            Draw_String_To_Bitmap(105, line_y, credits_lines[credits_top_line + i].name, credits_bitmap);
+            line_y += 10;
         }
     }
     credits_scroll_y--;
     if (credits_scroll_y < 1) {
         credits_top_line++;
         credits_scroll_y += 10;
-        if (credits_top_line > 0x30) {
+        if (credits_top_line > 48) {
             credits_frame_count = 0;
             credits_top_line = 0;
-            credits_scroll_y = 0x5F;
+            credits_scroll_y = 95;
         }
     }
-    Draw_Bitmap_Clipped(0x55, 0x23, credits_bitmap);
+    Draw_Bitmap_Clipped(85, 35, credits_bitmap);
     Reset_Window();
 }
 
