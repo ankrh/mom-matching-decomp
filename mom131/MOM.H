@@ -2331,7 +2331,7 @@ void far FUN_5A0F5(void);
 void far Draw_Astrologer_Screen(void);
 void far FUN_5A539(void);
 int far Draw_Cartographer_Screen(void);
-void far FUN_5A906(int);
+void far Draw_Cartographer_Map(int);
 void far FUN_5B0A0(void);
 int far FUN_5EC80(int, int, int, int);
 void far Draw_Group_List(void);

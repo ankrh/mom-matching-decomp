@@ -489,8 +489,8 @@ void far FUN_5A539(void)
     cartographer_map_x = 16;
     cartographer_map_y = 27;
     Set_Cartographer_Help();
-    FUN_5A906(0);
-    FUN_5A906(1);
+    Draw_Cartographer_Map(0);
+    Draw_Cartographer_Map(1);
     done = 0;
     while (!done) {
         Mark_Time();
@@ -596,53 +596,53 @@ int far Draw_Cartographer_Screen(void)
 }
 
 /*
- * Draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and
- * "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and
- * visible unit_list units in their owners' colors, and city squares from city_list, then closes
- * with Save_Back_Page_To_Page_2 or Save_Back_Page_To_Page_3.
+ * Draws the Cartographer's map screen of plane (0 Arcanus, 1 Myrror): the map, a legend of the
+ * met wizards' banners and Neutral, the plane's name, dots for its explored nodes, lairs and towers
+ * and its visible units, and squares for its explored cities; saves it to page 2 (Arcanus) or 3 (Myrror).
  */
-void far FUN_5A906(int plane)
+void far Draw_Cartographer_Map(int plane)
 {
-    int pic;
+    int background;
     int x;
     int y;
-    int n;
-    char palette[14];
-    int pics[6];
-    int colors[6];
+    int row;            /* the legend's row; below, set to 1 at a neutral city and never read */
+    char font_colors[14];
+    int legend_pictures[6];
+    int owner_colors[6];
     register int i;
 
-    colors[0] = 0xac;
-    colors[1] = banner_colors[6][1];
-    colors[2] = banner_colors[6][2];
-    colors[3] = 0xc9;
-    colors[4] = banner_colors[6][4];
-    colors[5] = neutral_banner_color;
+    owner_colors[0] = 0xac;
+    owner_colors[1] = banner_colors[6][1];
+    owner_colors[2] = banner_colors[6][2];
+    owner_colors[3] = 0xc9;
+    owner_colors[4] = banner_colors[6][4];
+    owner_colors[5] = neutral_banner_color;
     Set_Draw_To_Back_Page();
-    pic = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);
-    Draw_Picture(0, 0, pic);
+    background = Load_LBX_Entry_Into_Space("RELOAD", 2, screen_space);
+    Draw_Picture(0, 0, background);
     cartographer_map_picture = Allocate_First_Space_Block(screen_space, 0x9c4);
+    /* RELOAD 3-8: the legend's swatch for each banner, then Neutral's */
     for (i = 0; i < 6; i++)
-        pics[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
+        legend_pictures[i] = Append_LBX_Entry_To_Space("RELOAD", i + 3, screen_space);
     Build_Cartographer_Map(plane, cartographer_map_picture);
     Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     Set_Font(1, 1, 0, 0);
     Set_Text_Background_Color(0xee);
     Set_Text_Shadow_Color(0xfe);
     Set_Font_Space_Width(1);
-    n = 0;
+    row = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
-            Draw_Picture(0x104, n * 9 + 0x50, pics[wizard_records[i].banner]);
-            Draw_String(0x10d, n * 9 + 0x52, wizard_records[i].name);
-            n++;
+            Draw_Picture(260, row * 9 + 80, legend_pictures[wizard_records[i].banner]);
+            Draw_String(269, row * 9 + 82, wizard_records[i].name);
+            row++;
         }
     }
-    Draw_Picture(0x104, n * 9 + 0x50, pics[5]);
-    Draw_String(0x10d, n * 9 + 0x52, "Neutral");
+    Draw_Picture(260, row * 9 + 80, legend_pictures[5]);
+    Draw_String(269, row * 9 + 82, "Neutral");
     for (i = 1; i < 13; i++)
-        palette[i] = 1;
-    Set_Font_Colors(0, palette);
+        font_colors[i] = 1;
+    Set_Font_Colors(0, font_colors);
     Set_Text_Background_Color(0x19);
     Set_Font_Style_Outline(5, 15, 0, 0);
     Set_Text_Background_Color(0x19);
@@ -652,7 +652,8 @@ void far FUN_5A906(int plane)
     else
         strcpy(text_buf, "Myrror");
     strcat(text_buf, " Plane");
-    Draw_String_Centered(0xa0, 0xc, text_buf);
+    Draw_String_Centered(160, 12, text_buf);
+    /* one dot inside each map square, 4 pixels a square */
     for (i = 0; i < 30; i++) {
         if (magic_nodes[i].plane == plane
             && square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {
@@ -661,7 +662,7 @@ void far FUN_5A906(int plane)
             VGA_Draw_Pixel(x, y, 7);
         }
     }
-    for (i = 0; i < 0x66; i++) {
+    for (i = 0; i < 102; i++) {
         if (lair_sites[i].plane == plane && lair_sites[i].active == 1
             && square_explored[lair_sites[i].plane][lair_sites[i].y][lair_sites[i].x] != 0) {
             x = cartographer_map_x + lair_sites[i].x * 4 + 2;
@@ -681,19 +682,21 @@ void far FUN_5A906(int plane)
             && Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
             x = cartographer_map_x + unit_list[i].x * 4 + 2;
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
+            /* the player's own units, and other wizards' units that are not invisible; no
+               neutral ones (the continue, not a joined test, gives the bytes) */
             if (unit_list[i].owner != -1) {
                 if (unit_list[i].owner == human_player)
-                    VGA_Draw_Pixel(x, y, colors[wizard_records[unit_list[i].owner].banner]);
+                    VGA_Draw_Pixel(x, y, owner_colors[wizard_records[unit_list[i].owner].banner]);
                 else {
                     if (unit_list[i].owner == 5)
                         continue;
                     if (Unit_Has_Invisibility(i) != 1)
-                        VGA_Draw_Pixel(x, y, colors[wizard_records[unit_list[i].owner].banner]);
+                        VGA_Draw_Pixel(x, y, owner_colors[wizard_records[unit_list[i].owner].banner]);
                 }
             }
         }
     }
-    n = 0;
+    row = 0;
     for (i = 0; i < city_count; i++) {
         if ((city_list[i].plane == plane || city_list[i].plane == 2)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
@@ -701,10 +704,10 @@ void far FUN_5A906(int plane)
             y = cartographer_map_y + city_list[i].y * 4;
             VGA_Fill_Rectangle(x + 1, y + 1, x + 3, y + 3, 1);
             if (city_list[i].owner != 5)
-                VGA_Fill_Rectangle(x, y, x + 2, y + 2, colors[wizard_records[city_list[i].owner].banner]);
+                VGA_Fill_Rectangle(x, y, x + 2, y + 2, owner_colors[wizard_records[city_list[i].owner].banner]);
             else {
                 VGA_Fill_Rectangle(x, y, x + 2, y + 2, 0x10);
-                n = 1;
+                row = 1;
             }
         }
     }

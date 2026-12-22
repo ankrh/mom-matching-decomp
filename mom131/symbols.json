@@ -1030,7 +1030,7 @@
   "Draw_Astrologer_Screen": {"WIZARDS.EXE": "0x5A213"},
   "FUN_5A539": {"WIZARDS.EXE": "0x5A539"},
   "Draw_Cartographer_Screen": {"WIZARDS.EXE": "0x5A6F0"},
-  "FUN_5A906": {"WIZARDS.EXE": "0x5A906"},
+  "Draw_Cartographer_Map": {"WIZARDS.EXE": "0x5A906"},
   "FUN_5B0A0": {"WIZARDS.EXE": "0x5B0A0"},
   "FUN_5B320": {"WIZARDS.EXE": "0x5B320"},
   "FUN_5B593": {"WIZARDS.EXE": "0x5B593"},
