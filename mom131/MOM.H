@@ -466,7 +466,7 @@ int far Select_Race(void);
 int far Select_Banner(void);
 void far Start_Game_From_Save(int);
 void far Fade_Out_4_Steps(void);
-void far FUN_M30516(void);
+void far Run_Load_Screen(void);
 void far Set_Load_Screen_Help(void);
 void far Fade_In_4_Steps(void);
 void far Set_New_Game_Screen_Help(void);

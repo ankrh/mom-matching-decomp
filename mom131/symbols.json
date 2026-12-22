@@ -3981,7 +3981,7 @@
   "FUN_M066EE": {"MAGIC.EXE": "0x66EE"},
   "Run_New_Game_Screens": {"MAGIC.EXE": "0x303A0"},
   "Start_Game_From_Save": {"MAGIC.EXE": "0x304CF"},
-  "FUN_M30516": {"MAGIC.EXE": "0x30516"},
+  "Run_Load_Screen": {"MAGIC.EXE": "0x30516"},
   "Draw_Load_Screen": {"MAGIC.EXE": "0x308FC"},
   "Choose_New_Game_Options": {"MAGIC.EXE": "0x30B4E"},
   "Draw_New_Game_Screen": {"MAGIC.EXE": "0x30F7E"},

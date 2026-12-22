@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2016 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2017 of 2221 routines are named, 2192 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 7 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 35 named
+- [`M303A0.C`](#m303a0c): 38 routines, 36 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 22 named
@@ -192,12 +192,12 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Fade_Out_4_Steps(void)`  
   WIZARDS.EXE 0x6E38, MAGIC.EXE 0x35CB9, ITEMMAKE.EXE 0x8DEE; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 5 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_63790`](#fun_63790), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene) and 5 more.
 - <a id="fade_in_4_steps"></a>**`Fade_In_4_Steps`**: Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each; it starts at 75%, as if the screen were already black.  
   `void far Fade_In_4_Steps(void)`  
   WIZARDS.EXE 0x6E70, MAGIC.EXE 0x35CF1, ITEMMAKE.EXE 0x8E26; also in `M303A0.C`, `I060B0.C`  
   Calls [`Apply_Faded_Palette`](#apply_faded_palette), [`Flag_Palette_Range`](#flag_palette_range), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Back_Page`](#show_back_page), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
@@ -238,7 +238,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_M30516`](#fun_m30516), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Show_Warning_Box`](#show_warning_box).
+  Called by [`Run_Load_Screen`](#run_load_screen), [`Show_Spell_Fizzle_Message`](#show_spell_fizzle_message), [`Show_Warning_Box`](#show_warning_box).
 - <a id="play_click_sound_2"></a>**`Play_Click_Sound_2`**: Plays the button click sound, the same as Play_Click_Sound; used for page turns, scrolling and picking a unit or item.  
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -1446,7 +1446,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Load_Palette(int palette, int first, int last)`  
   WIZARDS.EXE 0xF19E, MAGIC.EXE 0xE67A, ITEMMAKE.EXE 0x144C8  
   Calls [`Flag_Palette_Range`](#flag_palette_range), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Set_Font`](#set_font).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`main`](#main), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
 - <a id="build_shade_remap_table"></a>**`Build_Shade_Remap_Table`**: Builds colour-remap table 0 (remap_tables_seg), the shade Draw_Rectangle_Effect's mode 3 darkens with: each colour maps to the palette entry nearest that colour shaded 50% toward black.  
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
@@ -1865,7 +1865,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_shown_page"></a>**`Set_Draw_To_Shown_Page`**: Points drawing at the page being shown: draw_page_seg = segment of page shown_page, so that what is drawn appears at once.  
   `void far Set_Draw_To_Shown_Page(void)`  
   WIZARDS.EXE 0x12778, MAGIC.EXE 0x10CBA, ITEMMAKE.EXE 0x172A0  
-  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516), [`Highlight_Control`](#highlight_control), [`Init_Item_Editor`](#init_item_editor), [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Load_Merchant_Screen`](#load_merchant_screen) and 10 more.
+  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_EBF00`](#fun_ebf00), [`Highlight_Control`](#highlight_control), [`Init_Item_Editor`](#init_item_editor), [`Load_Disjunction_Screen`](#load_disjunction_screen), [`Load_Merchant_Screen`](#load_merchant_screen), [`Load_New_Item_Screen`](#load_new_item_screen) and 10 more.
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00), [`Load_Diplomacy_Screen`](#load_diplomacy_screen) and 25 more.
 
 ## S22610.ASM
 
@@ -7408,7 +7408,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Run_Settings_Screen(void)`  
   WIZARDS.EXE 0x9FE90, MAGIC.EXE 0x2F880  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
-  Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516).
+  Called by [`FUN_EBF00`](#fun_ebf00), [`Run_Load_Screen`](#run_load_screen).
 - <a id="draw_settings_screen"></a>**`Draw_Settings_Screen`**: Draws the settings screen: each option's on or off mark and name, the group headings, and the OK button, drawn pressed while it is held.  
   `void far Draw_Settings_Screen(void)`  
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
@@ -10331,7 +10331,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Load_Screen`](#run_load_screen), [`Run_Main_Menu`](#run_main_menu), [`Run_New_Game_Screens`](#run_new_game_screens), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="load_main_menu_and_portraits"></a>**`Load_Main_Menu_And_Portraits`**: Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.  
   `void far Load_Main_Menu_And_Portraits(void)`  
   MAGIC.EXE 0x5F2A  
@@ -10376,17 +10376,17 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `void far Start_Game_From_Save(register int slot)`  
   MAGIC.EXE 0x304CF  
   Calls [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Load_Game`](#load_game), [`Run_Game_Program`](#run_game_program), [`Save_Game`](#save_game), [`Shutdown_Sound_Drivers`](#shutdown_sound_drivers), [`Stop_Music`](#stop_music).  
-  Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`Run_New_Game_Screens`](#run_new_game_screens).
-- <a id="fun_m30516"></a>**`FUN_M30516`**: (no description yet)  
-  `void far FUN_M30516(void)`  
+  Called by [`FUN_M05E3F`](#fun_m05e3f), [`Run_Load_Screen`](#run_load_screen), [`Run_New_Game_Screens`](#run_new_game_screens).
+- <a id="run_load_screen"></a>**`Run_Load_Screen`**: Runs MAGIC.EXE's load-game screen, from the main menu: lists the saves SAVE1-8.GAM; Load starts the chosen one in WIZARDS.EXE, Settings opens the settings screen and comes back here by way of the main menu, Quit or Esc goes back to the main menu.  
+  `void far Run_Load_Screen(void)`  
   MAGIC.EXE 0x30516  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Load_Screen`](#draw_load_screen), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Find_File`](#find_file) and 14 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
-- <a id="draw_load_screen"></a>**`Draw_Load_Screen`**: Draws the load-game screen (FUN_M30516's redraw routine): the save slots with their names, the chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen), the greyed OK and Save buttons, and the copyright line.  
+- <a id="draw_load_screen"></a>**`Draw_Load_Screen`**: Draws the load-game screen (Run_Load_Screen's redraw routine): the save slots with their names, the chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen), the greyed OK and Save buttons, and the copyright line.  
   `void far Draw_Load_Screen(void)`  
   MAGIC.EXE 0x308FC  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M30516`](#fun_m30516).
+  Called by [`Run_Load_Screen`](#run_load_screen).
 - <a id="choose_new_game_options"></a>**`Choose_New_Game_Options`**: The new-game options screen: the player sets difficulty, opponents, land size and magic, which MAGIC.SET keeps.  
   `int far Choose_New_Game_Options(void)`  
   MAGIC.EXE 0x30B4E  
@@ -10497,7 +10497,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `void far Set_Load_Screen_Help(void)`  
   MAGIC.EXE 0x35D28  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M30516`](#fun_m30516).
+  Called by [`Run_Load_Screen`](#run_load_screen).
 - <a id="set_new_game_screen_help"></a>**`Set_New_Game_Screen_Help`**: Sets the new-game options screen's help: its 6 regions from HLPENTRY.LBX entry 29.  
   `void far Set_New_Game_Screen_Help(void)`  
   MAGIC.EXE 0x35D5B  

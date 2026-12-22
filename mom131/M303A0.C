@@ -158,18 +158,21 @@ void far Start_Game_From_Save(register int slot)
     Run_Game_Program(wizards_exe_name, wizards_exe_name + 12, wizards_exe_name + 12, wizards_exe_name + 11);
 }
 
-void far FUN_M30516(void)
+/* Runs MAGIC.EXE's load-game screen, from the main menu: lists the saves SAVE1-8.GAM; Load starts the
+   chosen one in WIZARDS.EXE, Settings opens the settings screen and comes back here by way of the main
+   menu, Quit or Esc goes back to the main menu. */
+void far Run_Load_Screen(void)
 {
     int j;
     int x;
     int y;
-    int esc;
+    int escape_hotkey;
     int input;
     int faded;
-    int fields[8];
-    char name[16];
-    char num[16];
-    char buf[20];
+    int slot_controls[8]; /* click area of each save slot 0-7, -1000 for an empty one */
+    char file_name[16];
+    char slot_digits[16];
+    char found_file[20];
     register int i;
     register int done;
 
@@ -185,7 +188,7 @@ void far FUN_M30516(void)
     fade_in_pending = 0;
     done = 0;
     faded = 0;
-    if (settings_screen_state != 3) {
+    if (settings_screen_state != 3) { /* not back from the settings screen: fade out and in */
         fade_in_pending = 1;
         Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -198,17 +201,17 @@ void far FUN_M30516(void)
     y = 0xAB;
     Set_Mouse_Regions(1, new_game_mouse_region);
     Clear_Controls();
-    esc = Add_Hotkey("\x1b");
+    escape_hotkey = Add_Hotkey("\x1b");
     quit_control = Add_Click_Area(x, y, x + 0x27, y + 13, "\x1b", -1);
     load_control = Add_Click_Area(x + 0x28, y, x + 0x4E, y + 13, "L", -1);
     new_game_ok_control = -1000;
     num_saved_games = 0;
     for (i = 1; i < 9; i++) {
-        strcpy(name, "SAVE");
-        itoa(i, num, 10);
-        strcat(name, num);
-        strcat(name, ".GAM");
-        if (Find_File(name, buf)) {
+        strcpy(file_name, "SAVE");
+        itoa(i, slot_digits, 10);
+        strcat(file_name, slot_digits);
+        strcat(file_name, ".GAM");
+        if (Find_File(file_name, found_file)) {
             saved_game_slots[num_saved_games] = i - 1;
             num_saved_games++;
         } else {
@@ -216,9 +219,9 @@ void far FUN_M30516(void)
         }
     }
     for (i = 0; i < 8; i++)
-        fields[i] = -1000;
+        slot_controls[i] = -1000;
     for (i = 0; i < num_saved_games; i++)
-        fields[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, wizards_exe_name + 11, -1);
+        slot_controls[saved_game_slots[i]] = Add_Click_Area(x, saved_game_slots[i] * 15 + 0x2F, x + 0xDC, saved_game_slots[i] * 15 + 0x38, wizards_exe_name + 11, -1);
     load_screen_settings_control = Add_Click_Area(0xAC, y, 0xE5, y + 13, wizards_exe_name + 11, -1);
     last_selection = -1;
     done = 0;
@@ -228,14 +231,14 @@ void far FUN_M30516(void)
         input = Get_Input();
         Mark_Time();
         for (i = 0; i < 8; i++) {
-            if (fields[i] == input) {
+            if (slot_controls[i] == input) {
                 for (j = 0; j < num_saved_games; j++) {
                     if (saved_game_slots[j] == i)
                         last_selection = i;
                 }
             }
         }
-        if (input == quit_control || input == esc) {
+        if (input == quit_control || input == escape_hotkey) {
             done = 1;
             Play_Warning_Sound();
         }
@@ -247,7 +250,7 @@ void far FUN_M30516(void)
         if (input == load_screen_settings_control) {
             Clear_Help_Regions();
             Run_Settings_Screen();
-            pending_menu_choice = 1;
+            pending_menu_choice = 1; /* the main menu opens this screen again */
             done = 1;
         }
         if (done == 0) {
@@ -266,7 +269,7 @@ void far FUN_M30516(void)
 }
 
 /*
- * Draws the load-game screen (FUN_M30516's redraw routine): the save slots with their names, the
+ * Draws the load-game screen (Run_Load_Screen's redraw routine): the save slots with their names, the
  * chosen one marked, the Quit, Settings and Load buttons (Load greyed until a slot is chosen),
  * the greyed OK and Save buttons, and the copyright line.
  */
