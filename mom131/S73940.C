@@ -1,7 +1,7 @@
 /* FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, encounters or full stacks.
    Find_Enemy_City_At finds the city at a square that a given player does not own.
    Find_City_On_Square finds the city at a square.
-   FUN_73FE8 finds the minimum field among listed units, with an early override for special units.
+   Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left.
    Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so.
    Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does.
    FUN_7433F displays the reasons troops cannot enter the city.
@@ -193,27 +193,29 @@ int far Find_City_On_Square(int x, int y, int plane)
     return city;
 }
 
-int far FUN_73FE8(int * p1, int p2)
+/* Sets group_moves to, and returns, the Moves (in half moves) the num_units units have left, as
+   Selected_Units_Moves does: the lowest of theirs, or the first transport ship's or Wind Walking unit's; 0 if none. */
+int far Listed_Units_Moves(int *units, int num_units)
 {
-    register int result = 1000;
+    register int moves = 1000;
     int i;
     register int unit;
-    for (i = 0; i < p2; i++) {
-        unit = p1[i];
-        if (unit_list[unit].moves < result)
-            result = unit_list[unit].moves;
+    for (i = 0; i < num_units; i++) {
+        unit = units[i];
+        if (unit_list[unit].moves < moves)
+            moves = unit_list[unit].moves;
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) {
-            result = unit_list[unit].moves;
+            moves = unit_list[unit].moves;
             break;
         }
         if (Unit_Has_Wind_Walking(unit) == 1) {
-            result = unit_list[unit].moves;
+            moves = unit_list[unit].moves;
             break;
         }
     }
-    if (result == 1000)
-        result = 0;
-    group_moves = result;
+    if (moves == 1000)
+        moves = 0;
+    group_moves = moves;
     return group_moves;
 }
 

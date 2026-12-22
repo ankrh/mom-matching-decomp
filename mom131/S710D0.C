@@ -59,7 +59,7 @@ int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plan
     forced = 0;
     Stop_Group_Blink();
     Reset_Map_Draw();
-    cnt = FUN_73FE8(units, count);
+    cnt = Listed_Units_Moves(units, count);
     if (cnt < 1) {
 fail:
         Start_Group_Blink();

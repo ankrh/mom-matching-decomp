@@ -487,7 +487,7 @@ void far FUN_06DC3(void);
 void far FUN_73940(int, signed char *, signed char *, int, signed char *, int, int *, int *, int *, int *, int *, int);
 int far Find_Enemy_City_At(int, int, int, int);
 int far Find_City_On_Square(int, int, int);
-int far FUN_73FE8(int *, int);
+int far Listed_Units_Moves(int *, int);
 int far Spell_Ward_Bars_Group(int, int *, int *);
 int far Find_Barring_Spell_Wards(int, int *, int *, int *, int *);
 void far FUN_7433F(void);
