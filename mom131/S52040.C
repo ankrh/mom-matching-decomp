@@ -145,7 +145,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 selected = wizard_records[unit_list[unit_view_unit].owner].heroes[unit_list[unit_view_unit].hero_idx].items[i];
                 if (selected != -1) {
                     Clear_Help_Regions();
-                    FUN_616D0(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
+                    Show_Item_Popup(selected, unit_view_x + 0x10, unit_view_y + 0x74 + (i + 1) * 17);
                     Disable_Redraw_Routine();
                     Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
                     Set_Input_Delay(2);

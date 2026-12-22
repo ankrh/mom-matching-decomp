@@ -1,8 +1,5 @@
 /*
    The item popup: an item's picture glowing in its realm's colours, its name and its powers.
-   FUN_616D0 displays the selected record's panel until the escape key is pressed.
-   FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed.
-   Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
  */
 #include "MOM.H"
 int item_glow_step;	/* 0-7, column of realm_glow_colors */
@@ -11,13 +8,15 @@ int item_popup_y;
 int item_popup_x;
 int item_popup_item;	/* item_list index */
 int item_popup_picture;	/* picture buffer the popup is drawn into */
-void far FUN_616D0(int p1, int p2, int p3)
+/* Shows the popup of item (an item_list index), growing out of the clicked item at (x, y), until a
+   click anywhere or Esc closes it; from the hero items screen and the unit view. */
+void far Show_Item_Popup(int item, int x, int y)
 {
-    int input, key;
+    int input, close_area;
     int done;
-    item_popup_item = p1;
-    item_popup_x = p2;
-    item_popup_y = p3;
+    item_popup_item = item;
+    item_popup_x = x;
+    item_popup_y = y;
     Set_Redraw_Routine(Draw_Growing_Item_Popup, 1);
     Save_Back_Page_To_Page_3();
     item_popup_picture = Allocate_Next_Space_Block(screen_space, 0x4B0);
@@ -27,9 +26,9 @@ void far FUN_616D0(int p1, int p2, int p3)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        close_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = Get_Input();
-        if (input == key) {
+        if (input == close_area) {
             Play_Click_Sound();
             done = -1;
         }
@@ -43,7 +42,7 @@ void far FUN_616D0(int p1, int p2, int p3)
     Clear_Controls();
 }
 
-/* Redraw routine of FUN_616D0: draws item_popup_item's popup, advances its glow and draws it at the
+/* Redraw routine of Show_Item_Popup: draws item_popup_item's popup, advances its glow and draws it at the
    next step of its growth out of (item_popup_x, item_popup_y). */
 void far Draw_Growing_Item_Popup(void)
 {
@@ -103,9 +102,12 @@ void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)
     }
 }
 
-void far FUN_619C5(void)
+/* Shows the popup of pending_item, the new item (treasure, gift, purchase or newly made) about to be
+   placed on the hero items screen, at (50, 50) until a click anywhere or Esc closes it; then sets
+   the mouse pointer for a held item. */
+void far Show_Pending_Item_Popup(void)
 {
-    int input, key;
+    int input, close_area;
     int done;
     Save_Back_Page_To_Page_2();
     Load_Picture_Base_Palette(hero_items_background_picture);
@@ -118,9 +120,9 @@ void far FUN_619C5(void)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+        close_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         input = Get_Input();
-        if (input == key)
+        if (input == close_area)
             done = -1;
         if (!done) {
             Draw_Pending_Item_Popup();
@@ -131,7 +133,7 @@ void far FUN_619C5(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
-/* Redraw routine of FUN_619C5: draws the popup of pending_item, the found item waiting to be
+/* Redraw routine of Show_Pending_Item_Popup: draws the popup of pending_item, the found item waiting to be
    placed, at (50, 50) and advances its glow. */
 void far Draw_Pending_Item_Popup(void)
 {

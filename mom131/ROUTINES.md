@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1961 of 2221 routines are named, 2183 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1963 of 2221 routines are named, 2184 described.
 
 ## Files
 
@@ -74,7 +74,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5EC80.C`](#s5ec80c): 3 routines, 3 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 3 named
-- [`S616D0.C`](#s616d0c): 7 routines, 5 named
+- [`S616D0.C`](#s616d0c): 7 routines, 7 named
 - [`S61F20.C`](#s61f20c): 14 routines, 8 named
 - [`S63790.C`](#s63790c): 19 routines, 11 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_616D0`](#fun_616d0), [`FUN_6B110`](#fun_6b110), [`FUN_6FA80`](#fun_6fa80) and 15 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_6FA80`](#fun_6fa80), [`FUN_83F12`](#fun_83f12) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_619C5`](#fun_619c5), [`FUN_62084`](#fun_62084), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen) and 2 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_600E7`](#fun_600e7), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_619C5`](#fun_619c5), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -1905,7 +1905,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
-  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_616D0`](#fun_616d0), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view).
+  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Item_Popup`](#show_item_popup).
 - <a id="restore_back_page_from_page_3"></a>**`Restore_Back_Page_From_Page_3`**: Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_3(void)`  
   WIZARDS.EXE 0x129E3, MAGIC.EXE 0x10F25, ITEMMAKE.EXE 0x1750B  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_619C5`](#fun_619c5), [`FUN_62F3C`](#fun_62f3c), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen) and 8 more.
+  Called by [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_62F3C`](#fun_62f3c), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_8D364`](#fun_8d364), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -4880,7 +4880,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_578b0"></a>**`FUN_578B0`**: int held_item; item_list index, -1 none  
   `void far FUN_578B0(void)`  
   WIZARDS.EXE 0x578B0  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input) and 17 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Input`](#get_input), [`Hero_Items_Add_Controls`](#hero_items_add_controls), [`Hero_Items_Allocate_And_Load`](#hero_items_allocate_and_load) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items).
 - <a id="hero_items_redraw"></a>**`Hero_Items_Redraw`**: The hero item screen's redraw routine (Set_Redraw_Routine): draws the screen by Hero_Items_Draw.  
   `void far Hero_Items_Redraw(void)`  
@@ -5120,33 +5120,33 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
 
 ## S616D0.C
 
-The item popup: an item's picture glowing in its realm's colours, its name and its powers. FUN_616D0 displays the selected record's panel until the escape key is pressed. FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed. Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
+The item popup: an item's picture glowing in its realm's colours, its name and its powers.
 
-- <a id="fun_616d0"></a>**`FUN_616D0`**: int item_popup_picture; picture buffer the popup is drawn into  
-  `void far FUN_616D0(int p1, int p2, int p3)`  
+- <a id="show_item_popup"></a>**`Show_Item_Popup`**: Shows the popup of item (an item_list index), growing out of the clicked item at (x, y), until a click anywhere or Esc closes it; from the hero items screen and the unit view.  
+  `void far Show_Item_Popup(int item, int x, int y)`  
   WIZARDS.EXE 0x616D0  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Reset_Picture_Grow`](#reset_picture_grow), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page) and 1 more.  
   Called by [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0).
-- <a id="draw_growing_item_popup"></a>**`Draw_Growing_Item_Popup`**: Redraw routine of FUN_616D0: draws item_popup_item's popup, advances its glow and draws it at the next step of its growth out of (item_popup_x, item_popup_y).  
+- <a id="draw_growing_item_popup"></a>**`Draw_Growing_Item_Popup`**: Redraw routine of Show_Item_Popup: draws item_popup_item's popup, advances its glow and draws it at the next step of its growth out of (item_popup_x, item_popup_y).  
   `void far Draw_Growing_Item_Popup(void)`  
   WIZARDS.EXE 0x6179D  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Step_Picture_Grow`](#step_picture_grow).  
-  Called by [`FUN_616D0`](#fun_616d0).
+  Called by [`Show_Item_Popup`](#show_item_popup).
 - <a id="draw_item_popup"></a>**`Draw_Item_Popup`**: Draws item_list item item's popup into popup_bitmap: its glowing picture (Draw_Glowing_Item, drawn in icon_bitmap), its name and up to five powers from List_Item_Popup_Powers, set closer when five.  
   `void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)`  
   WIZARDS.EXE 0x617FC  
   Calls [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup).
-- <a id="fun_619c5"></a>**`FUN_619C5`**: (no description yet)  
-  `void far FUN_619C5(void)`  
+- <a id="show_pending_item_popup"></a>**`Show_Pending_Item_Popup`**: Shows the popup of pending_item, the new item (treasure, gift, purchase or newly made) about to be placed on the hero items screen, at (50, 50) until a click anywhere or Esc closes it; then sets the mouse pointer for a held item.  
+  `void far Show_Pending_Item_Popup(void)`  
   WIZARDS.EXE 0x619C5  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Get_Input`](#get_input), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Redraw_Routine`](#set_redraw_routine) and 2 more.  
   Called by [`FUN_578B0`](#fun_578b0).
-- <a id="draw_pending_item_popup"></a>**`Draw_Pending_Item_Popup`**: Redraw routine of FUN_619C5: draws the popup of pending_item, the found item waiting to be placed, at (50, 50) and advances its glow.  
+- <a id="draw_pending_item_popup"></a>**`Draw_Pending_Item_Popup`**: Redraw routine of Show_Pending_Item_Popup: draws the popup of pending_item, the found item waiting to be placed, at (50, 50) and advances its glow.  
   `void far Draw_Pending_Item_Popup(void)`  
   WIZARDS.EXE 0x61A99  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_619C5`](#fun_619c5).
+  Called by [`Show_Pending_Item_Popup`](#show_pending_item_popup).
 - <a id="draw_glowing_item"></a>**`Draw_Glowing_Item`**: Draws item_list item item's picture into the 19x19 bitmap and, if it has an item power, outlines it in the glow of the realm of the first power found (realm_glow_colors, frame item_glow_step).  
   `void far Draw_Glowing_Item(int item, unsigned bitmap)`  
   WIZARDS.EXE 0x61AD4  
@@ -9038,7 +9038,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="reset_picture_grow"></a>**`Reset_Picture_Grow`**: Restarts Step_Picture_Grow's growth of a picture from its point: the next call draws step 1.  
   `void far Reset_Picture_Grow(void)`  
   WIZARDS.EXE 0xD209B, MAGIC.EXE 0x4352B, ITEMMAKE.EXE 0xC0D6; also in `M40790.C`  
-  Called by [`FUN_616D0`](#fun_616d0).
+  Called by [`Show_Item_Popup`](#show_item_popup).
 - <a id="save_screen_space_to_emm"></a>**`Save_Screen_Space_To_EMM`**: Saves the 64K of screen_space to the VGA file's EMM pages, in two 32K halves, so a box can load its pictures there; Restore_Screen_Space_From_EMM puts it back.  
   `void far Save_Screen_Space_To_EMM(void)`  
   WIZARDS.EXE 0xD20A6, MAGIC.EXE 0x43536, ITEMMAKE.EXE 0xC0E1; also in `M40790.C`  

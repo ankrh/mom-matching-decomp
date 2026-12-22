@@ -42,7 +42,7 @@ void far FUN_578B0(void)
             next_pending_item++;
             if (next_pending_item == num_pending_items) has_pending_items = 0;
             Hero_Items_Redraw();
-            FUN_619C5();
+            Show_Pending_Item_Popup();
             held_item = pending_item;
             held_item_source = 6;
             if (found_items_at_square == 1) held_item_source = 7;
@@ -93,7 +93,7 @@ void far FUN_578B0(void)
                     y = hero_items_y + i / 2 * 47 + 28;
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                     pic = Allocate_First_Space_Block(screen_space, 1);
-                    FUN_616D0(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
+                    Show_Item_Popup(wizard_records[0].heroes[i].items[j], x + 8, y + 8);
                     if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                     Set_Redraw_Routine(Hero_Items_Redraw, 1);
                     Hero_Items_Allocate_And_Load();
@@ -109,7 +109,7 @@ void far FUN_578B0(void)
                 Clear_Help_Regions();
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 pic = Allocate_First_Space_Block(screen_space, 1);
-                FUN_616D0(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
+                Show_Item_Popup(wizard_records[0].vault_items[i], hero_items_x + i * 21 + 59, hero_items_y + 179);
                 if (held_item != -1) Set_Mouse_Regions(1, &standard_mouse_regions[1]);
                 Set_Redraw_Routine(Hero_Items_Redraw, 1);
                 Hero_Items_Allocate_And_Load();
