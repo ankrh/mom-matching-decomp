@@ -1264,7 +1264,7 @@
   "Activate_Next_Battle_Unit": {"WIZARDS.EXE": "0x7A80A"},
   "Activate_Nearest_Battle_Unit": {"WIZARDS.EXE": "0x7A8C7"},
   "Show_Combat_Cast_Warning": {"WIZARDS.EXE": "0x7AAAE"},
-  "FUN_7AAD8": {"WIZARDS.EXE": "0x7AAD8"},
+  "Move_Confused_Unit_Randomly": {"WIZARDS.EXE": "0x7AAD8"},
   "Allocate_Combat_Tables_And_Icons": {"WIZARDS.EXE": "0x7AB77"},
   "Allocate_Combat_Near_Buffers": {"WIZARDS.EXE": "0x7AF70"},
   "FUN_7AFEE": {"WIZARDS.EXE": "0x7AFEE"},

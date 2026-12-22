@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2036 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2037 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 9 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
-- [`S799B0.C`](#s799b0c): 14 routines, 12 named
+- [`S799B0.C`](#s799b0c): 14 routines, 13 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 2 named
@@ -5593,7 +5593,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `int far Move_Battle_Unit(int unit, int x, int y)`  
   WIZARDS.EXE 0x6CC78  
   Calls [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Find_Combat_Path`](#find_combat_path), [`Get_Battle_Unit_Move_Sound`](#get_battle_unit_move_sound), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging), [`Load_Combat_Move_Costs`](#load_combat_move_costs), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Show_Back_Page`](#show_back_page).  
-  Called by [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack), [`FUN_7AAD8`](#fun_7aad8).
+  Called by [`Battle_Unit_Move_Or_Attack`](#battle_unit_move_or_attack), [`Move_Confused_Unit_Randomly`](#move_confused_unit_randomly).
 - <a id="set_active_battle_unit"></a>**`Set_Active_Battle_Unit`**: Makes battle unit `unit` the active battle unit; the old one stops moving.  
   `void far Set_Active_Battle_Unit(int unit)`  
   WIZARDS.EXE 0x6D18C  
@@ -6195,8 +6195,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AAAE  
   Calls [`Clear_Controls`](#clear_controls), [`Show_Alt_Warning`](#show_alt_warning).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee).
-- <a id="fun_7aad8"></a>**`FUN_7AAD8`**: Tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit there with Move_Battle_Unit, then sets its f_54 to 4 and its f_07 to 0.  
-  `void far FUN_7AAD8(int unitArg)`  
+- <a id="move_confused_unit_randomly"></a>**`Move_Confused_Unit_Randomly`**: Moves a battle unit under Confusion's random-move effect to a random square it can reach (up to 600 tries at combat_grid), then ends its turn.  
+  `void far Move_Confused_Unit_Randomly(int unit_arg)`  
   WIZARDS.EXE 0x7AAD8  
   Calls [`Move_Battle_Unit`](#move_battle_unit), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6B110`](#fun_6b110).

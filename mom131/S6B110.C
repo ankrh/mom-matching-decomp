@@ -270,7 +270,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
             }
             if (battle_units[active_battle_unit].confusion == 1 && battle_units[active_battle_unit].moves > 0) {
-                FUN_7AAD8(active_battle_unit);
+                Move_Confused_Unit_Randomly(active_battle_unit);
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
                 key = -1;

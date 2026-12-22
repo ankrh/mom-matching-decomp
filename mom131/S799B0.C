@@ -679,33 +679,31 @@ void far Show_Combat_Cast_Warning(int reason)
     }
 }
 
-/*
- * Tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit there
- * with Move_Battle_Unit, then sets its f_54 to 4 and its f_07 to 0.
- */
-void far FUN_7AAD8(int unitArg)
+/* Moves a battle unit under Confusion's random-move effect to a random square it can reach
+   (up to 600 tries at combat_grid), then ends its turn. */
+void far Move_Confused_Unit_Randomly(int unit_arg)
 {
-    int foundX;
-    int foundY;
+    int target_x;
+    int target_y;
     int y;
     int x;
     int found;
     register int unit;
     register int i;
 
-    unit = unitArg;
+    unit = unit_arg;    /* a register copy: a register parameter compiles differently */
     found = 0;
     for (i = 0; i < 600 && found == 0; i++) {
-        x = Roll_Die(0x15) - 1;
-        y = Roll_Die(0x16) - 1;
+        x = Roll_Die(21) - 1;
+        y = Roll_Die(22) - 1;
         if (combat_grid[y][x] == -1) {
-            foundX = x;
-            foundY = y;
+            target_x = x;
+            target_y = y;
             found = 1;
         }
     }
     if (found == 1) {
-        Move_Battle_Unit(unit, foundX, foundY);
+        Move_Battle_Unit(unit, target_x, target_y);
     }
     battle_units[unit].action = 4;
     battle_units[unit].moves = 0;
