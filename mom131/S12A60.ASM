@@ -2,8 +2,8 @@
 ; Picture drawing without clipping: one frame of a picture, whole, onto the off-screen page of
 ; the unchained 256-colour screen, column by column, one VGA plane per column. FUN_13913
 ; (S13120.C) calls these to draw an animation's next frame: Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame for a
-; picture in conventional memory, FUN_12D5C (with FUN_12F46 and FUN_12F1F) for one in expanded
-; memory, read through the EMS page frame. Draw_Unclipped_Remap_Frame and FUN_12F46 also draw colours E8h-FFh as
+; picture in conventional memory, Draw_Unclipped_EMM_Frame (with Draw_Unclipped_EMM_Remap_Frame and Advance_Unclipped_EMM_Pages) for one in expanded
+; memory, read through the EMS page frame. Draw_Unclipped_Remap_Frame and Draw_Unclipped_EMM_Remap_Frame also draw colours E8h-FFh as
 ; remaps of the pixels beneath (shadows, tints). S16440.ASM and S16970.ASM hold the clipping
 ; versions of the same loops.
 ;
@@ -46,7 +46,7 @@ _DATA   ENDS
 
 S12A60_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S12A60_TEXT, DS:DGROUP
-        PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _FUN_12D5C, _FUN_12F1F, _FUN_12F46
+        PUBLIC  _Draw_Unclipped_Frame, _Draw_Unclipped_Remap_Frame, _Draw_Unclipped_EMM_Frame, _Advance_Unclipped_EMM_Pages, _Draw_Unclipped_EMM_Remap_Frame
 
 ; Stack slots of Draw_Unclipped_Frame and Draw_Unclipped_Remap_Frame, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
@@ -550,7 +550,7 @@ L12D48:
         jmp     near ptr L12C16
         db      1Fh, 7, 5Fh, 5Eh, 5Dh, 0CBh     ; unreachable: pop ds, es, di, si, bp; retf
 
-; Variables in the code segment, which FUN_12D5C, FUN_12F1F and FUN_12F46 use while DS points
+; Variables in the code segment, which Draw_Unclipped_EMM_Frame, Advance_Unclipped_EMM_Pages and Draw_Unclipped_EMM_Remap_Frame use while DS points
 ; at the EMS page frame
 L12D56 LABEL BYTE
         db      0, 0                            ; EMS: logical page in physical page 0
@@ -564,27 +564,27 @@ cs_ems_page     EQU     <word ptr cs:L12D56>
 cs_ems_handle   EQU     <word ptr cs:L12D58>
 cs_pic_width    EQU     <word ptr cs:L12D5A>
 
-; Stack slots of FUN_12D5C and FUN_12F46, after their push bp; mov bp, sp
+; Stack slots of Draw_Unclipped_EMM_Frame and Draw_Unclipped_EMM_Remap_Frame, after their push bp; mov bp, sp
 ; (pic_x at [bp+6] and pic_y at [bp+8] as above)
 ems_header      EQU     <word ptr [bp+0Ah]>     ; segment of the picture's header in conventional
-                                                ; memory (FUN_12F46: passed, never read)
-ems_frame       EQU     <word ptr [bp+0Ch]>     ; FUN_12D5C only: number of the frame to draw
+                                                ; memory (Draw_Unclipped_EMM_Remap_Frame: passed, never read)
+ems_frame       EQU     <word ptr [bp+0Ch]>     ; Draw_Unclipped_EMM_Frame only: number of the frame to draw
 
-; void far FUN_12D5C(int x, int y, unsigned header, int frame)
+; void far Draw_Unclipped_EMM_Frame(int x, int y, unsigned header, int frame)
 ;
 ; Draws frame frame ([bp+0Ch]) of a picture in EMS, whose header in conventional memory is at
 ; segment header ([bp+0Ah]), whole, at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg. Maps the picture's first pages to read its frame table, then maps the frame's
 ; first two pages into physical pages 0 and 1 and draws as Draw_Unclipped_Frame does, moving the mapping on
-; by three pages (FUN_12F1F) whenever a column starts past the third; a picture with remap
-; colours goes to FUN_12F46 instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
+; by three pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the third; a picture with remap
+; colours goes to Draw_Unclipped_EMM_Remap_Frame instead. Physical pages 2 and 3 keep the picture's pages 2 and 3
 ; from the first mapping, which are the frame's own only when it starts in the picture's first
 ; page. FUN_13913 calls it for pictures whose header has an EMS handle.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the frame's pages mapped in the page frame, the sequencer's
 ; index at SC_MAP_MASK and the map mask at the last column's plane.
-_FUN_12D5C PROC FAR
+_Draw_Unclipped_EMM_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -684,13 +684,13 @@ L12DD1:
         inc     bx
         int     INT_EMS
 
-        ; Remap colours: FUN_12F46 draws it, from DS:SI, with x, y and header
+        ; Remap colours: Draw_Unclipped_EMM_Remap_Frame draws it, from DS:SI, with x, y and header
         cmp     di, 0
         je      L12E1B
         push    ems_header
         push    pic_y
         push    pic_x
-        call    far ptr _FUN_12F46
+        call    far ptr _Draw_Unclipped_EMM_Remap_Frame
         add     sp, 6
         pop     ds
         pop     es
@@ -737,7 +737,7 @@ L12E57:
         push    di
         cmp     si, 3 * EMS_PAGE_SIZE
         jb      L12E61
-        call    _FUN_12F1F
+        call    _Advance_Unclipped_EMM_Pages
 
         ; Enable writes to this column's plane only
 L12E61:
@@ -873,18 +873,18 @@ L12F19:
         pop     si
         pop     bp
         ret
-_FUN_12D5C ENDP
+_Draw_Unclipped_EMM_Frame ENDP
 
-; FUN_12F1F (near, no arguments)
+; void near Advance_Unclipped_EMM_Pages(void), with SI the offset in the page frame
 ;
-; Moves the EMS mapping of FUN_12D5C and FUN_12F46 on by three pages, for a column that starts
+; Moves the EMS mapping of Draw_Unclipped_EMM_Frame and Draw_Unclipped_EMM_Remap_Frame on by three pages, for a column that starts
 ; past the third page of the page frame: maps logical pages cs_ems_page + 3 to + 6 of handle
 ; cs_ems_handle into physical pages 0 to 3, records the new first page in cs_ems_page, and moves
 ; SI, the offset in the page frame (C000h or more), back by three pages.
 ;
 ; Returns SI less C000h. Changes CX, DX, SI, cs_ems_page and the flags; keeps AX (the plane in
 ; AH, through CX) and BX (the columns left); EMM_Map_Four_Pages_Multiple saves the rest.
-_FUN_12F1F PROC NEAR
+_Advance_Unclipped_EMM_Pages PROC NEAR
         push    bx
         mov     cx, ax
 
@@ -905,22 +905,22 @@ _FUN_12F1F PROC NEAR
         mov     ax, cx
         pop     bx
         ret
-_FUN_12F1F ENDP
+_Advance_Unclipped_EMM_Pages ENDP
 
-; void far FUN_12F46(int x, int y, unsigned header)
+; void far Draw_Unclipped_EMM_Remap_Frame(int x, int y, unsigned header)
 ;
-; Draws a whole frame whose first column is at DS:SI, which FUN_12D5C has mapped into the EMS
+; Draws a whole frame whose first column is at DS:SI, which Draw_Unclipped_EMM_Frame has mapped into the EMS
 ; page frame, as Draw_Unclipped_Remap_Frame does: at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, cs_pic_width columns, a colour PIC_REMAP (E8h) or more recolouring the pixel
 ; already on the page through colour-remap table (colour - E8h) at segment remap_tables_seg + 16 * that
-; number. Moves the mapping on by three pages (FUN_12F1F) whenever a column starts past the
-; third. header ([bp+0Ah]) is not read. FUN_12D5C calls it for pictures with remap colours.
+; number. Moves the mapping on by three pages (Advance_Unclipped_EMM_Pages) whenever a column starts past the
+; third. header ([bp+0Ah]) is not read. Draw_Unclipped_EMM_Frame calls it for pictures with remap colours.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS and the flags; its caller FUN_12D5C
+; Returns nothing. Changes AX, BX, CX, DX, SI, DI, ES, DS and the flags; its caller Draw_Unclipped_EMM_Frame
 ; saves and restores SI, DI, ES and DS. Expects the direction flag clear. Leaves the
 ; sequencer's index at SC_MAP_MASK, the graphics controller's at GC_READ_MAP, and both
 ; registers at the last column's plane.
-_FUN_12F46 PROC FAR
+_Draw_Unclipped_EMM_Remap_Frame PROC FAR
         push    bp
         mov     bp, sp
 
@@ -964,7 +964,7 @@ L12F8D:
         push    di
         cmp     si, 3 * EMS_PAGE_SIZE
         jb      L12F97
-        call    _FUN_12F1F
+        call    _Advance_Unclipped_EMM_Pages
 
         ; Read from this column's plane, for the remap colours
 L12F97:
@@ -1214,7 +1214,7 @@ L13125:
         jns     L130EC
         jmp     near ptr L12FFB
         db      5Dh, 0CBh                       ; unreachable: pop bp; retf
-_FUN_12F46 ENDP
+_Draw_Unclipped_EMM_Remap_Frame ENDP
 
 S12A60_TEXT ENDS
         END

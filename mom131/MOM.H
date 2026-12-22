@@ -2477,7 +2477,7 @@ int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
 void far FUN_1373B(int, int, int, int, int, int);
 void far Draw_Unclipped_Frame(int, int, int, unsigned, unsigned);
 void far Draw_Unclipped_Remap_Frame(int, int, int, unsigned, unsigned);
-void far FUN_12D5C(int, int, int, int);
+void far Draw_Unclipped_EMM_Frame(int, int, unsigned, int);
 void far FUN_137D9(int, int, int, int, int, int, int);
 int far Read_Key(void);
 extern char g_012A[];
