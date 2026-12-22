@@ -5,13 +5,13 @@
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.
    FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
-   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls City_Attack_Spell_Relations on the noted units; returns ok.
+   FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls City_Attack_Spell_Relations on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
-   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or FUN_ED6A5 rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores map_view_x/map_view_y/map_plane; returns ok.
+   FUN_A8017: spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a FUN_13DBE-long, at least 12, animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores map_view_x/map_view_y/map_plane; returns ok.
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or FUN_6D9A2 visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
-   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls FUN_EC810 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
+   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls Remove_Corruption on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(screen_space).
    Set_Hero_Item_Slots: sets a hero's three item slots from its unit type's slot kind.
    Remove_Holy_Weapon_Enchantments: Holy Arms: removes the Holy Weapon enchantment from every unit of the player.
@@ -311,9 +311,9 @@ int far FUN_A70B8(int player)
         while (done == 0 && ok == 1) {
             ok = FUN_50200(4, &x, &y, &p, &vx, &vy, "Change Terrain");
             if (ok == 1) {
-                if (FUN_EDA5A(x, y, p) || FUN_ED62B(x, y, p) || FUN_ED95D(x, y, p) ||
-                    Square_Is_Volcano(x, y, p) || FUN_ED8B7(x, y, p) || FUN_ED904(x, y, p) ||
-                    FUN_EDA0F(x, y, p)) {
+                if (Square_Is_Grasslands(x, y, p) || Square_Is_Forest(x, y, p) || Square_Is_Desert(x, y, p) ||
+                    Square_Is_Volcano(x, y, p) || Square_Is_Hills(x, y, p) || Square_Is_Mountain(x, y, p) ||
+                    Square_Is_Swamp(x, y, p)) {
                     tile = square_terrain[p][y][x] % 0x2FA;
                     if (tile == 0xAA || tile == 0xA8 || tile == 0xA9) {
                         FUN_08C3F("message", 0, message_buffer, 0x22, 1, 0x96);
@@ -358,16 +358,16 @@ int far FUN_A70B8(int player)
             for (i = 0; i < frames; i++) {
                 Mark_Time();
                 if (i == 8) {
-                    if (FUN_EDA5A(x, y, p)) {
+                    if (Square_Is_Grasslands(x, y, p)) {
                         FUN_C4786(x, y, p);
-                    } else if (FUN_EDA0F(x, y, p) || FUN_ED62B(x, y, p) ||
-                               FUN_ED95D(x, y, p) || FUN_ED8B7(x, y, p)) {
+                    } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
+                               Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
                         FUN_C46FA(x, y, p);
                     }
                     if (Square_Is_Volcano(x, y, p)) {
                         FUN_C489E(x, y, p);
                         Count_Volcanoes();
-                    } else if (FUN_ED904(x, y, p)) {
+                    } else if (Square_Is_Mountain(x, y, p)) {
                         FUN_C4918(x, y, p);
                     }
                 }
@@ -382,16 +382,16 @@ int far FUN_A70B8(int player)
             FUN_B16B3();
             FUN_07CF0(screen_space);
         } else {
-            if (FUN_EDA5A(x, y, p)) {
+            if (Square_Is_Grasslands(x, y, p)) {
                 FUN_C4786(x, y, p);
-            } else if (FUN_EDA0F(x, y, p) || FUN_ED62B(x, y, p) ||
-                       FUN_ED95D(x, y, p) || FUN_ED8B7(x, y, p)) {
+            } else if (Square_Is_Swamp(x, y, p) || Square_Is_Forest(x, y, p) ||
+                       Square_Is_Desert(x, y, p) || Square_Is_Hills(x, y, p)) {
                 FUN_C46FA(x, y, p);
             }
             if (Square_Is_Volcano(x, y, p)) {
                 FUN_C489E(x, y, p);
                 Count_Volcanoes();
-            } else if (FUN_ED904(x, y, p)) {
+            } else if (Square_Is_Mountain(x, y, p)) {
                 FUN_C4918(x, y, p);
             }
         }
@@ -430,22 +430,22 @@ int far FUN_A7607(int player)
             done = 1;
             ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Raise Volcano");
             if (ok == 1) {
-                if (FUN_ED6A5(x, y, p)) {
+                if (Square_Is_Sailable(x, y, p)) {
                     done = 0;
                     FUN_08C3F("message", 0, message_buffer, 0x24, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
-                if (FUN_ED904(x, y, p)) {
+                if (Square_Is_Mountain(x, y, p)) {
                     done = 0;
                     FUN_08C3F("message", 0, message_buffer, 0x25, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
-                if (FUN_ED8B7(x, y, p)) {
+                if (Square_Is_Hills(x, y, p)) {
                     done = 0;
                     FUN_08C3F("message", 0, message_buffer, 0x26, 1, 0x96);
                     FUN_CF636(message_buffer);
                 }
-                if (FUN_ECC94(x, y, p)) {
+                if (Square_Is_River(x, y, p)) {
                     done = 0;
                     FUN_08C3F("message", 0, message_buffer, 0x56, 1, 0x96);
                     FUN_CF636(message_buffer);
@@ -628,7 +628,7 @@ int far FUN_A8017(int player)
                 } else if (square_flags[p][y][x] & 0x20) {
                     FUN_08C3F("message", 0, message_buffer, 0x2A, 1, 0x96);
                     FUN_CF636(message_buffer);
-                } else if (FUN_ED6A5(x, y, p)) {
+                } else if (Square_Is_Sailable(x, y, p)) {
                     FUN_08C3F("message", 0, message_buffer, 0x2B, 1, 0x96);
                     FUN_CF636(message_buffer);
                 } else {
@@ -940,7 +940,7 @@ void far FUN_A8CC9(int n)
         for (y = city_list[n].y - 2; y <= city_list[n].y + 2; y++) {
             if (y < 0 || y > 40) continue;
             if (Square_Has_Corruption(wx, y, p)) {
-                FUN_EC810(wx, y, p);
+                Remove_Corruption(wx, y, p);
             }
         }
     }

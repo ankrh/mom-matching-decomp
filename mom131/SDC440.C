@@ -35,7 +35,7 @@
    for Wall of Stone, and returns 1; returns 0 if there is none.
    AI_Find_Transmute_Square: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore
    by the most valuable city, for Transmute, stores its x, y and plane and returns 1; else 0.
-   FUN_DFF6C: as AI_Find_Transmute_Square, but takes squares for which FUN_ED95D or FUN_EDA0F returns 1.
+   FUN_DFF6C: as AI_Find_Transmute_Square, but takes squares for which Square_Is_Desert or Square_Is_Swamp returns 1.
    AI_Find_Flying_Fortress_City: for Flying Fortress, stores in *city the player's fortress city and returns 1 if that city
    already has Flying Fortress (a quirk of the code), else returns 0.
    AI_Find_Earth_Gate_City: as AI_Find_Wall_Of_Stone_City, but takes the player's cities without Earth Gate.
@@ -86,12 +86,12 @@
    last index (a quirk of the code), and returns 1; else 0.
    FUN_E3016: of the city_list records not owned by owner or 5, with ai_city_enemy_value[i] above the best so far and
    Far_Test_Bit(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
-   Square_Is_Land and fail Square_Is_Volcano/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
+   Square_Is_Land and fail Square_Is_Volcano/EDAF6 (and, unless mode is 0x55, Square_Is_Mountain/ED8B7/ECC94/EC85C); stores
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
    FUN_E3269: as FUN_E3016 with no mode, testing Far_Test_Bit before ai_city_enemy_value[i] and always requiring the
-   square to fail FUN_ED8B7/ED904/EC85C (not FUN_ECC94).
+   square to fail Square_Is_Hills/ED904/EC85C (not Square_Is_River).
    FUN_E34A0: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
-   the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else Wrapped_Square_Is_Ocean_Or_Shore returns 0
+   the one with the highest f_04 that Square_Is_Sailable (f_03 bit 1) returns 1 for, else Wrapped_Square_Is_Ocean_Or_Shore returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
    (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and
@@ -1518,7 +1518,7 @@ int far FUN_DFF6C(int owner, int *outX, int *outY, int *outPlane)
                     x += 60;
                 if (x >= 60)
                     x -= 60;
-                if ((FUN_ED95D(x, y, plane) == 1 || FUN_EDA0F(x, y, plane) == 1)
+                if ((Square_Is_Desert(x, y, plane) == 1 || Square_Is_Swamp(x, y, plane) == 1)
                     && ai_city_own_value[i] > max) {
                     best = i;
                     max = ai_city_own_value[i];
@@ -2779,8 +2779,8 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0
                 && (mode == 0x55
-                    || (FUN_ED904(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
-                        && FUN_ECC94(x, y, plane) == 0 && FUN_EC85C(x, y, plane) == 0))) {
+                    || (Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
+                        && Square_Is_River(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0))) {
                 found = i;
                 max = ai_city_enemy_value[i];
                 best_x = x;
@@ -2839,8 +2839,8 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
             y = dy + city_list[i].y;
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
-                && Square_Has_Corruption(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
-                && FUN_ED904(x, y, plane) == 0 && FUN_EC85C(x, y, plane) == 0) {
+                && Square_Has_Corruption(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
+                && Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0) {
                 found = i;
                 max = ai_city_enemy_value[i];
                 best_x = x;
@@ -2881,7 +2881,7 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
         if (val <= max)
             continue;
         if (ai_own_groups[i].flags & 1) {
-            if (FUN_ED6A5(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 1) {
+            if (Square_Is_Sailable(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 1) {
                 best = i;
                 max = val;
             }

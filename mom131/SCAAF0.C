@@ -16,7 +16,7 @@
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at Segment_To_Far_Pointer of fixed offsets from the base emm_page_frame.
  * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with FUN_0AD61.
- * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which FUN_ED5AE(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
  */
 #include "MOM.H"
 int g_6F60 = 0;
@@ -838,7 +838,7 @@ void far FUN_CD965(void)
                 found = 0;
                 for (dx = -1; dx < 2 && found == 0; dx++) {
                     for (dy = -1; dy < 2 && found == 0; dy++) {
-                        if (FUN_ED5AE(x + dx, y + dy, plane) == 1) {
+                        if (Square_Is_Sea(x + dx, y + dy, plane) == 1) {
                             found = 1;
                         }
                     }

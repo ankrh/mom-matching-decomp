@@ -211,29 +211,29 @@ void far FUN_6FE21(void)
                 special = FUN_7090B(x, y, map_plane);
             if (special == 0)
                 special = FUN_70B11(x, y, map_plane);
-            if (FUN_ED62B(x, y, map_plane) == 1)
+            if (Square_Is_Forest(x, y, map_plane) == 1)
                 FUN_703E4(2, special);
             else if (Square_Is_Volcano(x, y, map_plane) == 1)
                 FUN_703E4(13, special);
-            else if (FUN_ED904(x, y, map_plane) == 1)
+            else if (Square_Is_Mountain(x, y, map_plane) == 1)
                 FUN_703E4(3, special);
-            else if (FUN_ED8B7(x, y, map_plane) == 1)
+            else if (Square_Is_Hills(x, y, map_plane) == 1)
                 FUN_703E4(10, special);
-            else if (FUN_ED95D(x, y, map_plane) == 1)
+            else if (Square_Is_Desert(x, y, map_plane) == 1)
                 FUN_703E4(4, special);
-            else if (FUN_EDA0F(x, y, map_plane) == 1)
+            else if (Square_Is_Swamp(x, y, map_plane) == 1)
                 FUN_703E4(5, special);
-            else if (FUN_EDA5A(x, y, map_plane) == 1)
+            else if (Square_Is_Grasslands(x, y, map_plane) == 1)
                 FUN_703E4(1, special);
-            else if (FUN_ED9BC(x, y, map_plane) == 1)
+            else if (Square_Is_Tundra(x, y, map_plane) == 1)
                 FUN_703E4(6, special);
-            else if (FUN_ECC94(x, y, map_plane) == 1) {
+            else if (Square_Is_River(x, y, map_plane) == 1) {
                 if (FUN_70EA3(x, y, map_plane) == 1)
                     FUN_703E4(8, special);
                 else
                     FUN_703E4(12, special);
-            } else if (FUN_ED6A5(x, y, map_plane) == 1) {
-                if (FUN_ED71B(x, y, map_plane) == 1)
+            } else if (Square_Is_Sailable(x, y, map_plane) == 1) {
+                if (Square_Is_Ocean(x, y, map_plane) == 1)
                     FUN_703E4(0, special);
                 else
                     FUN_703E4(7, special);

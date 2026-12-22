@@ -194,7 +194,7 @@ int far FUN_74727(int player_idx)
                     battle_units[i].status = 2;
             }
         }
-        if (FUN_ED6A5(combat_x, combat_y, combat_plane) == 1) {
+        if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
             total = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity > 0)
@@ -350,7 +350,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             return 0;
     }
     placed = 0;
-    if (FUN_ED6A5(a, b, c) == 1) {
+    if (Square_Is_Sailable(a, b, c) == 1) {
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {

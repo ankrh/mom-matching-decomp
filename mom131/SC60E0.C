@@ -19,14 +19,14 @@
    *            randomly places 3x3/3x2/2x3/2x2 lots by building_data[k].f_30 size, scatters 2/-3/-4 cells,
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
-   *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
-   *            Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
+   *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes Square_Is_River or
+   *            Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by Square_Is_Mountain/ED8B7 around the cell.
    * Add_City_View_Areas: adds the three clickable areas of a building drawn at (x, y) to city_view_areas, its
    *            name label centred over them.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
    *            generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
-   *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
+   *            flags f_43[], overlays by flags and Square_Is_Mountain/ED8B7 around its map cell, and the
    *            city_house_pictures picture of its race_types kind, between Set_Window and Reset_Window.
    * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
@@ -1097,14 +1097,14 @@ void far FUN_C8765(int player, int extra)
         }
     }
 
-    if (FUN_ED62B(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
+    if (Square_Is_Forest(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
         || race_types[city_list[player].race].house_type == 1) {
         count1 = FUN_0FFA8(20) + 80;
     } else {
         count1 = FUN_0FFA8(8) + FUN_0FFA8(8) + 5;
     }
-    if (FUN_ED904(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
-        || FUN_ED8B7(city_list[player].x, city_list[player].y, city_list[player].plane) == 1) {
+    if (Square_Is_Mountain(city_list[player].x, city_list[player].y, city_list[player].plane) == 1
+        || Square_Is_Hills(city_list[player].x, city_list[player].y, city_list[player].plane) == 1) {
         count2 = FUN_0FFA8(10) + 20;
     } else {
         count2 = FUN_0FFA8(8) + FUN_0FFA8(8);
@@ -1232,11 +1232,11 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         FUN_13D2C(myrror_city_backdrop_picture, city_ground_frame);
         FUN_13913(x, y, myrror_city_backdrop_picture);
     }
-    if (FUN_ECC94(wx - 1, wy - 1, plane) == 1 || FUN_ECC94(wx - 1, wy, plane) == 1
-        || FUN_ECC94(wx - 1, wy + 1, plane) == 1 || FUN_ECC94(wx, wy - 1, plane) == 1
-        || FUN_ECC94(wx, wy, plane) == 1 || FUN_ECC94(wx, wy + 1, plane) == 1
-        || FUN_ECC94(wx + 1, wy - 1, plane) == 1 || FUN_ECC94(wx + 1, wy, plane) == 1
-        || FUN_ECC94(wx + 1, wy + 1, plane) == 1) {
+    if (Square_Is_River(wx - 1, wy - 1, plane) == 1 || Square_Is_River(wx - 1, wy, plane) == 1
+        || Square_Is_River(wx - 1, wy + 1, plane) == 1 || Square_Is_River(wx, wy - 1, plane) == 1
+        || Square_Is_River(wx, wy, plane) == 1 || Square_Is_River(wx, wy + 1, plane) == 1
+        || Square_Is_River(wx + 1, wy - 1, plane) == 1 || Square_Is_River(wx + 1, wy, plane) == 1
+        || Square_Is_River(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
             FUN_13D2C(arcanus_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_river_picture);
@@ -1267,8 +1267,8 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
         } else if (city_list[player].city_spells[0x44 - 0x43] != 0) {
             if (city_list[player].plane == 0) FUN_13913(x, y, arcanus_chaos_rift_picture);
             else FUN_13913(x, y, myrror_chaos_rift_picture);
-        } else if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
-            || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
+        } else if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
+            || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
                 FUN_13D92(arcanus_city_mountain_picture);
                 FUN_13913(x, y, arcanus_city_mountain_picture);
@@ -1276,8 +1276,8 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
                 FUN_13D92(myrror_city_mountain_picture);
                 FUN_13913(x, y, myrror_city_mountain_picture);
             }
-        } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
-            || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
+        } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
+            || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
             if (city_list[player].plane == 0) {
                 FUN_13D92(arcanus_city_hills_picture);
                 FUN_13913(x, y, arcanus_city_hills_picture);
@@ -1368,12 +1368,12 @@ void far FUN_CA4E5(int player, int x, int y)
         ((void (far *)(int, int, int, int))FUN_13A01)(x - 0x41, y, small_cursed_lands_picture, 0);
     }
     if (city_list[player].city_spells[0x4B - 0x43] == 0) {
-        if (FUN_ED904(wx - 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy - 1, plane) == 1
-            || FUN_ED904(wx + 1, wy - 1, plane) == 1 || FUN_ED904(wx, wy, plane) == 1) {
+        if (Square_Is_Mountain(wx - 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy - 1, plane) == 1
+            || Square_Is_Mountain(wx + 1, wy - 1, plane) == 1 || Square_Is_Mountain(wx, wy, plane) == 1) {
             FUN_13D2C(arcanus_city_mountain_picture, 0);
             FUN_13A01(x - 0x41, y, arcanus_city_mountain_picture);
-        } else if (FUN_ED8B7(wx - 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy - 1, plane) == 1
-            || FUN_ED8B7(wx + 1, wy - 1, plane) == 1 || FUN_ED8B7(wx, wy, plane) == 1) {
+        } else if (Square_Is_Hills(wx - 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy - 1, plane) == 1
+            || Square_Is_Hills(wx + 1, wy - 1, plane) == 1 || Square_Is_Hills(wx, wy, plane) == 1) {
             FUN_13D2C(arcanus_city_mountain_picture, 0);
             FUN_13A01(x - 0x41, y, arcanus_city_hills_picture);
         }

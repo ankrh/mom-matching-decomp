@@ -9,8 +9,8 @@
  * FUN_77DBA: searches nearby squares for one with available unit slots, returning the slot count and coordinates.
  * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and combat_x/combat_y) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
  * FUN_7813D: returns available unit slots at a square if its owner, occupancy and terrain permit the given unit to enter.
- * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to FUN_ED393(...) / total and f_1D, f_1E to the square's x, y.
- * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if FUN_ED6A5 holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
+ * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the square's x, y.
+ * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
@@ -194,7 +194,7 @@ int far FUN_77EB7(int x, int y, int plane, int owner)
     }
     allowed = 0;
     result = 0;
-    if (FUN_ED6A5(x, y, plane) == 1)
+    if (Square_Is_Sailable(x, y, plane) == 1)
         allowed = 0;
     else
         allowed = 1;
@@ -275,7 +275,7 @@ int far FUN_7813D(int x, int y, int plane, int owner, int unit)
     }
     allowed = 0;
     result = 0;
-    if (FUN_ED6A5(x, y, plane) == 1) {
+    if (Square_Is_Sailable(x, y, plane) == 1) {
         found = 0;
         if (Unit_Has_Wind_Walking(unit) == 1) {
             allowed = 1;
@@ -349,7 +349,7 @@ int far FUN_783B3(int unit)
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
             unit_list[units[i]].order = 3;
-            unit_list[units[i]].road_turns_left = FUN_ED393(path_x[0], path_y[0], plane);
+            unit_list[units[i]].road_turns_left = Road_Building_Turns(path_x[0], path_y[0], plane);
             unit_list[units[i]].road_turns_left = unit_list[units[i]].road_turns_left / total;
             unit_list[units[i]].road_from_x = x;
             unit_list[units[i]].road_from_y = y;
@@ -399,7 +399,7 @@ int far FUN_785E8(int x, int y, int plane)
         return 0;
     result = 0;
     unused = 0;
-    if (FUN_ED6A5(x, y, other_plane) == 1) {
+    if (Square_Is_Sailable(x, y, other_plane) == 1) {
         found = 0;
         for (i = 0; i < count; i++) {
             if (Unit_Has_Wind_Walking(units[i]) == 1) {

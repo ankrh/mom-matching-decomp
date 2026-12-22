@@ -330,7 +330,7 @@ int far FUN_5BEBE(int p1, int p2, int p3)
 {
     int distance;
     int i;
-    if (FUN_ED6A5(p1, p2, p3) == 1) return 1;
+    if (Square_Is_Sailable(p1, p2, p3) == 1) return 1;
     for (i = 0; i < 6; i++)
         if (tower_sites[i].x == p1 && tower_sites[i].y == p2) return 3;
     for (i = 0; i < 30; i++)

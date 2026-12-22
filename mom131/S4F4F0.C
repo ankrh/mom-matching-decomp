@@ -38,7 +38,7 @@ int far FUN_4F4F0(void)
     unit = cur_group_units[0].unit;
     road_start_x = unit_list[unit].x;
     road_start_y = unit_list[unit].y;
-    if (FUN_ED6A5(road_start_x, road_start_y, unit_list[unit].plane) == 1)
+    if (Square_Is_Sailable(road_start_x, road_start_y, unit_list[unit].plane) == 1)
         return 0;
     road_builder_unit = unit;
     for (i = 0; i < num_cur_group_units; i++) {
@@ -52,7 +52,7 @@ int far FUN_4F4F0(void)
             }
         }
     }
-    turns = FUN_ED393(road_start_x, road_start_y, map_plane);
+    turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
         turns = turns / road_construction_total;
         if (turns < 1)
@@ -260,14 +260,14 @@ int far FUN_4FD24(int x, int y)
     copy = lowest;
     status = 0;
     road_turns = 0;
-    turns = FUN_ED393(road_start_x, road_start_y, map_plane);
+    turns = Road_Building_Turns(road_start_x, road_start_y, map_plane);
     if (road_construction_total > 0) {
         turns = turns / road_construction_total;
         if (turns < 1) turns = 1;
     }
     road_turns = turns;
     for (i = 0; i < road_path_length; i++) {
-        turns = FUN_ED393(path_x[i], path_y[i], map_plane);
+        turns = Road_Building_Turns(path_x[i], path_y[i], map_plane);
         if (turns < 0) {
             road_path_length = i + 1;
             status = -1;
@@ -331,7 +331,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
     x0 = unit_list[units[0]].x;
     y0 = unit_list[units[0]].y;
     dist = Get_Wrapped_Line_Path(x0, y0, x, y, path_x, path_y, 60);
-    if (FUN_ED6A5(x0, y0, map_plane) == 1)
+    if (Square_Is_Sailable(x0, y0, map_plane) == 1)
         return 0;
     for (i = 0; i < count; i++) {
         unit = units[i];
@@ -339,7 +339,7 @@ int far FUN_4FF70(int count, int *units, int x, int y)
         unit_list[unit].dest_x = x;
         unit_list[unit].dest_y = y;
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
-            unit_list[unit].road_turns_left = FUN_ED393(unit_list[unit].x, unit_list[unit].y, map_plane);
+            unit_list[unit].road_turns_left = Road_Building_Turns(unit_list[unit].x, unit_list[unit].y, map_plane);
             if (road_construction_total > 0)
                 unit_list[unit].road_turns_left = unit_list[unit].road_turns_left / road_construction_total;
             if (unit_list[unit].road_turns_left < 1)

@@ -13,7 +13,7 @@
  * FUN_47E7A checks for a qualifying spirit and node, setting special_action when the node can be claimed or guarded.
  * FUN_47FD1 collects that list and passes it and its count to FUN_47FF7.
  * FUN_47FF7 has a listed unit with unit_types f_1E bit 0x400 take the magic_nodes node under the first unit (via Find_Node_At) unless its f_2E bit 0 is set: a node with no owner or the unit's owner is taken; one with a guardian (f_2E bit 1) is taken on a FUN_0FFA8(100) roll of 25 or less, clearing the guardian, else the player is told the spirit died; on taking, it sets owner f_03 and, for the spell_data[129] type, the guardian bit; then FUN_96984(unit, 1) removes the spirit (0 if nothing qualifies).
- * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via List_Owner_Units_At, calls FUN_EC810 and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
+ * FUN_481ED marks units in state 8 as 0x6F (or clears them, by unit_types f_1E bit 0x4000), sums f_09 over each marked unit's stack via List_Owner_Units_At, calls Remove_Corruption and resets the stack when the sum reaches 4, then restores remaining 0x6F marks to 8.
  * Any_Unit_Without_Standing_Order checks whether any unit of human_player has an order other than patrol, go to or purify.
  */
 #include "MOM.H"
@@ -518,7 +518,7 @@ int far FUN_47D06(int count, int *list)
     register int *p = list;
     register int i;
 
-    if (FUN_ED6A5(unit_list[*p].x, unit_list[*p].y, unit_list[*p].plane) == 1)
+    if (Square_Is_Sailable(unit_list[*p].x, unit_list[*p].y, unit_list[*p].plane) == 1)
         return 0;
     found = 0;
     for (i = 0; i < count && found == 0; i++) {
@@ -715,7 +715,7 @@ void far FUN_481ED(void)
         }
         if (sum < 4)
             continue;
-        FUN_EC810(unit_list[list[0]].x, unit_list[list[0]].y, unit_list[list[0]].plane);
+        Remove_Corruption(unit_list[list[0]].x, unit_list[list[0]].y, unit_list[list[0]].plane);
         for (j = 0; j < count; j++) {
             if (unit_list[list[j]].order == 8) {
                 unit_list[list[j]].dest_x = 0;

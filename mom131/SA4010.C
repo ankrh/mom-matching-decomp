@@ -12,7 +12,7 @@
    FUN_A471B: picks a city (FUN_50200 for player 0, else FUN_E0F89) for spell 0x77; if
    FUN_A4AEA allows it, shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
    FUN_A48A2: sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x
-   wrapping) that fail FUN_ED6A5, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
+   wrapping) that fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
    spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against Cost_Against_Dispel; each FUN_B16E5s.
@@ -226,7 +226,7 @@ int far FUN_A48A2(int c)
         for (j = city_list[c].y - 2; j <= city_list[c].y + 2; j++) {
             if (j < 0 || j > 40) continue;
             if (FUN_0FFA8(2) != 1) continue;
-            if (FUN_ED6A5(wx, j, city_list[c].plane) != 1)
+            if (Square_Is_Sailable(wx, j, city_list[c].plane) != 1)
                 square_flags[city_list[c].plane][j][wx] = square_flags[city_list[c].plane][j][wx] | 0x20;
         }
     }

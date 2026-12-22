@@ -109,7 +109,7 @@ fail:
             }
         }
         for (i = 0; i < n; i++) {
-            path_move_costs[i] = FUN_ED393(path_x[i], path_y[i], plane);
+            path_move_costs[i] = Road_Building_Turns(path_x[i], path_y[i], plane);
             if (div > 0)
                 path_move_costs[i] = path_move_costs[i] / div;
             if (path_move_costs[i] == 0)

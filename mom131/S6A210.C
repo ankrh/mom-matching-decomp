@@ -8,7 +8,7 @@
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * Toggle_Unit_Enchantment: turns a unit's enchantment on if off, off if on.
  * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
- * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
+ * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, Square_Is_Sailable and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct Battle_Unit far *p)
@@ -208,7 +208,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
     warn = 0;
     others = 0;
     if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
-        ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+        ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
@@ -293,7 +293,7 @@ void far FUN_6ABAE(int unit)
 
     doit = 0;
     unused = 0;
-    ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) ok = 0;
     if (ok == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, units);
@@ -345,7 +345,7 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
         return 0;
     doit = 0;
     if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) {
-        ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+        ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {

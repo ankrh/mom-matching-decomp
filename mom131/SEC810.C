@@ -1,53 +1,53 @@
-/*
- * FUN_EC810: clears bit 0x20 of tile (x, y) of plane p in square_flags.
- * FUN_EC85C: returns whether the tile's square_terrain value modulo 0x2FA is 0xA8, 0xA9 or 0xAA.
- * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
- * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
- * FUN_ECABC: returns a score based on the center tile and its neighboring tiles.
- * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
- * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
- * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
- * FUN_ECE30: returns a modified cost for tiles with square_terrain_specials low nibble 4.
- * FUN_ECEB4: returns a modified cost for tiles with square_terrain_specials low nibble 5.
- * FUN_ECF38: returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9.
- * FUN_ECFCD: returns a modified cost for tiles with square_terrain_specials low nibble 6.
- * FUN_ED03D: returns a modified cost for tiles with square_terrain_specials low nibble 7.
- * FUN_ED0AD: returns a modified cost for tiles with square_terrain_specials low nibble 8.
- * FUN_ED11D: returns a modified cost for tiles with square_terrain_specials low nibble 9.
- * FUN_ECC94: checks whether a wrapped tile's value modulo 0x2FA lies in one of three ranges.
- * FUN_ED18D: returns whether the tile's square_terrain_specials low nibble is 6.
- * FUN_ED1CC: returns whether the tile's square_terrain_specials low nibble is 7.
- * FUN_ED20B: returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.
- * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
- * FUN_ED393: classifies a tile by its square_flags flag and square_terrain value modulo 0x2FA.
- * FUN_ED4C4: returns a value determined by the tile's square_terrain value modulo 0x2FA.
- * FUN_ED5AE: checks the tile's square_terrain value modulo 0x2FA against ranges and exceptions.
- * FUN_ED62B: checks that the tile's square_explored value is nonzero and its square_terrain value matches one of four terrain values.
- * FUN_ED6A5: checks the tile's square_terrain value modulo 0x2FA against ranges and an exception.
- * FUN_ED71B: returns whether the tile's square_terrain value modulo 0x2FA is 0 or 0x259.
- * FUN_ED75E: checks the tile's square_terrain value modulo 0x2FA against ranges and exceptions.
- * FUN_ED7D9: returns a value determined by the tile's square_terrain value modulo 0x2FA.
- * FUN_ED8B7: checks whether the tile's square_terrain value modulo 0x2FA is 0xAB or in 0x113 through 0x123.
- * FUN_ED904: checks whether the tile's square_terrain value modulo 0x2FA is 0xA4, 0xAA, 0xB3 or in 0x103 through 0x112.
- * FUN_ED95D: checks whether the tile's square_terrain value modulo 0x2FA is 0xA5, 0xAE, 0xAF, 0xB0 or in 0x124 through 0x1C3.
- * FUN_ED9BC: checks whether the tile's square_terrain value modulo 0x2FA is 0xA7, 0xB5, 0xB6 or greater than 0x25A.
- * FUN_EDA0F: checks whether the tile's square_terrain value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
- * FUN_EDA5A: checks whether the tile's square_terrain value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
- * Square_Is_Volcano: returns whether the square shows a volcano: a Volcano or a Chaos Node (tiles 0xB3, 0xAA).
- * Square_Has_Corruption: returns whether the square has Corruption (square_flags bit 0x20).
- * FUN_EDB27: returns whether bit 0x40 is set for the square in square_flags.
- * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
- * Square_Is_Land: returns whether the square is land, not ocean or shore.
- * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
- * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
- */
+/* * FUN_EC8B1: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+   * FUN_EC9EA: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+   * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
+   * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
+   * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
+   * FUN_ECE30: returns a modified cost for tiles with square_terrain_specials low nibble 4.
+   * FUN_ECEB4: returns a modified cost for tiles with square_terrain_specials low nibble 5.
+   * FUN_ECF38: returns a modified cost for tiles with square_terrain_specials low nibble 6 through 9.
+   * FUN_ECFCD: returns a modified cost for tiles with square_terrain_specials low nibble 6.
+   * FUN_ED03D: returns a modified cost for tiles with square_terrain_specials low nibble 7.
+   * FUN_ED0AD: returns a modified cost for tiles with square_terrain_specials low nibble 8.
+   * FUN_ED11D: returns a modified cost for tiles with square_terrain_specials low nibble 9.
+   * FUN_ED20B: returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.
+   * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
+   * Square_Is_Volcano: returns whether the square shows a volcano: a Volcano or a Chaos Node (tiles 0xB3, 0xAA).
+   * Square_Has_Corruption: returns whether the square has Corruption (square_flags bit 0x20).
+   * FUN_EDB27: returns whether bit 0x40 is set for the square in square_flags.
+   * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
+   * Square_Is_Land: returns whether the square is land, not ocean or shore.
+   * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
+   * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
+   * Remove_Corruption: lifts Corruption from a square (square_flags bit 0x20).
+   * Square_Is_Node: returns whether the square is a Sorcery, Nature or Chaos node.
+   * Square_Gold_Bonus: returns a city square's gold bonus in percent: 20 on a river, 10 beside ocean or shore, 30 for both.
+   * Square_Is_River: returns whether the square (x wrapping) is a river.
+   * Square_Has_Mithril_Ore: returns whether the square's terrain special is Mithril Ore.
+   * Square_Has_Adamantium_Ore: returns whether the square's terrain special is Adamantium Ore.
+   * Road_Building_Turns: returns the turns a road takes to build on the square: 0 with a road, -1 on ocean or shore.
+   * FUN_ED4C4: returns a value by the square's terrain (0 to 12); unused.
+   * Square_Is_Sea: returns whether the square is ocean or shore but not a one-square lake.
+   * Square_Is_Forest: returns whether the square is explored and Forest or a Nature node.
+   * Square_Is_Sailable: returns whether the square is ocean or shore.
+   * Square_Is_Ocean: returns whether the square is open Ocean.
+   * FUN_ED75E: returns whether the square is ocean or one of some shore tiles, where computer players pick units up.
+   * Square_Building_Terrain: returns the building terrain requirement the square meets (101, 104, 110, 200 or 0).
+   * Square_Is_Hills: returns whether the square is Hills.
+   * Square_Is_Mountain: returns whether the square is Mountain, a Chaos node or a Volcano.
+   * Square_Is_Desert: returns whether the square is Desert.
+   * Square_Is_Tundra: returns whether the square is Tundra (but tile 0x25A).
+   * Square_Is_Swamp: returns whether the square is Swamp.
+   * Square_Is_Grasslands: returns whether the square is Grasslands or a Sorcery node. */
 #include "MOM.H"
-void far FUN_EC810(int x, int y, int p)
+/* Lifts Corruption from a square: clears its square_flags bit 0x20. */
+void far Remove_Corruption(int x, int y, int plane)
 {
-    square_flags[p][y][x] = square_flags[p][y][x] & 0xDF;
+    square_flags[plane][y][x] = square_flags[plane][y][x] & ~0x20;  /* not "&=": that compiles differently */
 }
 
-int far FUN_EC85C(int x, int y, int plane)
+/* Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0. */
+int far Square_Is_Node(int x, int y, int plane)
 {
     int unused = 0;
     register unsigned tile;
@@ -118,29 +118,31 @@ int far FUN_EC9EA(int p1, int p2, int p3, int p4)
     return cost;
 }
 
-int far FUN_ECABC(int p1, int p2, int p3)
+/* A city's gold bonus in percent from its square: 20 on a river, 10 beside ocean or shore, 30 for both.
+   The neighbours' x is not wrapped. */
+int far Square_Gold_Bonus(int x, int y, int plane)
 {
-    int result, center, adjacent;
-    register int y, x;
-    center = 0;
-    adjacent = 0;
-    for (y = -1; y < 2; y++) {
-        for (x = -1; x < 2; x++) {
-            if (y == 0 && x == 0) {
-                if (FUN_ECC94(p1, p2, p3) == 1)
-                    center = 1;
-            } else if (p2 + y >= 0 && p2 + y < 40) {
-                if (FUN_ED6A5(p1 + x, p2 + y, p3))
-                    adjacent = 1;
+    int bonus, on_river, by_water;
+    register int dy, dx;
+    on_river = 0;
+    by_water = 0;
+    for (dy = -1; dy < 2; dy++) {
+        for (dx = -1; dx < 2; dx++) {
+            if (dy == 0 && dx == 0) {
+                if (Square_Is_River(x, y, plane) == 1)
+                    on_river = 1;
+            } else if (y + dy >= 0 && y + dy < 40) {
+                if (Square_Is_Sailable(x + dx, y + dy, plane))
+                    by_water = 1;
             }
         }
     }
-    result = 0;
-    if (center == 1) {
-        if (adjacent == 1) result = 30;
-        else result = 20;
-    } else if (adjacent == 1) result = 10;
-    return result;
+    bonus = 0;
+    if (on_river == 1) {
+        if (by_water == 1) bonus = 30;
+        else bonus = 20;
+    } else if (by_water == 1) bonus = 10;
+    return bonus;
 }
 
 int far FUN_ECB6F(register int p1)
@@ -165,18 +167,20 @@ int far FUN_ECB6F(register int p1)
     return total;
 }
 
-int far FUN_ECC94(int p1, int p2, int p3)
+/* Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0;
+   x wraps, and a square off the top or bottom of the map is not. */
+int far Square_Is_River(int map_x, int map_y, int plane)
 {
     register int tile;
     register int y;
     register int x;
-    x = p1;
-    y = p2;
+    x = map_x;
+    y = map_y;
     if (x < 0) x += 60;
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = square_terrain[p3][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 0x1D8) return 0;
     if (tile > 0x1D3) return 1;
     if (tile > 0x102) return 0;
@@ -303,20 +307,22 @@ int far FUN_ED11D(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
-int far FUN_ED18D(int x, int y, int p)
+/* Returns 1 if the square's terrain special is Mithril Ore (6), else 0. */
+int far Square_Has_Mithril_Ore(int x, int y, int plane)
 {
-    int value;
-    value = square_terrain_specials[p][y][x] & 0xF;
-    if (value == 6)
+    int special;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    if (special == 6)
         return 1;
     return 0;
 }
 
-int far FUN_ED1CC(int x, int y, int p)
+/* Returns 1 if the square's terrain special is Adamantium Ore (7), else 0. */
+int far Square_Has_Adamantium_Ore(int x, int y, int plane)
 {
-    int value;
-    value = square_terrain_specials[p][y][x] & 0xF;
-    if (value == 7)
+    int special;
+    special = square_terrain_specials[plane][y][x] & 0xF;
+    if (special == 7)
         return 1;
     return 0;
 }
@@ -360,11 +366,13 @@ int far FUN_ED297(int arg)
     return result;
 }
 
-int far FUN_ED393(register int x, register int y, int p)
+/* Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8),
+   -1 on ocean or shore, where none can be built; else 2 to 8 by its terrain (Grasslands 3, Mountain 8). */
+int far Road_Building_Turns(register int x, register int y, int plane)
 {
     int tile;
-    if (square_flags[p][y][x] & 8) return 0;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    if (square_flags[plane][y][x] & 8) return 0;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 6;
     if (tile == 1) return 2;
     if (tile < 0xA2) return -1;
@@ -393,10 +401,12 @@ int far FUN_ED393(register int x, register int y, int p)
     }
 }
 
-int far FUN_ED4C4(int x, int y, int p)
+/* A value by the square's terrain: 0 for ocean, shore and Grasslands, 2 Desert and rivers, 4 Forest,
+   Swamp and Tundra, 6 Hills, 12 Mountain; no routine calls it. */
+int far FUN_ED4C4(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 4;
     if (tile == 1) return 0;
     if (tile < 0xA2) return 0;
@@ -424,10 +434,11 @@ int far FUN_ED4C4(int x, int y, int p)
     }
 }
 
-int far FUN_ED5AE(int x, int y, int p)
+/* Returns 1 if the square is ocean or shore other than tile 0x12, a lake with land on every side, else 0. */
+int far Square_Is_Sea(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile >= 0x1D9) return 1;
     if (tile >= 0x1D4) return 0;
@@ -440,19 +451,22 @@ int far FUN_ED5AE(int x, int y, int p)
     return 1;
 }
 
-int far FUN_ED62B(register int p1, register int p2, int p3)
+/* Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0. */
+int far Square_Is_Forest(register int x, register int y, int plane)
 {
     int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
-    if (square_explored[p3][p2][p1] == 0) return 0;
+    tile = square_terrain[plane][y][x] % 0x2FA;
+    if (square_explored[plane][y][x] == 0) return 0;
     if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8 || tile == 0xA9) return 1;
     return 0;
 }
 
-int far FUN_ED6A5(int p1, int p2, int p3)
+/* Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0;
+   it takes the same tiles as Square_Is_Ocean_Or_Shore. */
+int far Square_Is_Sailable(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile > 0x1D8) return 1;
     if (tile > 0x1D3) return 0;
@@ -464,19 +478,22 @@ int far FUN_ED6A5(int p1, int p2, int p3)
     return 1;
 }
 
-int far FUN_ED71B(int x, int y, int p)
+/* Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0. */
+int far Square_Is_Ocean(int x, int y, int plane)
 {
     register unsigned tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0 || tile == 0x259)
         return 1;
     return 0;
 }
 
-int far FUN_ED75E(int x, int y, int p)
+/* Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7),
+   else 0; the computer players look for such a square to pick units up by ship. */
+int far FUN_ED75E(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 1) return 0;
     if (tile == 0x12) return 0;
     if (tile < 0x32) return 1;
@@ -489,10 +506,12 @@ int far FUN_ED75E(int x, int y, int p)
     return 0;
 }
 
-int far FUN_ED7D9(int x, int y, int p)
+/* The terrain a building may require (building_1_or_terrain over 100) that the square gives: 101 Forest,
+   104 Grasslands or river, 110 ocean or shore, 200 Hills or Mountain; 0 for Desert, Swamp and Tundra. */
+int far Square_Building_Terrain(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile == 1) return 104;
     if (tile < 0xA2) return 110;
@@ -518,54 +537,61 @@ int far FUN_ED7D9(int x, int y, int p)
     return 0;
 }
 
-int far FUN_ED8B7(int p1, int p2, int p3)
+/* Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0. */
+int far Square_Is_Hills(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xAB) return 1;
     if (tile > 0x112 && tile < 0x124) return 1;
     return 0;
 }
 
-int far FUN_ED904(int p1, int p2, int p3)
+/* Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0. */
+int far Square_Is_Mountain(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA4 || tile == 0xAA || tile == 0xB3) return 1;
     if (tile > 0x102 && tile < 0x113) return 1;
     return 0;
 }
 
-int far FUN_ED95D(int p1, int p2, int p3)
+/* Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0. */
+int far Square_Is_Desert(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 0x123 && tile < 0x1C4) return 1;
     if (tile == 0xA5 || tile == 0xAE || tile == 0xAF || tile == 0xB0) return 1;
     return 0;
 }
 
-int far FUN_ED9BC(int p1, int p2, int p3)
+/* Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the
+   0x25A-0x2F9 run, 0x25A, is missed, as written. */
+int far Square_Is_Tundra(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA7 || tile == 0xB5 || tile == 0xB6) return 1;
     if (tile > 0x25A) return 1;
     return 0;
 }
 
-int far FUN_EDA0F(int p1, int p2, int p3)
+/* Returns 1 if the square is Swamp (0xA6, 0xB1, 0xB2), else 0. */
+int far Square_Is_Swamp(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA6 || tile == 0xB1 || tile == 0xB2) return 1;
     return 0;
 }
 
-int far FUN_EDA5A(int p1, int p2, int p3)
+/* Returns 1 if the square is Grasslands (0xA2, 0xAC, 0xAD, 0xB4) or a Sorcery node (0xA8), else 0. */
+int far Square_Is_Grasslands(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA2 || tile == 0xAC || tile == 0xAD || tile == 0xB4 || tile == 0xA8) return 1;
     return 0;
 }

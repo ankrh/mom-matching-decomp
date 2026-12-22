@@ -369,7 +369,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
             FUN_0CC63(unit_view_x + 0x4b, unit_view_y + 0x11, unit_types[type].name);
         } else {
             if (battle_unit->transport_capacity > 0 || (m == 1 &&
-                FUN_ED6A5(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
+                Square_Is_Sailable(unit_list[u].x, unit_list[u].y, unit_list[u].plane) == 1))
                 FUN_13913(xoff + unit_view_x + 6, unit_view_y + 0x12, unit_water_backdrop);
             else {
                 FUN_13D2C(unit_land_backdrop, 0);

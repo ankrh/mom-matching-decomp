@@ -402,7 +402,7 @@ int far FUN_45E34(int p1, int plane)
     unit = p1;
     result = -1;
     FUN_51540(buf);
-    if (FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
+    if (Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
         result = -2;
         if (buf[3] > 0 || buf[4] > 0 || buf[5] > 0)
             result = -1;

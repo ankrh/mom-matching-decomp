@@ -513,7 +513,7 @@ int far FUN_58E29(int slot, int item)
     if (unit == -1) return 1;
     ok = 0;
     unused = 0;
-    flag = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    flag = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
     if (flag == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);

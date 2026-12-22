@@ -1,9 +1,9 @@
 /* FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
    equal to the given value and Battle_Unit_Has_Ranged_Attack true, or 0 if there is none.
-   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if FUN_ED6A5, 1 if combat_target_type is 1
+   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if Square_Is_Sailable, 1 if combat_target_type is 1
    and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
    2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
-   FUN_9E979: if FUN_ED6A5(combat_x, combat_y, combat_plane) is 1 and no battle_units record of the owner has
+   FUN_9E979: if Square_Is_Sailable(combat_x, combat_y, combat_plane) is 1 and no battle_units record of the owner has
    flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
    sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
    clear, returning their count; else 0.
@@ -191,7 +191,7 @@ int far FUN_9E8C0(int x, int y, int plane, int flag)
     unsigned terrain;
 
     result = 0;
-    if (FUN_ED6A5(x, y, plane)) {
+    if (Square_Is_Sailable(x, y, plane)) {
         result = 6;
     }
     if (combat_target_type == 1) {
@@ -223,7 +223,7 @@ int far FUN_9E979(int owner)
     int count;
 
     count = 0;
-    if (FUN_ED6A5(combat_x, combat_y, combat_plane) == 1) {
+    if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == owner) {
                 if ((battle_units[i].abilities & 0x1000)

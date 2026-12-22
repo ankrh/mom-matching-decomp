@@ -512,7 +512,7 @@ int far FUN_42A30(int a, int b)
         for (i = 0; i < count && result == 0; i++) {
             x2 = xs[i];
             y2 = ys[i];
-            terrain = FUN_ED7D9(x2, y2, city_list[city].plane);
+            terrain = Square_Building_Terrain(x2, y2, city_list[city].plane);
             if (terrain == b) result = 1;
         }
     }

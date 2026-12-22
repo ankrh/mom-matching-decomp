@@ -17,21 +17,21 @@
    makes it with FUN_AC2B6 and sets its f_00 to -20; fails past the unit_count limit.
    FUN_AC84E: compares List_Square_Units's unit_list lists for side c and side 1 - c at (a, b): returns 2
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
-   FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
+   Square_Is_Sailable passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
    FUN_AC91B: flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
    (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
-   that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/Square_Has_Corruption.
+   that are not within 2 of a city_list entry of side a on that plane and pass Square_Is_Sailable/Square_Has_Corruption.
    FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
-   (10% chance) where FUN_ED95D/Square_Is_Volcano pass and FUN_EC810 (20%) where Square_Has_Corruption passes.
+   (10% chance) where Square_Is_Desert/Square_Is_Volcano pass and Remove_Corruption (20%) where Square_Has_Corruption passes.
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
-   FUN_ED6A5/Square_Is_Volcano/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
+   Square_Is_Sailable/Square_Is_Volcano/Square_Is_River, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
-   FUN_ED6A5 passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
+   Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
    FUN_0FFA8(250) <= f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
@@ -397,7 +397,7 @@ int far FUN_AC84E(register int a, int b, int c)
     other = 1 - c;
     List_Square_Units(a, b, c, &n1, list1);
     FUN_515F8(res, list1, n1);
-    if (FUN_ED6A5(a, b, other)) {
+    if (Square_Is_Sailable(a, b, other)) {
         r = 1;
         if (res[3] > 0 || res[4] > 0 || res[5] > 0)
             r = 0;
@@ -637,7 +637,7 @@ void far FUN_AD0C0(int arg)
                     && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
                     ok = 0;
             }
-            if (FUN_ED6A5(x, y, plane))
+            if (Square_Is_Sailable(x, y, plane))
                 ok = 0;
             if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
@@ -665,12 +665,12 @@ void far FUN_AD240(int a)
         for (y = city_list[a].y - 2; y <= city_list[a].y + 2; y++) {
             if (y < 0 || y >= 40)
                 continue;
-            if (FUN_ED95D(wx, y, plane) && FUN_0FFA8(100) <= 10)
+            if (Square_Is_Desert(wx, y, plane) && FUN_0FFA8(100) <= 10)
                 FUN_C46FA(wx, y, plane);
             if (Square_Is_Volcano(wx, y, plane) && FUN_0FFA8(100) <= 10)
                 FUN_C4918(wx, y, plane);
             if (Square_Has_Corruption(wx, y, plane) && FUN_0FFA8(100) <= 20)
-                FUN_EC810(wx, y, plane);
+                Remove_Corruption(wx, y, plane);
         }
     }
 }
@@ -697,11 +697,11 @@ void far FUN_AD395(int arg)
             x = FUN_0FFA8(60) - 1;
             y = FUN_0FFA8(40) - 1;
             plane = FUN_0FFA8(2) - 1;
-            if (FUN_ED6A5(x, y, plane))
+            if (Square_Is_Sailable(x, y, plane))
                 ok = 0;
             if (Square_Is_Volcano(x, y, plane))
                 ok = 0;
-            if (FUN_ECC94(x, y, plane))
+            if (Square_Is_River(x, y, plane))
                 ok = 0;
             t = square_terrain[plane][y][x] % 0x2FA;
             if (t == 0xAA || t == 0xA8 || t == 0xA9)
@@ -739,7 +739,7 @@ void far FUN_AD52E(int arg)
             if (r != 1)
                 continue;
             ok = 1;
-            if (FUN_ED6A5(x, y, z) == 0) {
+            if (Square_Is_Sailable(x, y, z) == 0) {
                 ok = 0;
                 FUN_08C3F("message", 0, message_buffer, 0x3A, 1, 0x96);
                 FUN_CF636(message_buffer);
