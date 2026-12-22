@@ -25,7 +25,7 @@ void far Allocate_Strategic_Combat_Tables(void)
  * Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their
  * strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee
  * rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4),
- * deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side
+ * deals hits to the winner's units by weighted pick, reports via Settle_Combat_Results and returns 1 if side
  * combat_attacker won.
  */
 int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)
@@ -435,7 +435,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     } else {
         last = 7;
     }
-    FUN_9BCE0(winner, arg5, arg6, last);
+    Settle_Combat_Results(winner, arg5, arg6, last);
     if (winner == combat_attacker) {
         return 1;
     } else {

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2147 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2149 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -115,7 +115,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
 - [`S98F60.C`](#s98f60c): 15 routines, 15 named
-- [`S9BCE0.C`](#s9bce0c): 7 routines, 5 named
+- [`S9BCE0.C`](#s9bce0c): 7 routines, 7 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
@@ -3612,17 +3612,17 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Change_City_Owner(int city, int new_owner)`  
   WIZARDS.EXE 0x3E4F9  
   Calls [`Defeat_Wizard`](#defeat_wizard), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_City_Economy`](#update_city_economy), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`Apply_Random_Events`](#apply_random_events), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
+  Called by [`Apply_Random_Events`](#apply_random_events), [`FUN_72D60`](#fun_72d60), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_9BCE0`](#fun_9bce0), [`Meteor_Storm_Strike`](#meteor_storm_strike).
+  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Raise_Volcano`](#cast_raise_volcano), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="remove_city"></a>**`Remove_City`**: Removes a city from the game, razed or emptied: its road goes, the later cities move down in city_list, and its production reports go with it.  
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
   Calls [`Far_Delete_Record`](#far_delete_record), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Remove_Road`](#remove_road), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_Cities`](#advance_cities), [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
+  Called by [`Add_Unit`](#add_unit), [`Advance_Cities`](#advance_cities), [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="draw_city_spell_columns"></a>**`Draw_City_Spell_Columns`**: Draws count city spells (city_spell_names indices, with their casters in owners, 10 for Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the cities screen's list for the selected city.  
   `void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)`  
   WIZARDS.EXE 0x3E8CB  
@@ -3740,7 +3740,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
-  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Sell_Building`](#sell_building), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
@@ -3935,7 +3935,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="find_fortress_city"></a>**`Find_Fortress_City`**: The city_list index of the city where wizard player's fortress stands; -1 if it has fallen, or for the neutral player (5).  
   `int far Find_Fortress_City(register int player)`  
   WIZARDS.EXE 0x451E0  
-  Called by [`Change_City_Owner`](#change_city_owner), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`Change_City_Owner`](#change_city_owner), [`FUN_72D60`](#fun_72d60), [`Roll_Random_Event`](#roll_random_event), [`Turn_City_Into_Ruins`](#turn_city_into_ruins).
 - <a id="find_summoning_circle_city"></a>**`Find_Summoning_Circle_City`**: The city_list index of the city where wizard player's summoning circle stands; -1 if none, or for the neutral player (5).  
   `int far Find_Summoning_Circle_City(register int player)`  
   WIZARDS.EXE 0x452A0  
@@ -5380,7 +5380,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Overland_Spell`](#cast_overland_spell), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Cast_Black_Wind`](#cast_black_wind), [`Cast_Overland_Spell`](#cast_overland_spell), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Computer_Wizard_Diplomacy`](#computer_wizard_diplomacy), [`Defeat_Wizard`](#defeat_wizard), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Exchange_Spells`](#exchange_spells), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Settle_Combat_Results`](#settle_combat_results) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
@@ -5940,7 +5940,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Resolve_Fleeing_Units(int winner)`  
   WIZARDS.EXE 0x74727  
   Calls [`Build_Flee_Losses_Message`](#build_flee_losses_message), [`Find_Lair_At`](#find_lair_at), [`Find_Owned_City_At`](#find_owned_city_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Roll_Die`](#roll_die), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_9BCE0`](#fun_9bce0).
+  Called by [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="find_owned_city_at"></a>**`Find_Owned_City_At`**: The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there.  
   `int far Find_Owned_City_At(int x, int y, int plane, int owner)`  
   WIZARDS.EXE 0x7510F  
@@ -6456,7 +6456,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B0F84`](#fun_b0f84), [`Remove_Unit`](#remove_unit), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`FUN_B0F84`](#fun_b0f84), [`Remove_Unit`](#remove_unit), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="ai_distribute_hero_items"></a>**`AI_Distribute_Hero_Items`**: Equips a computer wizard's heroes from num_items new items and all the items they already carry, highest unit type first; what no hero takes becomes mana at half its cost.  
   `void far AI_Distribute_Hero_Items(int player, int num_items, int *items)`  
   WIZARDS.EXE 0x7DB7D  
@@ -6480,10 +6480,10 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   WIZARDS.EXE 0x7E920  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_7E9E9`](#fun_7e9e9).
-- <a id="fun_7e9e9"></a>**`FUN_7E9E9`**: Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.  
+- <a id="fun_7e9e9"></a>**`FUN_7E9E9`**: Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via Settle_Combat_Results and returns 1 if side combat_attacke  
   `int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)`  
   WIZARDS.EXE 0x7E9E9  
-  Calls [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`FUN_9BCE0`](#fun_9bce0), [`Get_Combat_Terrain`](#get_combat_terrain), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating) and 7 more.  
+  Calls [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`Get_Combat_Terrain`](#get_combat_terrain), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Pick_By_Weight`](#pick_by_weight) and 7 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 - <a id="heal_battle_unit"></a>**`Heal_Battle_Unit`**: Heals a battle unit by amount (Healing, Mass Healing, Regeneration, Life Steal, Life Drain): it removes normal and undead-raising damage, never irreversible damage, and brings back fallen figures.  
   `void far Heal_Battle_Unit(int unit, int amount, int life_steal)`  
@@ -6837,7 +6837,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="battle_unit_hit_points"></a>**`Battle_Unit_Hit_Points`**: As Unit_Hit_Points for a battle unit, also counting its combat and item enchantments, Crusade (+1 level for a normal unit) and its extra hit points; adds those and the enchantments' to hit_points_bonus.  
   `int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8E850  
-  Called by [`Apply_Combat_Effects`](#apply_combat_effects), [`FUN_9BCE0`](#fun_9bce0).
+  Called by [`Apply_Combat_Effects`](#apply_combat_effects), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="load_battle_unit"></a>**`Load_Battle_Unit`**: Loads the battle unit for unit_list[unit_idx]: its unit type's stats, cleared combat state, its stats (Calculate_Battle_Unit_Stats), the figures its damage leaves, and the charges of its hero's first item.  
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
@@ -7125,7 +7125,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
   Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Cast_Word_Of_Recall`](#cast_word_of_recall), [`FUN_9BCE0`](#fun_9bce0), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Hero_Offer`](#show_hero_offer).
+  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Cast_Word_Of_Recall`](#cast_word_of_recall), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Hero_Offer`](#show_hero_offer).
 
 ## S97B30.C
 
@@ -7265,15 +7265,15 @@ The end of a turn, and recomputing the cities' economy and farmers.
 
 ## S9BCE0.C
 
-- <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows Show_Combat_Report and the message_buffer report texts.  
-  `void far FUN_9BCE0(int player, int count, int list, int heading)`  
+- <a id="settle_combat_results"></a>**`Settle_Combat_Results`**: Settles a combat won by winner (outcome is the combat report's heading): raises undead and zombies, captures, loots or razes the city, damages it, removes the dead units, putting their heroes' items in items (counted in num_items, at most 18), fixes the survivors' damage, gives experience and fame, and shows the human the combat report and the undead risen. num_items and items are an int * each, w  
+  `void far Settle_Combat_Results(int winner, int num_items, int items, int outcome)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Make_Room_In_Group`](#make_room_in_group), [`Remove_Unit`](#remove_unit) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Make_Room_In_Group`](#make_room_in_group), [`Remove_Unit`](#remove_unit), [`Resolve_Fleeing_Units`](#resolve_fleeing_units) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
   WIZARDS.EXE 0x9D535  
-  Called by [`FUN_9BCE0`](#fun_9bce0).
+  Called by [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="draw_combat_report"></a>**`Draw_Combat_Report`**: Draws the combat report scroll, cut to report_view_height and closed by its bottom picture, and its Draw_Combat_Report_Text text: Show_Combat_Report's redraw routine.  
   `void far Draw_Combat_Report(void)`  
   WIZARDS.EXE 0x9D6C2  
@@ -7283,7 +7283,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Show_Combat_Report(void)`  
   WIZARDS.EXE 0x9D71C  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Ask_Raze_City`](#ask_raze_city), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
+  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="draw_combat_report_text"></a>**`Draw_Combat_Report_Text`**: Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y.  
   `int far Draw_Combat_Report_Text(void)`  
   WIZARDS.EXE 0x9D9FC  
@@ -7293,12 +7293,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Get_City_Loot_Gold(int city)`  
   WIZARDS.EXE 0x9DF98  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
-- <a id="fun_9e087"></a>**`FUN_9E087`**: Returns 0x29A on a 1 in 2 roll, no free lair_sites record or Find_Fortress_City giving combat_target_idx; else sets f_34 4 on f_35 5 units and fills the record with their two top races (by unit_types f_0A).  
-  `int far FUN_9E087(void)`  
+  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
+- <a id="turn_city_into_ruins"></a>**`Turn_City_Into_Ruins`**: Monsters that took a city: half the time, unless it is its owner's fortress city or no lair record is free, they reduce it to Ruins and guard it, with the gold looted as its treasure.  
+  `int far Turn_City_Into_Ruins(void)`  
   WIZARDS.EXE 0x9E087  
   Calls [`Change_City_Owner`](#change_city_owner), [`Find_Fortress_City`](#find_fortress_city), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
+  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
 
 ## S9E4E0.C
 
@@ -7379,7 +7379,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner   
   `void far FUN_9F3E7(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
-  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Combat_Report`](#show_combat_report) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 - <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
   `int far Computer_Should_Flee_Combat(int player)`  
@@ -7390,12 +7390,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Computer_Should_Raze_City(int wizard, int city)`  
   WIZARDS.EXE 0x9F89B  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
+  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="ask_raze_city"></a>**`Ask_Raze_City`**: Asks the player whether to raze the city just conquered, showing the question in a box with Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).  
   `int far Ask_Raze_City(char *question)`  
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Show_Combat_Report`](#show_combat_report).
+  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report).
 - <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
   `void far Draw_Combat_Confirm_Box(void)`  
   WIZARDS.EXE 0x9FCBF  
@@ -8264,7 +8264,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Show_Raise_Undead_Screen(int unit_type)`  
   WIZARDS.EXE 0xB990D  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Get_Input`](#get_input), [`Load_Raise_Undead_Pictures`](#load_raise_undead_pictures), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_9BCE0`](#fun_9bce0).
+  Called by [`Settle_Combat_Results`](#settle_combat_results).
 
 ## SB9B60.C
 

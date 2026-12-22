@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (201)
+## Bugs (205)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -73,9 +73,13 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: as above, the wrong way round
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: attacker_total is never set when the target is a wall, so the Wall Crusher is shown hit by whatever the stack held, though it takes no damage
-- [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: unlike razing at FUN_9BCE0's prompt, fame is not kept from going below 0, so a human with almost no fame is left with negative fame
+- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: once Turn_City_Into_Ruins has removed the city, the city after it in city_list has taken its index, and a human's city there loses its production reports here
+- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reuses j, the population killed, so when the city had a production report the combat report gives the number of reports as the thousand inhabitants killed; the report moved into the removed one's place is not checked again
+- [`Settle_Combat_Results`](ROUTINES.md#settle_combat_results) in `S9BCE0.C`: reset for every battle unit, so the defender's anger at the attacker counts only the last battle unit in the list, not every unit it lost
+- [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: unlike razing at Settle_Combat_Results's prompt, fame is not kept from going below 0, so a human with almost no fame is left with negative fame
 - [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: reuses the poll counter i, so after razing the report's wait restarts at poll 37 of 400, whatever it had counted
-- [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: gold_looted still holds the city's loot that FUN_9BCE0 already paid, so razing here pays the human that loot a second time
+- [`Show_Combat_Report`](ROUTINES.md#show_combat_report) in `S9BCE0.C`: gold_looted still holds the city's loot that Settle_Combat_Results already paid, so razing here pays the human that loot a second time
+- [`Turn_City_Into_Ruins`](ROUTINES.md#turn_city_into_ruins) in `S9BCE0.C`: the later cities move down in city_list now, so the combat report then names the city after this one as "reduced to ruins" (unless this was the last)
 - [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
 - [`Add_Spell_Book`](ROUTINES.md#add_spell_book) in `SA2C70.C`: only exactly 10 books is skipped. For a wizard with 11 or more books of the realm (11 picks at creation, then a book from a lair) the row read lies past the table's end, on other stack values, so it may make spells learnable at random and count down whatever lies there.
 - [`Take_Fallen_Wizard_Spells`](ROUTINES.md#take_fallen_wizard_spells) in `SA2C70.C`: spell_name is a single uninitialized char, and its value, sign-extended, is taken as the near address to copy each spell's name to: the name lands in the first or last 128 bytes of the data segment, wherever that stack byte points, overwriting what lies there (possibly Borland's null-pointer check area, so "Null pointer assignment" on exit). The message reads it back from there.

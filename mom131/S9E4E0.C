@@ -574,7 +574,7 @@ void far FUN_9F3E7(int count, int *units)
             battle_units[i].unit_idx = units[i];
         }
         num_battle_units = count;
-        active_battle_unit = FUN_9E087();
+        active_battle_unit = Turn_City_Into_Ruins();
         for (i = 0; i < count; i++) {
             Remove_Unit(units[i], 0);
         }
