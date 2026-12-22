@@ -4,7 +4,7 @@ char *event_message_text;
 char *mineral_names[10] = {"", "n iron", " coal", " silver", " gold", " gem", " mithril", "n adamantium", " quork", " crysx"};
 /*
  * Shows event event_type (if it concerns player human_player or a wizard they have met): allocates
- * the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and
+ * the message buffers, builds the text with Build_Event_Message, plays its MUSIC track if music is on, and
  * draws the EVENTS picture with the message; returns 0 if skipped.
  */
 int far FUN_61010(void)
@@ -24,7 +24,7 @@ int far FUN_61010(void)
     Copy_Shown_Page_To_Back_Page();
     event_message_text = Near_Allocate_First(500);
     event_message_record = Near_Allocate_Next(500);
-    FUN_6118C();
+    Build_Event_Message();
     Clear_Controls();
     Set_Input_Delay(1);
     if (event_music == 1) {
@@ -52,21 +52,19 @@ int far FUN_61010(void)
 }
 
 /*
- * Loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into
- * event_message_record and expands its 0x80-0x94 codes (names from
- * city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into
- * event_message_text.
+ * Builds the random event's message in event_message_text from its EVENTMSG text, filling in
+ * the codes 0x80-0x94 with city names and sizes, the wizard, item or mineral name, and numbers.
  */
-void far FUN_6118C(void)
+void far Build_Event_Message(void)
 {
-    char num[30];
-    int rec;
+    char number[30];
+    int record;
     int out;
     int in;
 
     out = 0;
-    rec = (event_type - 1) * 7 + event_message_variant;
-    Load_LBX_Records_To_Buffer("EVENTMSG", 0, event_message_record, rec, 1, 200);
+    record = (event_type - 1) * 7 + event_message_variant;
+    Load_LBX_Records_To_Buffer("EVENTMSG", 0, event_message_record, record, 1, 200);
     for (in = 0; in < 200 && event_message_record[in] != 0; in++) {
         event_message_text[out] = event_message_record[in];
         switch ((unsigned char)event_message_text[out]) {
@@ -92,8 +90,8 @@ void far FUN_6118C(void)
             break;
         case 0x83:
             event_message_text[out] = 0;
-            itoa(event_value, num, 10);
-            strcat(event_message_text, num);
+            itoa(event_value, number, 10);
+            strcat(event_message_text, number);
             out = strlen(event_message_text);
             break;
         case 0x89:
@@ -108,8 +106,8 @@ void far FUN_6118C(void)
         case 0x8F:
             if (event_units_lost > 0) {
                 event_message_text[out] = 0;
-                itoa(event_units_lost, num, 10);
-                strcat(event_message_text, num);
+                itoa(event_units_lost, number, 10);
+                strcat(event_message_text, number);
                 out = strlen(event_message_text);
             } else {
                 event_message_text[out] = 0;
@@ -120,8 +118,8 @@ void far FUN_6118C(void)
         case 0x90:
             if (event_population_lost > 0) {
                 event_message_text[out] = 0;
-                itoa(event_population_lost, num, 10);
-                strcat(event_message_text, num);
+                itoa(event_population_lost, number, 10);
+                strcat(event_message_text, number);
                 strcat(event_message_text, " thousand");
                 out = strlen(event_message_text);
             } else {
@@ -133,8 +131,8 @@ void far FUN_6118C(void)
         case 0x91:
             if (event_buildings_destroyed > 0) {
                 event_message_text[out] = 0;
-                itoa(event_buildings_destroyed, num, 10);
-                strcat(event_message_text, num);
+                itoa(event_buildings_destroyed, number, 10);
+                strcat(event_message_text, number);
                 out = strlen(event_message_text);
             } else {
                 event_message_text[out] = 0;
@@ -169,13 +167,13 @@ void far FUN_6118C(void)
 }
 
 /*
- * Randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum
- * when requested.
+ * Picks the wizard a random event strikes, weighted by Astrologer power (magic power, spell
+ * research, army strength); a good event favours the weaker. Returns -1 if every weight is 0.
  */
-int far FUN_61475(int p1)
+int far Pick_Event_Wizard(int good_event)
 {
     int roll;
-    int index;
+    int wizard;
     int done;
     int weights[6];
     register int i;
@@ -185,56 +183,57 @@ int far FUN_61475(int p1)
         weights[i] = 0;
     for (i = 0; i < num_players; i++)
         weights[i] = wizard_records[i].astrologer_magic_power + wizard_records[i].astrologer_spell_research + wizard_records[i].astrologer_army_strength;
-    if (p1 == 1) {
+    if (good_event == 1) {
         for (i = 0; i < num_players; i++) {
             weights[i] = 600 - weights[i];
             if (weights[i] < 1)
                 weights[i] = 0;
         }
     }
+    /* halve the weights until they total at most 500 */
     done = 0;
     while (done == 0) {
         total = 0;
         for (i = 0; i < num_players; i++)
-            total = total + weights[i];
+            total = total + weights[i]; /* not +=, which compiles to different bytes */
         if (total > 500) {
             for (i = 0; i < num_players; i++)
-                weights[i] = weights[i] / 2;
+                weights[i] /= 2;
         } else
             done = 1;
     }
     if (total < 1)
         return -1;
     roll = Roll_Die(total) - 1;
-    index = 0;
-    while (roll >= 0 && index < num_players - 1) {
-        roll -= weights[index];
+    wizard = 0;
+    while (roll >= 0 && wizard < num_players - 1) {
+        roll -= weights[wizard];
         if (roll >= 0)
-            index++;
+            wizard++;
     }
-    return index;
+    return wizard;
 }
 
 /*
- * Searches from a random starting record for one belonging to the player whose corresponding map
- * byte is at most 1.
+ * Picks a city of player for a random event to strike, searching from a random one and skipping
+ * cities whose race has more than 10% unrest under the capital's race. Returns -1 if none.
  */
-int far FUN_615C4(int player)
+int far Pick_Event_City(int player)
 {
-    int count;
+    int tries;
     int found;
-    int index;
+    int city;
 
     if (city_count < 1)
         return -1;
-    index = Roll_Die(city_count) - 1;
+    city = Roll_Die(city_count) - 1;
     found = -1;
-    for (count = 0; count < city_count && found == -1; count++) {
-        if (city_list[index].owner == player)
-            found = index;
-        if (found != -1 && racial_unrest[wizard_records[player].capital_race][city_list[index].race] > 1)
+    for (tries = 0; tries < city_count && found == -1; tries++) {
+        if (city_list[city].owner == player)
+            found = city;
+        if (found != -1 && racial_unrest[wizard_records[player].capital_race][city_list[city].race] > 1)
             found = -1;
-        index = (index + 1) % city_count;
+        city = (city + 1) % city_count;
     }
     return found;
 }

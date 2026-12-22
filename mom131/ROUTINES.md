@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1546 of 2221 routines are named, 2094 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1549 of 2221 routines are named, 2094 described.
 
 ## Files
 
@@ -73,7 +73,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
-- [`S61010.C`](#s61010c): 4 routines, 0 named
+- [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
 - [`S63790.C`](#s63790c): 19 routines, 6 named
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped) and 67 more.
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Event_Message`](#build_event_message), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Disjunction_Screen`](#draw_disjunction_screen), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered) and 67 more.
 
 ## S08240.C
 
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Add_Premade_Item`](#add_premade_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_6118C`](#fun_6118c), [`FUN_682D9`](#fun_682d9), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Build_Event_Message`](#build_event_message), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_682D9`](#fun_682d9), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_6334B`](#fun_6334b), [`FUN_63CC5`](#fun_63cc5) and 173 more.
+  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6334B`](#fun_6334b), [`FUN_63CC5`](#fun_63cc5), [`FUN_6423A`](#fun_6423a), [`FUN_643DB`](#fun_643db) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -5081,7 +5081,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="fun_5f7a0"></a>**`FUN_5F7A0`**: int turns_since_last_event = 0; counts up to 5; no event until it reaches 5  
   `int far FUN_5F7A0(void)`  
   WIZARDS.EXE 0x5F7A0  
-  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Find_Fortress_City`](#find_fortress_city), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_8D987`](#fun_8d987), [`FUN_C5309`](#fun_c5309), [`FUN_C54B8`](#fun_c54b8), [`List_City_Garrison`](#list_city_garrison), [`Roll_Die`](#roll_die).  
+  Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Find_Fortress_City`](#find_fortress_city), [`FUN_8D987`](#fun_8d987), [`FUN_C5309`](#fun_c5309), [`FUN_C54B8`](#fun_c54b8), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_600e7"></a>**`FUN_600E7`**: (no description yet)  
   `void far FUN_600E7(void)`  
@@ -5095,23 +5095,23 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 
 ## S61010.C
 
-- <a id="fun_61010"></a>**`FUN_61010`**: Shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with FUN_6118C, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.  
+- <a id="fun_61010"></a>**`FUN_61010`**: Shows event event_type (if it concerns player human_player or a wizard they have met): allocates the message buffers, builds the text with Build_Event_Message, plays its MUSIC track if music is on, and draws the EVENTS picture with the message; returns 0 if skipped.  
   `int far FUN_61010(void)`  
   WIZARDS.EXE 0x61010  
-  Calls [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_6118C`](#fun_6118c), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_D0CC4`](#fun_d0cc4) and 8 more.  
+  Calls [`Build_Event_Message`](#build_event_message), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_08266`](#fun_08266), [`FUN_45064`](#fun_45064), [`FUN_B16B3`](#fun_b16b3), [`FUN_B16CC`](#fun_b16cc), [`FUN_D0CC4`](#fun_d0cc4) and 8 more.  
   Called by [`FUN_600E7`](#fun_600e7).
-- <a id="fun_6118c"></a>**`FUN_6118C`**: Loads event message record (event_type-1)*7+event_message_variant of EVENTMSG into event_message_record and expands its 0x80-0x94 codes (names from city_list/item_list/wizard_records records, numbers, "no", " thousand", plural "s") into event_message_text.  
-  `void far FUN_6118C(void)`  
+- <a id="build_event_message"></a>**`Build_Event_Message`**: Builds the random event's message in event_message_text from its EVENTMSG text, filling in the codes 0x80-0x94 with city names and sizes, the wizard, item or mineral name, and numbers.  
+  `void far Build_Event_Message(void)`  
   WIZARDS.EXE 0x6118C  
   Calls [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).  
   Called by [`FUN_61010`](#fun_61010).
-- <a id="fun_61475"></a>**`FUN_61475`**: Randomly selects a wizard weighted by the sum of three record fields, or by 600 minus that sum when requested.  
-  `int far FUN_61475(int p1)`  
+- <a id="pick_event_wizard"></a>**`Pick_Event_Wizard`**: Picks the wizard a random event strikes, weighted by Astrologer power (magic power, spell research, army strength); a good event favours the weaker.  
+  `int far Pick_Event_Wizard(int good_event)`  
   WIZARDS.EXE 0x61475  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_5F7A0`](#fun_5f7a0).
-- <a id="fun_615c4"></a>**`FUN_615C4`**: Searches from a random starting record for one belonging to the player whose corresponding map byte is at most 1.  
-  `int far FUN_615C4(int player)`  
+- <a id="pick_event_city"></a>**`Pick_Event_City`**: Picks a city of player for a random event to strike, searching from a random one and skipping cities whose race has more than 10% unrest under the capital's race.  
+  `int far Pick_Event_City(int player)`  
   WIZARDS.EXE 0x615C4  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_5F7A0`](#fun_5f7a0).

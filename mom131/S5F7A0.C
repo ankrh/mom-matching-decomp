@@ -70,7 +70,7 @@ int far FUN_5F7A0(void)
     event = -1;
     for (tries = 0; tries < 5 && event == -1; tries++) {
         event = Roll_Die(18);
-        player = FUN_61475(event_is_good[event]);
+        player = Pick_Event_Wizard(event_is_good[event]);
         if (player == -1) event = -1;
         if (wizard_fortresses[player].active == 0) event = -1;
         if (event == 1 && (random_events->meteor_status == 3 || random_events->meteor_status == 2)) event = -1;
@@ -102,10 +102,10 @@ int far FUN_5F7A0(void)
             event = -1;
         if (event == 6 && wizard_records[player].gold < 100) event = -1;
         if (event == 1 || event == 4 || event == 5 || event == 7 || event == 8 || event == 12) {
-            target = FUN_615C4(player);
+            target = Pick_Event_City(player);
             if (target == -1) event = -1;
             if (event == 4) {
-                target2 = FUN_615C4(5);
+                target2 = Pick_Event_City(5);
                 if (target2 == -1) event = -1;
             }
         }
