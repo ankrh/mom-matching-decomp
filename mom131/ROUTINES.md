@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1791 of 2221 routines are named, 2126 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1792 of 2221 routines are named, 2127 described.
 
 ## Files
 
@@ -157,7 +157,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
 - [`SF2710.C`](#sf2710c): 6 routines, 3 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
-- [`M05A00.C`](#m05a00c): 9 routines, 5 named
+- [`M05A00.C`](#m05a00c): 9 routines, 6 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 26 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
@@ -551,7 +551,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`FUN_M05F2A`](#fun_m05f2a), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
+  Called by [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
 - <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
@@ -717,7 +717,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Load_LBX_To_Reserved_EMM(char *name)`  
   WIZARDS.EXE 0x991C, MAGIC.EXE 0x8DF8, ITEMMAKE.EXE 0xEC46  
   Calls [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm).  
-  Called by [`FUN_38AB0`](#fun_38ab0), [`FUN_M05F2A`](#fun_m05f2a).
+  Called by [`FUN_38AB0`](#fun_38ab0), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits).
 - <a id="load_lbx_file_to_emm"></a>**`Load_LBX_File_To_EMM`**: Loads LBX file name whole into EMM under a handle of its name, reserved (1) or not (0); quits if it is already there.  
   `int far Load_LBX_File_To_EMM(char *name, int reserved)`  
   WIZARDS.EXE 0x992F, MAGIC.EXE 0x8E0B, ITEMMAKE.EXE 0xEC59  
@@ -10322,7 +10322,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 
 ## M05A00.C
 
-FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices. FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
+FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices. Load_Main_Menu_And_Portraits loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
 
 - [`main`](#main): compiled here too, from the same code as in `S068C0.C`.
 - [`Play_Warning_Sound`](#play_warning_sound): compiled here too, from the same code as in `S068C0.C`.
@@ -10330,8 +10330,8 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
-- <a id="fun_m05f2a"></a>**`FUN_M05F2A`**: (no description yet)  
-  `void far FUN_M05F2A(void)`  
+- <a id="load_main_menu_and_portraits"></a>**`Load_Main_Menu_And_Portraits`**: Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.  
+  `void far Load_Main_Menu_And_Portraits(void)`  
   MAGIC.EXE 0x5F2A  
   Calls [`Load_LBX_Entry`](#load_lbx_entry), [`Load_LBX_To_Reserved_EMM`](#load_lbx_to_reserved_emm).
 - <a id="fun_m05fea"></a>**`FUN_M05FEA`**: The main menu: returns a pending pending_menu_choice choice if set; else scans SAVE1..9.GAM into save_slots (saved_games_exist when any of 1..8 exists, continue_save_exists when SAVE9 does), sets up the buttons, hotkeys and help entries, and loops redrawing with Draw_Main_Menu until a control is chosen, returning menu_selection (0 continue, 1 load, 2 new, 3 quit, 4 hall of fame).  

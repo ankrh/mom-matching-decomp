@@ -1,6 +1,6 @@
 /*
  * FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its choices.
- * FUN_M05F2A loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
+ * Load_Main_Menu_And_Portraits loads main screen and vortex assets, fourteen wizard assets, and opens SPELLDAT.
  */
 #include "MOM.H"
 void *text_part_buf;
@@ -211,7 +211,7 @@ void far main(int argc, char **argv)
     } else {
         FUN_M48E70();
     }
-    FUN_M05F2A();
+    Load_Main_Menu_And_Portraits();
     Load_Terrain_Move_Costs();
     Load_Spell_Data();
     Init_Credits();
@@ -268,9 +268,14 @@ void far FUN_M05E3F(void)
     Quit_With_Message("Thank you for playing Master of Magic!");
 }
 
-void far FUN_M05F2A(void)
+/*
+ * Loads the main menu's pictures (MAINSCRN's title animation and background, VORTEX's five
+ * buttons) and the fourteen wizard portraits, and puts MAINSCRN, WIZARDS and SPELLDAT in reserved EMM.
+ */
+void far Load_Main_Menu_And_Portraits(void)
 {
     int i;
+
     Load_LBX_To_Reserved_EMM("MAINSCRN");
     main_menu_animation = ((int (far *)(char *, int))Load_LBX_Entry)("MAINSCRN", 0);
     continue_button = ((int (far *)(char *, int))Load_LBX_Entry)("VORTEX", 1);
