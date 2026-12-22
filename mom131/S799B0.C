@@ -34,7 +34,7 @@ char chaos_node_aura_name[16] = "Chaos Node Aura";
 
 /*
  * Loads the panel's pictures and entries, centres the panel, then redraws it with Draw_Combat_Info_Panel until
- * Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
+ * Add_Click_Area's field is the one Get_Input returns, and releases them.
  */
 void far FUN_799B0(void)
 {
@@ -96,7 +96,7 @@ void far FUN_799B0(void)
         Mark_Time();
         Clear_Controls();
         field = Add_Click_Area(0, 0, 0x13F, 0xC7, escape_hotkey, -1);
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == field) {
             done = -1;
         }

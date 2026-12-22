@@ -91,7 +91,7 @@ void far FUN_B0748(void)
     btn_prev = Add_Click_Area(x0 + 0x0D, y0 + 2, x0 + 0x1A, y0 + 0x0E, "B", -1);
     done = 0;
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)

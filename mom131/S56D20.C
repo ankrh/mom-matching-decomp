@@ -42,7 +42,7 @@ void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
         Mark_Time();
         Clear_Controls();
         done_key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1b", -1);
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == done_key) {
             Play_Click_Sound();
             done = -1;

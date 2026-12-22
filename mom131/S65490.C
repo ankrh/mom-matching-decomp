@@ -499,7 +499,7 @@ int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)
 }
 /*
  * Offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above
- * player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356
+ * player human_player's greyed out) via Run_List_Menu; a paid amount comes off wizard_records[0].f_356
  * and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold
  * rows it lists List_Exchange_Spells_And_Costs's items and a chosen one raises wizard_records f_152, f_13A and f_1A0
  * and is stored in wizard_records f_1B2; ends with FUN_6423A.
@@ -549,7 +549,7 @@ void far FUN_66AB0(void)
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(0xBB);
     Set_Font_Line_Spacing(2);
-    choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, avail, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return;
     if (count + 1 == choice) return;
     if (choice < count) {
@@ -586,7 +586,7 @@ void far FUN_66AB0(void)
         strcpy(message_text, tribute_prompt);
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(0xBB);
-        choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+        choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
         if (choice != -1 && num_tradable_spells > choice && choice < 4) {
             FUN_65CBF(diplomacy_wizard, tradable_spells[choice]);
             if (wizard_records[0].relations[diplomacy_wizard] < 0) {
@@ -612,7 +612,7 @@ void far FUN_66AB0(void)
 /*
  * Groups List_Exchange_Spells_And_Costs's items for entry diplomacy_wizard by each of their own List_Exchange_Spells_And_Costs lists
  * (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one
- * of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one
+ * of theirs and then one to get back via Run_List_Menu, swaps them with FUN_65CBF and, when the one
  * given has the lower spell_data f_1C, lowers relations twice and calls Change_Relations(5, 0,
  * diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps
  * wizard_records f_146 of diplomacy_wizard at 50.
@@ -671,7 +671,7 @@ void far FUN_67051(void)
             strcpy(message_text, exchange_spell_prompt);
             Set_Font(1, 4, 3);
             Set_Text_Background_Color(0xBB);
-            choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+            choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
             if (choice != -1) {
                 theirs = exchange_choice_spells[choice];
                 count = exchange_num_offers[choice];
@@ -688,7 +688,7 @@ void far FUN_67051(void)
                 strcpy(message_text, exchange_offer_prompt);
                 Set_Font(1, 4, 3);
                 Set_Text_Background_Color(0xBB);
-                choice = FUN_1F4B7(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+                choice = Run_List_Menu(0x26, 0x8E, 0xF5, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
                 if (choice != -1 && choice != last) {
                     mine = exchange_offers[sel][choice];
                     FUN_65CBF(human_player, theirs);

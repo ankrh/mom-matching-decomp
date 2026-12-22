@@ -421,7 +421,7 @@ int far FUN_M05FEA(void)
     Set_Input_Delay(4);
     while (done == 0) {
         Mark_Time();
-        hit = FUN_1FC38();
+        hit = Get_Input();
         if (hit != 0)
             done = 1;
         if (hit == cont || hit == continue_control) {

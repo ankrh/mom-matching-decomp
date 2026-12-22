@@ -59,7 +59,7 @@ char historian_hotkey[2] = {17, 0};
 
 /*
  * The overland map's input loop: until done, re-creates the controls and hotkeys and handles the
- * key or control FUN_1FC38 returns (screens, stack moves, map scrolling, turn end).
+ * key or control Get_Input returns (screens, stack moves, map scrolling, turn end).
  */
 void far FUN_42F20(void)
 {
@@ -190,7 +190,7 @@ void far FUN_42F20(void)
         k_2E4C = Add_Hotkey("\026");
         k_2E4E = Add_Key_String("K");
         k_2E50 = Add_Key_String("A");
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == k_2E3C) {
             FUN_59350(0);
             Set_Redraw_Routine(FUN_44927, 1);

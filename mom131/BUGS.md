@@ -67,8 +67,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (12)
+## Latent bugs (15)
 
+- [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: this selects the top entry shown, selectable or not, where Run_List_Menu selects the first selectable one; and none when that is entry 0, since picked starts at 0, not -1.
+- [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) the "|| selectable == 0" keeps this loop going for ever, hanging the list at the first line scrolled down.
+- [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) this loop never ends, hanging the list at the first line scrolled up.
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: the music's state table, timbre file name and timbre cache are set up even with no music driver, from handle -1 and the unset description pointer (the interrupt vectors at 0:0); harmless only because no music is then played
 - [`Load_City_View_Pictures`](ROUTINES.md#load_city_view_pictures) in `S38AB0.C`: the house, tree and rock tables are filled and drawn from 1 but declared one short, so each last entry lands on the unused [0] of the table after it, and the last house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost.
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0.

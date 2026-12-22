@@ -4,7 +4,7 @@ int click_button;   /* 1 left, 2 right */
 int click_y;
 int click_x;
 char text_field_buffer[30];
-int input_delay;   /* polls of FUN_1FC38 left that return 0 */
+int input_delay;   /* polls of Get_Input left that return 0 */
 int keyboard_pointer_y;
 int keyboard_pointer_x;
 int cursor_hotspot;
@@ -704,7 +704,7 @@ int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
-/* Without a mouse, FUN_1FC38's input: handles one key on the screen's controls, as FUN_1906C does
+/* Without a mouse, Get_Input's input: handles one key on the screen's controls, as FUN_1906C does
    for the mouse. Returns the control picked (a type 9 control's value), -1 for Esc, 0 for none. */
 int far Get_Keyboard_Input(void)
 {
@@ -2515,267 +2515,293 @@ void far Set_List_Color_Set_2(int color_set)
     }
 }
 /*
- * Runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags enabling
- * them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores the
- * selection at *sel and returns the picked row (or -1 after restoring *sel).
+ * Runs a scrolling list: shows `rows` of the list's entries (strings `stride` bytes apart at `list`, ended
+ * by an empty one; `selectable` flags each, 0 for all) under the title, with page up and page down buttons,
+ * scrolling a line when the keys step past either end, until an entry is picked or Esc. Keeps the
+ * highlighted entry at *selection; returns the picked entry, or -1 for Esc with *selection restored.
+ * Nothing in the game calls it.
  */
-int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel, int *flags,
-                  int vis, int ux, int uy, int upic, int dx, int dy, int dpic, int a24, int *a26,
-                  int *a28, int a2A, char *a2C, int a2E)
+int far Run_Scrolling_List(int x, int y, int width, char *title, char *list, int stride, int *selection,
+                  int *selectable, int rows, int up_x, int up_y, int up_picture, int down_x, int down_y,
+                  int down_picture, int highlight_mode, int *highlight_arg1, int *highlight_arg2,
+                  int highlight_arg3, char *highlight_arg4, int help_entry)
 {
     int done;
-    int cnt;
-    int lineh;
-    int fh;
-    int yy;
-    int top;
-    int ctl;
-    char *p;
-    int r;
-    int flag;
-    int hit;
-    int dummy;
-    int right;
-    int j;
-    int up;
-    int down;
-    int c1;
-    int val;
-    int c2;
-    int saved;
-    int shown;
-    int upf;
-    int downf;
-    char buf[6];
+    int count;            /* first nonzero once a selectable entry is found, then the entries */
+    int line_height;
+    int font_height;
+    int entry_y;
+    int top;              /* the first entry shown */
+    int title_control;
+    char *entry;
+    int picked;           /* first the first selectable entry, then the control picked */
+    int page_copied;
+    int hovered;
+    int title_selection;  /* 0, never the title's value 1: the title never shows selected */
+    int right;            /* unused */
+    int row;
+    int up_button;
+    int down_button;
+    int title_color_set;
+    int enabled;
+    int entry_color_set;
+    int old_selection;
+    int shown;            /* the entries shown; while scrolling down, the entry below them */
+    int at_top;           /* latches the page up button while the list is at its top */
+    int at_bottom;        /* and the page down button while at its bottom */
+    char first_chars[6];
     int i;
 
     list_active = 1;
     list_scrolls = 1;
     list_scroll = 0;
-    c1 = Get_Font_Color_Set_2();
-    c2 = Get_Font_Color_Set_1();
+    title_color_set = Get_Font_Color_Set_2();
+    entry_color_set = Get_Font_Color_Set_1();
     Set_Input_Delay(1);
     Clear_Controls();
-    right = x + w;
-    fh = Get_Font_Height();
-    lineh = fh + Get_Font_Line_Spacing();
+    right = x + width;
+    font_height = Get_Font_Height();
+    line_height = font_height + Get_Font_Line_Spacing();
     done = 0;
     i = 0;
-    cnt = 0;
-    p = list;
-    yy = y + lineh;
-    r = 0;
-    j = 0;
+    count = 0;
+    entry = list;
+    entry_y = y + line_height;
+    picked = 0;
+    row = 0;
     while (done == 0) {
-        Near_Copy(buf, p, 2);
-        if (buf[0] != 0) {
-            if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
-                r = i;
-                cnt = 1;
+        Near_Copy(first_chars, entry, 2);
+        if (first_chars[0] != 0) {
+            if (count == 0 && (selectable[i] != 0 || selectable == 0)) {
+                picked = i;
+                count = 1;
             }
             i++;
         } else {
             done = 1;
         }
-        p += stride;
+        entry += stride;
     }
-    cnt = i;
+    count = i;
     i = 0;
-    if (*sel >= 0 && *sel < cnt) i = *sel;
-    if (i + vis > cnt) {
-        i = cnt - vis;
+    if (*selection >= 0 && *selection < count) i = *selection;
+    if (i + rows > count) {
+        i = count - rows;
         if (i < 0) i = 0;
     }
     top = i;
-    p = list + i * stride;
-    for (j = 0; i < cnt && j < vis; i++, j++) {
-        if (flags == 0) val = 1;
-        else val = flags[i];
-        Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
-        yy += lineh;
-        p += stride;
+    entry = list + i * stride;
+    for (row = 0; i < count && row < rows; i++, row++) {
+        if (selectable == 0) enabled = 1;
+        else enabled = selectable[i];
+        Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                       highlight_arg1, highlight_arg2, highlight_arg3, highlight_arg4, "", help_entry);
+        entry_y += line_height;
+        entry += stride;
     }
-    shown = j;
-    if (*sel < 0 || *sel >= cnt) {
-        if (r > 0 && r < cnt) *sel = top;
-        else *sel = -1;
+    shown = row;
+    if (*selection < 0 || *selection >= count) {
+        /* LATENT BUG: this selects the top entry shown, selectable or not, where Run_List_Menu selects the
+           first selectable one; and none when that is entry 0, since picked starts at 0, not -1. */
+        if (picked > 0 && picked < count) *selection = top;
+        else *selection = -1;
     }
-    Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
-    dummy = 0;
-    ctl = Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-    if (top == 0) upf = 1;
-    else upf = 0;
-    if (i >= cnt) downf = 1;
-    else downf = 0;
-    up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
-    down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
+    Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), title_color_set);
+    title_selection = 0;
+    title_control = Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                                   list_title_help_entry);
+    if (top == 0) at_top = 1;
+    else at_top = 0;
+    if (i >= count) at_bottom = 1;
+    else at_bottom = 0;
+    up_button = Add_Latching_Button(up_x, up_y, "", up_picture, (int)&at_top, "\005", -1);
+    down_button = Add_Latching_Button(down_x, down_y, "", down_picture, (int)&at_bottom, "\006", -1);
     done = 0;
-    flag = 0;
-    r = 0;
-    saved = *sel;
+    page_copied = 0;
+    picked = 0;
+    old_selection = *selection;
     while (done == 0) {
         Mark_Time();
-        r = FUN_1FC38();
-        if (r < 0 || (r > 0 && r < up)) done = 1;
-        if ((r > 0 && r < up && control_table[r].enabled == 0) || r == ctl) done = 0;
-        if (r == up) {
+        picked = Get_Input();
+        if (picked < 0 || (picked > 0 && picked < up_button)) done = 1;
+        if ((picked > 0 && picked < up_button && control_table[picked].enabled == 0) || picked == title_control) {
+            done = 0;
+        }
+        if (picked == up_button) {
+            /* a page up */
             Clear_Controls();
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
-            i = top - vis;
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
+            i = top - rows;
             if (i < 0) i = 0;
             top = i;
-            *sel = -1;
-            if (flags[i] != 0 || flags == 0) {
-                *sel = top;
+            *selection = -1;
+            if (selectable[i] != 0 || selectable == 0) {
+                *selection = top;
             } else {
-                for (; top + vis > i; i++) {
-                    if (flags[i] != 0 || flags == 0) {
-                        *sel = i;
+                for (; top + rows > i; i++) {
+                    if (selectable[i] != 0 || selectable == 0) {
+                        *selection = i;
                         break;
                     }
                 }
             }
             i = top;
-            p = list + i * stride;
-            j = 0;
-            yy = y + lineh;
-            for (; i < cnt && j < vis; i++, j++) {
-                if (flags == 0) val = 1;
-                else val = flags[i];
-                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
-                yy += lineh;
-                p += stride;
+            entry = list + i * stride;
+            row = 0;
+            entry_y = y + line_height;
+            for (; i < count && row < rows; i++, row++) {
+                if (selectable == 0) enabled = 1;
+                else enabled = selectable[i];
+                Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                               highlight_arg1, highlight_arg2, highlight_arg3, highlight_arg4, "", help_entry);
+                entry_y += line_height;
+                entry += stride;
             }
-            shown = j;
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
-            dummy = 0;
-            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-            if (top == 0) upf = 1;
-            else upf = 0;
-            if (i >= cnt) downf = 1;
-            else downf = 0;
-            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
-        } else if (r == down) {
+            shown = row;
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), title_color_set);
+            title_selection = 0;
+            Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                           list_title_help_entry);
+            if (top == 0) at_top = 1;
+            else at_top = 0;
+            if (i >= count) at_bottom = 1;
+            else at_bottom = 0;
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, (int)&at_top, "\005", -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, (int)&at_bottom, "\006", -1);
+        } else if (picked == down_button) {
+            /* a page down */
             Clear_Controls();
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
-            i = top + vis;
-            if (i + vis > cnt) {
-                i = cnt - vis;
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
+            i = top + rows;
+            if (i + rows > count) {
+                i = count - rows;
                 if (i < 0) i = 0;
             }
-            if (i >= cnt) i = top;
+            if (i >= count) i = top;
             top = i;
-            *sel = -1;
-            if (flags[top] != 0 || flags == 0) {
-                *sel = top;
+            *selection = -1;
+            if (selectable[top] != 0 || selectable == 0) {
+                *selection = top;
             } else {
-                for (; top + vis > i; i++) {
-                    if (flags[i] != 0 || flags == 0) {
-                        *sel = i;
+                for (; top + rows > i; i++) {
+                    if (selectable[i] != 0 || selectable == 0) {
+                        *selection = i;
                         break;
                     }
                 }
             }
-            j = 0;
+            row = 0;
             i = top;
-            p = list + i * stride;
-            yy = y + lineh;
-            for (; i < cnt && j < vis; i++, j++) {
-                if (flags == 0) val = 1;
-                else val = flags[i];
-                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
-                yy += lineh;
-                p += stride;
+            entry = list + i * stride;
+            entry_y = y + line_height;
+            for (; i < count && row < rows; i++, row++) {
+                if (selectable == 0) enabled = 1;
+                else enabled = selectable[i];
+                Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                               highlight_arg1, highlight_arg2, highlight_arg3, highlight_arg4, "", help_entry);
+                entry_y += line_height;
+                entry += stride;
             }
-            shown = j;
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
-            dummy = 0;
-            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-            if (top == 0) upf = 1;
-            else upf = 0;
-            if (i >= cnt) downf = 1;
-            else downf = 0;
-            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            shown = row;
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), title_color_set);
+            title_selection = 0;
+            Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                           list_title_help_entry);
+            if (top == 0) at_top = 1;
+            else at_top = 0;
+            if (i >= count) at_bottom = 1;
+            else at_bottom = 0;
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, (int)&at_top, "\005", -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, (int)&at_bottom, "\006", -1);
         }
         if (list_hover_selects != 0) {
-            hit = Get_Hovered_Control();
-            if (hit > 0) *sel = control_table[hit].f_18;
+            hovered = Get_Hovered_Control();
+            if (hovered > 0) *selection = control_table[hovered].f_18;
         }
         if (list_scroll == 1) {
+            /* the keys stepped past the bottom: down to the next selectable entry, selecting it */
             Clear_Controls();
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
             i = top + 1;
-            for (shown = top + vis; (flags[shown] == 0 && shown < cnt) || flags == 0; i++, shown++) {
+            /* LATENT BUG: with no selectable flags (selectable 0) the "|| selectable == 0" keeps this
+               loop going for ever, hanging the list at the first line scrolled down. */
+            for (shown = top + rows; (selectable[shown] == 0 && shown < count) || selectable == 0; i++, shown++) {
             }
-            if (shown >= cnt) i = top;
-            if (i + vis > cnt) {
-                i = cnt - vis;
+            if (shown >= count) i = top;
+            if (i + rows > count) {
+                i = count - rows;
                 if (i < 0) i = 0;
             }
             top = i;
-            p = list + i * stride;
-            j = 0;
-            yy = y + lineh;
-            for (; i < cnt && j < vis; i++, j++) {
-                if (flags == 0) val = 1;
-                else val = flags[i];
-                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
-                yy += lineh;
-                p += stride;
+            entry = list + i * stride;
+            row = 0;
+            entry_y = y + line_height;
+            for (; i < count && row < rows; i++, row++) {
+                if (selectable == 0) enabled = 1;
+                else enabled = selectable[i];
+                Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                               highlight_arg1, highlight_arg2, highlight_arg3, highlight_arg4, "", help_entry);
+                entry_y += line_height;
+                entry += stride;
             }
-            shown = j;
-            if (flags[i - 1] != 0 || flags == 0) {
+            shown = row;
+            if (selectable[i - 1] != 0 || selectable == 0) {
+                /* select the bottom entry shown */
                 *(int *)control_table[shown].f_1A = control_table[shown].f_18;
             }
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
-            dummy = 0;
-            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-            if (top == 0) upf = 1;
-            else upf = 0;
-            if (i >= cnt) downf = 1;
-            else downf = 0;
-            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), title_color_set);
+            title_selection = 0;
+            Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                           list_title_help_entry);
+            if (top == 0) at_top = 1;
+            else at_top = 0;
+            if (i >= count) at_bottom = 1;
+            else at_bottom = 0;
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, (int)&at_top, "\005", -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, (int)&at_bottom, "\006", -1);
         }
         if (list_scroll == -1) {
+            /* the keys stepped past the top: up to the previous selectable entry, selecting it */
             Clear_Controls();
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), entry_color_set);
             i = top - 1;
             if (i < 0) i = 0;
-            for (; (flags[i] == 0 && i > 0) || flags == 0; i--) {
+            /* LATENT BUG: with no selectable flags (selectable 0) this loop never ends, hanging the list
+               at the first line scrolled up. */
+            for (; (selectable[i] == 0 && i > 0) || selectable == 0; i--) {
             }
             top = i;
-            p = list + i * stride;
-            j = 0;
-            yy = y + lineh;
-            for (; i < cnt && j < vis; i++, j++) {
-                if (flags == 0) val = 1;
-                else val = flags[i];
-                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
-                yy += lineh;
-                p += stride;
+            entry = list + i * stride;
+            row = 0;
+            entry_y = y + line_height;
+            for (; i < count && row < rows; i++, row++) {
+                if (selectable == 0) enabled = 1;
+                else enabled = selectable[i];
+                Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                               highlight_arg1, highlight_arg2, highlight_arg3, highlight_arg4, "", help_entry);
+                entry_y += line_height;
+                entry += stride;
             }
-            shown = j;
-            *sel = control_table[1].f_18;
-            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
-            dummy = 0;
-            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-            if (top == 0) upf = 1;
-            else upf = 0;
-            if (i >= cnt) downf = 1;
-            else downf = 0;
-            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            shown = row;
+            *selection = control_table[1].f_18;
+            Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), title_color_set);
+            title_selection = 0;
+            Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                           list_title_help_entry);
+            if (top == 0) at_top = 1;
+            else at_top = 0;
+            if (i >= count) at_bottom = 1;
+            else at_bottom = 0;
+            up_button = Add_Latching_Button(up_x, up_y, "", up_picture, (int)&at_top, "\005", -1);
+            down_button = Add_Latching_Button(down_x, down_y, "", down_picture, (int)&at_bottom, "\006", -1);
         }
         list_scroll = 0;
         Call_Redraw_Routine();
         Apply_Palette();
         Draw_Controls_And_Flip();
-        if (flag == 0) {
+        if (page_copied == 0) {
             Copy_Shown_Page_To_Back_Page();
-            flag = 1;
+            page_copied = 1;
         }
         Wait_Ticks_After_Mark(redraw_ticks);
     }
@@ -2785,93 +2811,101 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     list_scrolls = 0;
     Take_Click();
     Take_Click_Point();
-    if (r < 0) {
-        *sel = saved;
+    if (picked < 0) {
+        *selection = old_selection;
         return -1;
     }
-    return r + top - 1;
+    /* the list entries are controls 1 on */
+    return picked + top - 1;
 }
 
 /*
- * Draws every entry of a list (records of `stride` bytes) as controls under a title control, waits
- * for a click on an enabled entry and returns its index (-1 if cancelled).
+ * Runs a list menu: shows every entry of the list (strings `stride` bytes apart at `list`, ended by an
+ * empty one; `selectable` flags each, 0 for all) under the title until a selectable entry is picked or
+ * Esc. Keeps the highlighted entry at *selection; returns the picked entry, or -1 for Esc.
  */
-int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *sel, int *flags,
-                  int a16, int a18, int a1A, int a1C, int a1E, int a20)
+int far Run_List_Menu(int x, int y, int width, char *title, char *list, int stride, int *selection,
+                  int *selectable, int highlight_mode, int highlight_arg1, int highlight_arg2,
+                  int highlight_arg3, int highlight_arg4, int help_entry)
 {
     int done;
     int i;
-    int cnt;
-    int lineh;
-    int fh;
-    int yy;
-    int right;
-    int ctl;
-    char *p;
-    int flag;
-    int hit;
-    int dummy;
-    int val;
-    char buf[6];
-    int r;
+    int count;            /* first nonzero once a selectable entry is found, then the entries */
+    int line_height;
+    int font_height;
+    int entry_y;
+    int right;            /* unused */
+    int title_control;
+    char *entry;
+    int page_copied;
+    int hovered;
+    int title_selection;  /* 0, never the title's value 1: the title never shows selected */
+    int enabled;
+    char first_chars[6];
+    int picked;           /* first the first selectable entry, then the control picked */
 
     list_active = 1;
     Set_Input_Delay(1);
     Clear_Controls();
-    right = x + w;
-    fh = Get_Font_Height();
-    lineh = fh + Get_Font_Line_Spacing();
+    right = x + width;
+    font_height = Get_Font_Height();
+    line_height = font_height + Get_Font_Line_Spacing();
     done = 0;
     i = 0;
-    cnt = 0;
-    p = list;
-    yy = y;
-    r = -1;
+    count = 0;
+    entry = list;
+    entry_y = y;
+    picked = -1;
     while (done == 0) {
-        Near_Copy(buf, p, 2);
-        if (buf[0] != 0) {
-            if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
-                r = i;
-                cnt = 1;
+        Near_Copy(first_chars, entry, 2);
+        if (first_chars[0] != 0) {
+            if (count == 0 && (selectable[i] != 0 || selectable == 0)) {
+                picked = i;
+                count = 1;
             }
-            yy += lineh;
-            if (flags == 0) val = 1;
-            else val = flags[i];
-            Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a16, (int *)a18, (int *)a1A, a1C,
-                      (char *)a1E, "", a20);
+            entry_y += line_height;
+            if (selectable == 0) enabled = 1;
+            else enabled = selectable[i];
+            Add_List_Entry(x, entry_y, width, (int)entry, enabled, (int)selection, i, highlight_mode,
+                           (int *)highlight_arg1, (int *)highlight_arg2, highlight_arg3,
+                           (char *)highlight_arg4, "", help_entry);
             i++;
         } else {
             done = 1;
         }
-        p += stride;
+        entry += stride;
     }
-    cnt = i;
+    count = i;
     Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), Get_Font_Color_Set_2());
-    dummy = 0;
-    ctl = Add_List_Entry(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
-    if (*sel < 0 || *sel >= cnt || *sel < r) {
-        if (r >= 0 && r < cnt) *sel = control_table[r + 1].f_18;
-        else *sel = -1;
+    title_selection = 0;
+    title_control = Add_List_Entry(x, y, width, (int)title, 0, (int)&title_selection, 1, 0, 0, 0, 0, 0, "",
+                                   list_title_help_entry);
+    if (*selection < 0 || *selection >= count || *selection < picked) {
+        /* the first selectable entry: its control's value (the list entries are controls 1 on) */
+        if (picked >= 0 && picked < count) *selection = control_table[picked + 1].f_18;
+        else *selection = -1;
     }
     done = 0;
-    flag = 0;
-    r = 0;
+    page_copied = 0;
+    picked = 0;
     while (done == 0) {
         Mark_Time();
-        r = FUN_1FC38();
-        if (r != 0) done = 1;
-        if ((r > 0 && flags[r - 1] == 0 && flags != 0) || r == ctl) done = 0;
+        picked = Get_Input();
+        if (picked != 0) done = 1;
+        if ((picked > 0 && selectable[picked - 1] == 0 && selectable != 0) || picked == title_control) {
+            done = 0;
+        }
         if (done != 0) break;
         Call_Redraw_Routine();
         if (list_hover_selects != 0) {
-            hit = Get_Hovered_Control();
-            if (hit > 0) *sel = control_table[hit].f_18;
+            hovered = Get_Hovered_Control();
+            if (hovered > 0) *selection = control_table[hovered].f_18;
         }
         Apply_Palette();
         Draw_Controls_And_Flip();
-        if (flag == 0) {
+        if (page_copied == 0) {
             Copy_Shown_Page_To_Back_Page();
-            flag = 1;
+            page_copied = 1;
         }
         Wait_Ticks_After_Mark(redraw_ticks);
     }
@@ -2880,8 +2914,8 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     list_hover_selects = 1;
     Take_Click();
     Take_Click_Point();
-    if (r < 0) return -1;
-    return r - 1;
+    if (picked < 0) return -1;
+    return picked - 1;
 }
 
 /* Clears list_hover_selects for the next list. */
@@ -3053,8 +3087,10 @@ void far Init_Input(int input_mode)
     cancel_disabled = 0;
     Clear_Controls();
 }
-/* Counts down input_delay or handles a control using the selected input mode. */
-int far FUN_1FC38(void)
+/* Reads one input on the screen's controls, the mouse's (FUN_1906C) or else the keyboard's (Get_Keyboard_Input),
+   and draws on the back page again. Returns the control picked, -1 for Esc, and 0 for none, also while
+   input_delay counts down or no control is set up. */
+int far Get_Input(void)
 {
     int result;
 
@@ -3076,7 +3112,7 @@ int far FUN_1FC38(void)
     return result;
 }
 
-/* Makes FUN_1FC38 skip input for its next `delay` calls and drops any pending click, so a click that
+/* Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that
    opened a screen does not act on it too. */
 void far Set_Input_Delay(int delay)
 {
@@ -3084,7 +3120,7 @@ void far Set_Input_Delay(int delay)
     Take_Click();
     Take_Click_Point();
 }
-/* Returns input_delay, the calls to FUN_1FC38 left before it reads input again. */
+/* Returns input_delay, the calls to Get_Input left before it reads input again. */
 int far Get_Input_Delay(void)
 {
     return input_delay;
@@ -3611,7 +3647,7 @@ void far Highlight_Control(int n, int x, int y)
     }
 }
 
-/* Gives the title control of the lists (FUN_1F4B7, FUN_1EA13) the HELP.LBX record help_entry. */
+/* Gives the title control of the lists (Run_List_Menu, Run_Scrolling_List) the HELP.LBX record help_entry. */
 void far Set_List_Title_Help(int help_entry)
 {
     list_title_help_entry = help_entry;
@@ -3700,7 +3736,7 @@ void far Redraw_Screen(void)
     }
 }
 
-/* Empties the control table and drops any pending click, skipping input for one call of FUN_1FC38. */
+/* Empties the control table and drops any pending click, skipping input for one call of Get_Input. */
 void far Reset_Controls(void)
 {
     Clear_Controls();

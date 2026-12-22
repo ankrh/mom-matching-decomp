@@ -829,7 +829,7 @@ void far FUN_AF8BF(int index)
         active_battle_unit = -1;
         while (done == 0) {
             Mark_Time();
-            key = FUN_1FC38();
+            key = Get_Input();
             if (key == field) {
                 tx = Screen_To_Combat_Square_X(mx + 4, my + 4);
                 ty = Screen_To_Combat_Square_Y(mx + 4, my + 4);

@@ -82,7 +82,7 @@ void far FUN_4AFA0(void)
             dn_l = Add_Button(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
             dn_r = Add_Button(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
-        input = FUN_1FC38();
+        input = Get_Input();
         sel = Get_Hovered_Control();
         if (input == -1 || input == ok || input == esc) {
             Play_Click_Sound();

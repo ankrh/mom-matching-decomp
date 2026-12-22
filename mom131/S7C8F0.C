@@ -30,7 +30,7 @@ void far FUN_7C8F0(void)
         Mark_Time();
         Clear_Controls();
         exit_key = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == exit_key)
             done = -1;
         if (!done) {

@@ -180,7 +180,7 @@ void far FUN_B4FCD(int spell, int slot)
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * Spell_Cost_Reduction(0, cur_spell) / 100;
     while (leave_screen == 0) {
         Mark_Time();
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == done_key) {
             leave_screen = 1;
         }
@@ -324,7 +324,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     leave_screen = 0;
     while (leave_screen == 0) {
         Mark_Time();
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == done_key) {
             leave_screen = 1;
         }
@@ -534,7 +534,7 @@ int far FUN_B5DC0(int spell, int player)
         }
         leave_screen = 0;
         while (leave_screen == 0) {
-            key = FUN_1FC38();
+            key = Get_Input();
             g_CA2C = Get_Hovered_Control();
             if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
                 g_CA2C = 0;
@@ -642,7 +642,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     x3 = x2 + n - 0x12;
     key = 0;
     for (i = 0; i < 0x36 && key == 0; i++) {
-        key = FUN_1FC38();
+        key = Get_Input();
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Disjunction_Screen();
@@ -713,7 +713,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
     key = 0;
     for (i = 0; i < 0x18 && key == 0; i++) {
-        key = FUN_1FC38();
+        key = Get_Input();
         Mark_Time();
         Set_Draw_To_Back_Page();
         Draw_Disjunction_Screen();

@@ -101,7 +101,7 @@ void far FUN_4C040(void)
             downR = Add_Button(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
             downL = Add_Button(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
-        input = FUN_1FC38();
+        input = Get_Input();
         hover = Get_Hovered_Control();
         if (input == ok || input == esc) {
             Play_Click_Sound();

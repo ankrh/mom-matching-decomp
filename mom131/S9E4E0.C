@@ -750,7 +750,7 @@ int far FUN_9FACE(char *msg)
     Set_Redraw_Routine(Draw_Combat_Confirm_Box, 1);
     done = 0;
     while (done == 0) {
-        key = abs(FUN_1FC38());
+        key = abs(Get_Input());
         if (key == -1 || key == no) {
             done = 1;
             result = 0;

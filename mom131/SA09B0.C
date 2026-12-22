@@ -118,7 +118,7 @@ int far FUN_A0A45(int show_empty)
     } else { up = -1000; down = -1000; }
     all = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     while (!done) {
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == all) done = 1;
         if (key == up && report_scroll_y < 0) {
             Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 3);

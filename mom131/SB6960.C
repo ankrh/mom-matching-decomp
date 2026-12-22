@@ -163,7 +163,7 @@ void far FUN_B6C92(int a, int b, int c)
     leave_screen = 0;
     for (animation_frame = 0; animation_frame < limit && leave_screen == 0; animation_frame++) {
         Mark_Time();
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == done_key) {
             leave_screen = 1;
         }
@@ -394,7 +394,7 @@ void far FUN_B73AF(int a, int b, int c)
         num_city_view_area_controls++;
     }
     key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
-    for (i = 0; i < 250 && FUN_1FC38() == 0; i++) {
+    for (i = 0; i < 250 && Get_Input() == 0; i++) {
         g_CA2C = Get_Hovered_Control();
         Mark_Time();
         Set_Draw_To_Back_Page();
@@ -562,7 +562,7 @@ void far FUN_B79D0(int a, int b)
     Set_Redraw_Routine(FUN_B76DE, 2);
     leave_screen = 0;
     for (g_CA12 = 0; g_CA12 < 120 && leave_screen == 0; g_CA12++) {
-        key = abs(FUN_1FC38());
+        key = abs(Get_Input());
         if (key == done_key) {
             leave_screen = 1;
         }
@@ -779,7 +779,7 @@ int far FUN_B8101(int a)
     Set_Help_Regions(help_regions, 7);
     leave_screen = 0;
     while (leave_screen == 0) {
-        key = FUN_1FC38();
+        key = Get_Input();
         g_CA2C = Get_Hovered_Control();
         if (key == done_key) {
             leave_screen = 1;
@@ -876,7 +876,7 @@ int far FUN_B8101(int a)
             Apply_Subversion(target);
             break;
         }
-        for (i = 0; i < 0x2d && FUN_1FC38() != done_key; i++) {
+        for (i = 0; i < 0x2d && Get_Input() != done_key; i++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
             if (i == 12) {

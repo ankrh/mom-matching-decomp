@@ -115,7 +115,7 @@ void far FUN_418B0(void)
         Clear_Controls();
         Add_Build_Screen_Controls();
         escape = Add_Hotkey("\033");
-        input = FUN_1FC38();
+        input = Get_Input();
         other = Get_Hovered_Control();
         if (input == build_cancel_control || input == escape) {
             Play_Click_Sound();

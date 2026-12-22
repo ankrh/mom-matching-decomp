@@ -82,7 +82,7 @@ void far FUN_9FE90(void)
     Set_Redraw_Routine(Draw_Settings_Screen, 1);
     Set_Settings_Screen_Help();
     while (done == 0) {
-        key = FUN_1FC38();
+        key = Get_Input();
         Mark_Time();
         if (key == esc)
             done = 1;

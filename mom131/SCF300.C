@@ -119,7 +119,7 @@ int far FUN_CF300(char *msg)
     Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
-        picked = abs(FUN_1FC38());
+        picked = abs(Get_Input());
         if (picked == -1 || picked == no) {
             done = 1;
             result = 0;
@@ -296,7 +296,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         list_box_row_controls[i] = -1000;
     cancel = -1000;
     while (!done) {
-        picked = FUN_1FC38();
+        picked = Get_Input();
         if (picked == cancel) {
             done = 1;
             result = -1;

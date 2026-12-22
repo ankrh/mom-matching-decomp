@@ -54,7 +54,7 @@ void far FUN_578B0(void)
         Clear_Controls();
         Hero_Items_Add_Controls();
         esc = Add_Hotkey("\033");
-        input = FUN_1FC38();
+        input = Get_Input();
         mouse = Get_Hovered_Control();
         if ((input == hero_items_ok_button && held_item == -1) || (input == full_screen_field && held_item == -1) ||
             (input == esc && held_item == -1)) {

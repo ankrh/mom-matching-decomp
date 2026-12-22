@@ -79,7 +79,7 @@ void far FUN_3D460(void)
         }
         cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
         key = Add_Hotkey("X");
-        input = FUN_1FC38();
+        input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
         if (input == key) {
             Draw_Debug_Labeled_Number(0, 0, cur_city, "city");
@@ -1550,7 +1550,7 @@ void far FUN_4065A(int page)
             toggle = Add_Click_Area(0xD9, 0xA6, 0xF0, 0xAF, "M", -1);
         }
         cancel = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == cancel) {
             done = 1;
         }

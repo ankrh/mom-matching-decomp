@@ -107,7 +107,7 @@ void far FUN_54860(void)
         Add_Magic_Screen_Controls();
         hk_x = Add_Hotkey("X");
         hk_esc = Add_Hotkey("\033");
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == hk_ok) {
             Apply_Nature_Awareness();
             redraw = 1;
@@ -680,7 +680,7 @@ void far FUN_56437(int x, int y)
         Clear_Controls();
         Add_Alchemy_Panel_Controls();
         hk_esc = Add_Hotkey("\033");
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == alchemy_cancel_control || input == alchemy_screen_control || input == hk_esc) {
             Play_Click_Sound();
             done = 1;

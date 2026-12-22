@@ -58,7 +58,7 @@ void far FUN_7CDC0(void)
         Mark_Time();
         Clear_Controls();
         hotkey = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        key = FUN_1FC38();
+        key = Get_Input();
         if (key == hotkey) done = -1;
         if (done == 0) {
             Draw_Final_Score_Screen();

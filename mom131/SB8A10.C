@@ -188,7 +188,7 @@ void far FUN_B9123(int p1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-    for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
+    for (combat_x = 0; combat_x < 200 && Get_Input() != key; ) {
         if (combat_x == 0x11)
             Open_EMM_Animation("spellscr", 0x44);
         else if (combat_x == 0x21)
@@ -299,7 +299,7 @@ void far FUN_B94AC(int p1)
         if (wizard_records[j].casting_spell == 0xD6)
             end -= 0x3C;
     i = 0;
-    for (animation_frame = 0; animation_frame < end && FUN_1FC38() != key; animation_frame++) {
+    for (animation_frame = 0; animation_frame < end && Get_Input() != key; animation_frame++) {
         if ((animation_frame - 6) % 0x3C == 0) {
             while (wizard_records[++i].casting_spell == 0xD6)
                 ;
@@ -400,7 +400,7 @@ void far FUN_B990D(int p1)
     done = 0;
     for (animation_frame = 0; animation_frame < 100 && !done; animation_frame++) {
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == key)
             done = 1;
         if (!done) {

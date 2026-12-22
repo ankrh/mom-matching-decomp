@@ -333,7 +333,7 @@ int far FUN_83F12(int unit, int *slot)
     prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
     done = 0;
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == ok) {
             Play_Click_Sound_2();
             done = 1;

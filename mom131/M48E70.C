@@ -36,7 +36,7 @@ void far FUN_M48E70(void)
         }
         for (frame = 0; intro_scene_frame_counts[scene] > frame; frame++) {
             Mark_Time();
-            key = FUN_1FC38();
+            key = Get_Input();
             if (key == esc_field || key == esc_hotkey) skip = 1;
             Set_Draw_To_Back_Page();
             if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);

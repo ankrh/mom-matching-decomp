@@ -76,7 +76,7 @@ void far FUN_A1D62(void)
     done = 0;
     Set_Input_Delay(2);
     while (!done) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == reject) {
             Destroy_Item(merchant_item);
             done = 1;
@@ -222,7 +222,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         Scroll_Unit_Abilities(input, &i);
         if (input == reject) {
             done = 1;
@@ -337,7 +337,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Help_Regions(help_regions, 0x17);
     while (!done) {
         Set_Ability_Help(unit_abilities, num_abilities, 0);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == reject) {
             done = 1;
             Play_Click_Sound_2();

@@ -49,7 +49,7 @@ void far FUN_6FA80(void)
         Clear_Controls();
         Add_Surveyor_Controls();
         cancel = Add_Hotkey("\033");
-        ctl = FUN_1FC38();
+        ctl = Get_Input();
         ctl2 = Get_Hovered_Control();
         if (ctl == map_cancel_control || ctl == cancel) {
             Play_Click_Sound();

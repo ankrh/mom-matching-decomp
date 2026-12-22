@@ -582,7 +582,7 @@ int far FUN_I0765C(void)
     item_cost = Calculate_Item_Cost();
     Add_Item_Editor_Controls();
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == done_button) done = 1;
         if (input == prev_item_button && cur_item > 0) {
             cur_item--;
@@ -924,7 +924,7 @@ char far FUN_I08875(void)
         fields[i] = Add_Click_Area(x + i / 13 * 140 + 18, y + i % 13 * 10 + 17, x + i / 13 * 140 + 123, y + i % 13 * 10 + 26, item_picture_ranges + 0x2F, -1);
     done = 0;
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == up && first_spell_entry > 0) first_spell_entry -= 26;
         if (input == down && num_embeddable_spells - first_spell_entry > 33) first_spell_entry += 26;
         if (input == cancel) {
@@ -944,7 +944,7 @@ char far FUN_I08875(void)
                 for (j = 0; j < 4; j++)
                     fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
                 while (item_data[cur_item].charges == 0) {
-                    input = FUN_1FC38();
+                    input = Get_Input();
                     for (j = 0; j < 4; j++)
                         if (fields[j] == input) item_data[cur_item].charges = j + 1;
                     if (item_data[cur_item].charges == 0) {
@@ -1162,10 +1162,10 @@ void far FUN_I09207(void)
 {
 }
 
-/* Calls FUN_1FC38. */
+/* Calls Get_Input. */
 void far FUN_I0920C(void)
 {
-    FUN_1FC38();
+    Get_Input();
     return;
 }
 

@@ -65,7 +65,7 @@ void far FUN_EBF00(void)
     Set_Redraw_Routine(Draw_Load_Save_Screen, 1);
     Set_Load_Save_Screen_Help();
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {

@@ -103,7 +103,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         }
         Add_City_Spell_List_Controls(x + 0x72, y + 0x36);
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == cancel) {
             Play_Click_Sound();
             done = -1;

@@ -747,7 +747,7 @@ void far FUN_A6061(int p)
     Show_Back_Page();
     Clear_Controls();
     k = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-    for (i = 0; i < 120 && FUN_1FC38() == 0; i++) {
+    for (i = 0; i < 120 && Get_Input() == 0; i++) {
         if (i < 16) {
             Draw_Screen_Shake_Frame(Roll_Die(4) + 1, Roll_Die(3) + 1);
         } else {

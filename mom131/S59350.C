@@ -196,7 +196,7 @@ void far FUN_599B1(void)
         Mark_Time();
         Clear_Controls();
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == cancel) {
             Play_Click_Sound();
             done = 1;
@@ -381,7 +381,7 @@ void far FUN_5A0F5(void)
         Mark_Time();
         Clear_Controls();
         cancel = Add_Click_Area(0, 0, 0x13f, 0xc7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == cancel) {
             Play_Click_Sound();
             done = 1;
@@ -499,7 +499,7 @@ void far FUN_5A539(void)
         cancel = Add_Click_Area(0x109, 0x8f, 0x12b, 0xa9, "C", -1);
         esc = Add_Hotkey("\033");
         map = Add_Grid_Control(cartographer_map_x, cartographer_map_y, 4, 4, 0x3c, 0x28, &x, &y, -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == plane) {
             Play_Click_Sound();
             cartographer_plane = 1 - cartographer_plane;

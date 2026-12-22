@@ -74,7 +74,7 @@ int far FUN_4F4F0(void)
         Mark_Time();
         Clear_Controls();
         Add_Road_Building_Controls();
-        input = FUN_1FC38();
+        input = Get_Input();
         scroll = Get_Hovered_Control();
         if (input == map_cancel_control) {
             Play_Click_Sound();

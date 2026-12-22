@@ -1546,9 +1546,9 @@ int far Add_Hotkey();
 int far Add_Set_Value_Area(int, int, int, int, int, int, int, char *, int);
 void far Clear_Controls(void);
 void far Set_List_Color_Set_2(int);
-int far FUN_1EA13(int, int, int, int, char *, int, int *, int *, int, int, int, int, int, int,
+int far Run_Scrolling_List(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int,
                   int, int, int *, int *, int, char *, int);
-int far FUN_1FC38(void);
+int far Get_Input(void);
 int far Get_Control_Count(void);
 void far Set_Redraw_Routine(void (far *)(void), int);
 void far Save_Redraw_Routine(void);
@@ -1608,7 +1608,7 @@ void far Sort_Research_Spells(int, int);
 void far FUN_A3CFC(int);
 int far FUN_A3D26(int, int);
 extern char *realm_names[];
-int far FUN_1F4B7(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int);
+int far Run_List_Menu(int, int, int, char *, char *, int, int *, int *, int, int, int, int, int, int);
 void far FUN_6C580(int);
 void far FUN_6C5C7(void);
 void far Load_Combat_Move_Costs(int);

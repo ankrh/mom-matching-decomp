@@ -498,7 +498,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     result = 1;
     done = 0;
     while (done == 0) {
-        key = abs(FUN_1FC38());
+        key = abs(Get_Input());
         if (key == -1 || key == no || key == esc) {
             done = 1;
             result = 0;

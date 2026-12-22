@@ -82,7 +82,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         a = -1000;
         b = -1000;
         c = -1000;
-        input = FUN_1FC38();
+        input = Get_Input();
         v6 = Get_Hovered_Control();
         if (input == spell_target_cancel_control) {
             Play_Click_Sound();

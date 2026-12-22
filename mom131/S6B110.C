@@ -190,7 +190,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         Clear_Controls();
         if (auto_combat == 1) {
             h2C = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-            key = FUN_1FC38();
+            key = Get_Input();
             if (key == h2C) {
                 Play_Click_Sound();
                 auto_combat = 0;
@@ -229,7 +229,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
             hMap = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
             h20 = Add_Hotkey(" ");
-            key = FUN_1FC38();
+            key = Get_Input();
             if (key == h1A) {
                 Play_Click_Sound();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);

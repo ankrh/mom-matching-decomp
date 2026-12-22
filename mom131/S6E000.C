@@ -222,7 +222,7 @@ int far FUN_6E3DC(int winner, int loser)
         Mark_Time();
         Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = FUN_1FC38();
+        b = Get_Input();
         if (b == a) {
             done = -1;
         }
@@ -569,7 +569,7 @@ void far FUN_6EE2F(int player)
         Mark_Time();
         Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = FUN_1FC38();
+        b = Get_Input();
         if (b == a) {
             done = -1;
         }
@@ -671,7 +671,7 @@ void far FUN_6F208(int player)
         Mark_Time();
         Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-        b = FUN_1FC38();
+        b = Get_Input();
         if (b == a) {
             done = -1;
         }
@@ -793,7 +793,7 @@ void far FUN_6F66A(int player)
         Mark_Time();
         Clear_Controls();
         a = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        b = FUN_1FC38();
+        b = Get_Input();
         if (b == a) done = -1;
         if (scene_frame > 40) done = -1;
         if (done == 0) {

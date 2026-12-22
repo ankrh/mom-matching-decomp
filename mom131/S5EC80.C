@@ -64,7 +64,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
         Clear_Controls();
         Add_Group_List_Controls(p2);
         key = Add_Hotkey("X");
-        click = FUN_1FC38();
+        click = Get_Input();
         other = Get_Hovered_Control();
         if (click == group_list_escape_control) done = 1;
         for (i = 0; i < group_list_count; i++) {

@@ -40,7 +40,7 @@ int far FUN_78920(int p1)
         }
         bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
         cancel = Add_Click_Area(0, 0, 319, 199, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         for (i = 0; i < num_abilities; i++) {
             if (ability_picture_controls[i] == input || ability_name_controls[i] == input) { done = -1; break; }
         }

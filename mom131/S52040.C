@@ -139,7 +139,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         key1 = Add_Hotkey("\x1b");
         key2 = Add_Hotkey("X");
         Set_Ability_Help(unit_abilities, num_abilities, 0);
-        input = FUN_1FC38();
+        input = Get_Input();
         secondary = Get_Hovered_Control();
         if (input == key2) {}
         Scroll_Unit_Abilities(input, &count);

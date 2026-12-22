@@ -225,7 +225,7 @@ void far FUN_M30516(void)
     Set_Redraw_Routine(Draw_Load_Screen, 1);
     Set_Load_Screen_Help();
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         for (i = 0; i < 8; i++) {
             if (fields[i] == input) {
@@ -380,7 +380,7 @@ int far FUN_M30B4E(void)
     Set_Redraw_Routine(Draw_New_Game_Screen, 1);
     Set_New_Game_Screen_Help();
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         if (input == quit_control) {
             Disable_Redraw_Routine();
@@ -566,7 +566,7 @@ int far FUN_M31510(void)
     Set_Select_Wizard_Help(setup_difficulty < 1 ? 0 : 1);
     Set_Input_Delay(2);
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         if (input == esc)
             return 0;
@@ -721,7 +721,7 @@ int far FUN_M31D36(void)
     Set_Select_Picture_Help();
     Set_Input_Delay(2);
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         if (input == esc)
             return 1;
@@ -832,7 +832,7 @@ int far FUN_M32148(void)
     Set_Select_Banner_Help();
     while (done == 0) {
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == esc)
             return 6;
         for (i = 0; i < 5; i++) {
@@ -955,7 +955,7 @@ int far FUN_M32550(void)
     Set_Select_Race_Help();
     while (done == 0) {
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == esc)
             return -1;
         for (i = 0; i < 9; i++) {
@@ -1270,7 +1270,7 @@ int far FUN_M32FED(void)
     Set_Redraw_Routine(Draw_Custom_Picks_Screen, 1);
     Set_Custom_Picks_Help();
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         Mark_Time();
         if (input == esc)
             return 3;
@@ -1780,7 +1780,7 @@ int far FUN_M343CF(void)
         }
         while (done == 0) {
             Mark_Time();
-            input = FUN_1FC38();
+            input = Get_Input();
             if (input == quit_control)
                 return 4;
             if (input == new_game_ok_control && all_picks_made != 0)

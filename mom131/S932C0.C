@@ -233,7 +233,7 @@ int far FUN_93B00(int spell, int mode)
         Clear_Controls();
         i = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
         Set_Redraw_Routine(Draw_Wizlab_Frame, 2);
-        for (k = 0; k < 60 && FUN_1FC38() == 0; k++) {
+        for (k = 0; k < 60 && Get_Input() == 0; k++) {
             Mark_Time();
             Set_Draw_To_Back_Page();
             Draw_Wizlab_Frame();
@@ -325,7 +325,7 @@ int far FUN_93B00(int spell, int mode)
         done = 0;
         Set_Redraw_Routine(Draw_Learned_Spell_Frame, 2);
         for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
-            done = FUN_1FC38();
+            done = Get_Input();
             if (anim_frame < 15)
                 Cycle_Palette_Color(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             Set_Draw_To_Back_Page();
@@ -516,7 +516,7 @@ void far FUN_946DC(void)
     done = 0;
     Set_Help_Regions(help_regions, 10);
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)
@@ -745,7 +745,7 @@ int far FUN_95103(void)
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         for (i = 0; i < 4; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i && spell_book_pages[cur_spell_book_page].spells[i] > 0) {
                 if (abs(spell_book_pages[cur_spell_book_page].spells[i]) == 0xD6)

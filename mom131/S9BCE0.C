@@ -541,7 +541,7 @@ void far FUN_9D71C(void)
     key2 = Add_Hotkey("R");
     skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (i = 0; i < 400 && done == 0; i++) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == skip) {
             done = 1;
         }

@@ -66,7 +66,7 @@ int far FUN_67690(void)
     field = -1000;
     while (!done) {
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         switch (diplomacy_mode) {
         case 2:
             if (input == -1 || input == field) {
@@ -289,7 +289,7 @@ int far FUN_67DB6(void)
     if (cur_message == 2 || cur_message == 48) {
         Clear_Controls();
         unused = Add_Click_Area(0, 0, 319, 199, "", -1);
-        while (!FUN_1FC38()) {
+        while (!Get_Input()) {
             Mark_Time();
             Draw_Diplomacy_Proposal_Screen();
             Show_Back_Page();
@@ -300,12 +300,12 @@ int far FUN_67DB6(void)
             strcpy(message_text, "In exchange you will receive:");
             Set_Font(1, 4, 3);
             Set_Text_Background_Color(187);
-            sel = FUN_1F4B7(38, 147, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+            sel = Run_List_Menu(38, 147, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         }
     } else {
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(187);
-        sel = FUN_1F4B7(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+        sel = Run_List_Menu(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
         if (sel == 1 || sel == -1) {
             if (wizard_records[0].incentive_spell[diplomacy_wizard] != 0 || wizard_records[0].incentive_gold[diplomacy_wizard] != 0) {
                 roll = Roll_Die(2);
@@ -332,7 +332,7 @@ int far FUN_67DB6(void)
                     sel = 0;
                 else
                     sel = 1;
-                sel = FUN_1F4B7(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
+                sel = Run_List_Menu(38, height + 133, 245, "", menu_options[0], 100, &sel, 0, 15, 11, 0, 0, 0, -1);
             }
         }
     }

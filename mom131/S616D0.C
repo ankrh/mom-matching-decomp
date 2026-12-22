@@ -28,7 +28,7 @@ void far FUN_616D0(int p1, int p2, int p3)
         Mark_Time();
         Clear_Controls();
         key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == key) {
             Play_Click_Sound();
             done = -1;
@@ -119,7 +119,7 @@ void far FUN_619C5(void)
         Mark_Time();
         Clear_Controls();
         key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == key)
             done = -1;
         if (!done) {

@@ -194,7 +194,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
         strcat(message_buffer, name);
         strcat(message_buffer, " spell.");
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == click) {
             done = 1;
             unit = 999;

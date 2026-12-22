@@ -495,7 +495,7 @@ int far FUN_8C445(int player, int full)
     Add_New_Item_Controls();
 again:
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == item_screen_done_button) {
             done = 1;
         }
@@ -904,7 +904,7 @@ char far FUN_8D364(void)
     }
     done = 0;
     while (done == 0) {
-        input = FUN_1FC38();
+        input = Get_Input();
         if (input == ok) {
             result = 0;
             done = 1;
@@ -939,7 +939,7 @@ char far FUN_8D364(void)
                 }
                 i = g_C926;
                 while (item_list[0x89].charges == 0) {
-                    input = FUN_1FC38();
+                    input = Get_Input();
                     for (k = 0; k < 4; k++) {
                         if (ctrls[k] == input) {
                             item_list[0x89].charges = k + 1;

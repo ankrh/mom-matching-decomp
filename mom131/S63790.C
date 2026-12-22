@@ -52,7 +52,7 @@ int far FUN_63790(void)
     key = -1000;
     while (done == 0) {
         Mark_Time();
-        input = FUN_1FC38();
+        input = Get_Input();
         switch (diplomacy_mode) {
         case 6:
             FUN_6423A(cur_message, 3);
@@ -191,7 +191,7 @@ void far FUN_63B23(void)
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
         Set_Font(1, 4, 3);
         Set_Text_Background_Color(187);
-        choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+        choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
         switch (choice) {
         case -1:
         case 4:
@@ -252,7 +252,7 @@ void far FUN_63CC5(void)
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(2);
-    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     switch (choice) {
     case 0:
         if (wizard_records[0].relations[diplomacy_wizard] > 10) result = Roll_Proposal_Acceptance(75, 0);
@@ -327,7 +327,7 @@ int far FUN_64104(int mode)
     strcpy(message_text, mode == 0 ? "Who should I declare war on?" : "Who should I break my treaty with?");
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
-    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1) return 0;
     if (choice == count) return 0;
     if (mode == 0) return war_target_list[choice];
@@ -379,7 +379,7 @@ void far FUN_6423A(int msg, int result)
     handle = Add_Click_Area(0, 0, 319, 199, "", -1);
     while (done == 0) {
         Mark_Time();
-        if (FUN_1FC38()) done = 1;
+        if (Get_Input()) done = 1;
         if (done == 0) {
             Draw_Diplomacy_Reply_Screen();
             Show_Back_Page();
@@ -431,7 +431,7 @@ int far FUN_643DB(int mode)
     height = Get_Wrapped_Text_Height(245, message_text, 0);
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
-    choice = FUN_1F4B7(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(38, height + 142, 245, "", "" - 0x46, 12, &choice, 0, 15, 11, 0, 0, 0, -1);
     if (choice == -1 || choice == 1) return 1;
     if (kind == 0) FUN_65CBF(diplomacy_wizard, unit);
     else {
@@ -477,7 +477,7 @@ void far FUN_646A2(void)
     *menu_options[5] = 0;
     Set_Font(1, 4, 3);
     Set_Text_Background_Color(187);
-    choice = FUN_1F4B7(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
+    choice = Run_List_Menu(38, 142, 245, "", menu_options[0], 100, &choice, active, 15, 11, 0, 0, 0, -1);
     result = 3;
     switch (choice) {
     case 0:

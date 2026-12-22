@@ -253,7 +253,7 @@ void far FUN_3A900(void)
         Mark_Time();
         Add_City_Screen_Controls();
         esc = Add_Hotkey("X");
-        input = FUN_1FC38();
+        input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
         for (i = 0; i < 7; i++) {
             if (city_resource_controls[i] == input) {
