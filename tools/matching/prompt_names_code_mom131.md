@@ -26,6 +26,7 @@ Rules:
 - A routine of yours that is also defined in another of {files} (a copy MAGIC.EXE or ITEMMAKE.EXE compiles from its own file) gets the same names, comment and structure there, where its code is the same.
 - Add no globals, routines, files or macros; keep the routines in their order.
 - Each routine name is unique among routines and globals, at most 32 characters and no C keyword; `rename_dos.py --check` refuses one that is already taken.
+- In comments, call a routine you rename by its old `FUN_` name: the renamer changes it there too, and refuses a new name that the source already uses.
 
 When `python rename_dos.py --from names.txt --version src --check` ends with `verifies`, reply `DONE: ` and one line: how many routines you named and how many you left unnamed. If you conclude that nothing can be done, reply `GIVE UP: ` and one sentence on why.
 
