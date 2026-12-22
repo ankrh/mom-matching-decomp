@@ -1968,7 +1968,7 @@ int far FUN_A8690(int);
 int far FUN_A889C(int);
 void far Apply_Subversion(int);
 void far Remove_Holy_Weapon_Enchantments(int);
-void far FUN_A8CC9(int);
+void far Apply_Consecration(int);
 int far FUN_AB9F0(int, int);
 int far FUN_ABC11(int);
 void far FUN_ABD91(int);

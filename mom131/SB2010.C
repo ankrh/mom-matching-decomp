@@ -517,7 +517,7 @@ int far FUN_B29D4(int p)
                     if (p == 0 && id == 0xc)
                         Explore_Scouting_Range(city_list[v1].x, city_list[v1].y, city_list[v1].plane, 5);
                     if (id == 0x9b)
-                        FUN_A8CC9(v1);
+                        Apply_Consecration(v1);
                 }
                 break;
             case 11:

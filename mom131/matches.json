@@ -291,7 +291,7 @@
       "FUN_A5B60", "FUN_A5DDF", "FUN_A6061"],
     "SA66D0.C": ["Set_Hero_Item_Slots", "FUN_A6741", "FUN_A697D", "FUN_A6BD1", "FUN_A6DBA", "FUN_A6E16",
       "FUN_A6F8F", "FUN_A70B8", "FUN_A7607", "FUN_A7AA2", "FUN_A8017", "FUN_A8518", "FUN_A8690",
-      "FUN_A889C", "Remove_Holy_Weapon_Enchantments", "FUN_A8CC9", "Apply_Subversion", "FUN_A8ECE"],
+      "FUN_A889C", "Remove_Holy_Weapon_Enchantments", "Apply_Consecration", "Apply_Subversion", "FUN_A8ECE"],
     "SA90F0.C": ["FUN_A90F0", "FUN_A9746", "FUN_AA5F3", "FUN_AA6DD", "FUN_AAA4A", "FUN_AAB2B",
       "FUN_AACBE", "FUN_AAE11", "FUN_AB04D", "FUN_AB474"],
     "SAB9F0.C": ["FUN_AB9F0", "FUN_ABC11", "FUN_ABD91", "FUN_ABFDD", "FUN_AC22E", "FUN_AC2B6",

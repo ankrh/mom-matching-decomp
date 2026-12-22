@@ -674,7 +674,7 @@ void far FUN_BD98D(void)
             FUN_BC4F0(i);
         }
         if ((signed char)city_list[i].city_spells[0x59 - 0x43] > 0) {
-            FUN_A8CC9(i);
+            Apply_Consecration(i);
         }
         if ((signed char)city_list[i].city_spells[0x53 - 0x43] > 0) {
             FUN_AC22E(i);

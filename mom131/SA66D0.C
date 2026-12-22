@@ -11,7 +11,7 @@
    FUN_A8518: spell 0x2F: picks a city (player 0 via FUN_50200(0), else FUN_E1330); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls FUN_979A2; returns ok.
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
-   FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls Remove_Corruption on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
+   Apply_Consecration: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls Remove_Corruption on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
    FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then Undo_Space_To_Mark(screen_space).
    Set_Hero_Item_Slots: sets a hero's three item slots from its unit type's slot kind.
    Remove_Holy_Weapon_Enchantments: Holy Arms: removes the Holy Weapon enchantment from every unit of the player.
@@ -916,31 +916,34 @@ void far Remove_Holy_Weapon_Enchantments(int player)
     }
 }
 
-void far FUN_A8CC9(int n)
+/* Consecration: ends the Chaos Rift, Evil Presence, Cursed Lands, Famine and Pestilence on the
+   city and removes Corruption from the 5x5 squares around it; cast and again every turn. */
+void far Apply_Consecration(int city)
 {
     int y;
-    int p;
-    int wx;
+    int plane;
+    int map_x;
     int x;
 
-    city_list[n].city_spells[1] = 0;
-    city_list[n].city_spells[3] = 0;
-    city_list[n].city_spells[4] = 0;
-    city_list[n].city_spells[7] = 0;
-    city_list[n].city_spells[5] = 0;
-    p = city_list[n].plane;
-    for (x = city_list[n].x - 2; x <= city_list[n].x + 2; x++) {
+    city_list[city].city_spells[1] = 0;     /* Chaos Rift */
+    city_list[city].city_spells[3] = 0;     /* Evil Presence */
+    city_list[city].city_spells[4] = 0;     /* Cursed Lands */
+    city_list[city].city_spells[7] = 0;     /* Famine */
+    city_list[city].city_spells[5] = 0;     /* Pestilence */
+    plane = city_list[city].plane;
+    for (x = city_list[city].x - 2; x <= city_list[city].x + 2; x++) {
+        /* the map is 60 squares wide; the original wraps only past 60, not at it */
         if (x < 0) {
-            wx = x + 60;
+            map_x = x + 60;
         } else if (x > 60) {
-            wx = x - 60;
+            map_x = x - 60;
         } else {
-            wx = x;
+            map_x = x;
         }
-        for (y = city_list[n].y - 2; y <= city_list[n].y + 2; y++) {
+        for (y = city_list[city].y - 2; y <= city_list[city].y + 2; y++) {
             if (y < 0 || y > 40) continue;
-            if (Square_Has_Corruption(wx, y, p)) {
-                Remove_Corruption(wx, y, p);
+            if (Square_Has_Corruption(map_x, y, plane)) {
+                Remove_Corruption(map_x, y, plane);
             }
         }
     }
