@@ -63,75 +63,71 @@ void far Copy_Back_Page_Square_Ring(register int left, register int top, int ins
     VGA_Copy_Back_Page_Line(right, top, right, bottom, 0);
 }
 
-/*
- * Shifts the display inward and fills its edges over 40 steps, then swaps the display page and
- * restores the current point.
- */
-void far FUN_12658(void)
+/* Interlaced slide: the back page slides onto the screen in 40 steps of 8 pixels, its even
+   rows in from the left and its odd rows from the right. No caller in WIZARDS.EXE. */
+void far Interlaced_Slide_To_Back_Page(void)
 {
-    register int i;
+    register int step;
 
-    for (i = 0; i < 40; i++) {
+    for (step = 0; step < 40; step++) {
         VGA_Interlaced_Slide_Shift();
-        VGA_Interlaced_Slide_Fill(i);
+        VGA_Interlaced_Slide_Fill(step);
     }
     Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/*
- * Draws changing spans over 139 steps, then swaps the display page and restores the current point.
- */
-void far FUN_1268D(void)
+/* The interlaced slide with a slanted front: each of the screen's 100 row pairs slides in over
+   40 steps, one step after the pair above it, 139 steps in all. No caller in WIZARDS.EXE. */
+void far Banded_Slide_To_Back_Page(void)
 {
-    int a, b;
-    register int i, j;
+    int pairs, lead_step;
+    register int step, first_pair;
 
-    for (i = 0; i < 139; i++) {
-        if (i < 40) {
-            j = 0;
-            a = i + 1;
-            b = i;
+    for (step = 0; step < 139; step++) {
+        /* The band still sliding: from first_pair, whose own step is lead_step, down pairs row
+           pairs, each one step behind the pair above it. */
+        if (step < 40) {
+            first_pair = 0;
+            pairs = step + 1;
+            lead_step = step;
         } else {
-            b = 39;
-            j = i - 39;
-            if (j < 60)
-                a = 40;
+            lead_step = 39;
+            first_pair = step - 39;
+            if (first_pair < 60)
+                pairs = 40;
             else
-                a = 100 - j;
+                pairs = 100 - first_pair;
         }
-        VGA_Banded_Slide_Shift(j * 160, a);
-        VGA_Banded_Slide_Fill(b, j * 160, a);
+        /* 160 bytes: a row pair of 80 bytes per row (per plane) */
+        VGA_Banded_Slide_Shift(first_pair * 160, pairs);
+        VGA_Banded_Slide_Fill(lead_step, first_pair * 160, pairs);
     }
     Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/*
- * Calls Scroll_Screen_Left_Step for columns 0 through 39, swaps the display page, and calls
- * Save_Under_Cursor at the current point.
- */
-void far FUN_12718(void)
+/* Scrolls the screen left in 40 steps of 8 pixels, bringing the back page in from the right.
+   No caller in WIZARDS.EXE. */
+void far Scroll_Left_To_Back_Page(void)
 {
-    register int i;
+    register int step;
 
-    for (i = 0; i < 40; i++) {
-        Scroll_Screen_Left_Step(i);
+    for (step = 0; step < 40; step++) {
+        Scroll_Screen_Left_Step(step);
     }
     Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
 }
 
-/*
- * Calls Scroll_Screen_Right_Step for columns 0 through 39, swaps the display page, and calls
- * Save_Under_Cursor at the current point.
- */
-void far FUN_12748(void)
+/* Scrolls the screen right in 40 steps of 8 pixels, bringing the back page in from the left.
+   No caller in WIZARDS.EXE. */
+void far Scroll_Right_To_Back_Page(void)
 {
-    register int i;
+    register int step;
 
-    for (i = 0; i < 40; i++) {
-        Scroll_Screen_Right_Step(i);
+    for (step = 0; step < 40; step++) {
+        Scroll_Screen_Right_Step(step);
     }
     Flip_Screen_Pages();
     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());

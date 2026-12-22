@@ -684,7 +684,7 @@ _Left_To_Right_Wipe_To_Back_Page ENDP
 
 ; void far VGA_Interlaced_Slide_Shift(void)
 ;
-; One step of the interlaced slide (FUN_12658): on the shown page, moves the odd rows 8 pixels
+; One step of the interlaced slide (Interlaced_Slide_To_Back_Page): on the shown page, moves the odd rows 8 pixels
 ; (2 bytes per plane) left and the even rows 8 pixels right, in place. The two bytes each row
 ; leaves at its trailing edge stay as they were, for VGA_Interlaced_Slide_Fill to fill. Does not hold off the
 ; mouse handler's cursor redraw.
@@ -887,7 +887,7 @@ ib_pairs        EQU     <word ptr [bp+8]>       ; row pairs in the band
 ;
 ; VGA_Interlaced_Slide_Shift for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8
 ; pixels right, in place, for pairs ([bp+8]) row pairs from the even row at offset start
-; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (FUN_1268D), with
+; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (Banded_Slide_To_Back_Page), with
 ; VGA_Banded_Slide_Fill. Does not hold off the mouse handler's cursor redraw.
 ;
 ; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, CX and
@@ -1522,7 +1522,7 @@ sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 
 ; void far Scroll_Screen_Left_Step(int step)
 ;
-; One step of the scroll to the left (FUN_12718): moves the shown page 8 pixels (2 bytes per
+; One step of the scroll to the left (Scroll_Left_To_Back_Page): moves the shown page 8 pixels (2 bytes per
 ; plane) left, in place, and puts the back page's bytes 2*step and 2*step+1 (per plane) of each
 ; row at its right edge, so that after steps 0 to 39 the back page has scrolled in from the
 ; right. It starts one row down: row 0 is never touched, and the last row moved is row 200,
@@ -1629,7 +1629,7 @@ sr_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; d
 
 ; void far Scroll_Screen_Right_Step(int step)
 ;
-; One step of the scroll to the right (FUN_12748): moves the shown page 8 pixels (2 bytes per
+; One step of the scroll to the right (Scroll_Right_To_Back_Page): moves the shown page 8 pixels (2 bytes per
 ; plane) right, in place, and puts the back page's bytes 78 - 2*step and 79 - 2*step (per
 ; plane) of each row at its left edge, so that after steps 0 to 39 the back page has scrolled
 ; in from the left. Does not hold off the mouse handler's cursor redraw.
