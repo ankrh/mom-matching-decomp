@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1354 of 2221 routines are named, 2052 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1358 of 2221 routines are named, 2053 described.
 
 ## Files
 
@@ -85,7 +85,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
-- [`S6E000.C`](#s6e000c): 16 routines, 1 named
+- [`S6E000.C`](#s6e000c): 16 routines, 5 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 6 named
 - [`S710D0.C`](#s710d0c): 6 routines, 4 named
 - [`S72D60.C`](#s72d60c): 6 routines, 1 named
@@ -866,7 +866,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E90E`](#fun_6e90e) and 23 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Controls`](#draw_controls), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Road_Path`](#draw_road_path), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_6395A`](#fun_6395a), [`FUN_6823F`](#fun_6823f) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_6395A`](#fun_6395a) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -1901,7 +1901,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4C732`](#fun_4c732), [`FUN_5219F`](#fun_5219f) and 42 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_4C732`](#fun_4c732) and 42 more.
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
@@ -2004,12 +2004,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons) and 134 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
   Calls [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Clipped_Frame`](#draw_clipped_frame), [`Draw_Clipped_Remap_Frame`](#draw_clipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E90E`](#fun_6e90e), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_6ED16`](#fun_6ed16), [`FUN_6ED67`](#fun_6ed67), [`FUN_78C3C`](#fun_78c3c), [`FUN_79C5B`](#fun_79c5b) and 27 more.
+  Called by [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3FB79`](#fun_3fb79), [`FUN_5EF82`](#fun_5ef82), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6ED16`](#fun_6ed16), [`FUN_78C3C`](#fun_78c3c), [`FUN_79C5B`](#fun_79c5b) and 27 more.
 - <a id="draw_picture_to_bitmap"></a>**`Draw_Picture_To_Bitmap`**: draws picture's next frame into bitmap instead of onto the screen, decoding the frames before it too when each only draws its changes, and moves the picture on a frame.  
   `void far Draw_Picture_To_Bitmap(unsigned picture, unsigned bitmap)`  
   WIZARDS.EXE 0x13BBB, MAGIC.EXE 0x120FD, ITEMMAKE.EXE 0x186E3  
@@ -2019,7 +2019,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Set_Picture_Frame(register unsigned picture, register unsigned frame)`  
   WIZARDS.EXE 0x13D2C, MAGIC.EXE 0x1226E, ITEMMAKE.EXE 0x18854  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon), [`Draw_Unit_Figures`](#draw_unit_figures) and 37 more.
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Controls`](#draw_controls), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Unit_Damage_Level_Weapon`](#draw_unit_damage_level_weapon) and 37 more.
 - <a id="reset_picture_frame"></a>**`Reset_Picture_Frame`**: rewinds picture to draw its frame 0 next.  
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
@@ -2029,12 +2029,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_6F0F9`](#fun_6f0f9).
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Diplomacy_Portrait`](#draw_diplomacy_portrait), [`Draw_Main_Menu`](#draw_main_menu), [`FUN_6F0F9`](#fun_6f0f9).
 - <a id="get_picture_frame_count"></a>**`Get_Picture_Frame_Count`**: returns picture's number of frames.  
   `int far Get_Picture_Frame_Count(unsigned picture)`  
   WIZARDS.EXE 0x13DBE, MAGIC.EXE 0x12300, ITEMMAKE.EXE 0x188E6  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEAD6`](#fun_aead6), [`FUN_AED48`](#fun_aed48), [`FUN_AFE51`](#fun_afe51), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_D78AA`](#fun_d78aa).
+  Called by [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AA6DD`](#fun_aa6dd), [`FUN_AE126`](#fun_ae126), [`FUN_AEAD6`](#fun_aead6), [`FUN_AED48`](#fun_aed48), [`FUN_AFE51`](#fun_afe51), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_D78AA`](#fun_d78aa).
 - <a id="get_bitmap_width"></a>**`Get_Bitmap_Width`**: returns the width of bitmap, or of a picture's frames.  
   `int far Get_Bitmap_Width(unsigned bitmap)`  
   WIZARDS.EXE 0x13DD3, MAGIC.EXE 0x12315, ITEMMAKE.EXE 0x188FB  
@@ -5678,20 +5678,20 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6e80f"></a>**`FUN_6E80F`**: Draws the conquest animation for scene_frame, plays its sound when needed, draws text_buf, and advances the frame.  
   `void far FUN_6E80F(void)`  
   WIZARDS.EXE 0x6E80F  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_6E90E`](#fun_6e90e), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6EBC1`](#fun_6ebc1), [`FUN_6ED16`](#fun_6ed16), [`FUN_6ED67`](#fun_6ed67), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy) and 1 more.  
+  Calls [`Draw_Conqueror_Approaching`](#draw_conqueror_approaching), [`Draw_Conqueror_Arrived`](#draw_conqueror_arrived), [`Draw_Conquest_Effect`](#draw_conquest_effect), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_6E9EA`](#fun_6e9ea), [`FUN_6ED16`](#fun_6ed16), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy) and 1 more.  
   Called by [`FUN_6E3DC`](#fun_6e3dc).
-- <a id="fun_6e90e"></a>**`FUN_6E90E`**: Draws conquest_lab_picture at (0x45, 0x4B) via Draw_Picture, then with Set_Window set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via Draw_Clipped_Picture at positions that shift with scene_frame.  
-  `void far FUN_6E90E(void)`  
+- <a id="draw_conqueror_approaching"></a>**`Draw_Conqueror_Approaching`**: Conquest scene frames 1 to 6: draws the defeated wizard's lab, then the conqueror (none for raiders) and the pictures behind and in front of them, all sliding in toward where they stop.  
+  `void far Draw_Conqueror_Approaching(void)`  
   WIZARDS.EXE 0x6E90E  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Set_Window`](#set_window).  
   Called by [`FUN_6E80F`](#fun_6e80f).
-- <a id="fun_6e9ea"></a>**`FUN_6E9EA`**: Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.  
+- <a id="fun_6e9ea"></a>**`FUN_6E9EA`**: Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture, conquest_conqueror_picture and conquest_front_picture like Draw_Conqueror_Approaching, calls Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or 0x23 picked by conquest_defeated's wizard.  
   `int far FUN_6E9EA(void)`  
   WIZARDS.EXE 0x6E9EA  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Window`](#set_window).  
   Called by [`FUN_6E80F`](#fun_6e80f).
-- <a id="fun_6ebc1"></a>**`FUN_6EBC1`**: (no description yet)  
-  `int far FUN_6EBC1(int mode)`  
+- <a id="draw_conquest_effect"></a>**`Draw_Conquest_Effect`**: Conquest scene: draws the conqueror's effect animation (nothing for raiders). forward 1 (frames 7 to 10) plays it forward over the lab; 0 (frames 19 to 22) plays it backward while the defeated wizard's animation plays, each of its frames drawn over those before it.  
+  `int far Draw_Conquest_Effect(int forward)`  
   WIZARDS.EXE 0x6EBC1  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Get_Picture_Frame`](#get_picture_frame), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_6E80F`](#fun_6e80f).
@@ -5700,8 +5700,8 @@ The human player's sight on the overland map: which squares of each plane its un
   WIZARDS.EXE 0x6ED16  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`FUN_15C35`](#fun_15c35).  
   Called by [`FUN_6E80F`](#fun_6e80f).
-- <a id="fun_6ed67"></a>**`FUN_6ED67`**: Draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and conquest_front_picture at fixed positions.  
-  `void far FUN_6ED67(void)`  
+- <a id="draw_conqueror_arrived"></a>**`Draw_Conqueror_Arrived`**: Conquest scene: draws the conqueror (none for raiders) with the pictures behind and in front of them where they stop after sliding in; for raiders from frame 7 on.  
+  `void far Draw_Conqueror_Arrived(void)`  
   WIZARDS.EXE 0x6ED67  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture).  
   Called by [`FUN_6E80F`](#fun_6e80f).
@@ -5737,10 +5737,10 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f66a"></a>**`FUN_6F66A`**: Displays the Spell of Return casting animation until a key press or 40 frames pass.  
   `void far FUN_6F66A(int player)`  
   WIZARDS.EXE 0x6F66A  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_6F78B`](#fun_6f78b), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first), [`Reset_Window`](#reset_window), [`Set_Input_Delay`](#set_input_delay) and 2 more.  
   Called by [`FUN_6F48A`](#fun_6f48a).
-- <a id="fun_6f78b"></a>**`FUN_6F78B`**: Draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws text_buf, and advances scene_frame.  
-  `void far FUN_6F78B(void)`  
+- <a id="draw_spell_of_return_frame"></a>**`Draw_Spell_Of_Return_Frame`**: Draws one frame of the Spell of Return scene over the saved screen: the CMBTFX box with the VORTEX animation in it and the "begins casting" text in text_buf below; advances scene_frame.  
+  `void far Draw_Spell_Of_Return_Frame(void)`  
   WIZARDS.EXE 0x6F78B  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_6F66A`](#fun_6f66a).

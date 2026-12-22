@@ -55,11 +55,11 @@ void far Set_Surveyor_Detail_Font(void);
 void far FUN_6E000(int, int, int);
 int far FUN_6E3DC(int, int);
 void far FUN_6E80F(void);
-void far FUN_6E90E(void);
+void far Draw_Conqueror_Approaching(void);
 int far FUN_6E9EA(void);
-int far FUN_6EBC1(int);
+int far Draw_Conquest_Effect(int);
 int far FUN_6ED16(void);
-void far FUN_6ED67(void);
+void far Draw_Conqueror_Arrived(void);
 int far All_Opponents_Defeated(void);
 void far FUN_6EE2F(int);
 void far FUN_6F0F9(void);
@@ -67,7 +67,7 @@ void far FUN_6F208(int);
 void far FUN_6F3F4(void);
 int far FUN_6F48A(int, int);
 void far FUN_6F66A(int);
-void far FUN_6F78B(void);
+void far Draw_Spell_Of_Return_Frame(void);
 /* Zero bytes that tools/matching/layout_dos.py gives a placeholder, so that it is as long as its
    routine and every routine compiles at its address. */
 #define PAD16 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

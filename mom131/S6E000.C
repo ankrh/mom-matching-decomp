@@ -267,26 +267,26 @@ void far FUN_6E80F(void)
     }
     if (scene_frame > 0) {
         if (scene_frame < 7) {
-            FUN_6E90E();
+            Draw_Conqueror_Approaching();
         } else {
             if (scene_frame == 7) {
                 FUN_6E9EA();
             }
             if (scene_frame < 11) {
-                FUN_6EBC1(1);
+                Draw_Conquest_Effect(1);
             } else if (scene_frame < 19) {
                 if (conquest_conqueror != 5 && scene_frame == 11 && sound_effects == 1) {
                     Play_Music_Or_Sound(conquest_sound);
                 }
                 FUN_6ED16();
             } else if (scene_frame < 23) {
-                FUN_6EBC1(0);
+                Draw_Conquest_Effect(0);
             }
         }
     }
     if (scene_frame > 6 && conquest_conqueror == 5) {
         Draw_Picture(0x45, 0x4B, conquest_lab_picture);
-        FUN_6ED67();
+        Draw_Conqueror_Arrived();
     }
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
     Set_Text_Shadow_Color(1);
@@ -295,36 +295,35 @@ void far FUN_6E80F(void)
 }
 
 /*
- * Draws conquest_lab_picture at (0x45, 0x4B) via Draw_Picture, then with Set_Window set to the full
- * screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5)
- * and conquest_front_picture via Draw_Clipped_Picture at positions that shift with scene_frame.
+ * Conquest scene frames 1 to 6: draws the defeated wizard's lab, then the conqueror (none for raiders)
+ * and the pictures behind and in front of them, all sliding in toward where they stop.
  */
-void far FUN_6E90E(void)
+void far Draw_Conqueror_Approaching(void)
 {
-    int x;
-    int y;
+    int x_shift; /* each picture's offset from where it stops, by scene_frame */
+    int y_shift;
 
     Draw_Picture(0x45, 0x4B, conquest_lab_picture);
     Set_Window(0, 0, 0x13F, 0xC7);
-    x = 0x42 - (scene_frame - 1) * 11;
-    y = -(scene_frame + 5);
-    Draw_Clipped_Picture(x + 0xFC, y + 0x58, conquest_back_picture);
+    x_shift = 0x42 - (scene_frame - 1) * 11;
+    y_shift = -(scene_frame + 5);
+    Draw_Clipped_Picture(x_shift + 0xFC, y_shift + 0x58, conquest_back_picture);
     if (conquest_conqueror != 5) {
-        x = 0x5A - (scene_frame - 1) * 15;
-        y = 0x4E - (scene_frame - 1) * 13;
-        Draw_Clipped_Picture(x + 0xD0, y + 0x3C, conquest_conqueror_picture);
+        x_shift = 0x5A - (scene_frame - 1) * 15;
+        y_shift = 0x4E - (scene_frame - 1) * 13;
+        Draw_Clipped_Picture(x_shift + 0xD0, y_shift + 0x3C, conquest_conqueror_picture);
     }
-    x = 0x1E - (scene_frame - 1) * 5;
-    y = 0x3C - (scene_frame - 1) * 10;
-    Draw_Clipped_Picture(x + 0x64, y + 0x78, conquest_front_picture);
+    x_shift = 0x1E - (scene_frame - 1) * 5;
+    y_shift = 0x3C - (scene_frame - 1) * 10;
+    Draw_Clipped_Picture(x_shift + 0x64, y_shift + 0x78, conquest_front_picture);
 }
 
 /*
  * Unless conquest_conqueror is 5 (then returns 0), draws conquest_back_picture,
- * conquest_conqueror_picture and conquest_front_picture like FUN_6E90E, calls
+ * conquest_conqueror_picture and conquest_front_picture like Draw_Conqueror_Approaching, calls
  * Save_Back_Page_To_Page_2, then loads the WIZLAB and CONQUEST images for the wizards
  * conquest_defeated and conquest_conqueror and, if sound_effects is 1, the SOUNDFX sound 0x22 or
- * 0x23 picked by conquest_defeated's wizard. FUN_6EBC1(mode): unless conquest_conqueror is 5 (then
+ * 0x23 picked by conquest_defeated's wizard. Draw_Conquest_Effect(mode): unless conquest_conqueror is 5 (then
  * returns 0), with mode 1 draws conquest_lab_picture at (0x45, 0x4B) and conquest_effect_animation
  * at (0xB1, 0x3E); otherwise draws conquest_effect_animation, sets its frame to its Get_Picture_Frame
  * count - 1, and draws conquest_defeated_animation at (0x42, 0x10) 1 to 4 times by its Get_Picture_Frame
@@ -394,24 +393,30 @@ int far FUN_6E9EA(void)
     }
 }
 
-int far FUN_6EBC1(int mode)
+/*
+ * Conquest scene: draws the conqueror's effect animation (nothing for raiders). forward 1 (frames
+ * 7 to 10) plays it forward over the lab; 0 (frames 19 to 22) plays it backward while the defeated
+ * wizard's animation plays, each of its frames drawn over those before it.
+ */
+int far Draw_Conquest_Effect(int forward)
 {
-    int frames;
-    int n;
+    int frame_count; /* unused */
+    int frame;
 
     if (conquest_conqueror == 5) {
         return 0;
     }
-    frames = Get_Picture_Frame_Count(conquest_effect_animation);
-    n = Get_Picture_Frame(conquest_effect_animation);
-    if (mode == 1) {
+    frame_count = Get_Picture_Frame_Count(conquest_effect_animation);
+    frame = Get_Picture_Frame(conquest_effect_animation);
+    if (forward == 1) {
         Draw_Picture(0x45, 0x4B, conquest_lab_picture);
         Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
     } else {
         Draw_Picture(0xB1, 0x3E, conquest_effect_animation);
-        Set_Picture_Frame(conquest_effect_animation, n - 1);
-        n = Get_Picture_Frame(conquest_defeated_animation);
-        switch (n) {
+        Set_Picture_Frame(conquest_effect_animation, frame - 1);
+        frame = Get_Picture_Frame(conquest_defeated_animation);
+        /* draws frames 0 to frame, each over the last; written out case by case as the bytes need */
+        switch (frame) {
         case 0:
             Draw_Picture(0x42, 0x10, conquest_defeated_animation);
             break;
@@ -455,10 +460,10 @@ int far FUN_6ED16(void)
 }
 
 /*
- * Draws conquest_back_picture, conquest_conqueror_picture unless conquest_conqueror is 5, and
- * conquest_front_picture at fixed positions.
+ * Conquest scene: draws the conqueror (none for raiders) with the pictures behind and in front of
+ * them where they stop after sliding in; for raiders from frame 7 on.
  */
-void far FUN_6ED67(void)
+void far Draw_Conqueror_Arrived(void)
 {
     Draw_Clipped_Picture(0xFC, 0x58, conquest_back_picture);
     if (conquest_conqueror != 5) {
@@ -775,7 +780,7 @@ void far FUN_6F66A(int player)
     strcat(text_buf, " begins casting the Spell Of Return.");
     conquest_defeated_animation = FUN_08266("VORTEX", 0, screen_space);
     conquest_front_picture = FUN_08283("CMBTFX", 0x1B, screen_space);
-    Set_Redraw_Routine(FUN_6F78B, 6);
+    Set_Redraw_Routine(Draw_Spell_Of_Return_Frame, 6);
     scene_frame = 0;
     done = 0;
     scene_frame = 0;
@@ -788,7 +793,7 @@ void far FUN_6F66A(int player)
         if (b == a) done = -1;
         if (scene_frame > 40) done = -1;
         if (done == 0) {
-            FUN_6F78B();
+            Draw_Spell_Of_Return_Frame();
             FUN_06DC3();
             Wait_Ticks_After_Mark(5);
         }
@@ -800,10 +805,10 @@ void far FUN_6F66A(int player)
 }
 
 /*
- * Draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws
- * text_buf, and advances scene_frame.
+ * Draws one frame of the Spell of Return scene over the saved screen: the CMBTFX box with the
+ * VORTEX animation in it and the "begins casting" text in text_buf below; advances scene_frame.
  */
-void far FUN_6F78B(void)
+void far Draw_Spell_Of_Return_Frame(void)
 {
     register int x = 0x33;
     register int y = 0x1c;
