@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2066 of 2221 routines are named, 2200 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2067 of 2221 routines are named, 2200 described.
 
 ## Files
 
@@ -68,7 +68,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S54860.C`](#s54860c): 8 routines, 8 named
 - [`S56D20.C`](#s56d20c): 3 routines, 3 named
 - [`S578B0.C`](#s578b0c): 12 routines, 12 named
-- [`S59350.C`](#s59350c): 11 routines, 10 named
+- [`S59350.C`](#s59350c): 11 routines, 11 named
 - [`S5B320.C`](#s5b320c): 9 routines, 9 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 3 named
@@ -181,7 +181,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
   `void far FUN_06CCF(void)`  
   WIZARDS.EXE 0x6CCF  
-  Calls [`Clear_Controls`](#clear_controls), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Play_Background_Music`](#play_background_music), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen) and 5 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_63790`](#fun_63790), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen) and 5 more.  
   Called by [`main`](#main).
 - <a id="show_back_page"></a>**`Show_Back_Page`**: Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none.  
   `void far Show_Back_Page(void)`  
@@ -2581,7 +2581,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_59350`](#fun_59350), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Alchemy_Panel`](#run_alchemy_panel) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_EBF00`](#fun_ebf00), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -4863,7 +4863,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`Get_Input`](#get_input), [`Load_Mirror_Pictures`](#load_mirror_pictures), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
-  Called by [`FUN_59350`](#fun_59350), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
+  Called by [`Run_Advisor`](#run_advisor), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen).
 - <a id="draw_mirror_page"></a>**`Draw_Mirror_Page`**: Draws mirror_wizard's Mirror page (name, relations, treaty, personality, objective, gold, mana, spell books, fame, retorts and heroes) and points the page's help areas at each line.  
   `void far Draw_Mirror_Page(void)`  
   WIZARDS.EXE 0x56E4C  
@@ -4938,8 +4938,8 @@ The magic screen: the power distribution among mana, research and skill, the oth
 
 ## S59350.C
 
-- <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
-  `void far FUN_59350(int p1)`  
+- <a id="run_advisor"></a>**`Run_Advisor`**: Opens advisor (0 Surveyor to 8 Mirror, as F1-F9 do), or for -1 first asks for one in the "Select An Advisor" list (Grand Vizier starred when on); then returns to the main screen.  
+  `void far Run_Advisor(int advisor)`  
   WIZARDS.EXE 0x59350  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Run_Tax_Collector`](#run_tax_collector), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box), [`Toggle_Grand_Vizier`](#toggle_grand_vizier).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
@@ -4947,12 +4947,12 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Tax_Collector(void)`  
   WIZARDS.EXE 0x596A8  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Set_Tax_Collector_Help`](#set_tax_collector_help), [`Show_List_Box`](#show_list_box), [`Update_All_City_Economies`](#update_all_city_economies).  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="run_historian_screen"></a>**`Run_Historian_Screen`**: The Historian's screen: loads its background (RELOAD 0) and shows the History Of Wizards Power graph until Esc or a click anywhere on the screen.  
   `void far Run_Historian_Screen(void)`  
   WIZARDS.EXE 0x599B1  
   Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Historian_Screen`](#draw_historian_screen), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time), [`Near_Allocate_First`](#near_allocate_first) and 8 more.  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="draw_historian_screen"></a>**`Draw_Historian_Screen`**: The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current month and year, a line per met wizard whose fortress stands, and the names in banner colours.  
   `void far Draw_Historian_Screen(void)`  
   WIZARDS.EXE 0x59AA4  
@@ -4967,7 +4967,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Astrologer_Screen(void)`  
   WIZARDS.EXE 0x5A0F5  
   Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Flag_Palette_Range`](#flag_palette_range), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Mark_Time`](#mark_time) and 11 more.  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="draw_astrologer_screen"></a>**`Draw_Astrologer_Screen`**: The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200).  
   `void far Draw_Astrologer_Screen(void)`  
   WIZARDS.EXE 0x5A213  
@@ -4977,7 +4977,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Run_Cartographer_Screen(void)`  
   WIZARDS.EXE 0x5A539  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Center_Map_View`](#center_map_view), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Input`](#get_input) and 11 more.  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="draw_cartographer_screen"></a>**`Draw_Cartographer_Screen`**: The Cartographer's redraw: shows the saved map of plane cartographer_plane and, when the mouse is over an explored city's square, that city's name above it in its owner's banner colour.  
   `int far Draw_Cartographer_Screen(void)`  
   WIZARDS.EXE 0x5A6F0  
@@ -4992,7 +4992,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `void far Toggle_Grand_Vizier(void)`  
   WIZARDS.EXE 0x5B0A0  
   Calls [`Show_Confirm_Box`](#show_confirm_box).  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 
 ## S5B320.C
 
@@ -5755,7 +5755,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
   `void far Run_Surveyor_Screen(void)`  
   WIZARDS.EXE 0x6FA80  
   Calls [`Add_Hotkey`](#add_hotkey), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares) and 18 more.  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="add_surveyor_controls"></a>**`Add_Surveyor_Controls`**: Adds the surveyor screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button.  
   `void far Add_Surveyor_Controls(void)`  
   WIZARDS.EXE 0x6FCAF  
@@ -6332,7 +6332,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Advisor_Menu_Help(void)`  
   WIZARDS.EXE 0x7B67D  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="set_final_score_help"></a>**`Set_Final_Score_Help`**: Sets the final score screen's help: its 7 regions from HLPENTRY.LBX entry 40.  
   `void far Set_Final_Score_Help(void)`  
   WIZARDS.EXE 0x7B6B0  
@@ -6979,7 +6979,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Run_Apprentice_Screen(void)`  
   WIZARDS.EXE 0x946DC  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 11 more.  
-  Called by [`FUN_59350`](#fun_59350).
+  Called by [`Run_Advisor`](#run_advisor).
 - <a id="draw_spell_book_page"></a>**`Draw_Spell_Book_Page`**: Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched), its casting cost and turns, or on the research pages its research cost and turns, and its description, then the page's title, centred for a left page (left_page 1) or a right one.  
   `void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)`  
   WIZARDS.EXE 0x94AA1  
@@ -7445,7 +7445,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Run_Chancellor_Screen(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture) and 20 more.  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
+  Called by [`FUN_46209`](#fun_46209), [`Run_Advisor`](#run_advisor).
 - <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only if show_empty; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.  
   `void far Draw_Turn_Event_Report(int show_empty)`  
   WIZARDS.EXE 0xA1129  
@@ -8974,7 +8974,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_List_Box(int rows, char **items, int scrolling, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`FUN_59350`](#fun_59350), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Tax_Collector`](#run_tax_collector).
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Raise_Dead`](#apply_raise_dead), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Run_Advisor`](#run_advisor), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  

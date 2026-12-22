@@ -2322,7 +2322,7 @@ void far Build_Remap_Tables(void);
 void far Build_Remap_Table(int, int, int, int, int);
 int far FUN_6B110(int, int, int *, int, int, int, int, int, int);
 int far Add_Key_String(char *);
-void far FUN_59350(int);
+void far Run_Advisor(int);
 void far Run_Tax_Collector(void);
 void far Run_Historian_Screen(void);
 void far Draw_Historian_Screen(void);

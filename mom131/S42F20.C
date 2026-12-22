@@ -192,47 +192,47 @@ void far FUN_42F20(void)
         k_2E50 = Add_Key_String("A");
         input = Get_Input();
         if (input == k_2E3C) {
-            FUN_59350(0);
+            Run_Advisor(0);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E3E) {
-            FUN_59350(1);
+            Run_Advisor(1);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E40) {
-            FUN_59350(2);
+            Run_Advisor(2);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E42) {
-            FUN_59350(3);
+            Run_Advisor(3);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E44) {
-            FUN_59350(4);
+            Run_Advisor(4);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E46) {
-            FUN_59350(5);
+            Run_Advisor(5);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E48) {
-            FUN_59350(6);
+            Run_Advisor(6);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E4A) {
-            FUN_59350(7);
+            Run_Advisor(7);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
         if (input == k_2E4C) {
-            FUN_59350(8);
+            Run_Advisor(8);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }

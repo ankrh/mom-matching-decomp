@@ -8,11 +8,10 @@ int astrologer_screen_x;
 int astrologer_background;
 int historian_background;
 /*
- * The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9
- * (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then
- * opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.
+ * Opens advisor (0 Surveyor to 8 Mirror, as F1-F9 do), or for -1 first asks for one in the
+ * "Select An Advisor" list (Grand Vizier starred when on); then returns to the main screen.
  */
-void far FUN_59350(int p1)
+void far Run_Advisor(int advisor)
 {
     int choice;
     char key[4];
@@ -21,7 +20,7 @@ void far FUN_59350(int p1)
     register int i;
 
     strcpy(key, " (F");
-    if (p1 == -1) {
+    if (advisor == -1) {
         strcpy(names[0], "Surveyor");
         strcat(names[0], "\035Q");
         strcat(names[0], key);
@@ -67,7 +66,7 @@ void far FUN_59350(int p1)
         choice = Show_List_Box(9, labels, 0, "Select An Advisor");
         Clear_Help_Regions();
     } else {
-        choice = p1;
+        choice = advisor;
     }
     switch (choice) {
     case 0:

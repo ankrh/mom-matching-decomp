@@ -271,7 +271,7 @@ void far FUN_06CCF(void)
             FUN_B0748();
             break;
         case 14:
-            FUN_59350(-1);
+            Run_Advisor(-1);
             break;
         case 15:
             FUN_63790();

@@ -1021,7 +1021,7 @@
   "Hero_Items_Place_New_Items": {"WIZARDS.EXE": "0x58D6D"},
   "Hero_Items_Hero_Rect": {"WIZARDS.EXE": "0x58DD2"},
   "Can_Remove_Item_Without_Drowning": {"WIZARDS.EXE": "0x58E29"},
-  "FUN_59350": {"WIZARDS.EXE": "0x59350"},
+  "Run_Advisor": {"WIZARDS.EXE": "0x59350"},
   "Run_Tax_Collector": {"WIZARDS.EXE": "0x596A8"},
   "Run_Historian_Screen": {"WIZARDS.EXE": "0x599B1"},
   "Draw_Historian_Screen": {"WIZARDS.EXE": "0x59AA4"},
