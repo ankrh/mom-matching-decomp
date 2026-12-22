@@ -3,7 +3,7 @@
  * FUN_4C732 draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
  * Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive.
  * Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid.
- * FUN_4D060 passes the selected record's first three fields to FUN_4F428 with a fixed rectangle.
+ * FUN_4D060 passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle.
  * Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not.
  * Army_List_Find_Groups counts the human player's units and lists the map squares of their groups.
  * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
@@ -437,7 +437,7 @@ void far FUN_4D060(void)
     a = unit_list[army_list_units[army_list_selected]].x;
     b = unit_list[army_list_units[army_list_selected]].y;
     c = unit_list[army_list_units[army_list_selected]].plane;
-    FUN_4F428(0x56, 0xa4, 0x31, 0x21, c, a, b);
+    Draw_Minimap_Marking_Square(0x56, 0xa4, 0x31, 0x21, c, a, b);
 }
 
 /* Returns a unit's (unit_list index) position in the Army List's grid; if it is not shown,

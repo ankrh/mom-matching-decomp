@@ -481,7 +481,7 @@ void far FUN_5A539(void)
             map_view_x = x;
             map_view_y = y;
             num_cur_group_units = 0;
-            FUN_4E4C0(&map_view_x, &map_view_y, x, y, map_plane);
+            Center_Map_View(&map_view_x, &map_view_y, x, y, map_plane);
             Stop_Group_Blink();
             Set_Unit_Draw_Priorities();
             Clear_Group_Draw_Priority();

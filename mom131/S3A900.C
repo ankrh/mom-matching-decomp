@@ -206,7 +206,7 @@ void far FUN_3A900(void)
     FUN_3CBF2();
     city_map_x = 0;
     city_map_y = 0;
-    FUN_4E57D(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
+    Center_City_Map(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
     city_unit_grid_left = 0xD7;
     city_unit_grid_top = 0x66;
     empty = 0;
@@ -1149,7 +1149,7 @@ void far FUN_3D00C(void)
         y += 18;
         worldy++;
     }
-    FUN_4E66F(0xD7, 4, 5, 5, city_map_x, city_map_y, map_plane);
+    Draw_Unexplored_Squares(0xD7, 4, 5, 5, city_map_x, city_map_y, map_plane);
     FUN_D3724(0xD7, 4, 5, 5, city_map_x, city_map_y);
 }
 

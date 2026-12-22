@@ -817,7 +817,7 @@ int far FUN_A8690(int player)
     }
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && square_explored[p][y][x] != 0)) {
-            FUN_4E4C0(&map_view_x, &map_view_y, x, y, p);
+            Center_Map_View(&map_view_x, &map_view_y, x, y, p);
             map_plane = p;
             Mark_Time();
             Wait_Ticks_After_Mark(3);

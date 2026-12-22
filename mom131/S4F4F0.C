@@ -110,7 +110,7 @@ int far FUN_4F4F0(void)
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
-            FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
+            Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();

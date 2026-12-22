@@ -102,7 +102,7 @@ void far FUN_46209(void)
                     city_list[cur_city].producing = 2;
                 } else {
                     completed_building = production_reports[i].producing;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
+                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
                     FUN_3C6F1(5, 0x65, cur_city, completed_building);
                 }
                 cur_screen = 0;

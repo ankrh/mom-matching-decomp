@@ -242,7 +242,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
             map_view_target_x = minimap_grid_col + sx;
             map_view_target_y = minimap_grid_row + sy;
             Clamp_Map_View_Target();
-            FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
+            Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             Build_Main_Screen_Minimap();
             Set_Spell_Target_Mouse_Regions();
             Reset_Map_Draw();

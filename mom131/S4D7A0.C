@@ -89,7 +89,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
         FUN_4DA0B(x, y, plane);
-    FUN_4E66F(p1, p2, p3, p4, x, y, plane);
+    Draw_Unexplored_Squares(p1, p2, p3, p4, x, y, plane);
     Reset_Window();
     *px = x;
     *py = y;

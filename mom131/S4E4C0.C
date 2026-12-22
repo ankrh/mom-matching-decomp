@@ -1,66 +1,66 @@
 #include "MOM.H"
 int minimap_mark_blink_count; /* 0..7 each redraw; mark shown while below 4 */
-void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
+/* Centers the 12 x 10 square map view on square (x, y) of a plane: sets *view_x, *view_y to its
+   top-left square (the column wrapped round the world, the row kept on the map) and refills it. */
+void far Center_Map_View(int *view_x, int *view_y, int x, int y, int plane)
 {
-    int tx;
-    int ty;
+    int left;
+    int top;
 
+    /* written out, not -= and +=: those compile to other bytes than the original's */
     if (x >= 60)
         x = x - 60;
     if (x < 0)
         x = x + 60;
-    ty = y;
-    tx = x - 6;
-    if (tx > 0)
-        *px = tx;
+    top = y;    /* a dead store, kept: the original has it */
+    left = x - 6;
+    if (left > 0)
+        *view_x = left;
     else
-        *px = (tx + 60) % 60;
-    ty = y - 5;
-    if (ty > 0)
-        *py = ty;
+        *view_x = (left + 60) % 60;
+    top = y - 5;
+    if (top > 0)
+        *view_y = top;
     else
-        *py = 0;
-    if (*py + 10 >= 40)
-        *py = 30;
-    map_view_target_x = *px;
-    map_view_target_y = *py;
+        *view_y = 0;
+    if (*view_y + 10 >= 40)
+        *view_y = 30;
+    map_view_target_x = *view_x;
+    map_view_target_y = *view_y;
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*px, *py, plane);
+    Fill_Map_View_Squares(*view_x, *view_y, plane);
 }
 
-/*
- * Like FUN_4E4C0 without the x wrap, for a smaller view: origin at x - 2 (wrapped) and y - 2
- * (clamped to 0..35), copied to map_view_target_x/map_view_target_y and
- * map_view_pixel_x/map_view_pixel_y, then the same redraw.
- */
-void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
+/* Centers the city screen's 5 x 5 square map on the city's square (x, y) of a plane, as Center_Map_View
+   does the map view: sets *map_x, *map_y to its top-left square and refills the map view squares. */
+void far Center_City_Map(int *map_x, int *map_y, int x, int y, int plane)
 {
-    int tx;
-    int ty;
+    int left;
+    int top;
 
-    ty = y;
-    tx = x - 2;
-    if (tx > 0)
-        *px = tx;
+    top = y;    /* a dead store, kept: the original has it */
+    left = x - 2;
+    if (left > 0)
+        *map_x = left;
     else
-        *px = (tx + 60) % 60;
-    ty = y - 2;
-    if (ty > 0)
-        *py = ty;
+        *map_x = (left + 60) % 60;
+    top = y - 2;
+    if (top > 0)
+        *map_y = top;
     else
-        *py = 0;
-    if (*py + 5 >= 40)
-        *py = 35;
-    map_view_target_x = *px;
-    map_view_target_y = *py;
+        *map_y = 0;
+    if (*map_y + 5 >= 40)
+        *map_y = 35;
+    map_view_target_x = *map_x;
+    map_view_target_y = *map_y;
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*px, *py, plane);
+    Fill_Map_View_Squares(*map_x, *map_y, plane);
 }
 
 /* Sets *origin_x, *origin_y to the top-left square of a width x height minimap centred on
@@ -80,25 +80,26 @@ void far Get_Minimap_Origin(int *origin_x, int *origin_y, int x, int y, int widt
     *origin_y = top;
 }
 
-/* Draws the map cells in a rectangle, wrapping x and filling cells with no tile. */
-void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+/* Covers the unexplored land of a width x height square map drawn at (left, top) from square
+   (map_x, map_y) of a plane: black over unexplored squares, an edge over partly explored ones. */
+void far Draw_Unexplored_Squares(int left, int top, int width, int height, int map_x, int map_y, int plane)
 {
-    int tile, wrapped, terrain, screen_y, screen_x;
+    int explored, wrapped_x, terrain, screen_y, screen_x;
     register int x, y;
 
-    screen_y = p2;
-    for (y = p6; y < p6 + p4; y++) {
-        screen_x = p1;
-        for (x = p5; x < p5 + p3; x++) {
+    screen_y = top;
+    for (y = map_y; y < map_y + height; y++) {
+        screen_x = left;
+        for (x = map_x; x < map_x + width; x++) {
             if (x >= 60)
-                wrapped = x - 60;
+                wrapped_x = x - 60;
             else
-                wrapped = x;
-            terrain = square_terrain[p7][y][wrapped];
-            tile = (unsigned char)square_explored[p7][y][wrapped];
-            if (tile != 0 && tile != 15)
-                Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[tile]);
-            if (tile == 0)
+                wrapped_x = x;
+            terrain = square_terrain[plane][y][wrapped_x];    /* unused, but the original reads it */
+            explored = (unsigned char)square_explored[plane][y][wrapped_x];
+            if (explored != 0 && explored != 15)
+                Draw_Picture(screen_x, screen_y, unexplored_edge_pictures[explored]);
+            if (explored == 0)
                 Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
             screen_x += 20;
         }
@@ -106,58 +107,58 @@ void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     }
 }
 
-/*
- * For each city_list record on plane p7 whose square is explored in square_explored and lies in
- * the p3 x p4 view at (p5, p6), draws picture walled_city_picture or unwalled_city_picture (by
- * f_42) at frame (f_14 - 1) / 4 (at most 4), recolouring five colours: fixed for type 5, otherwise
- * from banner_city_colors by wizard_records[type].f_16.
- */
-void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+/* Draws the cities on explored squares in or touching the overland map view, a width x height square
+   map drawn at (left, top) from square (map_x, map_y) of a plane: walled or not, sized by
+   population, in their owners' banner colours. */
+void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_x, int map_y, int plane)
 {
-    int x, y, type, pic, screen_x, screen_y, frame;
-    register int i, j;
+    int x, y, owner, picture, screen_x, screen_y, frame;
+    register int city, color;
 
     Set_Window(0, 20, 239, 199);
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].plane != p7)
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].plane != plane)
             continue;
-        x = city_list[i].x;
-        y = city_list[i].y;
-        if (square_explored[p7][y][x] == 0)
+        x = city_list[city].x;
+        y = city_list[city].y;
+        if (square_explored[plane][y][x] == 0)
             continue;
-        x = x - p5;
+        x = x - map_x;
         if (x < 0)
             x += 60;
-        y = y - p6;
+        y = y - map_y;
+        /* four tests, not one with ||: that compiles to other bytes than the original's */
         if (y + 1 < 0)
             continue;
-        if (y - 1 >= p4)
+        if (y - 1 >= height)
             continue;
         if (x + 1 < 0)
             continue;
-        if (x - 1 >= p3)
+        if (x - 1 >= width)
             continue;
-        type = city_list[i].owner;
-        screen_x = x * 20 + p1 - 6;
-        screen_y = y * 18 + p2 - 6;
-        if (type == 5) {
-            pic = city_list[i].buildings[0x42 - 0x1F] ? walled_city_picture : unwalled_city_picture;
-            frame = (city_list[i].population - 1) / 4;
+        owner = city_list[city].owner;
+        screen_x = x * 20 + left - 6;
+        screen_y = y * 18 + top - 6;
+        /* the two branches differ only in the colours: kept apart, as in the original */
+        if (owner == 5) {    /* the neutral player */
+            picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
+            frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
                 frame = 4;
-            Set_Picture_Frame(pic, frame);
-            Draw_Picture_To_Bitmap(pic, scratch_picture);
-            for (j = 0; j < 5; j++)
-                Replace_Bitmap_Color(scratch_picture, j + 0xD6, j + 0x33);
+            Set_Picture_Frame(picture, frame);
+            Draw_Picture_To_Bitmap(picture, scratch_picture);
+            for (color = 0; color < 5; color++)
+                Replace_Bitmap_Color(scratch_picture, color + 0xD6, color + 0x33);
         } else {
-            pic = city_list[i].buildings[0x42 - 0x1F] ? walled_city_picture : unwalled_city_picture;
-            frame = (city_list[i].population - 1) / 4;
+            picture = city_list[city].buildings[35] ? walled_city_picture : unwalled_city_picture;  /* City Walls */
+            frame = (city_list[city].population - 1) / 4;
             if (frame > 4)
                 frame = 4;
-            Set_Picture_Frame(pic, frame);
-            Draw_Picture_To_Bitmap(pic, scratch_picture);
-            for (j = 0; j < 5; j++)
-                Replace_Bitmap_Color(scratch_picture, j + 0xD6, banner_city_colors[wizard_records[type].banner][j] - 1);
+            Set_Picture_Frame(picture, frame);
+            Draw_Picture_To_Bitmap(picture, scratch_picture);
+            for (color = 0; color < 5; color++)
+                Replace_Bitmap_Color(scratch_picture, color + 0xD6,
+                                     banner_city_colors[wizard_records[owner].banner][color] - 1);
         }
         Draw_Bitmap_Clipped(screen_x, screen_y, scratch_picture);
     }
@@ -385,24 +386,23 @@ void far Smooth_Explored_Edges(int center_x, int center_y, int plane)
     }
 }
 
-/*
- * Advances an eight-step animation flag, computes a view origin, draws the view and updates the
- * display.
- */
-void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+/* Draws at (left, top) a minimap of squares_wide x squares_high squares centred on square (x, y)
+   of a plane, that square marked in white for four redraws of every eight (the Cities and Army
+   lists' minimap of the selected city or unit). */
+void far Draw_Minimap_Marking_Square(int left, int top, int squares_wide, int squares_high, int plane, int x, int y)
 {
-    int x, y, flag;
+    int origin_x, origin_y, show_mark;
     register int width, height;
 
-    width = p3;
-    height = p4;
+    width = squares_wide;
+    height = squares_high;
     minimap_mark_blink_count = (minimap_mark_blink_count + 1) % 8;
-    flag = 0;
+    show_mark = 0;
     if (minimap_mark_blink_count < 4)
-        flag = 1;
-    Get_Minimap_Origin(&x, &y, p6, p7, width, height);
-    Build_Minimap(x, y, p5, minimap_picture, width, height, p6, p7, flag);
+        show_mark = 1;
+    Get_Minimap_Origin(&origin_x, &origin_y, x, y, width, height);
+    Build_Minimap(origin_x, origin_y, plane, minimap_picture, width, height, x, y, show_mark);
     Reset_Window();
-    Draw_Bitmap(p1, p2, minimap_picture);
+    Draw_Bitmap(left, top, minimap_picture);
 }
 

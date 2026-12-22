@@ -117,12 +117,12 @@ void far FUN_4AFA0(void)
                 cur_city = cities_screen_shown_cities[i];
                 if (city_list[cur_city].size == 0) {
                     map_plane = city_list[cur_city].plane;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
+                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
                     cur_screen = 5;
                 } else {
                     map_plane = city_list[cur_city].plane;
-                    FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
+                    Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
                     cur_screen = 0;
                 }
@@ -175,7 +175,7 @@ void far FUN_4AFA0(void)
 }
 
 /*
- * Calls FUN_4F428(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city
+ * Calls Draw_Minimap_Marking_Square(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city
  * city_list[cities_screen_shown_cities[cities_screen_cur_row]].
  */
 void far FUN_4B4E3(void)
@@ -187,7 +187,7 @@ void far FUN_4B4E3(void)
     a = city_list[cities_screen_shown_cities[cities_screen_cur_row]].x;
     b = city_list[cities_screen_shown_cities[cities_screen_cur_row]].y;
     c = city_list[cities_screen_shown_cities[cities_screen_cur_row]].plane;
-    FUN_4F428(0x2A, 0xA2, 0x31, 0x21, c, a, b);
+    Draw_Minimap_Marking_Square(0x2A, 0xA2, 0x31, 0x21, c, a, b);
 }
 
 /* Allocates buffers and loads RELOAD and ARMYLIST resources. */

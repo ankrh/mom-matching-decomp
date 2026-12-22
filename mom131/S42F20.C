@@ -264,7 +264,7 @@ void far FUN_42F20(void)
         if (input == k_2E1E && num_cur_group_units > 0) {
             unit = cur_group_units[0].unit;
             map_plane = unit_list[unit].plane;
-            FUN_4E4C0(&map_view_x, &map_view_y, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+            Center_Map_View(&map_view_x, &map_view_y, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
@@ -664,7 +664,7 @@ void far FUN_42F20(void)
             map_view_target_y = minimap_grid_row + y;
             map_view_x = map_view_target_x;
             map_view_y = map_view_target_y;
-            FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
+            Center_Map_View(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
