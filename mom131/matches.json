@@ -210,7 +210,7 @@
     "S6B110.C": ["FUN_6B110"],
     "S6C580.C": ["FUN_6C580", "FUN_6C5C7", "Load_Combat_Move_Costs", "FUN_6CC78", "Set_Active_Battle_Unit", "FUN_6D1AB",
       "Fill_Combat_Grid", "Battle_Unit_Is_Visible", "Add_Collateral_Damage", "Get_Teleporting_Or_Merging"],
-    "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Clear_Square_Visible", "FUN_6DA79", "Set_Squares_Visible_In_Range",
+    "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Clear_Square_Visible", "Update_Visible_Squares", "Set_Squares_Visible_In_Range",
       "Contact_Visible_Unit_Owner", "Square_Is_Explored"],
     "S6E000.C": ["FUN_6E000", "FUN_6E3DC", "FUN_6E80F", "FUN_6E90E", "FUN_6E9EA", "FUN_6EBC1",
       "FUN_6ED16", "FUN_6ED67", "All_Opponents_Defeated", "FUN_6EE2F", "FUN_6F0F9", "FUN_6F208", "FUN_6F3F4",

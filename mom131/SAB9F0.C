@@ -511,7 +511,7 @@ int far FUN_ACA3D(register int a)
                 t = Group_Scouting_Range(a, x, y, map_plane);
                 Make_Contacts_In_Scouting_Range(a, x, y, map_plane, t);
                 Explore_Square(x, y, map_plane);
-                FUN_6DA79();
+                Update_Visible_Squares();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             } else if (Square_Is_Visible(x, y, other) != 0)
                 map_plane = (map_plane + 1) % 2;
@@ -527,7 +527,7 @@ int far FUN_ACA3D(register int a)
                 FUN_44927();
                 FUN_06DC3();
                 screen_transition = 0;
-                FUN_6DA79();
+                Update_Visible_Squares();
                 FUN_AC91B(x, y, map_plane);
                 for (i = 100; i >= 0x32; i -= 10) {
                     Copy_Bitmap(h, spell_animation);

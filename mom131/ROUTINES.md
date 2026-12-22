@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1199 of 2221 routines are named, 2005 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1200 of 2221 routines are named, 2006 described.
 
 ## Files
 
@@ -84,7 +84,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6A210.C`](#s6a210c): 10 routines, 5 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
-- [`S6D960.C`](#s6d960c): 8 routines, 7 named
+- [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 1 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 6 named
 - [`S710D0.C`](#s710d0c): 6 routines, 2 named
@@ -3995,7 +3995,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45a86"></a>**`FUN_45A86`**: Fills both maps with 15, initializes player flags, and refreshes the display.  
   `void far FUN_45A86(void)`  
   WIZARDS.EXE 0x45A86  
-  Calls [`FUN_6DA79`](#fun_6da79), [`Reset_Map_Draw`](#reset_map_draw).  
+  Calls [`Reset_Map_Draw`](#reset_map_draw), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_54860`](#fun_54860), [`FUN_A8ECE`](#fun_a8ece).
 - <a id="fun_45b1a"></a>**`FUN_45B1A`**: Empty, and never called.  
   `void far FUN_45B1A(void)`  
@@ -4008,7 +4008,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_45bd4"></a>**`FUN_45BD4`**: Changes planes, handles selected units and planar seal restrictions, and refreshes the map.  
   `void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)`  
   WIZARDS.EXE 0x45BD4  
-  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E9`](#fun_485e9), [`FUN_6DA79`](#fun_6da79), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Reset_Map_Draw`](#reset_map_draw), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes) and 1 more.  
+  Calls [`Check_Planar_Travel`](#check_planar_travel), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E9`](#fun_485e9), [`FUN_CF636`](#fun_cf636), [`Group_Scouting_Range`](#group_scouting_range), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Planar_Seal_In_Effect`](#planar_seal_in_effect), [`Reset_Map_Draw`](#reset_map_draw), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities) and 1 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80).
 - <a id="check_planar_travel"></a>**`Check_Planar_Travel`**: Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if so; -2 if water there they cannot cross, a lair, a city not theirs or Spell Warded, enemy units, or more than 9 units together bar the way.  
   `int far Check_Planar_Travel(int lead_unit, int plane)`  
@@ -4018,7 +4018,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 
 ## S46070.C
 
-Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match. Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1. FUN_46204 is empty and never called. FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player. FUN_46509 resets movement and status fields for units outside the current player. FUN_4663C resets movement and status fields for all units, then calls FUN_46755. FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
+Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match. Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1. FUN_46204 is empty and never called. FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player. FUN_46509 resets movement and status fields for units outside the current player. FUN_4663C resets movement and status fields for all units, then calls FUN_46755. FUN_46755 marks player pairs associated with eligible units, then calls Update_Visible_Squares.
 
 - <a id="delete_dead_units"></a>**`Delete_Dead_Units`**: Deletes from unit_list every dead unit (owner not a player 0..5; Remove_Unit sets -1), lowering by one each wizard's hero unit index above it.  
   `void far Delete_Dead_Units(void)`  
@@ -4050,7 +4050,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="fun_46755"></a>**`FUN_46755`**: (no description yet)  
   `void far FUN_46755(void)`  
   WIZARDS.EXE 0x46755  
-  Calls [`FUN_6DA79`](#fun_6da79).  
+  Calls [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_38820`](#fun_38820), [`FUN_46509`](#fun_46509), [`FUN_4663C`](#fun_4663c), [`FUN_A8ECE`](#fun_a8ece).
 
 ## S46890.C
@@ -4178,7 +4178,7 @@ FUN_485E0 does nothing for a player and returns zero. FUN_485E9 selects units at
 - <a id="fun_49009"></a>**`FUN_49009`**: (no description yet)  
   `int far FUN_49009(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x49009  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_City_At`](#find_city_at), [`FUN_46F75`](#fun_46f75), [`FUN_6DA79`](#fun_6da79), [`Group_Scouting_Range`](#group_scouting_range), [`List_Owner_Units_At`](#list_owner_units_at), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range).  
+  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_City_At`](#find_city_at), [`FUN_46F75`](#fun_46f75), [`Group_Scouting_Range`](#group_scouting_range), [`List_Owner_Units_At`](#list_owner_units_at), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_42F20`](#fun_42f20).
 - <a id="show_overland_unit_view"></a>**`Show_Overland_Unit_View`**: Opens the overland unit view (Ok and Dismiss) of a unit at screen 31, 6, zooming out from the rectangle left, top, right, bottom where the unit was clicked.  
   `void far Show_Overland_Unit_View(register int unit, int left, int top, int right, int bottom)`  
@@ -4668,11 +4668,11 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 7 more.
+  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
@@ -4688,7 +4688,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="items_give_wind_walking"></a>**`Items_Give_Wind_Walking`**: Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking.  
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
-  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
+  Called by [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking (0x100); else 0.  
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
@@ -4698,7 +4698,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b) and 2 more.
+  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 2 more.
 - <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
@@ -5623,28 +5623,28 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 
 ## S6D960.C
 
-Clear_Visible_Squares clears a plane's square_visible bits. Square_Is_Visible tests whether a square is in the human player's sight and explored. Set_Square_Visible puts a square in the human player's sight. Clear_Square_Visible takes a square out of the human player's sight. FUN_6DA79 rebuilds both buffers for player human_player from its units' and cities' ranges and marks contacts. Set_Squares_Visible_In_Range puts the explored squares within a range of a square in the human player's sight. Contact_Visible_Unit_Owner marks the human player and the wizard of an enemy unit in its sight, not invisible, as having met. Square_Is_Explored tests whether a square of a plane is explored (nonzero square_explored value).
+The human player's sight on the overland map: which squares of each plane its units and cities see, and the wizards it meets by seeing their cities and units.
 
 - <a id="clear_visible_squares"></a>**`Clear_Visible_Squares`**: Clears a plane's square_visible bits: no square of it is in the human player's sight.  
   `void far Clear_Visible_Squares(int plane)`  
   WIZARDS.EXE 0x6D960  
-  Called by [`FUN_6DA79`](#fun_6da79).
+  Called by [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="square_is_visible"></a>**`Square_Is_Visible`**: Returns 1 if square (x, y) of a plane is in the human player's sight and explored, else 0.  
   `int far Square_Is_Visible(register int x, register int y, int plane)`  
   WIZARDS.EXE 0x6D9A2  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Square_Is_Explored`](#square_is_explored).  
-  Called by [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3D97D`](#fun_3d97d), [`FUN_5A906`](#fun_5a906), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A8518`](#fun_a8518), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e) and 2 more.
+  Called by [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_3D97D`](#fun_3d97d), [`FUN_5A906`](#fun_5a906), [`FUN_719EF`](#fun_719ef), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A8518`](#fun_a8518), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 2 more.
 - <a id="set_square_visible"></a>**`Set_Square_Visible`**: Puts square (x, y) of a plane in the human player's sight.  
   `void far Set_Square_Visible(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DA0F  
   Calls [`Far_Set_Bit`](#far_set_bit).  
-  Called by [`FUN_6DA79`](#fun_6da79), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range).
+  Called by [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="clear_square_visible"></a>**`Clear_Square_Visible`**: Takes square (x, y) of a plane out of the human player's sight.  
   `void far Clear_Square_Visible(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DA44  
   Calls [`Far_Clear_Bit`](#far_clear_bit).
-- <a id="fun_6da79"></a>**`FUN_6DA79`**: (no description yet)  
-  `void far FUN_6DA79(void)`  
+- <a id="update_visible_squares"></a>**`Update_Visible_Squares`**: Works out anew which squares of both planes are in the human player's sight, from Nature Awareness or its units' and cities' scouting ranges, and marks the wizards it sees (under Nature Awareness, all of them) as met.  
+  `void far Update_Visible_Squares(void)`  
   WIZARDS.EXE 0x6DA79  
   Calls [`Clear_Visible_Squares`](#clear_visible_squares), [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Set_Square_Visible`](#set_square_visible), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Explored`](#square_is_explored), [`Square_Is_Visible`](#square_is_visible), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_45A86`](#fun_45a86), [`FUN_45BD4`](#fun_45bd4), [`FUN_46755`](#fun_46755), [`FUN_49009`](#fun_49009), [`FUN_54860`](#fun_54860), [`FUN_710D0`](#fun_710d0), [`FUN_788C0`](#fun_788c0), [`FUN_ACA3D`](#fun_aca3d).
@@ -5652,16 +5652,16 @@ Clear_Visible_Squares clears a plane's square_visible bits. Square_Is_Visible te
   `int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x6DDF3  
   Calls [`Set_Square_Visible`](#set_square_visible), [`Square_Is_Explored`](#square_is_explored).  
-  Called by [`FUN_6DA79`](#fun_6da79).
+  Called by [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="contact_visible_unit_owner"></a>**`Contact_Visible_Unit_Owner`**: If another wizard's unit is on plane (or in a tower), in the human player's sight there, and not invisible (enchantment 0x8000, Invisibility), the human player and that wizard have met.  
   `void far Contact_Visible_Unit_Owner(register int unit, register int plane)`  
   WIZARDS.EXE 0x6DE9D  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`FUN_6DA79`](#fun_6da79).
+  Called by [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="square_is_explored"></a>**`Square_Is_Explored`**: Returns 1 if square (x, y) of a plane is explored, at least partly, else 0.  
   `int far Square_Is_Explored(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DFB1  
-  Called by [`FUN_6DA79`](#fun_6da79), [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Visible`](#square_is_visible).
+  Called by [`Set_Squares_Visible_In_Range`](#set_squares_visible_in_range), [`Square_Is_Visible`](#square_is_visible), [`Update_Visible_Squares`](#update_visible_squares).
 
 ## S6E000.C
 
@@ -5809,7 +5809,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_73940`](#fun_73940), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types) and 10 more.  
+  Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_73940`](#fun_73940), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path) and 10 more.  
   Called by [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43).
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
@@ -6124,7 +6124,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_788c0"></a>**`FUN_788C0`**: Sets display and battle coordinates, then updates human_player and its associated values.  
   `void far FUN_788C0(void)`  
   WIZARDS.EXE 0x788C0  
-  Calls [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`FUN_6DA79`](#fun_6da79).  
+  Calls [`FUN_46F75`](#fun_46f75), [`FUN_485E0`](#fun_485e0), [`Update_Visible_Squares`](#update_visible_squares).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 
 ## S78920.C

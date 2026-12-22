@@ -1,12 +1,5 @@
-/* Clear_Visible_Squares clears a plane's square_visible bits.
-   Square_Is_Visible tests whether a square is in the human player's sight and explored.
-   Set_Square_Visible puts a square in the human player's sight.
-   Clear_Square_Visible takes a square out of the human player's sight.
-   FUN_6DA79 rebuilds both buffers for player human_player from its units' and cities' ranges and marks contacts.
-   Set_Squares_Visible_In_Range puts the explored squares within a range of a square in the human player's sight.
-   Contact_Visible_Unit_Owner marks the human player and the wizard of an enemy unit in its sight, not invisible, as having met.
-   Square_Is_Explored tests whether a square of a plane is explored (nonzero square_explored value).
- */
+/* The human player's sight on the overland map: which squares of each plane its units and cities
+   see, and the wizards it meets by seeing their cities and units. */
 #include "MOM.H"
 /* Clears a plane's square_visible bits: no square of it is in the human player's sight. */
 void far Clear_Visible_Squares(int plane)
@@ -59,18 +52,21 @@ void far Clear_Square_Visible(int x, int y, int plane)
         Far_Clear_Bit(bit, square_visible_myrror);
 }
 
-void far FUN_6DA79(void)
+/* Works out anew which squares of both planes are in the human player's sight, from Nature
+   Awareness or its units' and cities' scouting ranges, and marks the wizards it sees (under
+   Nature Awareness, all of them) as met. */
+void far Update_Visible_Squares(void)
 {
     int y, pass, range;
-    register int i, p;
-    p = 0;
+    register int i, plane;  /* i is the square's column, then the unit or city */
+    plane = 0;
     for (pass = 0; pass < 2; pass++) {
-        Clear_Visible_Squares(p);
-        if (wizard_records[human_player].enchantments[7] != 0) {
+        Clear_Visible_Squares(plane);
+        if (wizard_records[human_player].enchantments[7] != 0) {  /* Nature Awareness */
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
-                    if (Square_Is_Explored(i, y, p) == 1)
-                        Set_Square_Visible(i, y, p);
+                    if (Square_Is_Explored(i, y, plane) == 1)
+                        Set_Square_Visible(i, y, plane);
                 }
             }
             for (i = 0; i < num_players; i++) {
@@ -80,44 +76,44 @@ void far FUN_6DA79(void)
         } else {
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].owner == human_player &&
-                    (unit_list[i].plane == p || unit_list[i].in_tower == 1)) {
+                    (unit_list[i].plane == plane || unit_list[i].in_tower == 1)) {
                     range = unit_list[i].scouting;
                     if (Unit_Is_Flying(i) == 1 || Unit_Has_Wind_Walking(i) == 1 ||
                         Items_Give_Wind_Walking(i) == 1 || Items_Give_Flight(i) == 1) {
                         if (range < 2)
                             range = 2;
-                    } else if (unit_list[i].order == 1) {
+                    } else if (unit_list[i].order == 1) {  /* patrol */
                         range++;
                     }
-                    Set_Squares_Visible_In_Range(unit_list[i].x, unit_list[i].y, p, range);
+                    Set_Squares_Visible_In_Range(unit_list[i].x, unit_list[i].y, plane, range);
                 }
             }
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner == human_player &&
-                    (city_list[i].plane == p || city_list[i].plane == 2)) {
+                    (city_list[i].plane == plane || city_list[i].plane == 2)) {
                     range = 2;
-                    if (city_list[i].buildings[0x42 - 0x1F] != -1)
+                    if (city_list[i].buildings[35] != -1)  /* City Walls */
                         range = 3;
-                    if (city_list[i].city_spells[0x51 - 0x43] != 0)
+                    if (city_list[i].city_spells[14] != 0)  /* Nature's Eye */
                         range = 5;
-                    if (city_list[i].buildings[0x31 - 0x1F] != -1)
+                    if (city_list[i].buildings[18] != -1)  /* Oracle */
                         range = 4;
-                    Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, p, range);
+                    Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, plane, range);
                 }
             }
             for (i = 0; i < city_count; i++) {
-                if (city_list[i].owner != human_player && city_list[i].owner != 5 &&
-                    (city_list[i].plane == p || city_list[i].plane == 2) &&
-                    Square_Is_Visible(city_list[i].x, city_list[i].y, p) == 1 &&
+                if (city_list[i].owner != human_player && city_list[i].owner != 5 &&  /* 5 neutral */
+                    (city_list[i].plane == plane || city_list[i].plane == 2) &&
+                    Square_Is_Visible(city_list[i].x, city_list[i].y, plane) == 1 &&
                     city_list[i].owner < 5) {
                     wizard_records[human_player].contacted[city_list[i].owner] = 1;
                     wizard_records[city_list[i].owner].contacted[human_player] = 1;
                 }
             }
             for (i = 0; i < unit_count; i++)
-                Contact_Visible_Unit_Owner(i, p);
+                Contact_Visible_Unit_Owner(i, plane);
         }
-        p = 1;
+        plane = 1;
     }
 }
 

@@ -354,7 +354,7 @@ int far FUN_49009(int p1, int p2, int p3)
             map_focus_y = city_list[city1].y;
             FUN_46F75(v8, &map_view_x, &map_view_y, &p3);
             result = 1;
-            FUN_6DA79();
+            Update_Visible_Squares();
         }
     }
     return result;

@@ -279,7 +279,7 @@ void far FUN_45A86(void)
             wizard_records[i].contacted[j] = 1;
         }
     wizard_records[human_player].enchantments[7] = 1;
-    FUN_6DA79();
+    Update_Visible_Squares();
     Reset_Map_Draw();
 }
 
@@ -356,7 +356,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             result = Group_Scouting_Range(p1, x, y, *p4);
             Explore_Scouting_Range(x, y, *p4, result);
             Make_Contacts_In_Scouting_Range(p1, x, y, *p4, result);
-            FUN_6DA79();
+            Update_Visible_Squares();
             Reset_Map_Draw();
             break;
         }

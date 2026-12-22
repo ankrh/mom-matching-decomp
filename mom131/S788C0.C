@@ -6,9 +6,9 @@ void far FUN_788C0(void)
     group_grid_top = 0x4F;
     combat_x = -1;
     combat_y = -1;
-    FUN_6DA79();
+    Update_Visible_Squares();
     FUN_485E0(human_player);
     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-    FUN_6DA79();
+    Update_Visible_Squares();
 }
 

@@ -847,7 +847,7 @@ void far Clear_Visible_Squares(int);
 int far Square_Is_Visible(int, int, int);
 void far Set_Square_Visible(int, int, int);
 void far Clear_Square_Visible(int, int, int);
-void far FUN_6DA79(void);
+void far Update_Visible_Squares(void);
 int far Set_Squares_Visible_In_Range(int, int, int, int);
 void far Contact_Visible_Unit_Owner(int, int);
 int far Square_Is_Explored(int, int, int);

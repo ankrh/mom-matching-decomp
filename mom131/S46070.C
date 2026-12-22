@@ -5,7 +5,7 @@
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
- * FUN_46755 marks player pairs associated with eligible units, then calls FUN_6DA79.
+ * FUN_46755 marks player pairs associated with eligible units, then calls Update_Visible_Squares.
  */
 #include "MOM.H"
 int completed_building;
@@ -183,6 +183,6 @@ void far FUN_46755(void)
             }
         }
     }
-    FUN_6DA79();
+    Update_Visible_Squares();
 }
 

@@ -217,7 +217,7 @@ fail:
     Patrol_Transported_Units(count, units);
     Start_Group_Blink();
     if (player == human_player)
-        FUN_6DA79();
+        Update_Visible_Squares();
     return 1;
 }
 /*

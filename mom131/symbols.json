@@ -1157,7 +1157,7 @@
   "Square_Is_Visible": {"WIZARDS.EXE": "0x6D9A2"},
   "Set_Square_Visible": {"WIZARDS.EXE": "0x6DA0F"},
   "Clear_Square_Visible": {"WIZARDS.EXE": "0x6DA44"},
-  "FUN_6DA79": {"WIZARDS.EXE": "0x6DA79"},
+  "Update_Visible_Squares": {"WIZARDS.EXE": "0x6DA79"},
   "Set_Squares_Visible_In_Range": {"WIZARDS.EXE": "0x6DDF3"},
   "Contact_Visible_Unit_Owner": {"WIZARDS.EXE": "0x6DE9D"},
   "Square_Is_Explored": {"WIZARDS.EXE": "0x6DFB1"},
