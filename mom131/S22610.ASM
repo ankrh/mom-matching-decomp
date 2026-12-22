@@ -45,9 +45,9 @@ S22610_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         PUBLIC  _AIL_Stop_Sequence, _AIL_Sequence_Status, _AIL_Relative_Volume, _AIL_Set_Relative_Volume, _Give_Timer_To_DIGPAK
         PUBLIC  _Take_Timer_From_DIGPAK, _Far_Address_Difference, _Get_VOC_Block_Type, _Get_VOC_Marker_Number, _VOC_Time_Constant_To_Rate
         PUBLIC  _DIGPAK_Massage_Samples, _DIGPAK_Set_Callback, _VOC_Piece_End_Callback, _Sound_Buffer_Piece_End_Callback, _Next_VOC_Block
-        PUBLIC  _Find_Waiting_Sound_Buffer, _Play_VOC_Blocks, _Play_Sound_Buffer, _DIGPAK_Play_Samples, _FUN_23911
-        PUBLIC  _FUN_239E8, _FUN_23A68, _FUN_23A76, _FUN_23ADB, _FUN_23B0E
-        PUBLIC  _FUN_23C34, _FUN_23C93, _FUN_23CA8, _DIGPAK_Format_VOC_File, _DIGPAK_Format_Sound_Buffer
+        PUBLIC  _Find_Waiting_Sound_Buffer, _Play_VOC_Blocks, _Play_Sound_Buffer, _DIGPAK_Play_Samples, _DIGPAK_Play_Next_Piece
+        PUBLIC  _DIGPAK_Describe_Driver, _DIGPAK_Detect_Device, _DIGPAK_Init_Driver, _DIGPAK_Shutdown_Driver, _DIGPAK_Index_VOC_Block
+        PUBLIC  _DIGPAK_Register_Sound_Buffer, _DIGPAK_Sound_Buffer_Status, _DIGPAK_Play_VOC_File, _DIGPAK_Format_VOC_File, _DIGPAK_Format_Sound_Buffer
         PUBLIC  _DIGPAK_Start_Digital_Playback, _DIGPAK_Stop_Digital_Playback, _DIGPAK_VOC_Playback_Status
 
 ; Timer data. A timer handle 0-16 indexes each table; timer 16 chains to the BIOS
@@ -1381,7 +1381,7 @@ L230D3:
         mov     word ptr cs:L23436, ax
         mov     word ptr cs:L23434, di
 
-        ; The adapter's functions serve it; FUN_239E8 installs it on first use
+        ; The adapter's functions serve it; DIGPAK_Describe_Driver installs it on first use
         mov     word ptr cs:L22734[si], offset L2338C
         mov     word ptr cs:L22736[si], cs
         mov     word ptr cs:L23432, 0
@@ -1793,19 +1793,19 @@ _AIL_Set_Relative_Volume PROC FAR
 ; The DIGPAK adapter: the function table and description that make a DIGPAK driver an AIL
 ; digitised-sound driver, and its data
 L2338C LABEL BYTE                       ; function table of the DIGPAK driver's handle
-        dw      AIL_DESCRIBE_DRIVER, offset _FUN_239E8, AIL_DETECT_DEVICE, offset _FUN_23A68
-        dw      AIL_INIT_DRIVER, offset _FUN_23A76, AIL_SHUTDOWN_DRIVER, offset _FUN_23ADB
-        dw      AIL_PLAY_VOC_FILE, offset _FUN_23CA8, AIL_START_DIGITAL_PLAYBACK, offset _DIGPAK_Start_Digital_Playback
+        dw      AIL_DESCRIBE_DRIVER, offset _DIGPAK_Describe_Driver, AIL_DETECT_DEVICE, offset _DIGPAK_Detect_Device
+        dw      AIL_INIT_DRIVER, offset _DIGPAK_Init_Driver, AIL_SHUTDOWN_DRIVER, offset _DIGPAK_Shutdown_Driver
+        dw      AIL_PLAY_VOC_FILE, offset _DIGPAK_Play_VOC_File, AIL_START_DIGITAL_PLAYBACK, offset _DIGPAK_Start_Digital_Playback
         dw      AIL_STOP_DIGITAL_PLAYBACK, offset _DIGPAK_Stop_Digital_Playback, AIL_VOC_PLAYBACK_STATUS, offset _DIGPAK_VOC_Playback_Status
-        dw      AIL_INDEX_VOC_BLOCK, offset _FUN_23B0E, AIL_REGISTER_SOUND_BUFFER, offset _FUN_23C34
-        dw      AIL_SOUND_BUFFER_STATUS, offset _FUN_23C93, AIL_FORMAT_VOC_FILE, offset _DIGPAK_Format_VOC_File
+        dw      AIL_INDEX_VOC_BLOCK, offset _DIGPAK_Index_VOC_Block, AIL_REGISTER_SOUND_BUFFER, offset _DIGPAK_Register_Sound_Buffer
+        dw      AIL_SOUND_BUFFER_STATUS, offset _DIGPAK_Sound_Buffer_Status, AIL_FORMAT_VOC_FILE, offset _DIGPAK_Format_VOC_File
         dw      AIL_FORMAT_SOUND_BUFFER, offset _DIGPAK_Format_Sound_Buffer, AIL_FN_END
 L233C2 LABEL BYTE                       ; its description (AIL_DESCRIBE_DRIVER):
         dw      0D2h                    ; API version it needs, 210 (2.10)
         dw      AIL_DRVR_DSP            ; driver type
         db      'VOC', 0                ; suffix of its data files
         dw      offset L233DA           ; far address of its device names: offset
-L233CC LABEL BYTE                       ; ... and segment (set by FUN_239E8)
+L233CC LABEL BYTE                       ; ... and segment (set by DIGPAK_Describe_Driver)
         db      0, 0, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh, 0FFh ; default I/O port, IRQ, DMA, DRQ:
         db      0FFh, 0FFh                               ; -1 each, none
 L233D6 LABEL BYTE                       ; AIL_DESC_SERVICE_RATE: -1, or 0 for a driver that
@@ -1831,7 +1831,7 @@ L2342E LABEL BYTE                       ; driver handle of the DIGPAK driver
         db      0, 0
 L23430 LABEL BYTE                       ; 1 while a DIGPAK driver is registered
         db      0, 0
-L23432 LABEL BYTE                       ; 1 once FUN_239E8 has installed it
+L23432 LABEL BYTE                       ; 1 once DIGPAK_Describe_Driver has installed it
         db      0, 0
 L23434 LABEL BYTE                       ; the DIGPAK image, as its .COM address
         db      0, 0                    ; (segment - 10h):(offset + 100h): offset
@@ -1839,7 +1839,7 @@ L23436 LABEL BYTE                       ; ... and segment
         db      0, 0
 L23438 LABEL BYTE                       ; its capabilities, DIGPAK_CAP_*
         db      0, 0
-; The DIGPAK sound being played (FUN_23911)
+; The DIGPAK sound being played (DIGPAK_Play_Next_Piece)
 L2343A LABEL BYTE                       ; far address of the samples: offset
         db      0, 0
 L2343C LABEL BYTE                       ; ... and segment
@@ -1906,7 +1906,7 @@ L23480 LABEL BYTE                       ; ... high word (2 bytes spare)
         db      0, 0, 0, 0
 L23484 LABEL BYTE                       ; the status word DIGPAK keeps for the sound
         db      0, 0
-L23486 LABEL BYTE                       ; the timer the adapter registers (FUN_23A76)
+L23486 LABEL BYTE                       ; the timer the adapter registers (DIGPAK_Init_Driver)
         db      0, 0
 L23488 LABEL BYTE                       ; 1 while Timer_Interrupt_Handler has INT_TIMER, 0 while DIGPAK
         db      0, 0                    ; has it
@@ -2256,7 +2256,7 @@ _VOC_Piece_End_Callback PROC FAR
         or      ax, word ptr cs:L23480
         je      short L23683
         push    cs
-        call    near ptr _FUN_23911
+        call    near ptr _DIGPAK_Play_Next_Piece
         jmp     short L2368B
 
         ; Else the next block
@@ -2285,7 +2285,7 @@ _Sound_Buffer_Piece_End_Callback PROC FAR
         or      ax, word ptr cs:L23480
         je      short L236A2
         push    cs
-        call    near ptr _FUN_23911
+        call    near ptr _DIGPAK_Play_Next_Piece
         jmp     short L236BF
 
         ; Else it is done; play the buffer that waits, if one does
@@ -2619,7 +2619,7 @@ play_len_hi     EQU     <word ptr [bp+0Ch]>     ; ... high word
 ; void far DIGPAK_Play_Samples(void far *play_data, unsigned long play_len)
 ;
 ; Starts playing play_len ([bp+0Ah]) bytes of samples at play_data ([bp+6]) through DIGPAK,
-; at the rate in L23444: keeps them as the samples left and plays the first 32 KB (FUN_23911).
+; at the rate in L23444: keeps them as the samples left and plays the first 32 KB (DIGPAK_Play_Next_Piece).
 ; The callback set before plays the rest.
 ;
 ; Returns nothing. Changes AX, BX, DX and ES, and what the driver changes; saves DS, SI and
@@ -2638,7 +2638,7 @@ _DIGPAK_Play_Samples PROC FAR
         mov     word ptr cs:L2347E, ax
         mov     word ptr cs:L23480, dx
         push    cs
-        call    near ptr _FUN_23911
+        call    near ptr _DIGPAK_Play_Next_Piece
         pop     di
         pop     si
         pop     ds
@@ -2646,10 +2646,10 @@ _DIGPAK_Play_Samples PROC FAR
         ret
 _DIGPAK_Play_Samples ENDP
 
-; Stack slots of FUN_23911 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of DIGPAK_Play_Next_Piece (far call: [bp+2] return offset, [bp+4] return segment)
 chunk_len       EQU     <word ptr [bp-2]>       ; bytes played this time
 
-; FUN_23911 (no arguments)
+; DIGPAK_Play_Next_Piece (no arguments)
 ;
 ; Plays the next piece, up to 32 KB, of the samples left (L2347A, L2347E) through DIGPAK at
 ; the rate in L23444, and takes it off them. A driver that uses the timer gets INT_TIMER first
@@ -2657,7 +2657,7 @@ chunk_len       EQU     <word ptr [bp-2]>       ; bytes played this time
 ;
 ; Returns nothing. Changes AX, BX, DX and ES, and what the driver changes; saves DS, SI and
 ; DI.
-_FUN_23911 PROC FAR
+_DIGPAK_Play_Next_Piece PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -2758,9 +2758,9 @@ L239DF:
         mov     sp, bp
         pop     bp
         ret
-_FUN_23911 ENDP
+_DIGPAK_Play_Next_Piece ENDP
 
-; void far *far FUN_239E8(int driver, void far *intdiv)
+; void far *far DIGPAK_Describe_Driver(int driver, void far *intdiv)
 ;
 ; AIL_DESCRIBE_DRIVER for the DIGPAK driver. The first time, installs the driver (its far
 ; entry at DIGPAK_INIT_OFS), and reads its capabilities: a driver that uses the timer asks a
@@ -2770,7 +2770,7 @@ _FUN_23911 ENDP
 ;
 ; Returns DX:AX = far address of the description, L233C2. Changes CX and ES, and what the
 ; driver changes; saves DS, SI and DI.
-_FUN_239E8 PROC FAR
+_DIGPAK_Describe_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2826,15 +2826,15 @@ L23A4D:
         pop     ds
         pop     bp
         ret
-_FUN_239E8 ENDP
+_DIGPAK_Describe_Driver ENDP
 
-; int far FUN_23A68(int driver, int io, int irq, int dma, int drq)
+; int far DIGPAK_Detect_Device(int driver, int io, int irq, int dma, int drq)
 ;
 ; AIL_DETECT_DEVICE for the DIGPAK driver: the driver found its card when it was loaded, so
 ; this always answers yes.
 ;
 ; Returns AX = 1. Saves DS, SI and DI.
-_FUN_23A68 PROC FAR
+_DIGPAK_Detect_Device PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2846,16 +2846,16 @@ _FUN_23A68 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23A68 ENDP
+_DIGPAK_Detect_Device ENDP
 
-; void far FUN_23A76(int driver, int io, int irq, int dma, int drq)
+; void far DIGPAK_Init_Driver(int driver, int io, int irq, int dma, int drq)
 ;
 ; AIL_INIT_DRIVER for the DIGPAK driver: registers the adapter's timer, installs the driver if
-; FUN_239E8 has not, and starts with nothing to play. The arguments are not used.
+; DIGPAK_Describe_Driver has not, and starts with nothing to play. The arguments are not used.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
-_FUN_23A76 PROC FAR
+_DIGPAK_Init_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2879,13 +2879,13 @@ _FUN_23A76 PROC FAR
         mov     word ptr cs:L23486, ax
         mov     word ptr cs:L23488, 1
 
-        ; Install the driver, if not yet: FUN_239E8(0)
+        ; Install the driver, if not yet: DIGPAK_Describe_Driver(0)
         push    ax                      ; push 0
         push    bp
         mov     bp, sp
         mov     word ptr [bp+2], 0
         pop     bp
-        call    _FUN_239E8
+        call    _DIGPAK_Describe_Driver
         add     sp, 2
 
         ; Nothing playing: buffer mode, both buffers done
@@ -2899,16 +2899,16 @@ _FUN_23A76 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23A76 ENDP
+_DIGPAK_Init_Driver ENDP
 
-; void far FUN_23ADB(int driver, char far *msg)
+; void far DIGPAK_Shutdown_Driver(int driver, char far *msg)
 ;
 ; AIL_SHUTDOWN_DRIVER for the DIGPAK driver: stops the sound, removes the driver (its far
 ; entry at DIGPAK_DEINIT_OFS) and releases the adapter's timer. The arguments are not used.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
-_FUN_23ADB PROC FAR
+_DIGPAK_Shutdown_Driver PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -2935,25 +2935,33 @@ _FUN_23ADB PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23ADB ENDP
+_DIGPAK_Shutdown_Driver ENDP
 
-; int far FUN_23B0E(int driver, void far *voc, int marker, void far *buffer)
+; Stack slots of DIGPAK_Index_VOC_Block (far call: [bp+2] return offset, [bp+4] return segment; the
+; driver handle at [bp+6] is not used)
+ivoc_file       EQU     <dword ptr [bp+8]>      ; far address of the VOC file
+ivoc_marker     EQU     <word ptr [bp+0Ch]>     ; marker to start after, -1 for the start
+ivoc_buffer     EQU     <dword ptr [bp+0Eh]>    ; far address of the sound buffer to fill (AIL_SB_*)
+
+; int far DIGPAK_Index_VOC_Block(int driver, void far *ivoc_file, int ivoc_marker, void far *ivoc_buffer)
 ;
-; AIL_INDEX_VOC_BLOCK for the DIGPAK driver: finds in the VOC file at [bp+8] the first sound
-; block (VOC_SOUND) after the marker block numbered [bp+0Ch] (-1: from the start), and fills
-; the sound buffer at [bp+0Eh] with it: packing, time constant, the samples' far address
-; (normalized) and length.
+; AIL_INDEX_VOC_BLOCK for the DIGPAK driver: finds in the VOC file at ivoc_file ([bp+8]) the
+; first sound block (VOC_SOUND) after the marker ivoc_marker ([bp+0Ch]; -1: from the start),
+; and fills the sound buffer at ivoc_buffer ([bp+0Eh]) with it: packing, time constant, the
+; samples' far address (normalized) and length.
 ;
 ; Returns AX = 1 if found, 0 if the file ends first. Changes BX, DX and ES; saves DS, SI and
 ; DI.
-_FUN_23B0E PROC FAR
+_DIGPAK_Index_VOC_Block PROC FAR
         push    bp
         mov     bp, sp
         push    ds
         push    si
         push    di
-        lds     si, dword ptr [bp+8]
-        mov     ax, word ptr [si+14h]
+
+        ; The first block, at the offset the header gives, normalized
+        lds     si, ivoc_file
+        mov     ax, word ptr [si+VOC_DATA_START]
         push    bx
         push    cx
         mov     bx, ds
@@ -2983,25 +2991,34 @@ _FUN_23B0E PROC FAR
         mov     ds, bx
         pop     cx
         pop     bx
-        mov     bx, word ptr [bp+0Ch]
+        ; BX: the marker still to pass, -1 once passed
+        mov     bx, ivoc_marker
+
+        ; By the type of the block: the file's end returns AX = 0
 L23B56:
         mov     al, byte ptr [si]
         mov     ah, 0
-        cmp     ax, 0
+        cmp     ax, VOC_END
         jne     short L23B62
         jmp     near ptr L23C2F
+
+        ; A sound block past the marker is the one
 L23B62:
-        cmp     ax, 1
+        cmp     ax, VOC_SOUND
         jne     short L23B6E
         cmp     bx, -1
         je      short L23BBC
         jmp     short L23B7B
+
+        ; The marker: passed
 L23B6E:
-        cmp     ax, 4
+        cmp     ax, VOC_MARKER
         jne     short L23B7B
-        cmp     bx, word ptr [si+4]
+        cmp     bx, word ptr [si+VOC_BLOCK_BODY]
         jne     short L23B7B
         mov     bx, 0FFFFh
+
+        ; On to the next block (as Next_VOC_Block)
 L23B7B:
         inc     si
         lodsw
@@ -3038,21 +3055,25 @@ L23B7B:
         pop     cx
         pop     bx
         jmp     short L23B56
+
+        ; Fill the buffer: time constant, packing (word 0), bytes of samples ...
 L23BBC:
-        les     di, dword ptr [bp+0Eh]
-        mov     al, byte ptr [si+4]
+        les     di, ivoc_buffer
+        mov     al, byte ptr [si+VOC_BLOCK_BODY]
         mov     ah, 0
-        mov     word ptr es:[di+2], ax
-        mov     al, byte ptr [si+5]
+        mov     word ptr es:[di+AIL_SB_RATE], ax
+        mov     al, byte ptr [si+VOC_SOUND_PACK]
         mov     ah, 0
         mov     word ptr es:[di], ax
-        mov     ax, word ptr [si+1]
-        mov     dl, byte ptr [si+3]
+        mov     ax, word ptr [si+VOC_BLOCK_LEN]
+        mov     dl, byte ptr [si+VOC_BLOCK_LEN+2]
         mov     dh, 0
         sub     ax, 2
         sbb     dx, 0
-        mov     word ptr es:[di+8], ax
-        mov     word ptr es:[di+0Ah], dx
+        mov     word ptr es:[di+AIL_SB_LEN], ax
+        mov     word ptr es:[di+AIL_SB_LEN+2], dx
+
+        ; ... and the samples' address, normalized
         mov     dx, ds
         mov     ax, si
         push    bx
@@ -3069,7 +3090,7 @@ L23BBC:
         rcl     cx, 1
         add     bx, ax
         adc     cx, 0
-        add     bx, 6
+        add     bx, VOC_SOUND_DATA
         adc     cx, 0
         mov     ax, bx
         and     ax, 0Fh
@@ -3084,8 +3105,8 @@ L23BBC:
         mov     dx, bx
         pop     cx
         pop     bx
-        mov     word ptr es:[di+4], ax
-        mov     word ptr es:[di+6], dx
+        mov     word ptr es:[di+AIL_SB_DATA], ax
+        mov     word ptr es:[di+AIL_SB_DATA+2], dx
         mov     ax, 1
 L23C2F:
         pop     di
@@ -3093,14 +3114,14 @@ L23C2F:
         pop     ds
         pop     bp
         ret
-_FUN_23B0E ENDP
+_DIGPAK_Index_VOC_Block ENDP
 
-; Stack slots of FUN_23C34 (far call: [bp+2] return offset, [bp+4] return segment; the
+; Stack slots of DIGPAK_Register_Sound_Buffer (far call: [bp+2] return offset, [bp+4] return segment; the
 ; driver handle at [bp+6] is not used)
 regbuf_index    EQU     <word ptr [bp+8]>       ; sound buffer, 0 or 1
 regbuf_buffer   EQU     <dword ptr [bp+0Ah]>    ; far address of the sound buffer (AIL_SB_*)
 
-; void far FUN_23C34(int driver, int regbuf_index, void far *regbuf_buffer)
+; void far DIGPAK_Register_Sound_Buffer(int driver, int regbuf_index, void far *regbuf_buffer)
 ;
 ; AIL_REGISTER_SOUND_BUFFER for the DIGPAK driver: queues the sound buffer at regbuf_buffer
 ; ([bp+0Ah]) as buffer regbuf_index ([bp+8]), waiting to play. If a VOC file was playing, stops
@@ -3108,7 +3129,7 @@ regbuf_buffer   EQU     <dword ptr [bp+0Ah]>    ; far address of the sound buffe
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and ES, and what the driver changes; saves DS, SI
 ; and DI.
-_FUN_23C34 PROC FAR
+_DIGPAK_Register_Sound_Buffer PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -3148,21 +3169,25 @@ L23C5A:
         pop     ds
         pop     bp
         ret
-_FUN_23C34 ENDP
+_DIGPAK_Register_Sound_Buffer ENDP
 
-; int far FUN_23C93(int driver, int buffer)
+; Stack slots of DIGPAK_Sound_Buffer_Status (far call: [bp+2] return offset, [bp+4] return segment; the
+; driver handle at [bp+6] is not used)
+status_buffer   EQU     <word ptr [bp+8]>       ; sound buffer, 0 or 1
+
+; int far DIGPAK_Sound_Buffer_Status(int driver, int status_buffer)
 ;
 ; AIL_SOUND_BUFFER_STATUS for the DIGPAK driver: AX = the status (AIL_DAC_*) of sound buffer
-; [bp+8], 0 or 1.
+; status_buffer ([bp+8]).
 ;
 ; Changes AX and BX; saves DS, SI and DI.
-_FUN_23C93 PROC FAR
+_DIGPAK_Sound_Buffer_Status PROC FAR
         push    bp
         mov     bp, sp
         push    ds
         push    si
         push    di
-        mov     bx, word ptr [bp+8]
+        mov     bx, status_buffer
         shl     bx, 1
         mov     ax, word ptr cs:L23466[bx]
         pop     di
@@ -3170,9 +3195,9 @@ _FUN_23C93 PROC FAR
         pop     ds
         pop     bp
         ret
-_FUN_23C93 ENDP
+_DIGPAK_Sound_Buffer_Status ENDP
 
-; Stack slots of FUN_23CA8 (far call: [bp+2] return offset, [bp+4] return segment; the
+; Stack slots of DIGPAK_Play_VOC_File (far call: [bp+2] return offset, [bp+4] return segment; the
 ; driver handle at [bp+6] is not used)
 pvoc_file       EQU     <dword ptr [bp+8]>      ; far address of the VOC file
 pvoc_marker     EQU     <word ptr [bp+0Ch]>     ; marker to start after, -1 for the start
@@ -3180,7 +3205,7 @@ pvoc_ptr        EQU     <dword ptr [bp-4]>      ; copy of pvoc_file
 pvoc_ptr_off    EQU     <word ptr [bp-4]>       ; ... its offset
 pvoc_ptr_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 
-; void far FUN_23CA8(int driver, void far *pvoc_file, int pvoc_marker)
+; void far DIGPAK_Play_VOC_File(int driver, void far *pvoc_file, int pvoc_marker)
 ;
 ; AIL_PLAY_VOC_FILE for the DIGPAK driver: stops the sound and makes the VOC file at pvoc_file
 ; ([bp+8]) the one to play (DIGPAK_Start_Digital_Playback starts it), from its first block or, for a marker
@@ -3189,7 +3214,7 @@ pvoc_ptr_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 ; Returns nothing; the playback status L2346C is AIL_DAC_STOPPED, ready, or AIL_DAC_DONE if
 ; the file has no such marker. Changes AX, BX, CX, DX and ES, and what the driver changes;
 ; saves DS, SI and DI.
-_FUN_23CA8 PROC FAR
+_DIGPAK_Play_VOC_File PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -3272,7 +3297,7 @@ L23D47:
         mov     sp, bp
         pop     bp
         ret
-_FUN_23CA8 ENDP
+_DIGPAK_Play_VOC_File ENDP
 
 ; Stack slots of DIGPAK_Format_VOC_File (far call: [bp+2] return offset, [bp+4] return segment; the
 ; driver handle at [bp+6] is not used)
