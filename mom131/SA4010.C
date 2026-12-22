@@ -198,7 +198,7 @@ int far FUN_A471B(int p)
 /*
  * Sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x wrapping) that
  * fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
- * counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12,
+ * counts via Damage_City, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12,
  * returns how many.
  */
 int far FUN_A48A2(int c)
@@ -229,7 +229,7 @@ int far FUN_A48A2(int c)
     for (i = 0; i < city_list[c].population - 1; i++) {
         if (Roll_Die(2) == 1) j++;
     }
-    FUN_3E6F2(c, j, 50, a);
+    Damage_City(c, j, 50, a);
     n = 0;
     for (i = 0; i < 36; i++) {
         if (a[i] > 0) n++;
@@ -653,7 +653,7 @@ int far FUN_A5B60(int p)
 }
 /*
  * Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4
- * roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts
+ * roll, moving its slot's f_10 items into list[*count]; then queues Damage_City(c, 0, 15) counts
  * like FUN_A48A2.
  */
 int far FUN_A5DDF(int c, int *count, int *list)
@@ -690,7 +690,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     }
     Undo_Space_To_Mark(screen_space);
     for (i = 0; i < 36; i++) a[i] = 0;
-    FUN_3E6F2(c, 0, 15, a);
+    Damage_City(c, 0, 15, a);
     k = 0;
     for (i = 0; i < 36; i++) {
         if (a[i] > 0) k++;
@@ -709,7 +709,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
 
 /*
  * Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first),
- * then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).
+ * then in each of p's cities kills unprotected units on a 15% roll and queues Damage_City(c, 0, 5).
  */
 void far FUN_A6061(int p)
 {
@@ -781,7 +781,7 @@ void far FUN_A6061(int p)
                 Remove_Unit(units[k], 0);
             }
             for (k = 0; k < 36; k++) a[k] = 0;
-            FUN_3E6F2(i, 0, 5, a);
+            Damage_City(i, 0, 5, a);
             if (city_list[i].owner == 0) {
                 for (j = 0; j < 36; j++) {
                     if (a[j] > 0 && destroyed_buildings_count < 20) {

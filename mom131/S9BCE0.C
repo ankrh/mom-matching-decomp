@@ -261,7 +261,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 chance2 = 75;
             }
             if (active_battle_unit != 0x29C) {
-                FUN_3E6F2(combat_target_idx, j, chance2, picks);
+                Damage_City(combat_target_idx, j, chance2, picks);
             }
             if (player != combat_defender) {
                 for (i = 0; i < num_production_reports; i++) {

@@ -577,7 +577,7 @@ void far FUN_3A900(void)
 /*
  * Fills the city screen's help entries in help_regions from city cur_city's race, buildings and
  * list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or
- * FUN_3FB79's icons.
+ * Draw_Production_Progress's icons.
  */
 void far FUN_3BAEF(void)
 {
@@ -645,7 +645,7 @@ void far FUN_3BAEF(void)
         else
             Draw_Wrapped_Text(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
     } else {
-        FUN_3FB79(cur_city);
+        Draw_Production_Progress(cur_city);
     }
 }
 
@@ -710,7 +710,7 @@ void far FUN_3BE07(void)
     strcat(text_buf, ")");
     Set_Font_Space_Width(1);
     Draw_String_Right(0xD0, 0x13, text_buf);
-    FUN_3FFED(cur_city, 4, 0x1B);
+    Draw_Townsfolk(cur_city, 4, 0x1B);
     Draw_City_Resources(cur_city, 6, 0x34);
     Draw_City_Spell_List(0x8B, 0x33);
     Draw_City_Units(city_unit_grid_left, city_unit_grid_top);
@@ -806,7 +806,7 @@ void far FUN_3C421(void)
     Add_City_Spell_List_Controls(0x8B, 0x33);
     Add_City_View_Area_Controls();
     Add_City_Buttons();
-    FUN_401DF(cur_city, 4, 0x1B);
+    Add_Townsfolk_Controls(cur_city, 4, 0x1B);
     Add_City_Resource_Controls(cur_city, 6, 0x34);
 }
 

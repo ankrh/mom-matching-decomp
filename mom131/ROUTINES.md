@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1522 of 2221 routines are named, 2085 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1527 of 2221 routines are named, 2085 described.
 
 ## Files
 
@@ -47,7 +47,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S38AB0.C`](#s38ab0c): 34 routines, 4 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 8 named
-- [`S3D460.C`](#s3d460c): 40 routines, 28 named
+- [`S3D460.C`](#s3d460c): 40 routines, 33 named
 - [`S418B0.C`](#s418b0c): 12 routines, 4 named
 - [`S42F20.C`](#s42f20c): 10 routines, 6 named
 - [`S44E70.C`](#s44e70c): 9 routines, 3 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee) and 39 more.
+  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3DD5A`](#fun_3dd5a), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
+  Called by [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_41D4C`](#fun_41d4c), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_6334B`](#fun_6334b), [`FUN_635C8`](#fun_635c8) and 173 more.
+  Called by [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Damage_City`](#damage_city), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_6334B`](#fun_6334b), [`FUN_635C8`](#fun_635c8) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -3499,10 +3499,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3A900  
   Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine) and 43 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_46209`](#fun_46209).
-- <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.  
+- <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or Draw_Production_Progress's icons.  
   `void far FUN_3BAEF(void)`  
   WIZARDS.EXE 0x3BAEF  
-  Calls [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_3FB79`](#fun_3fb79), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Draw_City_Buttons`](#draw_city_buttons), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_Production_Progress`](#draw_production_progress), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
   `void far FUN_3BE07(void)`  
@@ -3512,7 +3512,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
   `void far FUN_3C421(void)`  
   WIZARDS.EXE 0x3C421  
-  Calls [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`FUN_401DF`](#fun_401df), [`Get_City_Unit_Box`](#get_city_unit_box).  
+  Calls [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Click_Area`](#add_click_area), [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Clear_Controls`](#clear_controls), [`Get_City_Unit_Box`](#get_city_unit_box).  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="add_city_view_area_controls"></a>**`Add_City_View_Area_Controls`**: Makes each area of the city view (its buildings and features) clickable: city_view_area_controls[i] is the control of city_view_areas[i].  
   `void far Add_City_View_Area_Controls(void)`  
@@ -3585,15 +3585,15 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3d460"></a>**`FUN_3D460`**: Runs the screen of city city_list[cur_city] at (0x3C, 0): fills the city_view_units list via List_Owner_Units_At (dropping entries Unit_Has_Invisibility rejects), then loops until input hits the full-screen area (via abs) or a city_view_unit_controls/city_view_area_controls area: dumps fields via Draw_Debug_Labeled_Number/Draw_Debug_Number on hotkey "X", clears via Remove_City_Spell a clicked list  
   `void far FUN_3D460(void)`  
   WIZARDS.EXE 0x3D460  
-  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Number`](#draw_debug_number), [`Fill_City_Spell_List`](#fill_city_spell_list), [`FUN_08266`](#fun_08266) and 24 more.  
+  Calls [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_City_View_Area_Controls`](#add_city_view_area_controls), [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Number`](#draw_debug_number), [`Fill_City_Spell_List`](#fill_city_spell_list) and 24 more.  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_50200`](#fun_50200).
-- <a id="fun_3d97d"></a>**`FUN_3D97D`**: Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units entries of hovered_city_control v  
+- <a id="fun_3d97d"></a>**`FUN_3D97D`**: Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in text_buf, Far_String_Copy text, race_types race name, Draw_Townsfolk icons, the city_view_units entries of hovered_city_cont  
   `void far FUN_3D97D(void)`  
   WIZARDS.EXE 0x3D97D  
-  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_3FFED`](#fun_3ffed), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
+  Calls [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Townsfolk`](#draw_townsfolk), [`Draw_Unit_Picture`](#draw_unit_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 6 more.  
   Called by [`FUN_3D460`](#fun_3d460).
-- <a id="fun_3dd5a"></a>**`FUN_3DD5A`**: Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via Near_Allocate_First/Near_Allocate_Next.  
-  `void far FUN_3DD5A(void)`  
+- <a id="allocate_city_view_buffers"></a>**`Allocate_City_View_Buffers`**: Allocates the city view's near buffers anew: its text buffers, the lists of city spells, area controls and townsfolk controls, and its units and their controls.  
+  `void far Allocate_City_View_Buffers(void)`  
   WIZARDS.EXE 0x3DD5A  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_3D460`](#fun_3d460).
@@ -3611,8 +3611,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3E4F9  
   Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFDD7`](#fun_bfdd7), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
-- <a id="fun_3e6f2"></a>**`FUN_3E6F2`**: If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and Roll_Die(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via Remove_City if f_14 or f_13 drops below 1.  
-  `void far FUN_3E6F2(int a, int b, int c, int *out)`  
+- <a id="damage_city"></a>**`Damage_City`**: Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and removes it if none are left.  
+  `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A7607`](#fun_a7607), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
@@ -3620,7 +3620,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
   Calls [`Far_Delete_Record`](#far_delete_record), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Remove_Road`](#remove_road), [`Update_City_Areas`](#update_city_areas), [`Update_Road_Connections`](#update_road_connections).  
-  Called by [`FUN_3E6F2`](#fun_3e6f2), [`FUN_72D60`](#fun_72d60), [`FUN_97B30`](#fun_97b30), [`FUN_9E087`](#fun_9e087), [`FUN_BD98D`](#fun_bd98d).
+  Called by [`Damage_City`](#damage_city), [`FUN_72D60`](#fun_72d60), [`FUN_97B30`](#fun_97b30), [`FUN_9E087`](#fun_9e087), [`FUN_BD98D`](#fun_bd98d).
 - <a id="draw_city_spell_columns"></a>**`Draw_City_Spell_Columns`**: Draws count city spells (city_spell_names indices, with their casters in owners, 10 for Nightshade) in two columns of four from (left, top), each in its caster's banner colour; the cities screen's list for the selected city.  
   `void far Draw_City_Spell_Columns(int left, int top, int *spells, int *owners, int count)`  
   WIZARDS.EXE 0x3E8CB  
@@ -3636,7 +3636,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="destroy_building"></a>**`Destroy_Building`**: Marks the city's building destroyed (sold) this turn and returns 1, unless a building the city has, built or replaced, needs it: then returns 0.  
   `int far Destroy_Building(int building, int city)`  
   WIZARDS.EXE 0x3EA6C  
-  Called by [`FUN_3E6F2`](#fun_3e6f2), [`Sell_Building`](#sell_building).
+  Called by [`Damage_City`](#damage_city), [`Sell_Building`](#sell_building).
 - <a id="sell_building"></a>**`Sell_Building`**: Sells the city's building back for price gold to its owner; returns 1 if sold, 0 if another building needs it.  
   `int far Sell_Building(int building, int city, int price)`  
   WIZARDS.EXE 0x3EB10  
@@ -3654,7 +3654,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Check_Producing_Buildings(int city)`  
   WIZARDS.EXE 0x3EC9C  
   Calls [`Stop_Producing`](#stop_producing).  
-  Called by [`FUN_3E6F2`](#fun_3e6f2).
+  Called by [`Damage_City`](#damage_city).
 - <a id="stop_producing"></a>**`Stop_Producing`**: Stops what the city is producing: for the human player, a production report says it "can no longer produce" it (or, the 20 reports full, it turns to Housing); a computer player chooses anew (-4).  
   `void far Stop_Producing(int city)`  
   WIZARDS.EXE 0x3EE97  
@@ -3692,8 +3692,8 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3FA07  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Draw_City_Resources`](#draw_city_resources), [`FUN_538A9`](#fun_538a9).
-- <a id="fun_3fb79"></a>**`FUN_3FB79`**: Draws City_Production_Cost(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/Draw_Clipped_Picture.  
-  `void far FUN_3FB79(int a)`  
+- <a id="draw_production_progress"></a>**`Draw_Production_Progress`**: Draws the city screen's production progress for the city: one box per 10 production of what it is producing, rows of 10 (20, closer, past 50), filled as far as its production has come.  
+  `void far Draw_Production_Progress(int city)`  
   WIZARDS.EXE 0x3FB79  
   Calls [`City_Production_Cost`](#city_production_cost), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Window`](#reset_window), [`Set_Window`](#set_window).  
   Called by [`FUN_3BAEF`](#fun_3baef).
@@ -3717,13 +3717,13 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3FEF6  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area).  
   Called by [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460), [`FUN_5B593`](#fun_5b593).
-- <a id="fun_3ffed"></a>**`FUN_3FFED`**: Clamps city_list[a].f_15 to between v1 = City_Minimum_Farmers(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).  
-  `void far FUN_3FFED(int a, int x, int y)`  
+- <a id="draw_townsfolk"></a>**`Draw_Townsfolk`**: Draws the city's townsfolk in a row from (x, y), in its race's pictures: the farmers, a gap after those the city needs to feed itself, the workers, a gap, and the rebels.  
+  `void far Draw_Townsfolk(int city, int x, int y)`  
   WIZARDS.EXE 0x3FFED  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d).
-- <a id="fun_401df"></a>**`FUN_401DF`**: Clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14 Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).  
-  `void far FUN_401DF(int a, int x, int y)`  
+- <a id="add_townsfolk_controls"></a>**`Add_Townsfolk_Controls`**: Makes the city's farmers and workers clickable, laid out as Draw_Townsfolk draws them from (x, y): townsfolk_controls[i] is the control of the i-th.  
+  `void far Add_Townsfolk_Controls(int city, int x, int y)`  
   WIZARDS.EXE 0x401DF  
   Calls [`Add_Click_Area`](#add_click_area), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels).  
   Called by [`FUN_3C421`](#fun_3c421).
@@ -7266,7 +7266,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_65F71`](#fun_65f71), [`FUN_74727`](#fun_74727), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_65F71`](#fun_65f71), [`FUN_74727`](#fun_74727), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
@@ -7582,10 +7582,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xA471B  
   Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A48A2`](#fun_a48a2), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a48a2"></a>**`FUN_A48A2`**: Sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x wrapping) that fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36 counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.  
+- <a id="fun_a48a2"></a>**`FUN_A48A2`**: Sets bit 0x20 in square_flags on a random half of the tiles within 2 of city c (x wrapping) that fail Square_Is_Sailable, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36 counts via Damage_City, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.  
   `int far FUN_A48A2(int c)`  
   WIZARDS.EXE 0xA48A2  
-  Calls [`FUN_3E6F2`](#fun_3e6f2), [`FUN_A40CE`](#fun_a40ce), [`List_City_Garrison`](#list_city_garrison), [`Roll_Die`](#roll_die), [`Square_Is_Sailable`](#square_is_sailable).  
+  Calls [`Damage_City`](#damage_city), [`FUN_A40CE`](#fun_a40ce), [`List_City_Garrison`](#list_city_garrison), [`Roll_Die`](#roll_die), [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_A471B`](#fun_a471b).
 - <a id="fun_a4aea"></a>**`FUN_A4AEA`**: Returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's spell_data realm, or its 0x5C entry wins a Roll_Die(250) roll against Cost_Against_Dispel; each FUN_B16E5s.  
   `int far FUN_A4AEA(int spell, int c, int p, int show)`  
@@ -7627,15 +7627,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xA5B60  
   Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5ddf"></a>**`FUN_A5DDF`**: Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4 roll, moving its slot's f_10 items into list[*count]; then queues FUN_3E6F2(c, 0, 15) counts like FUN_A48A2.  
+- <a id="fun_a5ddf"></a>**`FUN_A5DDF`**: Kills each of city c's List_City_Garrison units (unless f_16 bit 8 or f_1C 0x800) on a 1-in-4 roll, moving its slot's f_10 items into list[*count]; then queues Damage_City(c, 0, 15) counts like FUN_A48A2.  
   `int far FUN_A5DDF(int c, int *count, int *list)`  
   WIZARDS.EXE 0xA5DDF  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_3E6F2`](#fun_3e6f2), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Damage_City`](#damage_city), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Mark_Space`](#mark_space), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_A5B60`](#fun_a5b60).
-- <a id="fun_a6061"></a>**`FUN_A6061`**: Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first), then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).  
+- <a id="fun_a6061"></a>**`FUN_A6061`**: Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first), then in each of p's cities kills unprotected units on a 15% roll and queues Damage_City(c, 0, 5).  
   `void far FUN_A6061(int p)`  
   WIZARDS.EXE 0xA6061  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_44927`](#fun_44927) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Damage_City`](#damage_city), [`Draw_Picture`](#draw_picture), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927) and 16 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SA66D0.C
@@ -7679,10 +7679,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xA70B8  
   Calls [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_C46FA`](#fun_c46fa), [`FUN_C4786`](#fun_c4786), [`FUN_C489E`](#fun_c489e) and 23 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard  
+- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wiza  
   `int far FUN_A7607(int player)`  
   WIZARDS.EXE 0xA7607  
-  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_C4570`](#fun_c4570), [`FUN_CF636`](#fun_cf636) and 7 more.  
+  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_C4570`](#fun_c4570), [`FUN_CF636`](#fun_cf636) and 7 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a7aa2"></a>**`FUN_A7AA2`**: Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.  
   `int far FUN_A7AA2(int player)`  
@@ -7793,15 +7793,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xABC11  
   Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_450AA`](#fun_450aa), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_A2144`](#fun_a2144), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and FUN_3E6F2's positive counts to destroyed_buildings.  
+- <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and Damage_City's positive counts to destroyed_buildings.  
   `void far FUN_ABD91(int arg)`  
   WIZARDS.EXE 0xABD91  
-  Calls [`FUN_3E6F2`](#fun_3e6f2), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die).  
+  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die).  
   Called by [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_abfdd"></a>**`FUN_ABFDD`**: Appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0 and have f_03 == -1 to killed_units.  
+- <a id="fun_abfdd"></a>**`FUN_ABFDD`**: Appends Damage_City's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0 and have f_03 == -1 to killed_units.  
   `void far FUN_ABFDD(int arg)`  
   WIZARDS.EXE 0xABFDD  
-  Calls [`FUN_3E6F2`](#fun_3e6f2), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`FUN_A4AEA`](#fun_a4aea), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first).  
+  Calls [`Damage_City`](#damage_city), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A41C0`](#fun_a41c0), [`FUN_A4AEA`](#fun_a4aea), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
 - <a id="stream_of_life_heal_garrison"></a>**`Stream_Of_Life_Heal_Garrison`**: Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units (race 20) and undead ones (mutations bit 0x20).  
   `void far Stream_Of_Life_Heal_Garrison(int city)`  
@@ -8520,7 +8520,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Production_Cost(int city)`  
   WIZARDS.EXE 0xC1257  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Unit_Cost_Reduction`](#square_unit_cost_reduction).  
-  Called by [`FUN_3FB79`](#fun_3fb79), [`FUN_42BB1`](#fun_42bb1), [`FUN_52AB9`](#fun_52ab9), [`FUN_BC4F0`](#fun_bc4f0).
+  Called by [`Draw_Production_Progress`](#draw_production_progress), [`FUN_42BB1`](#fun_42bb1), [`FUN_52AB9`](#fun_52ab9), [`FUN_BC4F0`](#fun_bc4f0).
 - <a id="find_fortress_unit_square"></a>**`Find_Fortress_Unit_Square`**: Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with the fortress city's square if it holds under 9 units, else 0, having stored the last square around it with room (and land, unless the type flies, swims or sails), if any.  
   `int far Find_Fortress_Unit_Square(int player, int unit_type, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xC143B  
@@ -8538,7 +8538,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d), [`FUN_CD1DD`](#fun_cd1dd).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d), [`FUN_CD1DD`](#fun_cd1dd).
 - <a id="fun_c1c0b"></a>**`FUN_C1C0B`**: After Map_EMM_Data, for each city_list record i with f_14 zero, sums City_Terrain_Food(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtrac  
   `void far FUN_C1C0B(void)`  
   WIZARDS.EXE 0xC1C0B  
@@ -8569,7 +8569,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent, less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
-  Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6).
+  Called by [`Add_Townsfolk_Controls`](#add_townsfolk_controls), [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Draw_Townsfolk`](#draw_townsfolk), [`FUN_3A900`](#fun_3a900), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6).
 - <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys a city site's explored squares for the Surveyor and the computer players' settlers; squares in another city's area count half; a city standing there adds its own bonuses.  
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  

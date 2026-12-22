@@ -46,7 +46,7 @@ void far FUN_3D460(void)
     city_view_y = 0;
     Clear_Help_Regions();
     FUN_7B4D1();
-    FUN_3DD5A();
+    Allocate_City_View_Buffers();
     List_Owner_Units_At(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane,
               city_list[cur_city].owner, &num_city_view_units, (int *)city_view_units);
     i = 0;
@@ -169,7 +169,7 @@ void far FUN_3D460(void)
  * Sets the help_regions help entries for city city_list[cur_city] (1 from f_0E, 3 from the
  * city_view_areas label of hovered_city_control, 5.. from Get_City_Spell_Help_Entry of the listed
  * names), then draws its screen at (city_view_x, city_view_y): name city_size_names[f_13] in
- * text_buf, Far_String_Copy text, race_types race name, FUN_3FFED icons, the city_view_units
+ * text_buf, Far_String_Copy text, race_types race name, Draw_Townsfolk icons, the city_view_units
  * entries of hovered_city_control via Draw_Unit_Picture when Square_Is_Visible(f_0F, f_10, f_11) is 1
  * (else "No Report"), the Draw_City_Spell_List list, FUN_C60EB and Draw_Hovered_Building_Label labels.
  */
@@ -221,7 +221,7 @@ void far FUN_3D97D(void)
     Set_Font_Style_Shadow_Down(1, 0xF, 0, 0);
     Draw_String(city_view_x + 6, city_view_y + 0x13, race_types[city_list[cur_city].race].name);
     Draw_String(city_view_x + 6, 0x2B, "Units");
-    FUN_3FFED(cur_city, city_view_x + 4, city_view_y + 0x1B);
+    Draw_Townsfolk(cur_city, city_view_x + 4, city_view_y + 0x1B);
     help_regions[4].help_entry = 0x1F6;
     Set_Font_Space_Width(1);
     if (Square_Is_Visible(city_list[cur_city].x, city_list[cur_city].y, city_list[cur_city].plane) == 1) {
@@ -245,21 +245,19 @@ void far FUN_3D97D(void)
     FUN_C60EB(cur_city, city_view_x + 4, city_view_y + 0x65, 0, -1);
     Draw_Hovered_Building_Label(hovered_city_control, city_view_x, city_list[cur_city].owner);
 }
-/*
- * Allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via
- * Near_Allocate_First/Near_Allocate_Next.
- */
-void far FUN_3DD5A(void)
+/* Allocates the city view's near buffers anew: its text buffers, the lists of city spells,
+   area controls and townsfolk controls, and its units and their controls. */
+void far Allocate_City_View_Buffers(void)
 {
-    int n;
+    int max_view_areas;
 
     text_buf = Near_Allocate_First(80);
     text_part_buf = Near_Allocate_Next(80);
     city_spell_list = Near_Allocate_Next(52);
     city_spell_owners = Near_Allocate_Next(52);
     city_spell_controls = Near_Allocate_Next(52);
-    n = 72;
-    city_view_area_controls = Near_Allocate_Next(n * 2);
+    max_view_areas = 72;
+    city_view_area_controls = Near_Allocate_Next(max_view_areas * 2);
     townsfolk_controls = Near_Allocate_Next(40);
     city_view_units = Near_Allocate_Next(18);
     city_view_unit_controls = Near_Allocate_Next(18);
@@ -446,41 +444,38 @@ void far FUN_3E4F9(int a, int b)
     Update_City_Areas();
 }
 
-/*
- * If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and Roll_Die(100) <= c,
- * appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to
- * (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via
- * Remove_City if f_14 or f_13 drops below 1.
- */
-void far FUN_3E6F2(int a, int b, int c, int *out)
+/* Damages a city: destroys each of its buildings on a destroy_chance percent roll, listing them in
+   destroyed (which the caller zeroes), kills population_lost of its people, resizes it, and
+   removes it if none are left. */
+void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)
 {
-    int n;
-    int r;
+    int num_destroyed;
+    int roll;
     int i;
 
-    if (c > 0) {
-        n = 0;
+    if (destroy_chance > 0) {
+        num_destroyed = 0;
         for (i = 1; i < 0x24; i++) {
-            if (city_list[a].buildings[i] >= 1) {
-                r = Roll_Die(100);
-                if (r <= c && Destroy_Building(i, a) == 1) {
-                    out[n] = i;
-                    n++;
+            if (city_list[city].buildings[i] >= 1) {
+                roll = Roll_Die(100);
+                if (roll <= destroy_chance && Destroy_Building(i, city) == 1) {
+                    destroyed[num_destroyed] = i;
+                    num_destroyed++;
                 }
             }
         }
     }
-    if (b > 0) {
-        city_list[a].population -= b;
+    if (population_lost > 0) {
+        city_list[city].population -= population_lost;
     }
-    city_list[a].size = (city_list[a].population + 3) / 4;
-    if (city_list[a].size > 5) {
-        city_list[a].size = 5;
+    city_list[city].size = (city_list[city].population + 3) / 4;
+    if (city_list[city].size > 5) {
+        city_list[city].size = 5;
     }
-    Check_Producing_Buildings(a);
-    if (city_list[a].population < 1 || city_list[a].size < 1) {
-        city_list[a].size = 0;
-        Remove_City(a);
+    Check_Producing_Buildings(city);
+    if (city_list[city].population < 1 || city_list[city].size < 1) {
+        city_list[city].size = 0;
+        Remove_City(city);
     }
 }
 /* Removes a city from the game, razed or emptied: its road goes, the later cities move down in
@@ -1013,51 +1008,48 @@ void far Draw_Resource_Icons(int *x_pos, int y, int total, int amount, int ten_p
     *x_pos = x + gap;
 }
 
-/*
- * Draws City_Production_Cost(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past
- * 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and
- * production_empty_picture after, the next one half-filled with production_filled_picture per its
- * remainder via Set_Window/Draw_Clipped_Picture.
- */
-void far FUN_3FB79(int a)
+/* Draws the city screen's production progress for the city: one box per 10 production of what it
+   is producing, rows of 10 (20, closer, past 50), filled as far as its production has come. */
+void far Draw_Production_Progress(int city)
 {
     int x;
     int i;
-    int x0;
-    int y0;
+    int left;
+    int top;
     int step;
     int y;
-    int n;
-    int full;
-    int part;
-    int ten;
-    int cols;
+    int num_boxes;
+    int num_filled;
+    int remainder;
+    int per_box;  /* 10, held in a variable: a constant compiles differently */
+    int per_row;
 
-    x0 = 0x106;
-    y0 = 0x97;
+    left = 0x106;
+    top = 0x97;
     step = 5;
-    ten = 10;
-    cols = 10;
-    full = city_list[a].production_accumulated / ten;
-    part = city_list[a].production_accumulated % ten;
-    n = City_Production_Cost(a) / ten;
-    if (n == 0) {
-        n = 1;
+    per_box = 10;
+    per_row = 10;
+    num_filled = city_list[city].production_accumulated / per_box;
+    remainder = city_list[city].production_accumulated % per_box;
+    num_boxes = City_Production_Cost(city) / per_box;
+    if (num_boxes == 0) {
+        num_boxes = 1;
     }
-    if (n > 50) {
+    if (num_boxes > 50) {
         step = 2;
-        cols = 20;
+        per_row = 20;
     }
-    for (i = 0; i < n; i++) {
-        x = x0 + (i % cols) * step;
-        y = y0 + (i / cols) * 6;
-        if (i < full) {
+    for (i = 0; i < num_boxes; i++) {
+        x = left + (i % per_row) * step;
+        y = top + (i / per_row) * 6;
+        if (i < num_filled) {
             Draw_Picture(x, y, production_filled_picture);
         } else {
             Draw_Picture(x, y, production_empty_picture);
-            if (i == full && part > 0) {
-                part = part / 2;
-                Set_Window(0, 0, x + part, 0xC7);
+            if (i == num_filled && remainder > 0) {
+                /* the next box filled in part: a pixel for each 2 production */
+                remainder = remainder / 2;
+                Set_Window(0, 0, x + remainder, 0xC7);
                 Draw_Clipped_Picture(x, y, production_filled_picture);
                 Reset_Window();
             }
@@ -1186,112 +1178,110 @@ void far Add_City_Spell_List_Controls(int left, int top)
 }
 
 /*
- * Clamps city_list[a].f_15 to between v1 = City_Minimum_Farmers(a) and f_14 - v2 (v2 = City_Rebels(a)), then
- * draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the
- * first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2
- * icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
+ * Draws the city's townsfolk in a row from (x, y), in its race's pictures: the farmers, a gap after
+ * those the city needs to feed itself, the workers, a gap, and the rebels. First holds its farmers
+ * between that minimum and all who are not rebels.
  */
-void far FUN_3FFED(int a, int x, int y)
+void far Draw_Townsfolk(int city, int x, int y)
 {
     int i;
-    int n;
-    int v1;
+    int num_farmers;
+    int min_farmers;
     int step;
-    int gap;
-    int v2;
+    int gap_done;  /* the gap is drawn once, or never for a population of 1 */
+    int num_rebels;
     int dx;
 
-    v1 = City_Minimum_Farmers(a);
-    v2 = City_Rebels(a);
-    if (city_list[a].farmers < v1) {
-        city_list[a].farmers = v1;
+    min_farmers = City_Minimum_Farmers(city);
+    num_rebels = City_Rebels(city);
+    if (city_list[city].farmers < min_farmers) {
+        city_list[city].farmers = min_farmers;
     }
-    if (city_list[a].farmers > city_list[a].population - v2) {
-        city_list[a].farmers = city_list[a].population - v2;
+    if (city_list[city].farmers > city_list[city].population - num_rebels) {
+        city_list[city].farmers = city_list[city].population - num_rebels;
     }
-    n = city_list[a].farmers;
+    num_farmers = city_list[city].farmers;
     step = 9;
-    if (city_list[a].population > 0x13) {
+    if (city_list[city].population > 0x13) {
         step = 8;
     }
     dx = 0;
-    gap = 0;
-    if (city_list[a].population == 1) {
-        gap = 1;
+    gap_done = 0;
+    if (city_list[city].population == 1) {
+        gap_done = 1;
     }
-    for (i = 0; i < n; i++) {
-        if (i == v1 && gap == 0) {
+    for (i = 0; i < num_farmers; i++) {
+        if (i == min_farmers && gap_done == 0) {
             dx += 4;
-            gap = 1;
+            gap_done = 1;
         }
-        Draw_Picture(x + dx, y, farmer_pictures[city_list[a].race]);
+        Draw_Picture(x + dx, y, farmer_pictures[city_list[city].race]);
         dx += step;
     }
-    if (gap == 0) {
+    if (gap_done == 0) {
         dx += 4;
     }
-    for (i = 0; city_list[a].population - n - v2 > i; i++) {
-        Draw_Picture(x + dx, y, worker_pictures[city_list[a].race]);
+    for (i = 0; i < city_list[city].population - num_farmers - num_rebels; i++) {
+        Draw_Picture(x + dx, y, worker_pictures[city_list[city].race]);
         dx += step;
     }
     dx += 4;
-    for (i = 0; i < v2; i++) {
-        Draw_Picture(x + dx, y - 2, rebel_pictures[city_list[a].race]);
+    for (i = 0; i < num_rebels; i++) {
+        Draw_Picture(x + dx, y - 2, rebel_pictures[city_list[city].race]);
         dx += step;
     }
 }
 
 /*
- * Clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14
- * Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13),
- * with one gap of 4 at index v1 or f_15 (none when f_14 is 1).
+ * Makes the city's farmers and workers clickable, laid out as Draw_Townsfolk draws them from (x, y):
+ * townsfolk_controls[i] is the control of the i-th. Keeps the farmers in bounds as Draw_Townsfolk does.
  */
-void far FUN_401DF(int a, int x, int y)
+void far Add_Townsfolk_Controls(int city, int x, int y)
 {
     int i;
     int x1;
     int y1;
     int x2;
     int y2;
-    int v1;
+    int min_farmers;
     int step;
-    int gap;
-    int n;
-    int v2;
+    int gap_done;
+    int num_farmers;
+    int num_rebels;
     int dx;
 
-    v1 = City_Minimum_Farmers(a);
-    v2 = City_Rebels(a);
-    if (city_list[a].farmers < v1) {
-        city_list[a].farmers = v1;
+    min_farmers = City_Minimum_Farmers(city);
+    num_rebels = City_Rebels(city);
+    if (city_list[city].farmers < min_farmers) {
+        city_list[city].farmers = min_farmers;
     }
-    if (city_list[a].farmers > city_list[a].population - v2) {
-        city_list[a].farmers = city_list[a].population - v2;
+    if (city_list[city].farmers > city_list[city].population - num_rebels) {
+        city_list[city].farmers = city_list[city].population - num_rebels;
     }
     step = 9;
-    if (city_list[a].population > 0x13) {
+    if (city_list[city].population > 0x13) {
         step = 8;
     }
     dx = 0;
-    n = city_list[a].farmers;
-    gap = 0;
-    if (city_list[a].population == 1) {
-        gap = 1;
+    num_farmers = city_list[city].farmers;
+    gap_done = 0;
+    if (city_list[city].population == 1) {
+        gap_done = 1;
     }
-    for (i = 0; city_list[a].population - v2 > i; i++) {
-        if (i == v1 && gap == 0) {
+    for (i = 0; i < city_list[city].population - num_rebels; i++) {
+        if (i == min_farmers && gap_done == 0) {
             dx += 4;
-            gap = 1;
+            gap_done = 1;
         }
-        if (i == n && gap == 0) {
+        if (i == num_farmers && gap_done == 0) {
             dx += 4;
-            gap = 1;
+            gap_done = 1;
         }
         x1 = x + dx;
         y1 = y;
         x2 = x1 + 9;
         y2 = y1 + 14;
-        ((int *)townsfolk_controls)[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
+        townsfolk_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
         dx += step;
     }
 }

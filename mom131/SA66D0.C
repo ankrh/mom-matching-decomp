@@ -427,7 +427,7 @@ int far FUN_A70B8(int player)
  * Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while
  * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
  * 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on
- * the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when
+ * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
  * visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls
  * City_Attack_Spell_Relations on the noted units; returns ok.
  */
@@ -500,7 +500,7 @@ int far FUN_A7607(int player)
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
                 ok = FUN_A4AEA(0x62, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
-                    FUN_3E6F2(i, 0, 0xF, found);
+                    Damage_City(i, 0, 0xF, found);
                     if (city_list[i].owner == 0) {
                         for (j = 0; j < 36; j++) {
                             if (found[j] > 0 && destroyed_buildings_count < 20) {

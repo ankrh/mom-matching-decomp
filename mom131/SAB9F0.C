@@ -116,7 +116,7 @@ int far FUN_ABC11(register int a)
 /*
  * Runs FUN_A41C0 on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
  * result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
- * FUN_3E6F2's positive counts to destroyed_buildings.
+ * Damage_City's positive counts to destroyed_buildings.
  */
 void far FUN_ABD91(int arg)
 {
@@ -166,7 +166,7 @@ void far FUN_ABD91(int arg)
     for (k = 0; k < 36; k++) {
         arr[k] = 0;
     }
-    FUN_3E6F2(arg, 0, 5, arr);
+    Damage_City(arg, 0, 5, arr);
     if (city_list[arg].owner == 0) {
         for (k = 0; k < 36; k++) {
             if (arr[k] > 0 && destroyed_buildings_count < 20) {
@@ -178,7 +178,7 @@ void far FUN_ABD91(int arg)
     }
 }
 /*
- * Appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12
+ * Appends Damage_City's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12
  * == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at
  * 0 and have f_03 == -1 to killed_units.
  */
@@ -207,7 +207,7 @@ void far FUN_ABFDD(int arg)
             continue;
         for (j = 0; j < 36; j++)
             list[j] = 0;
-        FUN_3E6F2(i, 0, 1, list);
+        Damage_City(i, 0, 1, list);
         if (city_list[i].owner == 0) {
             for (j = 0; j < 36; j++) {
                 if (list[j] > 0 && destroyed_buildings_count < 20) {
