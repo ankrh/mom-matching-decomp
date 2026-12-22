@@ -222,53 +222,51 @@ int far Land_Square_Room(int x, int y, int plane, int owner)
     return room;
 }
 
-/*
- * Searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and
- * combat_x/combat_y) for a free square accepted by Square_Room_For_Unit and moves it there via
- * Enter_Or_Leave_Tower, else calls Remove_Unit(unit, 1).
- */
-void far FUN_77F8D(int unit)
+/* Moves a unit that does not fit its square after combat to the first square, row by row, of the
+   3x3 around it, not the combat's, without a lair or its owner's city, that has room for it; with
+   no such square the unit is lost (Remove_Unit mode 1). */
+void far Move_Unit_Nearby_Or_Remove(int unit)
 {
-    int i, y0, x0, range, wx, found, result, x, y, plane, owner, nx, ny;
+    int column, top, left, size, square_x, found, room, x, y, plane, owner, nearby_x, nearby_y;
     int units[2];
-    int j;
+    int row;
 
     x = unit_list[unit].x;
     y = unit_list[unit].y;
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
-    y0 = y - 1;
-    if (y0 < 0)
-        y0 = 0;
-    x0 = x - 1;
-    if (x0 < 0)
-        x0 = x0 + 60;
-    range = 3;
+    top = y - 1;
+    if (top < 0)
+        top = 0;
+    left = x - 1;
+    if (left < 0)
+        left = left + 60;  /* the map wraps east to west */
+    size = 3;
     found = 0;
-    result = 0;
-    for (j = y0; j < y0 + range && found == 0; j++) {
-        if (j >= 40)
+    room = 0;
+    for (row = top; row < top + size && found == 0; row++) {
+        if (row >= 40)
             continue;
-        for (i = x0; i < x0 + range && found == 0; i++) {
-            if (i >= 60)
-                wx = i - 60;
+        for (column = left; column < left + size && found == 0; column++) {
+            if (column >= 60)
+                square_x = column - 60;
             else
-                wx = i;
-            if (wx == combat_x && j == combat_y)
+                square_x = column;
+            if (square_x == combat_x && row == combat_y)
                 continue;
-            if (Find_Lair_At(wx, j, plane) == -1 && Find_Owned_City_At(wx, j, plane, owner) == -1) {
-                result = Square_Room_For_Unit(wx, j, plane, owner, unit);
-                if (result > 0) {
+            if (Find_Lair_At(square_x, row, plane) == -1 && Find_Owned_City_At(square_x, row, plane, owner) == -1) {
+                room = Square_Room_For_Unit(square_x, row, plane, owner, unit);
+                if (room > 0) {
                     found = 1;
-                    nx = wx;
-                    ny = j;
+                    nearby_x = square_x;
+                    nearby_y = row;
                 }
             }
         }
     }
-    if (result > 0) {
-        unit_list[unit].x = nx;
-        unit_list[unit].y = ny;
+    if (room > 0) {
+        unit_list[unit].x = nearby_x;
+        unit_list[unit].y = nearby_y;
         units[0] = unit;
         Enter_Or_Leave_Tower(1, units, unit_list[unit].plane);
     } else {
@@ -385,24 +383,22 @@ int far FUN_783B3(int unit)
     }
 }
 
-/*
- * Returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other
- * plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if
- * Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of
- * Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
- */
-int far FUN_785E8(int x, int y, int plane)
+/* Returns 1 if the group on square (x, y) of plane may stand on the same square of the other
+   plane, as through a tower or Astral Gate, else 0: not under Planar Seal, with room for it there
+   among its own units, no lair or its owner's city, and on water Wind Walking in the group or a
+   unit there, or every unit able to fly or cross water; on land a ship must fly. */
+int far Group_Can_Change_Planes_At(int x, int y, int plane)
 {
     int count;
     int other_count;
-    int unused;
+    int unused;  /* set to 0 and never read, but its slot is in the bytes */
     int found;
     int unit;
     int owner;
     int other_plane;
     int units[9];
     int other_units[9];
-    int result;
+    int allowed;
     int i;
 
     if (Planar_Seal_In_Effect() == 1)
@@ -411,7 +407,7 @@ int far FUN_785E8(int x, int y, int plane)
     if (count < 1)
         return 0;
     owner = unit_list[units[0]].owner;
-    if (count > 0) {
+    if (count > 0) {  /* always so, and the owner always matches: in the bytes */
         if (unit_list[units[0]].owner != owner)
             return 0;
         if (count >= 9)
@@ -431,13 +427,13 @@ int far FUN_785E8(int x, int y, int plane)
         return 0;
     if (Find_Owned_City_At(x, y, other_plane, owner) != -1)
         return 0;
-    result = 0;
+    allowed = 0;
     unused = 0;
     if (Square_Is_Sailable(x, y, other_plane) == 1) {
         found = 0;
         for (i = 0; i < count; i++) {
             if (Unit_Has_Wind_Walking(units[i]) == 1) {
-                result = 1;
+                allowed = 1;
                 found = 1;
             }
         }
@@ -446,7 +442,7 @@ int far FUN_785E8(int x, int y, int plane)
             for (i = 0; i < other_count && found == 0; i++) {
                 unit = other_units[i];
                 if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
-                    result = 1;
+                    allowed = 1;
                     found = 1;
                 }
             }
@@ -454,24 +450,24 @@ int far FUN_785E8(int x, int y, int plane)
                 for (i = 0; i < count; i++) {
                     if (Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1
                         || Unit_Can_Swim(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1)
-                        result = 1;
+                        allowed = 1;
                     else
                         return 0;
                 }
             }
         }
     } else {
-        result = 1;
-        for (i = 0; i < count && result == 1; i++) {
-            if (unit_types[unit_list[units[i]].unit_type].movement_flags & 2) {
+        allowed = 1;
+        for (i = 0; i < count && allowed == 1; i++) {
+            if (unit_types[unit_list[units[i]].unit_type].movement_flags & 2) {  /* a ship */
                 if (Unit_Is_Flying(units[i]) == 1)
-                    result = 1;
+                    allowed = 1;
                 else
-                    result = 0;
+                    allowed = 0;
             } else
-                result = 1;
+                allowed = 1;
         }
     }
-    return result;
+    return allowed;
 }
 

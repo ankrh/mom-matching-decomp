@@ -1277,7 +1277,7 @@ void far FUN_E875E(int player)
 
 /*
  * Returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups
- * entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a
+ * entry not on the plane opposite player's wizard_fortresses home that Group_Can_Change_Planes_At accepts, at a
  * tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry
  * and the unit_list units at its location to that opposite plane.
  */
@@ -1302,7 +1302,7 @@ int far FUN_E8AAE(int player)
             continue;
         x = ai_own_groups[j].x;
         y = ai_own_groups[j].y;
-        if (FUN_785E8(x, y, curPlane) != 1)
+        if (Group_Can_Change_Planes_At(x, y, curPlane) != 1)
             continue;
         for (k = 0; k < 6; k++) {
             if (tower_sites[k].x == x && tower_sites[k].y == y) {

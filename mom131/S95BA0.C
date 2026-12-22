@@ -666,7 +666,7 @@ int far Calc_Unit_Base_Level(int unit)
     return level;
 }
 /*
- * Runs FUN_77F8D on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends its f_05
+ * Runs Move_Unit_Nearby_Or_Remove on battle unit idx; if that took an owner-0 unit's f_03 to -1, appends its f_05
  * with 3 to disbanded_units (up to 20 entries, counted in num_disbanded_units).
  */
 void far FUN_97921(int idx)
@@ -677,7 +677,7 @@ void far FUN_97921(int idx)
         was_player = 1;
     else
         was_player = 0;
-    FUN_77F8D(idx);
+    Move_Unit_Nearby_Or_Remove(idx);
     if (unit_list[idx].owner == -1 && was_player == 1 && num_disbanded_units < 20) {
         disbanded_units[num_disbanded_units].unit_type = unit_list[idx].unit_type;
         disbanded_units[num_disbanded_units].reason = 3;

@@ -100,7 +100,7 @@ void far AI_Group_Patrol(int group)
 }
 
 /*
- * If FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y,
+ * If Group_Can_Change_Planes_At permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y,
  * plane, then sets ai_own_groups[n].f_04 to -1.
  */
 void far FUN_EE3D2(register int n)
@@ -110,7 +110,7 @@ void far FUN_EE3D2(register int n)
     x = ai_own_groups[n].x;
     y = ai_own_groups[n].y;
     p = ai_own_groups[n].plane;
-    if (FUN_785E8(x, y, p) == 1) {
+    if (Group_Can_Change_Planes_At(x, y, p) == 1) {
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
                 unit_list[i].order = 0;

@@ -228,7 +228,7 @@
     "S767A0.C": ["FUN_767A0", "FUN_76D57", "FUN_77093", "Draw_Combat_Casting_Stats", "FUN_77379", "FUN_774FB",
       "Draw_Damage_Bar"],
     "S77930.C": ["FUN_77930", "FUN_77A15", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "FUN_77CDA",
-      "Find_Land_Square_Near", "Land_Square_Room", "FUN_77F8D", "Square_Room_For_Unit", "Count_Down_AI_Wait", "FUN_783B3", "FUN_785E8"],
+      "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "FUN_783B3", "Group_Can_Change_Planes_At"],
     "S788C0.C": ["FUN_788C0"],
     "S78920.C": ["FUN_78920", "FUN_78C3C", "List_Hero_Level_Up_Abilities"],
     "S799B0.C": ["FUN_799B0", "FUN_79C5B", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
