@@ -167,7 +167,7 @@ void far FUN_42F20(void)
     redraw = 0;
     asked = 0;
     FUN_1FC82(1);
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_1A147();
     FUN_7B220();
     idle = -1;

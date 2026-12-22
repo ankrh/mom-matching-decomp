@@ -49,7 +49,7 @@ void far FUN_7C8F0(void)
     FUN_1A147();
     FUN_06E38();
     FUN_0F19E(0, -1);
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_0F3DE(0, 255);
     FUN_0F3BB(0, 223);
     FUN_0F29D();

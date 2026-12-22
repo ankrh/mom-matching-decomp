@@ -307,7 +307,7 @@ int far FUN_83F12(int unit, int *slot)
     int i, x, done, input, y, ok, result, idx, next, prev, cost, right[6], left[6];
 
     FUN_138DC(spell_book_picture);
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_07CC2(screen_space);
     work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
     for (i = 0; i < 6; i++) {

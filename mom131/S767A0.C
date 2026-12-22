@@ -152,7 +152,7 @@ void far FUN_767A0(void)
     if (auto_unit_information == 1) {
         FUN_7C326();
     }
-    FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
+    Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 0x0B);
     if (units_immobilized == 1 && auto_combat == 0 && active_battle_unit != -1) {
         if (battle_units[active_battle_unit].owner != human_side) {
             FUN_76D57();

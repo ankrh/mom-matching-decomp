@@ -16,13 +16,13 @@
  * FUN_0F31B: same as FUN_0F29D for entries first..last only (swapped into order, entry 0 set to 0x32).
  * FUN_0F3BB: calls FUN_07A68(palette_flags_seg, i, 1) for each index from first through last.
  * FUN_0F3DE: calls FUN_07A68(palette_flags_seg, i, 0) for each index from first through last.
- * FUN_0F400: zeroes the 3-byte palette entries first..last in segment palette_seg with rep stosb.
+ * Blacken_Palette_Range: sets shadow palette entries first..last to black, without flagging them.
  * FUN_0F435: copies 0x300 bytes from segment palette_seg to segment saved_palette_seg.
  * FUN_0F454: copies 0x300 bytes from segment saved_palette_seg to palette_seg and updates all palette entries.
  * FUN_0F480: copies palette entries from a data buffer and marks the copied range for update.
- * FUN_0F4C8: sets color_cycle_dir to -1.
- * FUN_0F4D3: sets DAC color to a point color_cycle_pos along the gradient r1,g1,b1..r2,g2,b2 (int 10h), then steps it.
- * FUN_0F69F: moves color_cycle_pos between two bounds, reversing direction at each bound.
+ * Reset_Color_Cycle: restarts colour cycling at the first colour of the next gradient cycled.
+ * Cycle_Palette_Color: sets one DAC entry to the next colour of a gradient cycled back and forth (BIOS int 10h).
+ * Step_Color_Cycle: steps the colour-cycling position toward one end of the gradient, turning round at each end.
  * FUN_0F733: fills a palette range with a linear RGB gradient and marks it for update.
  */
 #include "MOM.H"
@@ -184,12 +184,8 @@ void far FUN_0F3DE(int first, int last)
         FUN_07A68(palette_flags_seg, i, 0);
 }
 
-/*
- * FUN_0F400: palette. Sets shadow palette entries first..last to black (0, 0, 0) without flagging
- * them. Arguments on the stack: first at [bp+6], last at [bp+8]. Local count: the number of
- * entries. Returns nothing. Changes AX, CX (C convention); the assembly saves ES and DI.
- */
-void far FUN_0F400(int first, int last)
+/* Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC. */
+void far Blacken_Palette_Range(int first, int last)
 {
     int count;
     count = last - first + 1;
@@ -253,31 +249,20 @@ void far FUN_0F480(register int first, register int count, void *source)
     FUN_0F3BB(first, first + count - 1);
 }
 
-/*
- * FUN_0F4C8: game logic. Restarts colour cycling: the next FUN_0F4D3 starts from the first colour
- * of its gradient (color_cycle_dir = -1). No arguments. Returns nothing. Changes nothing but color_cycle_dir.
- */
-void far FUN_0F4C8(void)
+/* Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient. */
+void far Reset_Color_Cycle(void)
 {
     color_cycle_dir = -1;
 }
 
 /*
- * FUN_0F4D3: video, palette. Cycles one DAC entry along a colour gradient: sets DAC entry color,
- * straight through the BIOS rather than the shadow palette, to the colour at position color_cycle_pos on
- * the line from (r1, g1, b1) to (r2, g2, b2), then moves color_cycle_pos on by step (FUN_0F69F), back and
- * forth between the ends. Position is measured along the component that changes most; while
- * color_cycle_dir is -1 it starts at the first colour.
- * Arguments on the stack: color at [bp+6] (DAC entry, 0-255), r1, g1, b1 at [bp+8], [bp+0Ah],
- * [bp+0Ch], r2, g2, b2 at [bp+0Eh], [bp+10h], [bp+12h] (0-63 each), step at [bp+14h]. Locals:
- * dr and dg in SI and DI, db, mode (0, 1, 2: red, green or blue changes most) and red, green,
- * blue, the colour to set. Returns nothing. Changes AX, BX, CX, DX, ES (C convention), color_cycle_step,
- * color_cycle_pos and color_cycle_dir.
+ * Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the
+ * gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.
  */
-void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, int step)
+void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)
 {
     int db;
-    int mode;
+    int main_component; /* 0, 1, 2: red, green or blue changes most; the position runs along it */
     int red;
     int blue;
     int green;
@@ -291,18 +276,18 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
     if (dg < 0) dg = -dg;
     if (db < 0) db = -db;
     color_cycle_step = step;
-    mode = 2;
-    if (dr >= dg && dr >= db) mode = 0;
-    else if (dg >= dr && dg >= db) mode = 1;
+    main_component = 2;
+    if (dr >= dg && dr >= db) main_component = 0;
+    else if (dg >= dr && dg >= db) main_component = 1;
     if (color_cycle_dir == -1) {
         color_cycle_dir = 0;
-        switch (mode) {
+        switch (main_component) {
         case 0: color_cycle_pos = r1; break;
         case 1: color_cycle_pos = g1; break;
         case 2: color_cycle_pos = b1; break;
         }
     }
-    switch (mode) {
+    switch (main_component) {
     case 0:
         red = color_cycle_pos;
         green = (g2 - g1) * (color_cycle_pos - r1) / (r2 - r1) + g1;
@@ -319,58 +304,55 @@ void far FUN_0F4D3(int color, int r1, int g1, int b1, int r2, int g2, int b2, in
         red = (r2 - r1) * (color_cycle_pos - b1) / (b2 - b1) + r1;
         break;
     }
-    switch (mode) {
-    case 0: FUN_0F69F(&r1, &r2); break;
-    case 1: FUN_0F69F(&g1, &g2); break;
-    case 2: FUN_0F69F(&b1, &b2); break;
+    switch (main_component) {
+    case 0: Step_Color_Cycle(&r1, &r2); break;
+    case 1: Step_Color_Cycle(&g1, &g2); break;
+    case 2: Step_Color_Cycle(&b1, &b2); break;
     }
     /* Assembly: BIOS call, int 10h set-DAC with mov dh, dl in the inline assembler's 88 encoding. */
-    /* BIOS: set DAC entry BX = color to red DH, green CH, blue CL. */
+    /* BIOS: set DAC entry BX = dac_entry to red DH, green CH, blue CL. */
     asm mov dx, red
     asm mov dh, dl
     asm mov ax, green
     asm mov ch, al
     asm mov ax, blue
     asm mov cl, al
-    asm mov bx, color
+    asm mov bx, dac_entry
     asm mov ax, VIDEO_PALETTE * 256 + VIDEO_SET_DAC_REG
     asm int INT_VIDEO
 }
 
 /*
- * FUN_0F69F: game logic. Moves the cycling position color_cycle_pos by color_cycle_step from bound *a toward bound
- * *b while color_cycle_dir is 0, and back toward *a while it is 1, turning round just inside either bound.
- * Arguments on the stack: a at [bp+6] (kept in SI), b at [bp+8] (kept in DI), near pointers to
- * the gradient's two ends of one component. Returns nothing. Changes AX, BX, CX, DX, ES
- * (C convention), color_cycle_pos and color_cycle_dir.
+ * Moves color_cycle_pos by color_cycle_step toward the gradient's second end while color_cycle_dir is 0,
+ * back toward the first while it is 1, turning round just inside either end (one component's ends).
  */
-void far FUN_0F69F(register int *a, register int *b)
+void far Step_Color_Cycle(register int *first_end, register int *second_end)
 {
     if (color_cycle_dir == 0) {
-        if (*b > *a) {
+        if (*second_end > *first_end) {
             color_cycle_pos += color_cycle_step;
-            if (*b < color_cycle_pos) {
-                color_cycle_pos = *b - 1;
+            if (*second_end < color_cycle_pos) {
+                color_cycle_pos = *second_end - 1;
                 color_cycle_dir = 1;
             }
         } else {
             color_cycle_pos -= color_cycle_step;
-            if (*a > color_cycle_pos) {
-                color_cycle_pos = *a + 1;
+            if (*first_end > color_cycle_pos) {
+                color_cycle_pos = *first_end + 1;
                 color_cycle_dir = 1;
             }
         }
     } else {
-        if (*b > *a) {
+        if (*second_end > *first_end) {
             color_cycle_pos -= color_cycle_step;
-            if (*a > color_cycle_pos) {
-                color_cycle_pos = *a + 1;
+            if (*first_end > color_cycle_pos) {
+                color_cycle_pos = *first_end + 1;
                 color_cycle_dir = 0;
             }
         } else {
             color_cycle_pos += color_cycle_step;
-            if (*b < color_cycle_pos) {
-                color_cycle_pos = *b - 1;
+            if (*second_end < color_cycle_pos) {
+                color_cycle_pos = *second_end - 1;
                 color_cycle_dir = 0;
             }
         }

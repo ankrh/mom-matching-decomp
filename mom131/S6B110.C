@@ -138,10 +138,10 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     units_immobilized = 0;
     ai_defend_walls = 1;
     mouse_battle_unit = -1;
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_138DC(combat_panel_picture);
     FUN_0F818();
-    FUN_0F4D3(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
+    Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     FUN_0F3BB(0, 0xF3);
     FUN_0F29D();
     FUN_6D18C(combat_attacker == human_player ? 0 : num_battle_units - n32);
@@ -517,7 +517,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_0F3DE(0, 0xFF);
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_1E9D3();
     FUN_22515();
     FUN_181FC(1, &standard_mouse_regions[0]);

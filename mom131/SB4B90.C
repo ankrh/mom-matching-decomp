@@ -3,7 +3,7 @@
    the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
    FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(screen_space), sets work_picture_buf2 from FUN_07E1C, loads entries
-   5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls FUN_0F4C8.
+   5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls Reset_Color_Cycle.
    FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
    spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
    draws the bar and the markers at animation_frame and additional_power_slider.
@@ -11,7 +11,7 @@
    and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.
    FUN_B518E: loads the same screen_space/spellscr_lbx data as FUN_B4CDD (without FUN_4A5D0), sets work_picture_buf1
    from FUN_07E1C, fills realm_bar_pictures[0..5] the same way, each passed to FUN_13BBB with realm_bar_segment_pictures[i], then
-   calls FUN_0F4C8.
+   calls Reset_Color_Cycle.
    FUN_B525C: draws the FUN_B4D64 panel with FUN_923B5(g_CA28), g_CA12 from additional_power_slider and max_additional_power,
    and wizard_records[0].f_4E reduced by FUN_98189 only when g_CA28 is over 0x13.
    FUN_B54BD: caps the slider range max_additional_power (by wizard_records[0].f_4C, wizard_records[0].f_25C and FUN_9807C past unit
@@ -119,7 +119,7 @@ void far FUN_B4CDD(void)
     g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
     g_CA40 = FUN_08283(spellscr_lbx, 4, screen_space);
     g_CA30 = FUN_08283(spellscr_lbx, 0x2A, screen_space);
-    FUN_0F4C8();
+    Reset_Color_Cycle();
 }
 
 void far FUN_B4D64(void)
@@ -225,7 +225,7 @@ void far FUN_B518E(void)
         realm_bar_pictures[i] = FUN_07E1C(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
-    FUN_0F4C8();
+    Reset_Color_Cycle();
 }
 
 void far FUN_B525C(void)

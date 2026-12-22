@@ -214,7 +214,7 @@ void far main(void)
     FUN_0F19E(0, -1);
     FUN_0F29D();
     FUN_1D9DE(1, 1);
-    FUN_0F4D3(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
+    Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     FUN_0F818();
     FUN_06E70();
     g_9990 = 5;

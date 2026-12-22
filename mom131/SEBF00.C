@@ -129,7 +129,7 @@ void far FUN_EBF00(void)
         FUN_0F19E(0, -1);
         FUN_0F3BB(0, 0xff);
         FUN_0F29D();
-        FUN_0F4D3(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
+        Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     }
     if (load == 1) FUN_EC67E();
 }

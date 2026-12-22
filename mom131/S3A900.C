@@ -258,7 +258,7 @@ void far FUN_3A900(void)
     FUN_95BA0(cur_city);
     production_left = FUN_42BB1(city_list[cur_city].producing, cur_city);
     production_turns_left = FUN_42C28(production_left, cur_city);
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_1FC82(2);
     redraw = 0;
     done = 0;

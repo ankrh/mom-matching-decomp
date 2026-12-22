@@ -71,7 +71,7 @@ void far FUN_B0748(void)
     FUN_0F3BB(0, 0xDF);
     FUN_0F3DE(0xE0, 0xFF);
     FUN_0F280();
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_B06C0();
     FUN_90E8B(0, 6);
     spell_book_mode = 1;

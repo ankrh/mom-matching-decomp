@@ -100,7 +100,7 @@ void far FUN_4A662(void)
         help_regions[selected+18].x2 = 0x12c;
         help_regions[selected+18].y2 = 0xa3;
     }
-    if (shortage_flash > -1) FUN_0F4D3(0xc6,0x28,0,0,0x3f,0,0,3);
+    if (shortage_flash > -1) Cycle_Palette_Color(0xc6,0x28,0,0,0x3f,0,0,3);
 }
 
 void far FUN_4AB36(void)

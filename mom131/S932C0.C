@@ -136,7 +136,7 @@ void far FUN_93854(void)
     register int color;
 
     anim_frame = (anim_frame + 1) % 8;
-    FUN_0F4D3(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
+    Cycle_Palette_Color(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
     FUN_07CC2(screen_space);
     color = FUN_07E1C(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
@@ -239,7 +239,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_93A17();
         FUN_06DC3();
         FUN_0F19E(0, -1);
-        FUN_0F4C8();
+        Reset_Color_Cycle();
         FUN_0F3BB(0, 0xFE);
         FUN_0F31B(10, 11);
         FUN_0F31B(0, 0);
@@ -319,7 +319,7 @@ int far FUN_93B00(int spell, int mode)
         for (anim_frame = 0; anim_frame < 45 && done == 0; anim_frame++) {
             done = FUN_1FC38();
             if (anim_frame < 15)
-                FUN_0F4D3(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
+                Cycle_Palette_Color(0xC6, 0x12, 0xE, 9, 0x26, 0x26, 0x35, 2);
             FUN_1278A();
             FUN_94275();
             FUN_06DC3();
@@ -471,7 +471,7 @@ void far FUN_946DC(void)
     register int i;
     register int done;
 
-    FUN_0F4C8();
+    Reset_Color_Cycle();
     FUN_90E8B(2, 4);
     cur_spell_book_page = g_9448;
     spell_book_mode = 2;

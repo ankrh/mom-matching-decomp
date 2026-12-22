@@ -560,7 +560,7 @@ void far FUN_921A7(int px, int y)
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
-    FUN_0F4D3(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
+    Cycle_Palette_Color(0xC6, 0x29, 0x21, 0x1D, 0x30, 0x2B, 0x2B, 3);
     FUN_13913(x, y, spell_book_picture);
     if (spell_book_mode == 1) {
         if (cur_spell_book_page != 0)
@@ -644,7 +644,7 @@ void far FUN_92548(int dir, int mode, int p)
         realm_bar_pictures[k] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
         FUN_13BBB(realm_bar_segment_pictures[k], realm_bar_pictures[k]);
     }
-    FUN_0F4D3(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
+    Cycle_Palette_Color(0xC6, 0x27, 0x1F, 0x19, 0x32, 0x2E, 0x2F, 3);
     for (k = 0; k < 4; k++) {
         FUN_1278A();
         FUN_1295D();
