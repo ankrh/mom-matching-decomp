@@ -2,13 +2,14 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (107)
+## Bugs (108)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: no case for both buttons held (3): the routine then ends without a return value, and its caller takes whatever is left in AX for the control picked.
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
+- [`Run_Build_Screen`](ROUTINES.md#run_build_screen) in `S418B0.C`: when what the city is producing is not listed (Spearmen dropped from 12 or more units, say), build_choice_idx keeps the last build screen's choice, so another entry, perhaps one past this city's list, is shown chosen and Ok sets it
 - [`Select_Group_Of_Unit`](ROUTINES.md#select_group_of_unit) in `S44E70.C`: every caller (FUN_AB9F0, FUN_ABC11, FUN_AC5A0, FUN_B29D4) calls it with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's or hero's square, so unit is a stray word of the caller's stack and the group selected is that of whatever unit it indexes, not the new one.
 - [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.

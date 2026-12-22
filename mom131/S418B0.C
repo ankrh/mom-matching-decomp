@@ -1,15 +1,7 @@
 /*
-   FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
-   Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap.
-   Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
-   Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page.
-   Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name.
-   List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it.
-   List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings.
-   City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area).
-   City_Production_Left returns the production a city still needs to finish a building or unit.
-   City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production.
-   Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
+   The city's build screen, where the player chooses what a city is producing, and what a city
+   may build: the choices it lists, the terrain and race a building needs, and the production
+   and turns left to finish it.
  */
 #include "MOM.H"
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
@@ -44,9 +36,12 @@ int build_choice_idx;  /* index into build_choices */
 char g_C02E[12];
 int build_screen_y;
 int build_screen_x;
-void far FUN_418B0(void)
+/* Runs the build screen for city cur_city: lists what it can build, shows the chosen choice, and
+   sets the city's producing on Ok or on a second click of the chosen choice. */
+void far Run_Build_Screen(void)
 {
-    int other, input, redraw, n, value, help, first, escape, count, list[9];
+    int hovered, input, skip_draw, choice, chosen, num_shown, first_frame, escape_control;
+    int num_garrison, garrison[9];
     register int i, done;
 
     Load_Pictures_For_Unit_View();
@@ -67,25 +62,28 @@ void far FUN_418B0(void)
     Set_Build_Screen_Help();
     Allocate_Build_Screen_Buffers();
     List_Build_Choices(cur_city, &num_build_choices, &num_supported_choices, &num_unit_choices, build_choices);
-    List_City_Garrison(cur_city, &count, list);
+    List_City_Garrison(cur_city, &num_garrison, garrison);
     city_garrison_full = 0;
-    if (count == 9)
+    if (num_garrison == 9)
         city_garrison_full = 1;
-    n = city_list[cur_city].producing;
+    choice = city_list[cur_city].producing;
+    /* BUG: when what the city is producing is not listed (Spearmen dropped from 12 or more units,
+       say), build_choice_idx keeps the last build screen's choice, so another entry, perhaps one
+       past this city's list, is shown chosen and Ok sets it */
     for (i = 0; i < num_build_choices; i++) {
-        if (((int *)build_choices)[i] == n) {
+        if (build_choices[i] == choice) {
             build_choice_idx = i;
             break;
         }
     }
-    value = ((int *)build_choices)[build_choice_idx];
+    chosen = build_choices[build_choice_idx];
     num_abilities = 0;
-    if (((int *)build_choices)[build_choice_idx] >= 100) {
-        n = ((int *)build_choices)[build_choice_idx] - 100;
-        Load_Battle_Unit_From_Unit_Type(n, battle_unit);
-        List_Unit_Type_Abilities(n, build_abilities, &num_abilities);
+    if (build_choices[build_choice_idx] >= 100) {
+        choice = build_choices[build_choice_idx] - 100;  /* now the unit type */
+        Load_Battle_Unit_From_Unit_Type(choice, battle_unit);
+        List_Unit_Type_Abilities(choice, build_abilities, &num_abilities);
     } else {
-        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
+        Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
     }
     first_shown_ability = 0;
     abilities_scroll = 0;
@@ -95,8 +93,8 @@ void far FUN_418B0(void)
     Set_Redraw_Routine(Draw_Build_Screen, 1);
     Load_Build_Choice_Figure();
     g_C004 = 0;
-    redraw = 0;
-    first = 1;
+    skip_draw = 0;
+    first_frame = 1;  /* never read, but in the original */
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
@@ -113,16 +111,16 @@ void far FUN_418B0(void)
         Mark_Time();
         Clear_Controls();
         Add_Build_Screen_Controls();
-        escape = Add_Hotkey("\033");
+        escape_control = Add_Hotkey("\033");
         input = Get_Input();
-        other = Get_Hovered_Control();
-        if (input == build_cancel_control || input == escape) {
+        hovered = Get_Hovered_Control();  /* never read */
+        if (input == build_cancel_control || input == escape_control) {
             Play_Click_Sound();
             done = 1;
             cur_screen = 0;
         }
         for (i = 0; i < num_build_choices; i++) {
-            if (((int *)build_choice_controls)[i] == input) {
+            if (build_choice_controls[i] == input) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 if (i < num_supported_choices) {
@@ -130,25 +128,25 @@ void far FUN_418B0(void)
                         strcpy(text_buf, "There are already too many units currently in the city.");
                         Show_Alt_Warning(text_buf);
                         Set_Redraw_Routine(Draw_Build_Screen, 1);
-                        redraw = 1;
+                        skip_draw = 1;
                     } else if (build_choice_idx == i) {
-                        city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
+                        city_list[cur_city].producing = build_choices[build_choice_idx];
                         done = 1;
                         cur_screen = 0;
                         Update_City_Economy(cur_city);
                     } else {
                         build_choice_idx = i;
-                        value = ((int *)build_choices)[build_choice_idx];
-                        redraw = 1;
+                        chosen = build_choices[build_choice_idx];
+                        skip_draw = 1;
                         Load_Build_Choice_Figure();
-                        if (value < 100)
-                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, ((int *)build_choices)[build_choice_idx], 1, 200);
+                        if (chosen < 100)
+                            Load_LBX_Records_To_Buffer("BUILDESC", 0, building_description, build_choices[build_choice_idx], 1, 200);
                     }
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
                     Show_Alt_Warning(text_buf);
                     Set_Redraw_Routine(Draw_Build_Screen, 1);
-                    redraw = 1;
+                    skip_draw = 1;
                 }
                 Set_Build_Screen_Help();
                 break;
@@ -156,20 +154,20 @@ void far FUN_418B0(void)
         }
         if (input == build_ok_control) {
             Play_Click_Sound();
-            city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
+            city_list[cur_city].producing = build_choices[build_choice_idx];
             done = 1;
             cur_screen = 0;
             Update_City_Economy(cur_city);
         }
-        Scroll_Unit_Abilities(input, &help);
-        if (done == 0 && redraw == 0) {
+        Scroll_Unit_Abilities(input, &num_shown);
+        if (done == 0 && skip_draw == 0) {
             Restore_Back_Page_From_Page_2();
             Draw_Build_Screen();
             Show_Back_Page();
-            first = 0;
+            first_frame = 0;
             Wait_Ticks_After_Mark(2);
         }
-        redraw = 0;
+        skip_draw = 0;
     }
     Disable_Redraw_Routine();
     Clear_Help_Regions();

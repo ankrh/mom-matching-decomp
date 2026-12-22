@@ -326,7 +326,7 @@ void far FUN_3A900(void)
         if (input == city_change_control) {
             Play_Click_Sound();
             build_screen_caller = 2;
-            FUN_418B0();
+            Run_Build_Screen();
             Allocate_City_Screen_Buffers();
             Clear_Help_Regions();
             Set_City_Screen_Help();

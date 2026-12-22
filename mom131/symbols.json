@@ -787,7 +787,7 @@
   "FUN_4065A": {"WIZARDS.EXE": "0x4065A"},
   "Draw_Resource_Breakdown": {"WIZARDS.EXE": "0x40A89"},
   "Draw_Breakdown_Icons": {"WIZARDS.EXE": "0x41577"},
-  "FUN_418B0": {"WIZARDS.EXE": "0x418B0"},
+  "Run_Build_Screen": {"WIZARDS.EXE": "0x418B0"},
   "Allocate_Build_Screen_Buffers": {"WIZARDS.EXE": "0x41D4C"},
   "Load_Build_Choice_Figure": {"WIZARDS.EXE": "0x41D9F"},
   "Add_Build_Screen_Controls": {"WIZARDS.EXE": "0x41DEC"},

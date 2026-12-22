@@ -259,7 +259,7 @@ void far FUN_06CCF(void)
             FUN_4F4F0();
             break;
         case 8:
-            FUN_418B0();
+            Run_Build_Screen();
             break;
         case 9:
             FUN_578B0();

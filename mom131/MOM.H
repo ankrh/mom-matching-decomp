@@ -708,7 +708,7 @@ extern char ai_building_objective_bonus[][5];
 extern int ai_building_category_weight[];
 extern unsigned _ovrbuffer;
 extern char alchemy_name[];
-void far FUN_418B0(void);
+void far Run_Build_Screen(void);
 void far Allocate_Build_Screen_Buffers(void);
 void far Load_Build_Choice_Figure(void);
 void far Add_Build_Screen_Controls(void);
