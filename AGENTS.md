@@ -4,6 +4,7 @@
 
 | Document | Tier |
 |---|---|
+| `README.md` | REFERENCE: the project for fans: what it is, how far it has come, what a reader needs to check it, and its legal notice; agents keep it current |
 | `AGENTS.md` | CONTRACT |
 | `TASKS.md` | TASKS |
 | `SETUP.md` | REFERENCE: how to set up and check the toolchain; agents keep it current |
