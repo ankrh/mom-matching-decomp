@@ -1084,7 +1084,7 @@ extern int road_rows[];
 extern int city_view_area_boxes[][3][4];
 extern unsigned near_buffer_used;
 void far FUN_EB900(int);
-void far FUN_EBE7B(void);
+void far Help_Redraw_Nothing(void);
 int far FUN_EBE80(void);
 void far FUN_07B45(int);
 extern int direction_dx[];

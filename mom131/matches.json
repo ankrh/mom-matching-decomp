@@ -369,7 +369,7 @@
       "FUN_E90C2", "FUN_E956F", "FUN_E9831", "FUN_E9BF0", "FUN_E9DF8", "FUN_EA19B", "FUN_EA259",
       "FUN_EA297", "FUN_EA33D", "FUN_EA38C", "FUN_EA3CA", "FUN_EA419", "FUN_EA4E5", "FUN_EA600",
       "FUN_EA86D", "FUN_EAB55", "FUN_EABBF", "FUN_EAD51"],
-    "SEB900.C": ["FUN_EB900", "FUN_EBE7B", "FUN_EBE80"],
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"],
     "SEBF00.C": ["FUN_EBF00", "FUN_EC474", "FUN_EC64B", "FUN_EC67E"],
     "SEC810.C": ["FUN_EC810", "FUN_EC85C", "FUN_EC8B1", "FUN_EC9EA", "FUN_ECABC", "FUN_ECB6F",
       "FUN_ECC94", "FUN_ECD1F", "FUN_ECDAC", "FUN_ECE30", "FUN_ECEB4", "FUN_ECF38", "FUN_ECFCD",
@@ -531,7 +531,7 @@
     "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "FUN_A06B7", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "FUN_D4766", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["FUN_D5540"],
-    "SEB900.C": ["FUN_EB900", "FUN_EBE7B", "FUN_EBE80"]
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
   },
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "FUN_I06559", "FUN_I06594", "FUN_I0676A", "FUN_I06E5D", "Calculate_Item_Cost",
@@ -655,6 +655,6 @@
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
       "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
-    "SEB900.C": ["FUN_EB900", "FUN_EBE7B", "FUN_EBE80"]
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
   }
 }

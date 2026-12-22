@@ -1,5 +1,5 @@
 /* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
-   FUN_EBE7B: does nothing.
+   Help_Redraw_Nothing: the help box's redraw routine; draws nothing, as the box is already on the screen.
    FUN_EBE80: calls EMM_Map_Four_Pages_Multiple with 1 and vga_file_handle, then returns emm_page_frame.
  */
 #include "MOM.H"
@@ -117,7 +117,7 @@ void far FUN_EB900(int entry)
     FUN_225C1();
     FUN_127E3();
     Save_Redraw_Routine();
-    Set_Redraw_Routine(FUN_EBE7B, 1);
+    Set_Redraw_Routine(Help_Redraw_Nothing, 1);
     FUN_1BF7E();
     Restore_Redraw_Routine();
     Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
@@ -131,7 +131,9 @@ void far FUN_EB900(int entry)
     control_count = savedE8A2;
 }
 
-void far FUN_EBE7B(void)
+/* The redraw routine FUN_EB900 sets while it waits on the help box: draws nothing, since
+   the box was drawn once before the wait and stays on the screen. */
+void far Help_Redraw_Nothing(void)
 {
 }
 
