@@ -495,7 +495,7 @@ void far FUN_7A50E(int unit)
         count = 1;
         frames = 1;
     }
-    FUN_7B9EA(unit);
+    Set_Enchantment_Outline(unit);
     FUN_7C12F(unit);
     FUN_7BE3B(unit);
     f0E = battle_units[unit].figure_pictures_idx;

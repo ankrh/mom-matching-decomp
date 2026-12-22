@@ -11,9 +11,9 @@
    FUN_7724C: prints wizard human_player's f_4C and f_25C with three labels, then FUN_84EAD(human_player)
               in tenths as "N.Nx", labeled "Skill:", "Mana:" and "Range:".
    FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
-              FUN_7C1EE/FUN_7C256, and a movement_icons icon picked by Get_Move_Kind's state.
-   FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
-              FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
+              Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons icon picked by Get_Move_Kind's state.
+   FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/
+              FUN_7C12F/Set_Combat_Spell_Effect/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
    FUN_77729: draws a damage bar for unit `unit` at (x, y) with VGA_Draw_Line, its length the
               lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
@@ -341,13 +341,13 @@ void far FUN_77379(void)
     FUN_0C6BD(0, colors);
     FUN_0C62F(0xE3);
     FUN_0C54E(0, 0x0F, 0, 0);
-    kind = FUN_7C1EE(active_battle_unit);
+    kind = Battle_Unit_Melee_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].melee;
         FUN_0CA4C(0x7E, 0xAE, value);
         FUN_13913(0x80, 0xAC, active_unit_attack_icons[kind]);
     }
-    kind = FUN_7C256(active_battle_unit);
+    kind = Battle_Unit_Range_Icon(active_battle_unit);
     if (kind != -1) {
         value = battle_units[active_battle_unit].range;
         FUN_0CA4C(0x7E, 0xB5, value);
@@ -380,7 +380,7 @@ void far FUN_774FB(void)
     FUN_D7E27();
     FUN_D65CA();
     FUN_D663D();
-    FUN_7BDA0();
+    Set_Sees_Invisible();
     for (unit = 0; unit < num_battle_units; unit++) {
         if (battle_units[unit].status != 0) {
             continue;
@@ -392,9 +392,9 @@ void far FUN_774FB(void)
             frames = 1;
         }
         battle_units[unit].picture_effect = 0;
-        FUN_7B9EA(unit);
+        Set_Enchantment_Outline(unit);
         FUN_7C12F(unit);
-        extra = FUN_7BFC0(unit);
+        extra = Set_Combat_Spell_Effect(unit);
         FUN_7BE3B(unit);
         for (n = 0; n < count; n++) {
             FUN_D79CA(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
