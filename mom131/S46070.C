@@ -119,7 +119,7 @@ void far FUN_46209(void)
     FUN_485E0(human_player);
     FUN_45798();
     if (wizard_records[human_player].casting_cost_left <= 0 && wizard_records[human_player].casting_spell > 0)
-        FUN_B29D4(human_player);
+        Cast_Overland_Spell(human_player);
     all_units_moved = 0;
     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
     Start_Group_Blink();

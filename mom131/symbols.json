@@ -1636,7 +1636,7 @@
   "Cost_Against_Dispel": {"WIZARDS.EXE": "0xB207C"},
   "Apply_Overland_Disenchant_Area": {"WIZARDS.EXE": "0xB20F4"},
   "Square_Has_Dispel_Target": {"WIZARDS.EXE": "0xB28AD"},
-  "FUN_B29D4": {"WIZARDS.EXE": "0xB29D4"},
+  "Cast_Overland_Spell": {"WIZARDS.EXE": "0xB29D4"},
   "Enchantment_To_Spell": {"WIZARDS.EXE": "0xB48EE"},
   "Pick_Hero_To_Resurrect": {"WIZARDS.EXE": "0xB4B90"},
   "Load_Overland_Additional_Power": {"WIZARDS.EXE": "0xB4CDD"},

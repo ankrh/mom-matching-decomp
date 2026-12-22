@@ -306,7 +306,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 if (player == 0)
                     Dissolve_To_Main_Screen();
                 done = 1;
-                FUN_B29D4(player);
+                Cast_Overland_Spell(player);
             }
         }
     } else {

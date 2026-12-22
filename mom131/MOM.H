@@ -2083,7 +2083,7 @@ int far City_Spell_To_Spell(int);
 int far Cost_Against_Dispel(int, int, int);
 void far Apply_Overland_Disenchant_Area(int, int, int, int, int);
 int far Square_Has_Dispel_Target(int, int, int);
-int far FUN_B29D4(int);
+int far Cast_Overland_Spell(int);
 int far Enchantment_To_Spell(int);
 void far Near_Allocate_Reset(void);
 void far Load_Summoning_Screen(int, int);

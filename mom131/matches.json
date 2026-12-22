@@ -303,7 +303,7 @@
       "Apply_Call_Chaos"],
     "SB06C0.C": ["Save_Overland_Spell_Book_Screen", "Draw_Overland_Spell_Book_Screen", "FUN_B0748", "FUN_B0F84", "Confirm_Overland_Spell_Choice", "Redraw_And_Show_Main_Screen",
       "Dissolve_To_Main_Screen", "Show_Overland_Fizzle_Message", "Load_Spell_Music", "Load_Spell_Animation", "Load_Spell_Sound", "Play_Overland_Spell_Animation"],
-    "SB2010.C": ["City_Spell_To_Spell", "Cost_Against_Dispel", "Apply_Overland_Disenchant_Area", "Square_Has_Dispel_Target", "FUN_B29D4", "Enchantment_To_Spell"],
+    "SB2010.C": ["City_Spell_To_Spell", "Cost_Against_Dispel", "Apply_Overland_Disenchant_Area", "Square_Has_Dispel_Target", "Cast_Overland_Spell", "Enchantment_To_Spell"],
     "SB4B90.C": ["Pick_Hero_To_Resurrect", "Load_Overland_Additional_Power", "Draw_Overland_Additional_Power", "Run_Overland_Additional_Power", "Load_Combat_Additional_Power", "Draw_Combat_Additional_Power",
       "Run_Combat_Additional_Power", "Load_Disjunction_Screen", "Draw_Disjunction_Screen", "Run_Disjunction_Screen", "Apply_Spell_Binding", "Apply_Disjunction"],
     "SB6960.C": ["Load_Summoning_Screen", "Draw_Summoning_Screen", "Run_Summoning_Screen", "Load_City_Spell_View", "Draw_City_Spell_View", "Open_City_Spell_View",
