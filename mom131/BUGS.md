@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (93)
+## Bugs (94)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -55,6 +55,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: top and bottom go by the left edges, which misplaces them (and divides by zero if the left edges are equal), and the third line is a dot where the bottom side belongs
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: right works out to x itself instead of the left edge, so the top and bottom sides are dots and only the right side is drawn
 - [`Draw_Combat_Map`](ROUTINES.md#draw_combat_map) in `SD5A00.C`: Combat_Square_To_Screen puts the node's square 14 pixels right of x, and undoing the offsets does not bring x back, so on a sorcery or chaos node a road or a spell's animation on square (6, 11) is drawn 14 pixels too far right.
+- [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: city_walls_style goes back to 0 only for a desert or mountain: after a battle on Myrror, a city's walls on any other Arcanus terrain are drawn in Myrror's style, until a battle on an Arcanus desert or mountain.
 - [`Scatter_Combat_Decorations`](ROUTINES.md#scatter_combat_decorations) in `SD89F0.C`: tests the cluster's square, always on the grid, not the decoration's, up to 3 squares from it: one at (21, 11), off the grid, is checked against square (0, 12) and drawn at the screen's bottom right corner.
 - [`Place_Combat_Terrain_Features`](ROUTINES.md#place_combat_terrain_features) in `SD89F0.C`: the bracket closes after the first square, so only (8, 10) is kept free for a city's walls alone: (8, 11-13) and (5-7, 13) get no feature on any battlefield.
 - [`AI_Pick_Research_Spell`](ROUTINES.md#ai_pick_research_spell) in `SDC440.C`: passes the spell's realm (0..5) where Spell_Research_Bonus takes a spell number, so every candidate gets the bonus of spells 0..5, Nature's, not its own realm's or Conjurer's; the computer wizards weigh their research choices on the wrong costs.
@@ -98,7 +99,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (29)
+## Latent bugs (30)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -120,7 +121,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
-- [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
+- [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
+- [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
 - [`Debug_List_Known_Spells`](ROUTINES.md#debug_list_known_spells) in `SDC440.C`: stops before spell 0xD3, so Create Artifact, Summon Champion, Spell of Mastery and Spell of Return are never listed; only a debugging build calling this would show it.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.

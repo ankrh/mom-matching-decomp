@@ -1758,7 +1758,7 @@ void far Block_Ring_Around_City_Walls(void);
 int far FUN_9FACE(char *);
 int far Computer_Should_Raze_City(int, int);
 int far Computer_Should_Flee_Combat(int);
-void far FUN_D89F0(int, int, int);
+void far Set_Up_Combat_Map(int, int, int);
 void far Build_Combat_Map(int, int, int *, int, int, int *, int, int, int, int, int, int);
 int far Scatter_Combat_Decorations(int, int);
 void far Place_Combat_Terrain_Features(int, int);

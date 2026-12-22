@@ -80,13 +80,13 @@ int walk_frame = 0; /* 0-2, up and down */
 int animated_unit_frame = 0; /* 0-2 */
 int attacker_melee_frame = 1; /* 1 or 3, flipped each frame */
 int defender_melee_frame = 3; /* 1 or 3, opposite attacker_melee_frame */
-int skip_combat_map_build = 0; /* nonzero: FUN_D89F0 skips building the combat map with Build_Combat_Map */
+int skip_combat_map_build = 0; /* nonzero: Set_Up_Combat_Map skips building the combat map with Build_Combat_Map */
 
-/* Calls Allocate_Combat_Buffers, then passes its three arguments on to FUN_D89F0. */
+/* Calls Allocate_Combat_Buffers, then passes its three arguments on to Set_Up_Combat_Map. */
 void far FUN_D5A00(int a, int b, int c)
 {
     Allocate_Combat_Buffers();
-    FUN_D89F0(a, b, c);
+    Set_Up_Combat_Map(a, b, c);
 }
 
 /*

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1936 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1937 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -146,7 +146,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 1 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
-- [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
+- [`SD89F0.C`](#sd89f0c): 19 routines, 19 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 58 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 5 named
@@ -1565,11 +1565,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
-  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
@@ -9180,10 +9180,10 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SD5A00.C
 
-- <a id="fun_d5a00"></a>**`FUN_D5A00`**: Calls Allocate_Combat_Buffers, then passes its three arguments on to FUN_D89F0.  
+- <a id="fun_d5a00"></a>**`FUN_D5A00`**: Calls Allocate_Combat_Buffers, then passes its three arguments on to Set_Up_Combat_Map.  
   `void far FUN_D5A00(int a, int b, int c)`  
   WIZARDS.EXE 0xD5A00  
-  Calls [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`FUN_D89F0`](#fun_d89f0).
+  Calls [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="draw_combat_map"></a>**`Draw_Combat_Map`**: Draws the combat map: readies each battle unit's figure picture, draws the animated terrain square by square (mud, rivers, ocean, nodes, roads, Floating Island, city ground, a spell's square animation), the mouse and active unit's square cursors, steps the animation frames, and draws the combat draw list over it.  
   `void far Draw_Combat_Map(void)`  
   WIZARDS.EXE 0xD5A1B  
@@ -9295,8 +9295,8 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SD89F0.C
 
-- <a id="fun_d89f0"></a>**`FUN_D89F0`**: Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls Build_Combat_Map.  
-  `void far FUN_D89F0(int x, int y, int plane)`  
+- <a id="set_up_combat_map"></a>**`Set_Up_Combat_Map`**: Sets up the combat map for a battle at the overland square (x, y, plane): finds the city, fortress, tower, node or lair there, its roads and terrain, loads the terrain's pictures, builds the map from a random seed the square fixes (unless skip_combat_map_build) and draws its background.  
+  `void far Set_Up_Combat_Map(int x, int y, int plane)`  
   WIZARDS.EXE 0xD89F0  
   Calls [`Build_Combat_Map`](#build_combat_map), [`Draw_Combat_Background`](#draw_combat_background), [`Get_Random_Seed`](#get_random_seed), [`Load_Combat_Terrain_Pictures`](#load_combat_terrain_pictures), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_D5A00`](#fun_d5a00).
@@ -9304,7 +9304,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,`  
   WIZARDS.EXE 0xD8FC8  
   Calls [`Fill_Combat_Terrain_Gaps`](#fill_combat_terrain_gaps), [`Get_Random_Seed`](#get_random_seed), [`Lay_Combat_River`](#lay_combat_river), [`Lay_Combat_Roads`](#lay_combat_roads), [`Place_Combat_Terrain_Features`](#place_combat_terrain_features), [`Roll_Die`](#roll_die), [`Scatter_Combat_Decorations`](#scatter_combat_decorations), [`Scatter_Combat_Terrain`](#scatter_combat_terrain), [`Set_Combat_Map_Tiles`](#set_combat_map_tiles), [`Set_Combat_Move_Costs`](#set_combat_move_costs), [`Set_Random_Seed`](#set_random_seed), [`Trim_Combat_Rough_Ground`](#trim_combat_rough_ground).  
-  Called by [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="scatter_combat_decorations"></a>**`Scatter_Combat_Decorations`**: Scatters the combat map's decorations, more on forest, fewer on desert, in clusters on open squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up to 4.  
   `int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)`  
   WIZARDS.EXE 0xD994E  
@@ -9333,7 +9333,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Trim_Combat_Rough_Ground(int site_kind)`  
   WIZARDS.EXE 0xDAAB6  
   Called by [`Build_Combat_Map`](#build_combat_map).
-- <a id="set_combat_map_tiles"></a>**`Set_Combat_Map_Tiles`**: Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the river's joined pieces, ocean (4) and terrain 5. terrain_kind (FUN_D89F0's) goes unused.  
+- <a id="set_combat_map_tiles"></a>**`Set_Combat_Map_Tiles`**: Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the river's joined pieces, ocean (4) and terrain 5. terrain_kind (Set_Up_Combat_Map's) goes unused.  
   `void far Set_Combat_Map_Tiles(int terrain_kind)`  
   WIZARDS.EXE 0xDAC50  
   Calls [`Roll_Die`](#roll_die).  
@@ -9943,7 +9943,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`Set_Up_Combat_Map`](#set_up_combat_map), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10021,7 +10021,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
   `int far Square_Is_Forest(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED62B  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
@@ -10041,27 +10041,27 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the 0x25A-0x2F9 run, 0x25A, is missed, as written.  
   `int far Square_Is_Tundra(int x, int y, int plane)`  
   WIZARDS.EXE 0xED9BC  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_swamp"></a>**`Square_Is_Swamp`**: Returns 1 if the square is Swamp (0xA6, 0xB1, 0xB2), else 0.  
   `int far Square_Is_Swamp(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA0F  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_grasslands"></a>**`Square_Is_Grasslands`**: Returns 1 if the square is Grasslands (0xA2, 0xAC, 0xAD, 0xB4) or a Sorcery node (0xA8), else 0.  
   `int far Square_Is_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA5A  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
@@ -10252,12 +10252,12 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)`  
   WIZARDS.EXE 0xF2710  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space).  
-  Called by [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="draw_combat_background"></a>**`Draw_Combat_Background`**: Draws the combat screen's background (the squares' ground, a Chaos Node's picture, the combat panel) and saves it as page 2; steps the combat animations' frames.  
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B54BD`](#fun_b54bd), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  

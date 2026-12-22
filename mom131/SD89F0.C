@@ -5,75 +5,78 @@ int direction_dx[5] = {0, -1, 0, 1, 0}; /* combat grid x step of direction 0 sou
 int direction_dy[5] = {1, 0, -1, 0, 0}; /* combat grid y step of the same directions */
 
 /*
- * Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records
- * at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the
- * bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless
- * skip_combat_map_build, calls Build_Combat_Map.
+ * Sets up the combat map for a battle at the overland square (x, y, plane): finds the city,
+ * fortress, tower, node or lair there, its roads and terrain, loads the terrain's pictures, builds
+ * the map from a random seed the square fixes (unless skip_combat_map_build) and draws its background.
  */
-void far FUN_D89F0(int x, int y, int plane)
+void far Set_Up_Combat_Map(int x, int y, int plane)
 {
-    int k;
-    int xx;
-    int yy;
-    long saved;
-    int a;
-    int n;
-    int b;
-    int d;
-    int e;
-    int g;
-    int found;
-    int j;
-    int flags;
+    int player;
+    int map_x;
+    int map_y;
+    long saved_seed;
+    int site_kind;     /* as Build_Combat_Map's */
+    int population;
+    int house_set;
+    int enchanted_road;
+    int terrain_kind;  /* as Build_Combat_Map's */
+    int flying_fortress;
+    int fortress_found;
+    int city_walls;
+    int wall_spells;
     unsigned char far *src;
     unsigned char far *dst;
-    int c[9];
-    int f[9];
+    int road_flags[9];   /* the 3x3 squares around the battle's, [4] its own: 1 where a road runs */
+    int river_flags[9];  /* never set: no river is laid */
     register int i;
 
     wall_spell_animating = 0;
-    flags = 0;
+    wall_spells = 0;
     src = (unsigned char far *)combat_map->city_enchantments;
+    /* LATENT BUG: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused
+       space; harmless while nothing is kept there. */
     for (i = 0; i < 30; i++)
         src[i] = 0;
-    a = 0;
+    site_kind = 0;
     for (i = 0; i < city_count; i++) {
+        /* three tests, not one ||: the compiler needs them apart for the original's code */
         if (city_list[i].x != x)
             continue;
         if (city_list[i].y != y)
             continue;
         if (city_list[i].plane != plane)
             continue;
-        n = city_list[i].population;
-        if (n == 0) {
-            a = 1;
+        population = city_list[i].population;
+        if (population == 0) {
+            site_kind = 1;
         } else {
-            a = 2;
-            for (k = 0; k < num_players; k++) {
-                if (wizard_fortresses[k].active == 1 && wizard_fortresses[k].x == x && wizard_fortresses[k].y == y &&
-                    wizard_fortresses[k].plane == plane) {
-                    a = 3;
-                    found = 1;
+            site_kind = 2;
+            for (player = 0; player < num_players; player++) {
+                if (wizard_fortresses[player].active == 1 && wizard_fortresses[player].x == x &&
+                    wizard_fortresses[player].y == y && wizard_fortresses[player].plane == plane) {
+                    site_kind = 3;
+                    fortress_found = 1;
                 }
             }
-            b = race_types[city_list[i].race].house_type;
-            if (b == 1)
-                b = 2;
-            else if (b == 2)
-                b = 1;
-            if (city_list[i].city_spells[8] != 0)
-                g = 1;
+            /* the combat house pictures come as normal houses, mud huts, tree houses */
+            house_set = race_types[city_list[i].race].house_type;
+            if (house_set == 1)
+                house_set = 2;
+            else if (house_set == 2)
+                house_set = 1;
+            if (city_list[i].city_spells[8] != 0)    /* Flying Fortress */
+                flying_fortress = 1;
             else
-                g = 0;
-            flags = 0;
-            if (city_list[i].city_spells[0] != 0)
-                flags = 1;
-            if (city_list[i].city_spells[0x17] != 0)
-                flags += 2;
-            if (city_list[i].buildings[0x23] >= 0)
-                j = 1;
+                flying_fortress = 0;
+            wall_spells = 0;
+            if (city_list[i].city_spells[0] != 0)    /* Wall of Fire */
+                wall_spells = 1;
+            if (city_list[i].city_spells[23] != 0)   /* Wall of Darkness */
+                wall_spells += 2;
+            if (city_list[i].buildings[35] >= 0)     /* City Walls */
+                city_walls = 1;
             else
-                j = 0;
+                city_walls = 0;
         }
         for (src = city_list[i].city_spells, dst = (unsigned char far *)combat_map->city_enchantments;
              src <= &city_list[i].city_spells[0x19]; src++, dst++)
@@ -82,56 +85,61 @@ void far FUN_D89F0(int x, int y, int plane)
     combat_map->plane = plane;
     for (i = 0; i < 6; i++)
         if (tower_sites[i].x == x && tower_sites[i].y == y)
-            a = 4;
+            site_kind = 4;
     for (i = 0; i < 30; i++)
         if (magic_nodes[i].x == x && magic_nodes[i].y == y && magic_nodes[i].plane == plane)
-            a = 7 - magic_nodes[i].type;
+            site_kind = 7 - magic_nodes[i].type;
     for (i = 0; i < 102; i++)
         if (lair_sites[i].x == x && lair_sites[i].y == y && lair_sites[i].plane == plane &&
             lair_sites[i].active == 1)
-            a = lair_sites[i].type + 4;
+            site_kind = lair_sites[i].type + 4;
     for (i = 0; i < 9; i++)
-        c[i] = 0;
+        road_flags[i] = 0;
     for (i = 0; i < 9; i++)
-        f[i] = 0;
-    for (yy = y - 1; yy < y + 2; yy++)
-        for (xx = x - 1; xx < x + 2; xx++)
-            if (yy >= 0 && yy < 40 && xx >= 0 && xx < 60 && (square_flags[plane][yy][xx] & 8))
-                c[xx - x + (yy - y + 1) * 3 + 1] = 1;
+        river_flags[i] = 0;
+    for (map_y = y - 1; map_y < y + 2; map_y++)
+        for (map_x = x - 1; map_x < x + 2; map_x++)
+            if (map_y >= 0 && map_y < 40 && map_x >= 0 && map_x < 60 && (square_flags[plane][map_y][map_x] & 8))
+                road_flags[map_x - x + (map_y - y + 1) * 3 + 1] = 1;
     if (square_flags[plane][y][x] & 0x10)
-        d = 1;
+        enchanted_road = 1;
     else
-        d = 0;
-    e = 0;
+        enchanted_road = 0;
+    terrain_kind = 0;
+    /* BUG: city_walls_style goes back to 0 only for a desert or mountain: after a battle on Myrror,
+       a city's walls on any other Arcanus terrain are drawn in Myrror's style, until a battle on an
+       Arcanus desert or mountain. */
     if (Square_Is_Forest(x, y, plane) == 1)
-        e = 6;
+        terrain_kind = 6;
     else if (Square_Is_Hills(x, y, plane) == 1)
-        e = 2;
+        terrain_kind = 2;
     else if (Square_Is_Mountain(x, y, plane) == 1) {
-        e = 4;
+        terrain_kind = 4;
         city_walls_style = 0;
     } else if (Square_Is_Desert(x, y, plane) == 1) {
-        e = 3;
+        terrain_kind = 3;
         city_walls_style = 0;
     } else if (Square_Is_Swamp(x, y, plane) == 1 || Square_Is_Grasslands(x, y, plane) == 1)
-        e = 1;
+        terrain_kind = 1;
     else if (Square_Is_River(x, y, plane) == 1)
-        e = 1;
+        terrain_kind = 1;
     else if (Square_Is_Tundra(x, y, plane) == 1)
-        e = 5;
+        terrain_kind = 5;
     else
-        e = 0;
-    if (a == 6)
-        e = 6;
+        terrain_kind = 0;
+    if (site_kind == 6)    /* a Nature Node is fought in forest */
+        terrain_kind = 6;
     if (plane == 1)
         city_walls_style = 1;
-    saved = Get_Random_Seed();
+    saved_seed = Get_Random_Seed();
     Set_Random_Seed((long)x * y * (plane + 5) + 10039);
-    Load_Combat_Terrain_Pictures(e, plane);
+    Load_Combat_Terrain_Pictures(terrain_kind, plane);
     if (skip_combat_map_build == 0)
-        Build_Combat_Map(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
+        Build_Combat_Map(site_kind, house_set, road_flags, enchanted_road, terrain_kind, river_flags,
+                         flying_fortress, attacker_floating_island, defender_floating_island, city_walls,
+                         population, wall_spells);
     num_vortexes = 0;
-    Set_Random_Seed(saved);
+    Set_Random_Seed(saved_seed);
     Draw_Combat_Background();
 }
 /*
@@ -831,7 +839,7 @@ void far Lay_Combat_Roads(int site_kind, int *road_flags)
 }
 /* Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around
    the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if
-   it marks E, NE, W or SW, else east and south if NW, N, S or SE. FUN_D89F0 passes an array it
+   it marks E, NE, W or SW, else east and south if NW, N, S or SE. Set_Up_Combat_Map passes an array it
    only zeroes, so no river is ever laid. */
 void far Lay_Combat_River(int *river_flags)
 {
@@ -875,7 +883,7 @@ void far Lay_Combat_River(int *river_flags)
         x = Roll_Die(8) + 4;
         /* LATENT BUG: starts on row 20, the bottom edge, so the walk south ends at its first step
            south: the river is a few squares, most off the battlefield's diamond, not one across
-           it. Only a river flag, which FUN_D89F0 never sets, would set it off. */
+           it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off. */
         y = 20;
         while (x < 20 && y < 21) {
             if (Roll_Die(2) != 1) {
@@ -958,7 +966,7 @@ void far Trim_Combat_Rough_Ground(int site_kind)
 
 /* Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its
    edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the
-   river's joined pieces, ocean (4) and terrain 5. terrain_kind (FUN_D89F0's) goes unused. */
+   river's joined pieces, ocean (4) and terrain 5. terrain_kind (Set_Up_Combat_Map's) goes unused. */
 void far Set_Combat_Map_Tiles(int terrain_kind)
 {
     int north_west;

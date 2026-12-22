@@ -111,7 +111,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     combat_attacker = p06;
     combat_defender = p08;
     Load_Pictures_For_Combat();
-    FUN_D89F0(p0E, p10, p12);
+    Set_Up_Combat_Map(p0E, p10, p12);
     n32 = Set_Up_Battle_Units(p0C, p0A);
     Clear_Controls();
     Disable_Redraw_Routine();
