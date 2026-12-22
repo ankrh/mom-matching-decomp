@@ -1732,7 +1732,7 @@ void far FUN_AF07F(int, int, int);
 void far FUN_AF380(int, int, int, int, int);
 void far FUN_AF5D2(int, int, int);
 void far Add_Vortex(int, int, int);
-void far FUN_AF74B(int);
+void far Set_Vortex_Move_Cursor(int);
 void far FUN_AF8BF(int);
 void far FUN_AFA31(void);
 void far FUN_AFBDC(int, int, int);

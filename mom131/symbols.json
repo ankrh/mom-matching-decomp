@@ -1614,7 +1614,7 @@
   "FUN_AF380": {"WIZARDS.EXE": "0xAF380"},
   "FUN_AF5D2": {"WIZARDS.EXE": "0xAF5D2"},
   "Add_Vortex": {"WIZARDS.EXE": "0xAF6CA"},
-  "FUN_AF74B": {"WIZARDS.EXE": "0xAF74B"},
+  "Set_Vortex_Move_Cursor": {"WIZARDS.EXE": "0xAF74B"},
   "FUN_AF8BF": {"WIZARDS.EXE": "0xAF8BF"},
   "FUN_AFA31": {"WIZARDS.EXE": "0xAFA31"},
   "FUN_AFBDC": {"WIZARDS.EXE": "0xAFBDC"},

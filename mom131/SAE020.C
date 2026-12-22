@@ -30,9 +30,9 @@
  * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
  *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * Add_Vortex: Magic Vortex: adds a vortex belonging to player owner at combat tile (x, y).
- * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
- *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls Set_Mouse_Regions.
- * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via FUN_AF74B
+ * Set_Vortex_Move_Cursor: while the player moves a Magic Vortex, marks its square and sets the cursor: the move
+ *   cursor (7) on a square next to it that it may move to, else 3.
+ * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via Set_Vortex_Move_Cursor
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
  * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
  *   FUN_AFBDC to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.
@@ -747,37 +747,35 @@ void far Add_Vortex(int owner, int x, int y)
     num_vortexes++;
 }
 
-void far FUN_AF74B(int index)
+/* While the player moves Magic Vortex vortex: marks its square and sets the cursor over the whole
+   screen, the move cursor (7) on a square next to it that it may move to, else 3. */
+void far Set_Vortex_Move_Cursor(int vortex)
 {
-    int tx;
-    int mx;
-    int my;
-    int ty;
-    int off;
+    int x;
+    int pointer_x;
+    int pointer_y;
+    int y;
+    int offset;
 
     combat_mouse_region->cursor = 3;
-    off = 4;
-    mx = Get_Pointer_X() + off;
-    my = Get_Pointer_Y() + off;
+    offset = 4;
+    pointer_x = Get_Pointer_X() + offset;
+    pointer_y = Get_Pointer_Y() + offset;
     active_tile_shown = 1;
-    active_tile_x = vortexes[index].x;
-    active_tile_y = vortexes[index].y;
+    active_tile_x = vortexes[vortex].x;
+    active_tile_y = vortexes[vortex].y;
     tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-    if (off + 0xA8 > my) {
+    if (offset + 0xA8 > pointer_y) {  /* above the combat panel */
         mouse_tile_shown = 0;
-        tx = Screen_To_Combat_Square_X(mx, my);
-        ty = Screen_To_Combat_Square_Y(mx, my);
-        if (vortexes[index].x != tx || vortexes[index].y != ty) {
-            if (combat_map->flying_costs[ty][tx] != 0xFF) {
-                if (abs(tx - vortexes[index].x) <= 1) {
-                    if (abs(ty - vortexes[index].y) <= 1) {
-                        mouse_tile_shown = 1;
-                        mouse_tile_x = tx;
-                        mouse_tile_y = ty;
-                        combat_mouse_region->cursor = 7;
-                    }
-                }
-            }
+        x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
+        y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
+        if ((vortexes[vortex].x != x || vortexes[vortex].y != y)
+            && combat_map->flying_costs[y][x] != 0xFF
+            && abs(x - vortexes[vortex].x) <= 1 && abs(y - vortexes[vortex].y) <= 1) {
+            mouse_tile_shown = 1;
+            mouse_tile_x = x;
+            mouse_tile_y = y;
+            combat_mouse_region->cursor = 7;
         }
     }
     combat_mouse_region->hotspot = 2;
@@ -822,7 +820,7 @@ void far FUN_AF8BF(int index)
             }
             if (done == 0) {
                 FUN_767A0();
-                FUN_AF74B(index);
+                Set_Vortex_Move_Cursor(index);
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);
             }
