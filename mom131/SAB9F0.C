@@ -514,7 +514,7 @@ int far FUN_ACA3D(register int a)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0) {
                 map_plane = (map_plane + 1) % 2;
-                t = FUN_4614F(a, x, y, map_plane);
+                t = Group_Scouting_Range(a, x, y, map_plane);
                 FUN_7216E(a, x, y, map_plane, t);
                 FUN_4E9B0(x, y, map_plane);
                 FUN_6DA79();

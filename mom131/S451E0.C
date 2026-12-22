@@ -359,7 +359,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             x = unit_list[unit].x;
             y = unit_list[unit].y;
             FUN_485E9(p1, p2, p3, *p4, x, y);
-            result = FUN_4614F(p1, x, y, *p4);
+            result = Group_Scouting_Range(p1, x, y, *p4);
             FUN_45B1F(x, y, *p4, result);
             FUN_7216E(p1, x, y, *p4, result);
             FUN_6DA79();

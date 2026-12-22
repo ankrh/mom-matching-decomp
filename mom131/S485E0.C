@@ -342,7 +342,7 @@ int far FUN_49009(int p1, int p2, int p3)
                 }
             }
             v8 = city_list[city2].owner;
-            va = FUN_4614F(v8, p1, p2, p3);
+            va = Group_Scouting_Range(v8, p1, p2, p3);
             FUN_7216E(v8, p1, p2, p3, va);
             FUN_45B1F(p1, p2, p3, va);
             map_focus_x = city_list[city1].x;

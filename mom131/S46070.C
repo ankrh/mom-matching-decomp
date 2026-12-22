@@ -1,7 +1,7 @@
 /*
  * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via Far_Delete_Record), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
- * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
- * FUN_46204 does nothing.
+ * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
+ * FUN_46204 is empty and never called.
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
  * FUN_46509 resets movement and status fields for units outside the current player.
  * FUN_4663C resets movement and status fields for all units, then calls FUN_46755.
@@ -33,20 +33,23 @@ void far FUN_46070(void)
     }
 }
 
-int far FUN_4614F(int p1, int p2, int p3, int p4)
+/* Returns the longest scouting range among the player's units on the square (x, y, plane),
+   counting units in a tower on either plane; at least 1. */
+int far Group_Scouting_Range(int player, int x, int y, int plane)
 {
     register int i;
-    char result = 1;
+    char range = 1;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == p1 &&
-            (unit_list[i].plane == p4 || unit_list[i].in_tower == 1) &&
-            unit_list[i].x == p2 && unit_list[i].y == p3 &&
-            unit_list[i].scouting > result)
-            result = unit_list[i].scouting;
+        if (unit_list[i].owner == player &&
+            (unit_list[i].plane == plane || unit_list[i].in_tower == 1) &&
+            unit_list[i].x == x && unit_list[i].y == y &&
+            unit_list[i].scouting > range)
+            range = unit_list[i].scouting;
     }
-    return result;
+    return range;
 }
 
+/* An empty routine; nothing calls it. */
 void far FUN_46204(void)
 {
 }
