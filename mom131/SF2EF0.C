@@ -90,7 +90,7 @@ int far FUN_F3092(void)
         if (kind < 15) kind = 20;
     }
     if (kind == -1) return 0;
-    if (!FUN_F05E0(x, y, plane, &tx, &ty)) return 0;
+    if (!Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty)) return 0;
     strength = (FUN_0FFA8(game_difficulty + 1) + FUN_0FFA8(game_difficulty + 1)) * game_turn / 5;
     if (nearby == 1) strength /= 2;
     n = FUN_F086F(strength, kind, units);
@@ -127,7 +127,7 @@ int far FUN_F34EA(void)
         for (j = 0; j < city_count && other == 0; j++)
             if (city_list[j].owner != 5 && square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == region) other = 1;
         if (other != 1) continue;
-        if (FUN_F05E0(x, y, plane, &tx, &ty) != 1) continue;
+        if (Find_Empty_Adjacent_Land_Square(x, y, plane, &tx, &ty) != 1) continue;
         List_First_9_Units_At(x, y, plane, &count, units);
         if (count <= 0) continue;
         strength = count * game_difficulty / 6;

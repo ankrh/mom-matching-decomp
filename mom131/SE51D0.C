@@ -17,7 +17,7 @@
  * FUN_E875E: while the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.
  * FUN_E8AAE: returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that FUN_785E8 accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.
- * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by AI_Order_Go_To.
+ * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile Find_Empty_Adjacent_Land_Square gives for the stack's location by AI_Order_Go_To.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
  * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
  * AI_Send_Melders: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls AI_Order_Meld, else sends the unit there by AI_Order_Go_To.
@@ -33,7 +33,7 @@
  * Other_Unit_Nearby: returns 1 if a unit not of the player stands on the plane within a range of x, y.
  * Other_Unit_Nearby_On_Landmass: as Other_Unit_Nearby, counting only units on a given landmass.
  * AI_Find_Crossing_Tower: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
- * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by AI_Order_Go_To if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by AI_Order_Wait and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
+ * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by AI_Order_Go_To if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y passes FUN_ED75E, to the AI_Nearest_Coastal_Square/AI_Free_Land_Square_Near free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by AI_Order_Wait and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
  * AI_Add_Pickup_Point: adds a square to the AI's transport pickup points, unless it is there already or the list holds 15.
  * AI_Tower_Worth_Crossing: returns 1 if the landmass a tower leads to on the other plane is worth the player's going: it holds a neutral or hostile city (unless the plan's status there is 1 or 4) or more than 10 squares (unless it is 3); else 0.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.
@@ -1322,7 +1322,7 @@ void far FUN_E8E27(int plane)
                 continue;
             type = unit_list[unit].unit_type;
             if ((unit_types[type].abilities & 0x20) || unit_types[type].construction > 0) {
-                if (FUN_F05E0(ai_group_x[i], ai_group_y[i], ai_group_plane[i], &x, &y) == 1)
+                if (Find_Empty_Adjacent_Land_Square(ai_group_x[i], ai_group_y[i], ai_group_plane[i], &x, &y) == 1)
                     AI_Order_Go_To(unit, x, y, i, k);
             } else if (unit_types[type].abilities & 0x400) {
                 ux = unit_list[unit].x;
@@ -1333,7 +1333,7 @@ void far FUN_E8E27(int plane)
                         found = 1;
                 }
                 if (!found) {
-                    if (FUN_F05E0(ai_group_x[i], ai_group_y[i], ai_group_plane[i], &x, &y) == 1)
+                    if (Find_Empty_Adjacent_Land_Square(ai_group_x[i], ai_group_y[i], ai_group_plane[i], &x, &y) == 1)
                         AI_Order_Go_To(unit, x, y, i, k);
                 }
             }
@@ -1992,8 +1992,8 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
             }
         }
         if (found == 0) {
-            FUN_EF84A(x, y, plane, &tx, &ty);
-            if (FUN_EFACC(tx, ty, plane, &tx, &ty) == 1)
+            AI_Nearest_Coastal_Square(x, y, plane, &tx, &ty);
+            if (AI_Free_Land_Square_Near(tx, ty, plane, &tx, &ty) == 1)
                 AI_Order_Go_To(unit, tx, ty, i2, j2);
         } else {
             found2 = 0;

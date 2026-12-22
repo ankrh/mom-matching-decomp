@@ -1,12 +1,5 @@
 /* FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y, plane, then sets ai_own_groups[n].f_04 to -1.
-   FUN_EE7ED: if AI_Group_May_Leave_City allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or Unit_Is_Flying or Unit_Can_Cross_Water succeeds (else f_0B to 1), then sets ai_own_groups[n].f_04 to -1.
-   FUN_EF84A: finds the nearest listed tile in the input's region with a nonzero, unoccupied tile in its 3 by 3 neighborhood, or returns the input coordinates.
-   FUN_EF9B6: finds the nearest valid tile in the given region within ten tiles, wrapping x, or returns the input coordinates.
-   FUN_EFACC: finds an adjacent valid unoccupied location on the given plane, wrapping x.
-   FUN_EFB62: marks regions used by g_8FB4 bits, ai_own_groups/enemy_groups records and the owner's city_list cities on plane p, then finds the free (ai_square_threats 0) tile of an unused region nearest (x0, y0), storing it and returning 1, or storing (x0, y0) and returning 0.
    FUN_EFDBD: sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.
-   FUN_F034B: marks regions used by ai_own_groups records with a positive ai_landmass_surplus count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in ai_square_threats, storing it in *outx, *outy and returning 1, else returning 0.
-   FUN_F05E0: finds the first Square_Is_Land-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0AB2: counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
    FUN_F1A3B: rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
@@ -225,27 +218,31 @@ int far AI_Group_Send_Some_Patrol_Rest(register int group, int dest_x, int dest_
     ai_own_groups[group].strength = -1;
 }
 
-int far FUN_EE7ED(register int n, int a, int b)
+/* Sends the units of AI group `group` that can cross water (flying or Unit_Can_Cross_Water, or all
+   of them when a Wind Walking unit carries the group, flag 0x10) to dest_x, dest_y (order 3) and
+   orders the rest to patrol. Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the
+   group in its city. */
+int far AI_Group_Send_Water_Crossers(register int group, int dest_x, int dest_y)
 {
-    int x, y, p;
+    int x, y, plane;
     register int i;
 
-    x = ai_own_groups[n].x;
-    y = ai_own_groups[n].y;
-    p = ai_own_groups[n].plane;
-    if (AI_Group_May_Leave_City(n, x, y, p) == 0) return 0;
+    x = ai_own_groups[group].x;
+    y = ai_own_groups[group].y;
+    plane = ai_own_groups[group].plane;
+    if (AI_Group_May_Leave_City(group, x, y, plane) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
-            if ((ai_own_groups[n].flags & 0x10) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
+        if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
+            if ((ai_own_groups[group].flags & 0x10) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
                 unit_list[i].order = 3;
-                unit_list[i].dest_x = a;
-                unit_list[i].dest_y = b;
+                unit_list[i].dest_x = dest_x;
+                unit_list[i].dest_y = dest_y;
             } else {
                 unit_list[i].order = 1;
             }
         }
     }
-    ai_own_groups[n].strength = -1;
+    ai_own_groups[group].strength = -1;
 }
 
 /* Sends the Create Outpost units of AI group `group` to dest_x, dest_y (order 3), escorted by up
@@ -564,92 +561,97 @@ int far Nearest_Human_Unit_Distance(int x, int y, int plane)
     return nearest;
 }
 
-/* Clears the orders of every unit of the AI player but its Engineers', so that they are given
-   new ones after a treaty with the human player changes; does nothing for the human player.
-   Declared int with only the early return 0, as the bytes need. */
-void far FUN_EF84A(int p1, int p2, int p3, int * p4, int * p5)
+/* Finds the coastal square of the landmass of (x, y) nearest to it, by Wrapped_Distance, that has
+   a land square free of threats (ai_square_threats 0) among its own and the eight around it, and
+   stores it in *out_x, *out_y; with none, stores x, y. The neighbours do not wrap. */
+void far AI_Nearest_Coastal_Square(int x, int y, int plane_arg, int *out_x, int *out_y)
 {
-    int dy, bestx, besty, x, y, dist, best, k, region, found;
-    register int plane = p3, dx;
-    region = square_landmass[plane][p2][p1];
+    int dy, best_x, best_y, coast_x, coast_y, distance, best, entry, landmass, found;
+    register int plane = plane_arg, dx;  /* a register copy, not a register parameter, for the bytes */
+    landmass = square_landmass[plane][y][x];
     best = 2000;
-    for (k = coastal_square_heads[plane][region]; k != -1; k = coastal_square_next[plane][k]) {
-        x = coastal_square_x[plane][k];
-        y = coastal_square_y[plane][k];
+    for (entry = coastal_square_heads[plane][landmass]; entry != -1; entry = coastal_square_next[plane][entry]) {
+        coast_x = coastal_square_x[plane][entry];
+        coast_y = coastal_square_y[plane][entry];
         found = 0;
         for (dy = -1; dy < 2 && found == 0; dy++) {
             for (dx = -1; dx < 2 && found == 0; dx++) {
-                if (square_landmass[plane][dy + y][dx + x] != 0 &&
-                    ai_square_threats[plane][(dy + y) * 60 + dx + x] == 0)
+                if (square_landmass[plane][dy + coast_y][dx + coast_x] != 0 &&
+                    ai_square_threats[plane][(dy + coast_y) * 60 + dx + coast_x] == 0)
                     found = 1;
             }
         }
         if (found == 1) {
-            dist = Wrapped_Distance(x, y, p1, p2, 60);
-            if (dist < best) {
-                best = dist;
-                bestx = x;
-                besty = y;
+            distance = Wrapped_Distance(coast_x, coast_y, x, y, 60);
+            if (distance < best) {
+                best = distance;
+                best_x = coast_x;
+                best_y = coast_y;
             }
         }
     }
     if (best != 2000) {
-        *p4 = bestx;
-        *p5 = besty;
+        *out_x = best_x;
+        *out_y = best_y;
     } else {
-        *p4 = p1;
-        *p5 = p2;
+        *out_x = x;
+        *out_y = y;
     }
 }
 
-int far FUN_EF9B6(int x, int y, int p, int region, int *outx, int *outy)
+/* Finds the land square of `landmass` nearest to (x, y) within 10 squares (the larger of the
+   column and row differences, x wrapping round the map but the distance not), and stores it in
+   *out_x, *out_y and returns 1; with none, stores x, y and returns 0. */
+int far Nearest_Landmass_Square(int x, int y, int plane, int landmass, int *out_x, int *out_y)
 {
-    int bestx, besty, distance, best, dx, dy, i;
-    register int xx, yy;
+    int best_x, best_y, distance, best, dx, dy, col;
+    register int sx, sy;
     best = 2000;
-    for (yy = y - 10; yy < y + 11; yy++) {
-        if (yy > 0 && yy < 40) {
-            for (i = x - 10; i < x + 11; i++) {
-                xx = i;
-                if (xx < 0) xx += 60;
-                if (xx >= 60) xx -= 60;
-                if (Square_Is_Land(xx, yy, p) == 1 && square_landmass[p][yy][xx] == region) {
-                    dx = abs(xx - x);
-                    dy = abs(yy - y);
+    for (sy = y - 10; sy < y + 11; sy++) {
+        if (sy > 0 && sy < 40) {
+            for (col = x - 10; col < x + 11; col++) {
+                sx = col;
+                if (sx < 0) sx += 60;
+                if (sx >= 60) sx -= 60;
+                if (Square_Is_Land(sx, sy, plane) == 1 && square_landmass[plane][sy][sx] == landmass) {
+                    dx = abs(sx - x);
+                    dy = abs(sy - y);
                     distance = dx > dy ? dx : dy;
                     if (distance < best) {
                         best = distance;
-                        bestx = xx;
-                        besty = yy;
+                        best_x = sx;
+                        best_y = sy;
                     }
                 }
             }
         }
     }
     if (best != 2000) {
-        *outx = bestx;
-        *outy = besty;
+        *out_x = best_x;
+        *out_y = best_y;
         return 1;
     } else {
-        *outx = x;
-        *outy = y;
+        *out_x = x;
+        *out_y = y;
         return 0;
     }
 }
 
-int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
+/* Finds the first land square free of threats (ai_square_threats 0) among (x, y) and the eight
+   around it, x wrapping round the map, and stores it in *out_x, *out_y and returns 1, else 0. */
+int far AI_Free_Land_Square_Near(int x, int y, int plane, int *out_x, int *out_y)
 {
-    int i;
-    register int xx, yy;
-    for (yy = y - 1; yy < y + 2; yy++) {
-        if (yy > 0 && yy < 40) {
-            for (i = x - 1; i < x + 2; i++) {
-                xx = i;
-                if (xx < 0) xx += 60;
-                if (xx >= 60) xx -= 60;
-                if (Square_Is_Land(xx, yy, p) == 1 && ai_square_threats[p][yy * 60 + xx] == 0) {
-                    *outx = xx;
-                    *outy = yy;
+    int col;
+    register int sx, sy;
+    for (sy = y - 1; sy < y + 2; sy++) {
+        if (sy > 0 && sy < 40) {
+            for (col = x - 1; col < x + 2; col++) {
+                sx = col;
+                if (sx < 0) sx += 60;
+                if (sx >= 60) sx -= 60;
+                if (Square_Is_Land(sx, sy, plane) == 1 && ai_square_threats[plane][sy * 60 + sx] == 0) {
+                    *out_x = sx;
+                    *out_y = sy;
                     return 1;
                 }
             }
@@ -658,57 +660,62 @@ int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
     return 0;
 }
 
-int far FUN_EFB62(int owner, int x0, int y0, int p, int *outx, int *outy)
+/* Finds the square free of threats (ai_square_threats 0) nearest to (x, y) on `plane`, away from
+   the map's edge, on a landmass that holds no Create Outpost group of the AI (flag 0x80), no
+   enemy group and no city of `player`, nor is marked in g_8FB4; stores it in *out_x, *out_y and
+   returns 1, else stores x, y and returns 0. */
+int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)
 {
-    int region, best, bestx, besty, dist, dx, dy, x, y;
-    char used[60];
+    int landmass, best, best_x, best_y, distance, dx, dy, sx, sy;
+    char claimed[60];  /* by landmass; landmass 0 is the sea */
     register int i;
 
     for (i = 0; i < 60; i++) {
-        if (Near_Test_Bit(i, &g_8FB4[p][i]))
-            used[i] = 1;
+        /* tests bit i from byte i, not from the plane's first byte, as in the original */
+        if (Near_Test_Bit(i, &g_8FB4[plane][i]))
+            claimed[i] = 1;
         else
-            used[i] = 0;
+            claimed[i] = 0;
     }
     for (i = 0; i < ai_num_own_groups; i++) {
         if ((ai_own_groups[i].flags & 0x80) && (int)ai_own_groups[i].landmass < 60)
-            used[ai_own_groups[i].landmass] = 1;
+            claimed[ai_own_groups[i].landmass] = 1;
     }
     for (i = 0; i < ai_num_enemy_groups; i++) {
         if ((int)enemy_groups[i].f_03 < 60)
-            used[enemy_groups[i].f_03] = 1;
+            claimed[enemy_groups[i].f_03] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == owner && city_list[i].plane == p) {
-            region = square_landmass[p][city_list[i].y][city_list[i].x];
-            if (region < 60)
-                used[region] = 1;
+        if (city_list[i].owner == player && city_list[i].plane == plane) {
+            landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+            if (landmass < 60)
+                claimed[landmass] = 1;
         }
     }
-    used[0] = 1;
+    claimed[0] = 1;
     best = 1000;
-    for (y = 2; y < 38; y++) {
-        for (x = 2; x < 58; x++) {
-            region = square_landmass[p][y][x];
-            if (used[region] == 0 && ai_square_threats[p][y * 60 + x] == 0) {
-                dx = abs(x0 - x);
-                dy = abs(y0 - y);
-                dist = (dx > dy) ? dx : dy;
-                if (dist < best) {
-                    best = dist;
-                    bestx = x;
-                    besty = y;
+    for (sy = 2; sy < 38; sy++) {
+        for (sx = 2; sx < 58; sx++) {
+            landmass = square_landmass[plane][sy][sx];
+            if (claimed[landmass] == 0 && ai_square_threats[plane][sy * 60 + sx] == 0) {
+                dx = abs(x - sx);
+                dy = abs(y - sy);
+                distance = (dx > dy) ? dx : dy;
+                if (distance < best) {
+                    best = distance;
+                    best_x = sx;
+                    best_y = sy;
                 }
             }
         }
     }
     if (best != 1000) {
-        *outx = bestx;
-        *outy = besty;
+        *out_x = best_x;
+        *out_y = best_y;
         return 1;
     } else {
-        *outx = x0;
-        *outy = y0;
+        *out_x = x;
+        *out_y = y;
         return 0;
     }
 }
@@ -817,35 +824,41 @@ int far AI_Landmass_Has_Node_To_Meld(int player, int city)
     return 0;
 }
 
-int far FUN_F034B(int n, int unused, int x, int y, int p, int *outx, int *outy)
+/* Finds the first square free of threats (ai_square_threats 0) among (x, y) and the eight around
+   it, not wrapping, on a landmass where no AI group stands with a positive ai_landmass_surplus
+   and, when AI group `group` can Create Outpost (flag 0x80), one marked in g_8FB4; stores it in
+   *out_x, *out_y and returns 1, else 0. As in the original, the loop over the groups leaves
+   `plane` the last group's plane. */
+int far AI_Free_Square_On_Weak_Landmass(int group, int unused, int x, int y, int plane, int *out_x, int *out_y)
 {
-    int dy, flag, t, type;
-    char seen[60];
+    int sy, has_settlers, group_landmass, landmass;
+    char held[60];  /* by landmass; landmass 0 is the sea */
     register int i;
-    register int dx;
+    register int sx;
 
-    if (ai_own_groups[n].flags & 0x80)
-        flag = 1;
+    if (ai_own_groups[group].flags & 0x80)
+        has_settlers = 1;
     else
-        flag = 0;
+        has_settlers = 0;
     for (i = 0; i < 60; i++)
-        seen[i] = 0;
+        held[i] = 0;
     for (i = 0; i < ai_num_own_groups; i++) {
-        p = ai_own_groups[i].plane;
-        t = ai_own_groups[i].landmass;
-        if (t < 60 && ai_landmass_surplus[p][t] > 0)
-            seen[t] = 1;
+        plane = ai_own_groups[i].plane;
+        group_landmass = ai_own_groups[i].landmass;
+        if (group_landmass < 60 && ai_landmass_surplus[plane][group_landmass] > 0)
+            held[group_landmass] = 1;
     }
-    seen[0] = 1;
-    for (dy = y - 1; dy < y + 2; dy++) {
-        if (dy >= 0 && dy < 40) {
-            for (dx = x - 1; dx < x + 2; dx++) {
-                if (dx >= 0 && dx < 60) {
-                    type = square_landmass[p][dy][dx];
-                    if (seen[type] == 0 && (flag == 0 || Near_Test_Bit(type, g_8FB4[p]) != 0) &&
-                        ai_square_threats[p][dy * 60 + dx] == 0) {
-                        *outx = dx;
-                        *outy = dy;
+    held[0] = 1;
+    for (sy = y - 1; sy < y + 2; sy++) {
+        if (sy >= 0 && sy < 40) {
+            for (sx = x - 1; sx < x + 2; sx++) {
+                if (sx >= 0 && sx < 60) {
+                    landmass = square_landmass[plane][sy][sx];
+                    if (held[landmass] == 0 &&
+                        (has_settlers == 0 || Near_Test_Bit(landmass, g_8FB4[plane]) != 0) &&
+                        ai_square_threats[plane][sy * 60 + sx] == 0) {
+                        *out_x = sx;
+                        *out_y = sy;
                         return 1;
                     }
                 }
@@ -888,53 +901,55 @@ int far Count_Units_Near_Square(int x, int y, int plane)
     return count;
 }
 
-int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
+/* Finds the first of the eight land squares around (x, y), not wrapping, with no unit, active
+   lair or city on it, and stores it in *out_x, *out_y and returns 1, else 0. */
+int far Find_Empty_Adjacent_Land_Square(int x, int y, int plane, int *out_x, int *out_y)
 {
-    int x, y;
-    int grid[3][3];
+    int sx, sy;
+    int empty[3][3];  /* [row i][column j] around (x, y) */
     register int i, j;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            if (Square_Is_Land(p1 + j - 1, p2 + i - 1, p3) == 0) {
-                grid[i][j] = 0;
+            if (Square_Is_Land(x + j - 1, y + i - 1, plane) == 0) {
+                empty[i][j] = 0;
             } else {
-                grid[i][j] = 1;
+                empty[i][j] = 1;
             }
         }
     }
-    grid[1][1] = 0;
+    empty[1][1] = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].plane == p3) {
-            x = unit_list[i].x;
-            y = unit_list[i].y;
-            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
-                grid[y - p2 + 1][x - p1 + 1] = 0;
+        if (unit_list[i].plane == plane) {
+            sx = unit_list[i].x;
+            sy = unit_list[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
             }
         }
     }
-    for (i = 0; i < 0x66; i++) {
-        if (lair_sites[i].active == 1 && lair_sites[i].plane == p3) {
-            x = lair_sites[i].x;
-            y = lair_sites[i].y;
-            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
-                grid[y - p2 + 1][x - p1 + 1] = 0;
+    for (i = 0; i < 102; i++) {
+        if (lair_sites[i].active == 1 && lair_sites[i].plane == plane) {
+            sx = lair_sites[i].x;
+            sy = lair_sites[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
             }
         }
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].plane == p3) {
-            x = city_list[i].x;
-            y = city_list[i].y;
-            if (abs(x - p1) < 2 && abs(y - p2) < 2) {
-                grid[y - p2 + 1][x - p1 + 1] = 0;
+        if (city_list[i].plane == plane) {
+            sx = city_list[i].x;
+            sy = city_list[i].y;
+            if (abs(sx - x) < 2 && abs(sy - y) < 2) {
+                empty[sy - y + 1][sx - x + 1] = 0;
             }
         }
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            if (grid[i][j] == 1) {
-                *p4 = p1 + j - 1;
-                *p5 = p2 + i - 1;
+            if (empty[i][j] == 1) {
+                *out_x = x + j - 1;
+                *out_y = y + i - 1;
                 return 1;
             }
         }
@@ -1468,6 +1483,9 @@ void far FUN_F1EA4(int n)
     }
 }
 
+/* Clears the orders of every unit of the AI player but its Engineers', so that they are given
+   new ones after a treaty with the human player changes; does nothing for the human player.
+   Declared int with only the early return 0, as the bytes need. */
 int far AI_Clear_Unit_Orders(register int player)
 {
     register int i;
