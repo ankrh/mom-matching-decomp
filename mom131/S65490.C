@@ -122,37 +122,36 @@ void far Update_Relations(void)
     }
 }
 /*
- * Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of
- * diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets
- * cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if
- * Get_Proposal_Reply succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways
- * to -100 and returns 0, else calls Break_Treaty(0, i) and returns 1.
+ * Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with,
+ * it asks (message 47, Agree or Forget It) that the player break it. A refusal turns the two to
+ * Hate and returns 0, which drops the proposal; else returns 1.
  */
-int far FUN_6593A(void)
+int far Ask_Break_Alliance_With_Enemy(void)
 {
-    int i;
-    int t;
-    int r;
-    int best;
+    int wizard;
+    int enemy;
+    int reply;
+    int last_enemy;
 
-    best = 0;
-    for (i = 1; i < num_players; i++) {
-        if (i != diplomacy_wizard && wizard_records[diplomacy_wizard].treaty[i] >= 3 && wizard_records[0].treaty[i] == 2) best = i;
+    last_enemy = 0;
+    for (wizard = 1; wizard < num_players; wizard++) {
+        if (wizard != diplomacy_wizard && wizard_records[diplomacy_wizard].treaty[wizard] >= 3 && wizard_records[0].treaty[wizard] == 2) last_enemy = wizard;
     }
-    t = best;
-    if (t == 0) return 1;
+    enemy = last_enemy; /* a copy the bytes need */
+    if (enemy == 0) return 1;
     cur_message = 0x2F;
-    wizard_records[0].break_alliance_target[diplomacy_wizard] = t;
+    wizard_records[0].break_alliance_target[diplomacy_wizard] = enemy;
     message_variant = -1;
-    r = Get_Proposal_Reply();
-    if (r != 0) {
-        i = Roll_Die(6) + 6;
-        wizard_records[0].relations[diplomacy_wizard] -= i;
+    reply = Get_Proposal_Reply();
+    if (reply != 0) {
+        /* wizard, reused, holds a loss of 7..12, which is moot: the mood then goes to -100 (Hate) both ways */
+        wizard = Roll_Die(6) + 6;
+        wizard_records[0].relations[diplomacy_wizard] -= wizard;
         if (wizard_records[0].relations[diplomacy_wizard] < -100) wizard_records[0].relations[diplomacy_wizard] = -100;
         wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard] = -100;
         return 0;
-    } else {
-        Break_Treaty(0, t);
+    } else { /* the else, though the branch above returns: the bytes need its jump */
+        Break_Treaty(0, enemy);
     }
     return 1;
 }

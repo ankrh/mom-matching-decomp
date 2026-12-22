@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2033 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2034 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -77,7 +77,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S616D0.C`](#s616d0c): 7 routines, 7 named
 - [`S61F20.C`](#s61f20c): 14 routines, 10 named
 - [`S63790.C`](#s63790c): 19 routines, 13 named
-- [`S65490.C`](#s65490c): 18 routines, 14 named
+- [`S65490.C`](#s65490c): 18 routines, 15 named
 - [`S67690.C`](#s67690c): 5 routines, 3 named
 - [`S687F0.C`](#s687f0c): 9 routines, 8 named
 - [`S695A0.C`](#s695a0c): 6 routines, 5 named
@@ -5334,8 +5334,8 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   WIZARDS.EXE 0x6551B  
   Calls [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6593a"></a>**`FUN_6593A`**: Picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if Get_Proposal_Reply succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0  
-  `int far FUN_6593A(void)`  
+- <a id="ask_break_alliance_with_enemy"></a>**`Ask_Break_Alliance_With_Enemy`**: Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with, it asks (message 47, Agree or Forget It) that the player break it.  
+  `int far Ask_Break_Alliance_With_Enemy(void)`  
   WIZARDS.EXE 0x6593A  
   Calls [`Break_Treaty`](#break_treaty), [`Get_Proposal_Reply`](#get_proposal_reply), [`Roll_Die`](#roll_die).  
   Called by [`FUN_67690`](#fun_67690).
@@ -5390,7 +5390,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities).
+  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities).
 - <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
   `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
@@ -5416,7 +5416,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
 - <a id="fun_67690"></a>**`FUN_67690`**: Runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to Get_Proposal_Reply and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.  
   `int far FUN_67690(void)`  
   WIZARDS.EXE 0x67690  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_63B23`](#fun_63b23) and 18 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Apply_Palette`](#apply_palette), [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`Break_Treaty`](#break_treaty), [`Choose_Diplomacy_Opening`](#choose_diplomacy_opening), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Clear_Controls`](#clear_controls), [`Declare_War`](#declare_war), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound) and 18 more.  
   Called by [`FUN_690DF`](#fun_690df).
 - <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_  
   `int far FUN_67A20(void)`  
@@ -5427,7 +5427,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `int far Get_Proposal_Reply(void)`  
   WIZARDS.EXE 0x67DB6  
   Calls [`Add_Click_Area`](#add_click_area), [`Append_Incentive_Text`](#append_incentive_text), [`Build_Diplomacy_Message`](#build_diplomacy_message), [`Clear_Controls`](#clear_controls), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Screen`](#draw_diplomacy_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Mark_Time`](#mark_time), [`Roll_Die`](#roll_die), [`Run_List_Menu`](#run_list_menu) and 9 more.  
-  Called by [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690).
+  Called by [`Ask_Break_Alliance_With_Enemy`](#ask_break_alliance_with_enemy), [`FUN_67690`](#fun_67690).
 - <a id="draw_diplomacy_proposal_screen"></a>**`Draw_Diplomacy_Proposal_Screen`**: Redraws the diplomacy screen under a wizard's proposal: the portrait, its frame, the Relations images and the proposal in message_text at (38, 140), closer spaced if over 39 pixels tall.  
   `void far Draw_Diplomacy_Proposal_Screen(void)`  
   WIZARDS.EXE 0x6823F  

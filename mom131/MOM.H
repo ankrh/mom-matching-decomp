@@ -906,7 +906,7 @@ extern int personality_relation_bonus[];
 extern int g_4C44;
 void far Choose_Diplomacy_Opening(void);
 void far Update_Relations(void);
-int far FUN_6593A(void);
+int far Ask_Break_Alliance_With_Enemy(void);
 int far Roll_Proposal_Acceptance(int, int);
 int far Lowest_Diplomacy_Interest(void);
 void far Clamp_Treaty_Interest(void);

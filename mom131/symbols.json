@@ -1096,7 +1096,7 @@
   "Fortress_Landmass_Unit_Costs": {"WIZARDS.EXE": "0x650B2"},
   "Choose_Diplomacy_Opening": {"WIZARDS.EXE": "0x65490"},
   "Update_Relations": {"WIZARDS.EXE": "0x6551B"},
-  "FUN_6593A": {"WIZARDS.EXE": "0x6593A"},
+  "Ask_Break_Alliance_With_Enemy": {"WIZARDS.EXE": "0x6593A"},
   "Roll_Proposal_Acceptance": {"WIZARDS.EXE": "0x65A1E"},
   "Lowest_Diplomacy_Interest": {"WIZARDS.EXE": "0x65BFA"},
   "Clamp_Treaty_Interest": {"WIZARDS.EXE": "0x65C47"},

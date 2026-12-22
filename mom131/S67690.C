@@ -70,7 +70,7 @@ int far FUN_67690(void)
         switch (diplomacy_mode) {
         case 2:
             if (input == -1 || input == field) {
-                ok = FUN_6593A();
+                ok = Ask_Break_Alliance_With_Enemy();
                 if (ok) {
                     cur_message = proposal_message;
                     message_variant = -1;
