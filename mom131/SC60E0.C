@@ -5,13 +5,7 @@
    *            the animation counters city_view_frame/2/4, frames it with four lines and raises new_building_percent.
    * FUN_C6462: marks runs of cells -5 in fixed rows/columns of the grid city_view_grid beside occupied
    *            cells, joins marked crossing points road_columns[]/road_rows[], fills junctions with two or
-   *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, FUN_C73C3, FUN_152D2).
-   * FUN_C73C3: for each cell of fixed rows/columns of the 23-wide grid city_view_grid that holds -2,
-   *            zeroes a pattern at a fixed spot in picture pic (FUN_C7D85/C7E2A/C7ECF).
-   * FUN_C7D85: zeroes a fixed 12-row pattern of bytes in picture pic's data (past its 0x12-byte
-   *            header), starting at x * stride + y, the stride being Far_Peek_Word(pic, 2).
-   * FUN_C7E2A: as FUN_C7D85, but a 10-row pattern (6 three-byte rows in the middle, not 8).
-   * FUN_C7ECF: zeroes a fixed 10-row diamond-like pattern (rows of 1,2,3,4,5,5,4,3,2,1 bytes) in picture pic's data, starting at x * stride + y + 0x17.
+   *            more marked neighbours, then redraws (FUN_13D2C/13BBB/13D92, Erase_Unused_City_Roads, FUN_152D2).
    * FUN_C8021: draws the grid city_view_grid of player's record of city_list at (x, y): random scenery for
    *            cells 2/-3/-4, building pictures for 3..0x22 and specials 0x64..0x6A (except extra),
    *            adding hit boxes via Add_City_View_Areas, plus a fixed record in city_view_areas if f_42 is 1.
@@ -413,334 +407,351 @@ void far FUN_C6462(int x0, int y0)
     FUN_13BBB(city_ground_picture, city_view_buf);
     ((void (far *)(int, int))FUN_13D92)(g_CA80, 0);
     FUN_13BBB(g_CA80, work_picture_buf);
-    FUN_C73C3(city_view_buf);
+    Erase_Unused_City_Roads(city_view_buf);
     FUN_152D2(x0 + 1, y0 + 0x11, city_view_buf);
 }
-void far FUN_C73C3(int pic)
+/* Erases the roads the city does not use (grid cells still -2) from bitmap, the city ground
+   frame, which shows every road: their pixels become transparent, so the backdrop shows. */
+void far Erase_Unused_City_Roads(int bitmap)
 {
-    int i;
-    int j;
+    int col;
+    int row;
 
-    for (i = 0; i < 4; i++) {
-        if (city_view_grid[0][i] == -2) {
-            FUN_C7D85(i * 10 + 29, 4, pic);
+    /* The road along grid row 0; the crossings take the short piece, and a second one three
+       rows up where the cell on either side is erased too. */
+    for (col = 0; col < 4; col++) {
+        if (city_view_grid[0][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 29, 4, bitmap);
         }
     }
     if (city_view_grid[0][4] == -2) {
-        FUN_C7E2A(0x45, 4, pic);
+        Erase_Crossing_Road_Piece(0x45, 4, bitmap);
         if (city_view_grid[0][3] == -2 || city_view_grid[0][5] == -2) {
-            FUN_C7E2A(0x48, 1, pic);
+            Erase_Crossing_Road_Piece(0x48, 1, bitmap);
         }
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[0][i] == -2) {
-            FUN_C7D85(i * 10 + 27, 4, pic);
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[0][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 27, 4, bitmap);
         }
     }
     if (city_view_grid[0][9] == -2) {
-        FUN_C7E2A(0x75, 4, pic);
+        Erase_Crossing_Road_Piece(0x75, 4, bitmap);
         if (city_view_grid[0][8] == -2 || city_view_grid[0][10] == -2) {
-            FUN_C7E2A(0x78, 1, pic);
+            Erase_Crossing_Road_Piece(0x78, 1, bitmap);
         }
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[0][i] == -2) {
-            FUN_C7D85(i * 10 + 25, 4, pic);
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[0][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 25, 4, bitmap);
         }
     }
     if (city_view_grid[0][13] == -2) {
-        FUN_C7E2A(0x9A, 4, pic);
+        Erase_Crossing_Road_Piece(0x9A, 4, bitmap);
         if (city_view_grid[0][12] == -2 || city_view_grid[0][14] == -2) {
-            FUN_C7E2A(0x9D, 1, pic);
+            Erase_Crossing_Road_Piece(0x9D, 1, bitmap);
         }
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[0][i] == -2) {
-            FUN_C7D85(i * 10 + 22, 4, pic);
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[0][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 22, 4, bitmap);
         }
     }
 
-    for (i = 1; i < 4; i++) {
-        if (city_view_grid[5][i] == -2) {
-            FUN_C7D85(i * 10 + 6, 0x1B, pic);
+    /* The road along grid row 5. */
+    for (col = 1; col < 4; col++) {
+        if (city_view_grid[5][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 6, 0x1B, bitmap);
         }
     }
     if (city_view_grid[5][4] == -2) {
-        FUN_C7E2A(0x2E, 0x1B, pic);
+        Erase_Crossing_Road_Piece(0x2E, 0x1B, bitmap);
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[5][i] == -2) {
-            FUN_C7D85(i * 10 + 4, 0x1B, pic);
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[5][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 4, 0x1B, bitmap);
         }
     }
     if (city_view_grid[5][9] == -2) {
-        FUN_C7E2A(0x5E, 0x1B, pic);
+        Erase_Crossing_Road_Piece(0x5E, 0x1B, bitmap);
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[5][i] == -2) {
-            FUN_C7D85(i * 10 + 2, 0x1B, pic);
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[5][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 + 2, 0x1B, bitmap);
         }
     }
     if (city_view_grid[5][13] == -2) {
-        FUN_C7E2A(0x83, 0x1B, pic);
+        Erase_Crossing_Road_Piece(0x83, 0x1B, bitmap);
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[5][i] == -2) {
-            FUN_C7D85(i * 10, 0x1B, pic);
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[5][col] == -2) {
+            Erase_Row_Road_Piece(col * 10, 0x1B, bitmap);
         }
     }
     if (city_view_grid[5][18] == -2) {
-        FUN_C7E2A(0xB4, 0x1B, pic);
+        Erase_Crossing_Road_Piece(0xB4, 0x1B, bitmap);
     }
     if (city_view_grid[5][19] == -2) {
-        FUN_C7D85(0xBC, 0x1B, pic);
+        Erase_Row_Road_Piece(0xBC, 0x1B, bitmap);
     }
 
-    for (i = 3; i < 4; i++) {
-        if (city_view_grid[9][i] == -2) {
-            FUN_C7D85(i * 10 - 12, 0x2D, pic);
+    /* The road along grid row 9. */
+    for (col = 3; col < 4; col++) {
+        if (city_view_grid[9][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 12, 0x2D, bitmap);
         }
     }
     if (city_view_grid[9][4] == -2) {
-        FUN_C7E2A(0x1C, 0x2D, pic);
+        Erase_Crossing_Road_Piece(0x1C, 0x2D, bitmap);
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[9][i] == -2) {
-            FUN_C7D85(i * 10 - 14, 0x2D, pic);
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[9][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 14, 0x2D, bitmap);
         }
     }
     if (city_view_grid[9][9] == -2) {
-        FUN_C7E2A(0x4C, 0x2D, pic);
+        Erase_Crossing_Road_Piece(0x4C, 0x2D, bitmap);
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[9][i] == -2) {
-            FUN_C7D85(i * 10 - 16, 0x2D, pic);
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[9][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 16, 0x2D, bitmap);
         }
     }
     if (city_view_grid[9][13] == -2) {
-        FUN_C7E2A(0x71, 0x2D, pic);
+        Erase_Crossing_Road_Piece(0x71, 0x2D, bitmap);
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[9][i] == -2) {
-            FUN_C7D85(i * 10 - 19, 0x2D, pic);
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[9][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 19, 0x2D, bitmap);
         }
     }
     if (city_view_grid[9][18] == -2) {
-        FUN_C7E2A(0xA1, 0x2D, pic);
+        Erase_Crossing_Road_Piece(0xA1, 0x2D, bitmap);
     }
-    for (i = 19; i < 22; i++) {
-        if (city_view_grid[9][i] == -2) {
-            FUN_C7D85(i * 10 - 21, 0x2D, pic);
+    for (col = 19; col < 22; col++) {
+        if (city_view_grid[9][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 21, 0x2D, bitmap);
         }
     }
 
+    /* The road along grid row 14, the bottom one. */
     if (city_view_grid[14][4] == -2) {
-        FUN_C7E2A(5, 0x44, pic);
-        FUN_C7E2A(0, 0x44, pic);
-        FUN_C7E2A(2, 0x47, pic);
+        Erase_Crossing_Road_Piece(5, 0x44, bitmap);
+        Erase_Crossing_Road_Piece(0, 0x44, bitmap);
+        Erase_Crossing_Road_Piece(2, 0x47, bitmap);
     }
-    for (i = 5; i < 9; i++) {
-        if (city_view_grid[14][i] == -2) {
-            FUN_C7D85(i * 10 - 37, 0x44, pic);
+    for (col = 5; col < 9; col++) {
+        if (city_view_grid[14][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 37, 0x44, bitmap);
         }
     }
     if (city_view_grid[14][9] == -2) {
-        FUN_C7E2A(0x35, 0x44, pic);
+        Erase_Crossing_Road_Piece(0x35, 0x44, bitmap);
         if (city_view_grid[14][8] == -2 || city_view_grid[14][10] == -2) {
-            FUN_C7E2A(0x34, 0x47, pic);
+            Erase_Crossing_Road_Piece(0x34, 0x47, bitmap);
         }
     }
-    for (i = 10; i < 13; i++) {
-        if (city_view_grid[14][i] == -2) {
-            FUN_C7D85(i * 10 - 39, 0x44, pic);
+    for (col = 10; col < 13; col++) {
+        if (city_view_grid[14][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 39, 0x44, bitmap);
         }
     }
     if (city_view_grid[14][13] == -2) {
-        FUN_C7E2A(0x5B, 0x44, pic);
+        Erase_Crossing_Road_Piece(0x5B, 0x44, bitmap);
         if (city_view_grid[14][12] == -2 || city_view_grid[14][14] == -2) {
-            FUN_C7E2A(0x59, 0x47, pic);
+            Erase_Crossing_Road_Piece(0x59, 0x47, bitmap);
         }
     }
-    for (i = 14; i < 18; i++) {
-        if (city_view_grid[14][i] == -2) {
-            FUN_C7D85(i * 10 - 41, 0x44, pic);
+    for (col = 14; col < 18; col++) {
+        if (city_view_grid[14][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 41, 0x44, bitmap);
         }
     }
     if (city_view_grid[14][18] == -2) {
-        FUN_C7E2A(0x8B, 0x44, pic);
+        Erase_Crossing_Road_Piece(0x8B, 0x44, bitmap);
         if (city_view_grid[14][17] == -2 || city_view_grid[14][19] == -2) {
-            FUN_C7E2A(0x89, 0x47, pic);
+            Erase_Crossing_Road_Piece(0x89, 0x47, bitmap);
         }
     }
-    for (i = 19; i < 23; i++) {
-        if (city_view_grid[14][i] == -2) {
-            FUN_C7D85(i * 10 - 44, 0x44, pic);
+    for (col = 19; col < 23; col++) {
+        if (city_view_grid[14][col] == -2) {
+            Erase_Row_Road_Piece(col * 10 - 44, 0x44, bitmap);
         }
     }
 
-    for (j = 1; j < 5; j++) {
-        if (city_view_grid[j][4] == -2) {
-            FUN_C7ECF(0x46 - j * 5, j * 5 - 1, pic);
+    /* The roads down grid columns 4, 9, 13 and 18, between the row roads: each grid row lies
+       5 pixels lower and 5 further left. */
+    for (row = 1; row < 5; row++) {
+        if (city_view_grid[row][4] == -2) {
+            Erase_Column_Road_Piece(0x46 - row * 5, row * 5 - 1, bitmap);
         }
     }
-    for (j = 6; j < 9; j++) {
-        if (city_view_grid[j][4] == -2) {
-            FUN_C7ECF(0x48 - j * 5, j * 5 - 3, pic);
+    for (row = 6; row < 9; row++) {
+        if (city_view_grid[row][4] == -2) {
+            Erase_Column_Road_Piece(0x48 - row * 5, row * 5 - 3, bitmap);
         }
     }
-    for (j = 10; j < 14; j++) {
-        if (city_view_grid[j][4] == -2) {
-            FUN_C7ECF(0x4A - j * 5, j * 5 - 5, pic);
+    for (row = 10; row < 14; row++) {
+        if (city_view_grid[row][4] == -2) {
+            Erase_Column_Road_Piece(0x4A - row * 5, row * 5 - 5, bitmap);
         }
     }
-    for (j = 1; j < 5; j++) {
-        if (city_view_grid[j][9] == -2) {
-            FUN_C7ECF(0x76 - j * 5, j * 5 - 1, pic);
+    for (row = 1; row < 5; row++) {
+        if (city_view_grid[row][9] == -2) {
+            Erase_Column_Road_Piece(0x76 - row * 5, row * 5 - 1, bitmap);
         }
     }
-    for (j = 6; j < 9; j++) {
-        if (city_view_grid[j][9] == -2) {
-            FUN_C7ECF(0x78 - j * 5, j * 5 - 3, pic);
+    for (row = 6; row < 9; row++) {
+        if (city_view_grid[row][9] == -2) {
+            Erase_Column_Road_Piece(0x78 - row * 5, row * 5 - 3, bitmap);
         }
     }
-    for (j = 10; j < 14; j++) {
-        if (city_view_grid[j][9] == -2) {
-            FUN_C7ECF(0x7A - j * 5, j * 5 - 5, pic);
+    for (row = 10; row < 14; row++) {
+        if (city_view_grid[row][9] == -2) {
+            Erase_Column_Road_Piece(0x7A - row * 5, row * 5 - 5, bitmap);
         }
     }
-    for (j = 1; j < 5; j++) {
-        if (city_view_grid[j][13] == -2) {
-            FUN_C7ECF(0x9C - j * 5, j * 5 - 1, pic);
+    for (row = 1; row < 5; row++) {
+        if (city_view_grid[row][13] == -2) {
+            Erase_Column_Road_Piece(0x9C - row * 5, row * 5 - 1, bitmap);
         }
     }
-    for (j = 6; j < 9; j++) {
-        if (city_view_grid[j][13] == -2) {
-            FUN_C7ECF(0x9E - j * 5, j * 5 - 3, pic);
+    for (row = 6; row < 9; row++) {
+        if (city_view_grid[row][13] == -2) {
+            Erase_Column_Road_Piece(0x9E - row * 5, row * 5 - 3, bitmap);
         }
     }
-    for (j = 10; j < 14; j++) {
-        if (city_view_grid[j][13] == -2) {
-            FUN_C7ECF(0xA0 - j * 5, j * 5 - 5, pic);
+    for (row = 10; row < 14; row++) {
+        if (city_view_grid[row][13] == -2) {
+            Erase_Column_Road_Piece(0xA0 - row * 5, row * 5 - 5, bitmap);
         }
     }
-    for (j = 2; j < 5; j++) {
-        if (city_view_grid[j][18] == -2) {
-            FUN_C7ECF(0xCC - j * 5, j * 5 - 1, pic);
+    for (row = 2; row < 5; row++) {
+        if (city_view_grid[row][18] == -2) {
+            Erase_Column_Road_Piece(0xCC - row * 5, row * 5 - 1, bitmap);
         }
     }
-    for (j = 6; j < 9; j++) {
-        if (city_view_grid[j][18] == -2) {
-            FUN_C7ECF(0xCE - j * 5, j * 5 - 3, pic);
+    for (row = 6; row < 9; row++) {
+        if (city_view_grid[row][18] == -2) {
+            Erase_Column_Road_Piece(0xCE - row * 5, row * 5 - 3, bitmap);
         }
     }
-    for (j = 10; j < 14; j++) {
-        if (city_view_grid[j][18] == -2) {
-            FUN_C7ECF(0xD0 - j * 5, j * 5 - 5, pic);
+    for (row = 10; row < 14; row++) {
+        if (city_view_grid[row][18] == -2) {
+            Erase_Column_Road_Piece(0xD0 - row * 5, row * 5 - 5, bitmap);
         }
     }
 }
-void far FUN_C7D85(int x, int y, int pic)
+/* Erases from bitmap one grid cell's piece of a road running along a grid row: a band 3 pixels
+   high and 12 columns wide, slanting at its ends, from column x, row y. The pixels are stored
+   column by column after the 16-byte header, so adding height moves one column right. */
+void far Erase_Row_Road_Piece(int x, int y, int bitmap)
 {
-    int width;
+    int height;
     int i;
-    char far *p;
+    unsigned char far *pixels;
     int pos;
 
-    width = Far_Peek_Word(pic, 2);
-    p = (char far *)Segment_To_Far_Pointer(pic);
-    pos = width * x + y + 0x12;
-    p[pos] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width - 1;
+    height = Far_Peek_Word(bitmap, 2);
+    pixels = (unsigned char far *)Segment_To_Far_Pointer(bitmap);
+    pos = height * x + y + 0x12;   /* 16-byte header, then row y + 2 of column x */
+    pixels[pos] = 0;
+    pos += height - 1;             /* next column, a row up */
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height - 1;
     for (i = 0; i < 8; i++) {
-        p[pos] = 0;
-        p[pos + 1] = 0;
-        p[pos + 2] = 0;
-        pos += width;
+        pixels[pos] = 0;
+        pixels[pos + 1] = 0;
+        pixels[pos + 2] = 0;
+        pos += height;
     }
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width;
-    p[pos] = 0;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height;
+    pixels[pos] = 0;
 }
 
-void far FUN_C7E2A(int x, int y, int pic)
+/* As Erase_Row_Road_Piece, but a band 10 columns wide: the narrower cell where a row road meets a road
+   running down a grid column. */
+void far Erase_Crossing_Road_Piece(int x, int y, int bitmap)
 {
-    int width;
+    int height;
     int i;
-    char far *p;
+    unsigned char far *pixels;
     int pos;
 
-    width = Far_Peek_Word(pic, 2);
-    p = (char far *)Segment_To_Far_Pointer(pic);
-    pos = width * x + y + 0x12;
-    p[pos] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width - 1;
+    height = Far_Peek_Word(bitmap, 2);
+    pixels = (unsigned char far *)Segment_To_Far_Pointer(bitmap);
+    pos = height * x + y + 0x12;   /* 16-byte header, then row y + 2 of column x */
+    pixels[pos] = 0;
+    pos += height - 1;             /* next column, a row up */
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height - 1;
     for (i = 0; i < 6; i++) {
-        p[pos] = 0;
-        p[pos + 1] = 0;
-        p[pos + 2] = 0;
-        pos += width;
+        pixels[pos] = 0;
+        pixels[pos + 1] = 0;
+        pixels[pos + 2] = 0;
+        pos += height;
     }
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width;
-    p[pos] = 0;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height;
+    pixels[pos] = 0;
 }
 
-void far FUN_C7ECF(int x, int y, int pic)
+/* Erases from bitmap one grid cell's piece of a road running down a grid column, which slants
+   down to the left on screen: 10 columns from column x, filling rows y + 3 to y + 7 as a
+   diagonal band (columns of 1, 2, 3, 4, 5, 5, 4, 3, 2 and 1 pixels). */
+void far Erase_Column_Road_Piece(int x, int y, int bitmap)
 {
-    int width;
-    char far *p;
+    int height;
+    unsigned char far *pixels;
     int pos;
 
-    width = Far_Peek_Word(pic, 2);
-    p = (char far *)Segment_To_Far_Pointer(pic);
-    pos = width * x + y + 0x17;
-    p[pos] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    p[pos + 3] = 0;
-    pos += width - 1;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    p[pos + 3] = 0;
-    p[pos + 4] = 0;
-    pos += width;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    p[pos + 3] = 0;
-    p[pos + 4] = 0;
-    pos += width;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    p[pos + 3] = 0;
-    pos += width;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    p[pos + 2] = 0;
-    pos += width;
-    p[pos] = 0;
-    p[pos + 1] = 0;
-    pos += width;
-    p[pos] = 0;
+    height = Far_Peek_Word(bitmap, 2);
+    pixels = (unsigned char far *)Segment_To_Far_Pointer(bitmap);
+    pos = height * x + y + 0x17;   /* 16-byte header, then row y + 7 of column x */
+    pixels[pos] = 0;
+    pos += height - 1;             /* next column, a row up */
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height - 1;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pos += height - 1;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pixels[pos + 3] = 0;
+    pos += height - 1;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pixels[pos + 3] = 0;
+    pixels[pos + 4] = 0;
+    pos += height;                 /* next column, same rows */
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pixels[pos + 3] = 0;
+    pixels[pos + 4] = 0;
+    pos += height;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pixels[pos + 3] = 0;
+    pos += height;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pixels[pos + 2] = 0;
+    pos += height;
+    pixels[pos] = 0;
+    pixels[pos + 1] = 0;
+    pos += height;
+    pixels[pos] = 0;
 }
 
 void far FUN_C8021(int player, int x, int y, int extra)
