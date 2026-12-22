@@ -356,7 +356,7 @@ void far FUN_42F20(void)
                 cur_screen = 7;
                 break;
             case 1:
-                if (FUN_77BA1() == 1) {
+                if (Selected_Units_Create_Outpost() == 1) {
                     FUN_485E0(human_player);
                     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);

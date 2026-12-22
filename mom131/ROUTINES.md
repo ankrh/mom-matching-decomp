@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2069 of 2221 routines are named, 2200 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2073 of 2221 routines are named, 2200 described.
 
 ## Files
 
@@ -92,7 +92,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S73940.C`](#s73940c): 8 routines, 8 named
 - [`S744A0.C`](#s744a0c): 22 routines, 20 named
 - [`S767A0.C`](#s767a0c): 7 routines, 7 named
-- [`S77930.C`](#s77930c): 13 routines, 9 named
+- [`S77930.C`](#s77930c): 13 routines, 13 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 3 named
 - [`S799B0.C`](#s799b0c): 14 routines, 13 named
@@ -3947,7 +3947,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_62BF2`](#fun_62bf2), [`FUN_73718`](#fun_73718) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Attack_Lair`](#attack_lair), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_62BF2`](#fun_62bf2) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
@@ -4092,7 +4092,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
 - <a id="list_selected_group_units"></a>**`List_Selected_Group_Units`**: Lists the unit_list index of each selected unit of the group in units[] and stores how many in *count.  
   `void far List_Selected_Group_Units(int *count, int *units)`  
   WIZARDS.EXE 0x47441  
-  Called by [`FUN_77BA1`](#fun_77ba1), [`Meld_Selected_Units`](#meld_selected_units), [`Select_Group_At_Square`](#select_group_at_square), [`Update_Special_Action`](#update_special_action).
+  Called by [`Meld_Selected_Units`](#meld_selected_units), [`Select_Group_At_Square`](#select_group_at_square), [`Selected_Units_Create_Outpost`](#selected_units_create_outpost), [`Update_Special_Action`](#update_special_action).
 - <a id="list_group_units_to_move"></a>**`List_Group_Units_To_Move`**: Lists in units[] the group's units that move when it is sent off, and stores how many in num_units: the selected ones not under a go to order; but if any of them is a transport, those transports, and, off a city, the units they carry (heroes ride free) and those that fly or swim along, or, when none needs carrying, every non-transport without a go to order, selected or not.  
   `void far List_Group_Units_To_Move(int *num_units, int *units)`  
   WIZARDS.EXE 0x4747F  
@@ -5000,7 +5000,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
   `int far Found_Outpost(int x, int y, int plane, int race, int owner, int settlers)`  
   WIZARDS.EXE 0x5B320  
   Calls [`Add_City`](#add_city), [`Build_Road`](#build_road), [`City_Site_Problem`](#city_site_problem), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_Set_Bit`](#far_set_bit), [`FUN_BFDD7`](#fun_bfdd7), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Name_New_Outpost`](#name_new_outpost), [`Pick_City_Name`](#pick_city_name), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound) and 6 more.  
-  Called by [`FUN_77BCA`](#fun_77bca).
+  Called by [`Group_Create_Outpost`](#group_create_outpost).
 - <a id="run_outpost_screen"></a>**`Run_Outpost_Screen`**: Runs the outpost screen of cur_city: turning off the human player's city spells, and unless just_founded, selecting its units or viewing one; the callers' zoom origin zoom_x, zoom_y goes unused.  
   `void far Run_Outpost_Screen(int just_founded, int zoom_x, int zoom_y)`  
   WIZARDS.EXE 0x5B593  
@@ -6056,36 +6056,36 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 
 ## S77930.C
 
-- <a id="fun_77930"></a>**`FUN_77930`**: Processes units belonging to an owner according to their f_0B, preserving map coordinates and plane.  
-  `int far FUN_77930(int owner)`  
+- <a id="carry_out_unit_orders"></a>**`Carry_Out_Unit_Orders`**: In the AI turn, carries out the standing orders of owner's units (a computer player or the neutral player): meld, Create Outpost, build road, go to and move, and the AI's wait; the map view and plane are kept.  
+  `int far Carry_Out_Unit_Orders(int owner)`  
   WIZARDS.EXE 0x77930  
-  Calls [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_77ADB`](#fun_77adb), [`Start_Road_Building`](#start_road_building).  
+  Calls [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Start_Road_Building`](#start_road_building).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="carry_out_meld_order"></a>**`Carry_Out_Meld_Order`**: Order 9, meld: unless the unit's turn is over, has its owner's units on its square meld one of them with the node there, and clears their orders.  
   `int far Carry_Out_Meld_Order(int unit)`  
   WIZARDS.EXE 0x77A15  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Meld_Spirit_Of_Group`](#meld_spirit_of_group).  
-  Called by [`FUN_77930`](#fun_77930).
-- <a id="fun_77adb"></a>**`FUN_77ADB`**: Lists units on the given unit's square and plane with the same owner, checks them with FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.  
-  `int far FUN_77ADB(int unit)`  
+  Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
+- <a id="carry_out_create_outpost_order"></a>**`Carry_Out_Create_Outpost_Order`**: Order 10, Create Outpost: unless the unit's turn is over, has its owner's units on its square found an outpost with their first Settlers (Group_Create_Outpost), and clears their orders, founded or not.  
+  `int far Carry_Out_Create_Outpost_Order(int unit)`  
   WIZARDS.EXE 0x77ADB  
-  Calls [`FUN_77BCA`](#fun_77bca), [`List_Owner_Units_At`](#list_owner_units_at).  
-  Called by [`FUN_77930`](#fun_77930).
-- <a id="fun_77ba1"></a>**`FUN_77BA1`**: Lists the selected units and returns the result of checking them with FUN_77BCA.  
-  `int far FUN_77BA1(void)`  
+  Calls [`Group_Create_Outpost`](#group_create_outpost), [`List_Owner_Units_At`](#list_owner_units_at).  
+  Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
+- <a id="selected_units_create_outpost"></a>**`Selected_Units_Create_Outpost`**: The Build button: has the selected units found an outpost with their first Settlers (Group_Create_Outpost).  
+  `int far Selected_Units_Create_Outpost(void)`  
   WIZARDS.EXE 0x77BA1  
-  Calls [`FUN_77BCA`](#fun_77bca), [`List_Selected_Group_Units`](#list_selected_group_units).  
+  Calls [`Group_Create_Outpost`](#group_create_outpost), [`List_Selected_Group_Units`](#list_selected_group_units).  
   Called by [`FUN_42F20`](#fun_42f20).
-- <a id="fun_77bca"></a>**`FUN_77BCA`**: Finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with Found_Outpost.  
-  `int far FUN_77BCA(int count, int *units)`  
+- <a id="group_create_outpost"></a>**`Group_Create_Outpost`**: Has the first of the count units listed in units that can Create Outpost and is not undead found an outpost of its race on its square.  
+  `int far Group_Create_Outpost(int count, int *units)`  
   WIZARDS.EXE 0x77BCA  
   Calls [`Found_Outpost`](#found_outpost).  
-  Called by [`FUN_77ADB`](#fun_77adb), [`FUN_77BA1`](#fun_77ba1).
+  Called by [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Selected_Units_Create_Outpost`](#selected_units_create_outpost).
 - <a id="continue_unit_move"></a>**`Continue_Unit_Move`**: Orders 3 and 16, go to and move, for a computer player's or the neutral units: unless its turn is over, moves the unit and its owner's others ordered with it on toward dest_x, dest_y.  
   `int far Continue_Unit_Move(int unit)`  
   WIZARDS.EXE 0x77CDA  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Continue_Group_Move`](#continue_group_move), [`Reset_Screen_Space`](#reset_screen_space).  
-  Called by [`FUN_77930`](#fun_77930).
+  Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
 - <a id="find_land_square_near"></a>**`Find_Land_Square_Near`**: Searches the 3x3 squares round (x, y) of plane, row by row, for one without a lair or owner's city that Land_Square_Room gives room on.  
   `int far Find_Land_Square_Near(int x, int y, int plane, int owner, int *found_x, int *found_y)`  
   WIZARDS.EXE 0x77DBA  
@@ -6109,12 +6109,12 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Count_Down_AI_Wait(int unit)`  
   WIZARDS.EXE 0x782C4  
   Calls [`List_Owner_Units_At`](#list_owner_units_at).  
-  Called by [`FUN_77930`](#fun_77930).
+  Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
 - <a id="start_road_building"></a>**`Start_Road_Building`**: Order 2, build road (set by AI_Order_Build_Road): unless its turn is over, sets the unit and its owner's others on its square with that order building a road to dest_x, dest_y (order 3), the first path square's turns divided by their total Construction (Endurance adds 1).  
   `int far Start_Road_Building(int unit)`  
   WIZARDS.EXE 0x783B3  
   Calls [`Find_Road_Building_Path`](#find_road_building_path), [`List_Owner_Units_At`](#list_owner_units_at), [`Road_Building_Turns`](#road_building_turns), [`Unit_Has_Endurance`](#unit_has_endurance).  
-  Called by [`FUN_77930`](#fun_77930).
+  Called by [`Carry_Out_Unit_Orders`](#carry_out_unit_orders).
 - <a id="group_can_change_planes_at"></a>**`Group_Can_Change_Planes_At`**: Returns 1 if the group on square (x, y) of plane may stand on the same square of the other plane, as through a tower or Astral Gate, else 0: not under Planar Seal, with room for it there among its own units, no lair or its owner's city, and on water Wind Walking in the group or a unit there, or every unit able to fly or cross water; on land a ship must fly.  
   `int far Group_Can_Change_Planes_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x785E8  

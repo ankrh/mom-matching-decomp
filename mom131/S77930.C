@@ -1,15 +1,14 @@
 #include "MOM.H"
-/*
- * Processes units belonging to an owner according to their f_0B, preserving map coordinates and
- * plane.
- */
-int far FUN_77930(int owner)
+/* In the AI turn, carries out the standing orders of owner's units (a computer player or the
+   neutral player): meld, Create Outpost, build road, go to and move, and the AI's wait; the map
+   view and plane are kept. Returns 0 if Time Stop leaves owner out, else falls off the end. */
+int far Carry_Out_Unit_Orders(int owner)
 {
-    int x, y, plane;
+    int view_x, view_y, plane;
     int i;
 
-    x = map_view_x;
-    y = map_view_y;
+    view_x = map_view_x;
+    view_y = map_view_y;
     plane = map_plane;
     if (time_stop_player > 0 && owner + 1 != time_stop_player)
         return 0;
@@ -18,7 +17,8 @@ int far FUN_77930(int owner)
             switch (unit_list[i].order) {
             case 9: Carry_Out_Meld_Order(i); break;
             case 8: break;
-            case 10: FUN_77ADB(i); break;
+            case 10: Carry_Out_Create_Outpost_Order(i); break;
+            /* orders 2 and 3 jump to order 16's call: the cases' code is in this order in the bytes */
             case 2: Start_Road_Building(i); goto action;
             case 3: goto action;
             case 11: Count_Down_AI_Wait(i); break;
@@ -26,8 +26,8 @@ int far FUN_77930(int owner)
             }
         }
     }
-    map_view_x = x;
-    map_view_y = y;
+    map_view_x = view_x;
+    map_view_y = view_y;
     map_view_target_x = map_view_x;
     map_view_target_y = map_view_y;
     map_plane = plane;
@@ -57,11 +57,10 @@ int far Carry_Out_Meld_Order(int unit)
         unit_list[units[i]].order = 0;
 }
 
-/*
- * Lists units on the given unit's square and plane with the same owner, checks them with
- * FUN_77BCA, and clears their f_0B; returns 0 if the given unit's f_07 is 1.
- */
-int far FUN_77ADB(int unit)
+/* Order 10, Create Outpost: unless the unit's turn is over, has its owner's units on its square
+   found an outpost with their first Settlers (Group_Create_Outpost), and clears their orders, founded or not.
+   Falls off the end; no caller uses it. */
+int far Carry_Out_Create_Outpost_Order(int unit)
 {
     int count;
     int x;
@@ -78,35 +77,34 @@ int far FUN_77ADB(int unit)
     plane = unit_list[unit].plane;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    FUN_77BCA(count, units);
+    Group_Create_Outpost(count, units);
     for (i = 0; i < count; i++)
         unit_list[units[i]].order = 0;
 }
 
-/* Lists the selected units and returns the result of checking them with FUN_77BCA. */
-int far FUN_77BA1(void)
+/* The Build button: has the selected units found an outpost with their first Settlers
+   (Group_Create_Outpost). Returns 1 if one was founded, else 0. */
+int far Selected_Units_Create_Outpost(void)
 {
     int count;
     int units[9];
 
     List_Selected_Group_Units(&count, units);
-    return FUN_77BCA(count, units);
+    return Group_Create_Outpost(count, units);
 }
 
-/*
- * Finds the first listed unit with type flag 0x20 and without unit flag 0x20, then checks it with
- * Found_Outpost.
- */
-int far FUN_77BCA(int count, int *units)
+/* Has the first of the count units listed in units that can Create Outpost and is not undead
+   found an outpost of its race on its square. Returns 1 if one was founded, else 0. */
+int far Group_Create_Outpost(int count, int *units)
 {
-    int far Found_Outpost();
-    int type, found, x, y, plane, value, owner;
+    int type, found, x, y, plane, race, owner;
     int unit, i;
 
     found = 0;
     for (i = 0; i < count && found == 0; i++) {
         unit = units[i];
         type = unit_list[unit].unit_type;
+        /* Create Outpost (0x20), not undead (0x20) */
         if ((unit_types[type].abilities & 0x20) && (unit_list[unit].mutations & 0x20U) == 0)
             found = 1;
     }
@@ -115,12 +113,11 @@ int far FUN_77BCA(int count, int *units)
         y = unit_list[unit].y;
         plane = unit_list[unit].plane;
         owner = unit_list[unit].owner;
-        value = unit_types[unit_list[unit].unit_type].race;
-        if (Found_Outpost(x, y, plane, value, owner, unit) == 1) {
+        race = unit_types[unit_list[unit].unit_type].race;
+        if (Found_Outpost(x, y, plane, race, owner, unit) == 1)
             return 1;
-        } else {
-            goto done;
-        }
+        else
+            goto done;  /* a jump to the next line, but it is in the bytes */
     }
 done:
     return 0;

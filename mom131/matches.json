@@ -227,7 +227,7 @@
       "End_Auto_Combat", "Build_Flee_Losses_Message"],
     "S767A0.C": ["Draw_Combat_Screen", "Draw_Active_Unit_Panel", "Draw_Combat_Buttons", "Draw_Combat_Casting_Stats", "Draw_Active_Unit_Stats", "Build_Combat_Draw_List",
       "Draw_Damage_Bar"],
-    "S77930.C": ["FUN_77930", "Carry_Out_Meld_Order", "FUN_77ADB", "FUN_77BA1", "FUN_77BCA", "Continue_Unit_Move",
+    "S77930.C": ["Carry_Out_Unit_Orders", "Carry_Out_Meld_Order", "Carry_Out_Create_Outpost_Order", "Selected_Units_Create_Outpost", "Group_Create_Outpost", "Continue_Unit_Move",
       "Find_Land_Square_Near", "Land_Square_Room", "Move_Unit_Nearby_Or_Remove", "Square_Room_For_Unit", "Count_Down_AI_Wait", "Start_Road_Building", "Group_Can_Change_Planes_At"],
     "S788C0.C": ["Reset_Overland_View"],
     "S78920.C": ["Show_Hero_Level_Up", "Draw_Hero_Level_Up_Panel", "List_Hero_Level_Up_Abilities"],
