@@ -251,7 +251,7 @@ int far FUN_93B00(int spell, int mode)
         Flag_Palette_Range(0, 0xFE);
         Build_Remap_Table_Range(10, 11);
         Build_Remap_Table_Range(0, 0);
-        FUN_90E8B(2, 4);
+        Build_Overland_Spell_Book(2, 4);
         spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
         Set_Draw_To_Back_Page();
         Draw_Picture(0, 0, spell_book_screen_picture);
@@ -277,7 +277,7 @@ int far FUN_93B00(int spell, int mode)
         }
         if (found == 0) {
             wizard_records[0].spell_status[(spell - 2) / 40][(spell - 1) % 40] = 1;
-            FUN_90E8B(2, 4);
+            Build_Overland_Spell_Book(2, 4);
             for (i = 0; i < num_spell_book_pages - 1 && found == 0; i++) {
                 for (j = 0; j < spell_book_pages[i].num_spells && found == 0; j++) {
                     if (abs(spell_book_pages[i].spells[j]) == spell) {
@@ -492,7 +492,7 @@ void far FUN_946DC(void)
     register int done;
 
     Reset_Color_Cycle();
-    FUN_90E8B(2, 4);
+    Build_Overland_Spell_Book(2, 4);
     cur_spell_book_page = research_spell_book_page;
     spell_book_mode = 2;
     spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
@@ -717,7 +717,7 @@ int far FUN_95103(void)
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
-    FUN_90E8B(2, 4);
+    Build_Overland_Spell_Book(2, 4);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     spell_book_mode = 0;
     Reset_Space(screen_space);

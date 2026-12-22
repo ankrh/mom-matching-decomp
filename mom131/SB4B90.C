@@ -119,7 +119,7 @@ void far FUN_B4D64(void)
     y = g_CA50 % 6 * 0x16 + 0x15;
     animation_frame = (animation_frame + 1) % 8;
     Restore_Back_Page_From_Page_2();
-    FUN_921A7(0x10, 0xA);
+    Draw_Overland_Spell_Book(0x10, 0xA);
     Draw_Picture(x - 4, y + 1, background_picture);
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
     strcpy(text, plus_text);

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1599 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1602 of 2221 routines are named, 2103 described.
 
 ## Files
 
@@ -109,7 +109,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S886A0.C`](#s886a0c): 9 routines, 3 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 8 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
-- [`S90C20.C`](#s90c20c): 13 routines, 9 named
+- [`S90C20.C`](#s90c20c): 13 routines, 12 named
 - [`S932C0.C`](#s932c0c): 12 routines, 4 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 24 named
@@ -426,7 +426,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_mark"></a>**`Near_Allocate_Mark`**: Marks how far the near buffer is used, for Near_Allocate_Undo to return to.  
   `void far Near_Allocate_Mark(void)`  
   WIZARDS.EXE 0x7AAB, MAGIC.EXE 0x6F87, ITEMMAKE.EXE 0xCF73; also in `I0CF70.C`  
-  Called by [`FUN_9122D`](#fun_9122d), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`FUN_B6DD9`](#fun_b6dd9), [`FUN_EB900`](#fun_eb900).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`FUN_A9746`](#fun_a9746), [`FUN_B57C8`](#fun_b57c8), [`FUN_B6DD9`](#fun_b6dd9), [`FUN_EB900`](#fun_eb900).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0) and 26 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -469,17 +469,17 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12), [`FUN_85B59`](#fun_85b59), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69) and 53 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12), [`FUN_85B59`](#fun_85b59) and 53 more.
 - <a id="undo_space_to_mark"></a>**`Undo_Space_To_Mark`**: Frees the blocks allocated from the space since Mark_Space marked it.  
   `void far Undo_Space_To_Mark(register unsigned space)`  
   WIZARDS.EXE 0x7CF0, MAGIC.EXE 0x71CC, ITEMMAKE.EXE 0xD1B8; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12), [`FUN_85B59`](#fun_85b59), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69) and 63 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_764C5`](#fun_764c5), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12), [`FUN_85B59`](#fun_85b59) and 63 more.
 - <a id="allocate_first_space_block"></a>**`Allocate_First_Space_Block`**: Frees every block of the space and allocates its first, of num_blocks blocks after a header of its own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0) and 24 more.
+  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`FUN_6F208`](#fun_6f208), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_83F12`](#fun_83f12) and 29 more.
+  Called by [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`FUN_6F208`](#fun_6f208), [`FUN_799B0`](#fun_799b0) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Minimap`](#build_minimap), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -1495,7 +1495,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
   Calls [`Step_Color_Cycle`](#step_color_cycle).  
-  Called by [`Draw_Income_Panel`](#draw_income_panel), [`FUN_6B110`](#fun_6b110), [`FUN_767A0`](#fun_767a0), [`FUN_921A7`](#fun_921a7), [`FUN_92548`](#fun_92548), [`FUN_93854`](#fun_93854), [`FUN_93B00`](#fun_93b00), [`FUN_EBF00`](#fun_ebf00), [`main`](#main).
+  Called by [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`FUN_6B110`](#fun_6b110), [`FUN_767A0`](#fun_767a0), [`FUN_92548`](#fun_92548), [`FUN_93854`](#fun_93854), [`FUN_93B00`](#fun_93b00), [`FUN_EBF00`](#fun_ebf00), [`main`](#main).
 - <a id="step_color_cycle"></a>**`Step_Color_Cycle`**: Moves color_cycle_pos by color_cycle_step toward the gradient's second end while color_cycle_dir is 0, back toward the first while it is 1, turning round just inside either end (one component's ends).  
   `void far Step_Color_Cycle(register int *first_end, register int *second_end)`  
   WIZARDS.EXE 0xF69F, MAGIC.EXE 0xEB7B, ITEMMAKE.EXE 0x149C9  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -6562,7 +6562,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_767A0`](#fun_767a0), [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7) and 11 more.  
+  Calls [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_767A0`](#fun_767a0), [`FUN_80330`](#fun_80330), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_83F12`](#fun_83f12), [`FUN_846C8`](#fun_846c8) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
 - <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
   `int far FUN_83F12(int unit, int *slot)`  
@@ -6581,7 +6581,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
-  Called by [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_9122D`](#fun_9122d), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9B60`](#fun_b9b60).
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
@@ -6873,17 +6873,17 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="list_wizard_spells"></a>**`List_Wizard_Spells`**: Appends to list[g_C926++] the human wizard's spells for a spell book, by mode: 0 the known ones that may be cast overland, 1 the known ones that may be cast in combat, 2 every known one and, negated, every learnable one.  
   `void far List_Wizard_Spells(int mode, int far *list)`  
   WIZARDS.EXE 0x90C20  
-  Called by [`FUN_90E8B`](#fun_90e8b), [`FUN_9122D`](#fun_9122d).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Overland_Spell_Book`](#build_overland_spell_book).
 - <a id="list_realm_combat_spells"></a>**`List_Realm_Combat_Spells`**: Appends to list[g_C926++] every spell of the realm that may be cast in combat: a casting creature's spells.  
   `void far List_Realm_Combat_Spells(int far *list, int realm)`  
   WIZARDS.EXE 0x90D4E  
-  Called by [`FUN_9122D`](#fun_9122d).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book).
 - <a id="count_spell_book_groups"></a>**`Count_Spell_Book_Groups`**: Counts the g_C926 spells of spell_list into num_summoning_or_arcane.. by their section when spell_book_ordering is 1, else by their realm.  
   `void far Count_Spell_Book_Groups(void)`  
   WIZARDS.EXE 0x90DA1  
-  Called by [`FUN_90E8B`](#fun_90e8b), [`FUN_9122D`](#fun_9122d).
-- <a id="fun_90e8b"></a>**`FUN_90E8B`**: Sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds, allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).  
-  `void far FUN_90E8B(int mode, int per)`  
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Overland_Spell_Book`](#build_overland_spell_book).
+- <a id="build_overland_spell_book"></a>**`Build_Overland_Spell_Book`**: Builds the human wizard's overland spell book: its research per realm, mana income and casting_limit, and the pages of the List_Wizard_Spells list of mode, spells_per_page to a page; the research book (4 to a page) ends with the "Research" and "Spells" pages of the research candidates.  
+  `void far Build_Overland_Spell_Book(int mode, int spells_per_page)`  
   WIZARDS.EXE 0x90E8B  
   Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`List_Wizard_Spells`](#list_wizard_spells), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_B0748`](#fun_b0748).
@@ -6891,8 +6891,8 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `int far Turns_To_Cast_Spell(int player, int spell)`  
   WIZARDS.EXE 0x91158  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Total_Mana_Upkeep`](#total_mana_upkeep).
-- <a id="fun_9122d"></a>**`FUN_9122D`**: Builds the unit list for column p into spell_book_pages pages of 6, with limit casting_limit, and returns 1 if some listed unit is within the limit and allowed (or p's f_41 > 0).  
-  `int far FUN_9122D(int p)`  
+- <a id="build_combat_spell_book"></a>**`Build_Combat_Spell_Book`**: Builds the combat spell book of caster (a battle unit below 20, else player caster - 20), 6 spells to a page: a creature's realm spells, or the wizard's with a hero's own and its item's; returns 1 if it can cast any now.  
+  `int far Build_Combat_Spell_Book(int caster)`  
   WIZARDS.EXE 0x9122D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`List_Realm_Combat_Spells`](#list_realm_combat_spells), [`List_Wizard_Spells`](#list_wizard_spells), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -6900,14 +6900,14 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)`  
   WIZARDS.EXE 0x917E0  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
-  Called by [`FUN_921A7`](#fun_921a7), [`FUN_92548`](#fun_92548).
+  Called by [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`FUN_92548`](#fun_92548).
 - <a id="draw_combat_spell_book_page"></a>**`Draw_Combat_Spell_Book_Page`**: Draws a page of the combat spell book of caster (a battle unit below 20, else player caster - 20) into bitmap: for each spell its name, its cost in MP ("Item" for an item's charges) and a bar of how often it may be cast now, none (and a greyed name) where it cannot.  
   `void far Draw_Combat_Spell_Book_Page(struct Spell_Book_Page page, int bitmap, int caster)`  
   WIZARDS.EXE 0x91CB6  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`FUN_92548`](#fun_92548).
-- <a id="fun_921a7"></a>**`FUN_921A7`**: Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with Draw_Overland_Spell_Book_Page.  
-  `void far FUN_921A7(int px, int y)`  
+- <a id="draw_overland_spell_book"></a>**`Draw_Overland_Spell_Book`**: Draws at (x, y) the open overland spell book: its page-turn corners and its two current pages, drawn by Draw_Overland_Spell_Book_Page in a scratch bitmap, with their titles; the spell being cast's colour pulses.  
+  `void far Draw_Overland_Spell_Book(int x, int y)`  
   WIZARDS.EXE 0x921A7  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered), [`Mark_Space`](#mark_space), [`Set_Font_Colors`](#set_font_colors), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B072F`](#fun_b072f), [`FUN_B4D64`](#fun_b4d64).
@@ -6924,12 +6924,12 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
   WIZARDS.EXE 0x92D88  
-  Called by [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`FUN_90E8B`](#fun_90e8b).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Spell_Book_Pages`](#build_spell_book_pages).
 - <a id="build_spell_book_pages"></a>**`Build_Spell_Book_Pages`**: Lays spell_list out into spell_book_pages, spells_per_page to a page: the pages of each nonempty section (spell_book_ordering 1) or realm in the book's order, then an empty page if needed to make the count even.  
   `void far Build_Spell_Book_Pages(register int spells_per_page)`  
   WIZARDS.EXE 0x92F8D  
   Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages).  
-  Called by [`FUN_90E8B`](#fun_90e8b), [`FUN_9122D`](#fun_9122d).
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Build_Overland_Spell_Book`](#build_overland_spell_book).
 
 ## S932C0.C
 
@@ -6961,7 +6961,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_93b00"></a>**`FUN_93B00`**: Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of  
   `int far FUN_93B00(int spell, int mode)`  
   WIZARDS.EXE 0x93B00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Blank_Screen`](#blank_screen), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Picture`](#draw_picture), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap) and 37 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Blank_Screen`](#blank_screen), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Picture`](#draw_picture) and 37 more.  
   Called by [`FUN_BE765`](#fun_be765).
 - <a id="draw_learned_spell_frame"></a>**`Draw_Learned_Spell_Frame`**: Draws frame anim_frame of a newly learned spell appearing in the spell book: its entry, drawn in work_picture_buf1, gives way from the middle to the page's own entry (row g_C926 of the page on side spell_book_mode) over frames 22-27, under the SPECFX sparkle of frames 16-28.  
   `void far Draw_Learned_Spell_Frame(void)`  
@@ -6976,7 +6976,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_946dc"></a>**`FUN_946DC`**: Runs the spell book browser: opens at page research_spell_book_page with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in research_spell_book_page.  
   `void far FUN_946DC(void)`  
   WIZARDS.EXE 0x946DC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_90E8B`](#fun_90e8b), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 11 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Far_String_Copy`](#far_string_copy), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854) and 11 more.  
   Called by [`FUN_59350`](#fun_59350).
 - <a id="draw_spell_book_page"></a>**`Draw_Spell_Book_Page`**: Draws spell book page `page` into bitmap: each spell's name (highlighted if being researched), its casting cost and turns, or on the research pages its research cost and turns, and its description, then the page's title, centred for a left page (left_page 1) or a right one.  
   `void far Draw_Spell_Book_Page(int page, unsigned bitmap, int left_page)`  
@@ -6986,7 +6986,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_95103"></a>**`FUN_95103`**: Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.  
   `int far FUN_95103(void)`  
   WIZARDS.EXE 0x95103  
-  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_90E8B`](#fun_90e8b), [`FUN_93854`](#fun_93854), [`FUN_944E5`](#fun_944e5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 8 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`FUN_08266`](#fun_08266), [`FUN_1FC38`](#fun_1fc38), [`FUN_93854`](#fun_93854), [`FUN_944E5`](#fun_944e5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 8 more.  
   Called by [`FUN_9545B`](#fun_9545b), [`FUN_A2C70`](#fun_a2c70), [`FUN_BE657`](#fun_be657).
 - <a id="fun_9545b"></a>**`FUN_9545B`**: Updates the selected spell's cost and optionally refreshes the display when its status is 2.  
   `void far FUN_9545B(int mode)`  
@@ -7023,7 +7023,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
-  Called by [`FUN_389F2`](#fun_389f2), [`FUN_54860`](#fun_54860), [`FUN_56D20`](#fun_56d20), [`FUN_90E8B`](#fun_90e8b), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_54860`](#fun_54860), [`FUN_56D20`](#fun_56d20), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
@@ -7050,7 +7050,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `int far Total_Mana_Upkeep(int player)`  
   WIZARDS.EXE 0x966A2  
   Calls [`City_Spells_Upkeep`](#city_spells_upkeep), [`Enchantments_Upkeep`](#enchantments_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`FUN_4C040`](#fun_4c040), [`FUN_90E8B`](#fun_90e8b), [`FUN_BCE47`](#fun_bce47), [`FUN_F3F51`](#fun_f3f51), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_4C040`](#fun_4c040), [`FUN_BCE47`](#fun_bce47), [`FUN_F3F51`](#fun_f3f51), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Turns_To_Cast_Spell`](#turns_to_cast_spell), [`Wizard_Net_Income`](#wizard_net_income).
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
@@ -7084,7 +7084,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="distribute_power"></a>**`Distribute_Power`**: Splits a wizard's power into mana, skill and research by its power distribution (rounded; with no research share the rest goes to skill, or to mana if skill has none), adds Mana Focusing's quarter to mana, and its cities' research and Sage heroes' to research.  
   `void far Distribute_Power(int *mana, int *skill, int *research, int player)`  
   WIZARDS.EXE 0x96F84  
-  Called by [`FUN_90E8B`](#fun_90e8b), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="mana_research_skill_income"></a>**`Mana_Research_Skill_Income`**: A wizard's mana, research and skill per turn: Distribute_Power's shares at least 0, research raised by Spell_Research_Bonus's bonus for the spell being researched; all 0 while banished, casting Spell of Return.  
   `void far Mana_Research_Skill_Income(int *mana, int *research, int *skill, int player)`  
   WIZARDS.EXE 0x971E3  
@@ -7093,7 +7093,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="spell_research_bonus"></a>**`Spell_Research_Bonus`**: A wizard's research bonus, in percent, for a spell: Sage Master 25, Conjurer 25 for a summoning, its realm's Mastery 15 and 10 per spell book of the realm over 7, Runemaster 25 for an Arcane spell.  
   `int far Spell_Research_Bonus(int player, int spell)`  
   WIZARDS.EXE 0x972A8  
-  Called by [`FUN_90E8B`](#fun_90e8b), [`FUN_DC440`](#fun_dc440), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_DC440`](#fun_dc440), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="wizard_fame"></a>**`Wizard_Fame`**: A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just Cause (global enchantment 18).  
   `int far Wizard_Fame(int player)`  
   WIZARDS.EXE 0x9744E  
@@ -7135,12 +7135,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b), [`FUN_A4010`](#fun_a4010), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_A4010`](#fun_a4010), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_9122D`](#fun_9122d), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101) and 2 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -7988,15 +7988,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
   WIZARDS.EXE 0xB06C0  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`FUN_44927`](#fun_44927), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_B0748`](#fun_b0748).
-- <a id="fun_b072f"></a>**`FUN_B072F`**: Calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10.  
+- <a id="fun_b072f"></a>**`FUN_B072F`**: Calls Restore_Back_Page_From_Page_2, then Draw_Overland_Spell_Book with 16 and 10.  
   `void far FUN_B072F(void)`  
   WIZARDS.EXE 0xB072F  
-  Calls [`FUN_921A7`](#fun_921a7), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
+  Calls [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`FUN_92548`](#fun_92548), [`FUN_B0748`](#fun_b0748).
 - <a id="fun_b0748"></a>**`FUN_B0748`**: Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets the player page through with the arrows, confirms replacing the spell in progress, checks the choice with FUN_B1427 and on a cast calls FUN_B0F84 for player 0.  
   `void far FUN_B0748(void)`  
   WIZARDS.EXE 0xB0748  
-  Calls [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`FUN_90E8B`](#fun_90e8b), [`FUN_92548`](#fun_92548), [`FUN_B06C0`](#fun_b06c0), [`FUN_B072F`](#fun_b072f) and 17 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_1FC38`](#fun_1fc38), [`FUN_92548`](#fun_92548), [`FUN_B06C0`](#fun_b06c0), [`FUN_B072F`](#fun_b072f) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
   `int far FUN_B0F84(int player, int spell, int arg)`  
@@ -8090,7 +8090,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b4d64"></a>**`FUN_B4D64`**: Draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and draws the bar and the markers at animation_frame and additional_power_slider.  
   `void far FUN_B4D64(void)`  
   WIZARDS.EXE 0xB4D64  
-  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`FUN_921A7`](#fun_921a7), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
+  Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Font_Style_Shadow_Up`](#set_font_style_shadow_up), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color) and 2 more.  
   Called by [`FUN_B4FCD`](#fun_b4fcd).
 - <a id="fun_b4fcd"></a>**`FUN_B4FCD`**: Sets up the panel of FUN_B4D64 for a spell at slot, with a additional_power_slider slider (from 3) and a ok_hotkey button, then redraws it until the button is picked, leaving g_CA12 and wizard_records[0].f_50/f_4E.  
   `void far FUN_B4FCD(int spell, int slot)`  
@@ -8379,7 +8379,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Hero_Caster_Skill_Bonus(int player)`  
   WIZARDS.EXE 0xBDED6  
   Calls [`Load_Battle_Unit`](#load_battle_unit).  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_6F48A`](#fun_6f48a).
 - <a id="advance_spell_casting"></a>**`Advance_Spell_Casting`**: At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.  
   `void far Advance_Spell_Casting(void)`  
   WIZARDS.EXE 0xBE001  

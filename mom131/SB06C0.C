@@ -17,11 +17,11 @@ void far FUN_B06C0(void)
     Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
-/* Calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10. */
+/* Calls Restore_Back_Page_From_Page_2, then Draw_Overland_Spell_Book with 16 and 10. */
 void far FUN_B072F(void)
 {
     Restore_Back_Page_From_Page_2();
-    FUN_921A7(16, 10);
+    Draw_Overland_Spell_Book(16, 10);
 }
 
 /*
@@ -56,7 +56,7 @@ void far FUN_B0748(void)
     Build_Shade_Remap_Table();
     Reset_Color_Cycle();
     FUN_B06C0();
-    FUN_90E8B(0, 6);
+    Build_Overland_Spell_Book(0, 6);
     spell_book_mode = 1;
     found = 0;
     for (i = 0; i < num_spell_book_pages && found == 0; i++) {

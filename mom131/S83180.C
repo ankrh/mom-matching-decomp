@@ -71,7 +71,7 @@ int far FUN_831CB(int unit)
             }
         }
         if (spell == 0) {
-            v2 = FUN_9122D(unit);
+            v2 = Build_Combat_Spell_Book(unit);
             if (v2 == 0)
                 return 0;
             do {
