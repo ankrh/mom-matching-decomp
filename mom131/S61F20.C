@@ -147,7 +147,7 @@ int far FUN_62084(int p1, int p2)
             cur_screen = save;
         }
         if (spell > -1)
-            FUN_BE765(player, spell, 1);
+            Learn_Spell(player, spell, 1);
         Clear_Lair(idx);
     }
     confirm_box_x_offset = 0;

@@ -758,38 +758,40 @@ void far Advance_Spell_Casting(void)
 }
 
 /*
- * For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list
- * offer (player 0), for buying Pick_Mercenary_Offer's units with f_356, and for First_Empty_Hero_Slot's
- * event.
+ * At turn's end rolls, by Fame, each wizard with a fortress and not banished for the merchant's item
+ * (the human only), for mercenaries to hire and for a hero to hire; computer wizards decide themselves.
  */
-void far FUN_BE267(void)
+void far Roll_Merchant_And_Hire_Offers(void)
 {
     int k;
-    int r;
-    int a;
-    int b;
+    int fame;
+    int unit_type;
+    int hero_slot;
     int x;
     int y;
-    int z;
+    int plane;
     int count;
     int cost;
-    int type;
-    int ok;
+    int level;
+    int hired;
     int price;
-    int weights[5];
+    int spell_books[5];
     int chance;
     int i;
 
+    /* the merchant's item may be of any realm */
     for (k = 0; k < 5; k++) {
-        weights[k] = 12;
+        spell_books[k] = 12;
     }
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0xD6 || wizard_fortresses[i].active == 0) {
             continue;
         }
         if (i == 0) {
-            r = Wizard_Fame(i);
-            chance = r / 25 + 2;
+            /* BUG: fame is only taken here, for the human, so the computer wizards' mercenary and hero
+               chances below go by the human's Fame, or by a value never set while the human is banished */
+            fame = Wizard_Fame(i);
+            chance = fame / 25 + 2;
             if (wizard_records[i].famous > 0) {
                 chance *= 2;
             }
@@ -797,7 +799,9 @@ void far FUN_BE267(void)
                 chance = 10;
             }
             if (Roll_Die(100) <= chance) {
-                merchant_item = Create_Random_Item(0, weights, 0);
+                merchant_item = Create_Random_Item(0, spell_books, 0);
+                /* the merchant comes only to a wizard with thrice the item's cost; Show_Merchant_Offer
+                   works out the price again, so the halved price here is never used */
                 price = item_list[merchant_item].cost * 3;
                 if (wizard_records[0].gold >= price) {
                     if (wizard_records[0].charismatic > 0) {
@@ -814,7 +818,7 @@ void far FUN_BE267(void)
         if (unit_count >= 947) {
             continue;
         }
-        chance = r / 20 + 1;
+        chance = fame / 20 + 1;
         if (wizard_records[i].famous > 0) {
             chance *= 2;
         }
@@ -825,24 +829,25 @@ void far FUN_BE267(void)
             chance += 10;
         }
         if (Roll_Die(100) <= chance) {
-            a = 0;
-            Pick_Mercenary_Offer(i, (int)&x, (int)&y, (int)&z, &count, &a, &cost, &type);
+            unit_type = 0;
+            Pick_Mercenary_Offer(i, (int)&x, (int)&y, (int)&plane, &count, &unit_type, &cost, &level);
+            /* the mercenaries arrive at the wizard's fortress */
             x = wizard_fortresses[i].x;
             y = wizard_fortresses[i].y;
-            z = wizard_fortresses[i].plane;
+            plane = wizard_fortresses[i].plane;
             if (count > 0 && unit_count + count < 1000 && wizard_records[i].gold >= cost) {
-                ok = 1;
+                hired = 1;
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    ok = Show_Mercenary_Offer(a, count, type, cost);
+                    hired = Show_Mercenary_Offer(unit_type, count, level, cost);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 }
-                if (ok == 1) {
+                if (hired == 1) {
                     wizard_records[i].gold -= cost;
                     for (k = 0; k < count; k++) {
-                        Add_Unit(a, i, x, y, z, -1);
-                        unit_list[unit_count - 1].level = type;
-                        unit_list[unit_count - 1].experience = level_experience[type];
+                        Add_Unit(unit_type, i, x, y, plane, -1);
+                        unit_list[unit_count - 1].level = level;
+                        unit_list[unit_count - 1].experience = level_experience[level];
                         unit_list[unit_count - 1].finished = 0;
                         unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
                         Make_Room_In_Group(unit_count - 1);
@@ -850,13 +855,14 @@ void far FUN_BE267(void)
                     if (i == 0) {
                         map_focus_x = x;
                         map_focus_y = y;
-                        map_plane = z;
+                        map_plane = plane;
                         FUN_485E0(i);
                     }
                 }
             }
         }
-        chance = r / 25 + 3;
+        /* a hero is offered less often the more heroes the wizard has */
+        chance = fame / 25 + 3;
         if (wizard_records[i].famous > 0) {
             chance *= 2;
         }
@@ -868,15 +874,15 @@ void far FUN_BE267(void)
         }
         chance = chance / ((Count_Wizard_Heroes(i) + 1) / 2 + 1);
         if (Roll_Die(100) <= chance && unit_count + 1 < 1000) {
-            b = First_Empty_Hero_Slot(i);
-            a = Pick_Random_Hero(i, 0, 0);
-            if (b > -1 && a > -1) {
+            hero_slot = First_Empty_Hero_Slot(i);
+            unit_type = Pick_Random_Hero(i, 0, 0);
+            if (hero_slot > -1 && unit_type > -1) {
                 if (i == 0) {
                     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                    Show_Hero_Offer(b, a, 0);
+                    Show_Hero_Offer(hero_slot, unit_type, 0);
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
-                    AI_Hire_Hero(i, b, a);
+                    AI_Hire_Hero(i, hero_slot, unit_type);
                 }
             }
         }
@@ -884,27 +890,26 @@ void far FUN_BE267(void)
 }
 
 /*
- * For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0
- * (or 0 with game_turn < 2) picks a new spell (Choose_Research_Spell for player 0, AI_Pick_Research_Spell for others) and
- * sets f_25A to its cost (f_22 for 0xD5).
+ * Each wizard learns the spell it has finished researching and then, or at the game's start, chooses
+ * the next spell to research (the human on the research screen), owing its research cost.
  */
-void far FUN_BE657(void)
+void far Learn_Researched_Spells(void)
 {
-    int cast;
+    int learned;
     int i;
 
-    cast = 0;
+    learned = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].research_left == 0 && wizard_records[i].researching_spell > 0) {
-            FUN_BE765(i, wizard_records[i].researching_spell, 1);
-            cast = 1;
+            Learn_Spell(i, wizard_records[i].researching_spell, 1);
+            learned = 1;
         }
         if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
             if (i == 0) {
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 Choose_Research_Spell();
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);
-                if (cast == 1) {
+                if (learned == 1) {
                     Fade_Music_And_Stop_Sound();
                     Play_Background_Music();
                 }
@@ -917,38 +922,38 @@ void far FUN_BE657(void)
     }
 }
 /*
- * Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in
- * f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A,
- * f_262) via Update_Research_Spells, then reports to player 0 via Show_Learned_Spell.
+ * The wizard learns a spell (researched, found or traded), which takes half its research cost off
+ * the Spell of Mastery's and leaves the research choices. With notify the human is shown it.
  */
-void far FUN_BE765(int player, int spell, int flag)
+void far Learn_Spell(int player, int spell, int notify)
 {
-    int row;
-    int col;
-    int found;
-    int result;
+    int realm;
+    int realm_spell;
+    int was_researched;
+    int choices_left;
     int i;
 
-    found = 0;
+    was_researched = 0;
     if (wizard_records[player].spell_of_mastery_research > spell_data[spell].research_cost / 2) {
         wizard_records[player].spell_of_mastery_research -= (int)(spell_data[spell].research_cost / 2);
     } else {
         wizard_records[player].spell_of_mastery_research = 0;
     }
-    row = (spell - 1) / 40;
-    col = (spell - 1) % 40;
-    wizard_records[player].spell_status[row][col] = 2;
+    realm = (spell - 1) / 40;
+    realm_spell = (spell - 1) % 40;
+    wizard_records[player].spell_status[realm][realm_spell] = 2;
     if (wizard_records[player].researching_spell == spell) {
-        found = 1;
+        was_researched = 1;
         for (i = 0; i < 8; i++) {
             if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
                 Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
             }
         }
-        result = Update_Research_Spells(player);
+        choices_left = Update_Research_Spells(player);
         wizard_records[player].research_left = 0;
-        if (result == 0) {
+        /* negative: learned, a new one to be chosen; 0 when nothing is left to research */
+        if (choices_left == 0) {
             wizard_records[player].researching_spell = 0;
         } else {
             wizard_records[player].researching_spell = -wizard_records[player].researching_spell;
@@ -962,13 +967,14 @@ void far FUN_BE765(int player, int spell, int flag)
             }
         }
     }
-    if (player == 0 && flag == 1) {
-        Show_Learned_Spell(spell, found);
-        if (found == 0) {
+    if (player == 0 && notify == 1) {
+        Show_Learned_Spell(spell, was_researched);
+        if (was_researched == 0) {
             Fade_Music_And_Stop_Sound();
             Play_Background_Music();
         }
-    } else if (found == 1 && player != 0) {
+    } else if (was_researched == 1 && player != 0) {
+        /* a computer wizard chooses its next research at once */
         AI_Pick_Research_Spell(player);
         wizard_records[player].research_left = wizard_records[player].researching_spell == 0xD5 ?
             wizard_records[player].spell_of_mastery_research : spell_data[wizard_records[player].researching_spell].research_cost;
@@ -1156,29 +1162,30 @@ void far FUN_BEE1F(void)
 }
 
 /*
- * Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C
- * via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400
- * bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.
+ * At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit
+ * but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more.
  */
-void far FUN_BF11F(void)
+void far End_Of_Turn_Unit_Effects(void)
 {
     int j;
-    int value;
+    int bonus;
     int best;
-    int n;
+    int num_units;
     int hero;
-    int level;
-    int list[9];
-    int done[6];
+    int new_level;
+    int units[9];
+    int slot_done[6];
     struct Battle_Unit stats;
     int i;
     int k;
 
     for (i = 0; i < unit_count; i++) {
+        /* Herb Mastery (global enchantment 9) heals all but Death and undead units fully */
         if (wizard_records[unit_list[i].owner].enchantments[9] > 0 && unit_types[unit_list[i].unit_type].race != 20 &&
             (unit_list[i].mutations & 0x20) == 0) {
             unit_list[i].damage = 0;
         }
+        /* Stasis: 0x40 its first turn, then 0x80 rolls each turn to resist at -5 and go free */
         if (unit_list[i].mutations & 0x80) {
             Load_Battle_Unit(i, &stats);
             if (Roll_Resist(stats, -5, 1) == 0) {
@@ -1189,24 +1196,26 @@ void far FUN_BF11F(void)
             unit_list[i].mutations = unit_list[i].mutations | 0x80;
             unit_list[i].mutations = unit_list[i].mutations ^ 0x40;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {
+        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* fantastic */
             continue;
         }
-        if (unit_list[i].mutations & 0x20) {
+        if (unit_list[i].mutations & 0x20) {  /* undead */
             continue;
         }
         if (time_stop_player == 0 || unit_list[i].owner == time_stop_player - 1) {
             unit_list[i].experience++;
-            level = Calc_Unit_Level(i);
-            if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < level) {
+            new_level = Calc_Unit_Level(i);
+            if (unit_list[i].hero_idx > -1 && unit_list[i].owner == 0 && unit_list[i].level < new_level) {
                 Show_Hero_Level_Up(i);
             }
             unit_list[i].level = Calc_Unit_Level(i);
         }
     }
+    /* each group of a wizard's heroes once: its units that are no heroes gain its best Armsmaster's
+       experience, (level + 1) * 2, or * 3 for Super Armsmaster */
     for (i = 0; i < num_players; i++) {
         for (j = 0; j < 6; j++) {
-            done[j] = 0;
+            slot_done[j] = 0;
         }
         if (time_stop_player != 0 && time_stop_player - 1 != i) {
             continue;
@@ -1215,32 +1224,34 @@ void far FUN_BF11F(void)
             if (wizard_records[i].heroes[j].unit_idx <= -1) {
                 continue;
             }
-            if (done[j] != 0) {
+            if (slot_done[j] != 0) {
                 continue;
             }
             hero = wizard_records[i].heroes[j].unit_idx;
             best = 0;
-            List_Square_Units(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &n, list);
-            done[j] = 1;
-            for (k = 0; k < n; k++) {
-                value = 0;
-                done[unit_list[list[k]].hero_idx] = 1;
-                if (unit_list[list[k]].hero_idx > -1) {
-                    if (hero_stats[i][unit_list[list[k]].unit_type].abilities & 0x200) {
-                        value = (unit_list[list[k]].level + 1) * 2;
-                    } else if (hero_stats[i][unit_list[list[k]].unit_type].abilities & 0x400) {
-                        value = (unit_list[list[k]].level + 1) * 3;
+            List_Square_Units(unit_list[hero].x, unit_list[hero].y, unit_list[hero].plane, &num_units, units);
+            slot_done[j] = 1;
+            for (k = 0; k < num_units; k++) {
+                bonus = 0;
+                /* LATENT BUG: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack
+                   word below the array, the top of stats, which is not read again after the first loop */
+                slot_done[unit_list[units[k]].hero_idx] = 1;
+                if (unit_list[units[k]].hero_idx > -1) {
+                    if (hero_stats[i][unit_list[units[k]].unit_type].abilities & 0x200) {
+                        bonus = (unit_list[units[k]].level + 1) * 2;
+                    } else if (hero_stats[i][unit_list[units[k]].unit_type].abilities & 0x400) {
+                        bonus = (unit_list[units[k]].level + 1) * 3;
                     }
-                    if (value > best) {
-                        best = value;
+                    if (bonus > best) {
+                        best = bonus;
                     }
                 }
             }
             if (best > 0) {
-                for (k = 0; k < n; k++) {
-                    if (unit_list[list[k]].hero_idx == -1) {
-                        unit_list[list[k]].experience += best;
-                        unit_list[list[k]].level = Calc_Unit_Level(list[k]);
+                for (k = 0; k < num_units; k++) {
+                    if (unit_list[units[k]].hero_idx == -1) {
+                        unit_list[units[k]].experience += best;
+                        unit_list[units[k]].level = Calc_Unit_Level(units[k]);
                     }
                 }
             }

@@ -20,7 +20,7 @@ void far FUN_957C0(void)
         Collect_Gold_Income();
         Compute_Wizards_Power();
         Collect_Mana_Research_Skill();
-        FUN_BE657();
+        Learn_Researched_Spells();
         Stop_Shortage_Flash();
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
             Roll_Random_Event();
@@ -45,7 +45,7 @@ void far FUN_957C0(void)
                 }
             }
         }
-        FUN_BE267();
+        Roll_Merchant_And_Hire_Offers();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         Count_Nightshade_In_Cities();
         Update_Relations();
@@ -75,7 +75,7 @@ void far FUN_957C0(void)
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Clear_Sold_Buildings();
-    FUN_BF11F();
+    End_Of_Turn_Unit_Effects();
     Heal_All_Units();
     Update_Astrologer_And_Historian();
     Check_Background_Music();

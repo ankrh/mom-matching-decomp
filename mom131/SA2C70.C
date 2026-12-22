@@ -443,16 +443,16 @@ void far Add_Spell_Book(int wizard, int realm)
     Update_Research_Spells(wizard);
 }
 
-/* Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0. */
+/* Applies Learn_Spell to player p1's spells 0xCF and 0xD3 with flag 0. */
 void far FUN_A3CFC(int p1)
 {
-    FUN_BE765(p1, 0xCF, 0);
-    FUN_BE765(p1, 0xD3, 0);
+    Learn_Spell(p1, 0xCF, 0);
+    Learn_Spell(p1, 0xD3, 0);
 }
 
 /*
  * Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from
- * List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in
+ * List_Exchange_Spells(p1, p2, 0, list) via Learn_Spell and, for player 0, shows a "You found a ... spell in
  * the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an
  * uninitialized char local, as in the original.
  */
@@ -476,7 +476,7 @@ int far FUN_A3D26(int p1, int p2)
         k = Roll_Die(count) - 1;
         val = list[k];
         if (val != 0) {
-            FUN_BE765(p1, val, 0);
+            Learn_Spell(p1, val, 0);
             list[k] = 0;
             found[i] = val;
             i++;

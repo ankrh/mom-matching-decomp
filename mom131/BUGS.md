@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (166)
+## Bugs (167)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -111,6 +111,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: count is never added to the score, which stays 0 whatever the odds or the fallen, so the computer weighs Animate Dead by its roll alone and seldom casts it.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: no "else" follows, as in Word of Recall, so a banished computer wizard with a hero to recall scores Recall Hero -100 + 100 = 0 plus the rest, not -100, and may still cast it.
 - [`Advance_City_Production`](ROUTINES.md#advance_city_production) in `SBC4A0.C`: Add_Unit refuses a unit past 950 units for a computer wizard and past 980 for anyone, but the city's production is spent all the same: the unit is lost without the warning below, and Make_Room_In_Group works on the last unit already there.
+- [`Roll_Merchant_And_Hire_Offers`](ROUTINES.md#roll_merchant_and_hire_offers) in `SBC4A0.C`: fame is only taken here, for the human, so the computer wizards' mercenary and hero chances below go by the human's Fame, or by a value never set while the human is banished
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
@@ -171,7 +172,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (60)
+## Latent bugs (61)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -195,7 +196,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Move_Group_Toward`](ROUTINES.md#move_group_toward) in `S710D0.C`: any other path_mode leaves num_steps unset; no caller passes one
 - [`Show_Combat_Square_Briefly`](ROUTINES.md#show_combat_square_briefly) in `S72D60.C`: view_x, view_y are never set before Show_Square_In_Map_View reads them as the current view; if the stack garbage happened to hold the square in view, the view would be scrolled from that garbage instead of centred. Nothing in the game calls this routine.
 - [`Set_Up_Battle_Units`](ROUTINES.md#set_up_battle_units) in `S744A0.C`: record 6 lies past the neutral player's: a combat with no defending player (combat_defender -1, made 6 above) would zero a word of the data after the wizard records.
-- [`Show_Hero_Level_Up`](ROUTINES.md#show_hero_level_up) in `S78920.C`: ends without a return value, so a hero that levels returns whatever AX holds; the one caller, FUN_BF11F, ignores it
+- [`Show_Hero_Level_Up`](ROUTINES.md#show_hero_level_up) in `S78920.C`: ends without a return value, so a hero that levels returns whatever AX holds; the one caller, End_Of_Turn_Unit_Effects, ignores it
 - [`Select_Combat_Spell_Target`](ROUTINES.md#select_combat_spell_target) in `S858B0.C`: Disrupt returns unit unset, on a first click a leftover stack value; the cast uses only the square, but a leftover 999 would drop it unseen
 - [`Roll_Spell_Damage`](ROUTINES.md#roll_spell_damage) in `S858B0.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last calculation left
 - [`AI_Move_Battle_Unit_Along_Path`](ROUTINES.md#ai_move_battle_unit_along_path) in `S886A0.C`: with no target (-1 or -666) this reads battle_units[target], memory before the table; were it to hold a live unit's status on a square of the path, the unit would attack a battle unit that does not exist.
@@ -221,6 +222,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it as whether the spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and Disjunction True (Sorcery) are neither
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: target is never set when the player cancels; the one caller ignores the result
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in the like tests below; as bonus is always 0, what they test adds nothing to the score.
+- [`End_Of_Turn_Unit_Effects`](ROUTINES.md#end_of_turn_unit_effects) in `SBC4A0.C`: for a unit that is no hero (hero_idx -1) this sets slot_done[-1], the stack word below the array, the top of stats, which is not read again after the first loop
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which Set_Up_Combat_Map never sets, would set it off.

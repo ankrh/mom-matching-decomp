@@ -84,7 +84,7 @@ int far Show_Hero_Level_Up(int unit)
     Dissolve_To_Main_Screen();
     Play_Background_Music();
     /* LATENT BUG: ends without a return value, so a hero that levels returns whatever AX holds;
-       the one caller, FUN_BF11F, ignores it */
+       the one caller, End_Of_Turn_Unit_Effects, ignores it */
 }
 
 /* Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the

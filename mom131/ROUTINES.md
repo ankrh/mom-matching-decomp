@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2092 of 2221 routines are named, 2202 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2096 of 2221 routines are named, 2202 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 13 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 11 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 6 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 22 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 26 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
@@ -1602,7 +1602,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
   `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
-  Called by [`Add_Spell_Book`](#add_spell_book), [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor), [`Run_New_Item_Screen`](#run_new_item_screen).
+  Called by [`Add_Spell_Book`](#add_spell_book), [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`Learn_Spell`](#learn_spell), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor), [`Run_New_Item_Screen`](#run_new_item_screen).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
@@ -3264,7 +3264,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Fade_Music_And_Stop_Sound(void)`  
   WIZARDS.EXE 0x24A57, MAGIC.EXE 0x22F99, ITEMMAKE.EXE 0x294AD  
   Calls [`AIL_Sequence_Status`](#ail_sequence_status), [`AIL_Set_Relative_Volume`](#ail_set_relative_volume), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Screen`](#load_diplomacy_screen), [`Lose_To_Spell_Of_Mastery`](#lose_to_spell_of_mastery), [`Open_City_Spell_View`](#open_city_spell_view) and 14 more.
 - <a id="get_music_status"></a>**`Get_Music_Status`**: Returns the music's AIL sequence status (0 stopped, 1 playing, 2 done); 2 when the sound is not started or plays no music.  
   `int far Get_Music_Status(void)`  
   WIZARDS.EXE 0x24ABB, MAGIC.EXE 0x22FFD, ITEMMAKE.EXE 0x29511  
@@ -3918,7 +3918,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Play_Background_Music(void)`  
   WIZARDS.EXE 0x45064  
   Calls [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765) and 14 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Check_Background_Music`](#check_background_music), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Found_Outpost`](#found_outpost), [`FUN_06CCF`](#fun_06ccf), [`FUN_62084`](#fun_62084), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_EC67E`](#fun_ec67e), [`Init_Resumed_Game`](#init_resumed_game) and 14 more.
 - <a id="select_group_of_unit"></a>**`Select_Group_Of_Unit`**: Selects the human player's group on the unit's square, brings it into the map view and starts it blinking.  
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
@@ -4144,7 +4144,7 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
 - <a id="fun_485e0"></a>**`FUN_485E0`**: Does nothing and returns 0; callers pass it a player, often just before choosing that player's group.  
   `int far FUN_485E0(int player)`  
   WIZARDS.EXE 0x485E0  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_BE267`](#fun_be267), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Unit_View`](#run_unit_view), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_To_Square`](#move_group_to_square), [`Reset_Overland_View`](#reset_overland_view), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Unit_View`](#run_unit_view), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Select_Summoning_Circle_Group`](#select_summoning_circle_group).
 - <a id="select_group_at_square"></a>**`Select_Group_At_Square`**: Selects the player's group on square x, y of the plane, strongest first; for the human player whose units all go to, finds the path to show; brings the current unit's square into the map view at view_x, *view_y, updates the special action and enters or leaves a tower.  
   `int far Select_Group_At_Square(int player, int * view_x, int * view_y, int plane, int x, int y)`  
   WIZARDS.EXE 0x485E9  
@@ -5176,7 +5176,7 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
 - <a id="fun_62084"></a>**`FUN_62084`**: (no description yet)  
   `int far FUN_62084(int p1, int p2)`  
   WIZARDS.EXE 0x62084  
-  Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_BE765`](#fun_be765), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
+  Calls [`Ask_Enter_Lair`](#ask_enter_lair), [`Attack_Lair`](#attack_lair), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Lair`](#clear_lair), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_Set_Bit`](#far_set_bit), [`Flag_Palette_Range`](#flag_palette_range), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Learn_Spell`](#learn_spell), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 13 more.  
   Called by [`FUN_62050`](#fun_62050), [`Move_Group_Toward`](#move_group_toward).
 - <a id="ask_enter_lair"></a>**`Ask_Enter_Lair`**: Asks the human player whether to enter lair_sites[lair]: "You have found ..." beside the lair's picture and, when it is guarded, the guardians scouts have spotted, with Yes/No buttons.  
   `int far Ask_Enter_Lair(int lair)`  
@@ -5352,10 +5352,10 @@ FUN_62050 finds a matching active record and passes it to FUN_62084, or returns 
   `void far Clamp_Treaty_Interest(void)`  
   WIZARDS.EXE 0x65C47  
   Called by [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
-- <a id="fun_65cbf"></a>**`FUN_65CBF`**: Calls FUN_BE765(a, b, 0), then Load_Diplomacy_Pictures when a is human_player.  
+- <a id="fun_65cbf"></a>**`FUN_65CBF`**: Calls Learn_Spell(a, b, 0), then Load_Diplomacy_Pictures when a is human_player.  
   `void far FUN_65CBF(int a, int b)`  
   WIZARDS.EXE 0x65CBF  
-  Calls [`FUN_BE765`](#fun_be765), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
+  Calls [`Learn_Spell`](#learn_spell), [`Load_Diplomacy_Pictures`](#load_diplomacy_pictures).  
   Called by [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20).
 - <a id="break_conflicting_alliances"></a>**`Break_Conflicting_Alliances`**: A computer wizard allied with two wizards at war with each other breaks both alliances (only for allies numbered above it).  
   `void far Break_Conflicting_Alliances(void)`  
@@ -6135,7 +6135,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Show_Hero_Level_Up(int unit)`  
   WIZARDS.EXE 0x78920  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Picture_Area`](#add_picture_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Hero_Level_Up_Panel`](#draw_hero_level_up_panel), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`List_Hero_Level_Up_Abilities`](#list_hero_level_up_abilities) and 18 more.  
-  Called by [`FUN_BF11F`](#fun_bf11f).
+  Called by [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects).
 - <a id="draw_hero_level_up_panel"></a>**`Draw_Hero_Level_Up_Panel`**: Draws the level-up panel of the hero Show_Hero_Level_Up levelled up: its portrait, "has made a level", the Hit Points, Resistance, Attack and (at Myrmidon, Commander, Lord, Super Hero) Defense gains, and the listed abilities.  
   `void far Draw_Hero_Level_Up_Panel(void)`  
   WIZARDS.EXE 0x78C3C  
@@ -6456,7 +6456,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267), [`Remove_Unit`](#remove_unit), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`FUN_9BCE0`](#fun_9bce0), [`FUN_B0F84`](#fun_b0f84), [`Remove_Unit`](#remove_unit), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="ai_distribute_hero_items"></a>**`AI_Distribute_Hero_Items`**: Equips a computer wizard's heroes from num_items new items and all the items they already carry, highest unit type first; what no hero takes becomes mana at half its cost.  
   `void far AI_Distribute_Hero_Items(int player, int num_items, int *items)`  
   WIZARDS.EXE 0x7DB7D  
@@ -6811,7 +6811,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Create_Random_Item(int mode, int *spell_books, int budget)`  
   WIZARDS.EXE 0x8D987  
   Calls [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Random_Item`](#build_random_item), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`FUN_B0F84`](#fun_b0f84), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Roll_Random_Event`](#roll_random_event).
 
 ## S8DBD0.C
 
@@ -6842,7 +6842,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Draw_Group_List`](#draw_group_list), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_BF11F`](#fun_bf11f), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Draw_Group_List`](#draw_group_list), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`FUN_7E9E9`](#fun_7e9e9), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -6964,7 +6964,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `int far Show_Learned_Spell(int spell, int was_researched)`  
   WIZARDS.EXE 0x93B00  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Blank_Screen`](#blank_screen), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine) and 37 more.  
-  Called by [`FUN_BE765`](#fun_be765).
+  Called by [`Learn_Spell`](#learn_spell).
 - <a id="draw_learned_spell_frame"></a>**`Draw_Learned_Spell_Frame`**: Draws frame anim_frame of a newly learned spell appearing in the spell book: its entry, drawn in work_picture_buf1, gives way from the middle to the page's own entry (row g_C926 of the page on side spell_book_mode) over frames 22-27, under the SPECFX sparkle of frames 16-28.  
   `void far Draw_Learned_Spell_Frame(void)`  
   WIZARDS.EXE 0x94275  
@@ -6989,7 +6989,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `int far Choose_Research_Spell(void)`  
   WIZARDS.EXE 0x95103  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Screen`](#draw_spell_book_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Descriptions`](#load_spell_descriptions) and 8 more.  
-  Called by [`FUN_BE657`](#fun_be657), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Update_Research_Spells`](#update_research_spells).
+  Called by [`Learn_Researched_Spells`](#learn_researched_spells), [`Replace_Known_Research_Spell`](#replace_known_research_spell), [`Update_Research_Spells`](#update_research_spells).
 - <a id="replace_known_research_spell"></a>**`Replace_Known_Research_Spell`**: Has the player choose new research when the spell being researched has become known (as treasure or in diplomacy), and sets its research cost. faded 1: called with the screen faded out, so it first fades in on a black screen and afterwards fades back out to black.  
   `void far Replace_Known_Research_Spell(int faded)`  
   WIZARDS.EXE 0x9545B  
@@ -7079,7 +7079,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="list_square_units"></a>**`List_Square_Units`**: Lists in units[] the unit_list indices of the units on square (x, y) of plane, skipping removed units (owner -1), and stores their number in *count; as List_Units_On_Plane_At.  
   `void far List_Square_Units(int x, int y, int plane, int *count, int *units)`  
   WIZARDS.EXE 0x96E87  
-  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Check_Plane_Shift`](#check_plane_shift), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_BF11F`](#fun_bf11f), [`Heal_All_Units`](#heal_all_units), [`Make_Room_In_Group`](#make_room_in_group).
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Check_Plane_Shift`](#check_plane_shift), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`Heal_All_Units`](#heal_all_units), [`Make_Room_In_Group`](#make_room_in_group).
 - <a id="fun_96f0a"></a>**`FUN_96F0A`**: Sums, over a wizard's cities, each building's state (1 built, 2 sold this turn) times its building_data f_28, whose meaning is unknown; nothing calls it.  
   `int far FUN_96F0A(int player)`  
   WIZARDS.EXE 0x96F0A
@@ -7099,11 +7099,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="wizard_fame"></a>**`Wizard_Fame`**: A wizard's fame: its own, plus its Legendary heroes' (3 or 4.5 per level) and 10 for Just Cause (global enchantment 18).  
   `int far Wizard_Fame(int player)`  
   WIZARDS.EXE 0x9744E  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Mirror_Page`](#draw_mirror_page), [`FUN_BE267`](#fun_be267), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Draw_Final_Score_Screen`](#draw_final_score_screen), [`Draw_Mirror_Page`](#draw_mirror_page), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
-  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="city_building_maintenance"></a>**`City_Building_Maintenance`**: The gold maintenance per turn of a city's buildings, built (1) or replaced (0).  
   `int far City_Building_Maintenance(int city)`  
   WIZARDS.EXE 0x975AB  
@@ -7111,7 +7111,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calc_unit_level"></a>**`Calc_Unit_Level`**: Unit's experience level from its experience (capping that at Elite's, or Demi-God's for a hero), raised to level 3 (Elite) by Heroism (which ends there) and by one each for Warlord and Crusade; at most 8.  
   `int far Calc_Unit_Level(int unit)`  
   WIZARDS.EXE 0x9761F  
-  Called by [`Add_Hero`](#add_hero), [`Add_Unit`](#add_unit), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_B29D4`](#fun_b29d4), [`FUN_BF11F`](#fun_bf11f).
+  Called by [`Add_Hero`](#add_hero), [`Add_Unit`](#add_unit), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`FUN_B29D4`](#fun_b29d4).
 - <a id="calc_unit_base_level"></a>**`Calc_Unit_Base_Level`**: Unit's experience level from its experience alone, as Calc_Unit_Level without Heroism, Warlord and Crusade (capping the experience the same way); at most 8.  
   `int far Calc_Unit_Base_Level(int unit)`  
   WIZARDS.EXE 0x97822  
@@ -7125,7 +7125,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
   Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`Show_Hero_Offer`](#show_hero_offer).
+  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Hero_Offer`](#show_hero_offer).
 
 ## S97B30.C
 
@@ -7133,7 +7133,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Add_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   WIZARDS.EXE 0x97B30  
   Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city), [`Show_Warning`](#show_warning).  
-  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters), [`Apply_Combat_Spell`](#apply_combat_spell), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Use_Summon_Demons`](#use_summon_demons).
+  Called by [`Add_Hero`](#add_hero), [`Advance_City_Production`](#advance_city_production), [`AI_Spawn_Raiders`](#ai_spawn_raiders), [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters), [`Apply_Combat_Spell`](#apply_combat_spell), [`Create_Lair_Guards`](#create_lair_guards), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Use_Summon_Demons`](#use_summon_demons).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
@@ -7150,7 +7150,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
-  Called by [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`FUN_BE267`](#fun_be267).
+  Called by [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="count_dead_heroes"></a>**`Count_Dead_Heroes`**: Returns how many of the wizard's 34 heroes are dead: hero_stats level negative, -20 being hired or gone.  
   `int far Count_Dead_Heroes(int player)`  
   WIZARDS.EXE 0x9831B  
@@ -7159,7 +7159,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Pick_Random_Hero(int player, int any_fame, int kind)`  
   WIZARDS.EXE 0x98369  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
+  Called by [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000) and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its owner's or not.  
   `int far Calculate_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x98494  
@@ -7208,7 +7208,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Resist(struct Battle_Unit battle_unit, int modifier, int realm)`  
   WIZARDS.EXE 0x98FCB  
   Calls [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Count_Feared_Figures`](#count_feared_figures), [`FUN_BF11F`](#fun_bf11f), [`Roll_Attack_Damage`](#roll_attack_damage) and 1 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Life_Drain`](#apply_life_drain), [`Apply_Wrack`](#apply_wrack), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Count_Feared_Figures`](#count_feared_figures), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`Roll_Attack_Damage`](#roll_attack_damage) and 1 more.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
@@ -7470,7 +7470,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Show_Merchant_Offer(void)`  
   WIZARDS.EXE 0xA1D62  
   Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Get_Input`](#get_input), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_Merchant_Screen`](#load_merchant_screen), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
-  Called by [`FUN_BE267`](#fun_be267).
+  Called by [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="load_hire_screen"></a>**`Load_Hire_Screen`**: Loads the hero or mercenary hire screen: its pictures and the unit view's buffers, and for a hero (unit types 0 to 34) its name from NAMES.LBX into hero_name, else the unit's figure.  
   `void far Load_Hire_Screen(register int unit_type)`  
   WIZARDS.EXE 0xA1EB4  
@@ -7485,7 +7485,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)`  
   WIZARDS.EXE 0xA2144  
   Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Hero`](#add_hero), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Draw_Hero_Offer`](#draw_hero_offer), [`Edit_Text`](#edit_text) and 32 more.  
-  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_62084`](#fun_62084), [`FUN_BE267`](#fun_be267).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_62084`](#fun_62084), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="draw_mercenary_offer"></a>**`Draw_Mercenary_Offer`**: Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many mercenaries are for hire and their price in gold.  
   `void far Draw_Mercenary_Offer(void)`  
   WIZARDS.EXE 0xA26A2  
@@ -7495,12 +7495,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Show_Mercenary_Offer(int unit_type, int count, int level, int price)`  
   WIZARDS.EXE 0xA27A1  
   Calls [`Add_Button`](#add_button), [`Add_Unit`](#add_unit), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls`](#draw_controls), [`Draw_Mercenary_Offer`](#draw_mercenary_offer), [`Get_Input`](#get_input), [`Init_Hire_View_Abilities`](#init_hire_view_abilities), [`List_Unit_Abilities`](#list_unit_abilities), [`Load_Battle_Unit`](#load_battle_unit), [`Load_Hire_Screen`](#load_hire_screen) and 23 more.  
-  Called by [`FUN_BE267`](#fun_be267).
+  Called by [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="ai_hire_hero"></a>**`AI_Hire_Hero`**: A computer wizard hires the hero unit_type into hero_slot at its cost (halved if Charismatic) if that leaves a tenth of their gold.  
   `int far AI_Hire_Hero(int player_arg, int hero_slot, int unit_type)`  
   WIZARDS.EXE 0xA2A35  
   Calls [`Add_Hero`](#add_hero), [`Make_Room_In_Group`](#make_room_in_group).  
-  Called by [`FUN_BE267`](#fun_be267).
+  Called by [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 
 ## SA2C70.C
 
@@ -7508,7 +7508,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Update_Research_Spells(int wizard)`  
   WIZARDS.EXE 0xA2C70  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`List_Research_Candidates`](#list_research_candidates), [`Near_Allocate_First`](#near_allocate_first), [`Roll_Die`](#roll_die), [`Sort_Research_Spells`](#sort_research_spells).  
-  Called by [`Add_Spell_Book`](#add_spell_book), [`FUN_BE765`](#fun_be765), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values).
+  Called by [`Add_Spell_Book`](#add_spell_book), [`Learn_Spell`](#learn_spell), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values).
 - <a id="list_research_candidates"></a>**`List_Research_Candidates`**: Lists into list, counting them in g_C926, the learnable spells (status 1) the wizard may next pick to research: in each colour realm those of its lowest rarity that has any, and of the Arcane spells before Spell of Mastery those of the first group (0-2, 3-7, 8-11) that has any.  
   `void far List_Research_Candidates(int wizard, int *list)`  
   WIZARDS.EXE 0xA2EBF  
@@ -7547,14 +7547,14 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   WIZARDS.EXE 0xA3B11  
   Calls [`Near_Delete_Record`](#near_delete_record), [`Roll_Die`](#roll_die), [`Update_Research_Spells`](#update_research_spells).  
   Called by [`Award_Lair_Books_And_Retorts`](#award_lair_books_and_retorts).
-- <a id="fun_a3cfc"></a>**`FUN_A3CFC`**: Applies FUN_BE765 to player p1's spells 0xCF and 0xD3 with flag 0.  
+- <a id="fun_a3cfc"></a>**`FUN_A3CFC`**: Applies Learn_Spell to player p1's spells 0xCF and 0xD3 with flag 0.  
   `void far FUN_A3CFC(int p1)`  
   WIZARDS.EXE 0xA3CFC  
-  Calls [`FUN_BE765`](#fun_be765).
-- <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from List_Exchange_Spells(p1, p2, 0, list) via FUN_BE765 and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an uninitialized char local, as in the original.  
+  Calls [`Learn_Spell`](#learn_spell).
+- <a id="fun_a3d26"></a>**`FUN_A3D26`**: Returns 0 if either player is 5; otherwise gives player p1 up to 2 random nonzero spells from List_Exchange_Spells(p1, p2, 0, list) via Learn_Spell and, for player 0, shows a "You found a ... spell in the ruins." message (or "You find no new spells") with Show_Realm_Notice; spell names go through an uninitialized char local, as in the original.  
   `int far FUN_A3D26(int p1, int p2)`  
   WIZARDS.EXE 0xA3D26  
-  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`FUN_BE765`](#fun_be765), [`List_Exchange_Spells`](#list_exchange_spells), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Realm_Notice`](#show_realm_notice).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Far_String_Copy`](#far_string_copy), [`Learn_Spell`](#learn_spell), [`List_Exchange_Spells`](#list_exchange_spells), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Show_Realm_Notice`](#show_realm_notice).  
   Called by [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a).
 
 ## SA4010.C
@@ -8387,21 +8387,21 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBE001  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying Pick_Mercenary_Offer's units with f_356, and for First_Empty_Hero_Slot's event.  
-  `void far FUN_BE267(void)`  
+- <a id="roll_merchant_and_hire_offers"></a>**`Roll_Merchant_And_Hire_Offers`**: At turn's end rolls, by Fame, each wizard with a fortress and not banished for the merchant's item (the human only), for mercenaries to hire and for a hero to hire; computer wizards decide themselves.  
+  `void far Roll_Merchant_And_Hire_Offers(void)`  
   WIZARDS.EXE 0xBE267  
   Calls [`Add_Unit`](#add_unit), [`AI_Hire_Hero`](#ai_hire_hero), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero), [`Roll_Die`](#roll_die), [`Set_Mouse_Regions`](#set_mouse_regions) and 4 more.  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_be657"></a>**`FUN_BE657`**: For each player, completes the spell f_262 via FUN_BE765 once f_25A reaches 0, then if f_262 < 0 (or 0 with game_turn < 2) picks a new spell (Choose_Research_Spell for player 0, AI_Pick_Research_Spell for others) and sets f_25A to its cost (f_22 for 0xD5).  
-  `void far FUN_BE657(void)`  
+- <a id="learn_researched_spells"></a>**`Learn_Researched_Spells`**: Each wizard learns the spell it has finished researching and then, or at the game's start, chooses the next spell to research (the human on the research screen), owing its research cost.  
+  `void far Learn_Researched_Spells(void)`  
   WIZARDS.EXE 0xBE657  
-  Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_BE765`](#fun_be765), [`Play_Background_Music`](#play_background_music), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Learn_Spell`](#learn_spell), [`Play_Background_Music`](#play_background_music), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_be765"></a>**`FUN_BE765`**: Takes half of spell_data's f_1C for a spell off the player's wizard_records f_22, marks it 2 in f_264, drops it from the f_34 list, and if it was the f_262 being cast resets the cast (f_25A, f_262) via Update_Research_Spells, then reports to player 0 via Show_Learned_Spell.  
-  `void far FUN_BE765(int player, int spell, int flag)`  
+- <a id="learn_spell"></a>**`Learn_Spell`**: The wizard learns a spell (researched, found or traded), which takes half its research cost off the Spell of Mastery's and leaves the research choices.  
+  `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Near_Delete_Record`](#near_delete_record), [`Play_Background_Music`](#play_background_music), [`Show_Learned_Spell`](#show_learned_spell), [`Update_Research_Spells`](#update_research_spells).  
-  Called by [`FUN_62084`](#fun_62084), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`FUN_BE657`](#fun_be657).
+  Called by [`FUN_62084`](#fun_62084), [`FUN_65CBF`](#fun_65cbf), [`FUN_A3CFC`](#fun_a3cfc), [`FUN_A3D26`](#fun_a3d26), [`Learn_Researched_Spells`](#learn_researched_spells).
 - <a id="heal_unit"></a>**`Heal_Unit`**: Heals a unit for the turn: a fifth of its figures' hit points when a Healer tends it (marking it healed in unit_heal_divisors), else 1/divisor of them, the fraction left over by chance.  
   `void far Heal_Unit(int unit, int divisor, int by_healer)`  
   WIZARDS.EXE 0xBE9A3  
@@ -8417,8 +8417,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEE1F  
   Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Meteor_Storm_Strike`](#meteor_storm_strike).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bf11f"></a>**`FUN_BF11F`**: Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.  
-  `void far FUN_BF11F(void)`  
+- <a id="end_of_turn_unit_effects"></a>**`End_Of_Turn_Unit_Effects`**: At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more.  
+  `void far End_Of_Turn_Unit_Effects(void)`  
   WIZARDS.EXE 0xBF11F  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`List_Square_Units`](#list_square_units), [`Load_Battle_Unit`](#load_battle_unit), [`Roll_Resist`](#roll_resist), [`Show_Hero_Level_Up`](#show_hero_level_up).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -8531,7 +8531,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Pick_Mercenary_Offer(int player, int unused_x, int unused_y, int unused_plane, int *out_count,`  
   WIZARDS.EXE 0xC173B  
   Calls [`AI_Will_Hire_Mercenary`](#ai_will_hire_mercenary), [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_BE267`](#fun_be267).
+  Called by [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers).
 - <a id="fun_c1a08"></a>**`FUN_C1A08`**: Stores in g_9426/g_9421/g_941C the x, y and plane of the first five squares (Arcanus, then Myrror) with square_flags bit 0x40, and their count in g_942C.  
   `void far FUN_C1A08(void)`  
   WIZARDS.EXE 0xC1A08  
@@ -9399,7 +9399,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Pick_Research_Spell(int player)`  
   WIZARDS.EXE 0xDC440  
   Calls [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Pick_By_Long_Weight`](#pick_by_long_weight), [`Spell_Research_Bonus`](#spell_research_bonus).  
-  Called by [`FUN_BE657`](#fun_be657), [`FUN_BE765`](#fun_be765), [`Update_Research_Spells`](#update_research_spells).
+  Called by [`Learn_Researched_Spells`](#learn_researched_spells), [`Learn_Spell`](#learn_spell), [`Update_Research_Spells`](#update_research_spells).
 - <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell ..  
   `void far FUN_DCD26(int p)`  
   WIZARDS.EXE 0xDCD26  

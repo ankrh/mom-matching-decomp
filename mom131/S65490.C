@@ -240,10 +240,10 @@ void far Clamp_Treaty_Interest(void)
         }
     }
 }
-/* Calls FUN_BE765(a, b, 0), then Load_Diplomacy_Pictures when a is human_player. */
+/* Calls Learn_Spell(a, b, 0), then Load_Diplomacy_Pictures when a is human_player. */
 void far FUN_65CBF(int a, int b)
 {
-    FUN_BE765(a, b, 0);
+    Learn_Spell(a, b, 0);
     if (a == human_player) Load_Diplomacy_Pictures();
 }
 /* A computer wizard allied with two wizards at war with each other breaks both alliances
