@@ -202,7 +202,7 @@ void far FUN_3A900(void)
         screen_transition = 0;
     path_shown = 0;
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_3BAEF, 1);
+    Set_Redraw_Routine(Draw_City_Screen, 1);
     Allocate_City_Screen_Buffers();
     city_map_x = 0;
     city_map_y = 0;
@@ -238,7 +238,7 @@ void far FUN_3A900(void)
         Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
     }
     num_city_view_areas = 0;
-    FUN_3CF93();
+    Set_City_Buy_Disabled();
     hovered_city_control = -1;
     FUN_3CC78();
     Update_City_Economy(cur_city);
@@ -262,8 +262,8 @@ void far FUN_3A900(void)
                 Allocate_City_Screen_Buffers();
                 Clear_Help_Regions();
                 Set_City_Screen_Help();
-                Set_Redraw_Routine(FUN_3BAEF, 1);
-                FUN_3CF93();
+                Set_Redraw_Routine(Draw_City_Screen, 1);
+                Set_City_Buy_Disabled();
                 if (city_list[cur_city].producing >= 100) {
                     k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
@@ -330,11 +330,11 @@ void far FUN_3A900(void)
             Allocate_City_Screen_Buffers();
             Clear_Help_Regions();
             Set_City_Screen_Help();
-            Set_Redraw_Routine(FUN_3BAEF, 1);
+            Set_Redraw_Routine(Draw_City_Screen, 1);
             Update_City_Economy(cur_city);
             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
             production_turns_left = City_Production_Turns(production_left, cur_city);
-            FUN_3CF93();
+            Set_City_Buy_Disabled();
             if (city_list[cur_city].producing >= 100) {
                 k = city_list[cur_city].producing - 100;
                 strcpy(producing_name, unit_types[k].name);
@@ -377,15 +377,15 @@ void far FUN_3A900(void)
                 if (FUN_CF300(text_buf) == 1)
                     Buy_Production(human_player, cur_city);
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_3BAEF, 1);
+                Set_Redraw_Routine(Draw_City_Screen, 1);
                 Update_City_Economy(cur_city);
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
-                FUN_3CF93();
+                Set_City_Buy_Disabled();
             } else {
             }
             Disable_Redraw_Routine();
-            Set_Redraw_Routine(FUN_3BAEF, 1);
+            Set_Redraw_Routine(Draw_City_Screen, 1);
             redraw = 1;
             Reset_Map_Draw();
             Clear_Help_Regions();
@@ -411,7 +411,7 @@ void far FUN_3A900(void)
                     production_turns_left = City_Production_Turns(production_left, cur_city);
                 }
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_3BAEF, 1);
+                Set_Redraw_Routine(Draw_City_Screen, 1);
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
@@ -461,7 +461,7 @@ void far FUN_3A900(void)
                             Update_City_Economy(cur_city);
                             production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                             production_turns_left = City_Production_Turns(production_left, cur_city);
-                            FUN_3CF93();
+                            Set_City_Buy_Disabled();
                             if (city_list[cur_city].producing >= 100) {
                                 k = city_list[cur_city].producing - 100;
                                 strcpy(producing_name, unit_types[k].name);
@@ -487,7 +487,7 @@ void far FUN_3A900(void)
                     }
                 }
                 Disable_Redraw_Routine();
-                Set_Redraw_Routine(FUN_3BAEF, 1);
+                Set_Redraw_Routine(Draw_City_Screen, 1);
                 redraw = 1;
                 Reset_Map_Draw();
                 Clear_Help_Regions();
@@ -511,7 +511,7 @@ void far FUN_3A900(void)
             if (-group_unit_controls[i] == input) {
                 Get_City_Unit_Box(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(cur_group_units[i].unit, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
-                Set_Redraw_Routine(FUN_3BAEF, 1);
+                Set_Redraw_Routine(Draw_City_Screen, 1);
                 Allocate_City_Screen_Buffers();
                 Set_Buildings_Sellable(cur_city);
                 if (city_list[cur_city].producing >= 100) {
@@ -554,12 +554,12 @@ void far FUN_3A900(void)
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
                 Update_City_Economy(cur_city);
-                FUN_3CF93();
+                Set_City_Buy_Disabled();
                 break;
             }
         }
         if (done == 0 && redraw == 0) {
-            FUN_3BAEF();
+            Draw_City_Screen();
             FUN_CDC44();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
@@ -575,11 +575,10 @@ void far FUN_3A900(void)
 }
 
 /*
- * Fills the city screen's help entries in help_regions from city cur_city's race, buildings and
- * list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or
- * Draw_Production_Progress's icons.
+ * Draws the city screen of city cur_city (its redraw routine): points its help at what it shows,
+ * then draws the 5x5 map, details, buttons, city view and the Trade Goods/Housing note or progress.
  */
-void far FUN_3BAEF(void)
+void far Draw_City_Screen(void)
 {
     register int i;
 
@@ -605,11 +604,11 @@ void far FUN_3BAEF(void)
     if (num_shown_city_spells > 0) {
         help_regions[7].help_entry = -1;
         for (i = 0; i < num_shown_city_spells; i++)
-            help_regions[i + 16].help_entry = Get_City_Spell_Help_Entry(((int *)city_spell_list)[first_shown_city_spell + i]);
+            help_regions[i + 16].help_entry = Get_City_Spell_Help_Entry(city_spell_list[first_shown_city_spell + i]);
     }
     help_regions[9].help_entry = 0x12F;
     for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] == hovered_city_control) {
+        if (city_view_area_controls[i] == hovered_city_control) {
             if (city_view_areas[i].building >= 100)
                 help_regions[9].help_entry = city_view_areas[i].building + 0x289;
             else
@@ -629,6 +628,7 @@ void far FUN_3BAEF(void)
     Draw_City_Screen_Details();
     Draw_City_Buttons();
     Reset_Window();
+    /* empty in the original, but its test is in the code */
     if (city_screen_new_building != -1) {
     } else {
     }
@@ -1094,8 +1094,10 @@ void far Draw_Building_To_Bitmap(int city, register int building, int *left, int
     }
 }
 
-/* Sets city_buy_disabled when city or player conditions restrict the current city. */
-void far FUN_3CF93(void)
+/* Greys out the city screen's Buy button (city_buy_disabled) when city cur_city's production ends
+   within a turn or needs nothing more, it produces Trade Goods or Housing, or the human player
+   cannot pay the price. */
+void far Set_City_Buy_Disabled(void)
 {
     city_buy_disabled = 0;
     if (production_turns_left < 2)
