@@ -203,7 +203,7 @@ int far City_Production_Breakdown(int, int *);
 int far City_Research_Breakdown(int, int *);
 int far City_Power_Breakdown(int, int *);
 int far AI_Will_Hire_Mercenary(int, int);
-void far FUN_CAB1F(void);
+void far AI_Take_Overland_Turn(void);
 void far AI_Evaluate_Landmasses(int);
 int far AI_Set_Power_Distribution(int);
 int far Wizard_Knows_Spell(int, int);

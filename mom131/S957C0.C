@@ -12,7 +12,7 @@ void far FUN_957C0(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     Update_All_City_Economies();
     Disband_Cheap_Units();
-    FUN_CAB1F();
+    AI_Take_Overland_Turn();
     Advance_Purify_Orders();
     Clear_End_Of_Turn_Summary();
     if (time_stop_player == 0) {

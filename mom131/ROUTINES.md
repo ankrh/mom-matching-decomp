@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2155 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2156 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -137,7 +137,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
 - [`SC4570.C`](#sc4570c): 19 routines, 19 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 14 named
-- [`SCAAF0.C`](#scaaf0c): 18 routines, 17 named
+- [`SCAAF0.C`](#scaaf0c): 18 routines, 18 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 7 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers) and 26 more.
+  Called by [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Take_Overland_Turn`](#ai_take_overland_turn), [`AI_Update_Landmass_Plans`](#ai_update_landmass_plans), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown) and 26 more.
 - <a id="allocate_first_emm_block"></a>**`Allocate_First_EMM_Block`**: Frees every EMMDATAH block and allocates its first, of num_blocks paragraphs after a block header of its own, quitting if EMMDATAH is too small; returns the block's segment in the page frame.  
   `int far Allocate_First_EMM_Block(int num_blocks)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -6060,7 +6060,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `int far Carry_Out_Unit_Orders(int owner)`  
   WIZARDS.EXE 0x77930  
   Calls [`Carry_Out_Create_Outpost_Order`](#carry_out_create_outpost_order), [`Carry_Out_Meld_Order`](#carry_out_meld_order), [`Continue_Unit_Move`](#continue_unit_move), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Start_Road_Building`](#start_road_building).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="carry_out_meld_order"></a>**`Carry_Out_Meld_Order`**: Order 9, meld: unless the unit's turn is over, has its owner's units on its square meld one of them with the node there, and clears their orders.  
   `int far Carry_Out_Meld_Order(int unit)`  
   WIZARDS.EXE 0x77A15  
@@ -7003,7 +7003,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Apply_Random_Events`](#apply_random_events), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill) and 32 more.  
+  Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Take_Overland_Turn`](#ai_take_overland_turn), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Apply_Random_Events`](#apply_random_events), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="update_all_cities"></a>**`Update_All_Cities`**: Recomputes every city's economy, raises its farmers to the fewest that feed it, then lowers them to leave room for its rebels (City_Rebels; its count is not kept).  
   `void far Update_All_Cities(void)`  
@@ -8071,7 +8071,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Cast_Overland_Spell(int player)`  
   WIZARDS.EXE 0xB29D4  
   Calls [`Add_New_Item`](#add_new_item), [`Add_Unit`](#add_unit), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area) and 68 more.  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_CAB1F`](#fun_cab1f), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn), [`FUN_46209`](#fun_46209), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
   WIZARDS.EXE 0xB48EE  
@@ -8788,20 +8788,20 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far AI_Will_Hire_Mercenary(int player, int cost)`  
   WIZARDS.EXE 0xCAAF0  
   Called by [`Pick_Mercenary_Offer`](#pick_mercenary_offer).
-- <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (AI_Set_Hostility ..  
-  `void far FUN_CAB1F(void)`  
+- <a id="ai_take_overland_turn"></a>**`AI_Take_Overland_Turn`**: The computer players' overland turn: each computer wizard still in the game (only the Time Stop caster while one runs) plans, casts, builds and moves its units, then the neutral player does.  
+  `void far AI_Take_Overland_Turn(void)`  
   WIZARDS.EXE 0xCAB1F  
   Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
   WIZARDS.EXE 0xCAE63  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_set_power_distribution"></a>**`AI_Set_Power_Distribution`**: Every 16..25 turns sets computer wizard `player`'s power distribution: with no spell left to learn, half its research share to skill; else five rolls of 10% by its objective, mode, skill and mana.  
   `int far AI_Set_Power_Distribution(int player)`  
   WIZARDS.EXE 0xCB353  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Roll_Die`](#roll_die).  
-  Called by [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="wizard_knows_spell"></a>**`Wizard_Knows_Spell`**: Returns 1 if wizard `player` knows spell `spell` (a spell_data index, 0 for none), else 0.  
   `int far Wizard_Knows_Spell(int player, int spell)`  
   WIZARDS.EXE 0xCB742  
@@ -8814,11 +8814,11 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far AI_Survey_Cities_And_Groups(int player)`  
   WIZARDS.EXE 0xCB7C7  
   Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_list_hostile_wizards"></a>**`AI_List_Hostile_Wizards`**: Lists in ai_hostile_wizards (count in ai_num_hostile_wizards) the other wizards that wizard `player` is hostile to and has no peace turns left with.  
   `void far AI_List_Hostile_Wizards(register int player)`  
   WIZARDS.EXE 0xCCA7A  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_find_weakest_landmass"></a>**`AI_Find_Weakest_Landmass`**: Finds, among the landmasses holding something of the computer wizard's (ai_landmass_own_value), the one with the lowest ai_landmass_surplus below 10000; stores it and its plane (-1 if none) and returns 1 if one was found, else 0.  
   `int far AI_Find_Weakest_Landmass(int *weakest_landmass, int *weakest_plane)`  
   WIZARDS.EXE 0xCCACF
@@ -8830,27 +8830,27 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far AI_Balance_Gold_And_Mana(int player)`  
   WIZARDS.EXE 0xCCBB3  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_set_tax_rate_and_farmers"></a>**`AI_Set_Tax_Rate_And_Farmers`**: Sets computer wizard `player`'s tax rate by its gold income (up when below 75 per 50 turns played, down above 200, at most 4), then adds farmers in its cities to make up a food shortage.  
   `void far AI_Set_Tax_Rate_And_Farmers(int player_arg)`  
   WIZARDS.EXE 0xCD083  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Net_Income`](#wizard_net_income).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_set_neutral_city_farmers"></a>**`AI_Set_Neutral_City_Farmers`**: Sets each neutral city's farmers to feed its people and garrison: City_Minimum_Farmers plus the units there, over the 3 or 2 food a farmer grows, rounded up and at most its population.  
   `void far AI_Set_Neutral_City_Farmers(void)`  
   WIZARDS.EXE 0xCD1DD  
   Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`Count_Units_At`](#count_units_at).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_trim_settlers_and_engineers"></a>**`AI_Trim_Settlers_And_Engineers`**: Disbands computer wizard `player`'s settlers (Create Outpost) beyond the first on each landmass, and after turn 200 its engineers (Construction) beyond the first on each landmass.  
   `void far AI_Trim_Settlers_And_Engineers(int player)`  
   WIZARDS.EXE 0xCD376  
   Calls [`Remove_Unit`](#remove_unit).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_disband_units_in_stasis"></a>**`AI_Disband_Units_In_Stasis`**: Disbands every unit not the human player's that is held in Stasis and whose unit type's resistance is below 7 (each turn's roll to escape Stasis is made at -5).  
   `void far AI_Disband_Units_In_Stasis(void)`  
   WIZARDS.EXE 0xCD52A  
   Calls [`Remove_Unit`](#remove_unit).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="map_ai_tables"></a>**`Map_AI_Tables`**: Maps CONTXXX's four EMM pages into the page frame and points the AI's work tables (the landmass and coastal square lists, the groups' squares, types, sizes and units, and ai_square_threats) at their places there.  
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
@@ -9404,7 +9404,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far AI_Pick_Overland_Spell(int player)`  
   WIZARDS.EXE 0xDCD26  
   Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell), [`Wizard_Net_Income`](#wizard_net_income).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as AI_Pick_Overland_Spell goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.  
   `int far AI_Pick_Spell_Kind(int player)`  
   WIZARDS.EXE 0xDCE25  
@@ -9559,7 +9559,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="ai_cancel_harmful_enchantments"></a>**`AI_Cancel_Harmful_Enchantments`**: Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.  
   `void far AI_Cancel_Harmful_Enchantments(int player)`  
   WIZARDS.EXE 0xE0CC8  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_pick_city_spell_target"></a>**`AI_Pick_City_Spell_Target`**: The computer player's target city for a city spell: for target kind 5 (a city enchantment) the spell's own picker; for kind 6 (a curse) the enemy city it knows of with the highest ai_city_enemy_value that has no Consecration, ward or the curse already.  
   `int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int player)`  
   WIZARDS.EXE 0xE0F89  
@@ -9667,7 +9667,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far AI_Manage_City_Production(int player)`  
   WIZARDS.EXE 0xE3F00  
   Calls [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Consider_Buy_Production`](#ai_consider_buy_production), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_choose_city_production"></a>**`AI_Choose_City_Production`**: Chooses what computer wizard `player`'s city `city` produces: off the human player's landmass a building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick.  
   `int far AI_Choose_City_Production(int player, int city)`  
   WIZARDS.EXE 0xE3FE8  
@@ -9695,7 +9695,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far AI_Give_Unit_Orders(int player)`  
   WIZARDS.EXE 0xE51D0  
   Calls [`AI_Disband_Unaffordable_Units`](#ai_disband_unaffordable_units), [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_List_Strongest_Units`](#ai_list_strongest_units), [`AI_Move_Groups_Off_Home_Plane`](#ai_move_groups_off_home_plane), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Groups_To_Targets`](#ai_send_groups_to_targets) and 9 more.  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_send_strongest_to_target"></a>**`AI_Send_Strongest_To_Target`**: Sends the player's strongest free units on `landmass` to its target square, once they make up a full group there (or the landmass is one to settle, a staging target or without targets: status 3, 5 or 6); with 9 units at the target, a 1 in 20 chance first replans the landmass (AI_Replan_Landmass).  
   `int far AI_Send_Strongest_To_Target(int landmass_arg, int plane, int player)`  
   WIZARDS.EXE 0xE53DD  
@@ -10230,17 +10230,17 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far AI_Update_Landmass_Plans(int player)`  
   WIZARDS.EXE 0xF0AB2  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_build_square_threats"></a>**`AI_Build_Square_Threats`**: Rebuilds ai_square_threats on both planes for wizard `player`: a tenth of the rating of each unit not the player's (0x4000 where its owner is not hostile to the player) and of each standing lair's guards, 0x8000 on each city, lair and node, 1 more for a city not the player's.  
   `void far AI_Build_Square_Threats(int player)`  
   WIZARDS.EXE 0xF1A3B  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_choose_target_landmass"></a>**`AI_Choose_Target_Landmass`**: Chooses, on each plane, the landmass AI wizard `player` attacks (ai_target_landmass_arcanus, _myrror) when it has none or the old one no longer serves: at random, weighted toward near ones with cities of its war enemy (else neutral cities), failing that toward large landmasses.  
   `void far AI_Choose_Target_Landmass(int player)`  
   WIZARDS.EXE 0xF1EA4  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Pick_By_Weight`](#pick_by_weight), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_clear_unit_orders"></a>**`AI_Clear_Unit_Orders`**: Clears the orders of every unit of the AI player but its Engineers', so that they are given new ones after a treaty with the human player changes; does nothing for the human player.  
   `int far AI_Clear_Unit_Orders(register int player)`  
   WIZARDS.EXE 0xF2632  
@@ -10285,37 +10285,37 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far AI_Trim_Neutral_Garrisons(void)`  
   WIZARDS.EXE 0xF2EF0  
   Calls [`Remove_Unit`](#remove_unit).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_spawn_rampaging_monsters"></a>**`AI_Spawn_Rampaging_Monsters`**: Once rampaging_monsters_counter reaches 50 - 5 * game_difficulty, from turn 50 on, sends monsters of its first guards' realm (Death for a normal race's) out of a random lair, not a Life one, that shares a landmass with a wizard's city, as the neutral player 5's units beside it: 2d(game_difficulty + 1) * game_turn / 5 worth, halved when a computer wizard's fortress is on that landmass and the human  
   `int far AI_Spawn_Rampaging_Monsters(void)`  
   WIZARDS.EXE 0xF3092  
   Calls [`Add_Unit`](#add_unit), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Pick_Random_Monsters`](#pick_random_monsters), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_spawn_raiders"></a>**`AI_Spawn_Raiders`**: Once raiders_counter reaches 30, sends raiders out of a random neutral city sharing a landmass with a wizard's city, beside it: copies of its units, a sixth of them per game_difficulty level (fewer near a computer wizard's fortress or on Myrror before turn 200, at least 1), of higher level as game_turn grows; the city loses one unit per three sent.  
   `int far AI_Spawn_Raiders(void)`  
   WIZARDS.EXE 0xF34EA  
   Calls [`Add_Unit`](#add_unit), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`List_First_9_Units_At`](#list_first_9_units_at), [`Remove_Unit`](#remove_unit), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_send_neutral_groups"></a>**`AI_Send_Neutral_Groups`**: Sends each group of the neutral player 5 outside cities to attack a wizard's city.  
   `void far AI_Send_Neutral_Groups(void)`  
   WIZARDS.EXE 0xF3877  
   Calls [`AI_Group_Attack`](#ai_group_attack), [`Find_Neutral_Groups`](#find_neutral_groups), [`List_Square_Units`](#list_square_units), [`Map_EMM_Data`](#map_emm_data), [`Remove_Unit`](#remove_unit), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_allocate_tables"></a>**`AI_Allocate_Tables`**: Allocates the computer players' tables anew from the near buffer: city, group, known spell and landmass tables; ai_landmass_surplus shares ai_landmass_enemy_strength's buffers.  
   `void far AI_Allocate_Tables(void)`  
   WIZARDS.EXE 0xF3E70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_set_mode"></a>**`AI_Set_Mode`**: Every 16..25 turns sets computer wizard `player`'s ai_mode to the last that applies: 0; 3 if its upkeep is below the human's; 2 if its skill is under 20 or under 1.5 times the human's; 1 if it knows under 20 spells; 4 at war (hostility 3) with anyone; 5 if it knows Spell Blast, Drain Power or Cruel Unminding and the human casts Spell of Mastery or it is hostile to the human and casts a spell costi  
   `int far AI_Set_Mode(register int player)`  
   WIZARDS.EXE 0xF3F51  
   Calls [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Count_Known_Spells`](#count_known_spells), [`Roll_Die`](#roll_die), [`Total_Mana_Upkeep`](#total_mana_upkeep), [`Wizard_Knows_Spell`](#wizard_knows_spell).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="ai_set_hostility"></a>**`AI_Set_Hostility`**: From turn 100, every 16..25 turns sets computer wizard `player`'s hostility toward each wizard it has met: war (3, by personality at times 4) at war or while it casts Fire Elemental; else, with no pact, alliance or peace unless the other casts Spell of Mastery, a roll on relations and personality for hostile (2) or war (3); 3 toward the neutral player.  
   `int far AI_Set_Hostility(int player)`  
   WIZARDS.EXE 0xF419C  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
 - <a id="find_neutral_groups"></a>**`Find_Neutral_Groups`**: Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its first unit's order and flag 8 only while all its units fly or cross water; player is unused.  
   `void far Find_Neutral_Groups(int player)`  
   WIZARDS.EXE 0xF4477  

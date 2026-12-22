@@ -10,18 +10,13 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
     return 1;
 }
 
-/*
- * The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03
- * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
- * time_stop_player - 1 when set) planning chain (AI_Set_Hostility .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
- * Cast_Overland_Spell/AI_Pick_Overland_Spell, counting down f_4B0), clears active units' f_10, moves each wizard's units
- * (Carry_Out_Unit_Orders) and then the neutral player 5's, and finishes with AI_Spawn_Raiders, AI_Spawn_Rampaging_Monsters, AI_Trim_Neutral_Garrisons
- * and AI_Disband_Units_In_Stasis.
- */
-void far FUN_CAB1F(void)
+/* The computer players' overland turn: each computer wizard still in the game (only the Time Stop
+   caster while one runs) plans, casts, builds and moves its units, then the neutral player does. */
+void far AI_Take_Overland_Turn(void)
 {
-    register int p;
+    register int player;
     register int i;
+    /* a unit off the map loses its owner */
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane < 0 || unit_list[i].plane > 1) {
             unit_list[i].plane = 0;
@@ -38,53 +33,56 @@ void far FUN_CAB1F(void)
     }
     Map_EMM_Data();
     AI_Allocate_Tables();
-    for (p = 1; p < num_players; p++) {
-        if (time_stop_player != 0 && time_stop_player - 1 != p) continue;
-        if (wizard_fortresses[p].active != 1 && wizard_records[p].casting_spell != 0xD6) continue;
-        summoning_circle_countdown[p]--;
-        AI_Set_Hostility(p);
-        AI_Set_Mode(p);
+    /* time_stop_player is the Time Stop caster + 1; a wizard with neither fortress nor
+       Spell of Return (0xD6) under way is out of the game */
+    for (player = 1; player < num_players; player++) {
+        if (time_stop_player != 0 && time_stop_player - 1 != player) continue;
+        if (wizard_fortresses[player].active != 1 && wizard_records[player].casting_spell != 0xD6) continue;
+        summoning_circle_countdown[player]--;
+        AI_Set_Hostility(player);
+        AI_Set_Mode(player);
         g_6F60 = 0;
-        AI_List_Hostile_Wizards(p);
-        AI_Survey_Cities_And_Groups(p);
-        AI_Evaluate_Landmasses(p);
-        AI_Choose_Target_Landmass(p);
-        if (wizard_records[p].casting_cost_left <= 0 && wizard_records[p].casting_spell != 0) {
-            Cast_Overland_Spell(p);
+        AI_List_Hostile_Wizards(player);
+        AI_Survey_Cities_And_Groups(player);
+        AI_Evaluate_Landmasses(player);
+        AI_Choose_Target_Landmass(player);
+        if (wizard_records[player].casting_cost_left <= 0 && wizard_records[player].casting_spell != 0) {
+            Cast_Overland_Spell(player);
             Map_EMM_Data();
-            wizard_records[p].casting_spell = 0;
+            wizard_records[player].casting_spell = 0;
             if (ai_refresh_needed == 1) {
                 AI_Allocate_Tables();
-                AI_List_Hostile_Wizards(p);
-                AI_Survey_Cities_And_Groups(p);
+                AI_List_Hostile_Wizards(player);
+                AI_Survey_Cities_And_Groups(player);
             }
-            if (wizard_records[p].casting_spell == 0) AI_Pick_Overland_Spell(p);
+            if (wizard_records[player].casting_spell == 0) AI_Pick_Overland_Spell(player);
         }
-        if (wizard_records[p].casting_spell == 0) AI_Pick_Overland_Spell(p);
+        if (wizard_records[player].casting_spell == 0) AI_Pick_Overland_Spell(player);
         Map_EMM_Data();
-        AI_Set_Power_Distribution(p);
-        AI_Cancel_Harmful_Enchantments(p);
-        AI_Balance_Gold_And_Mana(p);
-        AI_Set_Tax_Rate_And_Farmers(p);
+        AI_Set_Power_Distribution(player);
+        AI_Cancel_Harmful_Enchantments(player);
+        AI_Balance_Gold_And_Mana(player);
+        AI_Set_Tax_Rate_And_Farmers(player);
         g_8FC4 = 0;
         g_8FC6 = 0;
         for (i = 0; i < num_players; i++)
-            if (wizard_records[p].peace_turns[i] != 0)
-                wizard_records[p].peace_turns[i] = wizard_records[p].peace_turns[i] - 1;
-        AI_Manage_City_Production(p);
-        AI_Build_Square_Threats(p);
-        AI_Update_Landmass_Plans(p);
-        AI_Give_Unit_Orders(p);
+            if (wizard_records[player].peace_turns[i] != 0)
+                wizard_records[player].peace_turns[i] = wizard_records[player].peace_turns[i] - 1;
+        AI_Manage_City_Production(player);
+        AI_Build_Square_Threats(player);
+        AI_Update_Landmass_Plans(player);
+        AI_Give_Unit_Orders(player);
         Map_EMM_Data();
-        AI_Trim_Settlers_And_Engineers(p);
+        AI_Trim_Settlers_And_Engineers(player);
     }
     Map_EMM_Data();
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
-    for (p = 1; p < num_players; p++)
-        if (time_stop_player == 0 || time_stop_player - 1 == p)
-            if (wizard_fortresses[p].active == 1 || wizard_records[p].casting_spell == 0xD6)
-                Carry_Out_Unit_Orders(p);
+    for (player = 1; player < num_players; player++)
+        if (time_stop_player == 0 || time_stop_player - 1 == player)
+            if (wizard_fortresses[player].active == 1 || wizard_records[player].casting_spell == 0xD6)
+                Carry_Out_Unit_Orders(player);
+    /* then the neutral player's (5) cities and units */
     Map_EMM_Data();
     AI_Manage_City_Production(5);
     AI_Set_Neutral_City_Farmers();

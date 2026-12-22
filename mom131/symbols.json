@@ -1779,7 +1779,7 @@
   "Draw_Outpost_View": {"WIZARDS.EXE": "0xCA3D8"},
   "Draw_Outpost_View_Scene": {"WIZARDS.EXE": "0xCA4E5"},
   "AI_Will_Hire_Mercenary": {"WIZARDS.EXE": "0xCAAF0"},
-  "FUN_CAB1F": {"WIZARDS.EXE": "0xCAB1F"},
+  "AI_Take_Overland_Turn": {"WIZARDS.EXE": "0xCAB1F"},
   "AI_Evaluate_Landmasses": {"WIZARDS.EXE": "0xCAE63"},
   "AI_Set_Power_Distribution": {"WIZARDS.EXE": "0xCB353"},
   "Wizard_Knows_Spell": {"WIZARDS.EXE": "0xCB742"},
