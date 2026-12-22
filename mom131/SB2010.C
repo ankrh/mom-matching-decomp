@@ -523,10 +523,10 @@ int far FUN_B29D4(int p)
             case 11:
                 if (p == 0) {
                     FUN_B6C92(-1, 3, p);
-                    x = FUN_8D70B(0x89);
+                    x = Add_New_Item(0x89);
                     Hero_Items_Place_New_Items(1, &x);
                 } else {
-                    x = FUN_8D70B(0x88 - p);
+                    x = Add_New_Item(0x88 - p);
                     FUN_7DAF0(p, 1, &x);
                 }
                 cur_screen = 5;
