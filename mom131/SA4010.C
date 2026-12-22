@@ -3,32 +3,33 @@ int ai_refresh_needed; /* 1: the spell just cast reused the scratch memory or ch
 char g_C9F2[2];
 
 /*
- * Takes 1-10% of player p's Calculate_Wizard_Skill value as r (at least 1), stores the sum of the
- * first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.
+ * Cruel Unminding: destroys 1-10% (at least 1) of the wizard's casting skill for good, setting its
+ * skill points to just reach the lowered skill (Archmage's 10 aside); returns the skill lost.
  */
-int far FUN_A4010(int p)
+int far Apply_Cruel_Unminding(int player)
 {
-    int n;
+    int new_skill;
     int i;
-    long sum;
-    int k;
-    int x;
-    int r;
+    long points;
+    int step;
+    int skill;
+    int lost;
 
-    x = Calculate_Wizard_Skill(p);
-    r = Roll_Die(10);
-    r = (long)x * r / 100;
-    if (r == 0) r = 1;
-    n = x - r;
-    if (wizard_records[p].archmage > 0) n -= 10;
-    sum = 0;
-    k = 0;
-    for (i = 0; i < n; i++) {
-        sum += k;
-        k += 2;
+    skill = Calculate_Wizard_Skill(player);
+    lost = Roll_Die(10);
+    lost = (long)skill * lost / 100;
+    if (lost == 0) lost = 1;
+    new_skill = skill - lost;
+    if (wizard_records[player].archmage > 0) new_skill -= 10;
+    /* 0 + 2 + ... + 2(new_skill - 1), plus 1: the least points Calculate_Wizard_Skill reads as new_skill */
+    points = 0;
+    step = 0;
+    for (i = 0; i < new_skill; i++) {
+        points += step;
+        step += 2;
     }
-    wizard_records[p].skill_points = sum + 1;
-    return r;
+    wizard_records[player].skill_points = points + 1;
+    return lost;
 }
 
 /*
@@ -295,33 +296,32 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
 }
 
 /*
- * Sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
- * unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor
- * 100.
+ * Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies
+ * or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).
  */
-void far FUN_A4DEF(int unit)
+void far Apply_Chaos_Channels(int unit)
 {
-    int t;
-    int r;
+    int type;
+    int gift;
 
-    r = -1;
-    t = unit_list[unit].unit_type;
-    while (r == -1) {
-        r = Roll_Die(3) - 1;
-        if (r == 0 && ((unit_types[t].movement_flags & 8) || (unit_types[t].movement_flags & 2))) r = -1;
-        if (r == 1 && (unit_types[t].range > 3 ||
-                       (unit_types[t].ranged_attack_type != -1 && unit_types[t].ranged_attack_type != 100))) r = -1;
+    gift = -1;
+    type = unit_list[unit].unit_type;
+    while (gift == -1) {
+        gift = Roll_Die(3) - 1;
+        if (gift == 0 && ((unit_types[type].movement_flags & 8) || (unit_types[type].movement_flags & 2))) gift = -1;
+        if (gift == 1 && (unit_types[type].range > 3 ||
+                          (unit_types[type].ranged_attack_type != -1 && unit_types[type].ranged_attack_type != 100))) gift = -1;
     }
-    switch (r) {
-    case 0: unit_list[unit].mutations = unit_list[unit].mutations | 8; break;
-    case 1: unit_list[unit].mutations = unit_list[unit].mutations | 0x10; break;
-    case 2: unit_list[unit].mutations = unit_list[unit].mutations | 4; break;
+    switch (gift) {
+    case 0: unit_list[unit].mutations = unit_list[unit].mutations | 8; break;     /* Demon Wings */
+    case 1: unit_list[unit].mutations = unit_list[unit].mutations | 0x10; break;  /* Fire Breath */
+    case 2: unit_list[unit].mutations = unit_list[unit].mutations | 4; break;     /* Demon Skin */
     }
 }
 
 /*
  * Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its
- * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then FUN_A4DEF.
+ * type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then Apply_Chaos_Channels.
  */
 int far FUN_A4EEE(int p)
 {
@@ -361,7 +361,7 @@ int far FUN_A4EEE(int p)
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
         }
-        FUN_A4DEF(unit);
+        Apply_Chaos_Channels(unit);
     }
     return r;
 }

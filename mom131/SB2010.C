@@ -693,7 +693,7 @@ int far FUN_B29D4(int p)
                             }
                             break;
                         case 1:
-                            FUN_A4010(v1);
+                            Apply_Cruel_Unminding(v1);
                             break;
                         case 2:
                             Apply_Drain_Power(v1);

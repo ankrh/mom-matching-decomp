@@ -1057,7 +1057,7 @@ int far FUN_AFE51(int unit, int animate)
 }
 /*
  * For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit,
- * FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
+ * Apply_Chaos_Channels, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then
  * Apply_Battle_Unit_Damage).
  */
 void far FUN_B02BC(int player, int *actions)
@@ -1079,7 +1079,7 @@ void far FUN_B02BC(int player, int *actions)
             break;
         case 2:
             if (Unit_Not_Fantastic_Or_Undead(battle_units[i].unit_idx)) {
-                FUN_A4DEF(battle_units[i].unit_idx);
+                Apply_Chaos_Channels(battle_units[i].unit_idx);
             }
             break;
         case 3:

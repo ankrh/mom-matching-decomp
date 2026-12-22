@@ -867,7 +867,7 @@ int far FUN_B8101(int a)
             }
             break;
         case 1:
-            g_CA12 = FUN_A4010(target);
+            g_CA12 = Apply_Cruel_Unminding(target);
             break;
         case 2:
             g_CA12 = Apply_Drain_Power(target);

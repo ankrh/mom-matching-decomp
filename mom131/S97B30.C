@@ -70,7 +70,7 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
         if (wizard_records[side].alchemy > 0 && unit_list[unit_count].mutations == 0)
             unit_list[unit_count].mutations = 1;
         if (wizard_records[side].enchantments[11] > 0 && !(unit_types[type].abilities & 1))
-            FUN_A4DEF(unit_count);
+            Apply_Chaos_Channels(unit_count);
         unit_list[unit_count].level = Calc_Unit_Level(unit_count);
     } else if (src < -1) {
         src = abs(src) - 1;

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1624 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1626 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -121,7 +121,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 1 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 6 named
-- [`SA4010.C`](#sa4010c): 16 routines, 0 named
+- [`SA4010.C`](#sa4010c): 16 routines, 2 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 0 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 2 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Create_Random_Item`](#create_random_item), [`Damage_City`](#damage_city) and 173 more.
+  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item), [`Change_Relations`](#change_relations), [`Choose_Node_Realm`](#choose_node_realm), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`Choose_War_Request_Target`](#choose_war_request_target), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Concentrate_Spell_Books`](#concentrate_spell_books) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -7130,12 +7130,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_97b30"></a>**`FUN_97B30`**: Adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by City_Weapon_Quality, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matche  
   `int far FUN_97B30(int type, int side, int x, int y, int z, int src)`  
   WIZARDS.EXE 0x97B30  
-  Calls [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`FUN_A4DEF`](#fun_a4def), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city).  
+  Calls [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Calc_Unit_Level`](#calc_unit_level), [`City_Weapon_Quality`](#city_weapon_quality), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Remove_City`](#remove_city).  
   Called by [`FUN_734F2`](#fun_734f2), [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_A27A1`](#fun_a27a1), [`FUN_AC2B6`](#fun_ac2b6), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_BE267`](#fun_be267), [`FUN_F3092`](#fun_f3092), [`FUN_F34EA`](#fun_f34ea).
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_A4010`](#fun_a4010), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Draw_Magic_Screen`](#draw_magic_screen), [`FUN_38820`](#fun_38820), [`FUN_6F48A`](#fun_6f48a), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
@@ -7557,8 +7557,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 
 ## SA4010.C
 
-- <a id="fun_a4010"></a>**`FUN_A4010`**: Takes 1-10% of player p's Calculate_Wizard_Skill value as r (at least 1), stores the sum of the first (value - r, less 10 if f_6E > 0) even numbers plus 1 in f_25E, and returns r.  
-  `int far FUN_A4010(int p)`  
+- <a id="apply_cruel_unminding"></a>**`Apply_Cruel_Unminding`**: Cruel Unminding: destroys 1-10% (at least 1) of the wizard's casting skill for good, setting its skill points to just reach the lowered skill (Archmage's 10 aside); returns the skill lost.  
+  `int far Apply_Cruel_Unminding(int player)`  
   WIZARDS.EXE 0xA4010  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4), [`FUN_B8101`](#fun_b8101).
@@ -7592,15 +7592,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA4AEA  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`FUN_B16E5`](#fun_b16e5), [`Roll_Die`](#roll_die).  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A52C7`](#fun_a52c7), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a4def"></a>**`FUN_A4DEF`**: Sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.  
-  `void far FUN_A4DEF(int unit)`  
+- <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).  
+  `void far Apply_Chaos_Channels(int unit)`  
   WIZARDS.EXE 0xA4DEF  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_97B30`](#fun_97b30), [`FUN_A4EEE`](#fun_a4eee), [`FUN_B02BC`](#fun_b02bc).
-- <a id="fun_a4eee"></a>**`FUN_A4EEE`**: Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then FUN_A4DEF.  
+- <a id="fun_a4eee"></a>**`FUN_A4EEE`**: Picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D while its type's unit_types f_1E has bit 1 or its f_17 has 0x3C; else AI_Pick_Unit_Spell_Target), then Apply_Chaos_Channels.  
   `int far FUN_A4EEE(int p)`  
   WIZARDS.EXE 0xA4EEE  
-  Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`FUN_50200`](#fun_50200), [`FUN_A4DEF`](#fun_a4def), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a5052"></a>**`FUN_A5052`**: Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.  
   `int far FUN_A5052(int p)`  
@@ -7975,10 +7975,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAFE51  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_9ED16`](#fun_9ed16), [`FUN_B02BC`](#fun_b02bc), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time) and 10 more.  
   Called by [`FUN_AA6DD`](#fun_aa6dd).
-- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, FUN_A4DEF, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
+- <a id="fun_b02bc"></a>**`FUN_B02BC`**: For each active unit not owned by player, applies effect actions[unit] 1-7 to it (Heal_Battle_Unit, Apply_Chaos_Channels, FUN_AE020, or FUN_87036 0x53/0x65/0x68 or a Battle_Unit_Resistance check, then Apply_Battle_Unit_Damage).  
   `void far FUN_B02BC(int player, int *actions)`  
   WIZARDS.EXE 0xB02BC  
-  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`FUN_A4DEF`](#fun_a4def), [`FUN_AE020`](#fun_ae020), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
+  Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_87036`](#fun_87036), [`FUN_AE020`](#fun_ae020), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist), [`Unit_Not_Fantastic_Or_Undead`](#unit_not_fantastic_or_undead).  
   Called by [`FUN_AFE51`](#fun_afe51).
 
 ## SB06C0.C
@@ -8068,7 +8068,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b29d4"></a>**`FUN_B29D4`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
   `int far FUN_B29D4(int p)`  
   WIZARDS.EXE 0xB29D4  
-  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations), [`City_Attack_Spell_Relations`](#city_attack_spell_relations) and 68 more.  
+  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations) and 68 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
@@ -8203,7 +8203,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.  
   `int far FUN_B8101(int a)`  
   WIZARDS.EXE 0xB8101  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_1FC38`](#fun_1fc38), [`FUN_56D20`](#fun_56d20) and 19 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_1FC38`](#fun_1fc38) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SB8A10.C
