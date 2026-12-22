@@ -1,24 +1,25 @@
 /*
- * FUN_687F0: for each other player i whose f_188[i] is 0 and f_128[i] is 1, the current player (human_player) sets f_188[i] to 1 and clears f_158 both ways.
+ * Queue_New_Contact_Greetings: marks each wizard the human player has newly contacted as due a greeting, with no treaty either way.
  * FUN_6885B: unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and FUN_0FFA8 rolls, calling FUN_69AFD, FUN_695A0 or FUN_6903C), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.
  * FUN_68A41: evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.
  * FUN_68EE4: when wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a FUN_0FFA8 roll (or b's f_1A of 4) calls FUN_65F71(-10000, a, b, 30, 0, 0) and FUN_66736(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls FUN_65F71 with 39 (f_152[b] < 0) or 41, then FUN_6652C(b, a).
  * FUN_6903C: may select the last player meeting relationship conditions for player 0's f_22A, then clears f_16A for the given player.
  * FUN_690DF: unless the current player's f_52 is 214, processes and clears player 0's f_16A flags for each other player.
  * FUN_6911D(a, b): unless wizard_records[b].f_158[a] is 3 (returns 0), finds a unit of a within distance 3 of an eligible city of b; if found, by f_158 1/2 steps f_254[a] 0->1->2->0 with FUN_65F71 calls (73, then 5 plus FUN_66736 both ways), otherwise clears f_254 and on a 5-in-100 roll calls FUN_65F71 with 73 or 0; with no unit clears f_254.
- * FUN_6942A: decrements each player's f_4B0 for every other player, clamping negative values to zero.
- * FUN_6948F: increases each player's f_12E, f_146 and f_13A values for every other player by 10 when below 100.
+ * Count_Down_Peace_Turns: counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.
+ * Raise_Diplomacy_Interests: raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100.
  */
 #include "MOM.H"
-void far FUN_687F0(void)
+/* Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way. */
+void far Queue_New_Contact_Greetings(void)
 {
-    int i;
+    int wizard;
 
-    for (i = 1; i < num_players; i++) {
-        if (wizard_records[human_player].greeting_state[i] == 0 && wizard_records[human_player].contacted[i] == 1) {
-            wizard_records[human_player].greeting_state[i] = 1;
-            wizard_records[human_player].treaty[i] = 0;
-            wizard_records[i].treaty[human_player] = 0;
+    for (wizard = 1; wizard < num_players; wizard++) {
+        if (wizard_records[human_player].greeting_state[wizard] == 0 && wizard_records[human_player].contacted[wizard] == 1) {
+            wizard_records[human_player].greeting_state[wizard] = 1;
+            wizard_records[human_player].treaty[wizard] = 0;
+            wizard_records[wizard].treaty[human_player] = 0;
         }
     }
 }
@@ -249,32 +250,35 @@ int far FUN_6911D(int a, int b)
     }
 }
 
-void far FUN_6942A(void)
+/* Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0. */
+void far Count_Down_Peace_Turns(void)
 {
-    register int i, j;
-    for (i = 0; i < num_players; i++) {
-        for (j = 0; j < num_players; j++) {
-            if (i != j) {
-                wizard_records[i].peace_turns[j] = wizard_records[i].peace_turns[j] - 1;
-                if (wizard_records[i].peace_turns[j] < 0)
-                    wizard_records[i].peace_turns[j] = 0;
+    register int player, other;
+    for (player = 0; player < num_players; player++) {
+        for (other = 0; other < num_players; other++) {
+            if (player != other) {
+                /* not --: the compiler needs the load, subtract and store for the bytes */
+                wizard_records[player].peace_turns[other] = wizard_records[player].peace_turns[other] - 1;
+                if (wizard_records[player].peace_turns[other] < 0)
+                    wizard_records[player].peace_turns[other] = 0;
             }
         }
     }
 }
 
-void far FUN_6948F(void)
+/* Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100. */
+void far Raise_Diplomacy_Interests(void)
 {
-    register int i, j;
-    for (i = 0; i < num_players; i++) {
-        for (j = 0; j < num_players; j++) {
-            if (i != j) {
-                if (wizard_records[i].treaty_interest[j] < 100)
-                    wizard_records[i].treaty_interest[j] += 10;
-                if (wizard_records[i].exchange_interest[j] < 100)
-                    wizard_records[i].exchange_interest[j] += 10;
-                if (wizard_records[i].peace_interest[j] < 100)
-                    wizard_records[i].peace_interest[j] += 10;
+    register int player, other;
+    for (player = 0; player < num_players; player++) {
+        for (other = 0; other < num_players; other++) {
+            if (player != other) {
+                if (wizard_records[player].treaty_interest[other] < 100)
+                    wizard_records[player].treaty_interest[other] += 10;
+                if (wizard_records[player].exchange_interest[other] < 100)
+                    wizard_records[player].exchange_interest[other] += 10;
+                if (wizard_records[player].peace_interest[other] < 100)
+                    wizard_records[player].peace_interest[other] += 10;
             }
         }
     }

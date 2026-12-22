@@ -18,7 +18,7 @@ void far FUN_957C0(void)
     FUN_481ED();
     FUN_BC4B9();
     if (time_stop_player == 0) {
-        FUN_6942A();
+        Count_Down_Peace_Turns();
         FUN_BCA91();
         FUN_95E3B();
         FUN_BCD27();
@@ -51,14 +51,14 @@ void far FUN_957C0(void)
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_EDB58();
         FUN_6551B();
-        FUN_687F0();
+        Queue_New_Contact_Greetings();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_67A20();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_6885B();
         FUN_690DF();
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
-        FUN_6948F();
+        Raise_Diplomacy_Interests();
         FUN_69CE8();
         FUN_BF5BF();
     } else {

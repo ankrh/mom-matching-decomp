@@ -75,15 +75,15 @@ void far FUN_6F78B(void);
     PAD16, PAD16, PAD16, PAD16, PAD16
 
 extern int path_cache_idx;
-void far FUN_687F0(void);
+void far Queue_New_Contact_Greetings(void);
 int far FUN_6885B(void);
 int far FUN_68A41(int, int);
 int far FUN_68EE4(int, int);
 void far FUN_6903C(int);
 int far FUN_690DF(void);
 int far FUN_6911D(int, int);
-void far FUN_6942A(void);
-void far FUN_6948F(void);
+void far Count_Down_Peace_Turns(void);
+void far Raise_Diplomacy_Interests(void);
 void far FUN_B970E(int);
 void far FUN_B97C9(void);
 void far FUN_B990D(int);
