@@ -1518,7 +1518,7 @@
   "FUN_A0A45": {"WIZARDS.EXE": "0xA0A45"},
   "Draw_Turn_Event_Report": {"WIZARDS.EXE": "0xA1129"},
   "FUN_A1BD0": {"WIZARDS.EXE": "0xA1BD0"},
-  "FUN_A1C40": {"WIZARDS.EXE": "0xA1C40"},
+  "Draw_Merchant_Offer": {"WIZARDS.EXE": "0xA1C40"},
   "FUN_A1D62": {"WIZARDS.EXE": "0xA1D62"},
   "FUN_A1EB4": {"WIZARDS.EXE": "0xA1EB4"},
   "FUN_A1F6E": {"WIZARDS.EXE": "0xA1F6E"},

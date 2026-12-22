@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1620 of 2221 routines are named, 2103 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1621 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -119,7 +119,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 15 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 2 named
-- [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
+- [`SA1BD0.C`](#sa1bd0c): 9 routines, 1 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 4 named
 - [`SA4010.C`](#sa4010c): 16 routines, 0 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 4 named
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Draw_Realm_Notice_Box`](#draw_realm_notice_box) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Confirm_Box`](#draw_confirm_box), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Proposal_Screen`](#draw_diplomacy_proposal_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Notice_Box`](#draw_notice_box), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Notice_Box`](#draw_notice_box) and 22 more.
+  Called by [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_City_View_Spells`](#draw_city_view_spells), [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Learned_Spell_Frame`](#draw_learned_spell_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Map_Towers`](#draw_map_towers), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Minimap`](#draw_minimap), [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square), [`Draw_New_Item_Screen`](#draw_new_item_screen) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -5134,7 +5134,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
   `void far Draw_Item_Popup(int item, unsigned popup_bitmap, unsigned icon_bitmap)`  
   WIZARDS.EXE 0x617FC  
   Calls [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`FUN_A1C40`](#fun_a1c40).
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup).
 - <a id="fun_619c5"></a>**`FUN_619C5`**: (no description yet)  
   `void far FUN_619C5(void)`  
   WIZARDS.EXE 0x619C5  
@@ -5153,7 +5153,7 @@ The item popup: an item's picture glowing in its realm's colours, its name and i
 - <a id="advance_item_glow"></a>**`Advance_Item_Glow`**: Advances the item picture's glow, item_glow_step, one frame every second call.  
   `void far Advance_Item_Glow(void)`  
   WIZARDS.EXE 0x61E5C  
-  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`FUN_A1C40`](#fun_a1c40), [`Hero_Items_Draw`](#hero_items_draw).
+  Called by [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Pending_Item_Popup`](#draw_pending_item_popup), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Hero_Items_Draw`](#hero_items_draw).
 
 ## S61F20.C
 
@@ -7452,22 +7452,22 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 
 ## SA1BD0.C
 
-FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. FUN_A1EB4 loads hire screen resources and a hero's name. FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A26A2 draws the mercenaries-for-hire offer and its price in gold. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
+FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold. FUN_A1D62 handles the purchase or rejection of the merchant's item. FUN_A1EB4 loads hire screen resources and a hero's name. FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel. FUN_A2144 runs the hero-for-hire offer: prices the hero, shows Hire/Accept and Reject, and on acceptance hires the hero and names them. FUN_A26A2 draws the mercenaries-for-hire offer and its price in gold. FUN_A27A1 runs the mercenaries-for-hire offer: sets up the unit and price, shows Hire and Reject, and returns 1 if hired. FUN_A2A35 checks funds and hires a unit, deducting its cost.
 
 - <a id="fun_a1bd0"></a>**`FUN_A1BD0`**: int hire_price; in gold  
   `void far FUN_A1BD0(void)`  
   WIZARDS.EXE 0xA1BD0  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_A1D62`](#fun_a1d62).
-- <a id="fun_a1c40"></a>**`FUN_A1C40`**: (no description yet)  
-  `void far FUN_A1C40(void)`  
+- <a id="draw_merchant_offer"></a>**`Draw_Merchant_Offer`**: Draws the merchant's offer: the HIRE panel, the item for sale with its picture, and the message naming it and its price in gold.  
+  `void far Draw_Merchant_Offer(void)`  
   WIZARDS.EXE 0xA1C40  
   Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Picture`](#draw_picture), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_A1D62`](#fun_a1d62).
 - <a id="fun_a1d62"></a>**`FUN_A1D62`**: (no description yet)  
   `void far FUN_A1D62(void)`  
   WIZARDS.EXE 0xA1D62  
-  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_1FC38`](#fun_1fc38), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_A1C40`](#fun_a1c40), [`FUN_B16CC`](#fun_b16cc), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
+  Calls [`Add_Button`](#add_button), [`Clear_Controls`](#clear_controls), [`Destroy_Item`](#destroy_item), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Merchant_Offer`](#draw_merchant_offer), [`FUN_1FC38`](#fun_1fc38), [`FUN_A1BD0`](#fun_a1bd0), [`FUN_B16CC`](#fun_b16cc), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Input_Delay`](#set_input_delay) and 5 more.  
   Called by [`FUN_BE267`](#fun_be267).
 - <a id="fun_a1eb4"></a>**`FUN_A1EB4`**: (no description yet)  
   `void far FUN_A1EB4(int n)`  

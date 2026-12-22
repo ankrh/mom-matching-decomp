@@ -1,6 +1,6 @@
 /*
  * FUN_A1BD0 initializes resources for the HIRE screen.
- * FUN_A1C40 draws the merchant's offer: an item for sale and its price in gold.
+ * Draw_Merchant_Offer draws the merchant's offer: an item for sale and its price in gold.
  * FUN_A1D62 handles the purchase or rejection of the merchant's item.
  * FUN_A1EB4 loads hire screen resources and a hero's name.
  * FUN_A1F6E draws the hero-for-hire screen: the hero's portrait, the offer or summons text with its price, and once hired the Name Your Hero panel.
@@ -32,11 +32,13 @@ void far FUN_A1BD0(void)
     work_picture_buf2 = Allocate_Next_Space_Block(screen_space, 30);
 }
 
-void far FUN_A1C40(void)
+/* Draws the merchant's offer: the HIRE panel, the item for sale with its picture,
+ * and the message naming it and its price in gold. */
+void far Draw_Merchant_Offer(void)
 {
     int x;
     int y;
-    char buf[30];
+    char text[30]; /* the item's name, then its price */
     x = 5;
     y = 15;
     Advance_Item_Glow();
@@ -44,11 +46,11 @@ void far FUN_A1C40(void)
     Restore_Back_Page_From_Page_2();
     Draw_Picture(x, y, hire_background);
     strcpy(message_buffer, "A merchant arrives and offers a magic ");
-    Far_String_Copy(buf, 0, &item_list[merchant_item]);
-    strcat(message_buffer, buf);
+    Far_String_Copy(text, 0, &item_list[merchant_item]); /* the name opens the record */
+    strcat(message_buffer, text);
     strcat(message_buffer, " for sale.  The price is only ");
-    itoa(hire_price, buf, 10);
-    strcat(message_buffer, buf);
+    itoa(hire_price, text, 10);
+    strcat(message_buffer, text);
     strcat(message_buffer, " gold pieces.");
     Set_Text_Background_Color(0xA3);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
@@ -72,7 +74,7 @@ void far FUN_A1D62(void)
     Set_Font(4, 4, 0, 0);
     buy = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
     reject = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
-    Set_Redraw_Routine(FUN_A1C40, 2);
+    Set_Redraw_Routine(Draw_Merchant_Offer, 2);
     done = 0;
     Set_Input_Delay(2);
     while (!done) {
@@ -90,7 +92,7 @@ void far FUN_A1D62(void)
         }
         if (!done) {
             Set_Draw_To_Back_Page();
-            FUN_A1C40();
+            Draw_Merchant_Offer();
             Show_Back_Page();
         }
     }

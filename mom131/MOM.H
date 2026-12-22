@@ -1905,7 +1905,7 @@ int far Unit_Rating(int);
 void far Set_Unit_Type_Upkeep_And_Sounds(void);
 void far Remove_City_Production_Reports(int);
 void far FUN_A1BD0(void);
-void far FUN_A1C40(void);
+void far Draw_Merchant_Offer(void);
 void far FUN_A1D62(void);
 void far FUN_A1EB4(int);
 void far FUN_A1F6E(void);
