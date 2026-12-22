@@ -288,7 +288,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         cnt[2] = -1;
         for (i = 0; i < n; i++) {
             cnt[i] = 1;
-            strcpy(names[i], FUN_8BC18(items[i]));
+            strcpy(names[i], Get_Item_Type_Name(items[i]));
         }
         if (cnt[1] != -1 && stricmp(names[0], names[1]) == 0) {
             cnt[0]++;

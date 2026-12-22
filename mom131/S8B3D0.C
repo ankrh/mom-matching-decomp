@@ -3,15 +3,15 @@
  *   picture entries of one LBX file into globals.
  * FUN_8B5BD: draws the screen's three columns of entries, each twice (shadow and face) in one of two
  *   color sets, then a total less a percentage, and shows the result.
- * FUN_8BC18: returns the name of a item_list record: for kind 6 one of six by its f_1E value, else one
- *   of ten by its kind.
+ * Get_Item_Type_Name: returns the name of an item_list record's item type, for a Misc item the kind its
+ *   picture shows (Amulet, Ring, Cloak, Gauntlet, Helm or Orb).
  * FUN_8BD00: builds a item_list record's title in a local buffer: a numbered prefix from a chosen_item_powers slot
- *   and its FUN_8BC18 name, then the name of the highest chosen_item_powers entry (" " is the tail of "Cost: ").
- * FUN_8C045: returns a item_list record's total: a base from a ten-entry table by the bit position of
- *   item_type_bit, plus each used chosen_item_powers slot's itempow_records word (doubled for entries below 0x21 at position 6),
- *   or 20 times its spell_data f_1A by its f_2C for entry 0x41.
- * FUN_8C142: clears known_embeddable_spells and fills it with the spell_data numbers (row * 40 + column + 1) of the
- *   wizard_records f_264 cells that hold 2 and whose spell_data f_18 is neither 1 nor 5, counting them in g_C926.
+ *   and its Get_Item_Type_Name name, then the name of the highest chosen_item_powers entry (" " is the tail of "Cost: ").
+ * Calc_Item_Cost: returns the mana cost of the item being made, item_list record n: a base cost by item type
+ *   (item_type_bit), plus each chosen item power's cost (a Misc item's bonuses doubled), or for spell
+ *   charges (power 0x41) 20 times the spell's casting cost times the charges.
+ * List_Known_Embeddable_Spells: lists into known_embeddable_spells, counting them in g_C926, the spells the human wizard knows
+ *   that may be embedded in an item (eligibility neither 1 nor 5).
  * FUN_8C1E5: creates the screen's controls: one from item_name_field_colors, ten picture buttons (chosen_item_type_pictures's
  *   picture for the bit position of item_type_bit, else item_type_pictures's) and three more, then one per used entry
  *   of the three columns into item_power_fields (-1000 for an empty entry); "" is the tail of "ITEMPOW".
@@ -21,9 +21,10 @@
  * FUN_8CB9C: rebuilds item_list record n from the screen's choices: clears it (keeping f_2B and f_2C),
  *   sets f_1E, f_22, its kind f_21 (the bit position of item_type_bit) and a class f_20 by that kind, then
  *   each used chosen_item_powers slot's level into f_24-f_2A by its range, or ORs its itempow_records flags into f_2E.
- * FUN_8CF0D: lists into listed_item_powers the itempow_records entries allowed for item_type_bit and costing at most the limit,
- *   entries below 0x21 in columns 0-1 (a -1 between groups, a new column past 16 rows) and the rest,
- *   if the player's wizard_records f_5A value reaches their requirement, in column 2; counts per column in power_column_lengths.
+ * List_Available_Item_Powers: lists into listed_item_powers the item powers allowed for the item type (item_type_bit) and
+ *   costing at most the limit: the bonuses (below 0x21) in columns 0-1 (a -1 between groups, a new column
+ *   past 16 rows), then the rest whose spell books the player has, in column 2; counts per column in
+ *   power_column_lengths; returns how many entries, gaps included.
  * FUN_8D0D2: draws the screen over FUN_8B5BD's: a title, scroll arrows, up to 28 spell_data names from
  *   known_embeddable_spells (from first_shown_spell_entry on) in two columns of 14 with the chosen_spell_list_entry entry highlighted, and a marker and
  *   label beside that entry.
@@ -215,47 +216,48 @@ void far FUN_8B5BD(void)
     Advance_Item_Glow();
 }
 
-char *far FUN_8BC18(int n)
+/* Returns the name of item_list[item_idx]'s item type; a Misc item's is its kind, which its picture shows. */
+char *far Get_Item_Type_Name(int item_idx)
 {
-    char *kinds[10];
-    char *levels[6];
-    int i;
-    int value;
+    char *type_names[10];
+    char *misc_names[6];
+    int misc_kind;
+    int picture;
 
-    levels[0] = "Amulet";
-    levels[1] = "Ring";
-    levels[2] = "Cloak";
-    levels[3] = "Gauntlet";
-    levels[4] = "Helm";
-    levels[5] = "Orb";
-    kinds[0] = "Sword";
-    kinds[1] = "Mace";
-    kinds[2] = "Axe";
-    kinds[3] = "Bow";
-    kinds[4] = "Staff";
-    kinds[5] = "Wand";
-    kinds[6] = "Misc";
-    kinds[7] = "Shield";
-    kinds[8] = "Chain Mail";
-    kinds[9] = "Plate Mail";
-    value = item_list[n].picture;
-    if (item_list[n].type == 6) {
-        if (value <= 0x4D) {
-            i = 0;
-        } else if (value <= 0x53) {
-            i = 1;
-        } else if (value <= 0x59) {
-            i = 2;
-        } else if (value <= 0x5D) {
-            i = 3;
-        } else if (value <= 0x64) {
-            i = 4;
+    misc_names[0] = "Amulet";
+    misc_names[1] = "Ring";
+    misc_names[2] = "Cloak";
+    misc_names[3] = "Gauntlet";
+    misc_names[4] = "Helm";
+    misc_names[5] = "Orb";
+    type_names[0] = "Sword";
+    type_names[1] = "Mace";
+    type_names[2] = "Axe";
+    type_names[3] = "Bow";
+    type_names[4] = "Staff";
+    type_names[5] = "Wand";
+    type_names[6] = "Misc";
+    type_names[7] = "Shield";
+    type_names[8] = "Chain Mail";
+    type_names[9] = "Plate Mail";
+    picture = item_list[item_idx].picture;
+    if (item_list[item_idx].type == 6) {
+        if (picture <= 0x4D) {
+            misc_kind = 0;
+        } else if (picture <= 0x53) {
+            misc_kind = 1;
+        } else if (picture <= 0x59) {
+            misc_kind = 2;
+        } else if (picture <= 0x5D) {
+            misc_kind = 3;
+        } else if (picture <= 0x64) {
+            misc_kind = 4;
         } else {
-            i = 5;
+            misc_kind = 5;
         }
-        return levels[i];
+        return misc_names[misc_kind];
     } else {
-        return kinds[item_list[n].type];
+        return type_names[item_list[item_idx].type];
     }
 }
 
@@ -294,7 +296,7 @@ char *far FUN_8BD00(int n)
             itoa(slots[i] + 1, number, 10);
             strcat(text, number);
             strcat(text, " ");
-            strcat(text, FUN_8BC18(n));
+            strcat(text, Get_Item_Type_Name(n));
             slots[i] = -2;
             found = 1;
             break;
@@ -306,7 +308,7 @@ char *far FUN_8BD00(int n)
             itoa(slots[i] - 5, number, 10);
             strcat(text, number);
             strcat(text, " ");
-            strcat(text, FUN_8BC18(n));
+            strcat(text, Get_Item_Type_Name(n));
             slots[i] = -2;
             found = 1;
             break;
@@ -316,7 +318,7 @@ char *far FUN_8BD00(int n)
         if (count == 6) {
         } else {
         }
-        strcpy(text, FUN_8BC18(n));
+        strcpy(text, Get_Item_Type_Name(n));
     }
     best = -1;
     for (i = 0; i < 4; i++) {
@@ -349,52 +351,58 @@ char *far FUN_8BD00(int n)
     }
     return text;
 }
-int far FUN_8C045(int n)
+/* Returns the mana cost of the item being made, item_list[item_idx], from the item type and the
+   chosen item powers; spell charges (power 0x41) cost 20 times the spell's cost per charge. */
+int far Calc_Item_Cost(int item_idx)
 {
-    int level;
-    int count;
-    int base[10] = { 100, 100, 100, 100, 300, 200, 50, 100, 100, 300 };
+    int bit;
+    int item_type;
+    int base_costs[10] = { 100, 100, 100, 100, 300, 200, 50, 100, 100, 300 };
     register int i;
-    register int total;
+    register int cost;
 
-    level = item_type_bit;
-    count = 0;
-    while (level > 1) {
-        count++;
-        level = level >> 1;
+    bit = item_type_bit;
+    item_type = 0;
+    while (bit > 1) {
+        item_type++;
+        bit = bit >> 1;
     }
-    total = base[count];
+    cost = base_costs[item_type];
     for (i = 0; i < 4; i++) {
         if (chosen_item_powers[i] > -1) {
             if (chosen_item_powers[i] == 0x41) {
-                total += spell_data[item_list[n].spell].cost * item_list[n].charges * 20;
-            } else if (count == 6 && chosen_item_powers[i] < 0x21) {
-                total += *(int *)(itempow_records + chosen_item_powers[i] * 0x1E + 0x14) * 2;
+                cost += spell_data[item_list[item_idx].spell].cost * item_list[item_idx].charges * 20;
+            } else if (item_type == 6 && chosen_item_powers[i] < 0x21) {
+                /* a Misc item's bonus costs double */
+                cost += ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].cost * 2;
             } else {
-                total += *(int *)(itempow_records + chosen_item_powers[i] * 0x1E + 0x14);
+                cost += ((struct Item_Power_Record *)itempow_records)[chosen_item_powers[i]].cost;
             }
         }
     }
-    return total;
+    return cost;
 }
 
-void far FUN_8C142(void)
+/* Lists into known_embeddable_spells, counting them in g_C926, the spells the human wizard knows
+   that may be embedded in an item as charges: those whose eligibility is neither 1 nor 5. */
+void far List_Known_Embeddable_Spells(void)
 {
-    int col;
-    int unused;
-    unsigned char entry;
+    int realm_spell;
+    int unused;   /* set, never read; its store is in the code */
+    unsigned char spell;
     register int i;
 
     g_C926 = 0;
     for (i = 0; i < 0x5C; i++) {
         known_embeddable_spells[i] = 0;
     }
-    for (i = 0; i < 6; i++) {
-        for (col = 0; col < 40; col++) {
+    for (i = 0; i < 6; i++) {   /* i: realm */
+        for (realm_spell = 0; realm_spell < 40; realm_spell++) {
             unused = 0;
-            entry = i * 40 + col + 1;
-            if (wizard_records[0].spell_status[i][col] == 2 && spell_data[entry].eligibility != 1 && spell_data[entry].eligibility != 5) {
-                known_embeddable_spells[g_C926] = entry;
+            spell = i * 40 + realm_spell + 1;
+            if (wizard_records[0].spell_status[i][realm_spell] == 2
+                && spell_data[spell].eligibility != 1 && spell_data[spell].eligibility != 5) {
+                known_embeddable_spells[g_C926] = spell;
                 g_C926++;
             }
         }
@@ -485,7 +493,7 @@ int far FUN_8C445(int player, int full)
     item_type_bit = 1;
     named = 0;
     FUN_8B3D0();
-    FUN_8CF0D(player, limit);
+    List_Available_Item_Powers(player, limit);
     Set_Redraw_Routine(FUN_8B5BD, 2);
     num_chosen_item_powers = 0;
     for (k = 0; k < 4; k++) {
@@ -496,7 +504,7 @@ int far FUN_8C445(int player, int full)
     for (j = 0; j < 0x36; j++) {
         listed_power_chosen[j] = 0;
     }
-    new_item_cost = FUN_8C045(0x89);
+    new_item_cost = Calc_Item_Cost(0x89);
     /* called with three arguments; MOM.H's prototype, which FUN_8BD00 uses, has two */
     ((void (far *)(char *, char *, int))strcpy)(message_buffer, FUN_8BD00(0x89), 0);
     FUN_8CB9C(0x89);
@@ -550,7 +558,7 @@ again:
                 FUN_CF636(text);
             } else if (toggled == 1) {
             } else if (listed_item_powers[i] == 0x41) {
-                FUN_8C142();
+                List_Known_Embeddable_Spells();
                 j = (unsigned char)FUN_8D364();
                 if (j > 0) {
                     item_list[0x89].spell = j;
@@ -570,7 +578,7 @@ again:
                 listed_power_chosen[i] = 1 - listed_power_chosen[i];
             }
             toggled = 0;
-            new_item_cost = FUN_8C045(0x89);
+            new_item_cost = Calc_Item_Cost(0x89);
         }
         for (i = 0; i < 10; i++) {
             if (item_type_buttons[i] != input) {
@@ -585,7 +593,7 @@ again:
             }
             new_item_picture = levels[count][0];
             item_list[0x89].picture = new_item_picture;
-            FUN_8CF0D(player, limit);
+            List_Available_Item_Powers(player, limit);
             for (j = 0; j < power_column_lengths[0] + power_column_lengths[1] + power_column_lengths[2]; j++) {
                 listed_power_chosen[j] = 0;
                 for (k = 0; k < 4; k++) {
@@ -613,7 +621,7 @@ again:
                     chosen_item_powers[k] -= 100;
                 }
             }
-            new_item_cost = FUN_8C045(0x89);
+            new_item_cost = Calc_Item_Cost(0x89);
             break;
         }
         if (input == item_name_field) {
@@ -731,56 +739,62 @@ void far FUN_8CB9C(register int n)
     }
 }
 
-int far FUN_8CF0D(int player, int limit)
+/* Lists into listed_item_powers, by column, the item powers the item type (item_type_bit) allows that
+   cost at most limit mana: the bonuses (powers below 0x21) in columns 0 and 1, a -1 gap between
+   groups and a new column past 16 rows; then in column 2 the other powers whose spell books the
+   player has. Returns the number of entries, gaps included. */
+int far List_Available_Item_Powers(int player, int limit)
 {
-    int group;
-    int mark;
-    register int col;
-    register int count;
-    register int i;
+    int prev_group;
+    int last_gap;   /* entry number of the last gap */
+    register int column;
+    register int num_listed;
+    register int power;
 
-    count = 0;
-    mark = 0;
-    col = 0;
-    for (i = 0; i < 3; i++) {
-        power_column_lengths[i] = 0;
+    num_listed = 0;
+    last_gap = 0;
+    column = 0;
+    for (power = 0; power < 3; power++) {
+        power_column_lengths[power] = 0;
     }
-    for (i = 0; i < 0x21; i++) {
-        if ((*(int *)(itempow_records + i * 0x1E + 0x12) & item_type_bit) > 0
-            && *(int *)(itempow_records + i * 0x1E + 0x14) <= limit) {
-            if (count != 0 && (itempow_records + i * 0x1E)[0x16] != group) {
-                listed_item_powers[count] = -1;
-                mark = count;
-                power_column_lengths[col] = power_column_lengths[col] + 1;
-                count++;
+    for (power = 0; power < 0x21; power++) {
+        if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
+            && ((struct Item_Power_Record *)itempow_records)[power].cost <= limit) {
+            if (num_listed != 0 && ((struct Item_Power_Record *)itempow_records)[power].group != prev_group) {
+                listed_item_powers[num_listed] = -1;
+                last_gap = num_listed;
+                power_column_lengths[column] = power_column_lengths[column] + 1;
+                num_listed++;
             }
-            group = (itempow_records + i * 0x1E)[0x16];
-            power_column_lengths[col] = power_column_lengths[col] + 1;
-            if (power_column_lengths[col] > 0x11 && listed_item_powers[count - 1] == -1) {
-                count--;
-                power_column_lengths[col] = power_column_lengths[col] - 1;
+            prev_group = ((struct Item_Power_Record *)itempow_records)[power].group;
+            power_column_lengths[column] = power_column_lengths[column] + 1;
+            /* a gap that would start a column is dropped */
+            if (power_column_lengths[column] > 0x11 && listed_item_powers[num_listed - 1] == -1) {
+                num_listed--;
+                power_column_lengths[column] = power_column_lengths[column] - 1;
             }
-            if (power_column_lengths[col] > 0x10) {
-                power_column_lengths[col + 1] = power_column_lengths[col] - mark;
-                power_column_lengths[col] = mark;
-                col++;
+            /* past 16 rows, the group after the last gap moves to the next column */
+            if (power_column_lengths[column] > 0x10) {
+                power_column_lengths[column + 1] = power_column_lengths[column] - last_gap;
+                power_column_lengths[column] = last_gap;
+                column++;
             }
-            listed_item_powers[count] = i;
-            count++;
+            listed_item_powers[num_listed] = power;
+            num_listed++;
         }
     }
-    col = 2;
-    for (i = 0x21; i < 0x42; i++) {
-        if ((*(int *)(itempow_records + i * 0x1E + 0x12) & item_type_bit) > 0
-            && wizard_records[player].spell_books[(itempow_records + i * 0x1E)[0x17]]
-                >= (itempow_records + i * 0x1E)[0x18]
-            && *(int *)(itempow_records + i * 0x1E + 0x14) <= limit) {
-            listed_item_powers[count] = i;
-            power_column_lengths[col] = power_column_lengths[col] + 1;
-            count++;
+    column = 2;
+    for (power = 0x21; power < 0x42; power++) {
+        if ((((struct Item_Power_Record *)itempow_records)[power].item_types & item_type_bit) > 0
+            && wizard_records[player].spell_books[((struct Item_Power_Record *)itempow_records)[power].f_17]
+                >= ((struct Item_Power_Record *)itempow_records)[power].spell_books
+            && ((struct Item_Power_Record *)itempow_records)[power].cost <= limit) {
+            listed_item_powers[num_listed] = power;
+            power_column_lengths[column] = power_column_lengths[column] + 1;
+            num_listed++;
         }
     }
-    return count;
+    return num_listed;
 }
 
 void far FUN_8D0D2(void)
@@ -1040,7 +1054,7 @@ void far FUN_8D76F(int mode, int budget)
             }
             if (pick >= 0) {
                 chosen_item_powers[count] = pick;
-                new_item_cost = FUN_8C045(0x88);
+                new_item_cost = Calc_Item_Cost(0x88);
                 strcpy(message_buffer, FUN_8BD00(0x88));
                 FUN_8CB9C(0x88);
                 count++;
