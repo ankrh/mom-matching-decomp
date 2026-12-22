@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1570 of 2221 routines are named, 2101 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1571 of 2221 routines are named, 2101 described.
 
 ## Files
 
@@ -91,7 +91,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S72D60.C`](#s72d60c): 6 routines, 2 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
-- [`S767A0.C`](#s767a0c): 7 routines, 4 named
+- [`S767A0.C`](#s767a0c): 7 routines, 5 named
 - [`S77930.C`](#s77930c): 13 routines, 7 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
@@ -4208,7 +4208,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="step_unit_glow"></a>**`Step_Unit_Glow`**: Advances the enchanted units' outline glow, glow_step, one frame every second call.  
   `void far Step_Unit_Glow(void)`  
   WIZARDS.EXE 0x49897  
-  Called by [`Army_List_Draw`](#army_list_draw), [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Units`](#draw_group_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3D97D`](#fun_3d97d), [`FUN_5EF82`](#fun_5ef82), [`FUN_774FB`](#fun_774fb).
+  Called by [`Army_List_Draw`](#army_list_draw), [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Units`](#draw_group_units), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Unit_Figures`](#draw_unit_figures), [`FUN_3D97D`](#fun_3d97d), [`FUN_5EF82`](#fun_5ef82).
 - <a id="draw_unit_with_banner"></a>**`Draw_Unit_With_Banner`**: Draws a unit at x, y: its owner's banner square, unless mode is 0, then Draw_Unit_Picture's picture. mode: 0 unselected and 1 selected in the group panel (1 also the human player's in a list or city), 2 on the map, 3 another wizard's in a list.  
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
@@ -6019,7 +6019,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_767a0"></a>**`FUN_767A0`**: Redraws the combat status bar: the two sides' attacker_enchantment_icons/defender_enchantment_icons pictures, the attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's name in their colors, then Draw_Combat_Casting_Stats and the unit box (or "All units are immobilized..."), and steps four animation counters.  
   `void far FUN_767A0(void)`  
   WIZARDS.EXE 0x767A0  
-  Calls [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_76D57`](#fun_76d57), [`FUN_774FB`](#fun_774fb), [`FUN_D5A1B`](#fun_d5a1b), [`Reset_Window`](#reset_window) and 5 more.  
+  Calls [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Buttons`](#draw_combat_buttons), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_76D57`](#fun_76d57), [`FUN_D5A1B`](#fun_d5a1b), [`Reset_Window`](#reset_window) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_831CB`](#fun_831cb), [`FUN_85B59`](#fun_85b59), [`FUN_85BF7`](#fun_85bf7), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69), [`FUN_8A90D`](#fun_8a90d), [`FUN_9AD04`](#fun_9ad04), [`FUN_AA6DD`](#fun_aa6dd) and 16 more.
 - <a id="fun_76d57"></a>**`FUN_76D57`**: Draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its stats, owner's hero name or its unit_types type name, and damage bar; with no unit, the empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").  
   `void far FUN_76D57(void)`  
@@ -6041,8 +6041,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x77379  
   Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_76D57`](#fun_76d57).
-- <a id="fun_774fb"></a>**`FUN_774FB`**: For each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/ Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to Add_Combat_Figure f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to Add_Combat_Spell_Effect.  
-  `void far FUN_774FB(void)`  
+- <a id="build_combat_draw_list"></a>**`Build_Combat_Draw_List`**: Fills the combat draw list with the battlefield: decorations, terrain features, the figures and combat spell pictures of every battle unit still in combat, missiles, Magic Vortexes, structures; then advances the enchanted units' outline glow.  
+  `void far Build_Combat_Draw_List(void)`  
   WIZARDS.EXE 0x774FB  
   Calls [`Add_Combat_Decorations`](#add_combat_decorations), [`Add_Combat_Figure`](#add_combat_figure), [`Add_Combat_Missiles`](#add_combat_missiles), [`Add_Combat_Spell_Effect`](#add_combat_spell_effect), [`Add_Combat_Structures`](#add_combat_structures), [`Add_Combat_Terrain_Features`](#add_combat_terrain_features), [`Add_Combat_Vortexes`](#add_combat_vortexes), [`Clear_Combat_Draw_List`](#clear_combat_draw_list), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation), [`Set_Combat_Spell_Effect`](#set_combat_spell_effect), [`Set_Enchantment_Outline`](#set_enchantment_outline), [`Set_Invisibility_Effect`](#set_invisibility_effect) and 2 more.  
   Called by [`FUN_767A0`](#fun_767a0).
@@ -6362,7 +6362,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="set_enchantment_outline"></a>**`Set_Enchantment_Outline`**: Sets the battle unit's enchantment_outline to the realm_glow_colors row of the first of its unit enchantments (or Haste, combat_spells 0x800) in a fixed order; -1 if it has none or is invisible.  
   `void far Set_Enchantment_Outline(int unit)`  
   WIZARDS.EXE 0x7B9EA  
-  Called by [`FUN_774FB`](#fun_774fb), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_7A50E`](#fun_7a50e).
 - <a id="add_enchantment_outline"></a>**`Add_Enchantment_Outline`**: Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1.  
   `void far Add_Enchantment_Outline(int realm)`  
   WIZARDS.EXE 0x7BD5E  
@@ -6371,21 +6371,21 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="set_sees_invisible"></a>**`Set_Sees_Invisible`**: Sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity (immunities 0x8), which lets it see invisible units.  
   `void far Set_Sees_Invisible(void)`  
   WIZARDS.EXE 0x7BDA0  
-  Called by [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`FUN_774FB`](#fun_774fb).
+  Called by [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="set_invisibility_effect"></a>**`Set_Invisibility_Effect`**: Sets an invisible battle unit's picture_effect: 4 (a silhouette) when the human player owns it, the other side sees invisible units or an enemy unit stands next to it; else 5 (hidden).  
   `void far Set_Invisibility_Effect(int unit)`  
   WIZARDS.EXE 0x7BE3B  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_774FB`](#fun_774fb), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_6B110`](#fun_6b110), [`FUN_7A50E`](#fun_7a50e).
 - <a id="set_combat_spell_effect"></a>**`Set_Combat_Spell_Effect`**: Sets the battle unit's picture_effect for Black Sleep (1, grey) or Warp Creature (3, tinted), and returns the combat_spell_pictures index of its first combat spell shown over it, or -1: Vertigo, Confusion, Whirlwind, Mind Storm, Shatter, Weakness, Mind Twist, or Web while it holds.  
   `int far Set_Combat_Spell_Effect(int unit)`  
   WIZARDS.EXE 0x7BFC0  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="set_battle_unit_animation"></a>**`Set_Battle_Unit_Animation`**: Sets a battle unit's always_animated (a unit of immunities flag 0x200 while it flies, a Great Wyrm or a Fire Elemental) and f_62 (a unit of flag 0x200 shows that animation, not walking, as it moves).  
   `void far Set_Battle_Unit_Animation(int unit)`  
   WIZARDS.EXE 0x7C12F  
   Calls [`Battle_Unit_Has_Flying_Movement`](#battle_unit_has_flying_movement).  
-  Called by [`FUN_774FB`](#fun_774fb), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_7A50E`](#fun_7a50e).
 - <a id="battle_unit_melee_icon"></a>**`Battle_Unit_Melee_Icon`**: Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack.  
   `int far Battle_Unit_Melee_Icon(int unit)`  
   WIZARDS.EXE 0x7C1EE  
@@ -9198,17 +9198,17 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Add_Combat_Decorations(void)`  
   WIZARDS.EXE 0xD65CA  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="add_combat_terrain_features"></a>**`Add_Combat_Terrain_Features`**: Adds the combat map's terrain features to the combat draw list.  
   `void far Add_Combat_Terrain_Features(void)`  
   WIZARDS.EXE 0xD663D  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="add_combat_structures"></a>**`Add_Combat_Structures`**: Adds the combat map's structures to the combat draw list: the outpost, fortress, lair or node picture at its centre, a city's houses, then the far and near sections of the walls standing.  
   `void far Add_Combat_Structures(void)`  
   WIZARDS.EXE 0xD66B0  
   Calls [`Add_Combat_City_Walls`](#add_combat_city_walls), [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Add_Combat_Wall_Of_Darkness`](#add_combat_wall_of_darkness), [`Add_Combat_Wall_Of_Fire`](#add_combat_wall_of_fire), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="add_combat_city_walls"></a>**`Add_Combat_City_Walls`**: Adds the city walls to the combat draw list, rising while Wall of Stone's animation plays, else each section standing or broken: near_side 0 the far sections 0-6, 1 the near sections 7-11.  
   `void far Add_Combat_City_Walls(int near_side)`  
   WIZARDS.EXE 0xD690F  
@@ -9228,21 +9228,21 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Add_Combat_Vortexes(void)`  
   WIZARDS.EXE 0xD78AA  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Picture_Frame_Count`](#get_picture_frame_count).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="add_combat_figure"></a>**`Add_Combat_Figure`**: Adds figure figure_idx of a battle unit of num_figures (1-8) figures to the combat draw list, at its place in the square, move_step eighths of the way to the square it faces and facing it; the first figures_hit figures step through their hit animation (side 1 counts from figure_hit_frames[10]).  
   `void far Add_Combat_Figure(int figure_pictures_idx, int square_x, int square_y, int facing_x, int facing_y,`  
   WIZARDS.EXE 0xD79CA  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="add_combat_spell_effect"></a>**`Add_Combat_Spell_Effect`**: Adds the picture of the combat spell shown over a battle unit (a combat_spell_pictures index, as Set_Combat_Spell_Effect gives it) to the combat draw list, moving with the unit.  
   `void far Add_Combat_Spell_Effect(int square_x, int square_y, int facing_x, int facing_y, int move_step, int spell_effect)`  
   WIZARDS.EXE 0xD7D7F  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry), [`Combat_Square_To_Screen`](#combat_square_to_screen).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="clear_combat_draw_list"></a>**`Clear_Combat_Draw_List`**: Empties the combat draw list before the combat scene is filled again, resetting its draw order.  
   `void far Clear_Combat_Draw_List(void)`  
   WIZARDS.EXE 0xD7E27  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="fun_d7e43"></a>**`FUN_D7E43`**: Calls Reset_Figure_EMM_Space(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and draws its picture [frame] with Set_Picture_Frame(c) and Draw_Picture_To_Bitmap into work_picture_buf, then Set_Banner_Colors/Add_Enchantment_Outline.  
   `void far FUN_D7E43(int n, int frame, int a, int b, int c)`  
   WIZARDS.EXE 0xD7E43  
@@ -9252,7 +9252,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Add_Combat_Missiles(void)`  
   WIZARDS.EXE 0xD7ED5  
   Calls [`Add_Combat_Draw_Entry`](#add_combat_draw_entry).  
-  Called by [`FUN_774FB`](#fun_774fb).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list).
 - <a id="get_combat_figure_position"></a>**`Get_Combat_Figure_Position`**: Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in pixels from its square's position.  
   `void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)`  
   WIZARDS.EXE 0xD808B  

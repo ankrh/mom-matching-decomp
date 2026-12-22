@@ -19,7 +19,7 @@ void far FUN_767A0(void)
     int pos;
 
     Set_Draw_To_Back_Page();
-    FUN_774FB();
+    Build_Combat_Draw_List();
     FUN_D5A1B();
     Reset_Window();
     num_combat_effects = Count_Combat_Effects();
@@ -375,19 +375,17 @@ void far Draw_Active_Unit_Stats(void)
 }
 
 /*
- * For each of the num_battle_units units with f_34 == 0, resets f_60, runs the
- * Set_Enchantment_Outline/
- * Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its
- * f_44..f_58 to Add_Combat_Figure f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w),
- * then to Add_Combat_Spell_Effect.
+ * Fills the combat draw list with the battlefield: decorations, terrain features, the figures and
+ * combat spell pictures of every battle unit still in combat, missiles, Magic Vortexes, structures;
+ * then advances the enchanted units' outline glow.
  */
-void far FUN_774FB(void)
+void far Build_Combat_Draw_List(void)
 {
-    int count;
-    int frames;
-    int extra;
+    int figures_shown;
+    int formation_size;
+    int spell_effect;
     int unit;
-    int n;
+    int figure;
 
     Clear_Combat_Draw_List();
     Add_Combat_Decorations();
@@ -397,26 +395,27 @@ void far FUN_774FB(void)
         if (battle_units[unit].status != 0) {
             continue;
         }
-        count = battle_units[unit].figures;
-        frames = battle_units[unit].max_figures;
+        figures_shown = battle_units[unit].figures;
+        formation_size = battle_units[unit].max_figures;
+        /* spell 111, Hydra: its unit is one figure, its figures are its heads */
         if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
-            count = 1;
-            frames = 1;
+            figures_shown = 1;
+            formation_size = 1;
         }
         battle_units[unit].picture_effect = 0;
         Set_Enchantment_Outline(unit);
         Set_Battle_Unit_Animation(unit);
-        extra = Set_Combat_Spell_Effect(unit);
+        spell_effect = Set_Combat_Spell_Effect(unit);
         Set_Invisibility_Effect(unit);
-        for (n = 0; n < count; n++) {
+        for (figure = 0; figure < figures_shown; figure++) {
             Add_Combat_Figure(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
-                      battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, n, frames,
-                      battle_units[unit].owner, battle_units[unit].enchantment_outline, battle_units[unit].hit_severity,
-                      battle_units[unit].moving, battle_units[unit].figures_hit, 0);
+                      battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, figure,
+                      formation_size, battle_units[unit].owner, battle_units[unit].enchantment_outline,
+                      battle_units[unit].hit_severity, battle_units[unit].moving, battle_units[unit].figures_hit, 0);
         }
-        if (extra != -1) {
+        if (spell_effect != -1) {
             Add_Combat_Spell_Effect(battle_units[unit].x, battle_units[unit].y, battle_units[unit].facing_x,
-                      battle_units[unit].facing_y, battle_units[unit].move_step, extra);
+                      battle_units[unit].facing_y, battle_units[unit].move_step, spell_effect);
         }
     }
     Add_Combat_Missiles();

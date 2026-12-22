@@ -1235,7 +1235,7 @@
   "Draw_Combat_Buttons": {"WIZARDS.EXE": "0x77093"},
   "Draw_Combat_Casting_Stats": {"WIZARDS.EXE": "0x7724C"},
   "Draw_Active_Unit_Stats": {"WIZARDS.EXE": "0x77379"},
-  "FUN_774FB": {"WIZARDS.EXE": "0x774FB"},
+  "Build_Combat_Draw_List": {"WIZARDS.EXE": "0x774FB"},
   "Draw_Damage_Bar": {"WIZARDS.EXE": "0x77729"},
   "FUN_77930": {"WIZARDS.EXE": "0x77930"},
   "FUN_77A15": {"WIZARDS.EXE": "0x77A15"},
