@@ -275,7 +275,7 @@ int far FUN_B29D4(int p)
     if (ok == 1) {
         cur_spell = id;
         if (id == 0xd5) {
-            FUN_B94AC(p);
+            End_Game_By_Spell_Of_Mastery(p);
             ai_refresh_needed = 1;
         } else {
             switch (spell_data[id].type) {

@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (155)
+## Bugs (156)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -94,7 +94,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Runemaster does not double the strength here, as it does for the computer's Disjunction
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Disjunction does; here it multiplies the chance itself, by the target's Archmage and Mastery of spell's realm, so their enchantments are easier to end
 - [`Run_Target_Wizard_Screen`](ROUTINES.md#run_target_wizard_screen) in `SB6960.C`: called without screen_space (the cast keeps the original's call), so the DI register this routine saved on the stack is taken for the space's segment: a word of whatever memory that points at is overwritten, and the screen's pictures are not freed from screen_space
-- [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last 6 frames, over the final picture, still play the animation FUN_B94AC opened for the wizard record after the players', a stray portrait, with its flash.
+- [`Draw_Spell_Of_Mastery_Frame`](ROUTINES.md#draw_spell_of_mastery_frame) in `SB8A10.C`: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With any banished, the last 6 frames, over the final picture, still play the animation End_Game_By_Spell_Of_Mastery opened for the wizard record after the players', a stray portrait, with its flash.
+- [`End_Game_By_Spell_Of_Mastery`](ROUTINES.md#end_game_by_spell_of_mastery) in `SB8A10.C`: with every opponent banished, frames - 6 is 6, and the picture loaded here the next frame replaces the closing "splmastr" picture, which then shows for one frame only.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: g_9294 and g_9296 are set nowhere, so bonus is always 0: the enemy's spell realms add nothing to a protective spell's score, and Counter Magic scores only its 30 for them. enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect, is never read.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it.
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: count is never added to the score, which stays 0 whatever the odds or the fallen, so the computer weighs Animate Dead by its roll alone and seldom casts it.

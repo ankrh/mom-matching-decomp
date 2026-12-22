@@ -98,8 +98,11 @@ void far Draw_Spell_Of_Mastery_Loss_Frame(void)
     Draw_Picture(0xBE, 0xA0, familiar_picture);
 }
 
-/* Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE. */
-void far FUN_B8F98(void)
+/*
+ * Ends the game for the human player, lost to spell_of_mastery_winner's Spell of Mastery: the loss
+ * animation, the defeat scene and the Final Score screen, then starts MAGIC.EXE; never returns.
+ */
+void far Lose_To_Spell_Of_Mastery(void)
 {
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
@@ -248,8 +251,8 @@ void far Draw_Spell_Of_Mastery_Frame(void)
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(0x45, 0x4B, casting_wizard_picture);
-        /* BUG: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last
-         * 6 frames, over the final picture, still play the animation FUN_B94AC opened for the
+        /* BUG: this counts banished wizards too, which End_Game_By_Spell_Of_Mastery skips. With any banished, the last
+         * 6 frames, over the final picture, still play the animation End_Game_By_Spell_Of_Mastery opened for the
          * wizard record after the players', a stray portrait, with its flash. */
         if (animation_frame < (num_players - 1) * 60 + 6) {
             Draw_EMM_Animation();
@@ -263,23 +266,24 @@ void far Draw_Spell_Of_Mastery_Frame(void)
 }
 
 /*
- * Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames
- * for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.
+ * Ends the game by caster's Spell of Mastery: a computer wizard's beats the human player
+ * (Lose_To_Spell_Of_Mastery); the human's shows each opponent not banished in turn, then the victory scene, the
+ * Final Score screen and MAGIC.EXE.
  */
-void far FUN_B94AC(int p1)
+void far End_Game_By_Spell_Of_Mastery(int caster)
 {
-    register int i;
-    int j;
+    register int shown_wizard;
+    int opponent;
     int key;
-    int end;
+    int frames;
 
-    spell_of_mastery_winner = p1;
+    spell_of_mastery_winner = caster;
     Save_World_Data_Space();
     Disable_Redraw_Routine();
-    if (p1 != 0)
-        FUN_B8F98();
+    if (caster != 0)
+        Lose_To_Spell_Of_Mastery();
     animation_frame = 0;
-    spell_of_mastery_wizard = p1;
+    spell_of_mastery_wizard = caster;
     Fade_Music_And_Stop_Sound();
     spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -297,23 +301,28 @@ void far FUN_B94AC(int p1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-    end = (num_players - 1) * 0x3C + 0xC;
-    for (j = 1; j < num_players; j++)
-        if (wizard_records[j].casting_spell == 0xD6)
-            end -= 0x3C;
-    i = 0;
-    for (animation_frame = 0; animation_frame < end && Get_Input() != key; animation_frame++) {
-        if ((animation_frame - 6) % 0x3C == 0) {
-            while (wizard_records[++i].casting_spell == 0xD6)
+    /* 60 frames for each opponent not banished (casting the Spell of Return), 12 more */
+    frames = (num_players - 1) * 60 + 12;
+    for (opponent = 1; opponent < num_players; opponent++)
+        if (wizard_records[opponent].casting_spell == 0xD6)
+            frames -= 60;
+    shown_wizard = 0;
+    for (animation_frame = 0; animation_frame < frames && Get_Input() != key; animation_frame++) {
+        /* this also comes at frames - 6, past the last opponent shown: see the BUG in
+         * Draw_Spell_Of_Mastery_Frame */
+        if ((animation_frame - 6) % 60 == 0) {
+            while (wizard_records[++shown_wizard].casting_spell == 0xD6)
                 ;
-            Open_EMM_Animation("splmastr", wizard_records[i].portrait);
+            Open_EMM_Animation("splmastr", wizard_records[shown_wizard].portrait);
             Reset_Picture_Frame(mastery_transition_animation);
         }
-        if (end - 6 == animation_frame) {
+        if (frames - 6 == animation_frame) {
             Undo_Space_To_Mark(screen_space);
             Mark_Space(screen_space);
             g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1F, screen_space);
         }
+        /* BUG: with every opponent banished, frames - 6 is 6, and the picture loaded here the next
+         * frame replaces the closing "splmastr" picture, which then shows for one frame only. */
         if (animation_frame == 7)
             g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1E, screen_space);
         Mark_Time();
