@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2065 of 2221 routines are named, 2200 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2066 of 2221 routines are named, 2200 described.
 
 ## Files
 
@@ -49,7 +49,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S3A900.C`](#s3a900c): 17 routines, 17 named
 - [`S3D460.C`](#s3d460c): 40 routines, 39 named
 - [`S418B0.C`](#s418b0c): 12 routines, 12 named
-- [`S42F20.C`](#s42f20c): 10 routines, 8 named
+- [`S42F20.C`](#s42f20c): 10 routines, 9 named
 - [`S44E70.C`](#s44e70c): 9 routines, 7 named
 - [`S451E0.C`](#s451e0c): 20 routines, 17 named
 - [`S46070.C`](#s46070c): 7 routines, 5 named
@@ -3879,9 +3879,9 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
   Calls [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Clear_Controls`](#clear_controls), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Main_Screen_Help`](#set_main_screen_help), [`Set_Redraw_Routine`](#set_redraw_routine), [`Set_Standard_Cursor`](#set_standard_cursor) and 2 more.  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
-- <a id="fun_449c0"></a>**`FUN_449C0`**: Without word alignment: at its address, -a puts a pad byte before the switch table, which the executable does not have.  
-  `void far FUN_449C0(int dir)`  
+  Called by [`FUN_42F20`](#fun_42f20), [`Move_Group_One_Square`](#move_group_one_square).
+- <a id="move_group_one_square"></a>**`Move_Group_One_Square`**: Without word alignment: at its address, -a puts a pad byte before the switch table, which the executable does not have.  
+  `void far Move_Group_One_Square(int direction)`  
   WIZARDS.EXE 0x449C0  
   Calls [`Move_Group_To_Square`](#move_group_to_square), [`Restore_Main_Screen`](#restore_main_screen), [`Selected_Units_Can_Change_Planes`](#selected_units_can_change_planes), [`Selected_Units_Moves`](#selected_units_moves), [`Show_Warning`](#show_warning).  
   Called by [`FUN_42F20`](#fun_42f20).
@@ -4068,7 +4068,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `int far Move_Group_To_Square(int dest_x, int dest_y, int player, int *view_x, int *view_y, register int *plane)`  
   WIZARDS.EXE 0x46AAC  
   Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44F2E`](#fun_44f2e), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`Move_Group_Toward`](#move_group_toward), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink), [`Update_Group_Moves`](#update_group_moves).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
+  Called by [`FUN_42F20`](#fun_42f20), [`Move_Group_One_Square`](#move_group_one_square).
 - <a id="continue_group_move"></a>**`Continue_Group_Move`**: Moves the units of lead_unit's group that are ordered (go to or move) to (dest_x, dest_y) on along their path, along the road when all build one; units left standing lose the order, the path left is cached for a computer wizard. *view_x, *view_y: map view; returns 1 if moved.  
   `int far Continue_Group_Move(int player, int lead_unit, int dest_x, int dest_y, int *view_x, int *view_y, int plane)`  
   WIZARDS.EXE 0x46C43  
@@ -4240,7 +4240,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `int far Selected_Units_Can_Change_Planes(void)`  
   WIZARDS.EXE 0x4A0CE  
   Calls [`Group_At_Astral_Gate`](#group_at_astral_gate), [`Items_Give_Planar_Travel`](#items_give_planar_travel).  
-  Called by [`Change_Planes`](#change_planes), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0).
+  Called by [`Change_Planes`](#change_planes), [`Draw_Move_Type_Icons`](#draw_move_type_icons), [`FUN_42F20`](#fun_42f20), [`Move_Group_One_Square`](#move_group_one_square).
 - <a id="group_at_astral_gate"></a>**`Group_At_Astral_Gate`**: Returns 1 if the group stands in a city, on Arcanus or else Myrror, under the human player's (wizard 0's) Astral Gate, letting it change planes; else 0.  
   `int far Group_At_Astral_Gate(void)`  
   WIZARDS.EXE 0x4A1D8  
@@ -4250,7 +4250,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `int far Selected_Units_Moves(void)`  
   WIZARDS.EXE 0x4A278  
   Calls [`Unit_Has_Wind_Walking`](#unit_has_wind_walking).  
-  Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`Toggle_Group_Unit`](#toggle_group_unit).
+  Called by [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`FUN_42F20`](#fun_42f20), [`Move_Group_One_Square`](#move_group_one_square), [`Toggle_Group_Unit`](#toggle_group_unit).
 - <a id="update_group_moves"></a>**`Update_Group_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the whole group has left, as Selected_Units_Moves does; if a Wind Walking unit has Moves left, units out of Moves get half a move back.  
   `int far Update_Group_Moves(void)`  
   WIZARDS.EXE 0x4A356  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A57CE`](#fun_a57ce) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A57CE`](#fun_a57ce), [`FUN_A70B8`](#fun_a70b8) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  

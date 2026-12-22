@@ -472,35 +472,35 @@ void far FUN_42F20(void)
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
         }
         if (input == k_2E2C) {
-            FUN_449C0(8);
+            Move_Group_One_Square(8);
             redraw = 1;
         }
         if (input == k_2E2A) {
-            FUN_449C0(7);
+            Move_Group_One_Square(7);
             redraw = 1;
         }
         if (input == k_2E2E) {
-            FUN_449C0(9);
+            Move_Group_One_Square(9);
             redraw = 1;
         }
         if (input == k_2E30) {
-            FUN_449C0(4);
+            Move_Group_One_Square(4);
             redraw = 1;
         }
         if (input == k_2E32) {
-            FUN_449C0(6);
+            Move_Group_One_Square(6);
             redraw = 1;
         }
         if (input == k_2E34) {
-            FUN_449C0(1);
+            Move_Group_One_Square(1);
             redraw = 1;
         }
         if (input == k_2E36) {
-            FUN_449C0(2);
+            Move_Group_One_Square(2);
             redraw = 1;
         }
         if (input == k_2E38) {
-            FUN_449C0(3);
+            Move_Group_One_Square(3);
             redraw = 1;
         }
         if (input == map_grid_control && num_cur_group_units != 0) {
@@ -918,26 +918,31 @@ void far Restore_Main_Screen(void)
     g_C088 = 1;
 }
 
+/* Moves the human player's selected group one square in direction, laid out as the numeric keypad
+   (7 8 9 above, 4 6 beside, 1 2 3 below), if it has Moves left; the main screen's movement keys. */
 /* Without word alignment: at its address, -a puts a pad byte before the switch table, which the
    executable does not have. */
 #pragma option -a-
-void far FUN_449C0(int dir)
+void far Move_Group_One_Square(int direction)
 {
-    int count;
+    int moves;
     int y;
     int x;
 
     if (num_cur_group_units == 0) {
         return;
     }
-    count = Selected_Units_Moves();
-    if (count <= 0) {
+    moves = Selected_Units_Moves();
+    if (moves <= 0) {
         return;
     }
-    if (all_units_moved != 0) {
+    if (all_units_moved != 0) {  /* a test of its own, not joined with ||: the bytes */
         return;
     }
-    switch (dir) {
+    /* BUG: (x - 1) % 60 is -1, not 59, when the group stands in the map's leftmost column: the
+       keys 7, 4 and 1 send it toward a column off the map instead of across the edge to column 59. */
+    /* LATENT BUG: a direction of 5 or outside 1-9 leaves x and y unset; no caller passes one. */
+    switch (direction) {
     case 1:
         x = (unit_list[cur_group_units[0].unit].x - 1) % 60;
         y = unit_list[cur_group_units[0].unit].y + 1;
