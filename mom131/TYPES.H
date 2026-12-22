@@ -163,7 +163,7 @@ struct Enemy_Group {
 struct Ai_Group {
     char x, y, plane;
     unsigned char flags;
-    int strength;         /* sum of its units' ratings (FUN_98918); -1 once given orders */
+    int strength;         /* sum of its units' ratings (Unit_Rating); -1 once given orders */
     char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes Unit_Has_Wind_Walking */
     char num_units;
     char landmass;        /* square_landmass land region of its square */

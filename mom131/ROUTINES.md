@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1219 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1220 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -113,7 +113,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S932C0.C`](#s932c0c): 12 routines, 1 named
 - [`S957C0.C`](#s957c0c): 3 routines, 0 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 22 named
-- [`S97B30.C`](#s97b30c): 14 routines, 11 named
+- [`S97B30.C`](#s97b30c): 14 routines, 12 named
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 10 named
@@ -6491,15 +6491,15 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="defense_rating"></a>**`Defense_Rating`**: A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3, scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above).  
   `int far Defense_Rating(int hit_points, int defense)`  
   WIZARDS.EXE 0x7FF43  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="ranged_attack_rating"></a>**`Ranged_Attack_Rating`**: A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and figures, raised by its attack_flags bits; 0 with no range.  
   `int far Ranged_Attack_Rating(int range, int figures, int attack_flags)`  
   WIZARDS.EXE 0x7FFC2  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="melee_attack_rating"></a>**`Melee_Attack_Rating`**: A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits and Gazes.  
   `int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)`  
   WIZARDS.EXE 0x800CA  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 
 ## S80330.C
 
@@ -6840,7 +6840,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`FUN_5219F`](#fun_5219f), [`FUN_5EF82`](#fun_5ef82), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_98918`](#fun_98918), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf) and 7 more.
+  Called by [`FUN_5219F`](#fun_5219f), [`FUN_5EF82`](#fun_5ef82), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_78920`](#fun_78920), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -7176,8 +7176,8 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x987FF  
   Calls [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
   Called by [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
-- <a id="fun_98918"></a>**`FUN_98918`**: Returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by Load_Battle_Unit and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.  
-  `int far FUN_98918(int n)`  
+- <a id="unit_rating"></a>**`Unit_Rating`**: Returns a unit's combat rating, as the AI weighs its armies: like Unit_Type_Rating, but from the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit.  
+  `int far Unit_Rating(int unit)`  
   WIZARDS.EXE 0x98918  
   Calls [`Defense_Rating`](#defense_rating), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
   Called by [`FUN_CB7C7`](#fun_cb7c7), [`FUN_E7D99`](#fun_e7d99), [`FUN_E875E`](#fun_e875e), [`FUN_E90C2`](#fun_e90c2), [`FUN_EFDBD`](#fun_efdbd), [`FUN_F1A3B`](#fun_f1a3b).
@@ -8811,7 +8811,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cb7c7"></a>**`FUN_CB7C7`**: For wizard p, scores city_list entries (own in ai_city_own_value, allied/owner-5 in ai_city_enemy_value), groups p's unit_list units by location into ai_own_groups stacks (flags, strength, area) adding their value to ai_city_own_strength, groups other units into enemy_groups adding value to ai_city_enemy_strength for matching/nearby entries, then counts p's units with f_14 > 0 in ai_num_transports  
   `void far FUN_CB7C7(int p)`  
   WIZARDS.EXE 0xCB7C7  
-  Calls [`FUN_98918`](#fun_98918), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="ai_list_hostile_wizards"></a>**`AI_List_Hostile_Wizards`**: Lists in ai_hostile_wizards (count in ai_num_hostile_wizards) the other wizards that wizard `player` is hostile to and has no peace turns left with.  
   `void far AI_List_Hostile_Wizards(register int player)`  
@@ -9744,7 +9744,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e7d99"></a>**`FUN_E7D99`**: ai_target_x/ai_target_y in *outAoutB, clears its ai_target_value and returns 1, or returns 0 if none.  
   `int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)`  
   WIZARDS.EXE 0xE7D99  
-  Calls [`FUN_98918`](#fun_98918), [`FUN_CE51E`](#fun_ce51e), [`Map_AI_Tables`](#map_ai_tables), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`FUN_CE51E`](#fun_ce51e), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E6B00`](#fun_e6b00).
 - <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
   `void far AI_List_Landmass_Groups(int player, int landmass, int plane)`  
@@ -9760,10 +9760,10 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far AI_Halt_Near_Weak_Cities(int plane, int player)`  
   WIZARDS.EXE 0xE8501  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e875e"></a>**`FUN_E875E`**: While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.  
+- <a id="fun_e875e"></a>**`FUN_E875E`**: While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each), disbands the player's cheapest-to-lose unit (Unit_Rating / 10, doubled off ai_landmass_surplus terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A on.  
   `void far FUN_E875E(int player)`  
   WIZARDS.EXE 0xE875E  
-  Calls [`FUN_98918`](#fun_98918), [`Remove_Unit`](#remove_unit), [`Wizard_Net_Income`](#wizard_net_income).  
+  Calls [`Remove_Unit`](#remove_unit), [`Unit_Rating`](#unit_rating), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_E51D0`](#fun_e51d0).
 - <a id="fun_e8aae"></a>**`FUN_E8AAE`**: Returns 0 if any of the num_players players has f_482[20] set; otherwise, for each ai_own_groups entry not on the plane opposite player's wizard_fortresses home that Group_Can_Change_Planes_At accepts, at a tower_sites location or at one of player's city_list sites with f_43[20] set, moves the entry and the unit_list units at its location to that opposite plane.  
   `int far FUN_E8AAE(int player)`  
@@ -9788,7 +9788,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e90c2"></a>**`FUN_E90C2`**: Picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.  
   `void far FUN_E90C2(int a, int b, int max)`  
   WIZARDS.EXE 0xE90C2  
-  Calls [`FUN_98918`](#fun_98918), [`Swap_Ints`](#swap_ints), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
+  Calls [`Swap_Ints`](#swap_ints), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Rating`](#unit_rating).  
   Called by [`FUN_E9006`](#fun_e9006).
 - <a id="ai_send_melders"></a>**`AI_Send_Melders`**: Sends each of the AI's units with Meld With Node (0x400) to the nearest node on its plane not `player`'s, unguarded (ai_square_threats exactly 0x8000), on a landmass of plan status 1 (held) or 5 and up, or with one of player's units on it; a unit standing on it melds (AI_Order_Meld).  
   `void far AI_Send_Melders(int player)`  
@@ -10182,10 +10182,10 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int *out_x, int *out_y)`  
   WIZARDS.EXE 0xEFB62  
   Calls [`Near_Test_Bit`](#near_test_bit).
-- <a id="fun_efdbd"></a>**`FUN_EFDBD`**: Sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.  
+- <a id="fun_efdbd"></a>**`FUN_EFDBD`**: Sums the strength at x, y, plane: Unit_Rating(f_05) / 10 for each unit_list unit there not owned by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each f_03 == 1 lair_sites site there.  
   `int far FUN_EFDBD(int skip, int x, int y, int plane)`  
   WIZARDS.EXE 0xEFDBD  
-  Calls [`FUN_98918`](#fun_98918), [`Unit_Type_Rating`](#unit_type_rating).
+  Calls [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="enemy_group_on_landmass"></a>**`Enemy_Group_On_Landmass`**: Returns 1 if an enemy group stands on the landmass (enemy_groups f_03, a square_landmass region), else 0.  
   `int far Enemy_Group_On_Landmass(int landmass)`  
   WIZARDS.EXE 0xEFF3A
@@ -10227,10 +10227,10 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xF0AB2  
   Calls [`FUN_0FFA8`](#fun_0ffa8), [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_f1a3b"></a>**`FUN_F1A3B`**: Rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.  
+- <a id="fun_f1a3b"></a>**`FUN_F1A3B`**: Rebuilds the ai_square_threats tile maps of both planes for player p: adds Unit_Rating(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.  
   `void far FUN_F1A3B(int p)`  
   WIZARDS.EXE 0xF1A3B  
-  Calls [`FUN_98918`](#fun_98918), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Type_Rating`](#unit_type_rating).  
+  Calls [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_f1ea4"></a>**`FUN_F1EA4`**: For each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and Wrapped_Distance distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.  
   `void far FUN_F1EA4(int n)`  

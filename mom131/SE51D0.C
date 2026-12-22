@@ -6,8 +6,8 @@ int ai_water_crosser_min_strength;
 int ai_strongest_min_strength;
 int ai_num_water_crossers;
 int ai_num_strongest;
-int ai_water_crosser_strengths[9];          /* FUN_98918 / 10 */
-int ai_strongest_strengths[9];          /* FUN_98918 / 10 */
+int ai_water_crosser_strengths[9];          /* Unit_Rating / 10 */
+int ai_strongest_strengths[9];          /* Unit_Rating / 10 */
 int ai_water_crosser_groups[9];          /* ai_group_units group index */
 int ai_strongest_groups[9];          /* ai_group_units group index */
 int ai_water_crosser_slots[9];          /* slot within the group */
@@ -932,7 +932,7 @@ void far AI_Add_Target(int x, int y, int strength, int value)
 }
 
 /*
- * Sums FUN_98918(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the
+ * Sums Unit_Rating(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the
  * ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum,
  * picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)),
  * checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its
@@ -962,7 +962,7 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
             f2 = unit_list[v].plane;
             f3 = unit_list[v].owner;
             f10 = (unsigned char)unit_list[v].f_10;
-            tmp = FUN_98918(v) / 10;
+            tmp = Unit_Rating(v) / 10;
             sum += tmp;
         }
     }
@@ -1192,7 +1192,7 @@ void far AI_Halt_Near_Weak_Cities(int plane, int player)
 
 /*
  * While the player's Wizard_Net_Income shortfalls stay negative (at most 200 passes each),
- * disbands the player's cheapest-to-lose unit (FUN_98918 / 10, doubled off ai_landmass_surplus
+ * disbands the player's cheapest-to-lose unit (Unit_Rating / 10, doubled off ai_landmass_surplus
  * terrain) through Remove_Unit, first among units below type 0x9A, then among those of type 0x9A
  * on.
  */
@@ -1231,7 +1231,7 @@ void far FUN_E875E(int player)
             plane = unit_list[i].plane;
             terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
-                cost = FUN_98918(i) / 10;
+                cost = Unit_Rating(i) / 10;
                 if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
                 if (cost < best) {
                     best = cost;
@@ -1257,7 +1257,7 @@ void far FUN_E875E(int player)
             plane = unit_list[i].plane;
             terrain = square_landmass[plane][unit_list[i].y][unit_list[i].x];
             if (terrain > 0) {
-                cost = FUN_98918(unit_list[i].unit_type) / 10;
+                cost = Unit_Rating(unit_list[i].unit_type) / 10;
                 if (ai_landmass_surplus[plane][terrain] == 0) cost = cost * 2;
                 if (cost < best) {
                     best = cost;
@@ -1444,7 +1444,7 @@ void far FUN_E90C2(int a, int b, int max)
             unit_types[t].transport_capacity == 0) {
             idx[n] = j;
             val[n] = v;
-            cost[n] = FUN_98918(t) / 10;
+            cost[n] = Unit_Rating(t) / 10;
             n++;
         }
     }
@@ -1497,7 +1497,7 @@ void far FUN_E90C2(int a, int b, int max)
                 ai_water_crosser_units[ai_num_water_crossers] = v;
                 ai_num_water_crossers++;
                 if (c < ai_water_crosser_min_strength)
-                    ai_water_crosser_min_strength = FUN_98918(v) / 10;
+                    ai_water_crosser_min_strength = Unit_Rating(v) / 10;
             } else if (c > ai_water_crosser_min_strength) {
                 slot = 0;
                 for (di = 0; di < 9; di++)

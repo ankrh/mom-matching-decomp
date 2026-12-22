@@ -694,7 +694,7 @@ int far AI_Nearest_New_Landmass_Square(int player, int x, int y, int plane, int 
 }
 
 /*
- * Sums the strength at x, y, plane: FUN_98918(f_05) / 10 for each unit_list unit there not owned
+ * Sums the strength at x, y, plane: Unit_Rating(f_05) / 10 for each unit_list unit there not owned
  * by skip, plus Unit_Type_Rating / 10 times the low-nibble counts of both guard groups of each
  * f_03 == 1 lair_sites site there.
  */
@@ -706,7 +706,7 @@ int far FUN_EFDBD(int skip, int x, int y, int plane)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner != skip && unit_list[i].x == x && unit_list[i].y == y
             && unit_list[i].plane == plane) {
-            total += FUN_98918(unit_list[i].unit_type) / 10;
+            total += Unit_Rating(unit_list[i].unit_type) / 10;
         }
     }
     for (i = 0; i < 0x66; i++) {
@@ -1261,7 +1261,7 @@ int far FUN_F0AB2(int n)
 }
 
 /*
- * Rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for
+ * Rebuilds the ai_square_threats tile maps of both planes for player p: adds Unit_Rating(i) / 10 for
  * each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E)
  * and the Unit_Type_Rating / 10 guard strength of each lair_sites site, sets 0x8000 on every
  * city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
@@ -1295,7 +1295,7 @@ void far FUN_F1A3B(int p)
             continue;
         plane = unit_list[i].plane;
         idx = unit_list[i].y * 60 + unit_list[i].x;
-        ai_square_threats[plane][idx] += FUN_98918(i) / 10;
+        ai_square_threats[plane][idx] += Unit_Rating(i) / 10;
         if (flag[owner] == 1)
             ai_square_threats[plane][idx] = ai_square_threats[plane][idx] | 0x4000;
     }

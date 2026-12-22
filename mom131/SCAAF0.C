@@ -329,7 +329,7 @@ void far FUN_CB7C7(int p)
     ai_num_own_groups = 0;
     ai_num_enemy_groups = 0;
     for (unit = 0; unit < unit_count; unit++) {
-        value = FUN_98918(unit);
+        value = Unit_Rating(unit);
         a0c = Unit_Is_Flying(unit);
         a0e = Unit_Has_Wind_Walking(unit);
         a14 = Unit_Can_Cross_Water(unit);

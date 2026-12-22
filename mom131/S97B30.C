@@ -330,29 +330,28 @@ int far Unit_Type_Rating(int unit_type)
     return rating;
 }
 
-/*
- * Returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by Load_Battle_Unit
- * and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice
- * Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1,
- * plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only
- * when f_02 is at least 100.
- */
-int far FUN_98918(int n)
+/* Returns a unit's combat rating, as the AI weighs its armies: like Unit_Type_Rating, but from
+   the unit as it stands (Load_Battle_Unit), less its damage; 0 for no unit. */
+int far Unit_Rating(int unit)
 {
-    int v;
-    int t;
+    int rating;
+    int hit_points;     /* later the Thrown, Breath or Gaze range: one variable, as the bytes need */
 
-    if (n < 0 || n > unit_count) return 0;
-    v = 0;
-    Load_Battle_Unit(n, battle_unit);
-    t = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
-    v += Defense_Rating(t, battle_unit->defense);
+    if (unit < 0 || unit > unit_count) return 0;    /* the original lets unit_count itself through */
+    rating = 0;
+    Load_Battle_Unit(unit, battle_unit);
+    hit_points = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
+    rating += Defense_Rating(hit_points, battle_unit->defense);
     if (battle_unit->ranged_attack_type / 10 <= 3 && battle_unit->ranged_attack_type != -1)
-        v += Ranged_Attack_Rating(battle_unit->range, battle_unit->figures, battle_unit->attack_flags | battle_unit->ranged_attack_flags) * 2;
-    v += Melee_Attack_Rating(battle_unit->melee, t, battle_unit->figures, battle_unit->attack_flags | battle_unit->melee_attack_flags,
-                   battle_unit->ranged_attack_type >= 100 ? (t = battle_unit->range, battle_unit->ranged_attack_type)
-                                       : (t = 0, -1));
-    return v;
+        rating += Ranged_Attack_Rating(battle_unit->range, battle_unit->figures,
+                                       battle_unit->attack_flags | battle_unit->ranged_attack_flags) * 2;
+    /* arguments are evaluated right to left: the last one sets the range passed second */
+    rating += Melee_Attack_Rating(battle_unit->melee, hit_points, battle_unit->figures,
+                                  battle_unit->attack_flags | battle_unit->melee_attack_flags,
+                                  battle_unit->ranged_attack_type >= 100
+                                      ? (hit_points = battle_unit->range, battle_unit->ranged_attack_type)
+                                      : (hit_points = 0, -1));
+    return rating;
 }
 
 /* Sets the gold upkeep of the heroes and normal unit types (all before the first fantastic one,
