@@ -255,7 +255,7 @@ void far FUN_42F20(void)
             FUN_224B9(FUN_44927, 1);
             FUN_44956();
         }
-        if (input == k_2E50 && FUN_1130D() == 0) {
+        if (input == k_2E50 && Is_Debug_Disabled() == 0) {
             debug_auto_end_turn = 1 - debug_auto_end_turn;
         }
         if (input == k_2E24) {
@@ -263,16 +263,16 @@ void far FUN_42F20(void)
                 wizard_records[i].personality = FUN_0FFA8(6) - 1;
             }
         }
-        if (input == k_2E4E && FUN_1130D() == 0) {
+        if (input == k_2E4E && Is_Debug_Disabled() == 0) {
             strategic_combat_only = 1 - strategic_combat_only;
             debug_strategic_combat = 1 - debug_strategic_combat;
         }
-        if (input == k_2E1C && FUN_1130D() == 0) {
+        if (input == k_2E1C && Is_Debug_Disabled() == 0) {
         }
-        if (input == k_2E20 && FUN_1130D() == 0) {
+        if (input == k_2E20 && Is_Debug_Disabled() == 0) {
             g_9920 = 1 - g_9920;
         }
-        if (input == k_2E22 && FUN_1130D() == 0) {
+        if (input == k_2E22 && Is_Debug_Disabled() == 0) {
             debug_landmasses = 1 - debug_landmasses;
         }
         if (input == k_2E3A) {

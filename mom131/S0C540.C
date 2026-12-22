@@ -677,7 +677,7 @@ void far FUN_0D09C(int n)
 }
 
 /*
- * FUN_0D0F5: game logic, debug output. Unless the debug keys are disabled (FUN_1130D() == 1,
+ * FUN_0D0F5: game logic, debug output. Unless the debug keys are disabled (Is_Debug_Disabled() == 1,
  * when it returns 0), draws text and then value in decimal in boxes (FUN_0D2B8) at (x, y) in
  * units of 10 pixels, the number just right of the text, in font 0 with colour set 0; then
  * restores the font and first colour set it found (cur_font, font_color_set_0). The text's length it
@@ -691,7 +691,7 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
     int saved_E81A;
     int i;
 
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     for (i = 0; text[i] != 0; i++) {
@@ -713,7 +713,7 @@ int far FUN_0D0F5(int x, int y, int value, char *text)
  */
 int far FUN_0D192(int x, int y, char *text)
 {
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     FUN_0D2B8(x, y, text);
@@ -725,7 +725,7 @@ int far FUN_0D192(int x, int y, char *text)
  */
 int far FUN_0D1B6(int x, int y, void far *unit)
 {
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     Far_String_Copy(near_buffer, 0, unit);
@@ -740,7 +740,7 @@ int far FUN_0D1F0(int x, int y, int value)
 {
     char number[16];
 
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     itoa(value, number, 10);
@@ -755,7 +755,7 @@ int far FUN_0D22D(int x, int y, long value)
 {
     char number[16];
 
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     ltoa(value, number, 10);
@@ -771,7 +771,7 @@ int far FUN_0D26D(int x, int y, unsigned value)
     unsigned long n;
     char number[16];
 
-    if (FUN_1130D() == 1) {
+    if (Is_Debug_Disabled() == 1) {
         return 0;
     }
     n = value;

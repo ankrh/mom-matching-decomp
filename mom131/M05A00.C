@@ -206,7 +206,7 @@ void far main(int argc, char **argv)
     input_mode = 1;
     sound_mode = 2;
     FUN_0B091(input_mode, sound_mode, "FONTS.LBX", drv, io, irq, dma, midi, midi_io, midi_irq, midi_dma);
-    FUN_11302();
+    Disable_Debug();
     FUN_D5540(0x17d4);
     FUN_1A104();
     FUN_0F19E(0, -1);

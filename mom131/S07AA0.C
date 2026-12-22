@@ -225,7 +225,7 @@ void far FUN_07F93(int p1, int p2)
     register int amount = p2;
     char message[120];
     char number[20];
-    if (FUN_1130D()) {
+    if (Is_Debug_Disabled()) {
         strcpy(message, "Insufficient memory. You need at least ");
         itoa(required_free_memory, number, 10);
         strcat(message, number);

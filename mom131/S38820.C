@@ -31,7 +31,7 @@ void far FUN_38820(void)
     FUN_3A631();
     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
     FUN_7DAD5(); FUN_BC4A0();
-    if (!FUN_1130D()) Set_Random_Seed(10039L);
+    if (!Is_Debug_Disabled()) Set_Random_Seed(10039L);
 }
 
 void far FUN_389F2(void)
@@ -41,7 +41,7 @@ void far FUN_389F2(void)
 
     Seed_Random_From_Timer();
     value = 1000L;
-    if (!FUN_1130D())
+    if (!Is_Debug_Disabled())
         Set_Random_Seed(value);
     all_units_moved = 0;
     group_newly_selected = 1;

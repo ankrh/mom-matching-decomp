@@ -221,14 +221,14 @@ int far FUN_1906C(void)
         if (key == 0x1B && cancel_disabled == 0) {
             return -1;
         }
-        if (key == '`' && FUN_1130D() == 0) {
+        if (key == '`' && Is_Debug_Disabled() == 0) {
             if (show_control_outlines == 0) {
                 show_control_outlines = 1;
             } else {
                 show_control_outlines = 0;
             }
         }
-        if (key == '~' && FUN_1130D() == 0) {
+        if (key == '~' && Is_Debug_Disabled() == 0) {
             if (show_help_outlines == 0) {
                 show_help_outlines = 1;
             } else {

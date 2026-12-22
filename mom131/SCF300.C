@@ -832,7 +832,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     fullW = x2 - x1 + 1;
     fullH = y2 - y1 + 1;
     FUN_1278A();
-    FUN_11371(pic + 1, x1, y1, x2, y2);
+    Read_Screen_Rectangle(pic + 1, x1, y1, x2, y2);
     Far_Copy((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
     FUN_127E3();
     FUN_1291A();

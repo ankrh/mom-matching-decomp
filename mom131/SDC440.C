@@ -58,7 +58,7 @@
    FUN_E0C05: for each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its spell_data
    record) and FUN_0D192(0x14, n, near_buffer), n counting 0, 1, ...; then calls FUN_127E3, FUN_22515
    and FUN_1BF7E.
-   FUN_E0C7A: unless FUN_1130D returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record
+   FUN_E0C7A: unless Is_Debug_Disabled returns 1 (then returns 0), calls Far_String_Copy(near_buffer, 0, spell_data record
    type), strcat(near_buffer, " could not be found for CP." at ds:0x70F8) and FUN_07689(near_buffer).
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
@@ -1904,7 +1904,7 @@ void far FUN_E0C05(int p)
 
 int far FUN_E0C7A(int type)
 {
-    if (FUN_1130D() == 1)
+    if (Is_Debug_Disabled() == 1)
         return 0;
     Far_String_Copy(near_buffer, 0, &spell_data[type]);
     strcat(near_buffer, " could not be found for CP.");

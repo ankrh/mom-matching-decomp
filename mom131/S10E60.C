@@ -1,12 +1,12 @@
 /*
  * FUN_10E66: invokes the memory report unless debug_disabled is 1.
  * FUN_10E7B: saves the VGA screen and palette as a numbered FLI file.
- * FUN_1127E: reads 64 VGA DAC registers (block * 64 onward) into a DS buffer via BIOS int 10h AX=1017h.
- * FUN_112A7: copies a VGA scanline's four planes into an interleaved DS buffer.
- * FUN_11302: sets debug_disabled to 1, disabling the memory report and screen capture.
- * FUN_1130D: returns the memory report and screen capture disable flag.
+ * Read_Palette_Quarter: reads a quarter of the VGA palette, 64 colours, through the BIOS.
+ * Read_Screen_Row: reads one row of the screen's pixels out of the four planes.
+ * Disable_Debug: turns debug mode (debug keys, debug output, fixed random seed) off.
+ * Is_Debug_Disabled: returns 1 while debug mode is off.
  * FUN_11317: computes absolute inclusive dimensions, sets them up, and passes the rectangle on.
- * FUN_11371: copies a rectangular region from planar video memory into a buffer.
+ * Read_Screen_Rectangle: reads a rectangle of the screen's pixels, column by column, into a picture's pixels.
  */
 #include "MOM.H"
 
@@ -31,7 +31,7 @@ int far FUN_10E66(void)
  * that loops back to it. Does nothing, and returns 0, while the debug keys are disabled
  * (debug_disabled == 1).
  * No arguments. Returns nothing useful otherwise. Changes AX, BX, CX, DX, ES (C convention).
- * Reads video memory through FUN_112A7 and the DAC through FUN_1127E; writes the file with the
+ * Reads video memory through Read_Screen_Row and the DAC through Read_Palette_Quarter; writes the file with the
  * C library's stdio.
  */
 int far FUN_10E7B(void)
@@ -92,14 +92,14 @@ int far FUN_10E7B(void)
     word = 1; fwrite(&word, 2, 1, file);
     word = 0; fwrite(&word, 2, 1, file);
     for (i = 0; i < 4; i++) {
-        FUN_1127E(i, (int)buffer);
+        Read_Palette_Quarter(i, (int)buffer);
         fwrite(buffer, 0xc0, 1, file);
     }
     /* FLI_COPY (16) chunk: the 64000 pixels, row by row out of the four planes. */
     length = 0xfa06L; fwrite(&length, 4, 1, file);
     word = 16; fwrite(&word, 2, 1, file);
     for (i = 0; i < 200; i++) {
-        FUN_112A7(i, (int)buffer);
+        Read_Screen_Row(i, (int)buffer);
         fwrite(buffer, 320, 1, file);
     }
     /* Ring frame: a 16-byte frame header with no chunks. */
@@ -116,23 +116,20 @@ int far FUN_10E7B(void)
 }
 
 /*
- * FUN_1127E: reads 64 entries of the VGA palette (DAC), entries block * 64 to block * 64 + 63,
- * through the BIOS, as 192 bytes of red, green, blue (0-63 each) into buffer.
- * Arguments on the stack: block at [bp+6] (0-3), buffer at [bp+8] (near pointer into DS,
- * at least 192 bytes). Local: first, the first entry. Returns nothing. Changes AX, BX, CX, DX;
- * saves ES.
+ * Read_Palette_Quarter: reads palette colours quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA
+ * DAC through the BIOS into buffer, a DS offset, as 192 bytes of red, green, blue (0-63 each).
  */
-void far FUN_1127E(int block, int buffer)
+void far Read_Palette_Quarter(int quarter, int buffer)
 {
-    int first;
+    int first_color;
 
-    first = block << 6;
+    first_color = quarter * 64;
     /* Assembly: ES saved around a far access, here a BIOS int 10h call (ASSEMBLY.md). */
     asm push es
     /* BIOS: read CX DAC entries from entry BX on into ES:DX = DS:buffer. */
     asm mov ah, VIDEO_PALETTE
     asm mov al, VIDEO_READ_DAC_BLOCK
-    asm mov bx, first
+    asm mov bx, first_color
     asm mov cx, 0x40
     asm mov dx, ds
     asm mov es, dx
@@ -142,14 +139,10 @@ void far FUN_1127E(int block, int buffer)
 }
 
 /*
- * FUN_112A7: reads one 320-pixel row of the planar (unchained) screen at segment draw_page_seg into
- * buffer as 320 linear bytes: for each of the row's 80 byte addresses, the bytes at that address
- * in planes 0, 1, 2 and 3, which are four neighbouring pixels.
- * Arguments on the stack: row at [bp+6] (0-199), buffer at [bp+8] (near pointer into DS, at
- * least 320 bytes). Returns nothing. Changes AX, CX, DX and the graphics controller's read map
- * (left at plane 3); saves SI, DI, DS and ES.
+ * Read_Screen_Row: reads pixel row (0-199) of the planar (unchained) screen at draw_page_seg into
+ * buffer, a DS offset, as 320 bytes left to right. Leaves the VGA read map at plane 3.
  */
-void far FUN_112A7(int row, int buffer)
+void far Read_Screen_Row(int row, int buffer)
 {
     /* Assembly: DS switched, ES saved around a far access, register work in drawing code (ASSEMBLY.md). */
     asm push si
@@ -212,17 +205,18 @@ copy_planes:
 }
 
 /*
- * FUN_11302: game logic. Disables the debug keys (memory report, screen capture): debug_disabled = 1.
+ * Disable_Debug: turns debug mode off, as the game does at startup: no debug keys (memory report,
+ * screen capture), no debug output, no fixed random seed.
  */
-void far FUN_11302(void)
+void far Disable_Debug(void)
 {
     debug_disabled = 1;
 }
 
 /*
- * FUN_1130D: game logic. Returns debug_disabled, 1 while the debug keys are disabled.
+ * Is_Debug_Disabled: returns 1 while debug mode is off (Disable_Debug), else 0.
  */
-int far FUN_1130D(void)
+int far Is_Debug_Disabled(void)
 {
     return debug_disabled;
 }
@@ -231,7 +225,7 @@ int far FUN_1130D(void)
  * FUN_11317: game logic. Grabs the rectangle (p1, p2)-(p3, p4) of the back page into a picture
  * at segment p5: draws to the back page (FUN_1278A), writes the picture's header for the
  * rectangle's width and height (FUN_13176), and copies the pixels into the paragraph after the
- * header (FUN_11371).
+ * header (Read_Screen_Rectangle).
  */
 void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
 {
@@ -243,19 +237,15 @@ void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
     if (width < 0) width = -width;
     if (height < 0) height = -height;
     FUN_13176(width, height, p5);
-    FUN_11371(p5 + 1, p1, p2, p3, p4);
+    Read_Screen_Rectangle(p5 + 1, p1, p2, p3, p4);
 }
 
 /*
- * FUN_11371: copies the rectangle (left, top)-(right, bottom) of the planar (unchained) screen
- * at segment draw_page_seg to dest:0, column by column: each column's pixels from top to bottom, then
- * the next column to the right (the layout of the game's pictures).
- * Arguments on the stack: dest at [bp+6] (segment), left at [bp+8], top at [bp+10], right at
- * [bp+12], bottom at [bp+14]; right >= left and bottom >= top. Locals: width and height in
- * pixels, start, the offset of (left, top) in a plane. Returns nothing. Changes AX, BX, CX, DX
- * and the graphics controller's read map; saves SI, DI, DS and ES.
+ * Read_Screen_Rectangle: copies the rectangle (left, top)-(right, bottom) of the planar screen at
+ * draw_page_seg to dest:0 (a segment), column by column, top to bottom: a picture's pixel layout.
+ * Needs right >= left and bottom >= top; start is the offset of (left, top) in a plane.
  */
-void far FUN_11371(int dest, int left, int top, int right, int bottom)
+void far Read_Screen_Rectangle(int dest, int left, int top, int right, int bottom)
 {
     int width, height, start;
 
