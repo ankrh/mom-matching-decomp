@@ -500,7 +500,7 @@ int far FUN_42A30(int a, int b)
                 for (i = startx; i < startx + 3; i++) {
                     if (i >= 60) x = i - 60;
                     else x = i;
-                    if (FUN_EDDC7(x, y, city_list[city].plane) == 1) {
+                    if (Wrapped_Square_Is_Ocean_Or_Shore(x, y, city_list[city].plane) == 1) {
                         result = 1;
                         break;
                     }

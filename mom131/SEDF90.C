@@ -30,7 +30,7 @@
    FUN_F034B: marks regions used by ai_own_groups records with a positive ai_landmass_surplus count, then finds the first tile around (x, y) on plane p (from the last record's plane) in an unused region, allowed by g_8FB4 when ai_own_groups[n] has flag 0x80, and free in ai_square_threats, storing it in *outx, *outy and returning 1, else returning 0.
    FUN_F04BA: counts units at the x, y and plane of a ai_own_groups record.
    FUN_F055F: counts units on the given plane within one tile of the given x and y.
-   FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
+   FUN_F05E0: finds the first Square_Is_Land-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by game_difficulty) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and game_turn > 120, else 1.
    FUN_F0AB2: counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
@@ -558,7 +558,7 @@ int far FUN_EF9B6(int x, int y, int p, int region, int *outx, int *outy)
                 xx = i;
                 if (xx < 0) xx += 60;
                 if (xx >= 60) xx -= 60;
-                if (FUN_EDD57(xx, yy, p) == 1 && square_landmass[p][yy][xx] == region) {
+                if (Square_Is_Land(xx, yy, p) == 1 && square_landmass[p][yy][xx] == region) {
                     dx = abs(xx - x);
                     dy = abs(yy - y);
                     distance = dx > dy ? dx : dy;
@@ -592,7 +592,7 @@ int far FUN_EFACC(int x, int y, int p, int *outx, int *outy)
                 xx = i;
                 if (xx < 0) xx += 60;
                 if (xx >= 60) xx -= 60;
-                if (FUN_EDD57(xx, yy, p) == 1 && ai_square_threats[p][yy * 60 + xx] == 0) {
+                if (Square_Is_Land(xx, yy, p) == 1 && ai_square_threats[p][yy * 60 + xx] == 0) {
                     *outx = xx;
                     *outy = yy;
                     return 1;
@@ -832,7 +832,7 @@ int far FUN_F05E0(int p1, int p2, int p3, int * p4, int * p5)
     register int i, j;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            if (FUN_EDD57(p1 + j - 1, p2 + i - 1, p3) == 0) {
+            if (Square_Is_Land(p1 + j - 1, p2 + i - 1, p3) == 0) {
                 grid[i][j] = 0;
             } else {
                 grid[i][j] = 1;

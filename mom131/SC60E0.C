@@ -20,7 +20,7 @@
    *            then writes building numbers k (and 0x64..0x6A specials) into the lots.
    * FUN_C9D32: draws the backdrop of player's record of city_list at (x, y) by its plane f_11, then
    *            overlays a picture if any 3x3 neighbour of map cell (wx, wy) passes FUN_ECC94 or
-   *            FUN_EDDC7, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
+   *            Wrapped_Square_Is_Ocean_Or_Shore, then one chosen by flags f_43[] or by FUN_ED904/ED8B7 around the cell.
    * Add_City_View_Areas: adds the three clickable areas of a building drawn at (x, y) to city_view_areas, its
    *            name label centred over them.
    * FUN_CA3D8: draws the small view of player's record of city_list at (x, y) (FUN_CA4E5) with the random
@@ -1244,11 +1244,11 @@ void far FUN_C9D32(int player, int x, int y, int wx, int wy, int plane)
             FUN_13D2C(myrror_city_river_picture, 0);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, myrror_city_river_picture);
         }
-    } else if (FUN_EDDC7(wx - 1, wy - 1, plane) == 1 || FUN_EDDC7(wx - 1, wy, plane) == 1
-        || FUN_EDDC7(wx - 1, wy + 1, plane) == 1 || FUN_EDDC7(wx, wy - 1, plane) == 1
-        || FUN_EDDC7(wx, wy, plane) == 1 || FUN_EDDC7(wx, wy + 1, plane) == 1
-        || FUN_EDDC7(wx + 1, wy - 1, plane) == 1 || FUN_EDDC7(wx + 1, wy, plane) == 1
-        || FUN_EDDC7(wx + 1, wy + 1, plane) == 1) {
+    } else if (Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(wx - 1, wy + 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy - 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx, wy + 1, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy - 1, plane) == 1 || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy, plane) == 1
+        || Wrapped_Square_Is_Ocean_Or_Shore(wx + 1, wy + 1, plane) == 1) {
         if (plane == 0) {
             FUN_13D92(arcanus_city_ocean_picture);
             for (i = 0; i <= city_backdrop_frame / 2; i++) FUN_13913(x, y, arcanus_city_ocean_picture);

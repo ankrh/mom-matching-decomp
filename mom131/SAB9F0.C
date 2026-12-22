@@ -24,11 +24,11 @@
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
    FUN_AD0C0: sets bit 0x20 of square_flags at 3 + FUN_0FFA8(3) random places (up to 50 tries each)
-   that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/FUN_EDAF6.
+   that are not within 2 of a city_list entry of side a on that plane and pass FUN_ED6A5/Square_Has_Corruption.
    FUN_AD240: for each place within 2 of city_list[a] (x wrapping at 60), calls FUN_C46FA/FUN_C4918
-   (10% chance) where FUN_ED95D/FUN_EDAB1 pass and FUN_EC810 (20%) where FUN_EDAF6 passes.
+   (10% chance) where FUN_ED95D/Square_Is_Volcano pass and FUN_EC810 (20%) where Square_Has_Corruption passes.
    FUN_AD395: calls FUN_C4570 at 3 + FUN_0FFA8(3) random places (up to 50 tries each) that fail
-   FUN_ED6A5/FUN_EDAB1/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
+   FUN_ED6A5/Square_Is_Volcano/FUN_ECC94, whose square_terrain value % 0x2FA is not 0xA8..0xAA and that are not
    within 2 of a city_list entry of side a on that plane; then Count_Volcanoes.
    FUN_AD52E: picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
    FUN_ED6A5 passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
@@ -639,7 +639,7 @@ void far FUN_AD0C0(int arg)
             }
             if (FUN_ED6A5(x, y, plane))
                 ok = 0;
-            if (FUN_EDAF6(x, y, plane))
+            if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
             if (ok == 1)
                 square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;
@@ -667,9 +667,9 @@ void far FUN_AD240(int a)
                 continue;
             if (FUN_ED95D(wx, y, plane) && FUN_0FFA8(100) <= 10)
                 FUN_C46FA(wx, y, plane);
-            if (FUN_EDAB1(wx, y, plane) && FUN_0FFA8(100) <= 10)
+            if (Square_Is_Volcano(wx, y, plane) && FUN_0FFA8(100) <= 10)
                 FUN_C4918(wx, y, plane);
-            if (FUN_EDAF6(wx, y, plane) && FUN_0FFA8(100) <= 20)
+            if (Square_Has_Corruption(wx, y, plane) && FUN_0FFA8(100) <= 20)
                 FUN_EC810(wx, y, plane);
         }
     }
@@ -699,7 +699,7 @@ void far FUN_AD395(int arg)
             plane = FUN_0FFA8(2) - 1;
             if (FUN_ED6A5(x, y, plane))
                 ok = 0;
-            if (FUN_EDAB1(x, y, plane))
+            if (Square_Is_Volcano(x, y, plane))
                 ok = 0;
             if (FUN_ECC94(x, y, plane))
                 ok = 0;

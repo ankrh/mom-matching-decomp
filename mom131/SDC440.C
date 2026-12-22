@@ -86,12 +86,12 @@
    last index (a quirk of the code), and returns 1; else 0.
    FUN_E3016: of the city_list records not owned by owner or 5, with ai_city_enemy_value[i] above the best so far and
    Far_Test_Bit(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
-   FUN_EDD57 and fail FUN_EDAB1/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
+   Square_Is_Land and fail Square_Is_Volcano/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
    FUN_E3269: as FUN_E3016 with no mode, testing Far_Test_Bit before ai_city_enemy_value[i] and always requiring the
    square to fail FUN_ED8B7/ED904/EC85C (not FUN_ECC94).
    FUN_E34A0: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
-   the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
+   the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else Wrapped_Square_Is_Ocean_Or_Shore returns 0
    for, stores its x, y and plane in *out_x, *out_y, *out_plane and returns 1; else 0.
    FUN_E36FC: returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0]
    (1 in 2) or ai_hostile_wizards[FUN_0FFA8(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and
@@ -2776,8 +2776,8 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
             x = dx + city_list[i].x;
             y = dy + city_list[i].y;
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
-                && FUN_EDD57(x, y, plane) == 1 && FUN_EDAB1(x, y, plane) == 0
-                && FUN_EDAF6(x, y, plane) == 0
+                && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
+                && Square_Has_Corruption(x, y, plane) == 0
                 && (mode == 0x55
                     || (FUN_ED904(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
                         && FUN_ECC94(x, y, plane) == 0 && FUN_EC85C(x, y, plane) == 0))) {
@@ -2838,8 +2838,8 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
             x = dx + city_list[i].x;
             y = dy + city_list[i].y;
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
-                && FUN_EDD57(x, y, plane) == 1 && FUN_EDAB1(x, y, plane) == 0
-                && FUN_EDAF6(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
+                && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
+                && Square_Has_Corruption(x, y, plane) == 0 && FUN_ED8B7(x, y, plane) == 0
                 && FUN_ED904(x, y, plane) == 0 && FUN_EC85C(x, y, plane) == 0) {
                 found = i;
                 max = ai_city_enemy_value[i];
@@ -2885,7 +2885,7 @@ int far FUN_E34A0(register int i, int *out_x, int *out_y, int *out_plane)
                 best = i;
                 max = val;
             }
-        } else if (FUN_EDDC7(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 0) {
+        } else if (Wrapped_Square_Is_Ocean_Or_Shore(ai_own_groups[i].x, ai_own_groups[i].y, 1) == 0) {
             best = i;
             max = val;
         }

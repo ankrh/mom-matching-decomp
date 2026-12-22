@@ -33,12 +33,12 @@
  * FUN_ED9BC: checks whether the tile's square_terrain value modulo 0x2FA is 0xA7, 0xB5, 0xB6 or greater than 0x25A.
  * FUN_EDA0F: checks whether the tile's square_terrain value modulo 0x2FA is 0xA6, 0xB1 or 0xB2.
  * FUN_EDA5A: checks whether the tile's square_terrain value modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 0xA8.
- * FUN_EDAB1: checks whether the tile's square_terrain value modulo 0x2FA is 0xAA or 0xB3.
- * FUN_EDAF6: returns whether bit 0x20 is set for the tile in square_flags.
- * FUN_EDB27: returns whether bit 0x40 is set for the tile in square_flags.
+ * Square_Is_Volcano: returns whether the square shows a volcano: a Volcano or a Chaos Node (tiles 0xB3, 0xAA).
+ * Square_Has_Corruption: returns whether the square has Corruption (square_flags bit 0x20).
+ * FUN_EDB27: returns whether bit 0x40 is set for the square in square_flags.
  * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
- * FUN_EDD57: checks the tile's square_terrain value modulo 0x2FA against ranges and an exception.
- * FUN_EDDC7: checks a wrapped tile's square_terrain value modulo 0x2FA against ranges and exceptions.
+ * Square_Is_Land: returns whether the square is land, not ocean or shore.
+ * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
  * FUN_EDE68: returns a tile-dependent cost, halved when FUN_C2F24 succeeds.
  */
 #include "MOM.H"
@@ -570,25 +570,29 @@ int far FUN_EDA5A(int p1, int p2, int p3)
     return 0;
 }
 
-int far FUN_EDAB1(int p1, int p2, int p3)
+/* Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA),
+   which the Surveyor also calls "Volcano". */
+int far Square_Is_Volcano(int x, int y, int plane)
 {
     register unsigned tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xAA || tile == 0xB3) return 1;
     return 0;
 }
 
-int far FUN_EDAF6(int p1, int p2, int p3)
+/* Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0. */
+int far Square_Has_Corruption(int x, int y, int plane)
 {
-    if (square_flags[p3][p2][p1] & 0x20)
+    if (square_flags[plane][y][x] & 0x20)  /* not "return ... != 0": that compiles differently */
         return 1;
     else
         return 0;
 }
 
-int far FUN_EDB27(int p1, int p2, int p3)
+/* Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0. */
+int far FUN_EDB27(int x, int y, int plane)
 {
-    if (square_flags[p3][p2][p1] & 0x40)
+    if (square_flags[plane][y][x] & 0x40)  /* not "return ... != 0": that compiles differently */
         return 1;
     else
         return 0;
@@ -634,10 +638,11 @@ void far FUN_EDB58(void)
     }
 }
 
-int far FUN_EDD57(int p1, int p2, int p3)
+/* Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land). */
+int far Square_Is_Land(int x, int y, int plane)
 {
     register int tile;
-    tile = square_terrain[p3][p2][p1] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 1;
     if (tile == 1) return 1;
     if (tile >= 0xE9 && tile <= 0x1C3) return 1;
@@ -646,18 +651,20 @@ int far FUN_EDD57(int p1, int p2, int p3)
     return 0;
 }
 
-int far FUN_EDDC7(int p1, int p2, int p3)
+/* Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and
+   rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count. */
+int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)
 {
     register int tile;
     register int y;
     register int x;
-    x = p1;
-    y = p2;
+    x = map_x;
+    y = map_y;
     if (x < 0) x += 60;
     if (x >= 60) x -= 60;
     if (y < 0) return 0;
     if (y >= 40) return 0;
-    tile = square_terrain[p3][y][x] % 0x2FA;
+    tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile >= 0x25A) return 0;
     if (tile > 0x1D8) return 1;
     if (tile > 0x1D3) return 0;

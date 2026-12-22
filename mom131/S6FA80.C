@@ -213,7 +213,7 @@ void far FUN_6FE21(void)
                 special = FUN_70B11(x, y, map_plane);
             if (FUN_ED62B(x, y, map_plane) == 1)
                 FUN_703E4(2, special);
-            else if (FUN_EDAB1(x, y, map_plane) == 1)
+            else if (Square_Is_Volcano(x, y, map_plane) == 1)
                 FUN_703E4(13, special);
             else if (FUN_ED904(x, y, map_plane) == 1)
                 FUN_703E4(3, special);
@@ -538,17 +538,17 @@ void far FUN_70E6B(void)
 int far FUN_70EA3(int x, int y, int plane)
 {
     int nx;
-    if (y - 1 > 0 && FUN_EDDC7(x, y - 1, plane) == 1)
+    if (y - 1 > 0 && Wrapped_Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1)
         return 1;
-    if (y + 1 < 40 && FUN_EDDC7(x, y + 1, plane) == 1)
+    if (y + 1 < 40 && Wrapped_Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1)
         return 1;
     nx = (x + 1) % 60;
-    if (FUN_EDDC7(nx, y, plane) == 1)
+    if (Wrapped_Square_Is_Ocean_Or_Shore(nx, y, plane) == 1)
         return 1;
     nx = x - 1;
     if (nx < 0)
         nx = 59;
-    if (FUN_EDDC7(nx, y, plane) == 1)
+    if (Wrapped_Square_Is_Ocean_Or_Shore(nx, y, plane) == 1)
         return 1;
     return 0;
 }
