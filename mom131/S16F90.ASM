@@ -836,16 +836,10 @@ _Copy_Bitmap_Part ENDP
 ;
 ; Flips a bitmap left to right in place.
 ;
-; Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a
-; transparent pixel of src.
 ; Game logic (no hardware). Swaps the first and last columns of bitmap ([bp+6], a segment), its
 ; second and second last, and so on; with an odd width the middle column stays. Draw_Alchemy_Panel
 ; calls it to turn the alchemy picture round for converting mana to gold.
 ;
-; Game logic (no hardware). Takes the same arguments as FUN_1735A: dst ([bp+8]) and src
-; ([bp+0Ch]) are segments; columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from offset
-; src_off ([bp+0Ah]) and dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and dst_skip
-; ([bp+0Eh]) bytes to the next column of each. Mask_Bitmap clips and calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Flip_Bitmap_Horizontally PROC FAR
@@ -894,12 +888,9 @@ _Flip_Bitmap_Horizontally ENDP
 ;
 ; Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.
 ;
-; Sets count bytes at seg:off to 0 (transparent, in a bitmap).
 ; Game logic (no hardware). Bitmap ([bp+6], a segment), from (low byte of [bp+8]), to (low
 ; byte of [bp+0Ah]).
 ;
-; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6]. Clear_Bitmap_Outside_Rectangle and Clear_Bitmap_Rectangle
-; clear parts of a bitmap with it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Replace_Bitmap_Color PROC FAR
@@ -942,17 +933,11 @@ _Replace_Bitmap_Color ENDP
 ;
 ; Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).
 ;
-; Shrinks a bitmap in place to x_percent of its width and y_percent of its height (1 to 100).
 ; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
 ; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
 ; entry in the shadow palette (palette_seg), 0 to 157; FFh for colours it does not use, and for
 ; colour 0 always. Recolor_Bitmap_Brightness_Steps calls it.
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
-; writes the new size to its header: each new column and row takes the old one at its place,
-; stepping through the old in 1/256ths (25600 / percent), the row step kept at [bp-2]. The step
-; between old columns multiplies only the old height's low byte (mul ch), a quirk of the
-; original. Scale_Bitmap calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear and DS = DGROUP.
 _Get_Bitmap_Color_Brightness PROC FAR
@@ -1029,11 +1014,14 @@ _Get_Bitmap_Color_Brightness ENDP
 ; void far Mask_Bitmap_Columns(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src,
 ;                    int dst_skip, int src_skip, int columns, int rows)
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
-; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
-; arguments as Copy_Bitmap_Part, sets to 0 each pixel of dst where src's pixel is 0 and leaves the
+; Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a
+; transparent pixel of src.
 ;
-; Enlarges a bitmap in place to x_percent of its width and y_percent of its height (100 or more).
+; Game logic (no hardware). Takes the same arguments as Copy_Bitmap_Part: dst ([bp+8]) and src
+; ([bp+0Ch]) are segments; columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from offset
+; src_off ([bp+0Ah]) and dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and dst_skip
+; ([bp+0Eh]) bytes to the next column of each. Mask_Bitmap clips and calls it.
+;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
 ; DS. Expects the direction flag clear.
 _Mask_Bitmap_Columns PROC FAR
@@ -1080,13 +1068,11 @@ _Mask_Bitmap_Columns ENDP
 
 ; void far Far_Zero_Bytes(unsigned off, unsigned seg, unsigned count)
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
-; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the
-; first, so that no old pixel is overwritten before it is read. The bitmap's segment must have
-; room for the new size. Scale_Bitmap calls it.
+; Sets count bytes at seg:off to 0 (transparent, in a bitmap).
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
-; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
+; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6].
+; Clear_Bitmap_Outside_Rectangle and Clear_Bitmap_Rectangle clear parts of a bitmap with it.
+;
 ; Returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS. Expects the direction
 ; flag clear.
 _Far_Zero_Bytes PROC FAR
@@ -1118,7 +1104,16 @@ _Far_Zero_Bytes ENDP
 
 ; void far Shrink_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 ;
+; Shrinks a bitmap in place to x_percent of its width and y_percent of its height (1 to 100).
 ;
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
+; writes the new size to its header: each new column and row takes the old one at its place,
+; stepping through the old in 1/256ths (25600 / percent), the row step kept at [bp-2]. The step
+; between old columns multiplies only the old height's low byte (mul ch), a quirk of the
+; original. Scale_Bitmap calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Shrink_Bitmap PROC FAR
         push    bp
         mov     bp, sp
@@ -1192,13 +1187,15 @@ _Shrink_Bitmap ENDP
 
 ; void far Enlarge_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 ;
-; Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its
-; colour's brightness. Draw_Unit_Picture greys a unit's figure with it, Apply_Picture_Effect a picture; both with
+; Enlarges a bitmap in place to x_percent of its width and y_percent of its height (100 or more).
 ;
-; Game logic (no hardware). bitmap ([bp+6]) is a segment, base [bp+8]. Builds in the first 256
-; bytes at segment grey_remap_seg, for each colour, base plus its brightness (1.5 * red + 1.5 *
-; green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then replaces each
-; pixel but colour 0 by its byte there.
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
+; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the
+; first, so that no old pixel is overwritten before it is read. The bitmap's segment must have
+; room for the new size. Scale_Bitmap calls it.
+;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 _Enlarge_Bitmap PROC FAR
         push    bp
         mov     bp, sp
@@ -1387,9 +1384,14 @@ _Dissolve_Bitmap ENDP
 
 ; void far Greyscale_Bitmap(unsigned bitmap, int base)
 ;
-; Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte
-; is base less its brightness / 32 (0 to 7).
+; Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its
+; colour's brightness. Draw_Unit_Picture greys a unit's figure with it, Apply_Picture_Effect a picture; both with
 ; base 1.
+;
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, base [bp+8]. Builds in the first 256
+; bytes at segment grey_remap_seg, for each colour, base plus its brightness (1.5 * red + 1.5 *
+; green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then replaces each
+; pixel but colour 0 by its byte there.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
@@ -1469,8 +1471,11 @@ _Greyscale_Bitmap ENDP
 
 ; void far Tint_Bitmap(unsigned bitmap, int base)
 ;
-; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
-; source calls it.
+; Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its
+; colour's brightness, the brighter the lower. Apply_Picture_Effect calls it with base 68h and 28h.
+;
+; Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte
+; is base less its brightness / 32 (0 to 7).
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
@@ -1552,13 +1557,9 @@ _Tint_Bitmap ENDP
 
 ; void far Tint_Bitmap_Copy(unsigned bitmap, int base)
 ;
-; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its
-; dissolve with it.
+; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
+; source calls it.
 ;
-; Game logic (no hardware). Steps a 32-bit linear feedback shift register
-; (cs_random_high:cs_random_low; new bit 31 = bits 0, 1, 2, 4, 6 and 31 XORed) nine times,
-; restarts it at 30BEh if it reaches 0, and gives its low 10 bits modulo n, so never more than
-; 1023. The word at [bp-2] gathers the new bits but is never read.
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
 _Tint_Bitmap_Copy PROC FAR
@@ -1643,9 +1644,16 @@ _Tint_Bitmap_Copy ENDP
 
 ; int far Random_Number(int n)
 ;
+; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its
+; dissolve with it.
+;
+; Game logic (no hardware). Steps a 32-bit linear feedback shift register
+; (cs_random_high:cs_random_low; new bit 31 = bits 0, 1, 2, 4, 6 and 31 XORed) nine times,
+; restarts it at 30BEh if it reaches 0, and gives its low 10 bits modulo n, so never more than
+; 1023. The word at [bp-2] gathers the new bits but is never read.
+;
 ; Returns the number in AX. Changes BX, CX, DX, the flags, cs_random_low and cs_random_high;
 ; saves SI, DI, ES and DS.
-;
 _Random_Number PROC FAR
         push    bp
         mov     bp, sp

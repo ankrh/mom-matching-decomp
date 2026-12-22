@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2161 of 2221 routines are named, 2213 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2161 of 2221 routines are named, 2214 described.
 
 ## Files
 
@@ -2186,7 +2186,7 @@ A frame is a run of columns, left to right. A column is either the one byte FFh 
   `void far Draw_Clipped_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows, unsigned frame_off, unsigned frame_seg)`  
   WIZARDS.EXE 0x16452, MAGIC.EXE 0x14994, ITEMMAKE.EXE 0x1AF7A  
   Called by [`Draw_Clipped_Picture`](#draw_clipped_picture).
-- <a id="draw_clipped_remap_frame"></a>**`Draw_Clipped_Remap_Frame`**: Draws a clipped frame of a picture with remap colours, as FUN_16452 draws one without, with the same arguments ([bp+6] to [bp+14h]).  
+- <a id="draw_clipped_remap_frame"></a>**`Draw_Clipped_Remap_Frame`**: Draws a clipped frame of a picture with remap colours, as Draw_Clipped_Frame draws one without, with the same arguments ([bp+6] to [bp+14h]).  
   `void far Draw_Clipped_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows, unsigned frame_off, unsigned frame_seg)`  
   WIZARDS.EXE 0x16687, MAGIC.EXE 0x14BC9, ITEMMAKE.EXE 0x1B1AF  
   Called by [`Draw_Clipped_Picture`](#draw_clipped_picture).
@@ -2261,19 +2261,19 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
   `void far Get_Bitmap_Color_Brightness(unsigned bitmap, unsigned char *table)`  
   WIZARDS.EXE 0x1741E, MAGIC.EXE 0x15960, ITEMMAKE.EXE 0x1BF46  
   Called by [`Recolor_Bitmap_Brightness_Steps`](#recolor_bitmap_brightness_steps).
-- <a id="mask_bitmap_columns"></a>**`Mask_Bitmap_Columns`**: Returns nothing.  
+- <a id="mask_bitmap_columns"></a>**`Mask_Bitmap_Columns`**: Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a transparent pixel of src.  
   `void far Mask_Bitmap_Columns(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src, int dst_skip, int src_skip, int columns, int rows)`  
   WIZARDS.EXE 0x17494, MAGIC.EXE 0x159D6, ITEMMAKE.EXE 0x1BFBC  
   Called by [`Mask_Bitmap`](#mask_bitmap).
-- <a id="far_zero_bytes"></a>**`Far_Zero_Bytes`**: Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah]; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the first, so that no old pixel is overwritten before it is read.  
+- <a id="far_zero_bytes"></a>**`Far_Zero_Bytes`**: Sets count bytes at seg:off to 0 (transparent, in a bitmap).  
   `void far Far_Zero_Bytes(unsigned off, unsigned seg, unsigned count)`  
   WIZARDS.EXE 0x174DF, MAGIC.EXE 0x15A21, ITEMMAKE.EXE 0x1C007  
   Called by [`Clear_Bitmap_Outside_Rectangle`](#clear_bitmap_outside_rectangle), [`Clear_Bitmap_Rectangle`](#clear_bitmap_rectangle).
-- <a id="shrink_bitmap"></a>**`Shrink_Bitmap`**: (no description yet)  
+- <a id="shrink_bitmap"></a>**`Shrink_Bitmap`**: Shrinks a bitmap in place to x_percent of its width and y_percent of its height (1 to 100).  
   `void far Shrink_Bitmap(unsigned bitmap, int x_percent, int y_percent)`  
   WIZARDS.EXE 0x17501, MAGIC.EXE 0x15A43, ITEMMAKE.EXE 0x1C029  
   Called by [`Scale_Bitmap`](#scale_bitmap).
-- <a id="enlarge_bitmap"></a>**`Enlarge_Bitmap`**: Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its colour's brightness.  
+- <a id="enlarge_bitmap"></a>**`Enlarge_Bitmap`**: Enlarges a bitmap in place to x_percent of its width and y_percent of its height (100 or more).  
   `void far Enlarge_Bitmap(unsigned bitmap, int x_percent, int y_percent)`  
   WIZARDS.EXE 0x175AB, MAGIC.EXE 0x15AED, ITEMMAKE.EXE 0x1C0D3  
   Called by [`Scale_Bitmap`](#scale_bitmap).
@@ -2282,18 +2282,18 @@ A bitmap is a header paragraph, then its pixels column by column from offset BMP
   WIZARDS.EXE 0x17775, MAGIC.EXE 0x15CB7, ITEMMAKE.EXE 0x1C29D  
   Calls [`Next_Random_Register`](#next_random_register), [`Random_Number`](#random_number).  
   Called by [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Disjunction`](#apply_disjunction), [`Cast_Plane_Shift`](#cast_plane_shift), [`Draw_City_View_Grid`](#draw_city_view_grid), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Move_By_Merging`](#move_by_merging), [`Move_By_Teleporting`](#move_by_teleporting).
-- <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: void far Greyscale_Bitmap(unsigned bitmap, int base)  
-  `Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte`  
+- <a id="greyscale_bitmap"></a>**`Greyscale_Bitmap`**: Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its colour's brightness.  
+  `void far Greyscale_Bitmap(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x177E5, MAGIC.EXE 0x15D27, ITEMMAKE.EXE 0x1C30D  
   Called by [`Apply_Picture_Effect`](#apply_picture_effect), [`Draw_Unit_Picture`](#draw_unit_picture).
-- <a id="tint_bitmap"></a>**`Tint_Bitmap`**: Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction.  
+- <a id="tint_bitmap"></a>**`Tint_Bitmap`**: Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its colour's brightness, the brighter the lower.  
   `void far Tint_Bitmap(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x17867, MAGIC.EXE 0x15DA9, ITEMMAKE.EXE 0x1C38F  
   Called by [`Apply_Picture_Effect`](#apply_picture_effect).
-- <a id="tint_bitmap_copy"></a>**`Tint_Bitmap_Copy`**: Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its dissolve with it.  
+- <a id="tint_bitmap_copy"></a>**`Tint_Bitmap_Copy`**: Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction.  
   `void far Tint_Bitmap_Copy(unsigned bitmap, int base)`  
   WIZARDS.EXE 0x178ED, MAGIC.EXE 0x15E2F, ITEMMAKE.EXE 0x1C415
-- <a id="random_number"></a>**`Random_Number`**: Returns the number in AX.  
+- <a id="random_number"></a>**`Random_Number`**: Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); Dissolve_Bitmap seeds its dissolve with it.  
   `int far Random_Number(int n)`  
   WIZARDS.EXE 0x17977, MAGIC.EXE 0x15EB9, ITEMMAKE.EXE 0x1C49F  
   Called by [`Dissolve_Bitmap`](#dissolve_bitmap).
@@ -2472,7 +2472,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Copy_Back_Page_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B6E, MAGIC.EXE 0x170B0, ITEMMAKE.EXE 0x1D696  
   Called by [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition).
-- <a id="restore_under_cursor"></a>**`Restore_Under_Cursor`**: Takes no arguments, returns nothing.  
+- <a id="restore_under_cursor"></a>**`Restore_Under_Cursor`**: Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it, if there was a cursor shape before the last Set_Cursor_For_Point (prev_cursor_shape).  
   `void far Restore_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B89, MAGIC.EXE 0x170CB, ITEMMAKE.EXE 0x1D6B1  
   Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Edit_Text_Entry`](#edit_text_entry), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
@@ -2742,7 +2742,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
   Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
-- <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
+- <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the cell's column and row at *col and *row.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
   Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`Player_Move_Vortex`](#player_move_vortex), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Combat`](#run_combat), [`Select_Combat_Spell_Target`](#select_combat_spell_target).
@@ -9525,11 +9525,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `int far AI_Find_Prosperity_City(int player, int *city)`  
   WIZARDS.EXE 0xE0681  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="ai_pick_astral_gate_city"></a>**`AI_Pick_Astral_Gate_City`**: The AI's Astral Gate target: owner's city without it with the highest ai_city_own_value.  
+- <a id="ai_pick_astral_gate_city"></a>**`AI_Pick_Astral_Gate_City`**: The computer wizard's Astral Gate target: of owner's cities without Astral Gate, stores the one with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none.  
   `int far AI_Pick_Astral_Gate_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0702  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="ai_pick_dark_rituals_city"></a>**`AI_Pick_Dark_Rituals_City`**: The AI's Dark Rituals target: owner's city with a Temple and without it, highest ai_city_own_value.  
+- <a id="ai_pick_dark_rituals_city"></a>**`AI_Pick_Dark_Rituals_City`**: The computer wizard's Dark Rituals target: of owner's cities with a Temple (built or replaced) and without Dark Rituals, stores the one with the highest ai_city_own_value in *city and returns 1; else 0.  
   `int far AI_Pick_Dark_Rituals_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0783  
   Called by [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
@@ -9556,7 +9556,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE0C7A  
   Calls [`Far_String_Copy`](#far_string_copy), [`Is_Debug_Disabled`](#is_debug_disabled), [`Quit_With_Message`](#quit_with_message).  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target).
-- <a id="ai_cancel_harmful_enchantments"></a>**`AI_Cancel_Harmful_Enchantments`**: Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.  
+- <a id="ai_cancel_harmful_enchantments"></a>**`AI_Cancel_Harmful_Enchantments`**: Each turn a computer wizard cancels its Enchantments that work against its own realms (Eternal Night unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force if Death), and all of them once its mana runs out.  
   `void far AI_Cancel_Harmful_Enchantments(int player)`  
   WIZARDS.EXE 0xE0CC8  
   Called by [`AI_Take_Overland_Turn`](#ai_take_overland_turn).
@@ -9575,7 +9575,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE1330  
   Calls [`AI_Pick_Unit_Enchantment_Target`](#ai_pick_unit_enchantment_target), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
   Called by [`Cast_Chaos_Channels`](#cast_chaos_channels), [`Cast_Lycanthropy`](#cast_lycanthropy), [`Cast_Overland_Spell`](#cast_overland_spell), [`Cast_Word_Of_Recall`](#cast_word_of_recall).
-- <a id="ai_pick_unit_enchantment_target"></a>**`AI_Pick_Unit_Enchantment_Target`**: The AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in its strongest group outside its cities (else the group at its fortress).  
+- <a id="ai_pick_unit_enchantment_target"></a>**`AI_Pick_Unit_Enchantment_Target`**: The computer wizard's unit enchantment target: in player's strongest group outside its cities (else the group at its fortress), stores in *unit the unit with the highest upkeep that lacks enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28; movement_spell admits Fl  
   `int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,`  
   WIZARDS.EXE 0xE1708  
   Called by [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target).
@@ -9654,7 +9654,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   WIZARDS.EXE 0xE38DE  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
-- <a id="summoning_circle_at_fortress"></a>**`Summoning_Circle_At_Fortress`**: Whether owner's Summoning Circle stands in its fortress city.  
+- <a id="summoning_circle_at_fortress"></a>**`Summoning_Circle_At_Fortress`**: Whether owner's Summoning Circle stands in its fortress city: 1 if so, else 0 (0 too if either square has no city).  
   `int far Summoning_Circle_At_Fortress(int owner)`  
   WIZARDS.EXE 0xE3CA0  
   Called by [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind).
@@ -10197,7 +10197,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far AI_Find_Free_Node_City(int player, int *city_out)`  
   WIZARDS.EXE 0xEFF69  
   Calls [`AI_Landmass_Has_Node_To_Meld`](#ai_landmass_has_node_to_meld).
-- <a id="ai_landmass_has_node_to_meld"></a>**`AI_Landmass_Has_Node_To_Meld`**: Returns 1 if the city's landmass holds a node not the player's, unguarded and free of enemy groups, and the player has no Meld With Node unit there.  
+- <a id="ai_landmass_has_node_to_meld"></a>**`AI_Landmass_Has_Node_To_Meld`**: Returns 1 if city's landmass holds a node not player's, unguarded and with no enemy group on it, and player has no Meld With Node unit (ability 0x400) on that landmass yet.  
   `int far AI_Landmass_Has_Node_To_Meld(int player, int city)`  
   WIZARDS.EXE 0xF0046  
   Called by [`AI_Find_Free_Node_City`](#ai_find_free_node_city).
@@ -10209,7 +10209,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far AI_Count_Group_Units(register int group)`  
   WIZARDS.EXE 0xF04BA  
   Called by [`AI_Group_Send_Escorted_Settlers`](#ai_group_send_escorted_settlers).
-- <a id="count_units_near_square"></a>**`Count_Units_Near_Square`**: Counts the units on a square and the eight around it.  
+- <a id="count_units_near_square"></a>**`Count_Units_Near_Square`**: Returns the number of units on (x, y) and the eight squares around it on the plane (no wrapping at the map's edge).  
   `int far Count_Units_Near_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xF055F
 - <a id="find_empty_adjacent_land_square"></a>**`Find_Empty_Adjacent_Land_Square`**: Finds the first of the eight land squares around (x, y), not wrapping, with no unit, active lair or city on it, and stores it in *out_x, *out_y and returns 1, else 0.  
@@ -10222,7 +10222,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF086F  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Spawn_Rampaging_Monsters`](#ai_spawn_rampaging_monsters).
-- <a id="ai_group_may_leave_city"></a>**`AI_Group_May_Leave_City`**: Returns 1 if units may leave the square: no city there, or the city has 1-3 fighting units there (by game_difficulty) and is not their wizard's fortress after turn 120.  
+- <a id="ai_group_may_leave_city"></a>**`AI_Group_May_Leave_City`**: Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is not their wizard's fortress after turn 120.  
   `int far AI_Group_May_Leave_City(int group, int x, int y, int plane)`  
   WIZARDS.EXE 0xF0909  
   Called by [`AI_Group_Attack`](#ai_group_attack), [`AI_Group_Build_Road`](#ai_group_build_road), [`AI_Group_Send_Combat_Units`](#ai_group_send_combat_units), [`AI_Group_Send_Engineers`](#ai_group_send_engineers), [`AI_Group_Send_Escorted_Settlers`](#ai_group_send_escorted_settlers), [`AI_Group_Send_Melders`](#ai_group_send_melders), [`AI_Group_Send_Non_Settlers`](#ai_group_send_non_settlers), [`AI_Group_Send_Settlers`](#ai_group_send_settlers), [`AI_Group_Send_Some_Patrol_Rest`](#ai_group_send_some_patrol_rest), [`AI_Group_Send_To_Join`](#ai_group_send_to_join), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Group_Wait`](#ai_group_wait).

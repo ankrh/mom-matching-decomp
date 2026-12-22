@@ -2252,8 +2252,6 @@ int far Add_Radio_Button(int x, int y, char *label, int picture, int variable, i
     control_count = control_count + 1;
     return control_count - 1;
 }
-/* Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the
-   cell's column and row at *col and *row. Returns the control's index. */
 /* Adds a click area control over the rectangle (x1, y1)-(x2, y2), also picked by the key *key,
    with HELP.LBX record help_entry (-1 for none). Returns its index. */
 int far Add_Click_Area(int x1, int y1, int x2, int y2, char *key, int help_entry)
@@ -2346,10 +2344,8 @@ int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, in
     control_count = control_count + 1;
     return control_count - 1;
 }
-/*
- * Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column
- * and row at *col and *row, and returns its index.
- */
+/* Adds a grid control of cols x rows cells, each cell_width x cell_height, at x, y; a click stores the
+   cell's column and row at *col and *row. Returns the control's index. */
 int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,
                   int help_entry)
 {

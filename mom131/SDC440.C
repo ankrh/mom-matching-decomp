@@ -1391,8 +1391,6 @@ int far AI_Find_Wall_Of_Stone_City(int player, int *city)
     return 1;
 }
 
-/* The computer wizard's Astral Gate target: of owner's cities without Astral Gate, stores the one
-   with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
 /* Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal
    or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0. */
 int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)
@@ -1409,8 +1407,6 @@ int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_pl
     int y;
     int x;
 
-/* The computer wizard's Dark Rituals target: of owner's cities with a Temple (built or replaced) and
-   without Dark Rituals, stores the one with the highest ai_city_own_value in *city and returns 1; else 0. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++) {
@@ -1561,9 +1557,6 @@ int far AI_Find_Earth_Gate_City(int player, int *city)
     int best_value;
     int i;
 
-/* Each turn a computer wizard cancels its Enchantments that work against its own realms (Eternal Night
-   unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force
-   if Death), and all of them once its mana runs out. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
@@ -1627,11 +1620,6 @@ int far AI_Find_Wall_Of_Darkness_City(int player, int *city)
     int best_value;
     int i;
 
-/* The computer wizard's unit enchantment target: in player's strongest group outside its cities (else
-   the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
-   enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic
-   leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28;
-   movement_spell admits Floating Island and rates units whose type flies or swims at 0. */
     best_city = -1;
     best_value = 0;
     for (i = 0; i < city_count; i++)
@@ -1690,8 +1678,6 @@ int far AI_Find_Altar_Of_Battle_City(int player, int *city)
     return 1;
 }
 
-/* Whether owner's Summoning Circle stands in its fortress city: 1 if so, else 0 (0 too if either
-   square has no city). */
 /* Stream of Life's target: stores in *city the player's most valuable city without Stream of Life
    and returns 1; returns 0 if there is none. */
 int far AI_Find_Stream_Of_Life_City(int player, int *city)
@@ -1758,7 +1744,8 @@ int far AI_Find_Prosperity_City(int player, int *city)
     return 1;
 }
 
-/* The AI's Astral Gate target: owner's city without it with the highest ai_city_own_value. */
+/* The computer wizard's Astral Gate target: of owner's cities without Astral Gate, stores the one
+   with the highest ai_city_own_value in *city and returns 1; returns 0 if there is none. */
 int far AI_Pick_Astral_Gate_City(int owner, int *city)
 {
     int best;
@@ -1779,10 +1766,8 @@ int far AI_Pick_Astral_Gate_City(int owner, int *city)
     return 1;
 }
 
-/*
- * The AI's Dark Rituals target: owner's city with a Temple and without it, highest
- * ai_city_own_value.
- */
+/* The computer wizard's Dark Rituals target: of owner's cities with a Temple (built or replaced) and
+   without Dark Rituals, stores the one with the highest ai_city_own_value in *city and returns 1; else 0. */
 int far AI_Pick_Dark_Rituals_City(int owner, int *city)
 {
     int best;
@@ -1970,10 +1955,9 @@ int far AI_Quit_Spell_Not_Found(int spell)
     Quit_With_Message(near_buffer);
 }
 
-/*
- * Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0
- * mana.
- */
+/* Each turn a computer wizard cancels its Enchantments that work against its own realms (Eternal Night
+   unless Death, Evil Omens if Life or Nature, Chaos Surge unless Chaos, Tranquility if Chaos, Life Force
+   if Death), and all of them once its mana runs out. */
 void far AI_Cancel_Harmful_Enchantments(int player)
 {
     /* Eternal Night */
@@ -2175,10 +2159,11 @@ int far AI_Pick_Unit_Spell_Target(int target_kind, int *unit, int spell, int pla
     return 0;
 }
 
-/*
- * The AI's unit enchantment target: the unit with the highest upkeep, lacking the enchantment, in
- * its strongest group outside its cities (else the group at its fortress).
- */
+/* The computer wizard's unit enchantment target: in player's strongest group outside its cities (else
+   the group at its fortress), stores in *unit the unit with the highest upkeep that lacks
+   enchantment_bit and passes the filters, and returns 1; returns 0 if there is none. no_fantastic
+   leaves out fantastic units, fantastic_only all others, above_type_28 unit types up to 0x28;
+   movement_spell admits Floating Island and rates units whose type flies or swims at 0. */
 int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,
                   int above_type_28, int movement_spell, int unused)
 {
@@ -3169,7 +3154,8 @@ int far AI_Pick_Summoning_Circle_City(int owner, int *city)
     }
 }
 
-/* Whether owner's Summoning Circle stands in its fortress city. */
+/* Whether owner's Summoning Circle stands in its fortress city: 1 if so, else 0 (0 too if either
+   square has no city). */
 int far Summoning_Circle_At_Fortress(int owner)
 {
     int fortress_city;

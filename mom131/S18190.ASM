@@ -1841,6 +1841,8 @@ _Save_Under_Cursor_Always ENDP
 ;
 ; Copies the back page's saved background (back_page_cursor_background, from Save_Back_Page_Under_Cursor) over the shown
 ; page's (cursor_background), after a page flip has made the back page the shown one.
+;
+; Takes no arguments, returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS.
 _Copy_Back_Page_Under_Cursor PROC FAR
         push    si
         push    di
@@ -1867,7 +1869,6 @@ rsts_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
 ; void far Restore_Under_Cursor(void)
 ;
-; Takes no arguments, returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS.
 ; Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it,
 ; if there was a cursor shape before the last Set_Cursor_For_Point (prev_cursor_shape). The graphics controller's bit
 ; mask must let CPU writes through (GC_BM_CPU).

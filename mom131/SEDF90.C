@@ -372,8 +372,6 @@ int far AI_Group_Send_To_Join(register int group, int dest_x, int dest_y)
     int x, y, plane, room;
     register int i;
 
-/* Returns 1 if city's landmass holds a node not player's, unguarded and with no enemy group
-   on it, and player has no Meld With Node unit (ability 0x400) on that landmass yet. */
     x = ai_own_groups[group].x;
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
@@ -437,8 +435,6 @@ int far AI_Group_Send_Melders(int group, int dest_x, int dest_y)
     ai_own_groups[group].strength = -1;
 }
 
-/* Returns the number of units on (x, y) and the eight squares around it on the plane
-   (no wrapping at the map's edge). */
 /* Orders the engineers (construction > 0) of AI group `group` to build a road from the group's
    square to dest_x, dest_y (order 2). Returns 0, ordering nothing, if AI_Group_May_Leave_City keeps the group
    in its city. */
@@ -471,9 +467,6 @@ int far AI_Group_Send_Non_Settlers(register int group, int dest_x, int dest_y, i
     int x, y, plane;
     register int i;
 
-/* Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the
-   city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is
-   not their wizard's fortress after turn 120. The group is not used. */
     x = ai_own_groups[group].x;
     y = ai_own_groups[group].y;
     plane = ai_own_groups[group].plane;
@@ -754,10 +747,8 @@ int far AI_Find_Free_Node_City(int player, int *city_out)
     return 0;
 }
 
-/*
- * Returns 1 if the city's landmass holds a node not the player's, unguarded and free of enemy
- * groups, and the player has no Meld With Node unit there.
- */
+/* Returns 1 if city's landmass holds a node not player's, unguarded and with no enemy group
+   on it, and player has no Meld With Node unit (ability 0x400) on that landmass yet. */
 int far AI_Landmass_Has_Node_To_Meld(int player, int city)
 {
     int unused;  /* set and never read, but the original's code stores to it */
@@ -862,7 +853,8 @@ int far AI_Count_Group_Units(register int group)
     return count;
 }
 
-/* Counts the units on a square and the eight around it. */
+/* Returns the number of units on (x, y) and the eight squares around it on the plane
+   (no wrapping at the map's edge). */
 int far Count_Units_Near_Square(int x, int y, int plane)
 {
     int count;
@@ -956,10 +948,9 @@ int far Pick_Random_Monsters(int strength, int race, int *unit_types_out)
     return count;
 }
 
-/*
- * Returns 1 if units may leave the square: no city there, or the city has 1-3 fighting units there
- * (by game_difficulty) and is not their wizard's fortress after turn 120.
- */
+/* Returns 1 if units may leave the AI group's square (x, y, plane): it holds no city, or the
+   city has 1-3 fighting units there (by game_difficulty, the group's own counted) and is
+   not their wizard's fortress after turn 120. The group is not used. */
 int far AI_Group_May_Leave_City(int group, int x, int y, int plane)
 {
     int is_city;

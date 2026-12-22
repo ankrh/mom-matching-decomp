@@ -1632,9 +1632,8 @@ nz_inner        EQU     <[bp-0Ch]>              ; inner bytes of a row
 ; mode 13 of Draw_Rectangle_Effect). It writes each byte twice: all its pixels in colour_a, then in colour_b
 ; those whose plane bit is set in a byte of the random table random_table. The table is read in
 ; turn down the left edge's byte column, down the right edge's, and along each row of the bytes
-; between, each from a start that the generator FUN_0BE8D gives, seeded with seed [bp+14h]. A
+; between, each from a start that the generator Next_Random_Register gives, seeded with seed [bp+14h]. A
 ; rectangle within one byte column is filled with colour_a alone. [bp+12h] is not used.
-; that the generator Next_Random_Register gives, seeded with seed [bp+14h]. A rectangle within one byte
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK. Locals: nz_rows to nz_inner above;

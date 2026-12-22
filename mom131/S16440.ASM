@@ -440,13 +440,12 @@ _Draw_Clipped_Frame ENDP
 ; void far Draw_Clipped_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
 ;                    unsigned frame_off, unsigned frame_seg)
 ;
-; Draws a clipped frame of a picture with remap colours, as FUN_16452 draws one without, with the
+; Draws a clipped frame of a picture with remap colours, as Draw_Clipped_Frame draws one without, with the
 ; same arguments ([bp+6] to [bp+14h]). A pixel of colour E8h-FFh (in a column with repeat
 ; codes, only a repeated one) is not drawn as itself: it recolours the pixel already on the page
 ; through colour-remap table (colour - E8h), the 256-byte table at segment remap_tables_seg +
 ; 16 * that number. So each column also selects its plane for reading, in the graphics
 ; controller. Draw_Clipped_Picture clips and calls it.
-; Draws a frame as Draw_Clipped_Frame does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
