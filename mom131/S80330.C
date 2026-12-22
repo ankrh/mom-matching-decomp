@@ -542,7 +542,7 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
     }
     switch (spell_data[spell].type) {
     case 4:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         Roll_Spell_Damage(spell, unit, damage, 0);
 apply:
         Apply_Battle_Unit_Damage(unit, damage);
@@ -551,7 +551,7 @@ apply:
         Show_Back_Page();
         break;
     case 22:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         if (spell == 0xA7) {
             Apply_Life_Drain(unit, damage, caster, strength);
         }
@@ -581,7 +581,7 @@ apply:
     case 23:
         if ((spell == 0x40 || spell == 0x86) && (flags & 0x4000L)) {
         } else {
-            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
             if (spell == 0x70) {
                 if (Battle_Unit_Resistance(battle_units[unit], 2) + modifier < 10) {
                     damage[2] = 200;
@@ -613,7 +613,7 @@ apply:
         break;
     case 13:
     case 16:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
         if (resisted > 0) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
@@ -658,7 +658,7 @@ apply:
         if ((!(battle_units[unit].immunities & 0x20) || spell == 5)
             && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(flags & 0x40000000L))
             && (spell_data[spell].realm != 1 || !(battle_units[unit].immunities & 8))) {
-            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
             if (spell == 5) {
                 battle_units[unit].web_hit_points = 12;
@@ -690,7 +690,7 @@ apply:
         break;
     case 1:
     case 15:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         if (spell == 0x46) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x800;
         } else {
@@ -717,7 +717,7 @@ apply:
         break;
     case 10:
     case 21:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         if (spell != 0x6D && spell != 0x96 && spell != 0xC2 && spell != 0x73 && spell != 0x95) {
             resisted = spell_data[spell].f_20.w;
             if (owner != combat_attacker) {
@@ -748,7 +748,7 @@ apply:
         }
         break;
     case 19:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -780,7 +780,7 @@ apply:
         }
         break;
     case 18:
-        FUN_AAE11(x, y, spell, owner, arg_12, caster);
+        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -814,7 +814,7 @@ apply:
         break;
     case 5:
         if (spell != 3 && spell != 0x89 && spell != 0xC3) {
-            FUN_AAE11(x, y, spell, owner, arg_12, caster);
+            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
         }
         if (spell == 3) {
             Cast_Wall_Spell(3, caster);

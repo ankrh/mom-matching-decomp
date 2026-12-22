@@ -449,36 +449,40 @@ void far Apply_Cracks_Call(int x, int y)
     }
 }
 /*
- * Plays spell's combat animation over the target units (side's own for 0x95, else the others; 0x73
- * goes to Cast_Call_Chaos), applying 0xC2/0x96/0x6D/0x95 effects midway.
+ * Casts a combat spell that strikes every enemy unit in play (Flame Strike, Holy Word, Death Spell; Call
+ * Chaos goes to Cast_Call_Chaos) or heals every own unit (Mass Healing): each unit's animation starts a
+ * random 0-4 frames late and the effect is dealt halfway through. side is the casting wizard; caster is
+ * a battle unit or 20 + the wizard; animate 0 is meant to deal the effect unseen. Returns nothing useful.
  */
-int far FUN_AA6DD(int side, int spell, int c, int d)
+int far Cast_Spell_On_All_Units(int side, int spell, int animate, int caster)
 {
     int frame;
-    int frames;
-    int x;
-    int y;
+    int num_frames;
+    int screen_x;
+    int screen_y;
     int big;
-    int delay[36];
+    int delay[36];      /* by battle unit: frames its animation starts late, -1 for none */
     int i;
 
-    if (spell == 0x73) {
-        Cast_Call_Chaos(d, c);
+    if (spell == 0x73) {    /* Call Chaos */
+        Cast_Call_Chaos(caster, animate);
     } else {
-        if (c == 0) {
-            if (spell == 0xC2 && (frames + 4) / 2 == frame) {
+        if (animate == 0) {
+            /* LATENT BUG: frame and num_frames are read here before they are set, so unseen, the spell
+               takes effect only if their leftover values happen to agree; every caller animates */
+            if (spell == 0xC2 && (num_frames + 4) / 2 == frame) {
                 Apply_Death_Spell(side);
             }
-            if (spell == 0x96 && (frames + 4) / 2 == frame) {
+            if (spell == 0x96 && (num_frames + 4) / 2 == frame) {
                 Apply_Holy_Word(side);
             }
-            if (spell == 0x6D && (frames + 4) / 2 == frame) {
+            if (spell == 0x6D && (num_frames + 4) / 2 == frame) {
                 Apply_Flame_Strike(side);
             }
-            if (spell == 0x95 && (frames + 4) / 2 == frame) {
+            if (spell == 0x95 && (num_frames + 4) / 2 == frame) {
                 for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].owner == side && battle_units[i].status == 0 &&
-                        battle_units[i].race != 20) {
+                        battle_units[i].race != 20) {   /* not Death creatures */
                         Heal_Battle_Unit(i, 5, 0);
                     }
                 }
@@ -488,7 +492,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         Mark_Space(screen_space);
         big = Load_Spell_Animation(spell);
         Load_Combat_Spell_Sound(spell);
-        frames = Get_Picture_Frame_Count(spell_animation);
+        num_frames = Get_Picture_Frame_Count(spell_animation);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }
@@ -500,9 +504,9 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 delay[i] = -1;
             }
         }
-        for (frame = 0; frame < frames + 4; frame++) {
+        for (frame = 0; frame < num_frames + 4; frame++) {
             Mark_Time();
-            if ((frames + 4) / 2 == frame) {
+            if ((num_frames + 4) / 2 == frame) {
                 if (spell == 0xC2) {
                     Apply_Death_Spell(side);
                 }
@@ -512,30 +516,30 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
                 if (spell == 0x6D) {
                     Apply_Flame_Strike(side);
                 }
-                if (spell == 0x95) {
+                if (spell == 0x95) {    /* Mass Healing */
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == side && battle_units[i].status == 0 &&
-                            battle_units[i].race != 20) {
+                            battle_units[i].race != 20) {   /* not Death creatures */
                             Heal_Battle_Unit(i, 5, 0);
                         }
                     }
                 }
             }
             Draw_Combat_Screen();
-            Draw_Spell_Cast_Message(d, spell);
+            Draw_Spell_Cast_Message(caster, spell);
             for (i = 0; i < num_battle_units; i++) {
                 if (delay[i] > -1) {
-                    Combat_Square_To_Screen(battle_units[i].x, battle_units[i].y, 4, 4, &x, &y);
+                    Combat_Square_To_Screen(battle_units[i].x, battle_units[i].y, 4, 4, &screen_x, &screen_y);
                     if (big == 0) {
-                        x -= 14;
-                        y -= 21;
+                        screen_x -= 14;
+                        screen_y -= 21;
                     } else {
-                        x -= 28;
-                        y -= 30;
+                        screen_x -= 28;
+                        screen_y -= 30;
                     }
-                    if (frame - delay[i] < frames && frame - delay[i] >= 0) {
+                    if (frame - delay[i] < num_frames && frame - delay[i] >= 0) {
                         Set_Picture_Frame(spell_animation, frame - delay[i]);
-                        Draw_Clipped_Picture(x, y, spell_animation);
+                        Draw_Clipped_Picture(screen_x, screen_y, spell_animation);
                     }
                 }
             }
@@ -637,90 +641,92 @@ void far Apply_Death_Spell(int side)
     }
 }
 /*
- * Casts a combat spell's effect: by spell, Animate_Bolt_Spell/AF5D2/AEAD6/AED48 for ordinary ones,
- * FUN_AA6DD for 0x6D/0x96/0xC2/0x73/0x95, else steps Apply_Tinted_Palette from 0 to 38 and 40 to 0
- * in an RGB chosen by the spell's f_17.
+ * Shows a combat spell being cast at combat square (x, y): a bolt, lightning, Cracks Call or the spell's
+ * animation on the square; spells on every unit go to Cast_Spell_On_All_Units, which also deals them; combat-wide
+ * enchantments and Disenchant Area/True flash the screen in their realm's colour. side is the casting
+ * wizard; caster a battle unit or 20 + the wizard; animate 0 shows nothing. Returns nothing useful.
  */
-int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
+int far Animate_Combat_Spell(int x, int y, int spell, int side, int animate, int caster)
 {
     int big;
-    int r;
-    int g;
-    int bl;
+    int red;
+    int green;
+    int blue;
     int i;
 
     if (!(spell_data[spell].type == 10 || spell_data[spell].type == 0x15 || spell_data[spell].type == 0x13 ||
           spell == 0x89 || spell == 0xC3)) {
-        if (c == 0) {
+        if (animate == 0) {
             return 0;
         }
         Load_Combat_Spell_Sound(spell);
         if (spell == 0x60 || spell == 0x53 || spell == 0x0D || spell == 0x68) {
-            Animate_Bolt_Spell(a, b, spell, d);
-        } else if (spell == 0x5B) {
-            Load_Spell_Animation(0x23);
-            Animate_Lightning_Bolt(a, b, d);
+            Animate_Bolt_Spell(x, y, spell, caster);
+        } else if (spell == 0x5B) {     /* Lightning Bolt */
+            Load_Spell_Animation(0x23);     /* Call Lightning's */
+            Animate_Lightning_Bolt(x, y, caster);
         } else {
             Mark_Space(screen_space);
             big = Load_Spell_Animation(spell);
             Undo_Space_To_Mark(screen_space);
-            if (spell == 0x0B) {
-                Animate_Cracks_Call(a, b, d);
+            if (spell == 0x0B) {    /* Cracks Call */
+                Animate_Cracks_Call(x, y, caster);
             } else {
-                Animate_Spell_On_Square(a, b, big, d, spell);
+                Animate_Spell_On_Square(x, y, big, caster, spell);
             }
         }
         Undo_Space_To_Mark(screen_space);
     } else if (spell == 0x6D || spell == 0x96 || spell == 0xC2 || spell == 0x73 ||
-               spell == 0x95) {
-        FUN_AA6DD(side, spell, c, d);
+               spell == 0x95) {    /* Flame Strike, Holy Word, Death Spell, Call Chaos, Mass Healing */
+        Cast_Spell_On_All_Units(side, spell, animate, caster);
     } else {
-        if (c == 0) {
+        if (animate == 0) {
             return 0;
         }
         switch (spell_data[spell].realm) {
-        case 0:
-            r = 0;
-            g = 0x3F;
-            bl = 0;
+        case 0:     /* Nature */
+            red = 0;
+            green = 0x3F;
+            blue = 0;
             break;
-        case 2:
-            r = 0x3F;
-            g = 0;
-            bl = 0;
+        case 2:     /* Chaos */
+            red = 0x3F;
+            green = 0;
+            blue = 0;
             break;
-        case 1:
-            r = 0;
-            g = 0;
-            bl = 0x3F;
+        case 1:     /* Sorcery */
+            red = 0;
+            green = 0;
+            blue = 0x3F;
             break;
-        case 3:
-            r = 0x3F;
-            g = 0x3F;
-            bl = 0x3F;
+        case 3:     /* Life */
+            red = 0x3F;
+            green = 0x3F;
+            blue = 0x3F;
             break;
-        case 4:
-            r = 0;
-            g = 0;
-            bl = 0;
+        case 4:     /* Death */
+            red = 0;
+            green = 0;
+            blue = 0;
             break;
-        case 5:
-            r = 0x3F;
-            g = 0x3F;
-            bl = 0x3F;
+        case 5:     /* Arcane */
+            red = 0x3F;
+            green = 0x3F;
+            blue = 0x3F;
             break;
         }
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
-        Draw_Spell_Cast_Message(d, spell);
+        Draw_Spell_Cast_Message(caster, spell);
         Show_Back_Page();
+        /* fade toward the colour to 38 percent, then back from 40 percent */
         for (i = 0; i < 20; i++) {
             Flag_Palette_Range(0, 0xFF);
-            Apply_Tinted_Palette(i * 2, r, g, bl);
+            Apply_Tinted_Palette(i * 2, red, green, blue);
         }
         for (i = 20; i > -1; i--) {
             Flag_Palette_Range(0, 0xFF);
-            Apply_Tinted_Palette(i * 2, r, g, bl);
+            Apply_Tinted_Palette(i * 2, red, green, blue);
         }
     }
 }
