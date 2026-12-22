@@ -58,10 +58,10 @@ char apprentice_hotkey[2] = {16, 0};
 char historian_hotkey[2] = {17, 0};
 
 /*
- * The overland map's input loop: until done, re-creates the controls and hotkeys and handles the
- * key or control Get_Input returns (screens, stack moves, map scrolling, turn end).
+ * The overland main screen: until the player leaves for another screen or ends the turn, handles
+ * the buttons, the map and minimap clicks, the group's units and the movement, advisor and debug keys.
  */
-void far FUN_42F20(void)
+void far Run_Main_Screen(void)
 {
     int done;
     int i;
@@ -71,52 +71,52 @@ void far FUN_42F20(void)
     int y;
     int x2;
     int y2;
-    int wx;
-    int wy;
-    int k_2E16;
-    int k_none;
-    int k_2E18;
-    int k_2E1A;
-    int k_2E1E;
-    int k_2E26;
-    int val;
-    int found;
-    int dx;
-    int dy;
-    int count;
-    int k_2E20;
-    int k_2E3A;
-    int k_2E4E;
-    int k_2E1C;
-    int k_2E22;
-    int b36;
-    int b38;
-    int b3A;
-    int k_2E2C;
-    int k_2E2A;
-    int k_2E2E;
-    int k_2E30;
-    int k_2E32;
-    int k_2E34;
-    int k_2E36;
-    int k_2E38;
-    int k_2E50;
-    int idle;
-    int asked;
-    int k_2E3C;
-    int k_2E3E;
-    int k_2E40;
-    int k_2E42;
-    int k_2E44;
-    int k_2E46;
-    int k_2E48;
-    int k_2E4A;
-    int k_2E4C;
-    char buf[10];
-    int k_2E28;
-    int k_2E24;
+    int group_x; /* the square of the last own unit clicked on the map */
+    int group_y;
+    int x_key;
+    int no_key; /* set and never read */
+    int exclamation_key;
+    int at_sign_key;
+    int center_key;
+    int deselect_q_key;
+    int square_entry;
+    int in_view;
+    int unit_col;
+    int unit_y;
+    int moves_left;
+    int debug_t_key;
+    int save_game_key;
+    int strategic_combat_key;
+    int number_sign_key;
+    int landmasses_key;
+    int food;
+    int gold;
+    int mana;
+    int move_up_key;
+    int move_up_left_key;
+    int move_up_right_key;
+    int move_left_key;
+    int move_right_key;
+    int move_down_left_key;
+    int move_down_key;
+    int move_down_right_key;
+    int auto_end_turn_key;
+    int idle_loops;
+    int asked; /* 1 once the player refused to let units starve: the turn no longer ends by itself */
+    int surveyor_key;
+    int cartographer_key;
+    int apprentice_key;
+    int historian_key;
+    int astrologer_key;
+    int chancellor_key;
+    int tax_collector_key;
+    int grand_vizier_key;
+    int mirror_key;
+    char turns_text[10];
+    int deselect_u_key;
+    int personality_key;
     register int input;
-    register int redraw;
+    register int skip_draw; /* 1 when this pass draws no frame of the main screen */
 
     Reset_Window();
     Clear_Controls();
@@ -145,13 +145,13 @@ void far FUN_42F20(void)
     if (g_C040 != 1) {
         g_C040 = 0;
     }
-    redraw = 0;
+    skip_draw = 0;
     asked = 0;
     Set_Input_Delay(1);
     Reset_Color_Cycle();
     Clear_Help_Regions();
     Set_Main_Screen_Help();
-    idle = -1;
+    idle_loops = -1;
     Redraw_Main_Screen();
     Show_Back_Page();
     done = 0;
@@ -159,109 +159,111 @@ void far FUN_42F20(void)
         Mark_Time();
         Clear_Controls();
         Add_Main_Screen_Controls();
-        k_2E16 = Add_Hotkey(x_hotkey);
-        k_none = -1000;
-        k_2E18 = Add_Hotkey(exclamation_hotkey);
-        k_2E1A = Add_Hotkey(at_sign_hotkey);
-        k_2E1C = Add_Hotkey(number_sign_hotkey);
-        k_2E1E = Add_Hotkey(center_hotkey);
-        k_2E20 = Add_Key_String(debug_t_hotkey);
-        k_2E22 = Add_Key_String(next_turn_hotkey);
-        k_2E24 = Add_Key_String(plane_hotkey);
-        k_2E26 = Add_Hotkey(deselect_q_hotkey);
-        k_2E28 = Add_Hotkey(deselect_u_hotkey);
-        k_2E2A = Add_Hotkey(move_up_left_hotkey);
-        k_2E2C = Add_Hotkey(move_up_hotkey);
-        k_2E2E = Add_Hotkey(move_up_right_hotkey);
-        k_2E30 = Add_Hotkey(move_left_hotkey);
-        k_2E32 = Add_Hotkey(move_right_hotkey);
-        k_2E34 = Add_Hotkey(move_down_left_hotkey);
-        k_2E36 = Add_Hotkey(move_down_hotkey);
-        k_2E38 = Add_Hotkey(move_down_right_hotkey);
-        k_2E3A = Add_Hotkey(save_game_hotkey);
-        k_2E3C = Add_Hotkey(surveyor_hotkey);
-        k_2E3E = Add_Hotkey(cartographer_hotkey);
-        k_2E40 = Add_Hotkey(apprentice_hotkey);
-        k_2E42 = Add_Hotkey(historian_hotkey);
-        k_2E44 = Add_Hotkey("\022");
-        k_2E46 = Add_Hotkey("\023");
-        k_2E48 = Add_Hotkey("\024");
-        k_2E4A = Add_Hotkey("\025");
-        k_2E4C = Add_Hotkey("\026");
-        k_2E4E = Add_Key_String("K");
-        k_2E50 = Add_Key_String("A");
+        x_key = Add_Hotkey(x_hotkey);
+        no_key = -1000;
+        exclamation_key = Add_Hotkey(exclamation_hotkey);
+        at_sign_key = Add_Hotkey(at_sign_hotkey);
+        number_sign_key = Add_Hotkey(number_sign_hotkey);
+        center_key = Add_Hotkey(center_hotkey);
+        debug_t_key = Add_Key_String(debug_t_hotkey);
+        landmasses_key = Add_Key_String(next_turn_hotkey);
+        personality_key = Add_Key_String(plane_hotkey);
+        deselect_q_key = Add_Hotkey(deselect_q_hotkey);
+        deselect_u_key = Add_Hotkey(deselect_u_hotkey);
+        move_up_left_key = Add_Hotkey(move_up_left_hotkey);
+        move_up_key = Add_Hotkey(move_up_hotkey);
+        move_up_right_key = Add_Hotkey(move_up_right_hotkey);
+        move_left_key = Add_Hotkey(move_left_hotkey);
+        move_right_key = Add_Hotkey(move_right_hotkey);
+        move_down_left_key = Add_Hotkey(move_down_left_hotkey);
+        move_down_key = Add_Hotkey(move_down_hotkey);
+        move_down_right_key = Add_Hotkey(move_down_right_hotkey);
+        save_game_key = Add_Hotkey(save_game_hotkey);
+        surveyor_key = Add_Hotkey(surveyor_hotkey); /* F1 to F9: the advisors */
+        cartographer_key = Add_Hotkey(cartographer_hotkey);
+        apprentice_key = Add_Hotkey(apprentice_hotkey);
+        historian_key = Add_Hotkey(historian_hotkey);
+        astrologer_key = Add_Hotkey("\022");
+        chancellor_key = Add_Hotkey("\023");
+        tax_collector_key = Add_Hotkey("\024");
+        grand_vizier_key = Add_Hotkey("\025");
+        mirror_key = Add_Hotkey("\026");
+        strategic_combat_key = Add_Key_String("K");
+        auto_end_turn_key = Add_Key_String("A");
         input = Get_Input();
-        if (input == k_2E3C) {
+        if (input == surveyor_key) {
             Run_Advisor(0);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E3E) {
+        if (input == cartographer_key) {
             Run_Advisor(1);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E40) {
+        if (input == apprentice_key) {
             Run_Advisor(2);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E42) {
+        if (input == historian_key) {
             Run_Advisor(3);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E44) {
+        if (input == astrologer_key) {
             Run_Advisor(4);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E46) {
+        if (input == chancellor_key) {
             Run_Advisor(5);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E48) {
+        if (input == tax_collector_key) {
             Run_Advisor(6);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E4A) {
+        if (input == grand_vizier_key) {
             Run_Advisor(7);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E4C) {
+        if (input == mirror_key) {
             Run_Advisor(8);
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
             Restore_Main_Screen();
         }
-        if (input == k_2E50 && Is_Debug_Disabled() == 0) {
+        if (input == auto_end_turn_key && Is_Debug_Disabled() == 0) {
             debug_auto_end_turn = 1 - debug_auto_end_turn;
         }
-        if (input == k_2E24) {
+        /* P re-rolls every computer wizard's personality; unlike the other debug keys it is not
+           checked against Is_Debug_Disabled. */
+        if (input == personality_key) {
             for (i = 1; i < num_players; i++) {
                 wizard_records[i].personality = Roll_Die(6) - 1;
             }
         }
-        if (input == k_2E4E && Is_Debug_Disabled() == 0) {
+        if (input == strategic_combat_key && Is_Debug_Disabled() == 0) {
             strategic_combat_only = 1 - strategic_combat_only;
             debug_strategic_combat = 1 - debug_strategic_combat;
         }
-        if (input == k_2E1C && Is_Debug_Disabled() == 0) {
+        if (input == number_sign_key && Is_Debug_Disabled() == 0) {
         }
-        if (input == k_2E20 && Is_Debug_Disabled() == 0) {
+        if (input == debug_t_key && Is_Debug_Disabled() == 0) {
             g_9920 = 1 - g_9920;
         }
-        if (input == k_2E22 && Is_Debug_Disabled() == 0) {
+        if (input == landmasses_key && Is_Debug_Disabled() == 0) {
             debug_landmasses = 1 - debug_landmasses;
         }
-        if (input == k_2E3A) {
+        if (input == save_game_key) {
             Save_Game(8);
         }
-        if (input == k_2E16) {
+        if (input == x_key) {
         }
-        if (input == k_2E1E && num_cur_group_units > 0) {
+        if (input == center_key && num_cur_group_units > 0) {
             unit = cur_group_units[0].unit;
             map_plane = unit_list[unit].plane;
             Center_Map_View(&map_view_x, &map_view_y, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
@@ -269,14 +271,14 @@ void far FUN_42F20(void)
             Set_Standard_Cursor();
             Reset_Map_Draw();
         }
-        if (input == k_2E26 || input == k_2E28) {
+        if (input == deselect_q_key || input == deselect_u_key) {
             num_cur_group_units = 0;
             Stop_Group_Blink();
             Set_Unit_Draw_Priorities();
             Clear_Group_Draw_Priority();
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             Reset_Map_Draw();
-            redraw = 1;
+            skip_draw = 1;
         }
         if (input == info_control) {
             Play_Click_Sound();
@@ -307,9 +309,9 @@ void far FUN_42F20(void)
             Play_Click_Sound();
             if (wizard_records[human_player].casting_spell == 0xD6) {
                 i = wizard_records[human_player].casting_cost_left / wizard_records[human_player].skill;
-                itoa(i, buf, 10);
+                itoa(i, turns_text, 10);
                 strcpy(message_buffer, "You may not throw any spells while you are banished.  There are at least ");
-                strcat(message_buffer, buf);
+                strcat(message_buffer, turns_text);
                 strcat(message_buffer, " turns remaining until you may return.");
                 Show_Warning(message_buffer);
                 Set_Redraw_Routine(Redraw_Main_Screen, 1);
@@ -330,7 +332,7 @@ void far FUN_42F20(void)
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-                redraw = 1;
+                skip_draw = 1;
             }
         }
         if (input == special_action_control) {
@@ -339,7 +341,11 @@ void far FUN_42F20(void)
             case 9:
                 Meld_Selected_Units();
                 FUN_485E0(human_player);
-                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                /* BUG: group_x, group_y are set only by right-clicking an own unit on the map; for a
+                   group the game chose itself they hold an earlier click's square or stack garbage, so
+                   this selects another square's units (waking any that Wait there) instead of the
+                   melded group's, before Advance_To_Next_Unit picks the next unit anyway. */
+                Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                 Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 break;
@@ -348,7 +354,7 @@ void far FUN_42F20(void)
                 Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 if (all_units_moved == 1) {
-                    redraw = 1;
+                    skip_draw = 1;
                 }
                 break;
             case 0:
@@ -358,10 +364,11 @@ void far FUN_42F20(void)
             case 1:
                 if (Selected_Units_Create_Outpost() == 1) {
                     FUN_485E0(human_player);
-                    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                    /* BUG: group_x, group_y may be stale or unset, as for Meld above. */
+                    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                     Restore_Main_Screen();
-                    redraw = 1;
+                    skip_draw = 1;
                 }
                 Set_Redraw_Routine(Redraw_Main_Screen, 1);
                 break;
@@ -374,7 +381,7 @@ void far FUN_42F20(void)
             Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
-                redraw = 1;
+                skip_draw = 1;
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             }
@@ -388,7 +395,7 @@ void far FUN_42F20(void)
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-                redraw = 1;
+                skip_draw = 1;
             }
         }
         if (input == plane_control) {
@@ -428,7 +435,7 @@ void far FUN_42F20(void)
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Reset_Map_Draw();
                 Build_Main_Screen_Minimap();
-                redraw = 1;
+                skip_draw = 1;
                 Clear_Help_Regions();
                 Set_Main_Screen_Help();
                 break;
@@ -437,13 +444,13 @@ void far FUN_42F20(void)
         if (input == next_turn_control || (time_stop_player > 0 && human_player + 1 != time_stop_player) ||
             (all_units_moved == 1 && asked == 0 && end_of_turn_wait == 0 && Any_Unit_Without_Standing_Order() == 1)) {
             Play_Click_Sound();
-            Wizard_Net_Income(human_player, &b38, &b36, &b3A);
-            redraw = 1;
-            if (b36 < 0) {
+            Wizard_Net_Income(human_player, &gold, &food, &mana);
+            skip_draw = 1;
+            if (food < 0) {
                 if (input == next_turn_control || asked == 0) {
                     if (time_stop_player > 0 && human_player + 1 != time_stop_player) {
-                        confirm = 1;
-                    } else if (b36 < 0) {
+                        confirm = 1; /* another wizard's Time Stop: the turn ends without asking */
+                    } else if (food < 0) {
                         confirm = Show_Confirm_Box("Some units do not have enough food and will die unless you allocate more farmers in a city.  Do you wish to allow them to die?");
                     }
                     if (confirm == 1) {
@@ -471,41 +478,43 @@ void far FUN_42F20(void)
             }
             Set_Redraw_Routine(Redraw_Main_Screen, 1);
         }
-        if (input == k_2E2C) {
+        if (input == move_up_key) {
             Move_Group_One_Square(8);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E2A) {
+        if (input == move_up_left_key) {
             Move_Group_One_Square(7);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E2E) {
+        if (input == move_up_right_key) {
             Move_Group_One_Square(9);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E30) {
+        if (input == move_left_key) {
             Move_Group_One_Square(4);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E32) {
+        if (input == move_right_key) {
             Move_Group_One_Square(6);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E34) {
+        if (input == move_down_left_key) {
             Move_Group_One_Square(1);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E36) {
+        if (input == move_down_key) {
             Move_Group_One_Square(2);
-            redraw = 1;
+            skip_draw = 1;
         }
-        if (input == k_2E38) {
+        if (input == move_down_right_key) {
             Move_Group_One_Square(3);
-            redraw = 1;
+            skip_draw = 1;
         }
+        /* A left click on the map sends the group there: with no Moves left it gets a go-to order
+           (none if no path); a click on its own square cancels a shown go-to path. */
         if (input == map_grid_control && num_cur_group_units != 0) {
-            count = Selected_Units_Moves();
-            if (count < 1) {
+            moves_left = Selected_Units_Moves();
+            if (moves_left < 1) {
                 Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 3, (map_view_x + map_grid_col) % 60,
                     (map_view_y + map_grid_row) % 40);
                 unit = cur_group_units[0].unit;
@@ -522,21 +531,21 @@ void far FUN_42F20(void)
                 g_C088 = 1;
                 unit = cur_group_units[0].unit;
                 if (unit_list[unit].plane == map_plane) {
-                    dy = unit_list[unit].y;
-                    if (dy >= map_view_y && map_view_y + 10 > dy) {
-                        found = 0;
-                        dx = unit_list[unit].x;
-                        if (dx >= map_view_x) {
-                            dx -= map_view_x;
-                            found = 1;
+                    unit_y = unit_list[unit].y;
+                    if (unit_y >= map_view_y && map_view_y + 10 > unit_y) {
+                        in_view = 0;
+                        unit_col = unit_list[unit].x;
+                        if (unit_col >= map_view_x) {
+                            unit_col -= map_view_x;
+                            in_view = 1;
                         } else {
-                            dx += 60;
-                            if (dx >= map_view_x && map_view_x + 12 > dx) {
-                                dx -= map_view_x;
-                                found = 1;
+                            unit_col += 60; /* the map wraps east to west */
+                            if (unit_col >= map_view_x && map_view_x + 12 > unit_col) {
+                                unit_col -= map_view_x;
+                                in_view = 1;
                             }
                         }
-                        if (found == 1 && map_grid_col == dx && dy - map_view_y == map_grid_row) {
+                        if (in_view == 1 && map_grid_col == unit_col && unit_y - map_view_y == map_grid_row) {
                             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 0, 0, 0);
                             g_C064 = 0;
                             path_shown = 0;
@@ -549,6 +558,7 @@ void far FUN_42F20(void)
                     x = (map_view_x + map_grid_col) % 60;
                     y = map_view_y + map_grid_row;
                     if (Move_Group_Through_Earth_Gate(x, y, map_plane) == 0) {
+                        /* Both branches are the same; the game's bytes have both. */
                         if (Selected_Units_Can_Change_Planes() == 0) {
                             if (unit_list[cur_group_units[0].unit].plane == map_plane || unit_list[cur_group_units[0].unit].in_tower == 1) {
                                 Move_Group_To_Square(x, y, human_player, &map_view_x, &map_view_y, &map_plane);
@@ -564,24 +574,26 @@ void far FUN_42F20(void)
                         }
                     }
                     Restore_Main_Screen();
-                    redraw = 1;
+                    skip_draw = 1;
                 }
             }
         }
+        /* A right click on the map selects an own group, lists another's units, opens a city or
+           outpost, or on an empty square scrolls the view toward it. */
         if (-map_grid_control == input) {
-            val = map_view_squares[map_grid_row][map_grid_col];
-            if (val != -1) {
+            square_entry = map_view_squares[map_grid_row][map_grid_col];
+            if (square_entry != -1) {
                 Play_Click_Sound_2();
-                val = abs(val);
-                if (val < 1000) {
-                    if (unit_list[val].owner == human_player) {
-                        cur_unit = val;
+                square_entry = abs(square_entry);
+                if (square_entry < 1000) {
+                    if (unit_list[square_entry].owner == human_player) {
+                        cur_unit = square_entry;
                         unit = cur_unit;
-                        wx = unit_list[unit].x;
-                        wy = unit_list[unit].y;
+                        group_x = unit_list[unit].x;
+                        group_y = unit_list[unit].y;
                         map_focus_x = unit_list[unit].x;
                         map_focus_y = unit_list[unit].y;
-                        Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
+                        Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, group_x, group_y);
                         if (all_units_moved == 1) {
                             all_units_moved = 0;
                         }
@@ -596,7 +608,7 @@ void far FUN_42F20(void)
                         x = map_grid_col * 20;
                         y = map_grid_row * 18 + 20;
                         Clear_Help_Regions();
-                        Show_Group_List(val, 0, x, y);
+                        Show_Group_List(square_entry, 0, x, y);
                         Set_Redraw_Routine(Redraw_Main_Screen, 1);
                         Allocate_Main_Screen_Minimap();
                         Set_Standard_Cursor();
@@ -605,10 +617,10 @@ void far FUN_42F20(void)
                         Clear_Help_Regions();
                         Set_Main_Screen_Help();
                     }
-                    redraw = 1;
+                    skip_draw = 1;
                     g_C088 = 1;
-                } else if (val < 1100) {
-                    cur_city = val - 1000;
+                } else if (square_entry < 1100) {
+                    cur_city = square_entry - 1000;
                     if (city_list[cur_city].owner == human_player) {
                         if (city_list[cur_city].size == 0) {
                             screen_transition = 4;
@@ -624,7 +636,7 @@ void far FUN_42F20(void)
                             Set_Standard_Cursor();
                             Reset_Map_Draw();
                             Build_Main_Screen_Minimap();
-                            redraw = 1;
+                            skip_draw = 1;
                             Clear_Help_Regions();
                             Set_Main_Screen_Help();
                             g_C088 = 1;
@@ -644,7 +656,7 @@ void far FUN_42F20(void)
                         Set_Standard_Cursor();
                         Reset_Map_Draw();
                         Build_Main_Screen_Minimap();
-                        redraw = 1;
+                        skip_draw = 1;
                         Clear_Help_Regions();
                         Set_Main_Screen_Help();
                         g_C088 = 1;
@@ -668,20 +680,20 @@ void far FUN_42F20(void)
             Build_Main_Screen_Minimap();
             Set_Standard_Cursor();
             Reset_Map_Draw();
-            redraw = 1;
+            skip_draw = 1;
         }
         if (debug_auto_end_turn == 1 && input == 0) {
-            if (idle > 5) {
+            if (idle_loops > 5) {
                 done = -1;
                 cur_screen = 0xA;
-                idle = -1;
+                idle_loops = -1;
                 input = 0;
             } else {
-                idle++;
+                idle_loops++;
             }
             Draw_Debug_Labeled_Number(0x19, 0, game_turn, "turn");
         }
-        if (done == 0 && redraw == 0) {
+        if (done == 0 && skip_draw == 0) {
             Redraw_Main_Screen();
             if (game_turn == 0) {
                 if (starting_city_named == 0) {
@@ -697,7 +709,7 @@ void far FUN_42F20(void)
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
-        redraw = 0;
+        skip_draw = 0;
     }
     Disable_Redraw_Routine();
     Clear_Help_Regions();
@@ -871,7 +883,7 @@ void far Draw_Menu_Bar_Buttons(void)
     Draw_Picture(0x10E, 4, plane_button_picture);
 }
 
-/* Adds a click area over each unit of the selected group, into group_unit_controls; FUN_42F20 handles
+/* Adds a click area over each unit of the selected group, into group_unit_controls; Run_Main_Screen handles
    a left click (the control) and a right click (its negative) on them. */
 void far Add_Group_Unit_Controls(void)
 {

@@ -799,7 +799,7 @@
   "City_Production_Left": {"WIZARDS.EXE": "0x42BB1"},
   "City_Production_Turns": {"WIZARDS.EXE": "0x42C28"},
   "Race_May_Build": {"WIZARDS.EXE": "0x42CB8"},
-  "FUN_42F20": {"WIZARDS.EXE": "0x42F20"},
+  "Run_Main_Screen": {"WIZARDS.EXE": "0x42F20"},
   "Add_Main_Screen_Controls": {"WIZARDS.EXE": "0x44287"},
   "Add_Group_Order_Buttons": {"WIZARDS.EXE": "0x443D1"},
   "Draw_Group_Order_Buttons": {"WIZARDS.EXE": "0x444EF"},

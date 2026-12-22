@@ -21,7 +21,7 @@ void far FUN_CDC3A(void)
 {
 }
 
-/* Empty stub: the overland map's input loop (FUN_42F20) calls it each frame it draws, before the page flip. */
+/* Empty stub: the overland map's input loop (Run_Main_Screen) calls it each frame it draws, before the page flip. */
 void far FUN_CDC3F(void)
 {
 }

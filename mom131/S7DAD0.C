@@ -13,7 +13,7 @@ void far FUN_7DAD5(void)
 {
 }
 
-/* Empty stub: the overland map's input loop (FUN_42F20) calls it on each pass that does not redraw. */
+/* Empty stub: the overland map's input loop (Run_Main_Screen) calls it on each pass that does not redraw. */
 void far FUN_7DADA(void)
 {
 }

@@ -23,7 +23,7 @@ int far Draw_Group_Units(void)
         weapon_icon_frame = 0;
 }
 
-/* Sets the standard mouse cursor, shape 1, over the whole screen; FUN_42F20 calls it to restore
+/* Sets the standard mouse cursor, shape 1, over the whole screen; Run_Main_Screen calls it to restore
    the cursor after it redraws the map or returns from another screen. */
 void far Set_Standard_Cursor(void)
 {

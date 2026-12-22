@@ -244,7 +244,7 @@ void far FUN_06CCF(void)
             done = 1;
             break;
         case 5:
-            FUN_42F20();
+            Run_Main_Screen();
             break;
         case 2:
             Run_Army_List_Screen();

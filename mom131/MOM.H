@@ -941,7 +941,7 @@ int far Pick_Background_Music_Track(void);
 void far Play_Background_Music(void);
 void far Select_Group_Of_Unit(); /* takes a unit, but no prototype: its callers pass none */
 void far Select_Summoning_Circle_Group(void);
-void far FUN_42F20(void);
+void far Run_Main_Screen(void);
 void far Add_Main_Screen_Controls(void);
 void far Add_Group_Order_Buttons(void);
 void far Draw_Group_Order_Buttons(void);
