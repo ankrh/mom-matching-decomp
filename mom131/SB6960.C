@@ -219,33 +219,33 @@ void far FUN_B6DD9(int a, int b)
 }
 
 /*
- * Draws Draw_City_View's picture for g_CA50, then labels each city_view_areas entry whose
- * city_view_area_controls value is g_CA2C: a city_size_names text (f_00 >= 100), or
- * building_data[f_00], with destroyed_text first if city_list[g_CA50].f_1F[f_00] is 2.
+ * Redraws the view of a city a spell is cast on: city g_CA50's city view (g_CA52's building or
+ * feature dissolving in) and the name of the building or feature pointed at, "Destroyed" above a
+ * building that is gone.
  */
-void far FUN_B6F75(void)
+void far Draw_City_Spell_View(void)
 {
-    int x;
-    int y;
-    int i;
+    int x;      /* the window's left edge */
+    int y;      /* and top */
+    int area;   /* city_view_areas index */
 
     x = 53;
     y = 38;
     Restore_Back_Page_From_Page_2();
     Draw_City_View(g_CA50, x + 5, y + 27, g_CA52, g_CA52);
-    for (i = 0; i < num_city_view_area_controls; i++) {
-        if (((int *)city_view_area_controls)[i] == g_CA2C) {
+    for (area = 0; area < num_city_view_area_controls; area++) {
+        if (city_view_area_controls[area] == g_CA2C) {
             Set_Font_Style_Outline(1, 0, 0, 0);
             Set_Text_Background_Color(8);
-            if (city_view_areas[i].building >= 100) {
-                Draw_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, city_size_names[city_view_areas[i].building - 94]);
-            } else if (city_list[g_CA50].buildings[city_view_areas[i].building] == 2) {
+            if (city_view_areas[area].building >= 100) {
+                Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, city_size_names[city_view_areas[area].building - 94]);
+            } else if (city_list[g_CA50].buildings[city_view_areas[area].building] == 2) {
                 Set_Font_Style_Outline(1, 2, 0, 0);
                 Set_Text_Background_Color(166);
-                Draw_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, destroyed_text);
-                Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y + 6, &building_data[city_view_areas[i].building]);
+                Draw_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, destroyed_text);
+                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y + 6, &building_data[city_view_areas[area].building]);
             } else {
-                Draw_Far_String_Centered(city_view_areas[i].label_x, city_view_areas[i].label_y, &building_data[city_view_areas[i].building]);
+                Draw_Far_String_Centered(city_view_areas[area].label_x, city_view_areas[area].label_y, &building_data[city_view_areas[area].building]);
             }
         }
     }
@@ -253,7 +253,7 @@ void far FUN_B6F75(void)
 
 /*
  * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
- * FUN_B6DD9/FUN_B6F75 screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
+ * FUN_B6DD9/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
  * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.
  */
 int far FUN_B7148(int a, int b, int c)
@@ -305,14 +305,14 @@ int far FUN_B7148(int a, int b, int c)
     }
     FUN_B6DD9(b, c);
     Reset_Space(screen_space);
-    Set_Redraw_Routine(FUN_B6F75, 2);
+    Set_Redraw_Routine(Draw_City_Spell_View, 2);
     showing_prompt = 0;
     Set_Draw_To_Back_Page();
-    FUN_B6F75();
+    Draw_City_Spell_View();
     Save_Back_Page_To_Page_3();
     showing_prompt = 1;
     Set_Draw_To_Back_Page();
-    FUN_B6F75();
+    Draw_City_Spell_View();
     showing_prompt = 0;
     if (spell_animations == 0) {
         return 0;
@@ -328,7 +328,7 @@ int far FUN_B7148(int a, int b, int c)
         if (b == 0x1a) {
             FUN_B1D29(b);
             Set_Draw_To_Back_Page();
-            FUN_B6F75();
+            Draw_City_Spell_View();
             Save_Back_Page_To_Page_2();
             if (spell_sound != -1) {
                 Play_Music_Or_Sound(spell_sound);
@@ -338,13 +338,13 @@ int far FUN_B7148(int a, int b, int c)
                 Show_Back_Page();
             }
             Set_Draw_To_Back_Page();
-            FUN_B6F75();
+            Draw_City_Spell_View();
             Show_Back_Page();
             spell_sound = -1;
         } else {
             for (i = 0; i < 8; i++) {
                 Set_Draw_To_Back_Page();
-                FUN_B6F75();
+                Draw_City_Spell_View();
                 Show_Back_Page();
             }
         }
@@ -377,12 +377,12 @@ void far FUN_B73AF(int a, int b, int c)
     g_CA52 = 0;
     screen_transition = 3;
     Set_Draw_To_Back_Page();
-    FUN_B6F75();
+    Draw_City_Spell_View();
     Show_Back_Page();
     if (b != 0x1a && spell_sound > -1) {
         Play_Music_Or_Sound(spell_sound);
     }
-    Set_Redraw_Routine(FUN_B6F75, 2);
+    Set_Redraw_Routine(Draw_City_Spell_View, 2);
     Clear_Controls();
     num_city_view_area_controls = 0;
     for (i = 0; i < num_city_view_areas; i++) {
@@ -398,7 +398,7 @@ void far FUN_B73AF(int a, int b, int c)
         g_CA2C = Get_Hovered_Control();
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B6F75();
+        Draw_City_Spell_View();
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }

@@ -2090,7 +2090,7 @@ void far FUN_B6960(int, int);
 void far Draw_Summoning_Screen(void);
 void far FUN_B6C92(int, int, int);
 void far FUN_B6DD9(int, int);
-void far FUN_B6F75(void);
+void far Draw_City_Spell_View(void);
 int far FUN_B7148(int, int, int);
 void far FUN_B73AF(int, int, int);
 void far FUN_B753F(int, int);
