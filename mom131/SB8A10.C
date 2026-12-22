@@ -178,7 +178,7 @@ void far FUN_B9123(int p1)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Copy_Shown_Page_To_Back_Page();
     Draw_Controls_And_Flip();
-    FUN_0F19E(4, -1);
+    Load_Palette(4, -1);
     Set_Draw_To_Back_Page();
     Draw_Mastery_Started_Frame();
     Draw_Controls_And_Flip();
@@ -204,7 +204,7 @@ void far FUN_B9123(int p1)
     Fade_Music_And_Stop_Sound();
     FUN_45064();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Reset_Screen_Space();
     Set_Redraw_Routine(FUN_44927, 2);
     Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
@@ -322,7 +322,7 @@ void far FUN_B94AC(int p1)
     Fade_Music_And_Stop_Sound();
     FUN_45064();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();

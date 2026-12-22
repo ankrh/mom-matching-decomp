@@ -158,7 +158,7 @@ int far FUN_6E3DC(int winner, int loser)
             count++;
         }
     }
-    FUN_0F19E(3, -1);
+    Load_Palette(3, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     i = Load_LBX_Entry_Into_Space("WIZLAB", 0x13, screen_space);
@@ -241,7 +241,7 @@ int far FUN_6E3DC(int winner, int loser)
     Clear_Controls();
     Disable_Redraw_Routine();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
@@ -522,7 +522,7 @@ void far FUN_6EE2F(int player)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
-    FUN_0F19E(5, -1);
+    Load_Palette(5, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     pic = Load_LBX_Entry_Into_Space("WIN", 0, screen_space);
@@ -588,7 +588,7 @@ void far FUN_6EE2F(int player)
     Clear_Controls();
     Disable_Redraw_Routine();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
@@ -652,7 +652,7 @@ void far FUN_6F208(int player)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
-    FUN_0F19E(6, -1);
+    Load_Palette(6, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     defeat_frame_idx = 0;
@@ -690,7 +690,7 @@ void far FUN_6F208(int player)
     Clear_Controls();
     Disable_Redraw_Routine();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);

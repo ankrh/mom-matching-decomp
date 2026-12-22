@@ -206,7 +206,7 @@ void far main(void)
     spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
     screen_space = Allocate_Far_Space(0x1068);
     work_picture_buf = Allocate_Far_Space(100);
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Build_Remap_Tables();
     for (j = 0; j < 0x74; j++)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))Load_LBX_Entry)("ITEMS.LBX", j);

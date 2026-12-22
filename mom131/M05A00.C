@@ -204,7 +204,7 @@ void far main(int argc, char **argv)
     Disable_Debug();
     Allocate_Game_Data(0x17d4);
     Disable_Cancel();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Apply_Palette();
     if (argv[1][0] == 'J' && argv[1][1] == 'E' && argv[1][2] == 'N' && argv[1][3] == 'N' &&
         argv[1][4] == 'Y') {
@@ -223,7 +223,7 @@ void far main(int argc, char **argv)
     music = ((int (far *)(char *, int))Load_LBX_Entry)("music", 0x68);
     if (background_music == 1)
         Play_Music_Or_Sound(music);
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Apply_Palette();
     FUN_M05E3F();
     Save_Game(8);
@@ -327,7 +327,7 @@ int far FUN_M05FEA(void)
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
-    FUN_0F19E(2, -1);
+    Load_Palette(2, -1);
     Load_Settings_File();
     help_regions[0].help_entry = -1;
     help_regions[1].help_entry = -1;

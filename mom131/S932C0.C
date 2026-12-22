@@ -246,7 +246,7 @@ int far FUN_93B00(int spell, int mode)
         Set_Draw_To_Back_Page();
         Blank_Screen();
         Show_Back_Page();
-        FUN_0F19E(0, -1);
+        Load_Palette(0, -1);
         Reset_Color_Cycle();
         Flag_Palette_Range(0, 0xFE);
         Build_Remap_Table_Range(10, 11);
@@ -801,7 +801,7 @@ void far FUN_9545B(int mode)
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             Draw_Controls_And_Flip();
             Copy_Shown_Page_To_Back_Page();
-            FUN_0F19E(0, -1);
+            Load_Palette(0, -1);
         }
     }
 }

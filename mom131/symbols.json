@@ -287,7 +287,7 @@
   "Get_Font_Max_Char_Width": {"WIZARDS.EXE": "0xEF3E", "MAGIC.EXE": "0xE41A", "ITEMMAKE.EXE": "0x14268"},
   "Draw_Wrapped_Text_To_Bitmap": {"WIZARDS.EXE": "0xEF89", "MAGIC.EXE": "0xE465", "ITEMMAKE.EXE": "0x142B3"},
   "Allocate_Text_Line_Tables": {"WIZARDS.EXE": "0xF129", "MAGIC.EXE": "0xE605", "ITEMMAKE.EXE": "0x14453"},
-  "FUN_0F19E": {"WIZARDS.EXE": "0xF19E", "MAGIC.EXE": "0xE67A", "ITEMMAKE.EXE": "0x144C8"},
+  "Load_Palette": {"WIZARDS.EXE": "0xF19E", "MAGIC.EXE": "0xE67A", "ITEMMAKE.EXE": "0x144C8"},
   "Build_Shade_Remap_Table": {"WIZARDS.EXE": "0xF280", "MAGIC.EXE": "0xE75C", "ITEMMAKE.EXE": "0x145AA"},
   "Build_Remap_Tables": {"WIZARDS.EXE": "0xF29D", "MAGIC.EXE": "0xE779", "ITEMMAKE.EXE": "0x145C7"},
   "Build_Remap_Table_Range": {"WIZARDS.EXE": "0xF31B", "MAGIC.EXE": "0xE7F7", "ITEMMAKE.EXE": "0x14645"},

@@ -193,7 +193,7 @@ void far main(void)
         _OvrInitEms(0, 0, ems);
     } else
         emm_overlay_handle = 0;
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Build_Remap_Tables();
     Set_Pressed_Text_Offset(1, 1);
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);

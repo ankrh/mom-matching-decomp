@@ -18,20 +18,17 @@ int color_cycle_pos; /* colour value (0-63) of the component that changes most *
 int color_cycle_dir = -1; /* -1 restart at first colour, 0 toward second end, 1 back toward first */
 
 /*
- * FUN_0F19E: palette. Loads palette p, entry p + 2 of the LBX file named in font_file_name, into the block
- * at segment palette_buffer_seg, and copies its colours first..last (all 256 if first is -1) into the shadow
- * palette, flagging each entry whose red, green or blue changes.
- * The loaded entry (segment palette_data_seg) holds the 300h colour bytes, then from paragraph 30h on the
- * tables color_sets_seg, g_E826 and cursor_shapes_seg, and from paragraph 150h the remap specifications remap_specs_seg.
- * Arguments on the stack: p at [bp+6], first at [bp+8], last at [bp+0Ah]. Locals start and
- * count: the first entry and the number of entries. Returns nothing. Changes AX, BX, CX, DX
- * (C convention); the assembly saves SI, DI, ES and DS.
+ * Loads palette number palette (entry palette + 2 of FONTS.LBX) and copies its colours first..last
+ * (all 256 if first is -1) into the shadow palette, then flags that range for the DAC.
+ * The entry (palette_data_seg) holds the 300h colour bytes, from paragraph 30h the tables color_sets_seg,
+ * g_E826 and cursor_shapes_seg, and from paragraph 150h the remap specifications remap_specs_seg.
+ * Every caller passes only palette and -1, leaving last unset, so MOM.H declares it without parameters.
  */
-void far FUN_0F19E(int p, int first, int last)
+void far Load_Palette(int palette, int first, int last)
 {
     int count, start;
     /* Load the entry and point the tables that follow its colours. */
-    palette_data_seg = Load_LBX_Entry_Into_Space(font_file_name, p + 2, palette_buffer_seg);
+    palette_data_seg = Load_LBX_Entry_Into_Space(font_file_name, palette + 2, palette_buffer_seg);
     color_sets_seg = palette_data_seg + 0x30;
     g_E826 = color_sets_seg + 0x10;
     cursor_shapes_seg = g_E826 + 0x10;

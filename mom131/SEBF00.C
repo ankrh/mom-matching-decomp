@@ -20,7 +20,7 @@ void far FUN_EBF00(void)
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Back_Page();
-        FUN_0F19E(1, -1);
+        Load_Palette(1, -1);
     } else if (settings_screen_state != 3) settings_screen_state = -1;
     load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 0, screen_space);
     quit_game_button = Append_LBX_Entry_To_Space("LOAD.LBX", 2, screen_space);
@@ -125,7 +125,7 @@ void far FUN_EBF00(void)
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Back_Page();
-        FUN_0F19E(0, -1);
+        Load_Palette(0, -1);
         Flag_Palette_Range(0, 0xff);
         Build_Remap_Tables();
         Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);

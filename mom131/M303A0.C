@@ -190,7 +190,7 @@ void far FUN_M30516(void)
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         Set_Draw_To_Back_Page();
-        FUN_0F19E(1, -1);
+        Load_Palette(1, -1);
     }
     x = 0x2B;
     y = 0xAB;
@@ -337,7 +337,7 @@ int far FUN_M30B4E(void)
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
     new_game_panel = Append_LBX_Entry_To_Space("NEWGAME.LBX", 1, screen_space);
     new_game_ok_button = Append_LBX_Entry_To_Space("NEWGAME.LBX", 2, screen_space);

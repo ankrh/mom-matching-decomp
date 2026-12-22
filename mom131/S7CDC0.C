@@ -90,7 +90,7 @@ void far FUN_7CDC0(void)
     }
     FUN_7C8F0();
     Fade_Out_4_Steps();
-    FUN_0F19E(0, -1);
+    Load_Palette(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 255);
     Flag_Palette_Range(0, 223);
