@@ -8,8 +8,6 @@
    FUN_ABFDD: appends FUN_3E6F2's positive counts for the city_list entries passing FUN_A4AEA(0x71)
    with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at 0
    and have f_03 == -1 to killed_units.
-   FUN_AC22E: clears f_11 of each unit_list record List_City_Garrison lists for an entry, unless its f_05's
-   unit_types record has f_0D == 20 or its f_17 has bit 0x20 set.
    FUN_AC2B6: sets up the last unit_list record (made by FUN_97B30) as slot c of wizard_records[a], links
    it there, and fills its name, f_0C and f_0E from player_heroes[b] or hero_stats[a][b]; returns 1.
    FUN_AC5A0: picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last
@@ -268,17 +266,19 @@ void far FUN_ABFDD(int arg)
         }
     }
 }
-void far FUN_AC22E(int arg)
+/* Stream of Life's turn effect: fully heals every unit in the city's garrison, except Death units
+   (race 20) and undead ones (mutations bit 0x20). */
+void far Stream_Of_Life_Heal_Garrison(int city)
 {
     int count;
-    int items[9];
-    register int j;
+    int garrison[9];
+    register int i;
 
-    List_City_Garrison(arg, &count, items);
-    for (j = 0; j < count; j++) {
-        if (unit_types[unit_list[items[j]].unit_type].race != 20
-            && (unit_list[items[j]].mutations & 0x20) == 0)
-            unit_list[items[j]].damage = 0;
+    List_City_Garrison(city, &count, garrison);
+    for (i = 0; i < count; i++) {
+        if (unit_types[unit_list[garrison[i]].unit_type].race != 20
+            && (unit_list[garrison[i]].mutations & 0x20) == 0)
+            unit_list[garrison[i]].damage = 0;
     }
 }
 

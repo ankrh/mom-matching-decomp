@@ -1973,7 +1973,7 @@ int far FUN_AB9F0(int, int);
 int far FUN_ABC11(int);
 void far FUN_ABD91(int);
 void far FUN_ABFDD(int);
-void far FUN_AC22E(int);
+void far Stream_Of_Life_Heal_Garrison(int);
 int far FUN_AC2B6(int, int, int, int);
 int far FUN_AC5A0(int);
 int far FUN_AC84E(register int, int, int);

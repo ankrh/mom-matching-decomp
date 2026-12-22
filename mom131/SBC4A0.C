@@ -677,7 +677,7 @@ void far FUN_BD98D(void)
             Apply_Consecration(i);
         }
         if ((signed char)city_list[i].city_spells[0x53 - 0x43] > 0) {
-            FUN_AC22E(i);
+            Stream_Of_Life_Heal_Garrison(i);
         }
         if ((signed char)city_list[i].city_spells[0x44 - 0x43] > 0) {
             FUN_ABD91(i);
