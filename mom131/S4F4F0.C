@@ -46,7 +46,7 @@ int far FUN_4F4F0(void)
         if (unit_types[unit_list[unit].unit_type].construction > 0) {
             road_construction_total = road_construction_total + unit_types[unit_list[unit].unit_type].construction;
             road_builder_unit = unit;
-            if (FUN_51F04(unit) == 1) {
+            if (Unit_Has_Endurance(unit) == 1) {
                 road_construction_total++;
                 road_builder_unit = unit;
             }

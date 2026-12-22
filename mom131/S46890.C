@@ -6,7 +6,7 @@
  * FUN_4716D selects the nearest eligible location, retrying on the other plane if needed.
  * FUN_473EA resets special_action and runs four checks on the collected unit list.
  * List_Selected_Group_Units lists the selected units of the group and stores how many it found.
- * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (FUN_51BBC..FUN_51E11) or type, and stores the count.
+ * FUN_4747F lists the selected cur_group_units units, putting those whose type has unit_types f_14 > 0 first and adding others by FUN_72A63's choice, ability checks (Unit_Is_Flying..FUN_51E11) or type, and stores the count.
  * FUN_47856 lists the units in a given unit's stack that stand at (x, y), with unit_types f_14 > 0 first when any do (adding others by FUN_72A63's choice, ability checks or type), else same-owner ones with f_08 > 0, and stores the count.
  * FUN_47D06 checks a list of units for a qualifying type and clears special_action when found.
  * Check_Purify_Action offers Purify (special_action 2) when a listed unit can purify and the first stands on Corruption.
@@ -380,9 +380,9 @@ void far FUN_4747F(int *count, int *list)
                 for (i = 0; i < num_cur_group_units; i++) {
                     if ((FUN_51E11(cur_group_units[i].unit) == 1 ||
                          FUN_51DB8(cur_group_units[i].unit) == 1 ||
-                         FUN_51D4D(cur_group_units[i].unit) == 1 ||
-                         FUN_51C3C(cur_group_units[i].unit) == 1 ||
-                         FUN_51BBC(cur_group_units[i].unit) == 1) &&
+                         Unit_Can_Swim(cur_group_units[i].unit) == 1 ||
+                         Unit_Has_Wind_Walking(cur_group_units[i].unit) == 1 ||
+                         Unit_Is_Flying(cur_group_units[i].unit) == 1) &&
                         unit_list[cur_group_units[i].unit].order != 3) {
                         list[n] = cur_group_units[i].unit;
                         n++;
@@ -482,8 +482,8 @@ void far FUN_47856(int *countOut, int *list, int x, int y, int plane, int stack)
                 }
                 for (i = 0; i < cnt; i++) {
                     if (FUN_51E11(units[i]) == 1 || FUN_51DB8(units[i]) == 1 ||
-                        FUN_51D4D(units[i]) == 1 || FUN_51C3C(units[i]) == 1 ||
-                        FUN_51BBC(units[i]) == 1) {
+                        Unit_Can_Swim(units[i]) == 1 || Unit_Has_Wind_Walking(units[i]) == 1 ||
+                        Unit_Is_Flying(units[i]) == 1) {
                         list[n] = units[i];
                         n++;
                     }

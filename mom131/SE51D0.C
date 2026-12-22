@@ -3,7 +3,7 @@
  * FUN_E6EF1: sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.
  * FUN_E53DD: refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.
  * FUN_E54D2: for player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by FUN_EA19B, skipping unit types with unit_types f_16 set or f_1E & 0x420.
- * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that FUN_51BBC, FUN_51C9B or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
+ * FUN_E5C84: if player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water or FUN_51F8A accepts, regroups the stacks with FUN_E7F76 and disbands by FUN_96984 the units of every full stack with none such; returns 0 if there is no target region.
  * FUN_E60B6: for player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or allied city_list site) and sends the units there by FUN_EA19B (f_14 units by FUN_EA33D), else heads for the target region's nearest free tile; stacks of only f_14 units go to the nearest ai_pickup_plane target on plane b with room.
  * FUN_E6B00: for each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by FUN_EA19B; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.
  * FUN_E6E11: finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.
@@ -19,7 +19,7 @@
  * FUN_E8CD7: for each eligible ai_own_groups entry on a nonzero region, calls FUN_EF68C with the last neighbouring in-bounds tile accepted by FUN_EDDC7, if any.
  * FUN_E8E27: for each ai_group_types type-3-or-higher stack, sends each unit whose type has unit_types f_1E 0x20 or f_16 > 0, or has f_1E 0x400 and stands on no magic_nodes site of plane `plane` (first 30), to the tile FUN_F05E0 gives for the stack's location by FUN_EA19B.
  * FUN_E9006: resets four counters and calls FUN_E90C2 for eligible ai_group_units entries according to their type and count.
- * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those FUN_51BBC or FUN_51C9B accepts, in the ai_water_crosser_slots lists), each sorted by cost.
+ * FUN_E90C2: picks a ai_group_units entry's eligible units, sorted by cost/10 and capped at a maximum, and keeps the nine costliest in the ai_strongest_slots lists (and, for those Unit_Is_Flying or Unit_Can_Cross_Water accepts, in the ai_water_crosser_slots lists), each sorted by cost.
  * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by Wrapped_Distance) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9BF0: walks the landmass_square_heads/landmass_square_next list of region `region` on plane `plane` for a tile with square_flags bit 0x20 and no ai_square_threats owner bits (0x3FFF) that has a ai_square_threats 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 ai_group_types stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
@@ -33,7 +33,7 @@
  * FUN_EA419: checks for an entry within a coordinate range on the given plane, excluding one owner.
  * FUN_EA4E5: checks for a unit within a coordinate range on the given plane and region, excluding one owner.
  * FUN_EA600: returns 0 if any of the num_players players has f_482[20] set, if `plane` is the plane opposite player's wizard_fortresses home, or if unit's unit_list tile holds a tower_sites entry; else finds player's tower_sites entry nearest the unit (Wrapped_Distance) in its square_landmass region and, unless player's ai_landmass_plans f_78 status of that tile's region on the opposite plane is 2 or 4, stores its x, y in *outX, *outY and returns 1.
- * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by FUN_EA19B if FUN_51BBC or FUN_51C9B holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
+ * FUN_EA86D: returns 0 if player has no (&ai_new_landmass_arcanus)[plane] target; else sends the unit there by FUN_EA19B if Unit_Is_Flying or Unit_Can_Cross_Water holds, or, when no tile around x, y passes FUN_ED75E, to the FUN_EF84A/FUN_EFACC free tile; otherwise to a ai_own_groups entry with f_03 bit 1 on the unit's plane within 1 of x, y, else (fewer than 15 queued) parks it by FUN_EA33D and queues the last FUN_ED75E tile in ai_pickup_x/ai_pickup_y/ai_pickup_plane.
  * FUN_EAB55: adds a unique triple to the list if it has fewer than 15 entries.
  * FUN_EABBF: for player p and tile x, y on plane `plane`, takes the square_landmass region of x, y on the opposite plane; returns 1 if, unless p's ai_landmass_plans f_78 status of that region is 1 or 4, a city_list site lies in it whose owner f_12 is 5 or has p's wizard_records f_49E 2+, or if, unless the status is 3, its landmass_square_heads/landmass_square_next tile list has more than 10 entries; else 0.
  * FUN_EAD51: for player n, region j and plane p, rebuilds that one region's ai_landmass_plans status (1 to 4) and target x, y from city_list and unit_list strengths, like FUN_F0AB2 does for every region, then picks a free target tile from the landmass_square_heads or coastal_square_heads tile lists.
@@ -296,7 +296,7 @@ int far FUN_E5C84(int a, int b)
             if (unit_list[i].owner == a && unit_list[i].plane == b &&
                 square_landmass[b][unit_list[i].y][unit_list[i].x] == 0 && unit_list[i].order == 0 &&
                 (unit_types[unit_list[i].unit_type].abilities & 0x400) == 0 && unit_types[unit_list[i].unit_type].transport_capacity == 0) {
-                if (FUN_51BBC(i) || FUN_51C9B(i) || FUN_51F8A(i)) {
+                if (Unit_Is_Flying(i) || Unit_Can_Cross_Water(i) || FUN_51F8A(i)) {
                     unit_list[i].order = 3;
                     unit_list[i].dest_x = x;
                     unit_list[i].dest_y = y;
@@ -313,7 +313,7 @@ int far FUN_E5C84(int a, int b)
             v = ai_group_units[n][k];
             if (v == -1)
                 done = 1;
-            else if (FUN_51BBC(v) || FUN_51C9B(v) || FUN_51F8A(v))
+            else if (Unit_Is_Flying(v) || Unit_Can_Cross_Water(v) || FUN_51F8A(v))
                 hit = 1;
         }
         if (done == 0 && hit == 0) {
@@ -566,7 +566,7 @@ void far FUN_E6B00(int a, int plane, int c)
             for (j = 0; j < count; j++) {
                 v = ai_group_units[i][j];
                 if (v != -1) {
-                    if (FUN_51BBC(v) == 0 && FUN_51C9B(v) == 0) blocked = 1;
+                    if (Unit_Is_Flying(v) == 0 && Unit_Can_Cross_Water(v) == 0) blocked = 1;
                 } else {
                     empty = 1;
                 }
@@ -647,7 +647,7 @@ void far FUN_E6EF1(int p, int plane)
                 if (square_landmass[plane][y][x] != (&ai_target_landmass_arcanus)[plane][p]) {
                     for (j = 0; j < count; j++) {
                         unit = ai_group_units[i][j];
-                        if ((FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1) &&
+                        if ((Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1) &&
                             !(unit_types[unit_list[unit].unit_type].abilities & 0x400))
                             FUN_EA19B(unit, ai_landmass_plans[plane].target_x[p * 180 + (&ai_target_landmass_arcanus)[plane][p]],
                                 ai_landmass_plans[plane].target_y[p * 180 + (&ai_target_landmass_arcanus)[plane][p]], i, j);
@@ -743,7 +743,7 @@ void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner
                     unit_list[k].dest_y = unit_list[k].y;
                     unit_list[k].order = 3;
                     budget += unit_types[t].transport_capacity;
-                } else if (FUN_51BBC(k) == 0 && FUN_51C9B(k) == 0) {
+                } else if (Unit_Is_Flying(k) == 0 && Unit_Can_Cross_Water(k) == 0) {
                     budget--;
                 }
                 room--;
@@ -754,7 +754,7 @@ void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner
         for (i = 0; i < ai_group_sizes[idx] && i < room && budget > 0; i++) {
             unit = ai_group_units[idx][i];
             FUN_EA19B(unit, ux, uy, idx, i);
-            if (FUN_51BBC(unit) == 0 && FUN_51C9B(unit) == 0) budget--;
+            if (Unit_Is_Flying(unit) == 0 && Unit_Can_Cross_Water(unit) == 0) budget--;
         }
     } else {
         for (i = 0; i < ai_group_sizes[idx] && i < room && budget > 0; i++) {
@@ -1384,7 +1384,7 @@ void far FUN_E90C2(int a, int b, int max)
         j = idx[k];
         v = val[k];
         c = cost[k];
-        if (FUN_51BBC(v) || FUN_51C9B(v))
+        if (Unit_Is_Flying(v) || Unit_Can_Cross_Water(v))
             flag = 1;
         else
             flag = 0;
@@ -1922,7 +1922,7 @@ int far FUN_EA86D(int unit, int x, int y, int plane, int player, int i2, int j2)
     uy = unit_list[unit].x;
     plane = unit_list[unit].plane;
     busy = 0;
-    if (FUN_51BBC(unit) != 0 || FUN_51C9B(unit) != 0)
+    if (Unit_Is_Flying(unit) != 0 || Unit_Can_Cross_Water(unit) != 0)
         busy = 1;
     if ((&ai_new_landmass_arcanus)[plane][player] == 0)
         return 0;

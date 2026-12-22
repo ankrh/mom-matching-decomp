@@ -10,8 +10,8 @@
    FUN_723F5: marks squares of a 60-wide plane map as blocked (-1) where other players' units,
    too-large own stacks, lair_sites sites or other players' cities stand, and as 2 where an own
    stack may join.
-   FUN_72A63: copies the units of a list for which none of FUN_51BBC, FUN_51C9B, FUN_51E11 and
-   FUN_51DB8 is 1 into out and returns their count, or 0 at once if FUN_51C3C or FUN_51DAF is 1.
+   FUN_72A63: copies the units of a list for which none of Unit_Is_Flying, Unit_Can_Cross_Water, FUN_51E11 and
+   FUN_51DB8 is 1 into out and returns their count, or 0 at once if Unit_Has_Wind_Walking or Items_Give_Wind_Walking is 1.
    FUN_72B0D: for the stack at the square of a list's first unit, if any of its units has a
    unit_types f_14 above 0 and f_08 above 0, sets f_0B and f_07 to 1 on every unit whose f_14 is
    below 1; returns 0 when no unit of the list has an owner.
@@ -102,7 +102,7 @@ fail:
             if (unit_types[unit_list[unit].unit_type].construction > 0) {
                 div = div + unit_types[unit_list[unit].unit_type].construction;
                 last = unit;
-                if (FUN_51F04(unit) == 1) {
+                if (Unit_Has_Endurance(unit) == 1) {
                     last = unit;
                     div++;
                 }
@@ -299,8 +299,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     }
     if (moves < 2) {
         for (i = 0; i < count; i++) {
-            if (FUN_51BBC(units[i]) == 1 || FUN_51C3C(units[i]) == 1
-                || FUN_51DAF(units[i]) == 1 || FUN_51E11(units[i]) == 1) {
+            if (Unit_Is_Flying(units[i]) == 1 || Unit_Has_Wind_Walking(units[i]) == 1
+                || Items_Give_Wind_Walking(units[i]) == 1 || FUN_51E11(units[i]) == 1) {
                 moves = 2;
                 break;
             }
@@ -541,8 +541,8 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                     cnt = n2;
                     for (j = 0; j < n2; j++) {
                         if (unit_list[list2[j]].unit_type <= 0x22 || FUN_51E11(list2[j]) == 1
-                            || FUN_51DB8(list2[j]) == 1 || FUN_51D4D(list2[j]) == 1
-                            || FUN_51C3C(list2[j]) == 1 || FUN_51BBC(list2[j]) == 1)
+                            || FUN_51DB8(list2[j]) == 1 || Unit_Can_Swim(list2[j]) == 1
+                            || Unit_Has_Wind_Walking(list2[j]) == 1 || Unit_Is_Flying(list2[j]) == 1)
                             cnt--;
                     }
                     if (cnt - 1 <= sum && cnt <= 9)
@@ -564,8 +564,8 @@ void far FUN_723F5(char (far *map)[60], int unused, int size, int plane, int pla
                         cnt = n2;
                         for (j = 0; j < n2; j++) {
                             if (unit_list[list2[j]].unit_type <= 0x22 || FUN_51E11(list2[j]) == 1
-                                || FUN_51DB8(list2[j]) == 1 || FUN_51D4D(list2[j]) == 1
-                                || FUN_51C3C(list2[j]) == 1 || FUN_51BBC(list2[j]) == 1)
+                                || FUN_51DB8(list2[j]) == 1 || Unit_Can_Swim(list2[j]) == 1
+                                || Unit_Has_Wind_Walking(list2[j]) == 1 || Unit_Is_Flying(list2[j]) == 1)
                                 cnt--;
                         }
                         if (cnt - 1 <= sum && cnt <= 9)
@@ -614,9 +614,9 @@ int far FUN_72A63(int count, int *units, int *out)
 
     k = 0;
     for (i = 0; i < count; i++) {
-        if (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)
+        if (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)
             return 0;
-        if (FUN_51BBC(units[i]) == 1 || FUN_51C9B(units[i]) == 1
+        if (Unit_Is_Flying(units[i]) == 1 || Unit_Can_Cross_Water(units[i]) == 1
             || FUN_51E11(units[i]) == 1 || FUN_51DB8(units[i]) == 1)
             ;
         else {

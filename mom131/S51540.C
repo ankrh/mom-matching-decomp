@@ -1,16 +1,16 @@
 /*
  * FUN_51540: collects the units of the cur_group_units entries with f_02 == 1 (all of them if none is set) and passes them to FUN_515F8 to fill p1.
  * FUN_515F8: determines movement capabilities shared or supplied by a group of units.
- * FUN_51BBC: returns 1 if unit's type has unit_types flag 8 in f_18, or the unit has f_18 bits 0x30000 or f_17 flag 8, else 0.
- * FUN_51C3C: returns whether the unit has f_18 flag 0x10000 or its type has f_1E flag 0x1000.
- * FUN_51C9B: returns whether the unit's type has f_18 flag 2 or 4, or the unit has f_18 flag 0x100.
- * FUN_51D11: returns whether the unit's type has flag 2 in f_18.
- * FUN_51D4D: returns whether the unit's type has f_18 flag 4 or the unit has f_18 flag 0x100.
- * FUN_51DAF: returns 0.
+ * Unit_Is_Flying: whether the unit flies, by its type, Flight, Wind Walking or Chaos Channels wings.
+ * Unit_Has_Wind_Walking: whether the unit has Wind Walking, by enchantment or its type's ability.
+ * Unit_Can_Cross_Water: whether the unit can cross water: its type sails or swims, or it has Water Walking.
+ * Unit_Is_Sailing: whether the unit's type sails.
+ * Unit_Can_Swim: whether the unit swims, by its type or Water Walking.
+ * Items_Give_Wind_Walking: always 0; Wind Walking from a hero's items, which none gives.
  * FUN_51DB8: returns whether an active unit's computed f_2C has flag 0x100 set.
  * FUN_51E11: returns whether an active unit's computed f_2C has any flag in 0x30000 set.
  * FUN_51E69: returns whether the unit's computed or stored flags have 0x8000 set, or its type has f_1E flag 0x40.
- * FUN_51F04: returns whether the unit's f_18 has flag 0x2000 set.
+ * Unit_Has_Endurance: whether the unit has Endurance.
  * FUN_51F32: returns whether an active unit's computed f_2C has flag 0x10000000 set.
  * FUN_51F8A: returns whether the unit's type, stored flags or computed flags have the corresponding 0x800 or 0x20 flag set.
  */
@@ -110,38 +110,41 @@ void far FUN_515F8(int * p1, int * p2, int p3)
     if (count == p3) { p1[1] = 1; p1[2] = 1; }
 }
 
-int far FUN_51BBC(int unit)
+/* 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking
+   (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0. */
+int far Unit_Is_Flying(int unit)
 {
     int type;
-    int r;
+    int result;
 
-    r = 0;
+    result = 0;
     type = unit_list[unit].unit_type;
-    if (((char)unit_types[type].movement_flags & 8) == 8) r = 1;
-    if ((unit_list[unit].enchantments & 0x30000L) != 0 || ((char)unit_list[unit].mutations & 8) == 8) r = 1;
-    return r;
+    if (((char)unit_types[type].movement_flags & 8) == 8) result = 1;
+    if ((unit_list[unit].enchantments & 0x30000L) != 0 || ((char)unit_list[unit].mutations & 8) == 8) result = 1;
+    return result;
 }
 
-int far FUN_51C3C(int p1)
+/* 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0. */
+int far Unit_Has_Wind_Walking(int unit_idx)
 {
     int type;
     register int unit;
     register int result;
 
-    unit = p1;
+    unit = unit_idx;  /* copied, not a register parameter: that puts the registers the other way round */
     result = 0;
     type = unit_list[unit].unit_type;
     if ((unit_list[unit].enchantments & 0x10000L) || (unit_types[type].abilities & 0x1000)) result = 1;
     return result;
 }
 
-int far FUN_51C9B(int p1)
+/* 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has
+   Water Walking (enchantment 0x100); else 0. */
+int far Unit_Can_Cross_Water(register int unit)
 {
     int type;
-    register int unit;
     register int result;
 
-    unit = p1;
     result = 0;
     type = unit_list[unit].unit_type;
     if (unit_types[type].movement_flags & 2) result = 1;
@@ -150,24 +153,25 @@ int far FUN_51C9B(int p1)
     return result;
 }
 
-int far FUN_51D11(int p1)
+/* 1 if the unit's type sails (movement flag 2), as ships do; else 0. */
+int far Unit_Is_Sailing(int unit)
 {
     int type;
     register int result;
 
     result = 0;
-    type = unit_list[p1].unit_type;
+    type = unit_list[unit].unit_type;
     if (unit_types[type].movement_flags & 2) result = 1;
     return result;
 }
 
-int far FUN_51D4D(int p1)
+/* 1 if the unit swims: its type swims (movement flag 4) or it has Water Walking
+   (enchantment 0x100); else 0. */
+int far Unit_Can_Swim(register int unit)
 {
     int type;
-    register int unit;
     register int result;
 
-    unit = p1;
     result = 0;
     type = unit_list[unit].unit_type;
     if (unit_types[type].movement_flags & 4) result = 1;
@@ -175,7 +179,9 @@ int far FUN_51D4D(int p1)
     return result;
 }
 
-int far FUN_51DAF(void)
+/* Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as FUN_51DB8 is with Unit_Can_Cross_Water and
+   FUN_51E11 with Unit_Is_Flying; no item power gives Wind Walking. */
+int far Items_Give_Wind_Walking(int unit)
 {
     return 0;
 }
@@ -220,9 +226,10 @@ int far FUN_51E69(int p1)
     return 0;
 }
 
-int far FUN_51F04(int p1)
+/* 1 if the unit has Endurance (enchantment 0x2000); else 0. */
+int far Unit_Has_Endurance(int unit)
 {
-    if (unit_list[p1].enchantments & 0x2000L) return 1;
+    if (unit_list[unit].enchantments & 0x2000L) return 1;
     return 0;
 }
 

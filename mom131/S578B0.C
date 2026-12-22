@@ -536,23 +536,23 @@ int far FUN_58E29(int slot, int item)
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
                   &count, units);
         self = 0;
-        if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+        if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
             self = 1;
         any = 0;
         for (i = 0; i < count; i++)
             if (units[i] != unit)
-                if (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)
+                if (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)
                     any = 1;
         if (any == 0 && self == 0) {
             flags = item_list[item].powers;
             ok = 1;
             if (flags & 0x20000L)
-                if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
                     ok = 0;
             if (flags & 0x100)
-                if (FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                if (Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
                     ok = 0;
-            if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1)
+            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
                 ok = 0;
         }
     }

@@ -7,8 +7,8 @@
  * FUN_6A5E2: looks up an x/y position pair for entry n of a layout of the given kind (1-8) and stores it through px and py.
  * FUN_6A7C0: asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it and kills those units; returns 1 if the unit's f_03 is -1.
  * FUN_6AB74: toggles the specified bits in a unit_list record's f_18.
- * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the FUN_51C3C/FUN_51DAF tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the FUN_51C9B/51DB8/51BBC/51E11 tests.
- * FUN_6AEA4: if a unit passes the FUN_51C3C/FUN_51DAF tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of FUN_51BBC/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
+ * FUN_6ABAE: checks a unit's stack for units whose type has f_14 > 0 and the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls FUN_45A73 on the unit or on stack members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
+ * FUN_6AEA4: if a unit passes the Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, FUN_ED6A5 and has type f_14 of 0 or less, and no other unit in its (never-filled) local list passes those tests, lists into out the list members that fail all of Unit_Is_Flying/51E11/51C9B/51DB8 and stores the count; returns 0 for a unit with no owner.
  */
 #include "MOM.H"
 void far FUN_6A210(int type, struct Battle_Unit far *p)
@@ -218,23 +218,23 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
         }
         if (ok == 1) {
             self = 0;
-            if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+            if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
                 self = 1;
             other = 0;
             for (i = 0; i < count; i++) {
                 if (list[i] != unit) {
-                    if (FUN_51C3C(list[i]) == 1 || FUN_51DAF(list[i]) == 1)
+                    if (Unit_Has_Wind_Walking(list[i]) == 1 || Items_Give_Wind_Walking(list[i]) == 1)
                         other = 1;
                 }
             }
             if (other == 0) {
                 warn = 1;
                 if (flag & 0x20000L) {
-                    if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
+                    if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || self == 1)
                         warn = 0;
                 }
                 if (flag & 0x100L) {
-                    if (FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
+                    if (Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1 || self == 1)
                         warn = 0;
                 }
                 if (flag & 0x10000L)
@@ -255,7 +255,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
                 FUN_45A73(unit);
             } else {
                 for (i = 0; i < count; i++) {
-                    if (FUN_51BBC(list[i]) != 1 && FUN_51E11(list[i]) != 1 && FUN_51C9B(list[i]) != 1 && FUN_51DB8(list[i]) != 1)
+                    if (Unit_Is_Flying(list[i]) != 1 && FUN_51E11(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && FUN_51DB8(list[i]) != 1)
                         FUN_45A73(list[i]);
                 }
             }
@@ -301,20 +301,20 @@ void far FUN_6ABAE(int unit)
     }
     if (ok == 1) {
         self = 0;
-        if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) self = 1;
+        if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) self = 1;
         others = 0;
         for (i = 0; i < count; i++) {
-            if (units[i] != unit && (FUN_51C3C(units[i]) == 1 || FUN_51DAF(units[i]) == 1)) others = 1;
+            if (units[i] != unit && (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)) others = 1;
         }
         if (others == 0 && self == 0) {
             doit = 1;
-            if (FUN_51C9B(unit) == 1 || FUN_51DB8(unit) == 1 || FUN_51BBC(unit) == 1 || FUN_51E11(unit) == 1) doit = 0;
+            if (Unit_Can_Cross_Water(unit) == 1 || FUN_51DB8(unit) == 1 || Unit_Is_Flying(unit) == 1 || FUN_51E11(unit) == 1) doit = 0;
         }
         if (total > 0) {
             n = 0;
             for (i = 0; i < count; i++) {
                 if (unit_list[units[i]].unit_type <= 0x22 || unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) continue;
-                if (n > total && (FUN_51C9B(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || FUN_51BBC(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
+                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || FUN_51DB8(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || FUN_51E11(units[i]) == 1)) FUN_45A73(units[i]);
                 n++;
             }
         }
@@ -338,18 +338,18 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
     if (unit_list[unit].owner == -1)
         return 0;
     doit = 0;
-    if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1) {
+    if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) {
         ok = FUN_ED6A5(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
             ok = 0;
         if (ok == 1) {
             self = 0;
-            if (FUN_51C3C(unit) == 1 || FUN_51DAF(unit) == 1)
+            if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
                 self = 1;
             other = 0;
             for (i = 0; i < count; i++) {
                 if (list[i] != unit) {
-                    if (FUN_51C3C(list[i]) == 1 || FUN_51DAF(list[i]) == 1)
+                    if (Unit_Has_Wind_Walking(list[i]) == 1 || Items_Give_Wind_Walking(list[i]) == 1)
                         other = 1;
                 }
             }
@@ -359,7 +359,7 @@ int far FUN_6AEA4(int unit, int *count_out, int *out)
     }
     if (doit == 1) {
         for (i = 0; i < count; i++) {
-            if (FUN_51BBC(list[i]) != 1 && FUN_51E11(list[i]) != 1 && FUN_51C9B(list[i]) != 1 && FUN_51DB8(list[i]) != 1) {
+            if (Unit_Is_Flying(list[i]) != 1 && FUN_51E11(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && FUN_51DB8(list[i]) != 1) {
                 out[n] = list[i];
                 n++;
             }

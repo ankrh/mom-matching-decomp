@@ -114,9 +114,9 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                                 if (unit_list[units[j]].unit_type <= 0x22 ||
                                     FUN_51E11(units[j]) == 1 ||
                                     FUN_51DB8(units[j]) == 1 ||
-                                    FUN_51D4D(units[j]) == 1 ||
-                                    FUN_51C3C(units[j]) == 1 ||
-                                    FUN_51BBC(units[j]) == 1)
+                                    Unit_Can_Swim(units[j]) == 1 ||
+                                    Unit_Has_Wind_Walking(units[j]) == 1 ||
+                                    Unit_Is_Flying(units[j]) == 1)
                                     r24--;
                             }
                             r26 = p12;
@@ -124,9 +124,9 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
                                 if (unit_list[p11[j]].unit_type <= 0x22 ||
                                     FUN_51E11(p11[j]) == 1 ||
                                     FUN_51DB8(p11[j]) == 1 ||
-                                    FUN_51D4D(p11[j]) == 1 ||
-                                    FUN_51C3C(p11[j]) == 1 ||
-                                    FUN_51BBC(p11[j]) == 1)
+                                    Unit_Can_Swim(p11[j]) == 1 ||
+                                    Unit_Has_Wind_Walking(p11[j]) == 1 ||
+                                    Unit_Is_Flying(p11[j]) == 1)
                                     r26--;
                             }
                             if (r24 + r26 - 1 <= r22) {
@@ -203,7 +203,7 @@ int far FUN_73FE8(int * p1, int p2)
             result = unit_list[unit].moves;
             break;
         }
-        if (FUN_51C3C(unit) == 1) {
+        if (Unit_Has_Wind_Walking(unit) == 1) {
             result = unit_list[unit].moves;
             break;
         }

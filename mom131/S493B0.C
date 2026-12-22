@@ -442,7 +442,7 @@ int far FUN_4A278(void)
                 best = unit_list[unit].moves;
                 break;
             }
-            if (FUN_51C3C(unit) == 1) {
+            if (Unit_Has_Wind_Walking(unit) == 1) {
                 found = 1;
                 selected = unit;
                 best = unit_list[unit].moves;
@@ -469,7 +469,7 @@ int far FUN_4A356(void)
             best = unit_list[unit].moves;
             break;
         }
-        if (FUN_51C3C(unit) == 1) {
+        if (Unit_Has_Wind_Walking(unit) == 1) {
             found = 1;
             best = unit_list[unit].moves;
             selected = unit;
@@ -478,7 +478,7 @@ int far FUN_4A356(void)
     if (found == 1 && unit_list[selected].moves > 0) {
         for (i = 0; i < num_cur_group_units; i++) {
             unit = cur_group_units[i].unit;
-            if (unit_list[unit].moves < 1 && FUN_51C3C(unit) != 1) {
+            if (unit_list[unit].moves < 1 && Unit_Has_Wind_Walking(unit) != 1) {
                 unit_list[unit].moves = 1;
                 unit_list[unit].finished = 0;
             }

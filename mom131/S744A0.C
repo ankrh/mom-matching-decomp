@@ -197,7 +197,7 @@ int far FUN_74727(int player_idx)
                 for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                         unit = battle_units[i].unit_idx;
-                        if (FUN_51C3C(unit) == 1)
+                        if (Unit_Has_Wind_Walking(unit) == 1)
                             found = 1;
                     }
                 }
@@ -206,7 +206,7 @@ int far FUN_74727(int player_idx)
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                             unit = battle_units[i].unit_idx;
-                            if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1 || FUN_51E11(unit) == 1
+                            if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || FUN_51E11(unit) == 1
                                 || FUN_51DB8(unit) == 1)
                                 battle_units[i].status = 0;
                             else
@@ -219,7 +219,7 @@ int far FUN_74727(int player_idx)
                 for (i = 0; i < num_battle_units; i++) {
                     if (battle_units[i].status == 0 && battle_units[i].owner == other) {
                         unit = battle_units[i].unit_idx;
-                        if (FUN_51C3C(unit) == 1)
+                        if (Unit_Has_Wind_Walking(unit) == 1)
                             found = 1;
                     }
                 }
@@ -231,9 +231,9 @@ int far FUN_74727(int player_idx)
                             if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22
                                 || FUN_51E11(battle_units[i].unit_idx) == 1
                                 || FUN_51DB8(battle_units[i].unit_idx) == 1
-                                || FUN_51D4D(battle_units[i].unit_idx) == 1
-                                || FUN_51C3C(battle_units[i].unit_idx) == 1
-                                || FUN_51BBC(battle_units[i].unit_idx) == 1)
+                                || Unit_Can_Swim(battle_units[i].unit_idx) == 1
+                                || Unit_Has_Wind_Walking(battle_units[i].unit_idx) == 1
+                                || Unit_Is_Flying(battle_units[i].unit_idx) == 1)
                                 continue;
                             x++;
                             if (x > total)
@@ -346,7 +346,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
         for (i = 0; i < num_battle_units && found == 0; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
-                if (unit != -1 && FUN_51C3C(unit) == 1) {
+                if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
                     placed = 1;
                     found = 1;
                 }
@@ -356,7 +356,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             found = 0;
             for (i = 0; i < count && found == 0; i++) {
                 unit = units[i];
-                if (unit != -1 && FUN_51C3C(unit) == 1) {
+                if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
                     placed = 1;
                     found = 1;
                 }
@@ -376,7 +376,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
-                    if (FUN_51BBC(unit) == 1 || FUN_51C9B(unit) == 1 || FUN_51E11(unit) == 1
+                    if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || FUN_51E11(unit) == 1
                         || FUN_51DB8(unit) == 1) {
                         if (FUN_7555E(a, b, c, unit, count) == 1) {
                             count++;
@@ -398,7 +398,7 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
-                if (FUN_51D11(unit) == 1)
+                if (Unit_Is_Sailing(unit) == 1)
                     return 0;
             }
         }

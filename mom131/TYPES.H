@@ -164,7 +164,7 @@ struct Ai_Group {
     char x, y, plane;
     unsigned char flags;
     int strength;         /* sum of its units' ratings (FUN_98918); -1 once given orders */
-    char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes FUN_51C3C */
+    char transport_room;  /* transport capacity left after its units that cannot cross water; 8 if one passes Unit_Has_Wind_Walking */
     char num_units;
     char landmass;        /* square_landmass land region of its square */
     char group_order;     /* an Overland_Unit order: 2 build road, 3 go to, 11 AI wait */

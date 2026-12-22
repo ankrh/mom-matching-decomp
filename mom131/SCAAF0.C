@@ -322,9 +322,9 @@ void far FUN_CB7C7(int p)
     ai_num_enemy_groups = 0;
     for (unit = 0; unit < unit_count; unit++) {
         value = FUN_98918(unit);
-        a0c = FUN_51BBC(unit);
-        a0e = FUN_51C3C(unit);
-        a14 = FUN_51C9B(unit);
+        a0c = Unit_Is_Flying(unit);
+        a0e = Unit_Has_Wind_Walking(unit);
+        a14 = Unit_Can_Cross_Water(unit);
         if (unit_list[unit].unit_type < 40) a10 = 1; else a10 = 0;
         if (unit_types[unit_list[unit].unit_type].abilities & 0x400) a12 = 1; else a12 = 0;
         if (unit_list[unit].owner == p) {

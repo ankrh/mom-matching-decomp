@@ -7,7 +7,7 @@
    FUN_EE3D2: if FUN_785E8 permits, clears f_0B and switches the plane of units at ai_own_groups[n]'s x, y, plane, then sets ai_own_groups[n].f_04 to -1.
    FUN_EE4C8: if FUN_F0909 allows it, gives units with type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b, while counts c1 and c2 last (else f_0B 1), then sets ai_own_groups[n].f_04 to -1.
    FUN_EE6C5: if FUN_F0909 allows it, gives units at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from a, b while counts c1 and c2 last (else f_0B 1), then sets ai_own_groups[n].f_04 to -1.
-   FUN_EE7ED: if FUN_F0909 allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or FUN_51BBC or FUN_51C9B succeeds (else f_0B to 1), then sets ai_own_groups[n].f_04 to -1.
+   FUN_EE7ED: if FUN_F0909 allows it, sets matching units' f_0B to 3 and f_09/f_0A to a, b when the record has flag 0x10 or Unit_Is_Flying or Unit_Can_Cross_Water succeeds (else f_0B to 1), then sets ai_own_groups[n].f_04 to -1.
    FUN_EE92F: if FUN_F0909 allows it, gives every unit with type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from p2, p3, and likewise up to FUN_F04BA(n) / 3 units whose type has f_14 zero, then sets ai_own_groups[n].f_04 to -1.
    FUN_EEAD2: if FUN_F0909 allows it, gives up to count units at ai_own_groups[n]'s x, y, plane whose type lacks flags 0x20 and 0x400 and has f_16 and f_14 zero f_0B 3 and f_09/f_0A from p2, p3, then sets ai_own_groups[n].f_04 to -1.
    FUN_EEC69: returns 0 if the first unit at (x, y) on ai_own_groups[n]'s plane is owned by another player (not 5) whom player p has f_4B0 set for or f_158 1 or 2, or if FUN_F0909 refuses; else gives every unit without type flag 0x20 at ai_own_groups[n]'s x, y, plane f_0B 3 and f_09/f_0A from x, y, then sets ai_own_groups[n].f_04 to -1.
@@ -221,7 +221,7 @@ int far FUN_EE7ED(register int n, int a, int b)
     if (FUN_F0909(n, x, y, p) == 0) return 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == p) {
-            if ((ai_own_groups[n].flags & 0x10) || FUN_51BBC(i) || FUN_51C9B(i)) {
+            if ((ai_own_groups[n].flags & 0x10) || Unit_Is_Flying(i) || Unit_Can_Cross_Water(i)) {
                 unit_list[i].order = 3;
                 unit_list[i].dest_x = a;
                 unit_list[i].dest_y = b;
