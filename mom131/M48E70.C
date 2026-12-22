@@ -25,7 +25,7 @@ void far FUN_M48E70(void)
     esc_field = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
     esc_hotkey = Add_Hotkey("\x1b");
     for (scene = 0; scene < 13; scene++) {
-        FUN_15BC0("INTRO.LBX", scene);
+        Open_EMM_Animation("INTRO.LBX", scene);
         skip = 0;
         if (scene == 0 || scene > 3) {
             Fade_Out_2_Steps();
@@ -40,7 +40,7 @@ void far FUN_M48E70(void)
             if (key == esc_field || key == esc_hotkey) skip = 1;
             Set_Draw_To_Back_Page();
             if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-            FUN_15C35();
+            Draw_EMM_Animation();
             if (scene == 2 && frame > 6) {
                 Set_Font_Colors(0, colors);
                 Draw_String_Centered(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");

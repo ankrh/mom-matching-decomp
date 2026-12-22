@@ -234,7 +234,7 @@ int far FUN_A6E16(int player)
     pic = FUN_08283("soundfx", 0x6A, screen_space);
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
-        FUN_15BC0("specfx", 0x2D);
+        Open_EMM_Animation("specfx", 0x2D);
         FUN_B1D29(10);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
@@ -245,7 +245,7 @@ int far FUN_A6E16(int player)
             VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
             Reset_Map_Draw();
             FUN_44927();
-            FUN_15C35();
+            Draw_EMM_Animation();
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
@@ -823,14 +823,14 @@ int far FUN_A8690(int player)
             Wait_Ticks_After_Mark(3);
             FUN_B1D29(0x37);
             Build_Remap_Table_Range(1, 4);
-            FUN_15BC0("specfx", 0x2E);
+            Open_EMM_Animation("specfx", 0x2E);
             for (i = 0; i < 22; i++) {
                 Mark_Time();
                 Set_Draw_To_Back_Page();
                 VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
                 Reset_Map_Draw();
                 FUN_44927();
-                FUN_15C35();
+                Draw_EMM_Animation();
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }

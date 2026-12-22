@@ -643,7 +643,7 @@ void far FUN_92548(int dir, int mode, int p)
     pos[0] = pos[3] = 0x55;
     pos[1] = pos[2] = 0x37;
     Disable_Redraw_Routine();
-    FUN_15BC0("book", 0);
+    Open_EMM_Animation("book", 0);
     if (mode == 0)
         FUN_4A5D0();
     Mark_Space(screen_space);
@@ -689,7 +689,7 @@ void far FUN_92548(int dir, int mode, int p)
             Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[n].title);
         if (dir == 0)
             Set_EMM_Animation_Frame(3 - k);
-        FUN_15C35();
+        Draw_EMM_Animation();
         if (k < 2) {
             if (dir == 1)
                 n = cur_spell_book_page + 1;

@@ -197,7 +197,7 @@ int far FUN_6E3DC(int winner, int loser)
     conquest_conqueror_picture = FUN_08283("CONQUEST", wizard_records[loser].portrait, screen_space);
     conquest_front_picture = FUN_08283("CONQUEST", 0xE, screen_space);
     conquest_back_picture = FUN_08283("CONQUEST", 0xF, screen_space);
-    FUN_15BC0("CONQUEST", 0x11);
+    Open_EMM_Animation("CONQUEST", 0x11);
     if (background_music == 1) {
         i = 0x6D;
         if (winner == human_player) {
@@ -339,10 +339,10 @@ void far Draw_Conqueror_Approaching(void)
  * (all rivals gone) then Run_Game_Program("MAGIC.EXE", "JENNY", "", ""). FUN_6EE2F(player): plays the
  * victory scene: reloads city_list, draws the WIN background and the portrait picked by player's
  * wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls
- * FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a
+ * Open_EMM_Animation("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a
  * key or scene_frame passes 90, then restores the screen. FUN_6F208(player): plays the defeat
  * scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space
- * buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC
+ * buffer into defeat_scaled_picture, Open_EMM_Animation("LOSE", 0) and (if background_music is 1) MUSIC
  * 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
  * non-human player with Calculate_Wizard_Skill + Hero_Caster_Skill_Bonus below 40 or f_25C below 1 returns 99;
@@ -445,7 +445,7 @@ int far Draw_Conquest_Effect(int forward)
 }
 
 /*
- * Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35,
+ * Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls Draw_EMM_Animation,
  * and draws conquest_conqueror_picture and conquest_front_picture.
  */
 int far FUN_6ED16(void)
@@ -454,7 +454,7 @@ int far FUN_6ED16(void)
         return 0;
     }
     Draw_Picture(0x45, 0x4B, conquest_lab_picture);
-    FUN_15C35();
+    Draw_EMM_Animation();
     Draw_Clipped_Picture(0xD0, 0x3C, conquest_conqueror_picture);
     Draw_Clipped_Picture(0x64, 0x78, conquest_front_picture);
 }
@@ -555,7 +555,7 @@ void far FUN_6EE2F(int player)
     Save_Back_Page_To_Page_3();
     ending_wizard_picture = FUN_08266("WIN", wizard_records[player].portrait + 3, screen_space);
     win_overlay_picture = FUN_08266("WIN", 1, world_data_space);
-    FUN_15BC0("WIN", 2);
+    Open_EMM_Animation("WIN", 2);
     if (background_music == 1) {
         pic = 0x6D;
         h = FUN_08266("MUSIC", pic, music_buf);
@@ -618,7 +618,7 @@ void far FUN_6F0F9(void)
         Draw_Picture(0x5D, 2, ending_wizard_picture);
     }
     Draw_Picture(0, 0, win_overlay_picture);
-    FUN_15C35();
+    Draw_EMM_Animation();
     Set_Font_Style_Outline_Heavy(5, 5, 0, 0);
     Set_Text_Shadow_Color(0);
     if (scene_frame < 15) {
@@ -654,7 +654,7 @@ void far FUN_6F208(int player)
     defeat_frame_idx = 0;
     ending_wizard_picture = FUN_08266("LOSE", wizard_records[player].portrait + 1, screen_space);
     defeat_scaled_picture = Allocate_Next_Space_Block(screen_space, 0x190);
-    FUN_15BC0("LOSE", 0);
+    Open_EMM_Animation("LOSE", 0);
     if (background_music == 1) {
         h = FUN_08266("MUSIC", 0x6E, music_buf);
         Play_Music_Or_Sound(h);
@@ -708,7 +708,7 @@ void far FUN_6F3F4(void)
     int y;
 
     Set_Draw_To_Back_Page();
-    FUN_15C35();
+    Draw_EMM_Animation();
     if (defeat_frame_idx < 27) {
         x = defeat_frames[defeat_frame_idx].x;
         y = defeat_frames[defeat_frame_idx].y;

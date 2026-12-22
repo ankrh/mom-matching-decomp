@@ -135,7 +135,7 @@ void far FUN_B8F98(void)
 }
 
 /*
- * Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35
+ * Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs Draw_EMM_Animation
  * Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2)
  * and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
  */
@@ -149,7 +149,7 @@ void far FUN_B90A3(void)
     Set_EMM_Animation_Frame(0);
     Set_Draw_To_Back_Page();
     for (i = 0; i < n; i++)
-        FUN_15C35();
+        Draw_EMM_Animation();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
     ((int (far *)(int, int, char *, int))Draw_String_Centered)(0xA0, 0xA0, message_buffer, 2);
@@ -170,7 +170,7 @@ void far FUN_B9123(int p1)
     strcpy(message_buffer, wizard_records[p1].name);
     strcat(message_buffer, " has started casting the");
     spell_music = FUN_08266("music", 0xC, music_buf);
-    FUN_15BC0("spellscr", 0x43);
+    Open_EMM_Animation("spellscr", 0x43);
     g_CA2C = 0x43;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
@@ -190,11 +190,11 @@ void far FUN_B9123(int p1)
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
         if (combat_x == 0x11)
-            FUN_15BC0("spellscr", 0x44);
+            Open_EMM_Animation("spellscr", 0x44);
         else if (combat_x == 0x21)
-            FUN_15BC0("spellscr", 0x45);
+            Open_EMM_Animation("spellscr", 0x45);
         else if (combat_x == 0x31)
-            FUN_15BC0("spellscr", 0x46);
+            Open_EMM_Animation("spellscr", 0x46);
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B90A3();
@@ -245,7 +245,7 @@ void far FUN_B93AB(void)
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(0x45, 0x4B, casting_wizard_picture);
         if ((num_players - 1) * 60 + 6 > animation_frame) {
-            FUN_15C35();
+            Draw_EMM_Animation();
             if ((animation_frame - 6) % 60 < 9)
                 Draw_Picture(0x5F, 0x37, mastery_transition_animation);
         }
@@ -299,7 +299,7 @@ void far FUN_B94AC(int p1)
         if ((animation_frame - 6) % 0x3C == 0) {
             while (wizard_records[++i].casting_spell == 0xD6)
                 ;
-            FUN_15BC0("splmastr", wizard_records[i].portrait);
+            Open_EMM_Animation("splmastr", wizard_records[i].portrait);
             Reset_Picture_Frame(mastery_transition_animation);
         }
         if (end - 6 == animation_frame) {

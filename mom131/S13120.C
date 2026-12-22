@@ -12,7 +12,7 @@
  * byte after it.
  *
  * Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a
- * picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and
+ * picture's page into the EMS page frame (segment emm_page_frame). Draw_EMM_Animation and Load_EMM_Animation_Data reach DOS and
  * EMS through other routines' calls. The rest are the game's own logic on pictures in memory;
  * their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
  *
@@ -1544,117 +1544,106 @@ void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_pe
 }
 
 /*
- * FUN_15BC0: game logic. Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6],
- * near) in emm_animation_lbx_name and the entry p2 ([bp+8]) in emm_animation_entry, loads the entry's first 3FACh bytes into
- * EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header
- * at segment emm_animation_seg (EMM_Read), and points that header at the data: handle vga_file_handle at 0Ah,
- * offset 0 at 0Ch. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Open_EMM_Animation: opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its
+ * header and frame table (its first 3FACh bytes) into EMS handle vga_file_handle from page 0, and
+ * copies its header to emm_animation_seg, pointed at that EMS data.
  */
-void far FUN_15BC0(char * p1, int p2)
+void far Open_EMM_Animation(char *lbx_name, int entry)
 {
-    strcpy(emm_animation_lbx_name, p1);
-    emm_animation_entry = p2;
-    FUN_15DA3(0L, 0x3facL, 0);
+    strcpy(emm_animation_lbx_name, lbx_name);
+    emm_animation_entry = entry;
+    Load_EMM_Animation_Data(0L, 0x3facL, 0);
     EMM_Read(0, emm_animation_seg, 0L, 16, vga_file_handle);
-    Far_Poke_Word(emm_animation_seg, 10, vga_file_handle);
-    Far_Poke_Word(emm_animation_seg, 12, 0);
+    Far_Poke_Word(emm_animation_seg, 10, vga_file_handle);  /* emm_handle; its high byte clears emm_page */
+    Far_Poke_Word(emm_animation_seg, 12, 0);                /* emm_offset */
 }
 
 /*
- * FUN_15C35: game logic, through EMS and file routines. Draws the next frame of the animation
- * FUN_15BC0 opened and moves emm_animation_seg's frame (word 4) on, back to the loop frame after the last;
- * loads the frame's palette first if it carries one. Reads the frame's start and end offsets
- * from the frame table in EMS handle vga_file_handle (EMM_Read), loads the frame's bytes from the LBX
- * entry into EMS from page 1 (FUN_15DA3; error 16 through Quit_With_LBX_Error if over 64K), points the
- * frame's table entry at 4000h, the start of page 1, while Draw_EMM_Animation_Frame draws it at (0, 0), and
- * then restores the entry (EMM_Write). No arguments. Returns nothing. Changes AX, BX, CX, DX,
- * ES (C convention).
+ * Draw_EMM_Animation: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette
+ * first if it carries one, and moves the animation on a frame. Only that frame is read from the LBX
+ * file, into EMS page 1, with its frame table entry pointed there while it is drawn.
  */
-void far FUN_15C35(void)
+void far Draw_EMM_Animation(void)
 {
     register int frame;
-    register unsigned next;
-    long start;
-    long page;
-    long end;
-    long size;
+    register unsigned next_frame;
+    long frame_start;
+    long frame_in_page_1;  /* 4000h: the start of EMS page 1 */
+    long frame_end;
+    long frame_size;
 
     frame = Far_Peek_Word(emm_animation_seg, 4);
-    next = frame + 1;
-    if (Far_Peek_Word(emm_animation_seg, 6) <= next)
+    next_frame = frame + 1;
+    /* Words 4, 6, 8 and 0Eh of the header: next_frame, num_frames, loop_frame, palette_offset. */
+    if (Far_Peek_Word(emm_animation_seg, 6) <= next_frame)
         Far_Poke_Word(emm_animation_seg, 4, Far_Peek_Word(emm_animation_seg, 8));
     else
-        Far_Poke_Word(emm_animation_seg, 4, next);
+        Far_Poke_Word(emm_animation_seg, 4, next_frame);
     if (Far_Peek_Word(emm_animation_seg, 14))
         Load_Picture_Palette(emm_animation_seg, frame);
-    EMM_Read(&start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
-    EMM_Read(&end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
-    size = end - start;
-    if (size > 0x10000L)
+    /* The frame table, a dword offset per frame, follows the 12h-byte header. */
+    EMM_Read(&frame_start, 0, (long)(frame * 4 + 0x12), 4, vga_file_handle);
+    EMM_Read(&frame_end, 0, (long)(frame * 4 + 0x16), 4, vga_file_handle);
+    frame_size = frame_end - frame_start;
+    if (frame_size > 0x10000L)
         Quit_With_LBX_Error(emm_animation_lbx_name, 16, emm_animation_entry);
-    page = 0x4000L;
-    EMM_Write((int)&page, 0, frame * 4 + 0x12, 4, vga_file_handle);
-    FUN_15DA3(start, size, 1);
+    frame_in_page_1 = 0x4000L;
+    EMM_Write((int)&frame_in_page_1, 0, frame * 4 + 0x12, 4, vga_file_handle);
+    Load_EMM_Animation_Data(frame_start, frame_size, 1);
     Draw_EMM_Animation_Frame(0, 0, emm_animation_seg, frame);
-    EMM_Write((int)&start, 0, frame * 4 + 0x12, 4, vga_file_handle);
+    EMM_Write((int)&frame_start, 0, frame * 4 + 0x12, 4, vga_file_handle);
 }
 
 /*
- * FUN_15DA3: game logic, through EMS and file routines. Loads entry emm_animation_entry of the LBX file
- * emm_animation_lbx_name into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
- * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
- * ([bp+0Eh]) on, mapping each into the page frame (EMM_Get_Page_Frame, EMM_Map_Four_Pages) and reading the file
- * into it (Open_LBX_Entry opens, LBX_Seek seeks, LBX_Read_Segment reads). Reports
- * error 12 through Quit_With_LBX_Error if there is no EMS handle and error 2 if nothing is left after the
- * skip or the seek fails; those reports name the local name, which is never filled in, not
- * emm_animation_lbx_name. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Load_EMM_Animation_Data: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened
+ * into EMS handle vga_file_handle, 16K page by page from first_page.
+ * Its "no data" errors name lbx_name, which is never filled in (a bug of the original).
  */
-void far FUN_15DA3(long skip, long max_size, int first_page)
+void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)
 {
     register int page;
-    int pages;
-    int dst;
-    int chunk;
-    long left;
+    int num_pages;  /* counted but never used */
+    unsigned page_frame;
+    int read_size;
+    long bytes_left;
     long size;
     long offset;
-    char name[20];
-    register int fh;
+    char lbx_name[20];
+    register int lbx_handle;
 
     if (vga_file_handle == 0)
         Quit_With_LBX_Error(emm_animation_lbx_name, 12, 0);
-    fh = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
+    lbx_handle = Open_LBX_Entry(emm_animation_lbx_name, emm_animation_entry, &offset, &size, 0);
     offset += skip;
     size -= skip;
     if (size <= 0)
-        Quit_With_LBX_Error(name, 2, emm_animation_entry);
+        Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
     if (max_size < size)
         size = max_size;
-    if (LBX_Seek(offset, fh) == 0)
-        Quit_With_LBX_Error(name, 2, emm_animation_entry);
-    pages = size / 0x4000L;
+    if (LBX_Seek(offset, lbx_handle) == 0)
+        Quit_With_LBX_Error(lbx_name, 2, emm_animation_entry);
+    num_pages = size / 0x4000L;
     if (size % 0x4000L)
-        pages++;
-    dst = EMM_Get_Page_Frame();
+        num_pages++;
+    page_frame = EMM_Get_Page_Frame();
     page = first_page;
-    left = size;
-    chunk = 0x4000;
-    while (left >= 0x4000L) {
-        left -= 0x4000L;
+    bytes_left = size;
+    read_size = 0x4000;
+    while (bytes_left >= 0x4000L) {
+        bytes_left -= 0x4000L;
         EMM_Map_Four_Pages(vga_file_handle, page);
-        LBX_Read_Segment(dst, chunk, fh);
+        LBX_Read_Segment(page_frame, read_size, lbx_handle);
         page++;
     }
-    if (left > 0) {
-        chunk = left;
+    if (bytes_left > 0) {
+        read_size = bytes_left;
         EMM_Map_Four_Pages(vga_file_handle, page);
-        LBX_Read_Segment(dst, chunk, fh);
+        LBX_Read_Segment(page_frame, read_size, lbx_handle);
     }
 }
 
 /*
- * Get_EMM_Animation_Frame: returns the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of
+ * Get_EMM_Animation_Frame: returns the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of
  * its header at emm_animation_seg).
  */
 int far Get_EMM_Animation_Frame(void)
@@ -1663,7 +1652,7 @@ int far Get_EMM_Animation_Frame(void)
 }
 
 /*
- * Set_EMM_Animation_Frame: sets the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of its
+ * Set_EMM_Animation_Frame: sets the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its
  * header at emm_animation_seg).
  */
 void far Set_EMM_Animation_Frame(int frame)

@@ -26,7 +26,7 @@ void far FUN_932C0(register int mode)
     delays[2] = 0x3C;
     delays[3] = 0x5A;
     Disable_Redraw_Routine();
-    FUN_15BC0("book", 1);
+    Open_EMM_Animation("book", 1);
     Mark_Space(screen_space);
     color = Allocate_Next_Space_Block(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
@@ -54,7 +54,7 @@ void far FUN_932C0(register int mode)
             Draw_Picture(0x121, 9, realm_bar_segment_pictures[8]);
         if (mode == 0)
             Set_EMM_Animation_Frame(3 - i);
-        FUN_15C35();
+        Draw_EMM_Animation();
         if (i < 2) {
             if (mode >= 1) {
                 page = cur_spell_book_page + 1;

@@ -1,5 +1,5 @@
 ; Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: TASM segments).
-; Draws a frame of the EMM animation (FUN_15C35, S13120.C), a picture whose data is held in
+; Draws a frame of the EMM animation (Draw_EMM_Animation, S13120.C), a picture whose data is held in
 ; expanded memory, whole onto the planar (unchained 256-colour) screen page at segment draw_page_seg:
 ;   Draw_EMM_Animation_Frame  maps the frame into the EMS page frame and draws it column by column, one VGA
 ;              plane per column
@@ -62,7 +62,7 @@ draw_frame      EQU     <word ptr [bp+0Ch]>     ; frame to draw, from 0
 
 ; void far Draw_EMM_Animation_Frame(int x, int y, unsigned pic, int frame)
 ; Draws frame `frame` (from 0) of the EMM picture whose header is at segment pic, whole and unclipped,
-; with its top left at (x, y) on the page at draw_page_seg; FUN_15C35 draws the EMM animation with it.
+; with its top left at (x, y) on the page at draw_page_seg; Draw_EMM_Animation draws the EMM animation with it.
 ;
 ; The header at pic:0 gives the width and where the data starts in EMM; the data's own header
 ; gives the frame's offset and the remap flag (a picture with remap colours goes to Draw_EMM_Animation_Remap_Frame).

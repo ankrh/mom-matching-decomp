@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1509 of 2221 routines are named, 2082 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1512 of 2221 routines are named, 2082 described.
 
 ## Files
 
@@ -33,7 +33,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S124D0.C`](#s124d0c): 8 routines, 8 named
 - [`S12770.ASM`](#s12770asm): 12 routines, 12 named
 - [`S12A60.ASM`](#s12a60asm): 5 routines, 5 named
-- [`S13120.C`](#s13120c): 46 routines, 43 named
+- [`S13120.C`](#s13120c): 46 routines, 46 named
 - [`S16440.ASM`](#s16440asm): 2 routines, 2 named
 - [`S16970.ASM`](#s16970asm): 3 routines, 3 named
 - [`S16F90.ASM`](#s16f90asm): 19 routines, 19 named
@@ -416,7 +416,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
-  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08361`](#fun_08361), [`FUN_15BC0`](#fun_15bc0) and 19 more.
+  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_EMM_Block`](#allocate_first_emm_block), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_EMM_Block`](#allocate_next_emm_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08361`](#fun_08361) and 19 more.
 - <a id="far_poke_dword"></a>**`Far_Poke_Dword`**: Writes the doubleword far_value at far_seg:far_off: its low word first, then far_value_high.  
   `void far Far_Poke_Dword(unsigned far_seg, unsigned far_off, long far_value)`  
   WIZARDS.EXE 0x7A92, MAGIC.EXE 0x6F6E, ITEMMAKE.EXE 0xCF5A
@@ -528,14 +528,14 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="lbx_seek"></a>**`LBX_Seek`**: Moves a file's read position to a byte offset from its start: an LBX file's header or one of its entries.  
   `int far LBX_Seek(long position, int handle)`  
   WIZARDS.EXE 0x816A, MAGIC.EXE 0x7646, ITEMMAKE.EXE 0xD5DC  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_15DA3`](#fun_15da3), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_size"></a>**`LBX_Size`**: Gives a file's length by moving its position to the end; the position stays there.  
   `long far LBX_Size(int handle)`  
   WIZARDS.EXE 0x8193, MAGIC.EXE 0x766F, ITEMMAKE.EXE 0xD605
 - <a id="lbx_read_segment"></a>**`LBX_Read_Segment`**: Reads bytes from a file's current position to the start of a segment: an LBX entry into the memory allocated for it, up to 8000h bytes at a time, or a file's header into lbx_header_seg.  
   `int far LBX_Read_Segment(unsigned segment, unsigned count, int handle)`  
   WIZARDS.EXE 0x81BC, MAGIC.EXE 0x7698, ITEMMAKE.EXE 0xD62E  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_15DA3`](#fun_15da3), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="lbx_read_buffer"></a>**`LBX_Read_Buffer`**: Reads bytes from a file's current position into a buffer in the data segment: an LBX entry's record count and record size, or a run of its records.  
   `int far LBX_Read_Buffer(void *buffer, unsigned count, int handle)`  
   WIZARDS.EXE 0x81E9, MAGIC.EXE 0x76C5, ITEMMAKE.EXE 0xD65B  
@@ -606,7 +606,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`FUN_15DA3`](#fun_15da3), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header).
+  Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header).
 - <a id="set_lbx_fallback_path"></a>**`Set_LBX_Fallback_Path`**: Sets the path that the LBX loaders put before NAME.LBX when it does not open from the current directory.  
   `void far Set_LBX_Fallback_Path(char *path)`  
   WIZARDS.EXE 0x9187, MAGIC.EXE 0x8663
@@ -614,7 +614,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)`  
   WIZARDS.EXE 0x919A, MAGIC.EXE 0x8676, ITEMMAKE.EXE 0xE4C3; also in `I0D6B0.C`  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_15C35`](#fun_15c35), [`FUN_15DA3`](#fun_15da3), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`FUN_08361`](#fun_08361), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Open_LBX_Entry`](#open_lbx_entry), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="normalize_lbx_name"></a>**`Normalize_LBX_Name`**: Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60, 'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0).  
   `void far Normalize_LBX_Name(char *name)`  
   WIZARDS.EXE 0x9359, MAGIC.EXE 0x8835, ITEMMAKE.EXE 0xE683; also in `I0D6B0.C`  
@@ -684,19 +684,19 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_read"></a>**`EMM_Read`**: Copies bytes out of an EMS handle into conventional memory: LBX headers and entries cached in EMM, and the screen saved there.  
   `void far EMM_Read(unsigned dst_off, unsigned dst_seg, long position, unsigned count, int handle)`  
   WIZARDS.EXE 0x95DC, MAGIC.EXE 0x8AB8, ITEMMAKE.EXE 0xE906  
-  Called by [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag), [`Load_Buffer_From_VGA_File`](#load_buffer_from_vga_file), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Load_Segment_From_VGA_File`](#load_segment_from_vga_file), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag), [`Load_Buffer_From_VGA_File`](#load_buffer_from_vga_file), [`Load_EMM_LBX_Entry`](#load_emm_lbx_entry), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Load_Segment_From_VGA_File`](#load_segment_from_vga_file), [`Open_EMM_Animation`](#open_emm_animation), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Zoom_To_Back_Page`](#zoom_to_back_page).
 - <a id="emm_write"></a>**`EMM_Write`**: Copies bytes from conventional memory into an EMS handle: the reverse of EMM_Read, used to save the screen and cached data in EMM.  
   `void far EMM_Write(unsigned src_off, unsigned src_seg, long position, unsigned count, int handle)`  
   WIZARDS.EXE 0x965B, MAGIC.EXE 0x8B37, ITEMMAKE.EXE 0xE985  
-  Called by [`FUN_15C35`](#fun_15c35), [`Save_Buffer_To_VGA_File`](#save_buffer_to_vga_file), [`Save_Segment_To_VGA_File`](#save_segment_to_vga_file), [`Zoom_To_Back_Page`](#zoom_to_back_page).
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`Save_Buffer_To_VGA_File`](#save_buffer_to_vga_file), [`Save_Segment_To_VGA_File`](#save_segment_to_vga_file), [`Zoom_To_Back_Page`](#zoom_to_back_page).
 - <a id="emm_get_page_frame"></a>**`EMM_Get_Page_Frame`**: Gives the EMS page frame's segment, emm_page_frame, which EMM_Detect recorded.  
   `unsigned far EMM_Get_Page_Frame(void)`  
   WIZARDS.EXE 0x96DA, MAGIC.EXE 0x8BB6, ITEMMAKE.EXE 0xEA04  
-  Called by [`FUN_15DA3`](#fun_15da3), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="emm_map_four_pages"></a>**`EMM_Map_Four_Pages`**: Maps four logical pages of an EMS handle, first to first + 3, into the four physical pages of the page frame, with one call each: 64K of the handle at emm_page_frame:0, for the loaders that read a file into the frame page by page.  
   `void far EMM_Map_Four_Pages(int handle, int first)`  
   WIZARDS.EXE 0x96E5, MAGIC.EXE 0x8BC1, ITEMMAKE.EXE 0xEA0F  
-  Called by [`FUN_15DA3`](#fun_15da3), [`FUN_D119D`](#fun_d119d), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Map_EMM_Data`](#map_emm_data), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
+  Called by [`FUN_D119D`](#fun_d119d), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Entry_Part_To_EMM_By_Header`](#load_entry_part_to_emm_by_header), [`Load_Entry_To_EMM_By_Header`](#load_entry_to_emm_by_header), [`Load_LBX_File_To_EMM`](#load_lbx_file_to_emm), [`Map_EMM_Data`](#map_emm_data), [`Reload_LBX_To_EMM`](#reload_lbx_to_emm).
 - <a id="emm_map_four_pages_multiple"></a>**`EMM_Map_Four_Pages_Multiple`**: Maps logical pages first to first + 3 of an EMS handle into physical pages 0 to 3 in one EMS 4.0 call, through emm_page_map: four (logical, physical) word pairs whose physical pages stay 0 to 3.  
   `void far EMM_Map_Four_Pages_Multiple(int first, int handle)`  
   WIZARDS.EXE 0x9720, MAGIC.EXE 0x8BFC, ITEMMAKE.EXE 0xEA4A  
@@ -1539,7 +1539,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="load_picture_palette"></a>**`Load_Picture_Palette`**: Copies a picture's palette into the shadow palette (palette_seg) and flags the entries it sets, for Apply_Palette to load.  
   `void far Load_Picture_Palette(unsigned pic, int frame)`  
   WIZARDS.EXE 0xFE29, MAGIC.EXE 0xF305, ITEMMAKE.EXE 0x15153  
-  Called by [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_15C35`](#fun_15c35), [`Load_Picture_Base_Palette`](#load_picture_base_palette).
+  Called by [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Load_Picture_Base_Palette`](#load_picture_base_palette).
 
 ## S0FED0.C
 
@@ -1733,15 +1733,15 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 
 ## S113F0.ASM
 
-Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: TASM segments). Draws a frame of the EMM animation (FUN_15C35, S13120.C), a picture whose data is held in expanded memory, whole onto the planar (unchained 256-colour) screen page at segment draw_page_seg: Draw_EMM_Animation_Frame  maps the frame into the EMS page frame and draws it column by column, one VGA plane per column Map_Next_EMM_Frame_Page  maps the frame's next 16K page, sliding the window on through the frame Draw_EMM_Animation_Remap_Frame  draws a frame with remap colours, which recolour the screen under them S12A60.ASM holds similar decoders.
+Segment at file offset 0x113F0, written in assembly (ASSEMBLY.md: TASM segments). Draws a frame of the EMM animation (Draw_EMM_Animation, S13120.C), a picture whose data is held in expanded memory, whole onto the planar (unchained 256-colour) screen page at segment draw_page_seg: Draw_EMM_Animation_Frame  maps the frame into the EMS page frame and draws it column by column, one VGA plane per column Map_Next_EMM_Frame_Page  maps the frame's next 16K page, sliding the window on through the frame Draw_EMM_Animation_Remap_Frame  draws a frame with remap colours, which recolour the screen under them S12A60.ASM holds similar decoders.
 
 A frame, as these routines read it: one byte they skip, then for each column of the picture either PIC_EMPTY_COLUMN alone, or a big-endian word (bit 15 set if the column is repeat-coded, bits 0-14 the number of bytes that follow for the column) and runs of [n] [rows to skip] [n bytes of pixels]. In a repeat-coded column a pixel byte of PIC_REPEAT or more stands for (byte AND 1Fh) + 1 copies of the byte after it, and the two bytes count in n.
 
-- <a id="draw_emm_animation_frame"></a>**`Draw_EMM_Animation_Frame`**: Draws frame `frame` (from 0) of the EMM picture whose header is at segment pic, whole and unclipped, with its top left at (x, y) on the page at draw_page_seg; FUN_15C35 draws the EMM animation with it.  
+- <a id="draw_emm_animation_frame"></a>**`Draw_EMM_Animation_Frame`**: Draws frame `frame` (from 0) of the EMM picture whose header is at segment pic, whole and unclipped, with its top left at (x, y) on the page at draw_page_seg; Draw_EMM_Animation draws the EMM animation with it.  
   `void far Draw_EMM_Animation_Frame(int x, int y, unsigned pic, int frame)`  
   WIZARDS.EXE 0x113FE, MAGIC.EXE 0x108DA, ITEMMAKE.EXE 0x161C4  
   Calls [`Draw_EMM_Animation_Remap_Frame`](#draw_emm_animation_remap_frame), [`Map_Next_EMM_Frame_Page`](#map_next_emm_frame_page).  
-  Called by [`FUN_15C35`](#fun_15c35).
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation).
 - <a id="map_next_emm_frame_page"></a>**`Map_Next_EMM_Frame_Page`**: Maps the frame's next 16K page: logical pages frame_page + 1 and + 2 of frame_handle into physical pages 0 and 1, and moves SI, the next byte to decode, 16K back so that it points at the same byte.  
   `Map_Next_EMM_Frame_Page (near, registers only)`  
   WIZARDS.EXE 0x115C5, MAGIC.EXE 0x10AA1, ITEMMAKE.EXE 0x1638B  
@@ -1948,7 +1948,7 @@ A frame is a run of columns, left to right. A column is either the one byte PIC_
 
 Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment. A bitmap (S16F90.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if colours E8h and up are remaps) and then its pixels column by column from offset 10h, each column height bytes from the top: so segment + 1 addresses the first pixel at offset 0. Colour 0 is transparent. A picture (S12A60.ASM) has the same words 0 and 2, then word 4 the frame to draw next, word 6 the number of frames, word 8 the frame to loop back to, byte 0Ah its EMS handle (0 if it is in conventional memory), byte 0Bh and word 0Ch where its data starts in EMS, word 0Eh nonzero if it carries a palette, byte 10h 0 if each frame only draws its changes over the one before, byte 11h nonzero if its frames use remap colours, and from 12h a dword per frame: the frame's offset from the picture's start, its columns starting one byte after it.
 
-Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a picture's page into the EMS page frame (segment emm_page_frame). FUN_15C35 and FUN_15DA3 reach DOS and EMS through other routines' calls. The rest are the game's own logic on pictures in memory; their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
+Of these routines only Draw_Picture_To_Bitmap works the hardware itself: it calls the EMS driver to map a picture's page into the EMS page frame (segment emm_page_frame). Draw_EMM_Animation and Load_EMM_Animation_Data reach DOS and EMS through other routines' calls. The rest are the game's own logic on pictures in memory; their inline assembly works on bitmaps in conventional memory, with no port or interrupt.
 
 The routines are far and take their arguments in C order on the stack: after push bp; mov bp, sp the first is at [bp+6], the next at [bp+8] and so on (a long takes two words). Each returns its value, if any, in AX and may change AX, BX, CX, DX, ES and the flags, as Borland's convention allows; it keeps SI, DI, DS and BP (Borland saves SI and DI where the routine or its inline assembly uses them).
 
@@ -2116,27 +2116,27 @@ The routines are far and take their arguments in C order on the stack: after pus
   WIZARDS.EXE 0x15AE7, MAGIC.EXE 0x14029, ITEMMAKE.EXE 0x1A60F  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Enlarge_Bitmap`](#enlarge_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Shrink_Bitmap`](#shrink_bitmap).  
   Called by [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_B6276`](#fun_b6276), [`FUN_D119D`](#fun_d119d), [`Step_Picture_Grow`](#step_picture_grow), [`Zoom_To_Back_Page`](#zoom_to_back_page).
-- <a id="fun_15bc0"></a>**`FUN_15BC0`**: Opens an animation held in EMS: keeps the LBX file name p1 ([bp+6], near) in emm_animation_lbx_name and the entry p2 ([bp+8]) in emm_animation_entry, loads the entry's first 3FACh bytes into EMS handle vga_file_handle from page 0 (FUN_15DA3), copies their 16-byte header to the picture header at segment emm_animation_seg (EMM_Read), and points that header at the data: handle vga_file_handle at 0Ah,  
-  `void far FUN_15BC0(char * p1, int p2)`  
+- <a id="open_emm_animation"></a>**`Open_EMM_Animation`**: opens the animation in entry entry of LBX file lbx_name to play from EMS: loads its header and frame table (its first 3FACh bytes) into EMS handle vga_file_handle from page 0, and copies its header to emm_animation_seg, pointed at that EMS data.  
+  `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
-  Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`FUN_15DA3`](#fun_15da3).  
+  Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data).  
   Called by [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_15c35"></a>**`FUN_15C35`**: game logic, through EMS and file routines.  
-  `void far FUN_15C35(void)`  
+- <a id="draw_emm_animation"></a>**`Draw_EMM_Animation`**: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette first if it carries one, and moves the animation on a frame.  
+  `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
-  Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`FUN_15DA3`](#fun_15da3), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
+  Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
   Called by [`FUN_6ED16`](#fun_6ed16), [`FUN_6F0F9`](#fun_6f0f9), [`FUN_6F3F4`](#fun_6f3f4), [`FUN_92548`](#fun_92548), [`FUN_932C0`](#fun_932c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B90A3`](#fun_b90a3), [`FUN_B93AB`](#fun_b93ab), [`FUN_M48E70`](#fun_m48e70).
-- <a id="fun_15da3"></a>**`FUN_15DA3`**: game logic, through EMS and file routines.  
-  `void far FUN_15DA3(long skip, long max_size, int first_page)`  
+- <a id="load_emm_animation_data"></a>**`Load_EMM_Animation_Data`**: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened into EMS handle vga_file_handle, 16K page by page from first_page.  
+  `void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)`  
   WIZARDS.EXE 0x15DA3, MAGIC.EXE 0x142E5, ITEMMAKE.EXE 0x1A8CB  
   Calls [`EMM_Get_Page_Frame`](#emm_get_page_frame), [`EMM_Map_Four_Pages`](#emm_map_four_pages), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Open_LBX_Entry`](#open_lbx_entry), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35).
-- <a id="get_emm_animation_frame"></a>**`Get_EMM_Animation_Frame`**: returns the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of its header at emm_animation_seg).  
+  Called by [`Draw_EMM_Animation`](#draw_emm_animation), [`Open_EMM_Animation`](#open_emm_animation).
+- <a id="get_emm_animation_frame"></a>**`Get_EMM_Animation_Frame`**: returns the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its header at emm_animation_seg).  
   `int far Get_EMM_Animation_Frame(void)`  
   WIZARDS.EXE 0x15F16, MAGIC.EXE 0x14458, ITEMMAKE.EXE 0x1AA3E  
   Calls [`Far_Peek_Word`](#far_peek_word).  
   Called by [`FUN_B90A3`](#fun_b90a3).
-- <a id="set_emm_animation_frame"></a>**`Set_EMM_Animation_Frame`**: sets the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of its header at emm_animation_seg).  
+- <a id="set_emm_animation_frame"></a>**`Set_EMM_Animation_Frame`**: sets the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its header at emm_animation_seg).  
   `void far Set_EMM_Animation_Frame(int frame)`  
   WIZARDS.EXE 0x15F2C, MAGIC.EXE 0x1446E, ITEMMAKE.EXE 0x1AA54  
   Calls [`Far_Poke_Word`](#far_poke_word).  
@@ -5695,10 +5695,10 @@ The human player's sight on the overland map: which squares of each plane its un
   WIZARDS.EXE 0x6EBC1  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Get_Picture_Frame`](#get_picture_frame), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_6E80F`](#fun_6e80f).
-- <a id="fun_6ed16"></a>**`FUN_6ED16`**: Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls FUN_15C35, and draws conquest_conqueror_picture and conquest_front_picture.  
+- <a id="fun_6ed16"></a>**`FUN_6ED16`**: Unless conquest_conqueror is 5 (then returns 0), draws conquest_lab_picture, calls Draw_EMM_Animation, and draws conquest_conqueror_picture and conquest_front_picture.  
   `int far FUN_6ED16(void)`  
   WIZARDS.EXE 0x6ED16  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`FUN_15C35`](#fun_15c35).  
+  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_6E80F`](#fun_6e80f).
 - <a id="draw_conqueror_arrived"></a>**`Draw_Conqueror_Arrived`**: Conquest scene: draws the conqueror (none for raiders) with the pictures behind and in front of them where they stop after sliding in; for raiders from frame 7 on.  
   `void far Draw_Conqueror_Arrived(void)`  
@@ -5717,7 +5717,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f0f9"></a>**`FUN_6F0F9`**: Draws the victory animation and timed text, then advances scene_frame.  
   `void far FUN_6F0F9(void)`  
   WIZARDS.EXE 0x6F0F9  
-  Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`FUN_15C35`](#fun_15c35), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Get_Picture_Frame`](#get_picture_frame), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Outline_Heavy`](#set_font_style_outline_heavy), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_6EE2F`](#fun_6ee2f).
 - <a id="fun_6f208"></a>**`FUN_6F208`**: (no description yet)  
   `void far FUN_6F208(int player)`  
@@ -5727,7 +5727,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f3f4"></a>**`FUN_6F3F4`**: Updates display state, draws the indexed defeat_frames entry if its index is below 27, and advances scene_frame and defeat_frame_idx.  
   `void far FUN_6F3F4(void)`  
   WIZARDS.EXE 0x6F3F4  
-  Calls [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Rotated_Bitmap`](#draw_rotated_bitmap), [`FUN_15C35`](#fun_15c35), [`Scale_Bitmap`](#scale_bitmap), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_Rotated_Bitmap`](#draw_rotated_bitmap), [`Scale_Bitmap`](#scale_bitmap), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6F208`](#fun_6f208).
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
@@ -6919,7 +6919,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_92548"></a>**`FUN_92548`**: Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back, drawing records with Draw_Overland_Spell_Book_Page (mode 0) or Draw_Combat_Spell_Book_Page for column p and a page edge.  
   `void far FUN_92548(int dir, int mode, int p)`  
   WIZARDS.EXE 0x92548  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String_Centered`](#draw_string_centered) and 16 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap) and 16 more.  
   Called by [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
@@ -6936,7 +6936,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_932c0"></a>**`FUN_932C0`**: Plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (Draw_Spell_Book_Page) on either side, forwards (mode >= 1, mode 0x29A ending on research_spell_book_page) or backwards (mode 0), with the frame's curl lines via Shear_Bitmap_Columns.  
   `void far FUN_932C0(register int mode)`  
   WIZARDS.EXE 0x932C0  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_08283`](#fun_08283), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`FUN_93854`](#fun_93854), [`Mark_Space`](#mark_space), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap) and 6 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_08283`](#fun_08283), [`FUN_93854`](#fun_93854), [`Mark_Space`](#mark_space), [`Open_EMM_Animation`](#open_emm_animation), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Scale_Bitmap`](#scale_bitmap) and 6 more.  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc).
 - <a id="fun_93854"></a>**`FUN_93854`**: Draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.  
   `void far FUN_93854(void)`  
@@ -7442,7 +7442,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture), [`Draw_Turn_Event_Report`](#draw_turn_event_report) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
 - <a id="draw_turn_event_report"></a>**`Draw_Turn_Event_Report`**: Draws the text of the turn's event report on the scroll, scrolled by report_scroll_y: the random events (only if show_empty; plague and population boom only in the human player's cities), then the units disbanded and killed, city growth and deaths, destroyed buildings and dissipated spells; "NO EVENTS THIS MONTH" if none and show_empty is 1.  
   `void far Draw_Turn_Event_Report(int show_empty)`  
@@ -7667,7 +7667,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a6e16"></a>**`FUN_A6E16`**: Player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.  
   `int far FUN_A6E16(int player)`  
   WIZARDS.EXE 0xA6E16  
-  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Explore_Square`](#explore_square), [`FUN_08283`](#fun_08283), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_BFDD2`](#fun_bfdd2), [`Mark_Space`](#mark_space) and 8 more.  
+  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Draw_EMM_Animation`](#draw_emm_animation), [`Explore_Square`](#explore_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_BFDD2`](#fun_bfdd2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a6f8f"></a>**`FUN_A6F8F`**: Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.  
   `int far FUN_A6F8F(int player)`  
@@ -7702,7 +7702,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.  
   `int far FUN_A8690(int player)`  
   WIZARDS.EXE 0xA8690  
-  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_08283`](#fun_08283), [`FUN_15BC0`](#fun_15bc0), [`FUN_15C35`](#fun_15c35), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_E25A2`](#fun_e25a2) and 9 more.  
+  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
@@ -8223,15 +8223,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB8F98  
   Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
-- <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35 Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
+- <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs Draw_EMM_Animation Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
   `void far FUN_B90A3(void)`  
   WIZARDS.EXE 0xB90A3  
-  Calls [`Draw_String_Centered`](#draw_string_centered), [`FUN_15C35`](#fun_15c35), [`Get_EMM_Animation_Frame`](#get_emm_animation_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_EMM_Animation_Frame`](#set_emm_animation_frame), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Get_EMM_Animation_Frame`](#get_emm_animation_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_EMM_Animation_Frame`](#set_emm_animation_frame), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B9123`](#fun_b9123).
 - <a id="fun_b9123"></a>**`FUN_B9123`**: Shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.  
   `void far FUN_B9123(int p1)`  
   WIZARDS.EXE 0xB9123  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_15BC0`](#fun_15bc0), [`FUN_1FC38`](#fun_1fc38) and 12 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927) and 12 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="fun_b931a"></a>**`FUN_B931A`**: Draws a wizlab image and loads splmastr images for the selected wizard.  
   `void far FUN_B931A(void)`  
@@ -8241,12 +8241,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b93ab"></a>**`FUN_B93AB`**: Draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.  
   `void far FUN_B93AB(void)`  
   WIZARDS.EXE 0xB93AB  
-  Calls [`Draw_Picture`](#draw_picture), [`FUN_15C35`](#fun_15c35), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Picture_Frame`](#set_picture_frame).  
+  Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b94ac"></a>**`FUN_B94AC`**: Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.  
   `void far FUN_B94AC(int p1)`  
   WIZARDS.EXE 0xB94AC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_15BC0`](#fun_15bc0) and 19 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_08266`](#fun_08266), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b970e"></a>**`FUN_B970E`**: Resets the resource space and loads combat effects and a selected monster image.  
   `void far FUN_B970E(int p1)`  
@@ -10885,7 +10885,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 - <a id="fun_m48e70"></a>**`FUN_M48E70`**: int intro_scene_frame_counts[13] = {15, 12, 30, 18, 25, 32, 24, 32, 30, 37, 30, 11, 32}; frames shown of each INTRO.LBX scene of the opening animation  
   `void far FUN_M48E70(void)`  
   MAGIC.EXE 0x48E70  
-  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps), [`FUN_08266`](#fun_08266) and 13 more.
+  Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Fade_In_3_Steps`](#fade_in_3_steps), [`Fade_In_51_Steps`](#fade_in_51_steps), [`Fade_Out_10_Steps`](#fade_out_10_steps), [`Fade_Out_20_Steps`](#fade_out_20_steps), [`Fade_Out_2_Steps`](#fade_out_2_steps) and 13 more.
 - <a id="fade_out_2_steps"></a>**`Fade_Out_2_Steps`**: Fades the whole screen to black in two steps (50% and 100%), one tick each; the intro's quick fade-out.  
   `void far Fade_Out_2_Steps(void)`  
   MAGIC.EXE 0x4920F  

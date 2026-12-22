@@ -99,13 +99,13 @@ int far FUN_A0A45(int show_empty)
     if (report_view_height > 127) report_view_height = 127;
     report_text_top = 99 - report_view_height / 2 + 2;
     Clear_Controls();
-    FUN_15BC0("scroll", 2);
+    Open_EMM_Animation("scroll", 2);
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
         Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
         Draw_Clipped_Picture(62, 29, report_scroll_pic);
         Draw_Turn_Event_Report(show_empty);
-        Reset_Window(); FUN_15C35();
+        Reset_Window(); Draw_EMM_Animation();
         if (i == 0) { Apply_Palette(); Dissolve_To_Back_Page(); }
         else Show_Back_Page();
     }
@@ -121,7 +121,7 @@ int far FUN_A0A45(int show_empty)
         key = FUN_1FC38();
         if (key == all) done = 1;
         if (key == up && report_scroll_y < 0) {
-            Play_Click_Sound_2(); FUN_15BC0("Scroll", 3);
+            Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 3);
             for (i = 0; i < 5 && report_scroll_y < 0; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y + 5;
@@ -132,7 +132,7 @@ int far FUN_A0A45(int show_empty)
                 Set_Window(0, report_scroll_y + 156, 319, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
-                Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
+                Draw_Turn_Event_Report(show_empty); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
@@ -140,7 +140,7 @@ int far FUN_A0A45(int show_empty)
             Copy_Shown_Page_To_Back_Page();
         }
         if (key == down && -report_text_height + 127 < report_scroll_y) {
-            Play_Click_Sound_2(); FUN_15BC0("Scroll", 4);
+            Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 4);
             for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
                 Mark_Time();
                 report_scroll_y = report_scroll_y - 6;
@@ -152,7 +152,7 @@ int far FUN_A0A45(int show_empty)
                 Set_Window(0, report_scroll_y + 156, 319, 177);
                 Draw_Clipped_Picture(62, report_scroll_y + 156, report_scroll_pic);
                 Set_Window(0, 22, 319, 176);
-                Draw_Turn_Event_Report(show_empty); Reset_Window(); FUN_15C35();
+                Draw_Turn_Event_Report(show_empty); Reset_Window(); Draw_EMM_Animation();
                 if (report_scroll_y < 0) Draw_Picture(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) Draw_Picture(156, 172, scroll_down_arrow_pic);
                 Show_Back_Page(); Wait_Ticks_After_Mark(2);
