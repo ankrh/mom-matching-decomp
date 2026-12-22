@@ -382,7 +382,7 @@ void far FUN_38BEE(void)
     scratch_picture = Allocate_Far_Space(70);
     terrain_minimap_colors = (unsigned char far *)Segment_To_Far_Pointer(LBX_LOAD("TERRAIN.LBX", 2));
     terrain_ems_handle = FUN_0992F("TERRAIN.LBX", 1);
-    h = FUN_082A0("TERRSTAT", 1, 0, 1, 196);
+    h = Load_LBX_Records("TERRSTAT", 1, 0, 1, 196);
     racial_unrest[0] = (char far *)Segment_To_Far_Pointer(h);
     for (i = 1; i < 14; i++)
         racial_unrest[i] = racial_unrest[i - 1] + 14;
@@ -571,12 +571,12 @@ void far FUN_395EA(void)
 
 void far FUN_395EF(void)
 {
-    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT.LBX", 0, 0, 215, 36));
+    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 215, 36));
 }
 
 void far FUN_3961C(void)
 {
-    building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT.LBX", 0, 0, 36, 52));
+    building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT.LBX", 0, 0, 36, 52));
 }
 
 /* Empty: one of FUN_38AB0's loading steps, left with no body. */

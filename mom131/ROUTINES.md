@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1491 of 2221 routines are named, 2082 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1495 of 2221 routines are named, 2082 described.
 
 ## Files
 
@@ -13,7 +13,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S07980.ASM`](#s07980asm): 10 routines, 10 named
 - [`S07AA0.C`](#s07aa0c): 19 routines, 19 named
 - [`S08130.ASM`](#s08130asm): 7 routines, 7 named
-- [`S08240.C`](#s08240c): 17 routines, 6 named
+- [`S08240.C`](#s08240c): 17 routines, 10 named
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
 - [`S09750.C`](#s09750c): 32 routines, 19 named
@@ -169,7 +169,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
 - [`I060B0.C`](#i060b0c): 34 routines, 24 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
-- [`I0D6B0.C`](#i0d6b0c): 16 routines, 5 named
+- [`I0D6B0.C`](#i0d6b0c): 16 routines, 9 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 76 named
 
 ## S068C0.C
@@ -342,7 +342,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Update_Worst_Free(void)`  
   WIZARDS.EXE 0x7795, MAGIC.EXE 0x6C71, ITEMMAKE.EXE 0xCC5D  
   Calls [`Dos_Free_KB`](#dos_free_kb).  
-  Called by [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
+  Called by [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
 - <a id="quit_with_text_screen"></a>**`Quit_With_Text_Screen`**: Leaves the game as Quit_With_Message does, showing the text screen in file name first.  
   `void far Quit_With_Text_Screen(char *name)`  
   WIZARDS.EXE 0x77AD, MAGIC.EXE 0x6C89, ITEMMAKE.EXE 0xCC75  
@@ -396,7 +396,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="check_space_signature"></a>**`Check_Space_Signature`**: Returns -1 if the far allocator's header at space_seg carries its signature (12FAh at offset 4, 4ECFh at 6), else 0: callers report "Allocation space has been corrupted" on 0.  
   `int far Check_Space_Signature(unsigned space_seg)`  
   WIZARDS.EXE 0x7A02, MAGIC.EXE 0x6EDE, ITEMMAKE.EXE 0xCECA  
-  Called by [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
+  Called by [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
 - <a id="far_peek_byte"></a>**`Far_Peek_Byte`**: Returns the byte at far_seg:far_off, zero-extended.  
   `unsigned far Far_Peek_Byte(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A29, MAGIC.EXE 0x6F05, ITEMMAKE.EXE 0xCEF1  
@@ -408,7 +408,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_peek_dword"></a>**`Far_Peek_Dword`**: Returns in DX:AX the doubleword at far_seg:far_off (low word first in memory).  
   `long far Far_Peek_Dword(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A4F, MAGIC.EXE 0x6F2B, ITEMMAKE.EXE 0xCF17  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="far_poke_byte"></a>**`Far_Poke_Byte`**: Writes the low byte of far_value at far_seg:far_off.  
   `void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A68, MAGIC.EXE 0x6F44, ITEMMAKE.EXE 0xCF30  
@@ -416,7 +416,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
-  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269) and 19 more.
+  Called by [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_08361`](#fun_08361), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0AD74`](#fun_0ad74) and 19 more.
 - <a id="far_poke_dword"></a>**`Far_Poke_Dword`**: Writes the doubleword far_value at far_seg:far_off: its low word first, then far_value_high.  
   `void far Far_Poke_Dword(unsigned far_seg, unsigned far_off, long far_value)`  
   WIZARDS.EXE 0x7A92, MAGIC.EXE 0x6F6E, ITEMMAKE.EXE 0xCF5A
@@ -459,12 +459,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
   Calls [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="allocate_entry_space"></a>**`Allocate_Entry_Space`**: Allocates a space of num_blocks paragraphs with no space header, for an LBX entry being loaded; returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Entry_Space(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C78, MAGIC.EXE 0x7154, ITEMMAKE.EXE 0xD140; also in `I0CF70.C`  
   Calls [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
 - <a id="mark_space"></a>**`Mark_Space`**: Marks how many blocks of the space (its header word 10) are used, in its header word 14, for Undo_Space_To_Mark to return to.  
   `void far Mark_Space(register unsigned space)`  
   WIZARDS.EXE 0x7CC2, MAGIC.EXE 0x719E, ITEMMAKE.EXE 0xD18A; also in `I0CF70.C`  
@@ -494,7 +494,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Records`](#load_emm_lbx_records).
+  Called by [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08361`](#fun_08361), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_D5540`](#fun_d5540), [`Load_EMM_LBX_Records`](#load_emm_lbx_records), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
@@ -513,33 +513,33 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 
 ## S08130.ASM
 
-Segment at file offset 0x8130, written in assembly (ASSEMBLY.md: TASM segments). DOS file access for the LBX loaders (FUN_08777 and its kin): open a file for reading, close it, seek, find its length, and read into a whole segment or into a buffer in DS. Last, a string copy between far pointers.
+Segment at file offset 0x8130, written in assembly (ASSEMBLY.md: TASM segments). DOS file access for the LBX loaders (Load_LBX_Records_By_Mode and its kin): open a file for reading, close it, seek, find its length, and read into a whole segment or into a buffer in DS. Last, a string copy between far pointers.
 
 Every routine is far, takes its arguments on the stack in C's order and saves SI, DI, ES and DS around its body, although only LBX_Read_Segment and Far_String_Copy change any of them.
 
 - <a id="lbx_open"></a>**`LBX_Open`**: Opens a file for reading with DOS.  
   `int far LBX_Open(char *path)`  
   WIZARDS.EXE 0x8136, MAGIC.EXE 0x7612, ITEMMAKE.EXE 0xD5A8  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_close"></a>**`LBX_Close`**: Closes a file that LBX_Open opened.  
   `void far LBX_Close(int handle)`  
   WIZARDS.EXE 0x8156, MAGIC.EXE 0x7632, ITEMMAKE.EXE 0xD5C8  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_0992F`](#fun_0992f), [`FUN_0AEDC`](#fun_0aedc), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_seek"></a>**`LBX_Seek`**: Moves a file's read position to a byte offset from its start: an LBX file's header or one of its entries.  
   `int far LBX_Seek(long position, int handle)`  
   WIZARDS.EXE 0x816A, MAGIC.EXE 0x7646, ITEMMAKE.EXE 0xD5DC  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_size"></a>**`LBX_Size`**: Gives a file's length by moving its position to the end; the position stays there.  
   `long far LBX_Size(int handle)`  
   WIZARDS.EXE 0x8193, MAGIC.EXE 0x766F, ITEMMAKE.EXE 0xD605
 - <a id="lbx_read_segment"></a>**`LBX_Read_Segment`**: Reads bytes from a file's current position to the start of a segment: an LBX entry into the memory allocated for it, up to 8000h bytes at a time, or a file's header into lbx_header_seg.  
   `int far LBX_Read_Segment(unsigned segment, unsigned count, int handle)`  
   WIZARDS.EXE 0x81BC, MAGIC.EXE 0x7698, ITEMMAKE.EXE 0xD62E  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_0AEDC`](#fun_0aedc), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_0AEDC`](#fun_0aedc), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="lbx_read_buffer"></a>**`LBX_Read_Buffer`**: Reads bytes from a file's current position into a buffer in the data segment: an LBX entry's record count and record size, or a run of its records.  
   `int far LBX_Read_Buffer(void *buffer, unsigned count, int handle)`  
   WIZARDS.EXE 0x81E9, MAGIC.EXE 0x76C5, ITEMMAKE.EXE 0xD65B  
-  Called by [`FUN_08777`](#fun_08777), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
+  Called by [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
@@ -562,19 +562,19 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`FUN_08361`](#fun_08361).  
   Called by [`FUN_392B5`](#fun_392b5), [`FUN_3968D`](#fun_3968d), [`FUN_396EF`](#fun_396ef), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4) and 83 more.
-- <a id="fun_082a0"></a>**`FUN_082A0`**: Loads records of an LBX entry into new memory via FUN_08777 (mode 0) and returns its result.  
-  `int far FUN_082A0(char *name, int entry, unsigned first, unsigned count, int recsize)`  
+- <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
+  `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
-  Calls [`FUN_08777`](#fun_08777).  
+  Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).  
   Called by [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef), [`FUN_3961C`](#fun_3961c), [`FUN_M06694`](#fun_m06694), [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_082c2"></a>**`FUN_082C2`**: Loads records of an LBX entry into the given block via FUN_08777 (mode 1) and returns its result.  
-  `int far FUN_082C2(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)`  
+- <a id="load_lbx_records_into_space"></a>**`Load_LBX_Records_Into_Space`**: Loads count records, from record first, of an LBX data entry into the start of the given space, replacing what it held; returns the records' segment.  
+  `int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82C2, MAGIC.EXE 0x779E, ITEMMAKE.EXE 0xD734; also in `I0D6B0.C`  
-  Calls [`FUN_08777`](#fun_08777).
-- <a id="fun_082e5"></a>**`FUN_082E5`**: Appends records of an LBX entry to the end of the given block via FUN_08777 (mode 2) and returns its result.  
-  `int far FUN_082E5(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)`  
+  Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
+- <a id="append_lbx_records_to_space"></a>**`Append_LBX_Records_To_Space`**: Loads count records, from record first, of an LBX data entry into the given space after the blocks it already uses; returns the records' segment.  
+  `int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x82E5, MAGIC.EXE 0x77C1, ITEMMAKE.EXE 0xD757; also in `I0D6B0.C`  
-  Calls [`FUN_08777`](#fun_08777).
+  Calls [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
 - <a id="fun_08308"></a>**`FUN_08308`**: Calls FUN_08361 with the given name and entry and arguments 0, 0, 1.  
   `void far FUN_08308(char *name, int entry)`  
   WIZARDS.EXE 0x8308, MAGIC.EXE 0x77E4, ITEMMAKE.EXE 0xD77A; also in `I0D6B0.C`  
@@ -592,11 +592,11 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   WIZARDS.EXE 0x8361, MAGIC.EXE 0x783D, ITEMMAKE.EXE 0xD7D3; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`FUN_09FCB`](#fun_09fcb), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name) and 3 more.  
   Called by [`FUN_0824A`](#fun_0824a), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_08308`](#fun_08308), [`FUN_08325`](#fun_08325), [`FUN_08343`](#fun_08343).
-- <a id="fun_08777"></a>**`FUN_08777`**: Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking record size and count; returns the segment, or Load_EMM_LBX_Records's result if nonzero.  
-  `int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count,`  
+- <a id="load_lbx_records_by_mode"></a>**`Load_LBX_Records_By_Mode`**: Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there: mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space already uses.  
+  `int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,`  
   WIZARDS.EXE 0x8777, MAGIC.EXE 0x7C53, ITEMMAKE.EXE 0xDBA2; also in `I0D6B0.C`  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Load_EMM_LBX_Records`](#load_emm_lbx_records) and 4 more.  
-  Called by [`FUN_082A0`](#fun_082a0), [`FUN_082C2`](#fun_082c2), [`FUN_082E5`](#fun_082e5).
+  Called by [`Append_LBX_Records_To_Space`](#append_lbx_records_to_space), [`Load_LBX_Records`](#load_lbx_records), [`Load_LBX_Records_Into_Space`](#load_lbx_records_into_space).
 - <a id="load_lbx_records_to_buffer"></a>**`Load_LBX_Records_To_Buffer`**: Reads records first..first+count-1 of an LBX entry into the given near buffer (their size taken modulo 60000), from EMM if Read_EMM_LBX_Records has them; quits via Quit_With_LBX_Error on any error.  
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
@@ -614,11 +614,11 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Quit_With_LBX_Error(char *name, int error_code, int entry, int pages_short)`  
   WIZARDS.EXE 0x919A, MAGIC.EXE 0x8676, ITEMMAKE.EXE 0xE4C3; also in `I0D6B0.C`  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0AEDC`](#fun_0aedc), [`FUN_15C35`](#fun_15c35), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`FUN_09FCB`](#fun_09fcb), [`FUN_0A269`](#fun_0a269), [`FUN_0AEDC`](#fun_0aedc), [`FUN_15C35`](#fun_15c35), [`FUN_15DA3`](#fun_15da3), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry).
 - <a id="normalize_lbx_name"></a>**`Normalize_LBX_Name`**: Puts an LBX file name into the form the loaders use: upper case (every byte above 0x60, 'a' and up, loses 0x20) and ending before its extension (each '.' becomes a 0).  
   `void far Normalize_LBX_Name(char *name)`  
   WIZARDS.EXE 0x9359, MAGIC.EXE 0x8835, ITEMMAKE.EXE 0xE683; also in `I0D6B0.C`  
-  Called by [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`FUN_08361`](#fun_08361), [`FUN_0992F`](#fun_0992f), [`FUN_09B76`](#fun_09b76), [`FUN_09DA4`](#fun_09da4), [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_LBX_Entry`](#open_lbx_entry), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="set_required_free_memory"></a>**`Set_Required_Free_Memory`**: Sets the free memory, in K, that the "Insufficient memory" LBX error asks for.  
   `void far Set_Required_Free_Memory(int kilobytes)`  
   WIZARDS.EXE 0x9396, MAGIC.EXE 0x8872, ITEMMAKE.EXE 0xE6C0; also in `I0D6B0.C`  
@@ -763,7 +763,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `int far Load_EMM_LBX_Records(int name, int entry, unsigned seg, int mode, int first, int count, int record_size)`  
   WIZARDS.EXE 0xA46A, MAGIC.EXE 0x9946, ITEMMAKE.EXE 0xF794  
   Calls [`Allocate_Entry_Space`](#allocate_entry_space), [`Check_Space_Signature`](#check_space_signature), [`EMM_Read`](#emm_read), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Find_EMM_Handle`](#find_emm_handle), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`FUN_08777`](#fun_08777).
+  Called by [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode).
 - <a id="read_emm_lbx_records"></a>**`Read_EMM_LBX_Records`**: Reads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into the near buffer buf in one read; returns -1, or 0 if it is not in EMM or the entry, record size or count does not fit. name and buf are near addresses as ints, as the callers pass them.  
   `int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count, int record_size)`  
   WIZARDS.EXE 0xA72C, MAGIC.EXE 0x9C08, ITEMMAKE.EXE 0xFA56  
@@ -3341,7 +3341,7 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_38bee"></a>**`FUN_38BEE`**: (no description yet)  
   `void far FUN_38BEE(void)`  
   WIZARDS.EXE 0x38BEE  
-  Calls [`Allocate_Far_Space`](#allocate_far_space), [`FUN_082A0`](#fun_082a0), [`FUN_0992F`](#fun_0992f), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Allocate_Far_Space`](#allocate_far_space), [`FUN_0992F`](#fun_0992f), [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_38AB0`](#fun_38ab0).
 - <a id="fun_38f16"></a>**`FUN_38F16`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
   `void far FUN_38F16(void)`  
@@ -3394,12 +3394,12 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_395ef"></a>**`FUN_395EF`**: (no description yet)  
   `void far FUN_395EF(void)`  
   WIZARDS.EXE 0x395EF, MAGIC.EXE 0x66C1; also in `M05A00.C`  
-  Calls [`FUN_082A0`](#fun_082a0), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_38AB0`](#fun_38ab0).
 - <a id="fun_3961c"></a>**`FUN_3961C`**: (no description yet)  
   `void far FUN_3961C(void)`  
   WIZARDS.EXE 0x3961C  
-  Calls [`FUN_082A0`](#fun_082a0), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
+  Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_38AB0`](#fun_38ab0).
 - <a id="fun_39649"></a>**`FUN_39649`**: Empty: one of FUN_38AB0's loading steps, left with no body.  
   `void far FUN_39649(void)`  
@@ -10345,7 +10345,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m06694"></a>**`FUN_M06694`**: (no description yet)  
   `void far FUN_M06694(void)`  
   MAGIC.EXE 0x6694  
-  Calls [`FUN_082A0`](#fun_082a0), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
+  Calls [`Load_LBX_Records`](#load_lbx_records), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
 - [`FUN_395EF`](#fun_395ef): compiled here too, from the same code as in `S38AB0.C`.
 - <a id="fun_m066ee"></a>**`FUN_M066EE`**: Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown.  
   `void far FUN_M066EE(void)`  
@@ -11078,14 +11078,14 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`FUN_0824A`](#fun_0824a): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08266`](#fun_08266): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08283`](#fun_08283): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_082A0`](#fun_082a0): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_082C2`](#fun_082c2): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_082E5`](#fun_082e5): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Records`](#load_lbx_records): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Records_Into_Space`](#load_lbx_records_into_space): compiled here too, from the same code as in `S08240.C`.
+- [`Append_LBX_Records_To_Space`](#append_lbx_records_to_space): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08308`](#fun_08308): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08325`](#fun_08325): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08343`](#fun_08343): compiled here too, from the same code as in `S08240.C`.
 - [`FUN_08361`](#fun_08361): compiled here too, from the same code as in `S08240.C`.
-- [`FUN_08777`](#fun_08777): compiled here too, from the same code as in `S08240.C`.
+- [`Load_LBX_Records_By_Mode`](#load_lbx_records_by_mode): compiled here too, from the same code as in `S08240.C`.
 - [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer): compiled here too, from the same code as in `S08240.C`.
 - [`Open_LBX_Entry`](#open_lbx_entry): compiled here too, from the same code as in `S08240.C`.
 - [`Quit_With_LBX_Error`](#quit_with_lbx_error): compiled here too, from the same code as in `S08240.C`.

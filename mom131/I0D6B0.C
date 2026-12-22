@@ -27,26 +27,25 @@ int far FUN_08283(char *name, int entry, int seg)
 {
     FUN_08361(name, entry, seg, 2, 0);  /* result stays in AX: no return, no jmp to the epilogue */
 }
-/* Loads records of an LBX entry into new memory via FUN_08777 (mode 0) and returns its result. */
-int far FUN_082A0(char *name, int entry, unsigned first, unsigned count, int recsize)
+/* Loads count records, from record first, of an LBX data entry into newly allocated memory;
+   returns its segment. */
+int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)
 {
-    FUN_08777(name, entry, 0, 0, first, count, recsize);  /* result stays in AX: no return */
+    Load_LBX_Records_By_Mode(name, entry, 0, 0, first, count, record_size);  /* result stays in AX: no return */
 }
-/*
- * Loads records of an LBX entry into the given block via FUN_08777 (mode 1) and returns its
- * result.
- */
-int far FUN_082C2(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)
+/* Loads count records, from record first, of an LBX data entry into the start of the given space,
+   replacing what it held; returns the records' segment. */
+int far Load_LBX_Records_Into_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+                  unsigned record_size)
 {
-    FUN_08777(name, entry, seg, 1, first, count, recsize);  /* result stays in AX: no return */
+    Load_LBX_Records_By_Mode(name, entry, space, 1, first, count, record_size);  /* result stays in AX: no return */
 }
-/*
- * Appends records of an LBX entry to the end of the given block via FUN_08777 (mode 2) and returns
- * its result.
- */
-int far FUN_082E5(char *name, int entry, int seg, unsigned first, unsigned count, int recsize)
+/* Loads count records, from record first, of an LBX data entry into the given space after the
+   blocks it already uses; returns the records' segment. */
+int far Append_LBX_Records_To_Space(char *name, int entry, unsigned space, unsigned first, unsigned count,
+                  unsigned record_size)
 {
-    FUN_08777(name, entry, seg, 2, first, count, recsize);  /* result stays in AX: no return */
+    Load_LBX_Records_By_Mode(name, entry, space, 2, first, count, record_size);  /* result stays in AX: no return */
 }
 /* Calls FUN_08361 with the given name and entry and arguments 0, 0, 1. */
 void far FUN_08308(char *name, int entry)
@@ -183,25 +182,27 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
 }
 
 /*
- * Loads records first..first+count-1 of an LBX entry (opening NAME.LBX and reading its header if
- * needed) into new memory, a given block or the end of a given block (mode 0, 1, 2), checking
- * record size and count; returns the segment, or Load_EMM_LBX_Records's result if nonzero.
+ * Loads count records, from record first, of an LBX data entry, from EMM if it is loaded there:
+ * mode 0 into new memory, 1 into the start of the given space, 2 after the blocks the space
+ * already uses. Quits on a wrong record size or count; returns the records' segment.
+ * Unlike WIZARDS.EXE's copy, no lbx_fallback_path retry.
  */
-int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsigned count, int recsize)
+int far Load_LBX_Records_By_Mode(char *name, int entry, unsigned space, int mode, unsigned first, unsigned count,
+                  unsigned record_size)
 {
-    int result;
-    int offs;
-    int hdr;
-    unsigned nrec;
-    unsigned paras;
-    int dst;
-    unsigned chunk;
-    unsigned rsize;
-    long pos;
-    long start;
-    long end;
-    long size;
-    char file[20];
+    int segment;
+    int header_offset;
+    int second_header;
+    unsigned num_records;
+    unsigned num_blocks;
+    int read_segment;
+    unsigned read_size;
+    unsigned file_record_size;
+    long header_pos;
+    long entry_start;
+    long entry_end;
+    long num_bytes;
+    char file_name[20];
 
     if (entry < 0) {
         Quit_With_LBX_Error(name, 1, entry);
@@ -211,28 +212,29 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         lbx_header_seg = Allocate_Space_No_Header(32);
     }
     Normalize_LBX_Name(name);
-    result = Load_EMM_LBX_Records((int)name, entry, seg, mode, first, count, recsize);
-    hdr = 0;
-    if (result == 0) {
-        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
-            lbx_second_header = hdr;
+    segment = Load_EMM_LBX_Records((int)name, entry, space, mode, first, count, record_size);
+    second_header = 0;  /* always the header at 0; a variable, as in FUN_08361, for the bytes */
+    if (segment == 0) {
+        if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0
+            || lbx_second_header != second_header) {
+            lbx_second_header = second_header;
             if (lbx_file_handle != -1) {
                 LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
-            strcpy(file, name);
-            strcat(file, lbx_extension);
-            lbx_file_handle = LBX_Open(file);
+            strcpy(file_name, name);
+            strcat(file_name, lbx_extension);
+            lbx_file_handle = LBX_Open(file_name);
             if (lbx_file_handle == 0) {
                 Quit_With_LBX_Error(name, 1, entry);
             }
-            pos = 0;
-            if (!LBX_Seek(pos, lbx_file_handle)) {
+            header_pos = 0;
+            if (!LBX_Seek(header_pos, lbx_file_handle)) {
                 Quit_With_LBX_Error(name, 2, entry);
             } else {
                 LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
-            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
+            if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {  /* the LBX signature */
                 Quit_With_LBX_Error(name, 7, entry);
             }
             lbx_num_entries = Far_Peek_Word(lbx_header_seg, 0);
@@ -240,73 +242,77 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         if (entry >= lbx_num_entries) {
             Quit_With_LBX_Error(name, 8, entry);
         }
-        offs = entry * 4 + 8;
-        start = Far_Peek_Dword(lbx_header_seg, offs);
-        end = Far_Peek_Dword(lbx_header_seg, offs + 4);
-        size = end - start;
-        if (!LBX_Seek(start, lbx_file_handle)) {
+        /* the header's table of entry offsets starts at byte 8 */
+        header_offset = entry * 4 + 8;
+        entry_start = Far_Peek_Dword(lbx_header_seg, header_offset);
+        entry_end = Far_Peek_Dword(lbx_header_seg, header_offset + 4);
+        num_bytes = entry_end - entry_start;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
             Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
-        LBX_Read_Buffer(&nrec, 2, lbx_file_handle);
-        LBX_Read_Buffer(&rsize, 2, lbx_file_handle);
-        if (rsize == 0 || recsize != rsize) {
+        /* a data entry starts with its number of records and their size */
+        LBX_Read_Buffer(&num_records, 2, lbx_file_handle);
+        LBX_Read_Buffer(&file_record_size, 2, lbx_file_handle);
+        if (file_record_size == 0 || record_size != file_record_size) {
             Quit_With_LBX_Error(lbx_open_name, 9, entry);
         }
-        if (first + count > nrec) {
+        if (first + count > num_records) {
             Quit_With_LBX_Error(lbx_open_name, 10, entry);
         }
-        start += (long)first * rsize + 4;
-        if (!LBX_Seek(start, lbx_file_handle)) {
+        entry_start += (long)first * file_record_size + 4;
+        if (!LBX_Seek(entry_start, lbx_file_handle)) {
             Quit_With_LBX_Error(lbx_open_name, 2, entry);
         }
-        size = (long)count * rsize;
-        paras = size / 16 + 1;
+        num_bytes = (long)count * file_record_size;
+        num_blocks = num_bytes / 16 + 1;
         switch (mode) {
         case 0:
-            result = Allocate_Entry_Space(paras);
-            if (result == 0) {
+            segment = Allocate_Entry_Space(num_blocks);
+            if (segment == 0) {
                 Quit_With_LBX_Error(name, 3, entry);
             }
             break;
         case 1:
-            if (!Check_Space_Signature(seg)) {
+            if (!Check_Space_Signature(space)) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            if (Far_Peek_Word(seg, 8) - 1 < paras) {
-                Quit_With_LBX_Error(name, 4, entry, paras - Far_Peek_Word(seg, 8) + 1);
+            /* space header word 8: its size in blocks; word 10: the blocks it uses */
+            if (Far_Peek_Word(space, 8) - 1 < num_blocks) {
+                Quit_With_LBX_Error(name, 4, entry, num_blocks - Far_Peek_Word(space, 8) + 1);
             }
-            result = seg + 1;
-            Far_Poke_Word(seg, 10, paras + 1);
+            segment = space + 1;
+            Far_Poke_Word(space, 10, num_blocks + 1);
             break;
         case 2:
-            if (!Check_Space_Signature(seg)) {
+            if (!Check_Space_Signature(space)) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            if (Space_Free_Blocks(seg) < paras) {
-                Quit_With_LBX_Error(name, 5, entry, paras - Space_Free_Blocks(seg));
+            if (Space_Free_Blocks(space) < num_blocks) {
+                Quit_With_LBX_Error(name, 5, entry, num_blocks - Space_Free_Blocks(space));
             }
-            result = seg + Far_Peek_Word(seg, 10);
-            Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
+            segment = space + Far_Peek_Word(space, 10);
+            Far_Poke_Word(space, 10, num_blocks + Far_Peek_Word(space, 10));
             break;
         }
-        dst = result;
-        chunk = 0x8000;
-        while (size >= 0x8000L) {
-            size -= 0x8000L;
-            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
+        /* read in 32K pieces, 0x800 paragraphs apart */
+        read_segment = segment;
+        read_size = 0x8000;
+        while (num_bytes >= 0x8000L) {
+            num_bytes -= 0x8000L;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
-            dst += 0x800;
+            read_segment += 0x800;
         }
-        if (size > 0) {
-            chunk = size;
-            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
+        if (num_bytes > 0) {
+            read_size = num_bytes;
+            if (LBX_Read_Segment(read_segment, read_size, lbx_file_handle) == 0) {
                 Quit_With_LBX_Error(name, 2, entry);
             }
         }
     }
     Update_Worst_Free();
-    return result;
+    return segment;
 }
 
 /*

@@ -203,7 +203,7 @@ void far main(void)
     FUN_0991C("SPEcial2.LBX");
     FUN_I08E5D();
     FUN_I06559();
-    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
+    spelldat_records = (struct Spelldat_Record far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT.LBX", 0, 0, 0xd4, 0x24));
     screen_space = Allocate_Far_Space(0x1068);
     work_picture_buf = Allocate_Far_Space(100);
     FUN_0F19E(0, -1);

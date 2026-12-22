@@ -31,7 +31,7 @@ struct Mouse_Region building_worlds_mouse_region = { 6, 0, 0, 0, 319, 199 };
 void far FUN_M364B0(void)
 {
     int pass, tries;
-    magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
+    magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(Load_LBX_Records("BUILDDAT", 0, 0, 36, 52));
     Set_Mouse_Regions(1, &building_worlds_mouse_region);
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();

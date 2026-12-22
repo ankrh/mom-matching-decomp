@@ -519,12 +519,12 @@ void far Draw_Main_Menu(void)
 
 void far FUN_M06694(void)
 {
-    terrain_move_costs = Segment_To_Far_Pointer(FUN_082A0("TERRSTAT", 0, 0, 0x302, 6));
+    terrain_move_costs = Segment_To_Far_Pointer(Load_LBX_Records("TERRSTAT", 0, 0, 0x302, 6));
 }
 
 void far FUN_395EF(void)
 {
-    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT", 0, 0, 0xD7, 0x24));
+    spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(Load_LBX_Records("SPELLDAT", 0, 0, 0xD7, 0x24));
 }
 
 /* Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them

@@ -1260,9 +1260,9 @@ int far Allocate_Next_Space_Block(unsigned, unsigned);
 int far Allocate_First_Space_Block(unsigned, unsigned);
 int far *far Segment_To_Far_Pointer(int);
 int far FUN_08283(char *, int, int);
-int far FUN_082A0(char *, int, unsigned, unsigned, int);
-int far FUN_082C2(char *, int, int, unsigned, unsigned, int);
-int far FUN_082E5(char *, int, int, unsigned, unsigned, int);
+int far Load_LBX_Records(char *, int, unsigned, unsigned, unsigned);
+int far Load_LBX_Records_Into_Space(char *, int, unsigned, unsigned, unsigned, unsigned);
+int far Append_LBX_Records_To_Space(char *, int, unsigned, unsigned, unsigned, unsigned);
 /* Callers pass far pointers either as pointers or as separate offset and segment words. */
 void far Far_String_Copy();
 void far FUN_932C0(int);
@@ -2472,7 +2472,7 @@ int far LBX_Read_Buffer(void *, unsigned, int);
 void far Update_Worst_Free(void);
 void far Quit_With_Text_Screen(char *);
 void far Text_Mode_Print(int, int, int, int, char *, unsigned);
-int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
+int far Load_LBX_Records_By_Mode(char *, int, unsigned, int, unsigned, unsigned, unsigned);
 
 void far Add_Bitmap_Rectangle_Color(int, int, int, int, unsigned, int);
 void far Draw_Unclipped_Frame(int, int, int, unsigned, unsigned);

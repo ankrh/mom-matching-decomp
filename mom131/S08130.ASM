@@ -1,5 +1,5 @@
 ; Segment at file offset 0x8130, written in assembly (ASSEMBLY.md: TASM segments).
-; DOS file access for the LBX loaders (FUN_08777 and its kin): open a file for reading, close it,
+; DOS file access for the LBX loaders (Load_LBX_Records_By_Mode and its kin): open a file for reading, close it,
 ; seek, find its length, and read into a whole segment or into a buffer in DS. Last, a string
 ; copy between far pointers.
 ;
