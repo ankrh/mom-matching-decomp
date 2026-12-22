@@ -725,7 +725,7 @@ void far FUN_B7D85(void)
             break;
         }
     }
-    FUN_0E3D1(x + 5, y - 1, 0x90, message_buffer, 2);
+    Draw_Wrapped_Text(x + 5, y - 1, 0x90, message_buffer, 2);
 }
 
 /*

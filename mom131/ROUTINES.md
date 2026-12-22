@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1146 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1149 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -22,7 +22,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
 - [`S0C540.C`](#s0c540c): 69 routines, 69 named
 - [`S0DE20.ASM`](#s0de20asm): 9 routines, 9 named
-- [`S0E3D0.C`](#s0e3d0c): 14 routines, 10 named
+- [`S0E3D0.C`](#s0e3d0c): 14 routines, 13 named
 - [`S0F190.C`](#s0f190c): 14 routines, 13 named
 - [`S0F7E0.ASM`](#s0f7e0asm): 7 routines, 7 named
 - [`S0FED0.C`](#s0fed0c): 32 routines, 29 named
@@ -1108,12 +1108,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_59AA4`](#fun_59aa4), [`FUN_6FE21`](#fun_6fe21), [`FUN_743C3`](#fun_743c3), [`FUN_7724C`](#fun_7724c) and 5 more.
+  Called by [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_59AA4`](#fun_59aa4), [`FUN_6FE21`](#fun_6fe21), [`FUN_743C3`](#fun_743c3), [`FUN_7724C`](#fun_7724c) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Number_Centered`](#draw_number_centered), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3DDE0`](#fun_3dde0), [`FUN_40A89`](#fun_40a89), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622) and 50 more.
+  Called by [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Number_Centered`](#draw_number_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d), [`FUN_3DDE0`](#fun_3dde0), [`FUN_40A89`](#fun_40a89), [`FUN_4A662`](#fun_4a662), [`FUN_4B622`](#fun_4b622) and 50 more.
 - <a id="draw_number_right"></a>**`Draw_Number_Right`**: The right-aligned Draw_Number: draws value in decimal ending at x; returns the end x.  
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
@@ -1141,12 +1141,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Clipped_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB62, MAGIC.EXE 0xC03E, ITEMMAKE.EXE 0x11E8C  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped), [`FUN_0E565`](#fun_0e565).
+  Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped).
 - <a id="draw_clipped_string_centered"></a>**`Draw_Clipped_String_Centered`**: The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the end x. returns the end x.  
   `int far Draw_Clipped_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB97, MAGIC.EXE 0xC073, ITEMMAKE.EXE 0x11EC1  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`FUN_0E565`](#fun_0e565), [`FUN_58567`](#fun_58567), [`FUN_A1129`](#fun_a1129).
+  Called by [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`FUN_58567`](#fun_58567), [`FUN_A1129`](#fun_a1129).
 - <a id="draw_clipped_number_right"></a>**`Draw_Clipped_Number_Right`**: The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window; returns the end x.  
   `int far Draw_Clipped_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCBD2, MAGIC.EXE 0xC0AE, ITEMMAKE.EXE 0x11EFC  
@@ -1159,12 +1159,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Justified_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC41, MAGIC.EXE 0xC11D, ITEMMAKE.EXE 0x11F6B  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`FUN_0E3D1`](#fun_0e3d1).
+  Called by [`Draw_Wrapped_Text`](#draw_wrapped_text).
 - <a id="draw_string"></a>**`Draw_String`**: Draws text (near, DS) at (x, y) in the current font and style, not justified.  
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_Far_String`](#draw_far_string), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3CADB`](#fun_3cadb), [`FUN_3D97D`](#fun_3d97d) and 47 more.
+  Called by [`Draw_Far_String`](#draw_far_string), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202), [`FUN_3BE07`](#fun_3be07), [`FUN_3CADB`](#fun_3cadb), [`FUN_3D97D`](#fun_3d97d) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -1234,7 +1234,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`FUN_0E565`](#fun_0e565), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1129`](#fun_a1129).
+  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1129`](#fun_a1129).
 - <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
   `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
@@ -1278,7 +1278,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276).
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276).
 - <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
   `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
@@ -1293,17 +1293,17 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDCCC, MAGIC.EXE 0xD1A8, ITEMMAKE.EXE 0x12FF6  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00).
+  Called by [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00).
 - <a id="draw_string_centered_to_bitmap"></a>**`Draw_String_Centered_To_Bitmap`**: Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on x (Draw_String_To_Bitmap).  
   `int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD03, MAGIC.EXE 0xD1DF, ITEMMAKE.EXE 0x1302D  
   Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_92548`](#fun_92548), [`FUN_94AA1`](#fun_94aa1).
+  Called by [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`FUN_92548`](#fun_92548), [`FUN_94AA1`](#fun_94aa1).
 - <a id="draw_justified_string_to_bitmap"></a>**`Draw_Justified_String_To_Bitmap`**: Draw_Justified_String into a bitmap: draws text into the bitmap at segment bitmap_seg justified to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0.  
   `void far Draw_Justified_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD40, MAGIC.EXE 0xD21C, ITEMMAKE.EXE 0x1306A  
   Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
-  Called by [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`FUN_0EF89`](#fun_0ef89).
+  Called by [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap).
 - <a id="draw_far_string_to_bitmap"></a>**`Draw_Far_String_To_Bitmap`**: Draw_Far_String into a bitmap: copies the far string text into near_buffer and draws it at (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap).  
   `void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD64, MAGIC.EXE 0xD240, ITEMMAKE.EXE 0x1308E  
@@ -1372,16 +1372,16 @@ The screen routines address video memory a row at a time: row y of the page that
 
 ## S0E3D0.C
 
-- <a id="fun_0e3d1"></a>**`FUN_0E3D1`**: Lays out a string with Wrap_Text and draws each line left-aligned (0, Draw_String), right- aligned (1, Draw_String_Right), centred (2, Draw_String_Centered) or justified (3, Draw_Justified_String, last line left-aligned), then restores the string's spaces (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.  
-  `void far FUN_0E3D1(int x, int y, int w, char *s, int align)`  
+- <a id="draw_wrapped_text"></a>**`Draw_Wrapped_Text`**: Draws text wrapped within width pixels from (x, y) (Wrap_Text), its lines aligned left (0), right (1), centred (2) or justified (3, the last line left), then clears the wrap boxes.  
+  `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f), [`FUN_6F78B`](#fun_6f78b) and 17 more.
-- <a id="fun_0e565"></a>**`FUN_0E565`**: Like FUN_0E3D1, draws each laid-out line left-aligned (0, Draw_Clipped_String), right-aligned (1, Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).  
-  `void far FUN_0E565(int x, int y, int w, char *s, int align)`  
+- <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
+  `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).
-- <a id="add_marked_text_areas"></a>**`Add_Marked_Text_Areas`**: Lays text out as FUN_0E3D1 would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`.  
+- <a id="add_marked_text_areas"></a>**`Add_Marked_Text_Areas`**: Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`.  
   `void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0xE665, MAGIC.EXE 0xDB41, ITEMMAKE.EXE 0x1398F  
   Calls [`Add_Set_Value_Area`](#add_set_value_area), [`Far_Peek_Byte`](#far_peek_byte), [`Get_Control_Count`](#get_control_count), [`Get_String_Width`](#get_string_width), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Wrap_Text`](#wrap_text).
@@ -1389,7 +1389,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Wrap_Text(int x, int y, int width, char *text)`  
   WIZARDS.EXE 0xE978, MAGIC.EXE 0xDE54, ITEMMAKE.EXE 0x13CA2  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_0E565`](#fun_0e565), [`FUN_0EF89`](#fun_0ef89), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
 - <a id="get_wrapped_text_height"></a>**`Get_Wrapped_Text_Height`**: Returns the height in pixels of text wrapped within width (0 if it has no lines).  
   `int far Get_Wrapped_Text_Height(int width, char *text, int unused)`  
   WIZARDS.EXE 0xECA8, MAGIC.EXE 0xE184, ITEMMAKE.EXE 0x13FD2  
@@ -1415,7 +1415,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="restore_wrapped_spaces"></a>**`Restore_Wrapped_Spaces`**: Turns the 0x15 line-break marks that Wrap_Text puts in place of the spaces where it wraps a text back into spaces.  
   `void far Restore_Wrapped_Spaces(char *text)`  
   WIZARDS.EXE 0xEEF7, MAGIC.EXE 0xE3D3, ITEMMAKE.EXE 0x14221  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_0E565`](#fun_0e565), [`FUN_0EF89`](#fun_0ef89), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
 - <a id="get_font_height"></a>**`Get_Font_Height`**: Returns the current font's height in pixels.  
   `int far Get_Font_Height(void)`  
   WIZARDS.EXE 0xEF1D, MAGIC.EXE 0xE3F9, ITEMMAKE.EXE 0x14247  
@@ -1425,8 +1425,8 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Font_Max_Char_Width(void)`  
   WIZARDS.EXE 0xEF3E, MAGIC.EXE 0xE41A, ITEMMAKE.EXE 0x14268  
   Calls [`Far_Peek_Byte`](#far_peek_byte).
-- <a id="fun_0ef89"></a>**`FUN_0EF89`**: Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, Draw_String_To_Bitmap), right- aligned (1, Draw_String_Right_To_Bitmap), centred (2, Draw_String_Centered_To_Bitmap) or justified (3, Draw_Justified_String_To_Bitmap).  
-  `void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)`  
+- <a id="draw_wrapped_text_to_bitmap"></a>**`Draw_Wrapped_Text_To_Bitmap`**: Draws text wrapped as Draw_Wrapped_Text does into the bitmap at segment bitmap_seg, its lines aligned left (0), right (1), centred (2) or justified (3, the last line left).  
+  `void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int align, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xEF89, MAGIC.EXE 0xE465, ITEMMAKE.EXE 0x142B3  
   Calls [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1).
@@ -3502,12 +3502,12 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.  
   `void far FUN_3BAEF(void)`  
   WIZARDS.EXE 0x3BAEF  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_3BE07`](#fun_3be07), [`FUN_3C62E`](#fun_3c62e), [`FUN_3D00C`](#fun_3d00c), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3FB79`](#fun_3fb79), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_3BE07`](#fun_3be07), [`FUN_3C62E`](#fun_3c62e), [`FUN_3D00C`](#fun_3d00c), [`FUN_3DDE0`](#fun_3dde0), [`FUN_3FB79`](#fun_3fb79), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_C60EB`](#fun_c60eb), [`Get_City_Spell_Help_Entry`](#get_city_spell_help_entry), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
   `void far FUN_3BE07(void)`  
   WIZARDS.EXE 0x3BE07  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_3CB90`](#fun_3cb90), [`FUN_3CCCF`](#fun_3cccf), [`FUN_3F5E1`](#fun_3f5e1) and 18 more.  
+  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_13913`](#fun_13913), [`FUN_3CB90`](#fun_3cb90), [`FUN_3CCCF`](#fun_3cccf), [`FUN_3F5E1`](#fun_3f5e1) and 18 more.  
   Called by [`FUN_3BAEF`](#fun_3baef).
 - <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
   `void far FUN_3C421(void)`  
@@ -4413,7 +4413,7 @@ FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loo
 - <a id="fun_4d509"></a>**`FUN_4D509`**: (no description yet)  
   `void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)`  
   WIZARDS.EXE 0x4D509  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width).
 - <a id="army_list_hero_rect"></a>**`Army_List_Hero_Rect`**: Gives the rectangle of one of the Army List's six hero portraits, three down each side.  
   `void far Army_List_Hero_Rect(int slot, int *x1, int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x4D5D0  
@@ -4556,7 +4556,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4fa0e"></a>**`FUN_4FA0E`**: Draws road construction controls and displays the time remaining or a blocked message.  
   `void far FUN_4FA0E(void)`  
   WIZARDS.EXE 0x4FA0E  
-  Calls [`Draw_String_Centered`](#draw_string_centered), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4F98D`](#fun_4f98d).
 - <a id="fun_4fbbf"></a>**`FUN_4FBBF`**: Draws the road path with cycling colors, skipping a segment at the map edge.  
   `void far FUN_4FBBF(void)`  
@@ -4650,7 +4650,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_512d5"></a>**`FUN_512D5`**: (no description yet)  
   `void far FUN_512D5(void)`  
   WIZARDS.EXE 0x512D5  
-  Calls [`Draw_String_Centered`](#draw_string_centered), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_50B84`](#fun_50b84).
 
 ## S51540.C
@@ -4744,7 +4744,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52ab9"></a>**`FUN_52AB9`**: Draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).  
   `void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)`  
   WIZARDS.EXE 0x52AB9  
-  Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_3CCCF`](#fun_3cccf), [`FUN_538A9`](#fun_538a9), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82) and 20 more.  
+  Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_07E1C`](#fun_07e1c), [`FUN_13913`](#fun_13913), [`FUN_3CCCF`](#fun_3cccf), [`FUN_538A9`](#fun_538a9), [`FUN_539B1`](#fun_539b1), [`FUN_53B82`](#fun_53b82) and 20 more.  
   Called by [`FUN_41FAE`](#fun_41fae), [`FUN_529D6`](#fun_529d6), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
 - <a id="fun_538a9"></a>**`FUN_538A9`**: Draws three components of a unit's upkeep using their combined total.  
   `void far FUN_538A9(int x, int y, int unit)`  
@@ -5212,7 +5212,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63138"></a>**`FUN_63138`**: (no description yet)  
   `void far FUN_63138(void)`  
   WIZARDS.EXE 0x63138  
-  Calls [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
+  Calls [`Add_Wrap_Box`](#add_wrap_box), [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Clear_Wrap_Boxes`](#clear_wrap_boxes), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing) and 2 more.  
   Called by [`FUN_62F3C`](#fun_62f3c).
 - <a id="fun_6334b"></a>**`FUN_6334B`**: (no description yet)  
   `void far FUN_6334B(int player, int idx, int count, int *count_out, int *list)`  
@@ -5235,7 +5235,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_6395a"></a>**`FUN_6395A`**: Draws the diplomacy screen and displays the current message for modes 0 through 2.  
   `void far FUN_6395A(void)`  
   WIZARDS.EXE 0x6395A  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`FUN_682D9`](#fun_682d9), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`FUN_682D9`](#fun_682d9), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_63790`](#fun_63790), [`FUN_63B23`](#fun_63b23), [`FUN_67690`](#fun_67690), [`FUN_67DB6`](#fun_67db6).
 - <a id="append_incentive_text"></a>**`Append_Incentive_Text`**: Appends a diplomacy incentive to message_text: "<spell name> spell" if spell (a spell_data index) is not 0, else "<gold> gold"; appends nothing when gold is 0, even for a spell.  
   `int far Append_Incentive_Text(int spell, int gold)`  
@@ -5245,7 +5245,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_63a7d"></a>**`FUN_63A7D`**: Draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall.  
   `void far FUN_63A7D(void)`  
   WIZARDS.EXE 0x63A7D  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_63B23`](#fun_63b23), [`FUN_67051`](#fun_67051).
 - <a id="fun_63b23"></a>**`FUN_63B23`**: Runs the diplomacy main menu loop, greying out options by relations, ending with a reply if the wizard is too hostile, and dispatching to the proposal, threat and other submenus until the player leaves.  
   `void far FUN_63B23(void)`  
@@ -5275,7 +5275,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_6462e"></a>**`FUN_6462E`**: Draws the diplomacy screen and displays the current message.  
   `void far FUN_6462E(void)`  
   WIZARDS.EXE 0x6462E  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_6423A`](#fun_6423a), [`FUN_643DB`](#fun_643db).
 - <a id="fun_646a2"></a>**`FUN_646A2`**: Shows the treaty-breaking/threat menu; breaks the pact, or rolls a threat whose outcome may declare war, cede a spell or pay gold, then shows the reply.  
   `void far FUN_646A2(void)`  
@@ -5429,7 +5429,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_6823f"></a>**`FUN_6823F`**: Prepares the display and draws message_text at (38, 140), adjusting text spacing if its height exceeds 39.  
   `void far FUN_6823F(void)`  
   WIZARDS.EXE 0x6823F  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_64AC1`](#fun_64ac1), [`FUN_64FAD`](#fun_64fad), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_67DB6`](#fun_67db6).
 - <a id="fun_682d9"></a>**`FUN_682D9`**: Loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.  
   `void far FUN_682D9(int message, int player)`  
@@ -5742,7 +5742,7 @@ Clear_Visible_Squares clears a plane's square_visible bits. Square_Is_Visible te
 - <a id="fun_6f78b"></a>**`FUN_6F78B`**: Draws conquest_front_picture and conquest_defeated_animation, configures text drawing, draws text_buf, and advances scene_frame.  
   `void far FUN_6F78B(void)`  
   WIZARDS.EXE 0x6F78B  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_6F66A`](#fun_6f66a).
 
 ## S6FA80.C
@@ -5767,12 +5767,12 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
   `void far FUN_6FE21(void)`  
   WIZARDS.EXE 0x6FE21  
-  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_703E4`](#fun_703e4), [`FUN_70E12`](#fun_70e12), [`FUN_70E6B`](#fun_70e6b), [`FUN_C2746`](#fun_c2746), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y) and 17 more.  
+  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_703E4`](#fun_703e4), [`FUN_70E12`](#fun_70e12), [`FUN_70E6B`](#fun_70e6b), [`FUN_C2746`](#fun_c2746), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y) and 17 more.  
   Called by [`FUN_6FD69`](#fun_6fd69).
 - <a id="fun_703e4"></a>**`FUN_703E4`**: (no description yet)  
   `void far FUN_703E4(int terrain, int special)`  
   WIZARDS.EXE 0x703E4  
-  Calls [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_70E12`](#fun_70e12), [`FUN_70E6B`](#fun_70e6b).  
+  Calls [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_70E12`](#fun_70e12), [`FUN_70E6B`](#fun_70e6b).  
   Called by [`FUN_6FE21`](#fun_6fe21).
 - <a id="surveyor_lair_at"></a>**`Surveyor_Lair_At`**: Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.  
   `int far Surveyor_Lair_At(int x, int y, int plane)`  
@@ -6019,7 +6019,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_767a0"></a>**`FUN_767A0`**: Redraws the combat status bar: the two sides' attacker_enchantment_icons/defender_enchantment_icons pictures, the attacker's name (or combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's name in their colors, then FUN_7724C and the unit box (or "All units are immobilized..."), and steps four animation counters.  
   `void far FUN_767A0(void)`  
   WIZARDS.EXE 0x767A0  
-  Calls [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_String_Centered`](#draw_string_centered), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_76D57`](#fun_76d57), [`FUN_77093`](#fun_77093), [`FUN_7724C`](#fun_7724c), [`FUN_774FB`](#fun_774fb), [`FUN_7C326`](#fun_7c326), [`FUN_D5A1B`](#fun_d5a1b), [`Reset_Window`](#reset_window) and 5 more.  
+  Calls [`Count_Combat_Effects`](#count_combat_effects), [`Cycle_Palette_Color`](#cycle_palette_color), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_76D57`](#fun_76d57), [`FUN_77093`](#fun_77093), [`FUN_7724C`](#fun_7724c), [`FUN_774FB`](#fun_774fb), [`FUN_7C326`](#fun_7c326), [`FUN_D5A1B`](#fun_d5a1b), [`Reset_Window`](#reset_window) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_81DBE`](#fun_81dbe), [`FUN_83180`](#fun_83180), [`FUN_831CB`](#fun_831cb), [`FUN_85B59`](#fun_85b59), [`FUN_85BF7`](#fun_85bf7), [`FUN_86989`](#fun_86989), [`FUN_86E69`](#fun_86e69), [`FUN_8A90D`](#fun_8a90d), [`FUN_9AD04`](#fun_9ad04), [`FUN_AA6DD`](#fun_aa6dd) and 16 more.
 - <a id="fun_76d57"></a>**`FUN_76D57`**: Draws the unit info box: for unit active_battle_unit its work_picture_buf figure centered, its stats, owner's hero name or its unit_types type name, and damage bar; with no unit, the empty figure and four labels ("Move", "Magic", "Vortex", "1 Space").  
   `void far FUN_76D57(void)`  
@@ -6615,7 +6615,7 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls FUN_1391
 - <a id="fun_85b59"></a>**`FUN_85B59`**: Builds a value from a string of this file's data with screen_space and passes it to FUN_13913 at (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the combat cursor (Set_Spell_Target_Cursor).  
   `void far FUN_85B59(void)`  
   WIZARDS.EXE 0x85B59  
-  Calls [`FUN_08283`](#fun_08283), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_08283`](#fun_08283), [`FUN_13913`](#fun_13913), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_85BF7`](#fun_85bf7).
 - <a id="fun_85bf7"></a>**`FUN_85BF7`**: Picks the combat target mode (spell_target_mode) for a spell, then loops on the combat grid until the player picks a valid target square or cancels, explaining invalid targets; returns the target unit, 99 for an empty square, 999 for cancel.  
   `int far FUN_85BF7(int spell, int *px, int *py)`  
@@ -6666,10 +6666,10 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls FUN_1391
   `void far Apply_Mana_Leak(void)`  
   WIZARDS.EXE 0x87E1D  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
-- <a id="fun_88041"></a>**`FUN_88041`**: Sets up drawing state (colors 0xB6/0xB1), measures message_buffer with Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).  
+- <a id="fun_88041"></a>**`FUN_88041`**: Sets up drawing state (colors 0xB6/0xB1), measures message_buffer with Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (Draw_Wrapped_Text).  
   `void far FUN_88041(void)`  
   WIZARDS.EXE 0x88041  
-  Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`FUN_0E3D1`](#fun_0e3d1), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
+  Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`VGA_Draw_Line`](#vga_draw_line).  
   Called by [`FUN_AE73A`](#fun_ae73a).
 - <a id="fun_88174"></a>**`FUN_88174`**: Builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, Draw_String_Centered).  
   `void far FUN_88174(int unit, int spell)`  
@@ -6961,7 +6961,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_93b00"></a>**`FUN_93B00`**: Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of  
   `int far FUN_93B00(int spell, int mode)`  
   WIZARDS.EXE 0x93B00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Blank_Screen`](#blank_screen), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps) and 37 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Blank_Screen`](#blank_screen), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound) and 37 more.  
   Called by [`FUN_BE765`](#fun_be765).
 - <a id="fun_94275"></a>**`FUN_94275`**: Draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.  
   `void far FUN_94275(void)`  
@@ -6981,7 +6981,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_94aa1"></a>**`FUN_94AA1`**: Draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < research_spell_book_page) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.  
   `void far FUN_94AA1(int n, int color, int mode)`  
   WIZARDS.EXE 0x94AA1  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_0EF89`](#fun_0ef89), [`Set_Font_Char_Spacing`](#set_font_char_spacing), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Draw_Wrapped_Text_To_Bitmap`](#draw_wrapped_text_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`Set_Font_Char_Spacing`](#set_font_char_spacing), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
   Called by [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_94275`](#fun_94275).
 - <a id="fun_95103"></a>**`FUN_95103`**: Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.  
   `int far FUN_95103(void)`  
@@ -7285,7 +7285,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_9d9fc"></a>**`FUN_9D9FC`**: Draws a text panel (a heading chosen by combat_report_heading, status lines by active_battle_unit, values from g_C926, gold_looted and population_killed, and a two-column list of building_data names) and returns its bottom y.  
   `int far FUN_9D9FC(void)`  
   WIZARDS.EXE 0x9D9FC  
-  Calls [`Draw_Far_String`](#draw_far_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_08C3F`](#fun_08c3f), [`FUN_0E3D1`](#fun_0e3d1), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
+  Calls [`Draw_Far_String`](#draw_far_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_08C3F`](#fun_08c3f), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
   Called by [`FUN_9D6C2`](#fun_9d6c2), [`FUN_9D71C`](#fun_9d71c).
 - <a id="fun_9df98"></a>**`FUN_9DF98`**: For a city_list record with f_12 5, returns the sum of f_14 rolls of FUN_0FFA8(10); otherwise its f_14 share, among the city_count records of the same f_12, of wizard_records[f_12].f_356.  
   `int far FUN_9DF98(int city)`  
@@ -7394,10 +7394,10 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_1DB79`](#fun_1db79), [`FUN_1FC38`](#fun_1fc38), [`FUN_9FCBF`](#fun_9fcbf), [`FUN_D20A6`](#fun_d20a6), [`FUN_D20F0`](#fun_d20f0) and 7 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7).
-- <a id="fun_9fcbf"></a>**`FUN_9FCBF`**: With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text) + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.  
+- <a id="fun_9fcbf"></a>**`FUN_9FCBF`**: With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text) + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with Draw_Wrapped_Text at offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.  
   `void far FUN_9FCBF(void)`  
   WIZARDS.EXE 0x9FCBF  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
   Called by [`FUN_9FACE`](#fun_9face).
 
 ## S9FE90.C
@@ -7462,7 +7462,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a1c40"></a>**`FUN_A1C40`**: (no description yet)  
   `void far FUN_A1C40(void)`  
   WIZARDS.EXE 0xA1C40  
-  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Advance_Item_Glow`](#advance_item_glow), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`FUN_13913`](#fun_13913), [`FUN_617FC`](#fun_617fc), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_A1D62`](#fun_a1d62).
 - <a id="fun_a1d62"></a>**`FUN_A1D62`**: (no description yet)  
   `void far FUN_A1D62(void)`  
@@ -7635,7 +7635,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_a6061"></a>**`FUN_A6061`**: Plays a message animation naming p (up to 120 frames, 16 Draw_Screen_Shake_Frame flashes first), then in each of p's cities kills unprotected units on a 15% roll and queues FUN_3E6F2(c, 0, 5).  
   `void far FUN_A6061(int p)`  
   WIZARDS.EXE 0xA6061  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_13913`](#fun_13913), [`FUN_1FC38`](#fun_1fc38) and 16 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_13913`](#fun_13913), [`FUN_1FC38`](#fun_1fc38) and 16 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SA66D0.C
@@ -8198,7 +8198,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b7d85"></a>**`FUN_B7D85`**: Labels that panel's slots with relation_treaty_names's relation text for wizard_records[i + 1] (or, when cur_spell is 0x3A, unit spell_data[f_52]'s name and f_50 - f_4E), then prints the caption choose_target_text + spell_data[cur_spell]'s name, or wizard_records[g_CA50]'s name + a text by that unit's f_20 and g_CA12.  
   `void far FUN_B7D85(void)`  
   WIZARDS.EXE 0xB7D85  
-  Calls [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_0E3D1`](#fun_0e3d1), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B8101`](#fun_b8101).
 - <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.  
   `int far FUN_B8101(int a)`  
@@ -8256,7 +8256,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b97c9"></a>**`FUN_B97C9`**: Draws the monster reveal animation and its caption according to animation_frame.  
   `void far FUN_B97C9(void)`  
   WIZARDS.EXE 0xB97C9  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Set_Window`](#set_window).  
   Called by [`FUN_B990D`](#fun_b990d).
 - <a id="fun_b990d"></a>**`FUN_B990D`**: Loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.  
   `void far FUN_B990D(int p1)`  
@@ -8946,7 +8946,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf4f1"></a>**`FUN_CF4F1`**: Draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its width, then the text in shadow and face colours.  
   `void far FUN_CF4F1(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
   Called by [`FUN_CF300`](#fun_cf300).
 - <a id="fun_cf622"></a>**`FUN_CF622`**: Sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A.  
   `void far FUN_CF622(char *msg)`  
@@ -8966,7 +8966,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_cf752"></a>**`FUN_CF752`**: Like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked by whether warning_alt_style is set.  
   `void far FUN_CF752(void)`  
   WIZARDS.EXE 0xCF752, MAGIC.EXE 0x40BE2, ITEMMAKE.EXE 0x978D; also in `M40790.C`  
-  Calls [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
+  Calls [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Window`](#set_window).  
   Called by [`FUN_CF64A`](#fun_cf64a).
 - <a id="fun_cf89d"></a>**`FUN_CF89D`**: Loads the list box pictures and shows a FUN_CFD81 list of the given items and title, scrolled by up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row (returning its item index) or Escape/a click elsewhere (returning -1) is picked.  
   `int far FUN_CF89D(int rows, char **items, int mode, char *title)`  
@@ -8996,7 +8996,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_d0967"></a>**`FUN_D0967`**: Draws the message_box_text string in a style notice_style box with up to two icons (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame notice_color_cycle_step before and after.  
   `void far FUN_D0967(void)`  
   WIZARDS.EXE 0xD0967, MAGIC.EXE 0x41DF7, ITEMMAKE.EXE 0xA9A2; also in `M40790.C`  
-  Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
+  Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 3 more.  
   Called by [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4).
 - <a id="fun_d0cc4"></a>**`FUN_D0CC4`**: Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via FUN_D20F0.  
   `void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,`  
@@ -9006,7 +9006,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="fun_d0efb"></a>**`FUN_D0EFB`**: Like FUN_D0967 with the notice_realm portrait placed and the text offset by the notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the notice_color_cycle == 1 animation.  
   `void far FUN_D0EFB(void)`  
   WIZARDS.EXE 0xD0EFB, MAGIC.EXE 0x4238B, ITEMMAKE.EXE 0xAF36; also in `M40790.C`  
-  Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 2 more.  
+  Calls [`Apply_Rotated_Palette`](#apply_rotated_palette), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb), [`Get_Wrapped_Text_Width`](#get_wrapped_text_width), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors) and 2 more.  
   Called by [`FUN_D0CC4`](#fun_d0cc4).
 - <a id="fun_d1167"></a>**`FUN_D1167`**: FUN_D119D with the grabbed rectangle also as the end one, so it zooms in place.  
   `void far FUN_D1167(int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, int hatch)`  
@@ -9871,7 +9871,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_eb900"></a>**`FUN_EB900`**: Shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.  
   `void far FUN_EB900(int entry)`  
   WIZARDS.EXE 0xEB900, MAGIC.EXE 0x493B0, ITEMMAKE.EXE 0xC175  
-  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_String`](#draw_string), [`Far_Copy`](#far_copy), [`FUN_07AD2`](#fun_07ad2), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08283`](#fun_08283), [`FUN_08C3F`](#fun_08c3f), [`FUN_0E3D1`](#fun_0e3d1), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb) and 18 more.  
+  Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`FUN_07AD2`](#fun_07ad2), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08283`](#fun_08283), [`FUN_08C3F`](#fun_08c3f), [`FUN_13A01`](#fun_13a01), [`FUN_13BBB`](#fun_13bbb) and 18 more.  
   Called by [`FUN_1A15E`](#fun_1a15e).
 - <a id="help_redraw_nothing"></a>**`Help_Redraw_Nothing`**: The redraw routine FUN_EB900 sets while it waits on the help box: draws nothing, since the box was drawn once before the wait and stays on the screen.  
   `void far Help_Redraw_Nothing(void)`  
@@ -10446,7 +10446,7 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 - <a id="fun_m32daa"></a>**`FUN_M32DAA`**: (no description yet)  
   `void far FUN_M32DAA(void)`  
   MAGIC.EXE 0x32DAA  
-  Calls [`Add_List_Separator`](#add_list_separator), [`FUN_0E3D1`](#fun_0e3d1), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
+  Calls [`Add_List_Separator`](#add_list_separator), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
   Called by [`FUN_M3202F`](#fun_m3202f), [`FUN_M3237C`](#fun_m3237c), [`FUN_M329A7`](#fun_m329a7), [`FUN_M33830`](#fun_m33830), [`FUN_M34E2B`](#fun_m34e2b).
 - <a id="fun_m32ef4"></a>**`FUN_M32EF4`**: (no description yet)  
   `void far FUN_M32EF4(int p)`  

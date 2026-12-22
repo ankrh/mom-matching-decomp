@@ -777,7 +777,7 @@ int far FUN_9FACE(char *msg)
 /*
  * With Set_Window limited to rows message_box_y + Get_Wrapped_Text_Height(0xA6, message_box_text)
  * + 12, draws confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y),
- * then draws message_box_text three times with FUN_0E3D1 at offsets 9-10 from (message_box_x,
+ * then draws message_box_text three times with Draw_Wrapped_Text at offsets 9-10 from (message_box_x,
  * message_box_y), with message_shadow_colors/message_text_colors colours.
  */
 void far FUN_9FCBF(void)
@@ -793,11 +793,11 @@ void far FUN_9FCBF(void)
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
-    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 

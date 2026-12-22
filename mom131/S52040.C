@@ -482,7 +482,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Space_Width(1);
         Far_String_Copy(message_buffer, 0, &building_data[u2]);
         if (Get_String_Width(message_buffer) > 100)
-            FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
+            Draw_Wrapped_Text(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
             Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0xb, message_buffer);
         Draw_String(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Maintenance");
@@ -528,7 +528,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         }
         if (count > 0)
             strcat(message_buffer, ".");
-        FUN_0E3D1(ax, ay, 100, message_buffer, 0);
+        Draw_Wrapped_Text(ax, ay, 100, message_buffer, 0);
         colors[0] = 0xc5;
         colors[1] = 0x0e;
         colors[2] = 0xff;
@@ -538,7 +538,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Set_Font_Style_Outline(4, 0xf, 0, 0);
         Set_Text_Shadow_Color(0xfb);
         Set_Font_Space_Width(2);
-        FUN_0E3D1(xoff + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
+        Draw_Wrapped_Text(xoff + unit_view_x + 9, unit_view_y + 0x6b, 0x93, building_description, 0);
         break;
     }
 }

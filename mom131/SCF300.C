@@ -155,12 +155,12 @@ void far FUN_CF4F1(void)
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
-    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     Set_Text_Background_Color(18);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 9, 0xA6, message_box_text, 0);
 }
 
 /* Sets warning_alt_style (the alternate box style) and shows the given message with FUN_CF64A. */
@@ -229,11 +229,11 @@ void far FUN_CF752(void)
     Reset_Window();
     Set_Font_Colors(4, warning_alt_style == 0 ? warning_shadow_colors : warning_alt_shadow_colors);
     Set_Font(4, 15, 15);
-    FUN_0E3D1(message_box_x + 11, message_box_y + 11, 0xA6, message_box_text, 2);
-    FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 2);
+    Draw_Wrapped_Text(message_box_x + 11, message_box_y + 11, 0xA6, message_box_text, 2);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 2);
     Set_Text_Background_Color(0xB8);
     Set_Font(4, 4, 4);
-    FUN_0E3D1(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
     if (warning_alt_style == 0)
         FUN_13913(message_box_x, message_box_y + width + 10, warning_bottom_picture);
     else
@@ -634,18 +634,18 @@ void far FUN_D0967(void)
     if (notice_style == 3) {
         Set_Font_Colors(4, message_shadow_colors);
         Set_Font(4, 15, 15);
-        FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
-        FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
         Set_Font(4, 4, 15);
         Set_Text_Background_Color(0x15);
     } else {
         Set_Font_Colors(4, notice_shadow_colors[notice_style]);
         Set_Font(4, 15, 15);
-        FUN_0E3D1(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
-        FUN_0E3D1(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
         Set_Font_Colors(4, notice_text_colors[notice_style]);
     }
-    FUN_0E3D1(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
@@ -783,10 +783,10 @@ void far FUN_D0EFB(void)
     }
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
-    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
-    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
     Set_Font_Colors(4, notice_text_colors[notice_style]);
-    FUN_0E3D1(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;

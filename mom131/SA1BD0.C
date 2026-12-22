@@ -53,7 +53,7 @@ void far FUN_A1C40(void)
     Set_Text_Background_Color(0xA3);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Shadow_Color(0xFD);
-    FUN_0E3D1(x + 0x39, y + 9, 0xB6, message_buffer, 0);
+    Draw_Wrapped_Text(x + 0x39, y + 9, 0xB6, message_buffer, 0);
     Draw_Bitmap(x + 0x0E, y + 0x41, item_picture_work_buf);
 }
 

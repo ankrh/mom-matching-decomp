@@ -113,7 +113,7 @@ void far FUN_6395A(void)
         Set_Text_Background_Color(187);
         Set_Font_Line_Spacing(1);
         FUN_682D9(cur_message, diplomacy_wizard);
-        FUN_0E3D1(38, 140, 245, message_text, 0);
+        Draw_Wrapped_Text(38, 140, 245, message_text, 0);
         break;
     }
 }
@@ -156,7 +156,7 @@ void far FUN_63A7D(void)
         Set_Font_Line_Spacing(0);
         height = Get_Wrapped_Text_Height(245, message_text);
     }
-    FUN_0E3D1(38, 138, 245, message_text, 0);
+    Draw_Wrapped_Text(38, 138, 245, message_text, 0);
 }
 
 /*
@@ -452,7 +452,7 @@ void far FUN_6462E(void)
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
     Set_Font_Line_Spacing(1);
-    FUN_0E3D1(38, 140, 245, message_text, 0);
+    Draw_Wrapped_Text(38, 140, 245, message_text, 0);
 }
 
 /*

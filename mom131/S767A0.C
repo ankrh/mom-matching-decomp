@@ -149,7 +149,7 @@ void far FUN_767A0(void)
             Set_Text_Shadow_Color(0xE3);
             Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
             Set_Font_Line_Spacing(1);
-            FUN_0E3D1(0x54, 0xA7, 0x3A, "All units are immobilized. Select an action.", 0);
+            Draw_Wrapped_Text(0x54, 0xA7, 0x3A, "All units are immobilized. Select an action.", 0);
         }
     } else {
         FUN_76D57();

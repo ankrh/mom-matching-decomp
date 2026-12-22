@@ -574,13 +574,13 @@ void far FUN_4D509(int x, int y, int w, int dy, int align, char *s)
             buf[i] = s[i];
         buf[half] = '-';
         buf[half + 1] = 0;
-        FUN_0E3D1(x, y, w, buf, align);
+        Draw_Wrapped_Text(x, y, w, buf, align);
         for (i = 0; i < remaining; i++)
             buf[i] = s[half + i];
         buf[remaining] = 0;
-        FUN_0E3D1(x, y + dy, w, buf, align);
+        Draw_Wrapped_Text(x, y + dy, w, buf, align);
     } else {
-        FUN_0E3D1(x, y, w, s, align);
+        Draw_Wrapped_Text(x, y, w, s, align);
     }
 }
 

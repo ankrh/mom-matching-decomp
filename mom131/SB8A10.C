@@ -372,7 +372,7 @@ void far FUN_B97C9(void)
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xBE);
-    FUN_0E3D1(x + 7, y + 0x72, 0xA5, message_buffer, 2);
+    Draw_Wrapped_Text(x + 7, y + 0x72, 0xA5, message_buffer, 2);
 }
 
 /*

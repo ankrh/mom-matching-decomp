@@ -546,15 +546,15 @@ void far FUN_63138(void)
     Set_Font(4, 15, 15);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x3A, message_box_y + 0x37);
-    FUN_0E3D1(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 10, message_box_y + 11, 0xA6, message_box_text, 0);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 11, 0xA6, message_box_text, 0);
     Set_Text_Background_Color(0x12);
     Set_Font_Colors(4, message_text_colors);
     Set_Font(4, 4, 15);
     Set_Font_Line_Spacing(2);
     Add_Wrap_Box(message_box_x, message_box_y, message_box_x + 0x39, message_box_y + 0x37);
-    FUN_0E3D1(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + 9, message_box_y + 10, 0xA6, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF7, 8, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 8;

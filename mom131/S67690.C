@@ -364,7 +364,7 @@ void far FUN_6823F(void)
     height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39)
         Set_Font_Line_Spacing(0);
-    FUN_0E3D1(38, 140, 245, message_text, 0);
+    Draw_Wrapped_Text(38, 140, 245, message_text, 0);
 }
 
 /*

@@ -11,71 +11,65 @@ int wrap_box_lefts[4];     /* left x of each box */
 int line_tables_allocated = 0;    /* 1 once FUN_0F129 has allocated the line tables */
 int num_wrap_boxes = 0;
 
-/*
- * Lays out a string with Wrap_Text and draws each line left-aligned (0, Draw_String), right-
- * aligned (1, Draw_String_Right), centred (2, Draw_String_Centered) or justified (3,
- * Draw_Justified_String, last line left-aligned), then restores the string's spaces
- * (Restore_Wrapped_Spaces) and clears the box count num_wrap_boxes.
- */
-void far FUN_0E3D1(int x, int y, int w, char *s, int align)
+/* Draws text wrapped within width pixels from (x, y) (Wrap_Text), its lines aligned left (0), right
+   (1), centred (2) or justified (3, the last line left), then clears the wrap boxes. */
+void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)
 {
     int i;
 
-    Wrap_Text(x, y, w, s);
+    Wrap_Text(x, y, width, text);
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            Draw_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+            Draw_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the target pushes w as a fourth argument to Draw_String_Right and Draw_String_Centered, whose
-               prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))Draw_String_Right)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
+            /* the original pushes width as a fourth argument to Draw_String_Right and
+               Draw_String_Centered, whose prototypes (used by other files) take three */
+            ((int (far *)(int, int, char *, int))Draw_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))Draw_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 3:
-            if (num_text_lines - 1 != i) {
-                Draw_Justified_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
+            if (i != num_text_lines - 1) {
+                Draw_Justified_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], text_line_rights[i] - text_line_lefts[i]);
             } else {
-                Draw_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+                Draw_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             }
             break;
         }
     }
-    Restore_Wrapped_Spaces(s);
+    Restore_Wrapped_Spaces(text);
     num_wrap_boxes = 0;
 }
-/*
- * Like FUN_0E3D1, draws each laid-out line left-aligned (0, Draw_Clipped_String), right-aligned (1,
- * Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).
- */
-void far FUN_0E565(int x, int y, int w, char *s, int align)
+/* Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0),
+   right (1) or centred (2); it has no justified alignment. */
+void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)
 {
     int i;
 
-    Wrap_Text(x, y, w, s);
+    Wrap_Text(x, y, width, text);
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            Draw_Clipped_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+            Draw_Clipped_String(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i]);
             break;
         case 1:
-            /* the target pushes w as a fourth argument to Draw_Clipped_String_Right and Draw_Clipped_String_Centered, whose
-               prototypes (used by other files) take three */
-            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Right)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w);
+            /* the original pushes width as a fourth argument to Draw_Clipped_String_Right and
+               Draw_Clipped_String_Centered, whose prototypes (used by other files) take three */
+            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Right)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width);
             break;
         case 2:
-            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w);
+            ((int (far *)(int, int, char *, int))Draw_Clipped_String_Centered)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width);
             break;
         }
     }
-    Restore_Wrapped_Spaces(s);
+    Restore_Wrapped_Spaces(text);
     num_wrap_boxes = 0;
 }
 
-/* Lays text out as FUN_0E3D1 would draw it and adds a click area (Add_Set_Value_Area) over each
+/* Lays text out as Draw_Wrapped_Text would draw it and adds a click area (Add_Set_Value_Area) over each
    span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`. */
 void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)
 {
@@ -461,38 +455,37 @@ int far Get_Font_Max_Char_Width(void)
     return widest;
 }
 
-/*
- * Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, Draw_String_To_Bitmap), right-
- * aligned (1, Draw_String_Right_To_Bitmap), centred (2, Draw_String_Centered_To_Bitmap) or justified (3, Draw_Justified_String_To_Bitmap).
- */
-void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
+/* Draws text wrapped as Draw_Wrapped_Text does into the bitmap at segment bitmap_seg, its lines aligned
+   left (0), right (1), centred (2) or justified (3, the last line left). */
+void far Draw_Wrapped_Text_To_Bitmap(int x, int y, int width, char *text, int align, unsigned bitmap_seg)
 {
     int i;
 
-    Wrap_Text(x, y, w, s);
+    Wrap_Text(x, y, width, text);
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
+            Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             break;
         case 1:
-            /* the target pushes w and color as fourth and fifth arguments to Draw_String_Right_To_Bitmap and
-               Draw_String_Centered_To_Bitmap, whose prototypes (used by other files) take four */
-            ((void (far *)(int, int, char *, int, int))Draw_String_Right_To_Bitmap)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w, color);
+            /* the original pushes width before bitmap_seg, as a fourth argument, to
+               Draw_String_Right_To_Bitmap and Draw_String_Centered_To_Bitmap, whose prototypes
+               (used by other files) take four */
+            ((void (far *)(int, int, char *, int, unsigned))Draw_String_Right_To_Bitmap)(text_line_rights[i], text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 2:
-            ((void (far *)(int, int, char *, int, int))Draw_String_Centered_To_Bitmap)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w, color);
+            ((void (far *)(int, int, char *, int, unsigned))Draw_String_Centered_To_Bitmap)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], text + text_line_starts[i], width, bitmap_seg);
             break;
         case 3:
-            if (num_text_lines - 1 != i) {
-                Draw_Justified_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], color);
+            if (i != num_text_lines - 1) {
+                Draw_Justified_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], bitmap_seg);
             } else {
-                Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
+                Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], text + text_line_starts[i], bitmap_seg);
             }
             break;
         }
     }
-    Restore_Wrapped_Spaces(s);
+    Restore_Wrapped_Spaces(text);
     num_wrap_boxes = 0;
 }
 

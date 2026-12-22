@@ -641,9 +641,9 @@ void far FUN_3BAEF(void)
         Set_Text_Background_Color(0x1A);
         Set_Font_Line_Spacing(0);
         if (city_list[cur_city].producing == 1)
-            FUN_0E3D1(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
+            Draw_Wrapped_Text(0x106, 0x9F, 0x32, "Converts production to gold.", 2);
         else
-            FUN_0E3D1(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
+            Draw_Wrapped_Text(0x106, 0x9F, 0x32, "Increases population growth rate.", 2);
     } else {
         FUN_3FB79(cur_city);
     }
@@ -771,7 +771,7 @@ void far FUN_3BE07(void)
         Draw_String(0xD8, 0xB3, producing_name);
     } else {
         k = 0xB3 - (k - 6);
-        FUN_0E3D1(0xD8, k, 0x2C, producing_name, 2);
+        Draw_Wrapped_Text(0xD8, k, 0x2C, producing_name, 2);
     }
     Set_Text_Shadow_Color(0);
 }

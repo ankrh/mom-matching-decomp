@@ -1181,10 +1181,10 @@ void far FUN_M32DAA(void)
     Set_Font(0, 15);
     Set_Font_Colors(0, colors);
     Set_Font_Line_Spacing(1);
-    FUN_0E3D1(13, y + 1, 0x8A, text, 0);
+    Draw_Wrapped_Text(13, y + 1, 0x8A, text, 0);
     Set_Font_Colors(0, shadow);
     Set_Font_Line_Spacing(1);
-    FUN_0E3D1(12, y, 0x8A, text, 0);
+    Draw_Wrapped_Text(12, y, 0x8A, text, 0);
 }
 
 void far FUN_M32EF4(int p)

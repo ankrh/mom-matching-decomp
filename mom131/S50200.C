@@ -647,7 +647,7 @@ void far FUN_512D5(void)
     if (casting_cycle_down < 0) casting_cycle_down = count - 1;
     casting_cycle_up++;
     if (casting_cycle_up == count) casting_cycle_up = 0;
-    FUN_0E3D1(249, 114, 60, spell_target_prompt, 0);
+    Draw_Wrapped_Text(249, 114, 60, spell_target_prompt, 0);
     Set_Text_Shadow_Color(0);
 }
 

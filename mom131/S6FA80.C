@@ -192,7 +192,7 @@ void far FUN_6FE21(void)
             if (kind > 0) {
                 strcpy(text_part_buf, "Cities cannot be built ");
                 strcat(text_part_buf, text_buf);
-                FUN_0E3D1(246, 143, 67, text_part_buf, 0);
+                Draw_Wrapped_Text(246, 143, 67, text_part_buf, 0);
             }
         }
         if (square_explored[map_plane][y][x] != 0) {
@@ -395,7 +395,7 @@ void far FUN_703E4(int terrain, int special)
         Draw_String_Centered(280, 128, surveyor_guard2_name);
     }
     FUN_70E6B();
-    FUN_0E3D1(247, 121, 66, text_buf, 2);
+    Draw_Wrapped_Text(247, 121, 66, text_buf, 2);
 }
 
 /* Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted

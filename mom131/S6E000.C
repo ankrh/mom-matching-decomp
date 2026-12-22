@@ -815,7 +815,7 @@ void far FUN_6F78B(void)
     Set_Text_Shadow_Color(0x10);
     Set_Font_Style_Shadow_Down(4, 4, 0, 0);
     Set_Text_Background_Color(0xbe);
-    FUN_0E3D1(x + 7, y + 0x72, 0xa5, text_buf, 2);
+    Draw_Wrapped_Text(x + 7, y + 0x72, 0xa5, text_buf, 2);
     scene_frame++;
 }
 

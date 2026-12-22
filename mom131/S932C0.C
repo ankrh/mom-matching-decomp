@@ -319,7 +319,7 @@ int far FUN_93B00(int spell, int mode)
         Draw_String_Right_To_Bitmap(0x2A, 0xB, num, work_picture_buf1);
         Set_Font_Line_Spacing(0);
         Set_Font_Char_Spacing(1);
-        FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
+        Draw_Wrapped_Text_To_Bitmap(0, 0x11, 0x80, text, 0, work_picture_buf1);
         Clear_Controls();
         anim_frame = 0;
         win = Add_Click_Area(0, 0, 0x13F, 0xC7, (char *)-1, -1);
@@ -660,7 +660,7 @@ void far FUN_94AA1(int n, int color, int mode)
             Set_Font_Line_Spacing(0);
             Set_Font_Char_Spacing(1);
             Far_String_Copy(text, 0, spell_descriptions[row * 4 + i]);
-            FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
+            Draw_Wrapped_Text_To_Bitmap(0, i * 37 + 65, 0x80, text, 0, color);
         }
     }
     if (spell_book_pages[n].num_spells > 0 || n >= research_spell_book_page) {

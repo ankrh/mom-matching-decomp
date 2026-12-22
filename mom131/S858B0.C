@@ -106,7 +106,7 @@ void far FUN_85B59(void)
     Set_Text_Background_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
     Set_Font_Space_Width(1);
-    FUN_0E3D1(0xF1, 0xA8, 0x4B, message_buffer, 0);
+    Draw_Wrapped_Text(0xF1, 0xA8, 0x4B, message_buffer, 0);
     Set_Spell_Target_Cursor();
 }
 
@@ -991,7 +991,7 @@ void far Apply_Mana_Leak(void)
  * Sets up drawing state (colors 0xB6/0xB1), measures message_buffer with
  * Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen
  * sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws
- * message_buffer inside it (FUN_0E3D1).
+ * message_buffer inside it (Draw_Wrapped_Text).
  */
 void far FUN_88041(void)
 {
@@ -1020,7 +1020,7 @@ void far FUN_88041(void)
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);
     VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
-    FUN_0E3D1(x1 + 6, 8, 0x96, message_buffer, 2);
+    Draw_Wrapped_Text(x1 + 6, 8, 0x96, message_buffer, 2);
 }
 
 /*

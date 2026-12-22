@@ -109,7 +109,7 @@ void far FUN_EB900(int entry)
         Draw_String(textX + x + 0x12, y + textDy, (char *)help_record);
         Set_Font_Colors(1, help_text_colors);
         y += lineH;
-        FUN_0E3D1(x + 0x14, y, 0xb4, help_record->text, 0);
+        Draw_Wrapped_Text(x + 0x14, y, 0xb4, help_record->text, 0);
         if (help_record->text[0] == 0) y += 4;
         else y += Get_Wrapped_Text_Height(0xb4, help_record->text) + 6;
     }

@@ -196,7 +196,7 @@ void far FUN_4FA0E(void)
             strcat(text_buf, "s");
         strcat(text_buf, " to complete the construction of this road.");
     }
-    FUN_0E3D1(250, 106, 60, text_buf, 0);
+    Draw_Wrapped_Text(250, 106, 60, text_buf, 0);
 }
 
 /* Draws the road path with cycling colors, skipping a segment at the map edge. */
