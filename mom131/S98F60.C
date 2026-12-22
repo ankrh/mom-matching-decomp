@@ -103,122 +103,140 @@ int far Attack_Immunity_Flags(int unit, int ranged)
     return immunities;
 }
 /*
- * Resolves an exchange between battle units a and b (e 1 ranged, else melee with b's first strike
- * and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].
+ * Rolls the damage of battle unit attacker's attack on defender, by kind as Roll_Attack_Damage gives
+ * it, into defender_damage[3] and attacker_damage[3] without dealing it: a ranged attack (ranged 1;
+ * -5 each when it cannot shoot), or Thrown or Breath, Gaze, First Strike, melee and counter attack,
+ * all but Gaze twice under Haste. real_attack 1 lets Life Steal heal, Wall of Fire burn and Fear be rolled.
  */
-void far FUN_99292(int a, int b, int *c, int *d, int e, int f)
+void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_damage, int *attacker_damage, int ranged, int real_attack)
 {
     int i;
-    int arr[3];
-    int total, n, r1, v, sum, flag;
+    int new_damage[3];
+    int damage, figures, hidden, lost_figures, gaze_damage, second_shot;
 
-    v = 0;
+    lost_figures = 0;
     for (i = 0; i < 3; i++) {
-        c[i] = 0;
-        d[i] = 0;
+        defender_damage[i] = 0;
+        attacker_damage[i] = 0;
     }
-    sum = 0;
-    r1 = Target_Hidden_From_Attacker(a, b);
-    if (e == 1) {
-        if (battle_units[a].range > 0 && r1 == 0) {
-            Roll_Attack_Damage(a, battle_units[a].figures, b, 2, arr, 0, f);
+    gaze_damage = 0;
+    hidden = Target_Hidden_From_Attacker(attacker, defender);
+    if (ranged == 1) {
+        if (battle_units[attacker].range > 0 && hidden == 0) {
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 2, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
-                c[i] += arr[i];
-            if (battle_units[a].combat_spells & 0x800) {
-                flag = 0;
-                if (battle_units[i].ranged_attack_type / 10 == 3 || (battle_units[a].immunities & 0x6000)) {
-                    if (battle_units[a].mana > 6) {
-                        battle_units[a].mana = battle_units[a].mana - 3;
-                        flag = 1;
+                defender_damage[i] += new_damage[i];
+            if (battle_units[attacker].combat_spells & 0x800) {  /* Haste: a second shot, paid for here */
+                second_shot = 0;
+                /* BUG: indexes battle_units by i, 3 after the loop above, so a Hasted unit's second
+                   shot costs mana or ammo by battle unit 3's ranged attack, not by its own */
+                if (battle_units[i].ranged_attack_type / 10 == 3 || (battle_units[attacker].immunities & 0x6000)) {  /* a magical attack; Caster */
+                    if (battle_units[attacker].mana > 6) {
+                        battle_units[attacker].mana -= 3;
+                        second_shot = 1;
                     }
-                } else if (battle_units[a].ammo > 1) {
-                    flag = 1;
-                    battle_units[a].ammo = battle_units[a].ammo - 1;
+                } else if (battle_units[attacker].ammo > 1) {
+                    second_shot = 1;
+                    battle_units[attacker].ammo -= 1;  /* not "--", which compiles otherwise */
                 }
-                if (flag == 1) {
-                    Roll_Attack_Damage(a, battle_units[a].figures, b, 2, arr, 0, f);
+                if (second_shot == 1) {
+                    Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 2, new_damage, 0, real_attack);
                     for (i = 0; i < 3; i++)
-                        c[i] += arr[i];
+                        defender_damage[i] += new_damage[i];
                 }
             }
         } else {
+            /* no shot: Apply_Battle_Unit_Damage ignores a total below 1; "+= -5", not "-= 5",
+               as the bytes need */
             for (i = 0; i < 3; i++)
-                c[i] += -5;
+                defender_damage[i] += -5;
         }
     } else {
-        if (battle_units[a].ranged_attack_type >= 100) {
-            Roll_Attack_Damage(a, battle_units[a].figures, b, 1, arr, 0, f);
+        if (battle_units[attacker].ranged_attack_type >= 100) {  /* Thrown, Breath or Gaze */
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 1, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
-                c[i] += arr[i];
-            if ((battle_units[a].combat_spells & 0x800) && battle_units[a].ranged_attack_type < 0x67) {
-                Roll_Attack_Damage(a, battle_units[a].figures, b, 1, arr, 0, f);
+                defender_damage[i] += new_damage[i];
+            /* Haste repeats Thrown and Breath, not Gaze (103 and up) */
+            if ((battle_units[attacker].combat_spells & 0x800) && battle_units[attacker].ranged_attack_type < 103) {
+                Roll_Attack_Damage(attacker, battle_units[attacker].figures, defender, 1, new_damage, 0, real_attack);
                 for (i = 0; i < 3; i++)
-                    c[i] += arr[i];
+                    defender_damage[i] += new_damage[i];
             }
         }
-        if (!(battle_units[b].combat_spells & 0x40) && battle_units[b].ranged_attack_type >= 0x67) {
-            total = 0;
+        /* the defender's Gaze, unless it is in Black Sleep, from the figures still standing */
+        if (!(battle_units[defender].combat_spells & 0x40) && battle_units[defender].ranged_attack_type >= 103) {
+            damage = 0;
             for (i = 0; i < 3; i++)
-                total += c[i];
-            total += battle_units[b].front_figure_damage;
-            if (total > 0)
-                n = battle_units[b].figures - total / battle_units[b].hit_points;
+                damage += defender_damage[i];
+            damage += battle_units[defender].front_figure_damage;
+            if (damage > 0)
+                figures = battle_units[defender].figures - damage / battle_units[defender].hit_points;
             else
-                n = battle_units[b].figures;
-            Roll_Attack_Damage(b, n, a, 1, arr, 1, f);
+                figures = battle_units[defender].figures;
+            Roll_Attack_Damage(defender, figures, attacker, 1, new_damage, 1, real_attack);
             for (i = 0; i < 3; i++) {
-                d[i] += arr[i];
-                sum += arr[i];
+                attacker_damage[i] += new_damage[i];
+                gaze_damage += new_damage[i];
             }
         }
-        if (f)
-            Apply_Wall_Of_Fire_Damage(a);
-        if (battle_units[a].status != 0)
+        if (real_attack)
+            Apply_Wall_Of_Fire_Damage(attacker);
+        if (battle_units[attacker].status != 0)
             return;
-        if ((battle_units[a].attack_flags & 2) && !(battle_units[b].abilities & 0x8000)) {
-            if (f == 1)
-                v = Count_Feared_Figures(a, b);
+        /* First Strike, unless the defender has Negate First Strike: the attacker's melee before
+           the counter attack */
+        if ((battle_units[attacker].attack_flags & 2) && !(battle_units[defender].abilities & 0x8000)) {
+            /* BUG: Count_Feared_Figures(attacker, defender) is the defender's figures that the
+               attacker's Fear stops, so an attacker with Fear holds back its own figures as the
+               defender fails to resist, and a defender's Fear never stops the attacker's */
+            if (real_attack == 1)
+                lost_figures = Count_Feared_Figures(attacker, defender);
+            /* BUG: the figures the Gaze killed leave out the front figure's earlier wounds and
+               count each kind of damage apart, so dead figures may still strike */
             for (i = 0; i < 3; i++)
-                v += d[i] / battle_units[a].hit_points;
-            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+                lost_figures += attacker_damage[i] / battle_units[attacker].hit_points;
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
-                c[i] += arr[i];
+                defender_damage[i] += new_damage[i];
         }
-        if (!(battle_units[b].combat_spells & 0x40)) {
-            total = 0;
+        /* the counter attack, unless the defender is in Black Sleep, by its figures still standing
+           and not stopped by the attacker's Fear */
+        if (!(battle_units[defender].combat_spells & 0x40)) {
+            damage = 0;
             for (i = 0; i < 3; i++)
-                total += c[i];
-            total += battle_units[b].front_figure_damage;
-            if (total > 0)
-                n = battle_units[b].figures - total / battle_units[b].hit_points;
+                damage += defender_damage[i];
+            damage += battle_units[defender].front_figure_damage;
+            if (damage > 0)
+                figures = battle_units[defender].figures - damage / battle_units[defender].hit_points;
             else
-                n = battle_units[b].figures;
-            if (f == 1)
-                n -= Count_Feared_Figures(a, b);
-            if (n > 0) {
-                Roll_Attack_Damage(b, n, a, 0, arr, 1, f);
+                figures = battle_units[defender].figures;
+            if (real_attack == 1)
+                figures -= Count_Feared_Figures(attacker, defender);
+            if (figures > 0) {
+                Roll_Attack_Damage(defender, figures, attacker, 0, new_damage, 1, real_attack);
                 for (i = 0; i < 3; i++)
-                    d[i] += arr[i];
-                if (battle_units[b].combat_spells & 0x800) {
-                    Roll_Attack_Damage(b, n, a, 0, arr, 1, f);
+                    attacker_damage[i] += new_damage[i];
+                if (battle_units[defender].combat_spells & 0x800) {  /* Haste */
+                    Roll_Attack_Damage(defender, figures, attacker, 0, new_damage, 1, real_attack);
                     for (i = 0; i < 3; i++)
-                        d[i] += arr[i];
+                        attacker_damage[i] += new_damage[i];
                 }
             }
         }
-        if (!(battle_units[a].attack_flags & 2) || (battle_units[b].abilities & 0x8000)) {
-            if (f == 1)
-                v = Count_Feared_Figures(a, b);
-            sum += battle_units[a].front_figure_damage;
-            v += sum / battle_units[a].hit_points;
-            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+        /* the attacker's melee, at once with the counter attack, by the figures the Gaze left */
+        if (!(battle_units[attacker].attack_flags & 2) || (battle_units[defender].abilities & 0x8000)) {
+            if (real_attack == 1)
+                lost_figures = Count_Feared_Figures(attacker, defender);  /* BUG: as above, the wrong way round */
+            gaze_damage += battle_units[attacker].front_figure_damage;
+            lost_figures += gaze_damage / battle_units[attacker].hit_points;
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
-                c[i] += arr[i];
+                defender_damage[i] += new_damage[i];
         }
-        if (battle_units[a].combat_spells & 0x800) {
-            Roll_Attack_Damage(a, battle_units[a].figures - v, b, 0, arr, 0, f);
+        if (battle_units[attacker].combat_spells & 0x800) {  /* Haste: a second melee */
+            Roll_Attack_Damage(attacker, battle_units[attacker].figures - lost_figures, defender, 0, new_damage, 0, real_attack);
             for (i = 0; i < 3; i++)
-                c[i] += arr[i];
+                defender_damage[i] += new_damage[i];
         }
     }
 }
@@ -634,7 +652,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             r2 = 0;
         battle_units[a].facing_x = battle_units[b].x;
         battle_units[a].facing_y = battle_units[b].y;
-        FUN_99292(a, b, arrB, arrA, r2, 1);
+        Roll_Attack_Exchange_Damage(a, b, arrB, arrA, r2, 1);
         battle_units[b].times_attacked = battle_units[b].times_attacked + 1;
         sA = 0;
         sB = 0;

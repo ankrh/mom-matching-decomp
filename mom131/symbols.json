@@ -1470,7 +1470,7 @@
   "Roll_Resist": {"WIZARDS.EXE": "0x98FCB"},
   "Battle_Unit_Resistance": {"WIZARDS.EXE": "0x9900D"},
   "Attack_Immunity_Flags": {"WIZARDS.EXE": "0x99150"},
-  "FUN_99292": {"WIZARDS.EXE": "0x99292"},
+  "Roll_Attack_Exchange_Damage": {"WIZARDS.EXE": "0x99292"},
   "Roll_Attack_Damage": {"WIZARDS.EXE": "0x999C9"},
   "Battle_Unit_Defense": {"WIZARDS.EXE": "0x9A587"},
   "Attack_Realm": {"WIZARDS.EXE": "0x9A79E"},

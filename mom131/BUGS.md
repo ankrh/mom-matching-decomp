@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (83)
+## Bugs (87)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -33,6 +33,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Animate_Casting_Book_Page_Turn`](ROUTINES.md#animate_casting_book_page_turn) in `S90C20.C`: a left-hand page is always titled, but only the one turned to going forward (two pages on) is let through here: turning back, the lifting left-hand page loses its title in the first two frames unless its first spell is of another section than the page before's; a right-hand page on the leaf is tested by section as above
 - [`Add_Unit`](ROUTINES.md#add_unit) in `S97B30.C`: set before the fortress test below, so a fortress city refused its Settlers gets its thousand back but loses its growth toward the next one.
 - [`Add_Unit`](ROUTINES.md#add_unit) in `S97B30.C`: tests no fortress's active flag, so a city that was once a wizard's fortress still may not give up its last thousand, and the human is warned if it was theirs.
+- [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: indexes battle_units by i, 3 after the loop above, so a Hasted unit's second shot costs mana or ammo by battle unit 3's ranged attack, not by its own
+- [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: Count_Feared_Figures(attacker, defender) is the defender's figures that the attacker's Fear stops, so an attacker with Fear holds back its own figures as the defender fails to resist, and a defender's Fear never stops the attacker's
+- [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: the figures the Gaze killed leave out the front figure's earlier wounds and count each kind of damage apart, so dead figures may still strike
+- [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: as above, the wrong way round
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)

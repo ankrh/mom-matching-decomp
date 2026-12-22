@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1924 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1925 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -114,7 +114,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S957C0.C`](#s957c0c): 3 routines, 2 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
-- [`S98F60.C`](#s98f60c): 15 routines, 13 named
+- [`S98F60.C`](#s98f60c): 15 routines, 14 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 19 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
@@ -6648,7 +6648,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
   Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls).  
-  Called by [`FUN_99292`](#fun_99292), [`FUN_9AD04`](#fun_9ad04).
+  Called by [`FUN_9AD04`](#fun_9ad04), [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage).
 - <a id="deploy_battle_units"></a>**`Deploy_Battle_Units`**: Sets out a side's battle units at the start of a combat, facing the enemy: those without a ranged attack first, in the columns nearest the enemy, then those with one behind them.  
   `void far Deploy_Battle_Units(int side)`  
   WIZARDS.EXE 0x87823  
@@ -7217,8 +7217,8 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  
   Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`Roll_Attack_Damage`](#roll_attack_damage).
-- <a id="fun_99292"></a>**`FUN_99292`**: Resolves an exchange between battle units a and b (e 1 ranged, else melee with b's first strike and counterattack), summing damage dealt to b in c[0..2] and to a in d[0..2].  
-  `void far FUN_99292(int a, int b, int *c, int *d, int e, int f)`  
+- <a id="roll_attack_exchange_damage"></a>**`Roll_Attack_Exchange_Damage`**: Rolls the damage of battle unit attacker's attack on defender, by kind as Roll_Attack_Damage gives it, into defender_damage[3] and attacker_damage[3] without dealing it: a ranged attack (ranged 1; -5 each when it cannot shoot), or Thrown or Breath, Gaze, First Strike, melee and counter attack, all but Gaze twice under Haste. real_attack 1 lets Life Steal heal, Wall of Fire burn and Fear be rolled.  
+  `void far Roll_Attack_Exchange_Damage(int attacker, int defender, int *defender_damage, int *attacker_damage, int ranged, int real_attack)`  
   WIZARDS.EXE 0x99292  
   Calls [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Count_Feared_Figures`](#count_feared_figures), [`Roll_Attack_Damage`](#roll_attack_damage), [`Target_Hidden_From_Attacker`](#target_hidden_from_attacker).  
   Called by [`FUN_9AD04`](#fun_9ad04).
@@ -7226,7 +7226,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Roll_Attack_Damage(int attacker, int figures, int defender, int attack_mode, int *new_damage, int counter_attack, int heal_attacker)`  
   WIZARDS.EXE 0x999C9  
   Calls [`Attack_Immunity_Flags`](#attack_immunity_flags), [`Attack_Realm`](#attack_realm), [`Battle_Unit_Defense`](#battle_unit_defense), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Attack_Hits`](#roll_attack_hits), [`Roll_Defense_Blocks`](#roll_defense_blocks), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist), [`Roll_Spell_Damage`](#roll_spell_damage) and 1 more.  
-  Called by [`FUN_99292`](#fun_99292).
+  Called by [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage).
 - <a id="battle_unit_defense"></a>**`Battle_Unit_Defense`**: Battle unit unit's defense against an attack of ranged attack type attack_type (0 melee), subject to Attack_Immunity_Flags's immunities, with attack flags attack_flags and of realm realm: 0 against an illusion, at least 10 with Weapon Immunity, 50 when immune.  
   `int far Battle_Unit_Defense(int unit, int attack_type, int immunities, int attack_flags, int realm)`  
   WIZARDS.EXE 0x9A587  
@@ -7242,7 +7242,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9ad04"></a>**`FUN_9AD04`**: Battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's cost.  
   `int far FUN_9AD04(int a, int b, int x, int y)`  
   WIZARDS.EXE 0x9AD04  
-  Calls [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_99292`](#fun_99292), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning) and 3 more.  
+  Calls [`Animate_Melee_Attack`](#animate_melee_attack), [`Animate_Ranged_Attack`](#animate_ranged_attack), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Draw_Combat_Screen`](#draw_combat_screen), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage), [`Roll_Die`](#roll_die), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning) and 3 more.  
   Called by [`FUN_6D1AB`](#fun_6d1ab), [`FUN_889E4`](#fun_889e4), [`FUN_8A90D`](#fun_8a90d).
 - <a id="battle_unit_distance"></a>**`Battle_Unit_Distance`**: The distance in squares between battle units unit and other: the larger of |dx| and |dy|.  
   `int far Battle_Unit_Distance(int unit, int other)`  
@@ -7261,7 +7261,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
   Calls [`Roll_Resist`](#roll_resist).  
-  Called by [`FUN_99292`](#fun_99292).
+  Called by [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage).
 
 ## S9BCE0.C
 
@@ -7350,7 +7350,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Apply_Wall_Of_Fire_Damage(int unit)`  
   WIZARDS.EXE 0x9EDAA  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Roll_Spell_Damage`](#roll_spell_damage).  
-  Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_99292`](#fun_99292).
+  Called by [`FUN_6CC78`](#fun_6cc78), [`Roll_Attack_Exchange_Damage`](#roll_attack_exchange_damage).
 - <a id="start_battle_unit_hit_animation"></a>**`Start_Battle_Unit_Hit_Animation`**: Starts a battle unit's hit animation for the damage it takes: its figures hit are the damage in Hit Points per figure rounded up (at most its figures), its hit severity half the damage per figure (1-5 if hit).  
   `void far Start_Battle_Unit_Hit_Animation(int unit, int damage)`  
   WIZARDS.EXE 0x9EE85  

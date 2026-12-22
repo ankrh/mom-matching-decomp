@@ -1918,7 +1918,7 @@ int far Roll_Defense_Blocks(int, int);
 int far Roll_Resist(struct Battle_Unit, int, int);
 int far Battle_Unit_Resistance(struct Battle_Unit, int);
 int far Attack_Immunity_Flags(int, int);
-void far FUN_99292(int, int, int *, int *, int, int);
+void far Roll_Attack_Exchange_Damage(int, int, int *, int *, int, int);
 int far Roll_Attack_Damage(int, int, int, int, int *, int, int);
 int far Battle_Unit_Defense(int, int, int, int, int);
 int far Attack_Realm(int, int);
