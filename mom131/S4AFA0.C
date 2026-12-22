@@ -41,7 +41,7 @@ void far FUN_4AFA0(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4B622, 1);
     Set_Input_Delay(1);
-    FUN_4B4E3();
+    Draw_City_List_Minimap();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     Count_Shown_City_Rows();
     cities_screen_cur_row = 0;
@@ -142,7 +142,7 @@ void far FUN_4AFA0(void)
                     List_Player_Cities();
                     List_Shown_Cities();
                     List_City_Garrison(first_shown_row, &count, units);
-                    FUN_4B4E3();
+                    Draw_City_List_Minimap();
                     redraw = 1;
                 } else {
                     cur_screen = 8;
@@ -174,20 +174,18 @@ void far FUN_4AFA0(void)
     Build_Shade_Remap_Table();
 }
 
-/*
- * Calls Draw_Minimap_Marking_Square(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city
- * city_list[cities_screen_shown_cities[cities_screen_cur_row]].
- */
-void far FUN_4B4E3(void)
+/* Draws the city list screen's minimap, centred on the highlighted row's city with its square
+   marked. */
+void far Draw_City_List_Minimap(void)
 {
-    int a;
-    int b;
-    int c;
+    int x;
+    int y;
+    int plane;
 
-    a = city_list[cities_screen_shown_cities[cities_screen_cur_row]].x;
-    b = city_list[cities_screen_shown_cities[cities_screen_cur_row]].y;
-    c = city_list[cities_screen_shown_cities[cities_screen_cur_row]].plane;
-    Draw_Minimap_Marking_Square(0x2A, 0xA2, 0x31, 0x21, c, a, b);
+    x = city_list[cities_screen_shown_cities[cities_screen_cur_row]].x;
+    y = city_list[cities_screen_shown_cities[cities_screen_cur_row]].y;
+    plane = city_list[cities_screen_shown_cities[cities_screen_cur_row]].plane;
+    Draw_Minimap_Marking_Square(42, 162, 49, 33, plane, x, y);
 }
 
 /* Allocates buffers and loads RELOAD and ARMYLIST resources. */
@@ -340,7 +338,7 @@ void far FUN_4B622(void)
         if (n > 8)
             n = 8;
         Draw_City_Spell_Columns(0x64, 0xA8, city_spell_list, city_spell_owners, n);
-        FUN_4B4E3();
+        Draw_City_List_Minimap();
     }
 }
 

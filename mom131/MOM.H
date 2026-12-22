@@ -1500,7 +1500,7 @@ void far Set_Help_Regions(struct Help_Region *, int);
 void far Clear_Help_Regions(void);
 int far FUN_1A15E(void);
 void far FUN_4AFA0(void);
-void far FUN_4B4E3(void);
+void far Draw_City_List_Minimap(void);
 void far FUN_4B56E(void);
 void far FUN_4B622(void);
 void far List_Player_Cities(void);

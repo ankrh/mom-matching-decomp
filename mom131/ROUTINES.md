@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1531 of 2221 routines are named, 2089 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1532 of 2221 routines are named, 2089 described.
 
 ## Files
 
@@ -57,7 +57,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S485E0.C`](#s485e0c): 10 routines, 6 named
 - [`S493B0.C`](#s493b0c): 15 routines, 14 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 8 named
-- [`S4AFA0.C`](#s4afa0c): 8 routines, 4 named
+- [`S4AFA0.C`](#s4afa0c): 8 routines, 5 named
 - [`S4C040.C`](#s4c040c): 12 routines, 8 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 11 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
@@ -4323,10 +4323,10 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4afa0"></a>**`FUN_4AFA0`**: int *cities_screen_shown_cities; city_list indices of the shown rows' cities  
   `void far FUN_4AFA0(void)`  
   WIZARDS.EXE 0x4AFA0  
-  Calls [`Add_Button`](#add_button), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Center_Map_View`](#center_map_view), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Flag_Palette_Range`](#flag_palette_range) and 21 more.  
+  Calls [`Add_Button`](#add_button), [`Add_City_Row_Controls`](#add_city_row_controls), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Center_Map_View`](#center_map_view), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_List_Minimap`](#draw_city_list_minimap) and 21 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_4b4e3"></a>**`FUN_4B4E3`**: Calls Draw_Minimap_Marking_Square(0x2A, 0xA2, 0x31, 0x21, f_11, f_0F, f_10) with bytes f_0F/f_10/f_11 of city city_list[cities_screen_shown_cities[cities_screen_cur_row]].  
-  `void far FUN_4B4E3(void)`  
+- <a id="draw_city_list_minimap"></a>**`Draw_City_List_Minimap`**: Draws the city list screen's minimap, centred on the highlighted row's city with its square marked.  
+  `void far Draw_City_List_Minimap(void)`  
   WIZARDS.EXE 0x4B4E3  
   Calls [`Draw_Minimap_Marking_Square`](#draw_minimap_marking_square).  
   Called by [`FUN_4AFA0`](#fun_4afa0), [`FUN_4B622`](#fun_4b622).
@@ -4338,7 +4338,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_4b622"></a>**`FUN_4B622`**: Draws the city list screen: scroll arrows, title, column headers, gold/mana income, one row per listed city (highlighting cities_screen_cur_row's) and the selected city's name and units.  
   `void far FUN_4B622(void)`  
   WIZARDS.EXE 0x4B622  
-  Calls [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Far_String`](#draw_far_string), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_4B4E3`](#fun_4b4e3) and 8 more.  
+  Calls [`City_Production_Left`](#city_production_left), [`City_Production_Turns`](#city_production_turns), [`Count_Shown_City_Rows`](#count_shown_city_rows), [`Draw_City_List_Minimap`](#draw_city_list_minimap), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Far_String`](#draw_far_string), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy) and 8 more.  
   Called by [`FUN_4AFA0`](#fun_4afa0).
 - <a id="list_player_cities"></a>**`List_Player_Cities`**: Lists the human player's cities for the city list screen; a city producing nothing (0) is set to Housing (2).  
   `void far List_Player_Cities(void)`  
@@ -4534,7 +4534,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   `void far Draw_Minimap_Marking_Square(int left, int top, int squares_wide, int squares_high, int plane, int x, int y)`  
   WIZARDS.EXE 0x4F428  
   Calls [`Build_Minimap`](#build_minimap), [`Draw_Bitmap`](#draw_bitmap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window).  
-  Called by [`FUN_4B4E3`](#fun_4b4e3), [`FUN_4D060`](#fun_4d060).
+  Called by [`Draw_City_List_Minimap`](#draw_city_list_minimap), [`FUN_4D060`](#fun_4d060).
 
 ## S4F4F0.C
 

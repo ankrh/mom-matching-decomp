@@ -157,7 +157,7 @@
       "Find_City_At", "Planar_Seal_In_Effect"],
     "S4A5D0.C": ["FUN_4A5D0", "FUN_4A5E7", "Build_Main_Screen_Minimap", "Draw_Income_Panel", "Draw_Next_Turn_Panel", "Stop_Shortage_Flash",
       "Start_Shortage_Flash", "Draw_Disabled_Order_Buttons", "Get_Group_Unit_Box", "FUN_4AC99", "Draw_Path_Markers"],
-    "S4AFA0.C": ["FUN_4AFA0", "FUN_4B4E3", "FUN_4B56E", "FUN_4B622", "List_Player_Cities", "List_Shown_Cities",
+    "S4AFA0.C": ["FUN_4AFA0", "Draw_City_List_Minimap", "FUN_4B56E", "FUN_4B622", "List_Player_Cities", "List_Shown_Cities",
       "Add_City_Row_Controls", "Count_Shown_City_Rows"],
     "S4C040.C": ["FUN_4C040", "FUN_4C732", "Army_List_Add_Controls", "Army_List_Unit_Rect", "FUN_4D060", "Army_List_Scroll_To_Unit",
       "Army_List_Find_Groups", "Army_List_Fill_Rows", "Army_List_Set_Shown_Rows", "FUN_4D351", "Draw_Hyphenated_Text", "Army_List_Hero_Rect"],
