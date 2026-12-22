@@ -627,7 +627,7 @@ void far FUN_3BAEF(void)
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);
     FUN_3BE07();
-    FUN_3C62E();
+    Draw_City_Buttons();
     Reset_Window();
     if (city_screen_new_building != -1) {
     } else {
@@ -743,7 +743,7 @@ void far FUN_3BE07(void)
         Mark_Space(screen_space);
         image = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
-        FUN_3CCCF(cur_city, type, &x1, &y1, &x2, &y2, image);
+        Draw_Building_To_Bitmap(cur_city, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);
         Set_Bitmap_Remap_Flag(image);
@@ -805,7 +805,7 @@ void far FUN_3C421(void)
     }
     FUN_3FEF6(0x8B, 0x33);
     Add_City_View_Area_Controls();
-    FUN_3C5A6();
+    Add_City_Buttons();
     FUN_401DF(cur_city, 4, 0x1B);
     FUN_3F079(cur_city, 6, 0x34);
 }
@@ -828,8 +828,9 @@ void far Add_City_View_Area_Controls(void)
     }
 }
 
-/* Registers button input areas and an escape key handler, storing their handles. */
-void far FUN_3C5A6(void)
+/* Adds the city screen's Buy (unless city_buy_disabled), Change and OK buttons, each with its
+   letter as hotkey, and the Esc hotkey. */
+void far Add_City_Buttons(void)
 {
     city_buy_control = -1000;
     if (city_buy_disabled == 0)
@@ -839,29 +840,25 @@ void far FUN_3C5A6(void)
     city_escape_control = Add_Hotkey("\033");
 }
 
-/*
- * Draws the buttons city_buy_button_picture (city_buy_disabled_picture when city_buy_disabled),
- * city_change_button_picture and city_ok_button_picture along row 0xBC, and the scroll arrows
- * city_spells_up_arrow_picture/city_spells_down_arrow_picture at x 0xC9 when city_spells_scroll is
- * 1 (Set_Picture_Frame, Draw_Picture).
- */
-void far FUN_3C62E(void)
+/* Draws the city screen's Buy (greyed out when city_buy_disabled), Change and OK buttons, and the
+   city spell list's scroll arrows when it scrolls. */
+void far Draw_City_Buttons(void)
 {
     if (city_buy_disabled == 0) {
         Set_Picture_Frame(city_buy_button_picture, 0);
-        Draw_Picture(0xD6, 0xBC, city_buy_button_picture);
+        Draw_Picture(214, 188, city_buy_button_picture);
     } else {
-        Draw_Picture(0xD6, 0xBC, city_buy_disabled_picture);
+        Draw_Picture(214, 188, city_buy_disabled_picture);
     }
     Set_Picture_Frame(city_change_button_picture, 0);
-    Draw_Picture(0xF7, 0xBC, city_change_button_picture);
+    Draw_Picture(247, 188, city_change_button_picture);
     Set_Picture_Frame(city_ok_button_picture, 0);
-    Draw_Picture(0x11E, 0xBC, city_ok_button_picture);
+    Draw_Picture(286, 188, city_ok_button_picture);
     if (city_spells_scroll == 1) {
         Set_Picture_Frame(city_spells_up_arrow_picture, 0);
-        Draw_Picture(0xC9, 0x32, city_spells_up_arrow_picture);
+        Draw_Picture(201, 50, city_spells_up_arrow_picture);
         Set_Picture_Frame(city_spells_down_arrow_picture, 0);
-        Draw_Picture(0xC9, 0x55, city_spells_down_arrow_picture);
+        Draw_Picture(201, 85, city_spells_down_arrow_picture);
     }
 }
 
@@ -932,7 +929,7 @@ void far FUN_3C94E(int p1)
     x = 60; y = 30;
     Clear_Controls();
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_3CADB, 1);
+    Set_Redraw_Routine(Draw_Name_Starting_City_Dialog, 1);
     Save_Back_Page_To_Page_2();
     FUN_C5229(city_list[city].race, &city_list[city]);
     Far_String_Copy(name, 0, &city_list[city]);
@@ -949,8 +946,8 @@ void far FUN_3C94E(int p1)
     screen_transition = 3;
 }
 
-/* Draws the background and title for naming the starting city. */
-void far FUN_3CADB(void)
+/* Redraws the Name Starting City dialog: the saved screen, the dialog's picture and its title. */
+void far Draw_Name_Starting_City_Dialog(void)
 {
     register int x = 60, y = 30;
 
@@ -1023,85 +1020,84 @@ void far FUN_3CC78(void)
 }
 
 /*
- * Draws each frame of a city picture (building_pictures by type, the race's picture for type 2,
- * city_walls_build_picture for 35) into p7, returns the box of the frame reaching farthest, then
- * restores the starting frame.
+ * Draws building's picture into bitmap as the city shows it (Trade Goods, the race's Housing, the
+ * City Walls build picture) and returns the solid box of its widest frame, to centre it by.
  */
-void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p7)
+void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)
 {
-    int frame0, frames, bx1, by1, best, bend, x1, y1, y2, x2, i;
-    register int type = p2;
-    register int image = p7;
+    int start_frame, num_frames, best_left, best_top, best_width, best_height, frame_left, frame_top, frame_height, frame_width, frame;
 
-    switch (type) {
+    switch (building) {
     case 1:
-        frame0 = Get_Picture_Frame(building_pictures[36]);
-        frames = Get_Picture_Frame_Count(building_pictures[36]);
+        start_frame = Get_Picture_Frame(building_pictures[36]);
+        num_frames = Get_Picture_Frame_Count(building_pictures[36]);
         break;
     case 2:
-        frame0 = Get_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37]);
-        frames = Get_Picture_Frame_Count(building_pictures[race_types[city_list[p1].race].house_type + 37]);
+        start_frame = Get_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37]);
+        num_frames = Get_Picture_Frame_Count(building_pictures[race_types[city_list[city].race].house_type + 37]);
         break;
     case 35:
-        frame0 = Get_Picture_Frame(city_walls_build_picture);
-        frames = Get_Picture_Frame_Count(city_walls_build_picture);
+        start_frame = Get_Picture_Frame(city_walls_build_picture);
+        num_frames = Get_Picture_Frame_Count(city_walls_build_picture);
         break;
     default:
-        frame0 = Get_Picture_Frame(building_pictures[type]);
-        frames = Get_Picture_Frame_Count(building_pictures[type]);
+        start_frame = Get_Picture_Frame(building_pictures[building]);
+        num_frames = Get_Picture_Frame_Count(building_pictures[building]);
         break;
     }
-    bx1 = 0;
-    by1 = 0;
-    bend = 0;
-    best = 0;
-    for (i = 0; i < frames; i++) {
-        switch (type) {
+    best_left = 0;
+    best_top = 0;
+    best_height = 0;
+    best_width = 0;
+    for (frame = 0; frame < num_frames; frame++) {
+        switch (building) {
         case 1:
-            Set_Picture_Frame(building_pictures[36], i);
-            Draw_Picture_To_Bitmap(building_pictures[36], image);
+            Set_Picture_Frame(building_pictures[36], frame);
+            Draw_Picture_To_Bitmap(building_pictures[36], bitmap);
             break;
         case 2:
-            Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], i);
-            Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
+            Set_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37], frame);
+            Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[city].race].house_type + 37], bitmap);
             break;
         case 35:
-            Set_Picture_Frame(city_walls_build_picture, i);
-            Draw_Picture_To_Bitmap(city_walls_build_picture, image);
+            Set_Picture_Frame(city_walls_build_picture, frame);
+            Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
             break;
         default:
-            Set_Picture_Frame(building_pictures[type], i);
-            Draw_Picture_To_Bitmap(building_pictures[type], image);
+            Set_Picture_Frame(building_pictures[building], frame);
+            Draw_Picture_To_Bitmap(building_pictures[building], bitmap);
             break;
         }
-        Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
-        if (x2 > best || y2 > best) {
-            bx1 = x1;
-            by1 = y1;
-            best = x2;
-            bend = y2;
+        Get_Bitmap_Solid_Bounds(bitmap, &frame_left, &frame_top, &frame_width, &frame_height);
+        /* the original compares the height with the widest width, not the tallest height */
+        if (frame_width > best_width || frame_height > best_width) {
+            best_left = frame_left;
+            best_top = frame_top;
+            best_width = frame_width;
+            best_height = frame_height;
         }
     }
-    *p3 = bx1;
-    *p4 = by1;
-    *p6 = bend;
-    *p5 = best;
-    switch (type) {
+    *left = best_left;
+    *top = best_top;
+    *height = best_height;
+    *width = best_width;
+    /* leave the starting frame drawn in bitmap */
+    switch (building) {
     case 1:
-        Set_Picture_Frame(building_pictures[36], frame0);
-        Draw_Picture_To_Bitmap(building_pictures[36], image);
+        Set_Picture_Frame(building_pictures[36], start_frame);
+        Draw_Picture_To_Bitmap(building_pictures[36], bitmap);
         break;
     case 2:
-        Set_Picture_Frame(building_pictures[race_types[city_list[p1].race].house_type + 37], frame0);
-        Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[p1].race].house_type + 37], image);
+        Set_Picture_Frame(building_pictures[race_types[city_list[city].race].house_type + 37], start_frame);
+        Draw_Picture_To_Bitmap(building_pictures[race_types[city_list[city].race].house_type + 37], bitmap);
         break;
     case 35:
-        Set_Picture_Frame(city_walls_build_picture, frame0);
-        Draw_Picture_To_Bitmap(city_walls_build_picture, image);
+        Set_Picture_Frame(city_walls_build_picture, start_frame);
+        Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
         break;
     default:
-        Set_Picture_Frame(building_pictures[type], frame0);
-        Draw_Picture_To_Bitmap(building_pictures[type], image);
+        Set_Picture_Frame(building_pictures[building], start_frame);
+        Draw_Picture_To_Bitmap(building_pictures[building], bitmap);
         break;
     }
 }

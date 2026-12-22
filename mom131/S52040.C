@@ -466,7 +466,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         Mark_Space(screen_space);
         pic = Allocate_Next_Space_Block(screen_space, 500);
         Undo_Space_To_Mark(screen_space);
-        FUN_3CCCF(cur_city, u2, &t, &off, &pw, &ph, pic);
+        Draw_Building_To_Bitmap(cur_city, u2, &t, &off, &pw, &ph, pic);
         px = px + ((0x2c - pw) / 2 - t);
         py = py + ((0x24 - ph) / 2 - off);
         Set_Bitmap_Remap_Flag(pic);
