@@ -1,56 +1,60 @@
 /* FUN_B29D4 resolves the overland spell a wizard has finished casting: another wizard's Suppress
    Magic, Tranquility or Life Force may counter it, else it takes effect by spell type.
-   FUN_B2010 finds the spell of type 2 or 3 whose f_20 is the given value (0x48 for 9..13), or 0.
-   FUN_B207C multiplies a value by 1, plus 1 if wizard p has the flag (f_39/f_3A/f_38) for kind
-   0/1/2, plus 1 if p has f_40 (no wizard if p is -1).
+   City_Spell_To_Spell returns the spell of a city spell slot (Spell Ward for the five ward slots), or 0.
+   Cost_Against_Dispel returns a spell's cost against a dispel, raised by its wizard's realm Mastery retort
+   and Archmage.
    FUN_B20F4 dispels at map square x,y,plane with the given power: each magic_nodes entry's f_2E bit 0,
    other wizards' city enchantments, and unit enchantments (f_18 bits, f_17 0x40/0x80), each
    with chance 250*power/(cost+power), listing what wizard 0 dispelled.
-   FUN_B28AD returns 1 if map square x,y,plane holds a city, an active magic_nodes entry or a unit.
-   FUN_B48EE maps an index 0..23 to its spell (spell_data index) through a fixed table. */
+   Square_Has_Dispel_Target returns 1 if map square x,y,plane holds a city, a warped node or a unit.
+   Enchantment_To_Spell returns the spell of a wizard's enchantment slot 0..23. */
 #include "MOM.H"
 
-int far FUN_B2010(int p)
+/* Returns the spell (spell_data index) of a city spell slot of city_spells, 0 if none: the city
+   enchantment or curse whose f_20 is that slot; slots 9..13, one per realm, are all Spell Ward. */
+int far City_Spell_To_Spell(int slot)
 {
-    int i, r;
+    int i, spell;
 
-    r = 0;
-    if (p >= 9 && p <= 13)
-        r = 0x48;
-    for (i = 1; i < 0xd7 && r == 0; i++) {
-        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].f_20.w == p)
-            r = i;
+    spell = 0;
+    if (slot >= 9 && slot <= 13)
+        spell = 72;  /* Spell Ward */
+    for (i = 1; i < 215 && spell == 0; i++) {
+        if ((spell_data[i].type == 2 || spell_data[i].type == 3) && spell_data[i].f_20.w == slot)
+            spell = i;
     }
-    return r;
+    return spell;
 }
-int far FUN_B207C(int a, int p, int kind)
+int far Cost_Against_Dispel(int cost, int wizard, int realm)
 {
-    int m;
+    int multiplier;
 
-    m = 1;
-    if (p != -1) {
-        switch (kind) {
+    multiplier = 1;
+    if (wizard != -1) {
+        switch (realm) {
         case 2:
-            if (wizard_records[p].chaos_mastery > 0)
-                m++;
+            if (wizard_records[wizard].chaos_mastery > 0)
+                multiplier++;
             break;
         case 0:
-            if (wizard_records[p].nature_mastery > 0)
-                m++;
+            if (wizard_records[wizard].nature_mastery > 0)
+                multiplier++;
             break;
         case 1:
-            if (wizard_records[p].sorcery_mastery > 0)
-                m++;
+            if (wizard_records[wizard].sorcery_mastery > 0)
+                multiplier++;
             break;
         default:
             break;
         }
-        if (wizard_records[p].archmage > 0)
-            m++;
+        if (wizard_records[wizard].archmage > 0)
+            multiplier++;
     }
-    return a * m;
+    return cost * multiplier;
 }
 
+/* Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard
+   (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage. */
 int far FUN_B20F4(int x, int y, int plane, int p, int power)
 {
     int j, id;
@@ -99,7 +103,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     for (i = 0; i < 0x1e; i++) {
         if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
             magic_nodes[i].plane == plane) {
-            tmp = FUN_B207C(spell_data[0xba].cost, -1, 2) + power;
+            tmp = Cost_Against_Dispel(spell_data[0xba].cost, -1, 2) + power;
             tmp = 250L * power / tmp;
             if (FUN_0FFA8(250) <= tmp)
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
@@ -111,8 +115,8 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
             fp = city_list[i].city_spells;
             for (j = 0; j < 0x1a; j++) {
                 if (fp[j] > 0 && fp[j] != p + 1) {
-                    id = FUN_B2010(j);
-                    tmp = FUN_B207C(spell_data[id].cost, fp[j] - 1, spell_data[id].realm) + power;
+                    id = City_Spell_To_Spell(j);
+                    tmp = Cost_Against_Dispel(spell_data[id].cost, fp[j] - 1, spell_data[id].realm) + power;
                     tmp = 250L * power / tmp;
                     if (FUN_0FFA8(250) <= tmp) {
                         fp[j] = 0;
@@ -135,7 +139,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
             if (unit_list[i].owner != p) {
                 if (unit_list[i].enchantments & 0x4000L) {
-                    tmp = FUN_B207C(0x96, unit_list[i].owner, 1) + power;
+                    tmp = Cost_Against_Dispel(0x96, unit_list[i].owner, 1) + power;
                     tmp = 250L * power / tmp;
                     if (FUN_0FFA8(250) <= tmp)
                         unit_list[i].enchantments = unit_list[i].enchantments ^ 0x4000L;
@@ -143,7 +147,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                     for (j = 0; j < 0x1f; j++) {
                         mask = 1L << j;
                         if ((unit_list[i].enchantments & mask) > 0) {
-                            tmp = FUN_B207C(spell_data[spells[j]].cost * 5, unit_list[i].owner, spell_data[spells[j]].realm) + power;
+                            tmp = Cost_Against_Dispel(spell_data[spells[j]].cost * 5, unit_list[i].owner, spell_data[spells[j]].realm) + power;
                             tmp = 250L * power / tmp;
                             if (FUN_0FFA8(250) <= tmp) {
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
@@ -161,7 +165,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                     }
                 }
             } else if (unit_list[i].mutations & 0xc0) {
-                tmp = FUN_B207C(spell_data[0x44].cost, unit_list[i].owner, spell_data[0x44].realm) + power;
+                tmp = Cost_Against_Dispel(spell_data[0x44].cost, unit_list[i].owner, spell_data[0x44].realm) + power;
                 tmp = 250L * power / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     unit_list[i].mutations = unit_list[i].mutations == 0x40 ? unit_list[i].mutations ^ 0x40 : unit_list[i].mutations ^ 0x80;
@@ -175,7 +179,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
     }
 }
 
-int far FUN_B28AD(int x, int y, int plane)
+int far Square_Has_Dispel_Target(int x, int y, int plane)
 {
     int i, found;
 
@@ -187,7 +191,7 @@ int far FUN_B28AD(int x, int y, int plane)
         }
     }
     if (!found) {
-        for (i = 0; i < 0x1e; i++) {
+        for (i = 0; i < 30; i++) {
             if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].x == x && magic_nodes[i].y == y &&
                 magic_nodes[i].plane == plane) {
                 found = 1;
@@ -206,6 +210,8 @@ int far FUN_B28AD(int x, int y, int plane)
     return found;
 }
 
+/* Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped
+   node (f_2E bit 0) or a unit; else 0. */
 int far FUN_B29D4(int p)
 {
     unsigned char far *fp;
@@ -226,7 +232,7 @@ int far FUN_B29D4(int p)
 
     for (i = 0; i < num_players && ok == 1; i++) {
         if (wizard_records[i].enchantments[5] > 0 && i != p) {
-            tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
+            tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
             tmp = 125000L / tmp;
             if (FUN_0FFA8(250) <= tmp) {
                 FUN_B16E5(p, i, id, "Suppress Magic");
@@ -237,7 +243,7 @@ int far FUN_B29D4(int p)
     if (spell_data[id].realm == 2 && ok == 1) {
         for (i = 0; i < num_players && ok == 1; i++) {
             if (wizard_records[i].enchantments[15] > 0 && i != p) {
-                tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
+                tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Tranquility");
@@ -249,7 +255,7 @@ int far FUN_B29D4(int p)
     if (spell_data[id].realm == 4 && ok == 1) {
         for (i = 0; i < num_players && ok == 1; i++) {
             if (wizard_records[i].enchantments[16] > 0 && i != p) {
-                tmp = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
+                tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (FUN_0FFA8(250) <= tmp) {
                     FUN_B16E5(p, i, id, "Life Force");
@@ -708,7 +714,7 @@ int far FUN_B29D4(int p)
                     while (flag == 0 && ok == 1) {
                         ok = FUN_50200(4, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
-                            flag = FUN_B28AD(v1, v2, v3);
+                            flag = Square_Has_Dispel_Target(v1, v2, v3);
                             if (flag == 0) {
                                 FUN_B16B3();
                                 FUN_08C3F("message", 0, message_buffer, 0x1c, 1, 0x96);
@@ -772,8 +778,8 @@ int far FUN_B29D4(int p)
                             wizard_records[p].casting_cost *= 2;
                         if (id == 0x3d)
                             wizard_records[p].casting_cost *= 3;
-                        tmp = FUN_B48EE(v2);
-                        x = FUN_B207C(spell_data[tmp].cost, v1, spell_data[tmp].realm) + wizard_records[p].casting_cost;
+                        tmp = Enchantment_To_Spell(v2);
+                        x = Cost_Against_Dispel(spell_data[tmp].cost, v1, spell_data[tmp].realm) + wizard_records[p].casting_cost;
                         x = 250L * wizard_records[p].casting_cost / x;
                         if (FUN_0FFA8(250) <= x) {
                             fp = (unsigned char far *)wizard_records[v1].enchantments;
@@ -804,37 +810,38 @@ int far FUN_B29D4(int p)
     wizard_records[p].casting_spell = 0;
 }
 
-/* Placeholder. */
-int far FUN_B48EE(int n)
+/* Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments. */
+int far Enchantment_To_Spell(int slot)
 {
-    int id;
+    int spell;
 
-    switch (n) {
-    case 0: id = 0xc5; break;
-    case 1: id = 0xc6; break;
-    case 2: id = 0xbc; break;
-    case 3: id = 0x3b; break;
-    case 4: id = 0x39; break;
-    case 5: id = 0x4f; break;
-    case 6: id = 0x50; break;
-    case 7: id = 0x22; break;
-    case 8: id = 0x28; break;
-    case 9: id = 0x26; break;
-    case 10: id = 0x74; break;
-    case 11: id = 0x75; break;
-    case 12: id = 0x72; break;
-    case 13: id = 0x71; break;
-    case 14: id = 0x78; break;
-    case 15: id = 0x9d; break;
-    case 16: id = 0x9c; break;
-    case 17: id = 0x9e; break;
-    case 18: id = 0x7f; break;
-    case 19: id = 0x9a; break;
-    case 20: id = 0x87; break;
-    case 21: id = 0xa0; break;
-    case 22: id = 0xce; break;
-    case 23: id = 0xd1; break;
+    switch (slot) {
+    case 0: spell = 197; break;   /* Eternal Night */
+    case 1: spell = 198; break;   /* Evil Omens */
+    case 2: spell = 188; break;   /* Zombie Mastery */
+    case 3: spell = 59; break;    /* Aura of Majesty */
+    case 4: spell = 57; break;    /* Wind Mastery */
+    case 5: spell = 79; break;    /* Suppress Magic */
+    case 6: spell = 80; break;    /* Time Stop */
+    case 7: spell = 34; break;    /* Nature Awareness */
+    case 8: spell = 40; break;    /* Nature's Wrath */
+    case 9: spell = 38; break;    /* Herb Mastery */
+    case 10: spell = 116; break;  /* Chaos Surge */
+    case 11: spell = 117; break;  /* Doom Mastery */
+    case 12: spell = 114; break;  /* Great Wasting */
+    case 13: spell = 113; break;  /* Meteor Storm */
+    case 14: spell = 120; break;  /* Armageddon */
+    case 15: spell = 157; break;  /* Tranquility */
+    case 16: spell = 156; break;  /* Life Force */
+    case 17: spell = 158; break;  /* Crusade */
+    case 18: spell = 127; break;  /* Just Cause */
+    case 19: spell = 154; break;  /* Holy Arms */
+    case 20: spell = 135; break;  /* Planar Seal */
+    case 21: spell = 160; break;  /* Charm of Life */
+    case 22: spell = 206; break;  /* Detect Magic */
+    case 23: spell = 209; break;  /* Awareness */
     }
-    return id;
+    return spell;
 }
+
 

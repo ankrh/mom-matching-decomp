@@ -27,7 +27,7 @@
    no_global_spells_text message, else lets the player pick a name field (scrolling rows with the list_box_up_button/list_box_down_button
    buttons via enchantment_list_scroll) and runs FUN_B6276 (spell 0x4C) or FUN_B6576 on the pick.
    FUN_B6276: multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the
-   entry at pos of row (via FUN_B207C); on success moves that entry's wizard_records f_482 mark from row
+   entry at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark from row
    to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.
    FUN_B6576: like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's
    f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
@@ -595,7 +595,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     flag = 0;
     n = spell_data[spell].cost + wizard_records[player].casting_cost;
     n = wizard_records[player].casting_cost * 250L / n;
-    n = FUN_B207C(n, row, spell_data[other].realm);
+    n = Cost_Against_Dispel(n, row, spell_data[other].realm);
     if (FUN_0FFA8(0xFA) <= n) {
         flag = 1;
         p = wizard_records[row].enchantments;
@@ -666,7 +666,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
     flag = 0;
     n = spell_data[spell].cost + wizard_records[player].casting_cost;
     n = wizard_records[player].casting_cost * 250L / n;
-    n = FUN_B207C(n, row, spell_data[other].realm);
+    n = Cost_Against_Dispel(n, row, spell_data[other].realm);
     if (FUN_0FFA8(0xFA) <= n) {
         flag = 1;
         p = wizard_records[row].enchantments;

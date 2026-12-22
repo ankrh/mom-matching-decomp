@@ -15,7 +15,7 @@
    wrapping) that fail FUN_ED6A5, hits List_City_Garrison's first unit with FUN_A40CE(.., 0x77), fills 36
    counts via FUN_3E6F2, queues the nonzero ones in destroyed_buildings (up to 20) unless f_12, returns how many.
    FUN_A4AEA: returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's
-   spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against FUN_B207C; each FUN_B16E5s.
+   spell_data realm, or its 0x5C entry wins a FUN_0FFA8(250) roll against Cost_Against_Dispel; each FUN_B16E5s.
    FUN_A4DEF: sets a random one of bits 8, 0x10, 4 in unit's unit_list f_17, rerolling 8 if its type's
    unit_types f_18 flags have 8 or 2, and 0x10 if its unit_types f_03 > 3 or f_04 is neither -1 nor 100.
    FUN_A4EEE: picks a unit for spell 0x5D (FUN_50200 for player 0, re-asking with message 0x1D
@@ -286,7 +286,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x5C - 0x43] > 0) {
-        chance = FUN_B207C(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
+        chance = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
                  (signed char)city_list[c].city_spells[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)city_list[c].city_spells[0x5C - 0x43] / chance;
         if (FUN_0FFA8(250) <= chance) {

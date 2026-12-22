@@ -3,7 +3,7 @@
    FUN_A6BD1: spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and FUN_65F71.
    FUN_A6DBA: rolls ten FUN_0FFA8(20) and subtracts the sum, capped at what is left, from player's wizard_records f_25C; returns the amount taken.
    FUN_A6E16: player 0 picks a target via FUN_50200(4); on success runs 22 frames of the 0x6A picture effect, then calls Explore_Square and FUN_BFDD2 on each tile of the 12x10 view at map_view_x,map_view_y (x wrapping at 60, rows past 39 skipped); returns the pick result.
-   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(FUN_B207C(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
+   FUN_A6F8F: spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via FUN_E1BB3 and, if FUN_0FFA8(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's wizard_records f_482 flag from the target to the player.
    FUN_A70B8: spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a FUN_13DBE-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
    FUN_A7607: spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while FUN_ED6A5/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their FUN_3E6F2 results in destroyed_buildings; if ok, shows the effect when visible, applies FUN_C4570, bumps the player's wizard_records f_28 and calls City_Attack_Spell_Relations on the noted units; returns ok.
    FUN_A7AA2: spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.
@@ -276,7 +276,7 @@ int far FUN_A6F8F(int player)
     }
     ok = FUN_E1BB3(&target, &item, 0x4C, player);
     if (ok != 1) return;
-    chance = FUN_B207C(spell_data[item].cost, target, spell_data[item].realm) + wizard_records[player].casting_cost;
+    chance = Cost_Against_Dispel(spell_data[item].cost, target, spell_data[item].realm) + wizard_records[player].casting_cost;
     chance = (long)wizard_records[player].casting_cost * 250 / chance;
     if (FUN_0FFA8(250) <= chance) {
         flags = wizard_records[target].enchantments;

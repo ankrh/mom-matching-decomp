@@ -70,7 +70,7 @@ void far FUN_A90F0(int c, int d)
         for (i = 0; i < 30; i += 2) {
             if (combat_wide_enchantments[i + k] > 0) {
                 spell = spells[i / 2];
-                chance = FUN_B207C(spell_data[spell].cost, other, spell_data[spell].realm) + d;
+                chance = Cost_Against_Dispel(spell_data[spell].cost, other, spell_data[spell].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     if (i == 22) {
@@ -104,7 +104,7 @@ void far FUN_A90F0(int c, int d)
         if ((magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].owner == side &&
             magic_nodes[i].x == combat_x && magic_nodes[i].y == combat_y &&
             magic_nodes[i].plane == combat_plane) {
-            chance = FUN_B207C(spell_data[186].cost, -1, spell_data[186].realm) + d;
+            chance = Cost_Against_Dispel(spell_data[186].cost, -1, spell_data[186].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 magic_nodes[i].f_2E = magic_nodes[i].f_2E ^ 1;
@@ -114,7 +114,7 @@ void far FUN_A90F0(int c, int d)
 
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].owner != side) {
-            chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
+            chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -127,8 +127,8 @@ void far FUN_A90F0(int c, int d)
     p = (unsigned char far *)combat_map->city_enchantments;
     for (k = 0; k < 26; k++) {
         if (p[k] > 0 && p[k] != side + 1) {
-            spell = FUN_B2010(k);
-            chance = FUN_B207C(spell_data[spell].cost, p[k] - 1, spell_data[spell].realm) + d;
+            spell = City_Spell_To_Spell(k);
+            chance = Cost_Against_Dispel(spell_data[spell].cost, p[k] - 1, spell_data[spell].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
                 p[k] = 0;
@@ -231,7 +231,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
     for (i = 0; i < num_vortexes; i++) {
         if (vortexes[i].x != x) continue;
         if (vortexes[i].y != y) continue;
-        chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
+        chance = Cost_Against_Dispel(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
         chance = 250L * d / chance;
         if (FUN_0FFA8(250) <= chance) {
             Far_Delete_Record(i, vortexes, 12, num_vortexes);
@@ -245,7 +245,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         if (battle_units[u].y != y) continue;
         if (battle_units[u].owner != side) {
             if (unit_list[battle_units[u].unit_idx].enchantments & 0x4000L) {
-                chance = FUN_B207C(150, battle_units[u].owner, spell_data[54].realm) + d;
+                chance = Cost_Against_Dispel(150, battle_units[u].owner, spell_data[54].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     unit_list[battle_units[u].unit_idx].enchantments = unit_list[battle_units[u].unit_idx].enchantments ^ 0x4000L;
@@ -254,7 +254,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 for (j = 0; j < 31; j++) {
                     mask = 1L << j;
                     if ((unit_list[battle_units[u].unit_idx].enchantments & mask) > 0) {
-                        chance = FUN_B207C(spell_data[enchantment_spells[j]].cost * 5, battle_units[u].owner,
+                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost * 5, battle_units[u].owner,
                                            spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
@@ -291,7 +291,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     }
                     if (mask == 0x800000L && wizard_records[side].enchantments[19] > 0) continue;
                     if ((long)(battle_units[u].combat_enchantments & mask) > 0) {
-                        chance = FUN_B207C(spell_data[enchantment_spells[j]].cost, battle_units[u].owner,
+                        chance = Cost_Against_Dispel(spell_data[enchantment_spells[j]].cost, battle_units[u].owner,
                                            spell_data[enchantment_spells[j]].realm) + d;
                         chance = 250L * d / chance;
                         if (FUN_0FFA8(250) <= chance) {
@@ -321,7 +321,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 }
             }
             if (battle_units[u].combat_spells & 0x800) {
-                chance = FUN_B207C(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
+                chance = Cost_Against_Dispel(spell_data[70].cost, battle_units[u].owner, spell_data[70].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     FUN_07CC2(screen_space);
@@ -342,7 +342,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 }
             }
             if ((battle_units[u].combat_spells & 2) && battle_units[u].confusion == 2) {
-                chance = FUN_B207C(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
+                chance = Cost_Against_Dispel(spell_data[46].cost, battle_units[u].owner, spell_data[46].realm) + d;
                 chance = 250L * d / chance;
                 if (FUN_0FFA8(250) <= chance) {
                     FUN_07CC2(screen_space);
@@ -372,7 +372,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                 bit = 1 << j;
                 if ((battle_units[u].combat_spells & bit) > 0 && bit != 0x800 &&
                     (bit != 2 || battle_units[u].confusion != 2)) {
-                    chance = FUN_B207C(spell_data[combat_spell_spells[j]].cost, other,
+                    chance = Cost_Against_Dispel(spell_data[combat_spell_spells[j]].cost, other,
                                        spell_data[combat_spell_spells[j]].realm) + d;
                     chance = 250L * d / chance;
                     if (FUN_0FFA8(250) <= chance + 500) {

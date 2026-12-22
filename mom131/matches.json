@@ -303,7 +303,7 @@
       "FUN_B02BC"],
     "SB06C0.C": ["FUN_B06C0", "FUN_B072F", "FUN_B0748", "FUN_B0F84", "FUN_B1427", "FUN_B16B3",
       "FUN_B16CC", "FUN_B16E5", "FUN_B1904", "FUN_B1A03", "FUN_B1D29", "FUN_B1D9F"],
-    "SB2010.C": ["FUN_B2010", "FUN_B207C", "FUN_B20F4", "FUN_B28AD", "FUN_B29D4", "FUN_B48EE"],
+    "SB2010.C": ["City_Spell_To_Spell", "Cost_Against_Dispel", "FUN_B20F4", "Square_Has_Dispel_Target", "FUN_B29D4", "Enchantment_To_Spell"],
     "SB4B90.C": ["FUN_B4B90", "FUN_B4CDD", "FUN_B4D64", "FUN_B4FCD", "FUN_B518E", "FUN_B525C",
       "FUN_B54BD", "FUN_B57C8", "FUN_B5AE5", "FUN_B5DC0", "FUN_B6276", "FUN_B6576"],
     "SB6960.C": ["FUN_B6960", "FUN_B6AFF", "FUN_B6C92", "FUN_B6DD9", "FUN_B6F75", "FUN_B7148",

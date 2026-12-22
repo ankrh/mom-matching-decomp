@@ -34,7 +34,7 @@
    FUN_ED6A5 passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2),
    animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.
    FUN_AD71F: clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when
-   FUN_0FFA8(250) <= f_5C * 25000 / (FUN_B207C of spell_data[FUN_B2010(i)] + f_5C * 100).
+   FUN_0FFA8(250) <= f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
    FUN_AD83C: picks a unit_list record (FUN_50200 for a == 0, re-asking with a message_buffer message if its
    f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else FUN_E1330),
    animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and f_0C.
@@ -785,9 +785,9 @@ void far FUN_AD71F(register int a)
     p = city_list[a].city_spells;
     for (i = 0; i < 26; i++) {
         if (p[i] > 0 && p[i] != city_list[a].owner + 1) {
-            u = FUN_B2010(i);
+            u = City_Spell_To_Spell(i);
             t = p[i] - 1;
-            n = FUN_B207C(spell_data[u].cost, t, spell_data[u].realm)
+            n = Cost_Against_Dispel(spell_data[u].cost, t, spell_data[u].realm)
                 + (signed char)city_list[a].city_spells[0x19] * 100;
             n = (long)(signed char)city_list[a].city_spells[0x19] * 25000L / n;
             if (FUN_0FFA8(250) <= n)

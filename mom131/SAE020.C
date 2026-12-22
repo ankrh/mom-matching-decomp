@@ -14,7 +14,7 @@
  * FUN_AE73A: builds in message_buffer a message naming the owner (player, or the node for player 5), what,
  *   the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with FUN_CF622
  *   or, when auto_combat is set, for 30 frames.
- * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (FUN_B207C(a, b, c) + value).
+ * FUN_AEA76: returns 1 when FUN_0FFA8(250) is at most value * 250 / (Cost_Against_Dispel(a, b, c) + value).
  * FUN_AEAD6: calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating
  *   set, plays one frame of FUN_88174(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
  * FUN_AEB40: for spell 0x60/0x53/0x0D/0x68 picks a start, step and frame count from the tile's
@@ -350,7 +350,7 @@ int far FUN_AEA76(int value, int a, int b, int c)
     int total;
     int chance;
 
-    total = FUN_B207C(a, b, c) + value;
+    total = Cost_Against_Dispel(a, b, c) + value;
     chance = (long)value * 250 / total;
     if (FUN_0FFA8(250) <= chance) {
         return 1;
