@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1514 of 2221 routines are named, 2082 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1517 of 2221 routines are named, 2085 described.
 
 ## Files
 
@@ -44,7 +44,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S23F10.C`](#s23f10c): 12 routines, 11 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
 - [`S38820.C`](#s38820c): 2 routines, 0 named
-- [`S38AB0.C`](#s38ab0c): 34 routines, 1 named
+- [`S38AB0.C`](#s38ab0c): 34 routines, 4 named
 - [`S3A8F0.C`](#s3a8f0c): 2 routines, 0 named
 - [`S3A900.C`](#s3a900c): 17 routines, 8 named
 - [`S3D460.C`](#s3d460c): 40 routines, 28 named
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_39665`](#fun_39665), [`FUN_39679`](#fun_39679), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_4A5E7`](#fun_4a5e7), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437) and 24 more.
+  Called by [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_4A5E7`](#fun_4a5e7), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -3326,7 +3326,7 @@ FUN_38820 initializes state, updates entries, and prepares the current position.
 
 ## S38AB0.C
 
-FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables. Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost. FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals. FUN_38F16 does nothing. FUN_38F1B loads MAIN and BACKGRND pictures into their globals. FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables. FUN_3959F does nothing. FUN_395A4 does nothing. FUN_395A9 does nothing. FUN_395AE does nothing. FUN_395B3 does nothing. FUN_395B8 does nothing. FUN_395BD loads SOUNDFX entries 0 and 2 into their globals. FUN_395E5 does nothing. FUN_395EA does nothing. FUN_395EF loads the SPELLDAT.LBX records into spell_data. FUN_3961C loads the BUILDDAT.LBX records into building_data. FUN_39649 does nothing. FUN_3964E loads BACKGRND entry 3 into combat_panel_picture. FUN_39665 initializes a block after picture_space with size 1. FUN_39679 initializes a block after world_data_rest_block with size 1. FUN_3968D loads UNITS1 and UNITS2 entries into unit_types. FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables. FUN_39AF6 does nothing. FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables. FUN_3A11B does nothing. FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables. FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables. FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals. FUN_3A631 initializes a block and loads unit, item, city, background and special graphics. FUN_3A64E initializes a block and loads special, item and city graphics. FUN_3A663 initializes a block and loads unit and special graphics. FUN_3A674 initializes a block after picture_space with size 1. FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
+FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data tables. Set_Unit_Type_Upkeep sets the gold upkeep of the hero and normal unit types from their cost. FUN_38BEE loads the terrain graphics and tables (TERRAIN.LBX, TERRSTAT) and the MAPBACK.LBX map-screen pictures into their globals. FUN_38F16 does nothing. FUN_38F1B loads MAIN and BACKGRND pictures into their globals. FUN_392B5 loads the BACKGRND.LBX pictures (entries 0, 6-16, 24-27, 32-72, 74-95) into their globals and tables. FUN_3959F does nothing. FUN_395A4 does nothing. FUN_395A9 does nothing. FUN_395AE does nothing. FUN_395B3 does nothing. FUN_395B8 does nothing. FUN_395BD loads SOUNDFX entries 0 and 2 into their globals. FUN_395E5 does nothing. FUN_395EA does nothing. FUN_395EF loads the SPELLDAT.LBX records into spell_data. FUN_3961C loads the BUILDDAT.LBX records into building_data. FUN_39649 does nothing. FUN_3964E loads BACKGRND entry 3 into combat_panel_picture. FUN_3968D loads UNITS1 and UNITS2 entries into unit_types. FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables. FUN_39AF6 does nothing. FUN_39AFB loads the CITYSCAP.LBX city-screen pictures, UNITVIEW entry 34 and BACKGRND entry 73 into their globals and tables. FUN_3A11B does nothing. FUN_3A120 loads the SPECIAL, SPECIAL2 and UNITVIEW pictures and some BACKGRND and CITYSCAP pictures into their globals and tables. FUN_3A3D2 loads the ITEMS.LBX pictures and the ITEMISC.LBX pictures (entries 0-35) into their globals and tables. FUN_3A5A6 loads SPECIAL2 entries 34-43 into their globals. FUN_3A631 initializes a block and loads unit, item, city, background and special graphics. FUN_3A64E initializes a block and loads special, item and city graphics. FUN_3A663 initializes a block and loads unit and special graphics. FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
 
 - <a id="fun_38ab0"></a>**`FUN_38AB0`**: (no description yet)  
   `void far FUN_38AB0(void)`  
@@ -3409,13 +3409,13 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
   `void far FUN_3964E(void)`  
   WIZARDS.EXE 0x3964E  
   Called by [`FUN_38AB0`](#fun_38ab0).
-- <a id="fun_39665"></a>**`FUN_39665`**: (no description yet)  
-  `int far FUN_39665(void)`  
+- <a id="clear_picture_space"></a>**`Clear_Picture_Space`**: Frees every picture loaded into picture_space, leaving it empty for the next screen's pictures.  
+  `void far Clear_Picture_Space(void)`  
   WIZARDS.EXE 0x39665  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A663`](#fun_3a663), [`FUN_3A674`](#fun_3a674), [`FUN_3A681`](#fun_3a681).
-- <a id="fun_39679"></a>**`FUN_39679`**: (no description yet)  
-  `void far FUN_39679(void)`  
+  Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e), [`FUN_3A663`](#fun_3a663), [`FUN_3A681`](#fun_3a681).
+- <a id="clear_world_data_rest_block"></a>**`Clear_World_Data_Rest_Block`**: Frees everything allocated from world_data_rest_block, the rest of world_data_space.  
+  `void far Clear_World_Data_Rest_Block(void)`  
   WIZARDS.EXE 0x39679  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).
 - <a id="fun_3968d"></a>**`FUN_3968D`**: (no description yet)  
@@ -3436,10 +3436,10 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
   WIZARDS.EXE 0x39AFB  
   Calls [`FUN_08283`](#fun_08283).  
   Called by [`FUN_3A631`](#fun_3a631), [`FUN_3A64E`](#fun_3a64e).
-- <a id="fun_3a11b"></a>**`FUN_3A11B`**: Empty: FUN_3A674's only loading step after FUN_39665, left with no body.  
+- <a id="fun_3a11b"></a>**`FUN_3A11B`**: Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body.  
   `void far FUN_3A11B(void)`  
   WIZARDS.EXE 0x3A11B  
-  Called by [`FUN_3A674`](#fun_3a674).
+  Called by [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy).
 - <a id="fun_3a120"></a>**`FUN_3A120`**: (no description yet)  
   `void far FUN_3A120(void)`  
   WIZARDS.EXE 0x3A120  
@@ -3458,27 +3458,27 @@ FUN_38AB0 registers LBX files and initializes terrain, graphics, sound and data 
 - <a id="fun_3a631"></a>**`FUN_3A631`**: (no description yet)  
   `void far FUN_3A631(void)`  
   WIZARDS.EXE 0x3A631  
-  Calls [`FUN_392B5`](#fun_392b5), [`FUN_39665`](#fun_39665), [`FUN_3968D`](#fun_3968d), [`FUN_39AFB`](#fun_39afb), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_392B5`](#fun_392b5), [`FUN_3968D`](#fun_3968d), [`FUN_39AFB`](#fun_39afb), [`FUN_3A3D2`](#fun_3a3d2), [`FUN_3A5A6`](#fun_3a5a6).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_38820`](#fun_38820), [`FUN_418B0`](#fun_418b0), [`FUN_46209`](#fun_46209), [`FUN_520E4`](#fun_520e4), [`FUN_5EC80`](#fun_5ec80), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1) and 1 more.
 - <a id="fun_3a64e"></a>**`FUN_3A64E`**: (no description yet)  
   `void far FUN_3A64E(void)`  
   WIZARDS.EXE 0x3A64E  
-  Calls [`FUN_39665`](#fun_39665), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_39AFB`](#fun_39afb), [`FUN_3A120`](#fun_3a120), [`FUN_3A3D2`](#fun_3a3d2).  
   Called by [`FUN_418B0`](#fun_418b0), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_78920`](#fun_78920), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
 - <a id="fun_3a663"></a>**`FUN_3A663`**: (no description yet)  
   `void far FUN_3A663(void)`  
   WIZARDS.EXE 0x3A663  
-  Calls [`FUN_39665`](#fun_39665), [`FUN_3968D`](#fun_3968d), [`FUN_3A120`](#fun_3a120).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_3968D`](#fun_3968d), [`FUN_3A120`](#fun_3a120).  
   Called by [`FUN_5EC80`](#fun_5ec80).
-- <a id="fun_3a674"></a>**`FUN_3A674`**: (no description yet)  
-  `void far FUN_3A674(void)`  
+- <a id="clear_pictures_for_diplomacy"></a>**`Clear_Pictures_For_Diplomacy`**: Frees the pictures in picture_space for the diplomacy screen, which loads its own into other spaces; its loading step, FUN_3A11B, is empty.  
+  `void far Clear_Pictures_For_Diplomacy(void)`  
   WIZARDS.EXE 0x3A674  
-  Calls [`FUN_39665`](#fun_39665), [`FUN_3A11B`](#fun_3a11b).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_3A11B`](#fun_3a11b).  
   Called by [`FUN_64C83`](#fun_64c83).
 - <a id="fun_3a681"></a>**`FUN_3A681`**: (no description yet)  
   `void far FUN_3A681(void)`  
   WIZARDS.EXE 0x3A681  
-  Calls [`FUN_39665`](#fun_39665), [`FUN_396EF`](#fun_396ef), [`FUN_3A5A6`](#fun_3a5a6).  
+  Calls [`Clear_Picture_Space`](#clear_picture_space), [`FUN_396EF`](#fun_396ef), [`FUN_3A5A6`](#fun_3a5a6).  
   Called by [`FUN_52040`](#fun_52040), [`FUN_6B110`](#fun_6b110).
 
 ## S3A8F0.C
@@ -5295,7 +5295,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_64c83"></a>**`FUN_64C83`**: Opens the diplomacy screen: loads the wizard's two MUSIC entries and the DIPLOMAC images, draws the background and relation images twice, runs FUN_65006 unless diplomacy_mode is 1, then calls FUN_64E3C.  
   `void far FUN_64C83(void)`  
   WIZARDS.EXE 0x64C83  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_3A674`](#fun_3a674), [`FUN_64E3C`](#fun_64e3c) and 8 more.  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Pictures_For_Diplomacy`](#clear_pictures_for_diplomacy), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture`](#draw_picture), [`Draw_Relations_Images`](#draw_relations_images), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_64E3C`](#fun_64e3c) and 8 more.  
   Called by [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690).
 - <a id="fun_64e3c"></a>**`FUN_64E3C`**: Allocates diplomacy buffers and loads the wizard, background, and diplomacy images.  
   `void far FUN_64E3C(void)`  

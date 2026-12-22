@@ -641,7 +641,7 @@ void far FUN_64C83(void)
     int unused;
     register int i;
     Fade_Music_And_Stop_Sound();
-    FUN_3A674();
+    Clear_Pictures_For_Diplomacy();
     Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(world_data_space, 0x2CA));
     wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);

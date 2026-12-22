@@ -18,8 +18,6 @@
  * FUN_3961C loads the BUILDDAT.LBX records into building_data.
  * FUN_39649 does nothing.
  * FUN_3964E loads BACKGRND entry 3 into combat_panel_picture.
- * FUN_39665 initializes a block after picture_space with size 1.
- * FUN_39679 initializes a block after world_data_rest_block with size 1.
  * FUN_3968D loads UNITS1 and UNITS2 entries into unit_types.
  * FUN_396EF loads the CMBMAGIC, CMBTCITY, CHRIVER and CITYWALL combat pictures into their globals and tables.
  * FUN_39AF6 does nothing.
@@ -31,7 +29,6 @@
  * FUN_3A631 initializes a block and loads unit, item, city, background and special graphics.
  * FUN_3A64E initializes a block and loads special, item and city graphics.
  * FUN_3A663 initializes a block and loads unit and special graphics.
- * FUN_3A674 initializes a block after picture_space with size 1.
  * FUN_3A681 initializes a block, calls FUN_396EF, and loads SPECIAL2 graphics.
  */
 #include "MOM.H"
@@ -589,12 +586,14 @@ void far FUN_3964E(void)
     combat_panel_picture = LBX_LOAD("BACKGRND", 3);
 }
 
-int far FUN_39665(void)
+/* Frees every picture loaded into picture_space, leaving it empty for the next screen's pictures. */
+void far Clear_Picture_Space(void)
 {
     Allocate_First_Space_Block(picture_space, 1);
 }
 
-void far FUN_39679(void)
+/* Frees everything allocated from world_data_rest_block, the rest of world_data_space. Called nowhere. */
+void far Clear_World_Data_Rest_Block(void)
 {
     Allocate_First_Space_Block(world_data_rest_block, 1);
 }
@@ -742,7 +741,7 @@ void far FUN_39AFB(void)
     gold_deficit_one_picture = FUN_08283("BACKGRND", 0x49, picture_space);
 }
 
-/* Empty: FUN_3A674's only loading step after FUN_39665, left with no body. */
+/* Empty: Clear_Pictures_For_Diplomacy's only loading step after Clear_Picture_Space, left with no body. */
 void far FUN_3A11B(void)
 {
 }
@@ -823,7 +822,7 @@ void far FUN_3A5A6(void)
 
 void far FUN_3A631(void)
 {
-    FUN_39665();
+    Clear_Picture_Space();
     FUN_3968D();
     FUN_3A3D2();
     FUN_39AFB();
@@ -833,7 +832,7 @@ void far FUN_3A631(void)
 
 void far FUN_3A64E(void)
 {
-    FUN_39665();
+    Clear_Picture_Space();
     FUN_3A120();
     FUN_3A3D2();
     FUN_39AFB();
@@ -841,20 +840,22 @@ void far FUN_3A64E(void)
 
 void far FUN_3A663(void)
 {
-    FUN_39665();
+    Clear_Picture_Space();
     FUN_3968D();
     FUN_3A120();
 }
 
-void far FUN_3A674(void)
+/* Frees the pictures in picture_space for the diplomacy screen, which loads its own into other
+   spaces; its loading step, FUN_3A11B, is empty. */
+void far Clear_Pictures_For_Diplomacy(void)
 {
-    FUN_39665();
+    Clear_Picture_Space();
     FUN_3A11B();
 }
 
 void far FUN_3A681(void)
 {
-    FUN_39665();
+    Clear_Picture_Space();
     FUN_396EF();
     FUN_3A5A6();
 }
