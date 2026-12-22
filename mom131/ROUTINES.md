@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2151 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2152 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -116,7 +116,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
 - [`S98F60.C`](#s98f60c): 15 routines, 15 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 7 named
-- [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
+- [`S9E4E0.C`](#s9e4e0c): 21 routines, 21 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 9 named
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Cartographer_Map`](#draw_cartographer_map) and 24 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Black_Wind`](#apply_black_wind), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Banish_Wizard`](#banish_wizard), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Banish_Wizard`](#banish_wizard), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_6B110`](#fun_6b110) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -3740,7 +3740,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
-  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Defeat_Wizard`](#defeat_wizard), [`FUN_9F3E7`](#fun_9f3e7), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Sell_Building`](#sell_building), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
+  Called by [`Ask_For_Incentive`](#ask_for_incentive), [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Defeat_Wizard`](#defeat_wizard), [`Offer_Tribute`](#offer_tribute), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy), [`Sell_Building`](#sell_building), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report), [`Threaten_Or_Break_Treaty`](#threaten_or_break_treaty).
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`Enter_Lair`](#enter_lair) and 18 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Random_Events`](#apply_random_events), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Corruption`](#cast_corruption), [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Plane_Shift`](#cast_plane_shift), [`Cast_Resurrection`](#cast_resurrection), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -5527,7 +5527,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Allocate_Unit_View_Buffers(void)`  
   WIZARDS.EXE 0x6A2A4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Load_Hire_Screen`](#load_hire_screen), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Run_Unit_View`](#run_unit_view).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Load_Hire_Screen`](#load_hire_screen), [`Run_Combat_Unit_View`](#run_combat_unit_view), [`Run_Overland_Unit_View`](#run_overland_unit_view), [`Run_Unit_View`](#run_unit_view).
 - <a id="load_unit_figure_picture"></a>**`Load_Unit_Figure_Picture`**: Loads a unit's figure picture (direction 2) for the unit view and the build screens into unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit.  
   `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
@@ -5844,7 +5844,7 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 - <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_73718`](#fun_73718), [`Move_Group_Toward`](#move_group_toward).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
@@ -7283,7 +7283,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Show_Combat_Report(void)`  
   WIZARDS.EXE 0x9D71C  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Ask_Raze_City`](#ask_raze_city), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="draw_combat_report_text"></a>**`Draw_Combat_Report_Text`**: Draws the combat report's text on the scroll: its heading, the city's fate, the fame gained or lost, the gold looted, the inhabitants killed and the destroyed buildings; returns its bottom y.  
   `int far Draw_Combat_Report_Text(void)`  
   WIZARDS.EXE 0x9D9FC  
@@ -7293,12 +7293,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Get_City_Loot_Gold(int city)`  
   WIZARDS.EXE 0x9DF98  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="turn_city_into_ruins"></a>**`Turn_City_Into_Ruins`**: Monsters that took a city: half the time, unless it is its owner's fortress city or no lair record is free, they reduce it to Ruins and guard it, with the gold looted as its treasure.  
   `int far Turn_City_Into_Ruins(void)`  
   WIZARDS.EXE 0x9E087  
   Calls [`Change_City_Owner`](#change_city_owner), [`Find_Fortress_City`](#find_fortress_city), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results).
 
 ## S9E4E0.C
 
@@ -7376,8 +7376,8 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Calculate_Battle_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x9F12D  
   Called by [`Apply_Combat_Spell`](#apply_combat_spell), [`Battle_Unit_Attack`](#battle_unit_attack), [`FUN_6B110`](#fun_6b110), [`Start_Combat_Turn`](#start_combat_turn).
-- <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner   
-  `void far FUN_9F3E7(int count, int *units)`  
+- <a id="conquer_undefended_city"></a>**`Conquer_Undefended_City`**: Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City, fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave the map, and shows the combat report to a human attacker or defender. units: the count attacking units.  
+  `void far Conquer_Undefended_City(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
   Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Combat_Report`](#show_combat_report) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
@@ -7390,12 +7390,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Computer_Should_Raze_City(int wizard, int city)`  
   WIZARDS.EXE 0x9F89B  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results).
 - <a id="ask_raze_city"></a>**`Ask_Raze_City`**: Asks the player whether to raze the city just conquered, showing the question in a box with Raze and No buttons; returns 0 for Raze, 1 for No (or Esc).  
   `int far Ask_Raze_City(char *question)`  
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`FUN_9F3E7`](#fun_9f3e7), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report).
+  Called by [`Conquer_Undefended_City`](#conquer_undefended_city), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Combat_Report`](#show_combat_report).
 - <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
   `void far Draw_Combat_Confirm_Box(void)`  
   WIZARDS.EXE 0x9FCBF  

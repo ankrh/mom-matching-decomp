@@ -109,7 +109,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     if (combat_target_type == 1 && stacks < 1) {
         result = 1;
         l8 = 0;
-        FUN_9F3E7(count, units);
+        Conquer_Undefended_City(count, units);
     } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
         Fade_Music_And_Stop_Sound();
         result = FUN_6B110(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,

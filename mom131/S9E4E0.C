@@ -475,14 +475,10 @@ int far Calculate_Battle_Unit_Movement(int unit)
     }
     return movement;
 }
-/*
- * Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's
- * f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you
- * wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else
- * loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner 5's
- * units if unit_types f_1E bit 1, then sets population_killed-combat_report_heading.
- */
-void far FUN_9F3E7(int count, int *units)
+/* Conquers city combat_target_idx, which has no units to defend it, without a combat: settles Raze City,
+   fame and gold looted as Settle_Combat_Results does, lets neutral monsters turn it into ruins and leave
+   the map, and shows the combat report to a human attacker or defender. units: the count attacking units. */
+void far Conquer_Undefended_City(int count, int *units)
 {
     int defender;
     int i;
@@ -511,7 +507,7 @@ void far FUN_9F3E7(int count, int *units)
         if (attacker == 0) {
             if (raze_city == 1) {
                 i = Ask_Raze_City("Do you wish to completely destroy this city?");
-                if (i == 0) {
+                if (i == 0) {  /* Raze picked */
                     city_razed = 1;
                 }
             }
@@ -520,11 +516,12 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     if (city_razed == 0) {
+        /* gold_looted holds the fame won for the city first */
         gold_looted = city_list[combat_target_idx].size - 2;
         if (gold_looted < 0) {
             gold_looted = 0;
         }
-        wizard_records[attacker].fame = wizard_records[attacker].fame + gold_looted;
+        wizard_records[attacker].fame = wizard_records[attacker].fame + gold_looted;  /* not +=: the bytes need it */
         if (attacker == 0) {
             g_C926 += gold_looted;
         }
@@ -540,6 +537,7 @@ void far FUN_9F3E7(int count, int *units)
             }
         }
     } else {
+        /* gold_looted holds the fame lost for razing the city first */
         gold_looted = city_list[combat_target_idx].size;
         if (attacker == 0) {
             g_C926 -= gold_looted;
@@ -567,6 +565,8 @@ void far FUN_9F3E7(int count, int *units)
         }
     }
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(Allocate_First_Space_Block(screen_space, 0x3F));
+    /* neutral monsters (fantastic units) leave the map, after Turn_City_Into_Ruins may make the city
+       ruins they guard; active_battle_unit carries the city's fate to Draw_Combat_Report_Text */
     if (unit_list[units[0]].owner == 5 && (unit_types[unit_list[units[0]].unit_type].abilities & 1)) {
         for (i = 0; i < count; i++) {
             battle_units[i].owner = 5;
@@ -581,10 +581,10 @@ void far FUN_9F3E7(int count, int *units)
     }
     population_killed = 0;
     if (attacker == 0) {
-        combat_report_heading = 1;
+        combat_report_heading = 1;  /* the human player's victory */
     }
     if (defender == 0) {
-        combat_report_heading = 12;
+        combat_report_heading = 12;  /* "... has been conquered" */
     }
     population_killed = 0;
     num_destroyed_buildings = 0;

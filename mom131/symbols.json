@@ -1503,7 +1503,7 @@
   "Square_Has_Standing_City_Wall": {"WIZARDS.EXE": "0x9F046"},
   "Battle_Unit_Is_Combat_Summon": {"WIZARDS.EXE": "0x9F0B2"},
   "Calculate_Battle_Unit_Movement": {"WIZARDS.EXE": "0x9F12D"},
-  "FUN_9F3E7": {"WIZARDS.EXE": "0x9F3E7"},
+  "Conquer_Undefended_City": {"WIZARDS.EXE": "0x9F3E7"},
   "Computer_Should_Flee_Combat": {"WIZARDS.EXE": "0x9F7B8"},
   "Computer_Should_Raze_City": {"WIZARDS.EXE": "0x9F89B"},
   "Ask_Raze_City": {"WIZARDS.EXE": "0x9FACE"},

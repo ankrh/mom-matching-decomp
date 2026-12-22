@@ -1749,7 +1749,7 @@ void far Clear_Figures_Hit(int);
 int far Battle_Unit_Within_City_Walls(int);
 int far Square_Has_Standing_City_Wall(int, int);
 int far Battle_Unit_Is_Combat_Summon(int);
-void far FUN_9F3E7(int, int *);
+void far Conquer_Undefended_City(int, int *);
 int far Last_Ranged_Battle_Unit_Range(int);
 int far Last_Ranged_Battle_Unit_Range(int);
 void far Block_Moves_Through_City_Walls(int);

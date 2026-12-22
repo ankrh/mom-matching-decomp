@@ -278,7 +278,7 @@
       "Turn_City_Into_Ruins"],
     "S9E4E0.C": ["Last_Ranged_Battle_Unit_Range", "Block_Moves_Through_City_Walls", "Block_Ring_Around_City_Walls", "Get_Combat_Terrain", "Keep_Units_Aboard_Ships", "Rate_Combat_Odds",
       "Load_Battle_Unit_Move_Sound", "Load_Battle_Unit_Attack_Sound", "Load_Combat_Spell_Sound", "Apply_Wall_Of_Fire_Damage", "Start_Battle_Unit_Hit_Animation", "Clear_Figures_Hit", "Battle_Unit_Within_City_Walls",
-      "Square_Has_Standing_City_Wall", "Battle_Unit_Is_Combat_Summon", "Calculate_Battle_Unit_Movement", "FUN_9F3E7", "Computer_Should_Flee_Combat", "Computer_Should_Raze_City", "Ask_Raze_City",
+      "Square_Has_Standing_City_Wall", "Battle_Unit_Is_Combat_Summon", "Calculate_Battle_Unit_Movement", "Conquer_Undefended_City", "Computer_Should_Flee_Combat", "Computer_Should_Raze_City", "Ask_Raze_City",
       "Draw_Combat_Confirm_Box"],
     "S9FE90.C": ["Run_Settings_Screen", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SA09B0.C": ["Draw_Event_Report_Arrows", "Load_Event_Report_Pictures", "Run_Chancellor_Screen", "Draw_Turn_Event_Report"],
