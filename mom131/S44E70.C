@@ -110,7 +110,7 @@ void far Play_Background_Music(void)
 void far Select_Group_Of_Unit(int unit)
 {
     FUN_485E0(human_player);
-    /* BUG: every caller (FUN_AB9F0, FUN_ABC11, FUN_AC5A0, FUN_B29D4) calls it
+    /* BUG: every caller (Cast_Summon_Hero_Or_Champion, Cast_Incarnation, Cast_Resurrection, FUN_B29D4) calls it
        with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's
        or hero's square, so unit is a stray word of the caller's stack and the group selected is that
        of whatever unit it indexes, not the new one. */

@@ -647,9 +647,9 @@ int far FUN_B29D4(int p)
                 if (id == 0x84)
                     ok = FUN_ACA3D(p);
                 if (id == 0x85)
-                    ok = FUN_AC5A0(p);
+                    ok = Cast_Resurrection(p);
                 if (id == 0x8e)
-                    ok = FUN_ABC11(p);
+                    ok = Cast_Incarnation(p);
                 if (id == 0x4b)
                     ok = Cast_Great_Unsummoning(p);
                 if (id == 0xc7)
@@ -659,9 +659,9 @@ int far FUN_B29D4(int p)
                 if (id == 0xad)
                     ok = FUN_AD83C(p);
                 if (id == 0xd0)
-                    ok = FUN_AB9F0(p, 1);
+                    ok = Cast_Summon_Hero_Or_Champion(p, 1);
                 if (id == 0xd4)
-                    ok = FUN_AB9F0(p, 2);
+                    ok = Cast_Summon_Hero_Or_Champion(p, 2);
                 break;
             case 6:
             case 17:

@@ -1,238 +1,253 @@
 #include "MOM.H"
 
 /*
- * Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a
- * message_buffer message for a == 0 or past the unit_count limit; then Show_Hero_Offer for a == 0, else
- * Add_Hero.
+ * Casts Summon Hero (kind 1) or Summon Champion (kind 2) for player: a random hero of that kind for
+ * a free hero slot, offered to the human, joining a computer wizard. Returns 0 if no slot, hero or room.
  */
-int far FUN_AB9F0(register int a, int b)
+int far Cast_Summon_Hero_Or_Champion(register int player, int kind)
 {
-    int slot;
-    int r;
-    int j;
+    int hero_slot;
+    int accepted;
+    int hero;   /* the hero's unit type, its hero_stats index */
 
-    slot = First_Empty_Hero_Slot(a);
-    if (slot == -1) {
-        if (a == 0) {
+    hero_slot = First_Empty_Hero_Slot(player);
+    if (hero_slot == -1) {
+        if (player == 0) {
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2F, 1, 0x96);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    j = Pick_Random_Hero(a, 1, b);
-    if (j == -1 || (unit_count >= 950 && a != 0) || unit_count >= 980) {
-        if (a == 0) {
+    hero = Pick_Random_Hero(player, 1, kind);
+    if (hero == -1 || (unit_count >= 950 && player != 0) || unit_count >= 980) {
+        if (player == 0) {
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x30, 1, 0x96);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    if (a == 0) {
-        if (hero_stats[a][j].abilities & 0x40000000L) {
-            if (b == 1)
-                Run_Summoning_Screen(-3, 3, a);
+    /* heroes with abilities bit 0x40000000 summon with the other MONSTER.LBX picture (-3, -30) */
+    if (player == 0) {
+        if (hero_stats[player][hero].abilities & 0x40000000L) {
+            if (kind == 1)
+                Run_Summoning_Screen(-3, 3, player);
             else
-                Run_Summoning_Screen(-30, 3, a);
+                Run_Summoning_Screen(-30, 3, player);
         } else {
-            if (b == 1)
-                Run_Summoning_Screen(-2, 3, a);
+            if (kind == 1)
+                Run_Summoning_Screen(-2, 3, player);
             else
-                Run_Summoning_Screen(-20, 3, a);
+                Run_Summoning_Screen(-20, 3, player);
         }
         Reset_Screen_Space();
-        r = Show_Hero_Offer(slot, j, b == 1 ? 1 : 3);
-        if (r == 1) {
+        accepted = Show_Hero_Offer(hero_slot, hero, kind == 1 ? 1 : 3);
+        if (accepted == 1) {
             map_focus_x = unit_list[unit_count - 1].x;
             map_focus_y = unit_list[unit_count - 1].y;
             map_plane = unit_list[unit_count - 1].plane;
             Select_Group_Of_Unit();
         }
     } else {
-        if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
-            if (hero_stats[a][j].abilities & 0x40000000L)
-                Run_Summoning_Screen(-3, 3, a);
+        /* shown with the Enemy Spells option on to a human with Detect Magic who has met player */
+        /* BUG: kind is not tested here, so a computer wizard's Summon Champion is shown to the
+           human as "Hero Summoned" with the hero's picture (-2, -3), not the champion's. */
+        if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[player] == 1) {
+            if (hero_stats[player][hero].abilities & 0x40000000L)
+                Run_Summoning_Screen(-3, 3, player);
             else
-                Run_Summoning_Screen(-2, 3, a);
+                Run_Summoning_Screen(-2, 3, player);
         }
-        Add_Hero(a, j, slot, 0);
+        Add_Hero(player, hero, hero_slot, 0);
         Make_Room_In_Group(unit_count - 1);
-        hero_stats[a][j].level = -20;
+        hero_stats[player][hero].level = -20;
     }
+    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
+       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
+       and both summonings are Arcane. */
 }
-/* Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20. */
-int far FUN_ABC11(register int a)
+/*
+ * Casts Incarnation for player: the Chosen (hero 34) for a free hero slot, offered to the human,
+ * joining a computer wizard. Returns 0 if no slot, no room, or the Chosen was already had.
+ */
+int far Cast_Incarnation(register int player)
 {
-    int slot;
-    int r;
-    int j;
+    int hero_slot;
+    int accepted;
+    int hero;   /* the Chosen's unit type, or -1 once hired or gone */
 
-    slot = First_Empty_Hero_Slot(a);
-    if (slot == -1) {
-        if (a == 0) {
+    hero_slot = First_Empty_Hero_Slot(player);
+    if (hero_slot == -1) {
+        if (player == 0) {
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x31, 1, 0x96);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    if (hero_stats[a][34].level != -20)
-        j = 34;
+    if (hero_stats[player][34].level != -20)
+        hero = 34;
     else
-        j = -1;
-    if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
-        if (a == 0) {
+        hero = -1;
+    if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
+        if (player == 0) {
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    if (j == -1) {
-        if (a == 0) {
+    if (hero == -1) {
+        if (player == 0) {
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x33, 1, 0x96);
             Show_Warning(message_buffer);
         }
         return 0;
     }
-    if (a == 0) {
+    if (player == 0) {
         Reset_Screen_Space();
-        r = Show_Hero_Offer(slot, j, 1);
-        if (r == 1) {
-            map_focus_x = wizard_records[a].summoning_circle_x;
-            map_focus_y = wizard_records[a].summoning_circle_y;
-            map_plane = wizard_records[a].summoning_circle_plane;
+        accepted = Show_Hero_Offer(hero_slot, hero, 1);
+        if (accepted == 1) {
+            map_focus_x = wizard_records[player].summoning_circle_x;
+            map_focus_y = wizard_records[player].summoning_circle_y;
+            map_plane = wizard_records[player].summoning_circle_plane;
             Select_Group_Of_Unit();
         }
     } else {
-        Add_Hero(a, j, slot, 0);
+        Add_Hero(player, hero, hero_slot, 0);
         Make_Room_In_Group(unit_count - 1);
-        hero_stats[a][j].level = -20;
+        hero_stats[player][hero].level = -20;
     }
+    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
+       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
+       and Incarnation is Life. */
 }
 
 /*
- * Runs Strike_Unit_With_Spell on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
- * result to Give_Slain_Hero_Items, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
- * Damage_City's positive counts to destroyed_buildings.
+ * Chaos Rift's effect each turn on the city: up to 5 strength-8 Lightning Bolts at random units of
+ * its garrison, and a 5% chance for each building to be destroyed; the human is told of the losses.
  */
-void far FUN_ABD91(int arg)
+void far Chaos_Rift_Strike_City(int city)
 {
-    int idx;
-    int n;
-    int old_n;
-    int j;
-    int cnt;
-    int list[9];
-    int old_list[9];
-    int buf[18];
-    int arr[36];
+    int pick;
+    int count;
+    int old_count;
+    int survivor;       /* the next of garrison[] to match against old_garrison[] */
+    int num_items;
+    int garrison[9];
+    int old_garrison[9];
+    int items[18];      /* the slain heroes' items */
+    int destroyed[36];  /* Damage_City's list of destroyed buildings */
     int i;
     int k;
 
-    List_City_Garrison(arg, &n, list);
-    old_n = n;
-    Near_Copy(old_list, list, 18);
-    cnt = 0;
-    for (i = 0; i < 5 && n > 0; i++) {
-        idx = Roll_Die(n) - 1;
-        if (list[idx] > -1) {
-            Strike_Unit_With_Spell(list[idx], 0x5B, &cnt, buf, 8);
+    List_City_Garrison(city, &count, garrison);
+    old_count = count;
+    Near_Copy(old_garrison, garrison, sizeof(garrison));
+    num_items = 0;
+    for (i = 0; i < 5 && count > 0; i++) {
+        pick = Roll_Die(count) - 1;
+        if (garrison[pick] > -1) {
+            Strike_Unit_With_Spell(garrison[pick], 0x5B, &num_items, items, 8);    /* Lightning Bolt */
         }
-        List_City_Garrison(arg, &n, list);
+        List_City_Garrison(city, &count, garrison);
     }
     found_items_at_square = 1;
-    found_items_x = city_list[arg].x;
-    found_items_y = city_list[arg].y;
-    found_items_plane = city_list[arg].plane;
-    Give_Slain_Hero_Items(city_list[arg].owner, cnt, buf);
-    if (n != old_n && city_list[arg].owner == 0) {
-        j = 0;
-        for (i = 0; i < old_n; i++) {
-            if (list[j] != old_list[i]) {
+    found_items_x = city_list[city].x;
+    found_items_y = city_list[city].y;
+    found_items_plane = city_list[city].plane;
+    Give_Slain_Hero_Items(city_list[city].owner, num_items, items);
+    if (count != old_count && city_list[city].owner == 0) {
+        survivor = 0;
+        for (i = 0; i < old_count; i++) {
+            /* BUG: List_City_Garrison leaves garrison[] past the new count as it was, so a slain unit
+               can still match a stale entry there and go unreported in the human's turn summary:
+               one at the end of the list, and always the last to die if the whole garrison falls. */
+            if (garrison[survivor] != old_garrison[i]) {
                 if (num_killed_units < 20) {
-                    killed_units[num_killed_units].unit_type = unit_list[old_list[i]].unit_type;
-                    killed_units[num_killed_units].city = arg;
-                    killed_units[num_killed_units].spell = 110;
+                    killed_units[num_killed_units].unit_type = unit_list[old_garrison[i]].unit_type;
+                    killed_units[num_killed_units].city = city;
+                    killed_units[num_killed_units].spell = 110;     /* Chaos Rift */
                     num_killed_units = num_killed_units + 1;
                 }
             } else {
-                j++;
+                survivor++;
             }
         }
     }
     for (k = 0; k < 36; k++) {
-        arr[k] = 0;
+        destroyed[k] = 0;
     }
-    Damage_City(arg, 0, 5, arr);
-    if (city_list[arg].owner == 0) {
+    Damage_City(city, 0, 5, destroyed);
+    if (city_list[city].owner == 0) {
         for (k = 0; k < 36; k++) {
-            if (arr[k] > 0 && destroyed_buildings_count < 20) {
-                destroyed_buildings[destroyed_buildings_count].city = arg;
-                destroyed_buildings[destroyed_buildings_count].building = arr[k];
+            if (destroyed[k] > 0 && destroyed_buildings_count < 20) {
+                destroyed_buildings[destroyed_buildings_count].city = city;
+                destroyed_buildings[destroyed_buildings_count].building = destroyed[k];
                 destroyed_buildings_count++;
             }
         }
     }
 }
 /*
- * Appends Damage_City's positive counts for the city_list entries passing Spell_Passes_City_Defenses(0x71) with f_12
- * == 0 to destroyed_buildings, then the unit_list records no entry lists that Give_Slain_Hero_Items leaves at
- * 0 and have f_03 == -1 to killed_units.
+ * Meteor Storm's effect each turn for the casting player: a 1% chance for each building of the
+ * other wizards' cities to be destroyed, and a strike on every unit outside a city, any wizard's.
  */
-void far FUN_ABFDD(int arg)
+void far Meteor_Storm_Strike(int player)
 {
     int i;
     int count;
-    int a;
-    int b;
-    int c[3];
-    int items[9];
-    int list[36];
+    int owner;
+    int num_items;
+    int items[3];       /* the slain hero's items */
+    int garrison[9];
+    int destroyed[36];  /* Damage_City's list of destroyed buildings */
     register int j;
-    char *flags;
+    char *in_city;      /* by unit_list index: 1 for a unit in a city's garrison */
 
-    flags = Near_Allocate_First(unit_count);
+    in_city = Near_Allocate_First(unit_count);
     for (i = 0; i < unit_count; i++)
-        flags[i] = 0;
+        in_city[i] = 0;
     for (i = 0; i < city_count; i++) {
-        List_City_Garrison(i, &count, items);
+        List_City_Garrison(i, &count, garrison);
         for (j = 0; j < count; j++)
-            flags[items[j]] = 1;
+            in_city[garrison[j]] = 1;
+        /* BUG: passes the human (0) as the caster, not player, so a city's Nightshade stops a
+           computer wizard's storm by the human's casting cost and retorts rather than the caster's. */
         if (Spell_Passes_City_Defenses(0x71, i, 0, 0) == 0)
             continue;
-        if (city_list[i].owner == arg)
+        if (city_list[i].owner == player)
             continue;
         for (j = 0; j < 36; j++)
-            list[j] = 0;
-        Damage_City(i, 0, 1, list);
+            destroyed[j] = 0;
+        Damage_City(i, 0, 1, destroyed);
         if (city_list[i].owner == 0) {
             for (j = 0; j < 36; j++) {
-                if (list[j] > 0 && destroyed_buildings_count < 20) {
+                if (destroyed[j] > 0 && destroyed_buildings_count < 20) {
                     destroyed_buildings[destroyed_buildings_count].city = i;
-                    destroyed_buildings[destroyed_buildings_count].building = list[j];
+                    destroyed_buildings[destroyed_buildings_count].building = destroyed[j];
                     destroyed_buildings_count++;
                 }
             }
         }
     }
     for (i = 0; i < unit_count; i++) {
-        if (flags[i] != 0)
+        if (in_city[i] != 0)
             continue;
-        a = unit_list[i].owner;
-        b = 0;
+        owner = unit_list[i].owner;
+        num_items = 0;
         found_items_at_square = 1;
         found_items_x = unit_list[i].x;
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
-        Strike_Unit_With_Spell(i, 0x73, &b, c, 0);
-        Give_Slain_Hero_Items(a, b, c);
-        if (a == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {
+        Strike_Unit_With_Spell(i, 0x73, &num_items, items, 0);     /* with Call Chaos's damage */
+        Give_Slain_Hero_Items(owner, num_items, items);
+        if (owner == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {     /* the human's, slain */
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;
-            killed_units[num_killed_units].spell = 0x71;
+            killed_units[num_killed_units].spell = 0x71;    /* Meteor Storm */
             num_killed_units = num_killed_units + 1;
         }
     }
@@ -298,38 +313,40 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 }
 
 /*
- * Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or
- * Pick_Hero_To_Resurrect's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
- * makes it with Add_Hero and sets its f_00 to -20; fails past the unit_count limit.
+ * Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the
+ * summoning circle; a computer wizard gets its last). Returns 0 if no dead hero, slot or room.
  */
-int far FUN_AC5A0(register int a)
+int far Cast_Resurrection(register int player)
 {
     int i;
-    int j;
-    int slot;
-    int list[34];
+    int hero;           /* the hero's unit type, its hero_stats index */
+    int hero_slot;
+    int dead_heroes[34];    /* the Chosen (34) cannot be brought back */
     int count;
 
     count = 0;
-    if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
+    if (unit_count >= 980 || (unit_count >= 950 && player != 0)) {
+        /* BUG: not only for the human: a computer wizard's Resurrection past 950 units shows the
+           human its message on the unit limit too. */
         Redraw_And_Show_Main_Screen();
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
         Show_Warning(message_buffer);
         return 0;
     }
+    /* dead heroes have a level of -(level + 1); -20 is hired or gone for good */
     for (i = 0; i < 34; i++) {
-        if (hero_stats[a][i].level < 0 && hero_stats[a][i].level != -20) {
-            list[count] = i;
+        if (hero_stats[player][i].level < 0 && hero_stats[player][i].level != -20) {
+            dead_heroes[count] = i;
             count++;
         }
     }
-    slot = First_Empty_Hero_Slot(a);
-    if (a == 0) {
+    hero_slot = First_Empty_Hero_Slot(player);
+    if (player == 0) {
         if (count == 0) {
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x34, 1, 0x96);
             Show_Warning(message_buffer);
             return 0;
-        } else if (slot == -1) {
+        } else if (hero_slot == -1) {   /* else-if chain kept: early returns compile differently */
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x35, 1, 0x96);
             Show_Warning(message_buffer);
             return 0;
@@ -339,20 +356,20 @@ int far FUN_AC5A0(register int a)
             Redraw_Main_Screen();
             Show_Back_Page();
             if (count == 1)
-                j = list[0];
+                hero = dead_heroes[0];
             else
-                j = Pick_Hero_To_Resurrect(count, list);
-            Add_Hero(a, j, slot, 1);
-            unit_list[unit_count - 1].x = wizard_records[a].summoning_circle_x;
-            unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;
-            unit_list[unit_count - 1].plane = wizard_records[a].summoning_circle_plane;
+                hero = Pick_Hero_To_Resurrect(count, dead_heroes);
+            Add_Hero(player, hero, hero_slot, 1);
+            unit_list[unit_count - 1].x = wizard_records[player].summoning_circle_x;
+            unit_list[unit_count - 1].y = wizard_records[player].summoning_circle_y;
+            unit_list[unit_count - 1].plane = wizard_records[player].summoning_circle_plane;
             Make_Room_In_Group(unit_count - 1);
-            Load_Spell_Animation(0x85);
+            Load_Spell_Animation(0x85);     /* Resurrection */
             Load_Spell_Sound(0x85);
-            Play_Overland_Spell_Animation(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
+            Play_Overland_Spell_Animation(wizard_records[player].summoning_circle_x, wizard_records[player].summoning_circle_y, wizard_records[player].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
-            if (a == 0) {
+            if (player == 0) {
                 map_focus_x = unit_list[unit_count - 1].x;
                 map_focus_y = unit_list[unit_count - 1].y;
                 map_plane = unit_list[unit_count - 1].plane;
@@ -362,13 +379,16 @@ int far FUN_AC5A0(register int a)
     } else {
         if (count == 0)
             return 0;
-        if (slot == -1)
+        if (hero_slot == -1)
             return 0;
-        j = list[count - 1];
-        Add_Hero(a, j, slot, 1);
+        hero = dead_heroes[count - 1];
+        Add_Hero(player, hero, hero_slot, 1);
         Make_Room_In_Group(unit_count - 1);
     }
-    hero_stats[a][j].level = -20;
+    hero_stats[player][hero].level = -20;
+    /* LATENT BUG: no value is returned on success, so the caster's check of the result reads
+       whatever is left in AX; it looks at it only for Chaos and Death spells (Nature's Wrath),
+       and Resurrection is Life. */
 }
 
 /*

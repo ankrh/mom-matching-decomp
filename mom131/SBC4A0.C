@@ -655,7 +655,7 @@ void far FUN_BD98D(void)
             Stream_Of_Life_Heal_Garrison(i);
         }
         if ((signed char)city_list[i].city_spells[0x44 - 0x43] > 0) {
-            FUN_ABD91(i);
+            Chaos_Rift_Strike_City(i);
         }
         if ((signed char)city_list[i].city_spells[0x54 - 0x43] > 0) {
             Gaias_Blessing_Restore_Land(i);
@@ -1076,7 +1076,7 @@ void far Heal_All_Units(void)
 
 /*
  * For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and
- * for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).
+ * for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/Meteor_Storm_Strike/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).
  */
 void far FUN_BEE1F(void)
 {
@@ -1130,7 +1130,7 @@ void far FUN_BEE1F(void)
             Enchantment_Spell_Relations(i, 0x72, 10);
         }
         if (wizard_records[i].enchantments[13] > 0) {
-            FUN_ABFDD(i);
+            Meteor_Storm_Strike(i);
             Enchantment_Spell_Relations(i, 0x71, 10);
         }
         if (wizard_records[i].enchantments[14] > 0) {

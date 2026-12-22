@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2085 of 2221 routines are named, 2202 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2090 of 2221 routines are named, 2202 described.
 
 ## Files
 
@@ -124,7 +124,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA4010.C`](#sa4010c): 16 routines, 9 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 9 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
-- [`SAB9F0.C`](#sab9f0c): 18 routines, 8 named
+- [`SAB9F0.C`](#sab9f0c): 18 routines, 13 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 10 named
 - [`SB2010.C`](#sb2010c): 6 routines, 5 named
@@ -1589,7 +1589,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_copy"></a>**`Near_Copy`**: Copies n bytes from src to dst in DS, forward, so an overlapping copy is safe only with dst below src.  
   `int far Near_Copy(void *dst, void *src, int n)`  
   WIZARDS.EXE 0x100A4, MAGIC.EXE 0xF580, ITEMMAKE.EXE 0x153CE  
-  Called by [`Draw_Text_Entry`](#draw_text_entry), [`FUN_ABD91`](#fun_abd91), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
+  Called by [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Draw_Text_Entry`](#draw_text_entry), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
 - <a id="near_min_bytes"></a>**`Near_Min_Bytes`**: dst[i] = min(dst[i], src[i]), unsigned, for n bytes in DS.  
   `int far Near_Min_Bytes(unsigned char *dst, unsigned char *src, int n)`  
   WIZARDS.EXE 0x100CC, MAGIC.EXE 0xF5A8, ITEMMAKE.EXE 0x153F6
@@ -3617,7 +3617,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Damage_City(int city, int population_lost, int destroy_chance, int *destroyed)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die).  
-  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A7607`](#fun_a7607), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
+  Called by [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A7607`](#fun_a7607), [`Meteor_Storm_Strike`](#meteor_storm_strike).
 - <a id="remove_city"></a>**`Remove_City`**: Removes a city from the game, razed or emptied: its road goes, the later cities move down in city_list, and its production reports go with it.  
   `void far Remove_City(int city)`  
   WIZARDS.EXE 0x3E82A  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017) and 18 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Resurrection`](#cast_resurrection), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -3923,7 +3923,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Select_Group_Of_Unit(int unit)`  
   WIZARDS.EXE 0x450AA  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_485E0`](#fun_485e0), [`Select_Group_At_Square`](#select_group_at_square), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities), [`Start_Group_Blink`](#start_group_blink).  
-  Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_B29D4`](#fun_b29d4).
 - <a id="select_summoning_circle_group"></a>**`Select_Summoning_Circle_Group`**: Selects the human player's group at their Summoning Circle, brings it into the map view and starts it blinking; done after units are lost so that no dead group stays selected.  
   `void far Select_Summoning_Circle_Group(void)`  
   WIZARDS.EXE 0x45130  
@@ -3943,7 +3943,7 @@ The city's build screen, where the player chooses what a city is producing, and 
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`Heal_All_Units`](#heal_all_units) and 7 more.
+  Called by [`Advance_City_Production`](#advance_city_production), [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`Heal_All_Units`](#heal_all_units), [`Meteor_Storm_Strike`](#meteor_storm_strike) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -4271,7 +4271,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Reset_Screen_Space(void)`  
   WIZARDS.EXE 0x4A5D0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee) and 43 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Nature_Awareness`](#cast_nature_awareness), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Continue_Unit_Move`](#continue_unit_move), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7E9E9`](#fun_7e9e9) and 43 more.
 - <a id="allocate_main_screen_minimap"></a>**`Allocate_Main_Screen_Minimap`**: The same as Reset_Screen_Space: the main screen calls it as it opens and as it comes back from a window or a move, to allocate its minimap_picture first in an emptied screen_space.  
   `void far Allocate_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5E7  
@@ -6452,7 +6452,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)`  
   WIZARDS.EXE 0x7DAF0  
   Calls [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Hero_Items_Place_New_Items`](#hero_items_place_new_items), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_A5B60`](#fun_a5b60), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4), [`Strike_Group_With_Spell`](#strike_group_with_spell).
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_A5B60`](#fun_a5b60), [`FUN_B29D4`](#fun_b29d4), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Strike_Group_With_Spell`](#strike_group_with_spell).
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
@@ -7103,7 +7103,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="first_empty_hero_slot"></a>**`First_Empty_Hero_Slot`**: The first of a wizard's six hero slots with no unit, or -1 if all are taken.  
   `int far First_Empty_Hero_Slot(int player)`  
   WIZARDS.EXE 0x97575  
-  Called by [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="city_building_maintenance"></a>**`City_Building_Maintenance`**: The gold maintenance per turn of a city's buildings, built (1) or replaced (0).  
   `int far City_Building_Maintenance(int city)`  
   WIZARDS.EXE 0x975AB  
@@ -7125,7 +7125,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Make_Room_In_Group(int unit)`  
   WIZARDS.EXE 0x979A2  
   Calls [`List_Square_Units`](#list_square_units), [`Move_Unit_Nearby_Or_Disband`](#move_unit_nearby_or_disband), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A8518`](#fun_a8518), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`Show_Hero_Offer`](#show_hero_offer).
+  Called by [`Advance_City_Production`](#advance_city_production), [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A8518`](#fun_a8518), [`FUN_B29D4`](#fun_b29d4), [`FUN_BE267`](#fun_be267), [`Show_Hero_Offer`](#show_hero_offer).
 
 ## S97B30.C
 
@@ -7159,7 +7159,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Pick_Random_Hero(int player, int any_fame, int kind)`  
   WIZARDS.EXE 0x98369  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
+  Called by [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_BE267`](#fun_be267), [`Roll_Lair_Treasure`](#roll_lair_treasure).
 - <a id="calculate_unit_movement"></a>**`Calculate_Unit_Movement`**: Returns the unit's movement in half moves: its type's, at least 3 moves with Flight (0x20000) and 2 with Chaos Channels wings (mutation 8), a move more with Endurance (0x2000), plus its hero items' movement; a ship's is half again or halved as more wizards' Wind Mastery is its owner's or not.  
   `int far Calculate_Unit_Movement(int unit)`  
   WIZARDS.EXE 0x98494  
@@ -7485,7 +7485,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Show_Hero_Offer(int hero_slot, int unit_type, int offer_type)`  
   WIZARDS.EXE 0xA2144  
   Calls [`Add_Ability_Controls`](#add_ability_controls), [`Add_Button`](#add_button), [`Add_Hero`](#add_hero), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Clear_Controls_After`](#clear_controls_after), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Controls`](#draw_controls), [`Draw_Hero_Offer`](#draw_hero_offer), [`Edit_Text`](#edit_text) and 32 more.  
-  Called by [`FUN_62084`](#fun_62084), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_BE267`](#fun_be267).
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_62084`](#fun_62084), [`FUN_BE267`](#fun_be267).
 - <a id="draw_mercenary_offer"></a>**`Draw_Mercenary_Offer`**: Draws the mercenary offer: the unit's view on the HIRE panel and the title giving how many mercenaries are for hire and their price in gold.  
   `void far Draw_Mercenary_Offer(void)`  
   WIZARDS.EXE 0xA26A2  
@@ -7573,7 +7573,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items, int strength)`  
   WIZARDS.EXE 0xA41C0  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Load_Battle_Unit`](#load_battle_unit), [`Remove_Unit`](#remove_unit), [`Roll_Spell_Damage`](#roll_spell_damage), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd), [`Strike_Group_With_Spell`](#strike_group_with_spell).
+  Called by [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`Meteor_Storm_Strike`](#meteor_storm_strike), [`Strike_Group_With_Spell`](#strike_group_with_spell).
 - <a id="apply_black_wind"></a>**`Apply_Black_Wind`**: Black Wind: each figure of each unit of the group at (x, y, plane) dies if it fails a Resist roll against the spell (at -1 for Black Wind); units left with no figures die, their heroes' items going to their owner.  
   `void far Apply_Black_Wind(int x, int y, int plane, int spell)`  
   WIZARDS.EXE 0xA44A0  
@@ -7593,7 +7593,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)`  
   WIZARDS.EXE 0xA4AEA  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die), [`Show_Overland_Fizzle_Message`](#show_overland_fizzle_message).  
-  Called by [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_A471B`](#fun_a471b), [`FUN_A52C7`](#fun_a52c7), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_ABFDD`](#fun_abfdd), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`FUN_A471B`](#fun_a471b), [`FUN_A52C7`](#fun_a52c7), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017), [`FUN_B29D4`](#fun_b29d4), [`Meteor_Storm_Strike`](#meteor_storm_strike).
 - <a id="apply_chaos_channels"></a>**`Apply_Chaos_Channels`**: Chaos Channels: gives the unit a random one of Demon Wings (mutation 8; not to a type that flies or sails), Fire Breath (0x10; only with no ranged attack or a Thrown one of at most 3) or Demon Skin (4).  
   `void far Apply_Chaos_Channels(int unit)`  
   WIZARDS.EXE 0xA4DEF  
@@ -7785,23 +7785,23 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
 
 ## SAB9F0.C
 
-- <a id="fun_ab9f0"></a>**`FUN_AB9F0`**: Gets a slot (First_Empty_Hero_Slot) and hero_stats[a] entry (Pick_Random_Hero) for a, failing with a message_buffer message for a == 0 or past the unit_count limit; then Show_Hero_Offer for a == 0, else Add_Hero.  
-  `int far FUN_AB9F0(register int a, int b)`  
+- <a id="cast_summon_hero_or_champion"></a>**`Cast_Summon_Hero_Or_Champion`**: Casts Summon Hero (kind 1) or Summon Champion (kind 2) for player: a random hero of that kind for a free hero slot, offered to the human, joining a computer wizard.  
+  `int far Cast_Summon_Hero_Or_Champion(register int player, int kind)`  
   WIZARDS.EXE 0xAB9F0  
   Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Random_Hero`](#pick_random_hero), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Run_Summoning_Screen`](#run_summoning_screen), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_abc11"></a>**`FUN_ABC11`**: Like FUN_AB9F0, but for the fixed hero_stats[a] entry 34, failing if its f_00 is -20.  
-  `int far FUN_ABC11(register int a)`  
+- <a id="cast_incarnation"></a>**`Cast_Incarnation`**: Casts Incarnation for player: the Chosen (hero 34) for a free hero slot, offered to the human, joining a computer wizard.  
+  `int far Cast_Incarnation(register int player)`  
   WIZARDS.EXE 0xABC11  
   Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Select_Group_Of_Unit`](#select_group_of_unit), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_abd91"></a>**`FUN_ABD91`**: Runs Strike_Unit_With_Spell on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the result to Give_Slain_Hero_Items, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and Damage_City's positive counts to destroyed_buildings.  
-  `void far FUN_ABD91(int arg)`  
+- <a id="chaos_rift_strike_city"></a>**`Chaos_Rift_Strike_City`**: Chaos Rift's effect each turn on the city: up to 5 strength-8 Lightning Bolts at random units of its garrison, and a 5% chance for each building to be destroyed; the human is told of the losses.  
+  `void far Chaos_Rift_Strike_City(int city)`  
   WIZARDS.EXE 0xABD91  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Copy`](#near_copy), [`Roll_Die`](#roll_die), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_abfdd"></a>**`FUN_ABFDD`**: Appends Damage_City's positive counts for the city_list entries passing Spell_Passes_City_Defenses(0x71) with f_12 == 0 to destroyed_buildings, then the unit_list records no entry lists that Give_Slain_Hero_Items leaves at 0 and have f_03 == -1 to killed_units.  
-  `void far FUN_ABFDD(int arg)`  
+- <a id="meteor_storm_strike"></a>**`Meteor_Storm_Strike`**: Meteor Storm's effect each turn for the casting player: a 1% chance for each building of the other wizards' cities to be destroyed, and a strike on every unit outside a city, any wizard's.  
+  `void far Meteor_Storm_Strike(int player)`  
   WIZARDS.EXE 0xABFDD  
   Calls [`Damage_City`](#damage_city), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Spell_Passes_City_Defenses`](#spell_passes_city_defenses), [`Strike_Unit_With_Spell`](#strike_unit_with_spell).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
@@ -7814,9 +7814,9 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)`  
   WIZARDS.EXE 0xAC2B6  
   Calls [`Add_Unit`](#add_unit), [`Calc_Unit_Level`](#calc_unit_level), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Hero_Item_Slots`](#set_hero_item_slots).  
-  Called by [`AI_Hire_Hero`](#ai_hire_hero), [`FUN_AB9F0`](#fun_ab9f0), [`FUN_ABC11`](#fun_abc11), [`FUN_AC5A0`](#fun_ac5a0), [`Show_Hero_Offer`](#show_hero_offer).
-- <a id="fun_ac5a0"></a>**`FUN_AC5A0`**: Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or Pick_Hero_To_Resurrect's pick for a == 0, which also moves the new record to wizard_records[a]'s position), makes it with Add_Hero and sets its f_00 to -20; fails past the unit_count limit.  
-  `int far FUN_AC5A0(register int a)`  
+  Called by [`AI_Hire_Hero`](#ai_hire_hero), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Show_Hero_Offer`](#show_hero_offer).
+- <a id="cast_resurrection"></a>**`Cast_Resurrection`**: Casts Resurrection for player: brings back one of their dead heroes (the human picks one, at the summoning circle; a computer wizard gets its last).  
+  `int far Cast_Resurrection(register int player)`  
   WIZARDS.EXE 0xAC5A0  
   Calls [`Add_Hero`](#add_hero), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Hero_To_Resurrect`](#pick_hero_to_resurrect), [`Play_Overland_Spell_Animation`](#play_overland_spell_animation), [`Redraw_And_Show_Main_Screen`](#redraw_and_show_main_screen), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Select_Group_Of_Unit`](#select_group_of_unit) and 3 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
@@ -8014,7 +8014,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
   Calls [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A8017`](#fun_a8017) and 15 more.
+  Called by [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1) and 15 more.
 - <a id="dissolve_to_main_screen"></a>**`Dissolve_To_Main_Screen`**: Redraws the overland main screen on the back page and dissolves the shown page into it.  
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
@@ -8034,17 +8034,17 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `int far Load_Spell_Animation(int spell)`  
   WIZARDS.EXE 0xB1A03  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Wrack`](#apply_wrack), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1) and 11 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Wrack`](#apply_wrack), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Spell_On_All_Units`](#cast_spell_on_all_units), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602) and 11 more.
 - <a id="load_spell_sound"></a>**`Load_Spell_Sound`**: Loads spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when Sound Effects are on, else sets spell_sound to -1 (none); the overland copy of Load_Combat_Spell_Sound.  
   `void far Load_Spell_Sound(int spell)`  
   WIZARDS.EXE 0xB1D29  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
-  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017) and 10 more.
+  Called by [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Resurrection`](#cast_resurrection), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2) and 10 more.
 - <a id="play_overland_spell_animation"></a>**`Play_Overland_Spell_Animation`**: Plays the loaded spell_animation over map square x, y on plane with spell_sound: moves the map view there, waits 3 frames, then plays at least 12 frames, and puts the map view back.  
   `void far Play_Overland_Spell_Animation(int x, int y, int plane)`  
   WIZARDS.EXE 0xB1D9F  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Get_Picture_Frame_Count`](#get_picture_frame_count), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Redraw_Main_Screen`](#redraw_main_screen), [`Show_Back_Page`](#show_back_page), [`Show_Square_In_Map_View`](#show_square_in_map_view), [`Square_To_Map_View_Position`](#square_to_map_view_position), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8518`](#fun_a8518), [`FUN_AC5A0`](#fun_ac5a0), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 1 more.
+  Called by [`Cast_Resurrection`](#cast_resurrection), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8518`](#fun_a8518), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 1 more.
 
 ## SB2010.C
 
@@ -8083,7 +8083,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Pick_Hero_To_Resurrect(int count, int *heroes)`  
   WIZARDS.EXE 0xB4B90  
   Calls [`Clear_Controls`](#clear_controls), [`Far_String_Copy`](#far_string_copy), [`Near_Allocate_First`](#near_allocate_first), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Screen_Space`](#reset_screen_space), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Show_List_Box`](#show_list_box).  
-  Called by [`FUN_AC5A0`](#fun_ac5a0).
+  Called by [`Cast_Resurrection`](#cast_resurrection).
 - <a id="load_overland_additional_power"></a>**`Load_Overland_Additional_Power`**: Loads the overland Additional Power panel's pictures from SPELLSCR.LBX: its background (5), slider knob (3), slider bar (4, drawn animated through work_picture_buf2) and OK button (0x2A).  
   `void far Load_Overland_Additional_Power(void)`  
   WIZARDS.EXE 0xB4CDD  
@@ -8156,7 +8156,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Run_Summoning_Screen(int unit_type, int rarity, int player)`  
   WIZARDS.EXE 0xB6C92  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Summoning_Screen`](#draw_summoning_screen), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Summoning_Screen`](#load_summoning_screen), [`Mark_Time`](#mark_time), [`Play_Background_Music`](#play_background_music), [`Play_Music_Or_Sound`](#play_music_or_sound) and 8 more.  
-  Called by [`FUN_AB9F0`](#fun_ab9f0), [`FUN_B29D4`](#fun_b29d4).
+  Called by [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`FUN_B29D4`](#fun_b29d4).
 - <a id="load_city_spell_view"></a>**`Load_City_Spell_View`**: Sets up the view of city g_CA50 that spell is cast on by player: its frame with "<size> of <city>" and "You cast <spell>" or "<wizard> casts <spell>", saved to page 2, and its area controls' table.  
   `void far Load_City_Spell_View(int spell, int player)`  
   WIZARDS.EXE 0xB6DD9  
@@ -8375,7 +8375,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs Advance_City_Production and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Advance_City_Production`](#advance_city_production), [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
+  Calls [`Advance_City_Production`](#advance_city_production), [`Apply_Consecration`](#apply_consecration), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8412,10 +8412,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).  
+- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls Enchantment_Spell_Relations for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/Meteor_Storm_Strike/Armageddon_Raise_Volcanoes for f_482[12]/[13]/[14]).  
   `void far FUN_BEE1F(void)`  
   WIZARDS.EXE 0xBEE1F  
-  Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`FUN_ABFDD`](#fun_abfdd), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
+  Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Meteor_Storm_Strike`](#meteor_storm_strike).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_bf11f"></a>**`FUN_BF11F`**: Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.  
   `void far FUN_BF11F(void)`  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A57CE`](#fun_a57ce), [`FUN_A70B8`](#fun_a70b8) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Cast_Incarnation`](#cast_incarnation), [`Cast_Resurrection`](#cast_resurrection), [`Cast_Summon_Hero_Or_Champion`](#cast_summon_hero_or_champion), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_46209`](#fun_46209), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
