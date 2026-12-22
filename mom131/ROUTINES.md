@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1744 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1745 of 2221 routines are named, 2118 described.
 
 ## Files
 
@@ -72,7 +72,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 2 named
-- [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
+- [`S5F7A0.C`](#s5f7a0c): 3 routines, 2 named
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
@@ -3933,7 +3933,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="find_fortress_city"></a>**`Find_Fortress_City`**: The city_list index of the city where wizard player's fortress stands; -1 if it has fallen, or for the neutral player (5).  
   `int far Find_Fortress_City(register int player)`  
   WIZARDS.EXE 0x451E0  
-  Called by [`FUN_3E4F9`](#fun_3e4f9), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
+  Called by [`FUN_3E4F9`](#fun_3e4f9), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087), [`Roll_Random_Event`](#roll_random_event).
 - <a id="find_summoning_circle_city"></a>**`Find_Summoning_Circle_City`**: The city_list index of the city where wizard player's summoning circle stands; -1 if none, or for the neutral player (5).  
   `int far Find_Summoning_Circle_City(register int player)`  
   WIZARDS.EXE 0x452A0  
@@ -3941,7 +3941,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_city_garrison"></a>**`List_City_Garrison`**: Lists in units[] the unit_list indices of the garrison of city_list[city], its owner's units on its square (at most 9), and stores their number in *count.  
   `void far List_City_Garrison(int city, int *count, int *units)`  
   WIZARDS.EXE 0x4533A  
-  Called by [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741) and 7 more.
+  Called by [`Disband_Cheap_Units`](#disband_cheap_units), [`FUN_418B0`](#fun_418b0), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5B593`](#fun_5b593), [`FUN_600E7`](#fun_600e7), [`FUN_6E000`](#fun_6e000), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A6741`](#fun_a6741), [`FUN_A697D`](#fun_a697d) and 7 more.
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
@@ -5076,10 +5076,10 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 
 ## S5F7A0.C
 
-FUN_5F7A0 resets the random_events random-event states when random_events_on is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in random_events. FUN_600E7 processes pending game events and updates their effects and notifications. Any_Enchantment_Active returns 1 if any wizard has an Enchantment in play, else 0.
+Random events: rolling for a new one at the end of a turn, carrying out the new and lasting ones with their messages, and the tests that decide whether an event can strike.
 
-- <a id="fun_5f7a0"></a>**`FUN_5F7A0`**: int turns_since_last_event = 0; counts up to 5; no event until it reaches 5  
-  `int far FUN_5F7A0(void)`  
+- <a id="roll_random_event"></a>**`Roll_Random_Event`**: Rolls for a new random event at the end of a turn: a chance of the turns since the last one in 512, cut by difficulty, then up to 5 tries for an event that can strike the picked wizard, marked new (1).  
+  `int far Roll_Random_Event(void)`  
   WIZARDS.EXE 0x5F7A0  
   Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Depletion_Square`](#find_depletion_square), [`Find_Fortress_City`](#find_fortress_city), [`Find_New_Mine_Square`](#find_new_mine_square), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
@@ -5091,7 +5091,7 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
   WIZARDS.EXE 0x60F20  
-  Called by [`FUN_5F7A0`](#fun_5f7a0).
+  Called by [`Roll_Random_Event`](#roll_random_event).
 
 ## S61010.C
 
@@ -5109,12 +5109,12 @@ FUN_5F7A0 resets the random_events random-event states when random_events_on is 
   `int far Pick_Event_Wizard(int good_event)`  
   WIZARDS.EXE 0x61475  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_5F7A0`](#fun_5f7a0).
+  Called by [`Roll_Random_Event`](#roll_random_event).
 - <a id="pick_event_city"></a>**`Pick_Event_City`**: Picks a city of player for a random event to strike, searching from a random one and skipping cities whose race has more than 10% unrest under the capital's race.  
   `int far Pick_Event_City(int player)`  
   WIZARDS.EXE 0x615C4  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_5F7A0`](#fun_5f7a0).
+  Called by [`Roll_Random_Event`](#roll_random_event).
 
 ## S616D0.C
 
@@ -6809,7 +6809,7 @@ FUN_83180(): runs Draw_Combat_Background, Set_Draw_To_Back_Page and FUN_767A0, c
   `int far Create_Random_Item(int mode, int *spell_books, int budget)`  
   WIZARDS.EXE 0x8D987  
   Calls [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Random_Item`](#build_random_item), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_62BF2`](#fun_62bf2), [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267).
+  Called by [`FUN_62BF2`](#fun_62bf2), [`FUN_B0F84`](#fun_b0f84), [`FUN_BE267`](#fun_be267), [`Roll_Random_Event`](#roll_random_event).
 
 ## S8DBD0.C
 
@@ -8679,12 +8679,12 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Find_Depletion_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC5309  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7).
+  Called by [`FUN_600E7`](#fun_600e7), [`Roll_Random_Event`](#roll_random_event).
 - <a id="find_new_mine_square"></a>**`Find_New_Mine_Square`**: Finds the square of the New Mine event as Find_Depletion_Square does: a Hills or Mountain square with no mineral, and rolls the new one into special: 2 Coal (1 in 4), else 4 Gold Ore to 7 Adamantium Ore.  
   `int far Find_New_Mine_Square(int player, register int *x, register int *y, int *plane, int *special)`  
   WIZARDS.EXE 0xC54B8  
   Calls [`Roll_Die`](#roll_die), [`Terrain_Class`](#terrain_class).  
-  Called by [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7).
+  Called by [`FUN_600E7`](#fun_600e7), [`Roll_Random_Event`](#roll_random_event).
 - <a id="set_terrain_special"></a>**`Set_Terrain_Special`**: Puts terrain special `special` on a square (New Mine), keeping the top four bits of its byte.  
   `void far Set_Terrain_Special(int x, int y, int plane, int special)`  
   WIZARDS.EXE 0xC565F  

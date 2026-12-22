@@ -25,7 +25,7 @@ void far FUN_957C0(void)
         FUN_BE657();
         Stop_Shortage_Flash();
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
-            FUN_5F7A0();
+            Roll_Random_Event();
         FUN_600E7();
         Pay_Upkeep();
         Map_EMM_Data();

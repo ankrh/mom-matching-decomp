@@ -1,7 +1,6 @@
 /*
- * FUN_5F7A0 resets the random_events random-event states when random_events_on is 0; otherwise, with a turn- and difficulty-scaled chance, picks a random event (types 1-18) for a valid player and target and marks it pending in random_events.
- * FUN_600E7 processes pending game events and updates their effects and notifications.
- * Any_Enchantment_Active returns 1 if any wizard has an Enchantment in play, else 0.
+ * Random events: rolling for a new one at the end of a turn, carrying out the new and lasting
+ * ones with their messages, and the tests that decide whether an event can strike.
  */
 #include "MOM.H"
 int event_population_lost; /* in thousands */
@@ -16,11 +15,23 @@ int event_message_variant; /* EVENTMSG record within the event's 7: 0 own wizard
 int g_C2EA;
 int event_is_good[19] = {1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0}; /* by event type: 1 good (goes to weaker wizards, happy music), 0 bad */
 int turns_since_last_event = 0; /* counts up to 5; no event until it reaches 5 */
-int far FUN_5F7A0(void)
+/*
+ * Rolls for a new random event at the end of a turn: a chance of the turns since the last one in
+ * 512, cut by difficulty, then up to 5 tries for an event that can strike the picked wizard,
+ * marked new (1). With random_events_on 0 it turns every event off (3). The return means nothing.
+ */
+int far Roll_Random_Event(void)
 {
     register int event, player;
-    int chance, tries, i, scale, a, b, target, target2, c, d, count, strong, weak, n;
-    int units[9];
+    int chance, tries, i;
+    int turn_scale;     /* set by difficulty and never used */
+    int x, y;           /* the Depletion or New Mine square, unused here */
+    int city;           /* the wizard's city it strikes */
+    int neutral_city;   /* Diplomatic Marriage: the neutral city that joins */
+    int plane, mineral; /* the Depletion or New Mine square, unused here */
+    int garrison_count, fantastic_units, normal_units;
+    int amount;         /* the lasting moons and conjunctions, then the gold Pirates steal */
+    int garrison[9];
 
     if (random_events_on == 0) {
         random_events->meteor_status = 3;
@@ -48,7 +59,7 @@ int far FUN_5F7A0(void)
         random_events->blue_conjunction_status = 3;
         random_events->blue_conjunction_duration = 0;
         random_events->mana_short_status = 3;
-        random_events[1].last_event_turn = 0;
+        random_events[1].last_event_turn = 0;   /* Mana Short's duration, the word after the record */
         return 0;
     }
     if (random_events->last_event_turn > game_turn) chance = 0;
@@ -60,11 +71,11 @@ int far FUN_5F7A0(void)
         turns_since_last_event++;
         chance = 0;
     }
-    switch (game_difficulty) {
-    case 0: chance = chance / 2; break;
-    case 1: chance = chance * 2 / 3; break;
-    case 2: chance = chance * 3 / 4; break;
-    case 3: chance = chance * 4 / 5; break;
+    switch (game_difficulty) {     /* Impossible keeps the full chance */
+    case 0: chance = chance / 2; break;         /* Intro */
+    case 1: chance = chance * 2 / 3; break;     /* Easy */
+    case 2: chance = chance * 3 / 4; break;     /* Normal */
+    case 3: chance = chance * 4 / 5; break;     /* Hard */
     }
     if (Roll_Die(512) > chance) return;
     event = -1;
@@ -72,7 +83,8 @@ int far FUN_5F7A0(void)
         event = Roll_Die(18);
         player = Pick_Event_Wizard(event_is_good[event]);
         if (player == -1) event = -1;
-        if (wizard_fortresses[player].active == 0) event = -1;
+        if (wizard_fortresses[player].active == 0) event = -1;  /* reads index -1 when no wizard was picked; harmless */
+        /* an event that is off (3) or still lasting (2) cannot strike again */
         if (event == 1 && (random_events->meteor_status == 3 || random_events->meteor_status == 2)) event = -1;
         if (event == 2 && (random_events->gift_status == 3 || random_events->gift_status == 2)) event = -1;
         if (event == 3 && (random_events->disjunction_status == 3 || random_events->disjunction_status == 2)) event = -1;
@@ -91,62 +103,66 @@ int far FUN_5F7A0(void)
         if (event == 16 && (random_events->green_conjunction_status == 3 || random_events->green_conjunction_status == 2)) event = -1;
         if (event == 17 && (random_events->blue_conjunction_status == 3 || random_events->blue_conjunction_status == 2)) event = -1;
         if (event == 18 && (random_events->mana_short_status == 3 || random_events->mana_short_status == 2)) event = -1;
-        n = 0;
-        if (random_events->good_moon_status == 2) n++;
-        if (random_events->bad_moon_status == 2) n++;
-        if (random_events->red_conjunction_status == 2) n++;
-        if (random_events->green_conjunction_status == 2) n++;
-        if (random_events->blue_conjunction_status == 2) n++;
-        if (random_events->mana_short_status == 2) n++;
-        if (n >= 1 && (event == 13 || event == 14 || event == 15 || event == 16 || event == 17 || event == 18))
+        /* only one moon, conjunction or Mana Short lasts at a time */
+        amount = 0;
+        if (random_events->good_moon_status == 2) amount++;
+        if (random_events->bad_moon_status == 2) amount++;
+        if (random_events->red_conjunction_status == 2) amount++;
+        if (random_events->green_conjunction_status == 2) amount++;
+        if (random_events->blue_conjunction_status == 2) amount++;
+        if (random_events->mana_short_status == 2) amount++;
+        if (amount >= 1 && (event == 13 || event == 14 || event == 15 || event == 16 || event == 17 || event == 18))
             event = -1;
         if (event == 6 && wizard_records[player].gold < 100) event = -1;
+        /* Meteor, Diplomatic Marriage, Earthquake, Plague, Rebellion and Population Boom strike a city */
         if (event == 1 || event == 4 || event == 5 || event == 7 || event == 8 || event == 12) {
-            target = Pick_Event_City(player);
-            if (target == -1) event = -1;
+            city = Pick_Event_City(player);
+            if (city == -1) event = -1;
             if (event == 4) {
-                target2 = Pick_Event_City(5);
-                if (target2 == -1) event = -1;
+                neutral_city = Pick_Event_City(5);  /* 5: the neutral player */
+                if (neutral_city == -1) event = -1;
             }
         }
         if (event == 4 && game_turn < 150) event = -1;
         if (event == 1 && game_turn < 150) event = -1;
         if (event == 8) {
-            strong = 0;
-            weak = 0;
-            if (Find_Fortress_City(player) == target) event = -1;
+            /* no Rebellion in the capital, nor where a hero or more fantastic than normal units stand */
+            fantastic_units = 0;
+            normal_units = 0;
+            if (Find_Fortress_City(player) == city) event = -1;
             else {
-                List_City_Garrison(target, &count, units);
-                for (i = 0; i < count && event == 8; i++) {
-                    if (unit_types[unit_list[units[i]].unit_type].race >= 15) strong++;
-                    else weak++;
-                    if (unit_list[units[i]].hero_idx > -1) event = -1;
+                List_City_Garrison(city, &garrison_count, garrison);
+                for (i = 0; i < garrison_count && event == 8; i++) {
+                    if (unit_types[unit_list[garrison[i]].unit_type].race >= 15) fantastic_units++;
+                    else normal_units++;
+                    if (unit_list[garrison[i]].hero_idx > -1) event = -1;
                 }
-                if (strong > weak) event = -1;
+                if (fantastic_units > normal_units) event = -1;
             }
         }
-        if (event == 10 && Find_Depletion_Square(player, &a, &b, &c, &d) == -1) event = -1;
-        if (event == 11 && Find_New_Mine_Square(player, &a, &b, &c, &d) == -1) event = -1;
+        /* both finders always return -1, so Depletion and New Mine never strike (noted there) */
+        if (event == 10 && Find_Depletion_Square(player, &x, &y, &plane, &mineral) == -1) event = -1;
+        if (event == 11 && Find_New_Mine_Square(player, &x, &y, &plane, &mineral) == -1) event = -1;
         if (event == 3 && Any_Enchantment_Active() == 0) event = -1;
         if (event == 13 && random_events->bad_moon_status == 2) event = -1;
         if (event == 14 && random_events->good_moon_status == 2) event = -1;
-        if (event == 7 && random_events->population_boom_status == 2 && random_events->population_boom_city == target) event = -1;
-        if (event == 12 && random_events->plague_status == 2 && random_events->plague_city == target) event = -1;
+        if (event == 7 && random_events->population_boom_status == 2 && random_events->population_boom_city == city) event = -1;
+        if (event == 12 && random_events->plague_status == 2 && random_events->plague_city == city) event = -1;
     }
     if (event == -1) return;
     random_events->last_event_turn = game_turn;
     turns_since_last_event = 0;
-    switch (game_difficulty) {
-    case 0: scale = game_turn / 20; break;
-    case 1: scale = game_turn / 18; break;
-    case 2: scale = game_turn / 15; break;
-    case 3: scale = game_turn / 13; break;
-    case 4: scale = game_turn / 10; break;
+    switch (game_difficulty) {     /* turn_scale is never used; kept for the original's bytes */
+    case 0: turn_scale = game_turn / 20; break;
+    case 1: turn_scale = game_turn / 18; break;
+    case 2: turn_scale = game_turn / 15; break;
+    case 3: turn_scale = game_turn / 13; break;
+    case 4: turn_scale = game_turn / 10; break;
     }
     switch (event) {
     case 1:
         random_events->meteor_status = 1;
-        random_events->meteor_city = target;
+        random_events->meteor_city = city;
         random_events->meteor_player = player;
         break;
     case 2:
@@ -159,30 +175,31 @@ int far FUN_5F7A0(void)
         break;
     case 4:
         random_events->marriage_status = 1;
-        random_events->marriage_city = target2;
-        random_events->marriage_player_city = target;
+        random_events->marriage_city = neutral_city;
+        random_events->marriage_player_city = city;
         random_events->marriage_player = player;
         break;
     case 5:
         random_events->earthquake_status = 1;
         random_events->earthquake_player = player;
-        random_events->earthquake_city = target;
+        random_events->earthquake_city = city;
         break;
     case 6:
         random_events->pirates_status = 1;
         random_events->pirates_player = player;
-        n = (long)wizard_records[player].gold * (Roll_Die(21) + 29L) / 100;
-        n -= n % 10;
-        random_events->pirates_gold = n;
+        /* 30-50% of the wizard's gold, rounded down to tens */
+        amount = (long)wizard_records[player].gold * (Roll_Die(21) + 29L) / 100;
+        amount -= amount % 10;
+        random_events->pirates_gold = amount;
         break;
     case 7:
         random_events->plague_status = 1;
-        random_events->plague_city = target;
+        random_events->plague_city = city;
         random_events->plague_player = player;
         break;
     case 8:
         random_events->rebellion_status = 1;
-        random_events->rebellion_city = target;
+        random_events->rebellion_city = city;
         random_events->rebellion_player = player;
         break;
     case 9:
@@ -200,7 +217,7 @@ int far FUN_5F7A0(void)
         break;
     case 12:
         random_events->population_boom_status = 1;
-        random_events->population_boom_city = target;
+        random_events->population_boom_city = city;
         random_events->population_boom_player = player;
         break;
     case 13: random_events->good_moon_status = 1; break;
