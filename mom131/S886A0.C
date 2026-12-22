@@ -93,7 +93,7 @@ int far AI_Set_Battle_Unit_Orders(int player)
 }
 
 /*
- * Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target
+ * Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (Battle_Unit_Attack) its f_43 target
  * while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.
  */
 void far FUN_889E4(int unit, int x, int y)
@@ -157,7 +157,7 @@ void far FUN_889E4(int unit, int x, int y)
                 battle_units[unit].moves = moves + battle_units[unit].moves - 1;
             }
             while (battle_units[unit].moves > 0 && battle_units[unit].target_idx > -1) {
-                FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
+                Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
                 if (battle_units[battle_units[unit].target_idx].status != 0)
                     AI_Set_Battle_Unit_Target(unit, 0);
             }
@@ -183,7 +183,7 @@ void far FUN_889E4(int unit, int x, int y)
                     FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                               battle_units[unit].target_idx, x, y);
                 else
-                    FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
+                    Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
                 if (battle_units[battle_units[unit].target_idx].status != 0)
                     AI_Set_Battle_Unit_Target(unit, 0);
             }
@@ -225,7 +225,7 @@ void far FUN_889E4(int unit, int x, int y)
                         FUN_8A6F6(unit, battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y,
                                   battle_units[unit].target_idx, x, y);
                     else
-                        FUN_9AD04(unit, battle_units[unit].target_idx, 0, 0);
+                        Battle_Unit_Attack(unit, battle_units[unit].target_idx, 0, 0);
                     if (battle_units[battle_units[unit].target_idx].status != 0)
                         AI_Set_Battle_Unit_Target(unit, 0);
                 }
@@ -674,7 +674,7 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
 }
 /*
  * Moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating each
- * step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
+ * step, attacking (Battle_Unit_Attack) the target if it reaches it; returns 0 if there is no path.
  */
 int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
 {
@@ -811,7 +811,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
             if (battle_units[unit].figures <= 0)
                 battle_units[unit].moves = -2;
             else
-                FUN_9AD04(unit, target, 0, 0);
+                Battle_Unit_Attack(unit, target, 0, 0);
             n--;
             continue;
         }

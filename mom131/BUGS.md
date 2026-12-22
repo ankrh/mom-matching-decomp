@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (117)
+## Bugs (118)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -47,6 +47,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: the figures the Gaze killed leave out the front figure's earlier wounds and count each kind of damage apart, so dead figures may still strike
 - [`Roll_Attack_Exchange_Damage`](ROUTINES.md#roll_attack_exchange_damage) in `S98F60.C`: as above, the wrong way round
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: each hit stopped also shortens the loop, so the last hits go unrolled and Blur stops fewer hits than its one in ten
+- [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: attacker_total is never set when the target is a wall, so the Wall Crusher is shown hit by whatever the stack held, though it takes no damage
 - [`Ask_Raze_City`](ROUTINES.md#ask_raze_city) in `S9E4E0.C`: abs() turns Get_Input's -1 for Esc or a right-click into 1, which is the No button, so the test for -1 is never true: Esc spares the city instead of razing it as written
 - [`Strike_Unit_With_Spell`](ROUTINES.md#strike_unit_with_spell) in `SA4010.C`: 0 is an item, not an empty slot (-1); when the Chosen dies, Remove_Unit destroys its "items" and so wipes out item 0, whoever holds it
 - [`Apply_Disenchant_Area`](ROUTINES.md#apply_disenchant_area) in `SA90F0.C`: for a unit caster (a hero) the side is read through i, not yet set, instead of caster: the side of whichever unit i happens to name, so a hero may dispel its own side's spells instead
@@ -122,7 +123,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (38)
+## Latent bugs (40)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -147,6 +148,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Show_Learned_Spell`](ROUTINES.md#show_learned_spell) in `S932C0.C`: the realm should be (spell - 1) / 40; for the first spell of a realm this would make the first spell of the realm before it learnable instead. The callers have already marked the spell known, so it is always found and this never runs.
 - [`Replace_Known_Research_Spell`](ROUTINES.md#replace_known_research_spell) in `S932C0.C`: with no spell being researched (0) this reads spell_status[0][-1], the high byte of researching_spell itself; that is then 0, never 2, so nothing goes wrong
 - [`Roll_Attack_Damage`](ROUTINES.md#roll_attack_damage) in `S98F60.C`: returns no value here and at the returns above but the first; no caller reads it, but one that did would get whatever the last calculation left
+- [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: unlike a shot at a unit, a Caster's magical attack costs ammo here, not mana, and a hero loses its magical attack below 5 mana, not below 3; would show only if a hero or a Caster were a Wall Crusher, and none is
+- [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in the like tests below; as bonus is always 0, what they test adds nothing to the score.

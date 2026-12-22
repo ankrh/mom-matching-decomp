@@ -1923,7 +1923,7 @@ int far Roll_Attack_Damage(int, int, int, int, int *, int, int);
 int far Battle_Unit_Defense(int, int, int, int, int);
 int far Attack_Realm(int, int);
 void far Calc_Combat_Bonuses(int);
-int far FUN_9AD04(int, int, int, int);
+int far Battle_Unit_Attack(int, int, int, int);
 int far Battle_Unit_Distance(int, int);
 int far AI_Rate_Attack_Target(int, int, int);
 int far Battle_Unit_Has_Ranged_Attack(int);

@@ -606,136 +606,152 @@ void far Calc_Combat_Bonuses(int terrain)
     for (i = 0; i < num_players; i++)
         resistance_to_all_bonus[i] += holy_bonus[i];
 }
-/* Battle unit a attacks unit b, or the tile (x, y) when b is 99, and pays the attack's cost. */
-int far FUN_9AD04(int a, int b, int x, int y)
+/*
+ * Battle unit attacker attacks battle unit target, or the city wall on square (x, y) when target
+ * is 99: shows it, deals the damage, pays the moves, mana or ammo, and lets a Wall Crusher break
+ * the wall it strikes. Returns 0 when the target is hidden from a shot (no attack is made).
+ */
+int far Battle_Unit_Attack(int attacker, int target, int x, int y)
 {
-    int i, sA, sB;
-    int arrB[3], arrA[3];
-    int r2, r1, flag;
+    int i, attacker_total, target_total;
+    int target_damage[3], attacker_damage[3];
+    int ranged, hidden, wall_broken;  /* ranged first holds the distance to the target */
 
-    if (battle_units[a].owner)
+    if (battle_units[attacker].owner)  /* a computer player's unit acts this turn */
         ai_idle_turns = -1;
-    if (b != 99) {
-        x = battle_units[b].x;
-        y = battle_units[b].y;
-        r1 = Target_Hidden_From_Attacker(a, b);
-        r2 = Battle_Unit_Distance(a, b);
-        if (r2 > 1) {
-            if (r1 != 0) {
-                if (r1 == 1) {
-                    if (battle_units[a].owner == 0 && auto_combat == 0) {
+    if (target != 99) {
+        x = battle_units[target].x;
+        y = battle_units[target].y;
+        hidden = Target_Hidden_From_Attacker(attacker, target);
+        ranged = Battle_Unit_Distance(attacker, target);
+        if (ranged > 1) {  /* from afar: a shot, unless the target cannot be seen */
+            if (hidden != 0) {
+                if (hidden == 1) {  /* Invisibility */
+                    if (battle_units[attacker].owner == 0 && auto_combat == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 3, 1, 0x96);
                         Show_Alt_Warning(message_buffer);
                     }
                     return 0;
                 }
-                if (r1 == 2) {
-                    if (battle_units[a].owner == 0 && auto_combat == 0) {
+                if (hidden == 2) {  /* Wall of Darkness */
+                    if (battle_units[attacker].owner == 0 && auto_combat == 0) {
                         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 4, 1, 0x96);
                         Show_Alt_Warning(message_buffer);
                     }
                     return 0;
                 }
             } else
-                r2 = 1;
+                ranged = 1;
         } else {
-            if (battle_units[a].range > battle_units[a].melee / 2 && Battle_Unit_Has_Ranged_Attack(a)) {
-                if ((battle_units[a].ranged_attack_type / 10 == 2 && (battle_units[b].immunities & 4)) ||
-                    (battle_units[a].ranged_attack_type / 10 == 3 && (battle_units[b].immunities & 0x20)))
-                    r2 = 0;
+            /* adjacent: a unit stronger at range than half its melee shoots, unless the target is
+               immune to its missiles or magic */
+            if (battle_units[attacker].range > battle_units[attacker].melee / 2 && Battle_Unit_Has_Ranged_Attack(attacker)) {
+                if ((battle_units[attacker].ranged_attack_type / 10 == 2 && (battle_units[target].immunities & 4)) ||  /* Missiles Immunity */
+                    (battle_units[attacker].ranged_attack_type / 10 == 3 && (battle_units[target].immunities & 0x20)))  /* Magic Immunity */
+                    ranged = 0;
                 else
-                    r2 = 1;
+                    ranged = 1;
             } else
-                r2 = 0;
+                ranged = 0;
         }
-        if (r1 > 0)
-            r2 = 0;
-        battle_units[a].facing_x = battle_units[b].x;
-        battle_units[a].facing_y = battle_units[b].y;
-        Roll_Attack_Exchange_Damage(a, b, arrB, arrA, r2, 1);
-        battle_units[b].times_attacked = battle_units[b].times_attacked + 1;
-        sA = 0;
-        sB = 0;
+        if (hidden > 0)  /* a hidden target next to it is fought in melee */
+            ranged = 0;
+        battle_units[attacker].facing_x = battle_units[target].x;
+        battle_units[attacker].facing_y = battle_units[target].y;
+        Roll_Attack_Exchange_Damage(attacker, target, target_damage, attacker_damage, ranged, 1);
+        battle_units[target].times_attacked = battle_units[target].times_attacked + 1;  /* not "++", which compiles otherwise */
+        attacker_total = 0;
+        target_total = 0;
         for (i = 0; i < 3; i++) {
-            sA += arrA[i];
-            sB += arrB[i];
+            attacker_total += attacker_damage[i];
+            target_total += target_damage[i];
         }
-        if (r2 == 1) {
-            Animate_Ranged_Attack(a, b, sB, x, y);
-            battle_units[a].moves = battle_units[a].moves - 20;
-            if (battle_units[a].moves < 0)
-                battle_units[a].moves = 0;
-            if ((unit_list[battle_units[a].unit_idx].hero_idx > -1 || (battle_units[a].immunities & 0x6000)) &&
-                battle_units[a].ranged_attack_type / 10 == 3) {
-                if (battle_units[a].mana > 3)
-                    battle_units[a].mana = battle_units[a].mana - 3;
+        if (ranged == 1) {
+            Animate_Ranged_Attack(attacker, target, target_total, x, y);
+            battle_units[attacker].moves -= 20;
+            if (battle_units[attacker].moves < 0)
+                battle_units[attacker].moves = 0;
+            /* a hero's or Caster's magical attack costs 3 mana, any other shot 1 ammo */
+            if ((unit_list[battle_units[attacker].unit_idx].hero_idx > -1 || (battle_units[attacker].immunities & 0x6000)) &&
+                battle_units[attacker].ranged_attack_type / 10 == 3) {
+                if (battle_units[attacker].mana > 3)
+                    battle_units[attacker].mana -= 3;
                 else
-                    battle_units[a].mana = 0;
-                if (battle_units[a].mana < 3) {
-                    battle_units[a].ranged_attack_type = -1;
-                    battle_units[a].range = 0;
+                    battle_units[attacker].mana = 0;
+                if (battle_units[attacker].mana < 3) {
+                    battle_units[attacker].ranged_attack_type = -1;
+                    battle_units[attacker].range = 0;
                 }
             } else {
-                battle_units[a].ammo = battle_units[a].ammo - 1;
-                if (battle_units[a].ammo <= 0) {
-                    battle_units[a].ranged_attack_type = -1;
-                    battle_units[a].range = 0;
+                battle_units[attacker].ammo = battle_units[attacker].ammo - 1;  /* not "--", which compiles otherwise */
+                if (battle_units[attacker].ammo <= 0) {
+                    battle_units[attacker].ranged_attack_type = -1;
+                    battle_units[attacker].range = 0;
                 }
             }
         } else {
-            Animate_Melee_Attack(a, b, sA, sB, battle_units[b].x, battle_units[b].y);
-            battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
-            if (battle_units[a].moves < 0)
-                battle_units[a].moves = 0;
+            Animate_Melee_Attack(attacker, target, attacker_total, target_total, battle_units[target].x, battle_units[target].y);
+            battle_units[attacker].moves -= (Calculate_Battle_Unit_Movement(attacker) + 1) / 2;
+            if (battle_units[attacker].moves < 0)
+                battle_units[attacker].moves = 0;
         }
-        Apply_Battle_Unit_Damage(b, arrB);
-        Apply_Battle_Unit_Damage(a, arrA);
+        Apply_Battle_Unit_Damage(target, target_damage);
+        Apply_Battle_Unit_Damage(attacker, attacker_damage);
     }
-    flag = 0;
-    if ((battle_units[a].abilities & 8) && battle_units[a].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
-        if (b == 99) {
-            if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
+    /* a Wall Crusher of the attacking side breaks a standing city wall it strikes, 25% of the
+       time from afar and 50% in melee, whether it aims at the wall or at a unit on it */
+    wall_broken = 0;
+    if ((battle_units[attacker].abilities & 8) && battle_units[attacker].owner != combat_defender && Square_Has_Standing_City_Wall(x, y)) {
+        if (target == 99) {
+            if (abs(battle_units[attacker].x - x) > 1 || abs(battle_units[attacker].y - y) > 1) {
                 if (Roll_Die(100) <= 25)
-                    flag = 1;
-                Animate_Ranged_Attack(a, b, sB, x, y);
-                battle_units[a].moves = battle_units[a].moves - 20;
-                if (unit_list[battle_units[a].unit_idx].hero_idx > -1 && battle_units[a].ranged_attack_type / 10 == 3) {
-                    if (battle_units[a].mana > 3)
-                        battle_units[a].mana = battle_units[a].mana - 3;
+                    wall_broken = 1;
+                Animate_Ranged_Attack(attacker, target, target_total, x, y);  /* target_total unset, but unused for 99 */
+                battle_units[attacker].moves -= 20;
+                /* LATENT BUG: unlike a shot at a unit, a Caster's magical attack costs ammo here, not
+                   mana, and a hero loses its magical attack below 5 mana, not below 3; would show
+                   only if a hero or a Caster were a Wall Crusher, and none is */
+                if (unit_list[battle_units[attacker].unit_idx].hero_idx > -1 && battle_units[attacker].ranged_attack_type / 10 == 3) {
+                    if (battle_units[attacker].mana > 3)
+                        battle_units[attacker].mana -= 3;
                     else
-                        battle_units[a].mana = 0;
-                    if (battle_units[a].mana < 5) {
-                        battle_units[a].ranged_attack_type = -1;
-                        battle_units[a].range = 0;
+                        battle_units[attacker].mana = 0;
+                    if (battle_units[attacker].mana < 5) {
+                        battle_units[attacker].ranged_attack_type = -1;
+                        battle_units[attacker].range = 0;
                     }
                 } else {
-                    battle_units[a].ammo = battle_units[a].ammo - 1;
-                    if (battle_units[a].ammo <= 0) {
-                        battle_units[a].ranged_attack_type = -1;
-                        battle_units[a].range = 0;
+                    battle_units[attacker].ammo = battle_units[attacker].ammo - 1;
+                    if (battle_units[attacker].ammo <= 0) {
+                        battle_units[attacker].ranged_attack_type = -1;
+                        battle_units[attacker].range = 0;
                     }
                 }
             } else {
                 if (Roll_Die(100) <= 50)
-                    flag = 1;
-                Animate_Melee_Attack(a, b, sA, sB, x, y);
-                battle_units[a].moves = battle_units[a].moves - (Calculate_Battle_Unit_Movement(a) + 1) / 2;
+                    wall_broken = 1;
+                /* BUG: attacker_total is never set when the target is a wall, so the Wall Crusher
+                   is shown hit by whatever the stack held, though it takes no damage */
+                Animate_Melee_Attack(attacker, target, attacker_total, target_total, x, y);
+                battle_units[attacker].moves -= (Calculate_Battle_Unit_Movement(attacker) + 1) / 2;
             }
         } else {
-            if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
+            if (abs(battle_units[attacker].x - x) > 1 || abs(battle_units[attacker].y - y) > 1) {
                 if (Roll_Die(100) <= 25)
-                    flag = 1;
+                    wall_broken = 1;
             } else {
                 if (Roll_Die(100) <= 50)
-                    flag = 1;
+                    wall_broken = 1;
             }
         }
-        if (flag)
+        if (wall_broken)
             combat_map->wall_sections[y - 10][x - 5] = 2;
     }
     Set_Draw_To_Back_Page();
     Draw_Combat_Screen();
     Show_Back_Page();
+    /* LATENT BUG: returns no value here; no caller reads it, but one that did would get whatever
+       the last call left */
 }
 
 /* The distance in squares between battle units unit and other: the larger of |dx| and |dy|. */

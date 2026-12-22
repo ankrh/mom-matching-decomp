@@ -259,7 +259,7 @@ void far Set_Active_Battle_Unit(int unit)
 }
 
 /*
- * Acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live enemy unit)
+ * Acts on square (x, y) from combat_grid: attacks via Battle_Unit_Attack a target (99 or a live enemy unit)
  * if adjacent or the unit's f_02 / 10 is 1-3, else moves there via Move_Battle_Unit if empty.
  */
 void far FUN_6D1AB(int unit, int x, int y)
@@ -288,25 +288,25 @@ void far FUN_6D1AB(int unit, int x, int y)
         if (battle_units[unit].moves > 0) {
             if (other == 99) {
                 if (dx <= 1 && dy <= 1) {
-                    FUN_9AD04(unit, other, tx, ty);
+                    Battle_Unit_Attack(unit, other, tx, ty);
                 } else {
                     kind = battle_units[unit].ranged_attack_type / 10;
                     if (kind == 1 || kind == 2 || kind == 3)
-                        FUN_9AD04(unit, other, tx, ty);
+                        Battle_Unit_Attack(unit, other, tx, ty);
                 }
             } else if (Attacker_Can_Reach_Target(unit, other) == 1) {
                 if (dx <= 1 && dy <= 1) {
                     if (City_Walls_Allow_Melee(unit, other) == 1) {
-                        FUN_9AD04(unit, other, tx, ty);
+                        Battle_Unit_Attack(unit, other, tx, ty);
                     } else {
                         kind = battle_units[unit].ranged_attack_type / 10;
                         if (kind == 1 || kind == 2 || kind == 3)
-                            FUN_9AD04(unit, other, tx, ty);
+                            Battle_Unit_Attack(unit, other, tx, ty);
                     }
                 } else {
                     kind = battle_units[unit].ranged_attack_type / 10;
                     if (kind == 1 || kind == 2 || kind == 3)
-                        FUN_9AD04(unit, other, tx, ty);
+                        Battle_Unit_Attack(unit, other, tx, ty);
                 }
             }
         }

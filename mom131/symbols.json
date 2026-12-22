@@ -1475,7 +1475,7 @@
   "Battle_Unit_Defense": {"WIZARDS.EXE": "0x9A587"},
   "Attack_Realm": {"WIZARDS.EXE": "0x9A79E"},
   "Calc_Combat_Bonuses": {"WIZARDS.EXE": "0x9A8AB"},
-  "FUN_9AD04": {"WIZARDS.EXE": "0x9AD04"},
+  "Battle_Unit_Attack": {"WIZARDS.EXE": "0x9AD04"},
   "Battle_Unit_Distance": {"WIZARDS.EXE": "0x9B50C"},
   "AI_Rate_Attack_Target": {"WIZARDS.EXE": "0x9B590"},
   "Battle_Unit_Has_Ranged_Attack": {"WIZARDS.EXE": "0x9BB03"},
