@@ -312,11 +312,11 @@ int far FUN_93B00(int spell, int mode)
             colors[k] = 0xC6;
         Set_Font_Colors(7, colors);
         Far_String_Copy(name, 0, &spell_data[cur_spell]);
-        FUN_0D8F9(0, 0, name, work_picture_buf1);
+        Draw_String_To_Bitmap(0, 0, name, work_picture_buf1);
         Set_Font_Colors(6, colors);
-        FUN_0D8F9(0, 0xB, "SP Cost :", work_picture_buf1);
+        Draw_String_To_Bitmap(0, 0xB, "SP Cost :", work_picture_buf1);
         itoa(cost, num, 10);
-        FUN_0DCCC(0x2A, 0xB, num, work_picture_buf1);
+        Draw_String_Right_To_Bitmap(0x2A, 0xB, num, work_picture_buf1);
         Set_Font_Line_Spacing(0);
         Set_Font_Char_Spacing(1);
         FUN_0EF89(0, 0x11, 0x80, text, 0, work_picture_buf1);
@@ -606,7 +606,7 @@ void far FUN_94AA1(int n, int color, int mode)
                 Set_Font_Colors(4, colors);
         }
         Far_String_Copy(num, 0, &spell_data[abs(spell_book_pages[n].spells[i])]);
-        FUN_0D8F9(0, i * 37 + 48, num, color);
+        Draw_String_To_Bitmap(0, i * 37 + 48, num, color);
         if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
                 colors[j] = 0xC6;
@@ -655,7 +655,7 @@ void far FUN_94AA1(int n, int color, int mode)
             strcat(text, num);
             strcat(text, turns == 1 ? " turn)" : " turns)");
         }
-        FUN_0D8F9(0, i * 37 + 59, text, color);
+        Draw_String_To_Bitmap(0, i * 37 + 59, text, color);
         if (abs(spell_book_pages[n].spells[i]) > 0) {
             Set_Font_Line_Spacing(0);
             Set_Font_Char_Spacing(1);
@@ -685,9 +685,9 @@ void far FUN_94AA1(int n, int color, int mode)
             || spell_data[abs(spell_book_pages[n].spells[0])].section != spell_data[abs(spell_book_pages[n - 1].spells[0])].section
             || n >= research_spell_book_page) {
             if (mode == 1)
-                FUN_0DD03(0x42, 0x1E, spell_book_pages[n].title, color);
+                Draw_String_Centered_To_Bitmap(0x42, 0x1E, spell_book_pages[n].title, color);
             else
-                FUN_0DD03(0x3A, 0x1E, spell_book_pages[n].title, color);
+                Draw_String_Centered_To_Bitmap(0x3A, 0x1E, spell_book_pages[n].title, color);
         }
     }
 }

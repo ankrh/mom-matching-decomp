@@ -76,7 +76,7 @@ void far FUN_617FC(int p1, int p2, int p3)
     Set_Text_Background_Color(0x2E);
     Set_Font_Space_Width(1);
     Set_Text_Shadow_Color(0x2F);
-    FUN_0DD64(0x1F, 0xC, &item_list[p1], p2);
+    Draw_Far_String_To_Bitmap(0x1F, 0xC, &item_list[p1], p2);
     List_Item_Popup_Powers(p1, names, values, &count);
     FUN_13BBB(row_marker_picture, p3);
     colors[0] = 0x2E;
@@ -96,9 +96,9 @@ void far FUN_617FC(int p1, int p2, int p3)
     Set_Text_Shadow_Color(0x2F);
     for (i = 0; i < count; i++) {
         FUN_15438(0xB, i * step + 0x22, p2, p3);
-        FUN_0D8F9(0x14, y0 + i * step, names[i], p2);
+        Draw_String_To_Bitmap(0x14, y0 + i * step, names[i], p2);
         width = Get_String_Width(names[i]);
-        FUN_0D8F9(width + 0x15, y0 + i * step, values[i], p2);
+        Draw_String_To_Bitmap(width + 0x15, y0 + i * step, values[i], p2);
     }
 }
 

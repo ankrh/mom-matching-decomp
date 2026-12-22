@@ -66,7 +66,7 @@ never saves ES, which it treats as free to change, and loads a segment with `les
 `les bx, ...`.
 
 **DS switched.** `push ds; mov ax, seg; mov ds, ax ... pop ds` points DS at another segment (a font,
-in FUN_0D6D3) for the length of a loop. C cannot change DS safely, and `_DS = x` compiles to
+in Draw_Clipped_Char) for the length of a loop. C cannot change DS safely, and `_DS = x` compiles to
 `mov ds, x`, not through AX. The same blocks zero-extend with `xor ah, ah` (30 E4), where Borland's
 code generator emits `mov ah, 0` (B4 00).
 

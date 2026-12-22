@@ -84,12 +84,12 @@ int far FUN_M499B0(void)
             if (y < 10) colors[1] = fade_in[10 - y];
             if (y > 0x58) colors[1] = fade_out[10 - (y - 0x58)];
             Set_Font_Colors(2, colors);
-            FUN_0D8F9(0, y, credits_lines[credits_top_line + i].role, credits_bitmap);
+            Draw_String_To_Bitmap(0, y, credits_lines[credits_top_line + i].role, credits_bitmap);
             w = Get_String_Width(credits_lines[credits_top_line + i].role);
             if (w > 1) {
-                for (x = w + 1; x < 0x66; x += 4) FUN_0D8F9(x, y, ".", credits_bitmap);
+                for (x = w + 1; x < 0x66; x += 4) Draw_String_To_Bitmap(x, y, ".", credits_bitmap);
             }
-            FUN_0D8F9(0x69, y, credits_lines[credits_top_line + i].name, credits_bitmap);
+            Draw_String_To_Bitmap(0x69, y, credits_lines[credits_top_line + i].name, credits_bitmap);
             y += 10;
         }
     }

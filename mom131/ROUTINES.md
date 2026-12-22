@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1046 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1061 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -20,7 +20,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S0B090.C`](#s0b090c): 16 routines, 13 named
 - [`S0B980.ASM`](#s0b980asm): 1 routines, 1 named
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
-- [`S0C540.C`](#s0c540c): 69 routines, 47 named
+- [`S0C540.C`](#s0c540c): 69 routines, 62 named
 - [`S0DE20.ASM`](#s0de20asm): 9 routines, 9 named
 - [`S0E3D0.C`](#s0e3d0c): 14 routines, 10 named
 - [`S0F190.C`](#s0f190c): 14 routines, 13 named
@@ -400,11 +400,11 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_peek_byte"></a>**`Far_Peek_Byte`**: Returns the byte at far_seg:far_off, zero-extended.  
   `unsigned far Far_Peek_Byte(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A29, MAGIC.EXE 0x6F05, ITEMMAKE.EXE 0xCEF1  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Remap_Tables`](#build_remap_tables), [`Draw_Styled_String`](#draw_styled_string), [`FUN_0D2B8`](#fun_0d2b8), [`FUN_0D400`](#fun_0d400), [`FUN_0D866`](#fun_0d866), [`FUN_0D915`](#fun_0d915), [`FUN_13BBB`](#fun_13bbb), [`FUN_13E7D`](#fun_13e7d), [`Get_Font_Max_Char_Width`](#get_font_max_char_width), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag) and 5 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Build_Remap_Tables`](#build_remap_tables), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`FUN_0D2B8`](#fun_0d2b8), [`FUN_13BBB`](#fun_13bbb), [`FUN_13E7D`](#fun_13e7d), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Font_Max_Char_Width`](#get_font_max_char_width), [`Get_Picture_Full_Frames_Flag`](#get_picture_full_frames_flag) and 5 more.
 - <a id="far_peek_word"></a>**`Far_Peek_Word`**: Returns the word at far_seg:far_off.  
   `int far Far_Peek_Word(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A3D, MAGIC.EXE 0x6F19, ITEMMAKE.EXE 0xCF05  
-  Called by [`Add_Picture_Wrap_Box`](#add_picture_wrap_box), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777), [`FUN_08C3F`](#fun_08c3f), [`FUN_08F6E`](#fun_08f6e) and 44 more.
+  Called by [`Add_Picture_Wrap_Box`](#add_picture_wrap_box), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_07D1E`](#fun_07d1e), [`FUN_07E1C`](#fun_07e1c), [`FUN_08361`](#fun_08361), [`FUN_08777`](#fun_08777) and 44 more.
 - <a id="far_peek_dword"></a>**`Far_Peek_Dword`**: Returns in DX:AX the doubleword at far_seg:far_off (low word first in memory).  
   `long far Far_Peek_Dword(unsigned far_seg, unsigned far_off)`  
   WIZARDS.EXE 0x7A4F, MAGIC.EXE 0x6F2B, ITEMMAKE.EXE 0xCF17  
@@ -412,7 +412,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_byte"></a>**`Far_Poke_Byte`**: Writes the low byte of far_value at far_seg:far_off.  
   `void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A68, MAGIC.EXE 0x6F44, ITEMMAKE.EXE 0xCF30  
-  Called by [`Draw_Styled_String`](#draw_styled_string), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0A269`](#fun_0a269), [`FUN_0B188`](#fun_0b188), [`FUN_0D400`](#fun_0d400), [`FUN_0D915`](#fun_0d915), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width) and 7 more.
+  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0A269`](#fun_0a269), [`FUN_0B188`](#fun_0b188), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width) and 7 more.
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
@@ -543,7 +543,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
 - <a id="far_string_copy"></a>**`Far_String_Copy`**: Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city, building, spell, item or hero name between a far table and a buffer in DS.  
   `void far Far_String_Copy(char far *dst, char far *src)`  
   WIZARDS.EXE 0x8211, MAGIC.EXE 0x76ED, ITEMMAKE.EXE 0xD683  
-  Called by [`Append_Incentive_Text`](#append_incentive_text), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped), [`FUN_0D1B6`](#fun_0d1b6), [`FUN_0D849`](#fun_0d849), [`FUN_0DD64`](#fun_0dd64), [`FUN_0DD92`](#fun_0dd92), [`FUN_0DDC0`](#fun_0ddc0) and 67 more.
+  Called by [`Append_Incentive_Text`](#append_incentive_text), [`Copy_Far_String_To_Near_Buffer`](#copy_far_string_to_near_buffer), [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped), [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap) and 67 more.
 
 ## S08240.C
 
@@ -991,7 +991,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 
 Segment at file offset 0xC540: text. Sets the current font's style, colours and spacing, and draws strings, numbers and names with it: plain, right-aligned, centred, justified to a width, clipped to the clip window, into a bitmap, and boxed debug text.
 
-Every routine here is game logic. None touches a port, an interrupt or video memory itself: the characters are drawn by S0DE20.ASM's routines (Draw_Char, Draw_Char_Transparent, Draw_Char_To_Bitmap, Draw_Clipped_Glyph) on the screen page that draw_page_seg points at, and the font is read and written through Far_Peek_Byte, Far_Peek_Word, Far_Poke_Byte and Far_Poke_Word (byte and word at segment:offset). The one piece of inline assembly, in FUN_0D6D3, reads the font with DS switched to its segment.
+Every routine here is game logic. None touches a port, an interrupt or video memory itself: the characters are drawn by S0DE20.ASM's routines (Draw_Char, Draw_Char_Transparent, Draw_Char_To_Bitmap, Draw_Clipped_Glyph) on the screen page that draw_page_seg points at, and the font is read and written through Far_Peek_Byte, Far_Peek_Word, Far_Poke_Byte and Far_Poke_Word (byte and word at segment:offset). The one piece of inline assembly, in Draw_Clipped_Char, reads the font with DS switched to its segment.
 
 The current font lives at segment fonts_seg (S0DE20.ASM gives the whole layout): 00h-0Fh  current colours (the DAC entry drawn for each of a glyph's 16 colour indices) 10h      height, 12h style (byte), 13h colour block in use (byte) 14h-43h  colour blocks 0, 1 and 2, 16 bytes each, which the text's codes 1-4 select 44h      line advance, 46h line gap, 48h gap between characters 4Ah-A9h  widths of characters 20h-7Fh, a byte each color_sets_seg is the segment of the palette's 16 colour sets of 16 entries each.
 
@@ -1082,10 +1082,10 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Far_String_Right(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8BB, MAGIC.EXE 0xBD97, ITEMMAKE.EXE 0x11BE5  
   Calls [`Draw_String_Right`](#draw_string_right), [`Far_String_Copy`](#far_string_copy).
-- <a id="draw_far_string_clipped"></a>**`Draw_Far_String_Clipped`**: The clipped Draw_Far_String: draws the far string text at (x, y) inside the clip window (FUN_0D400).  
+- <a id="draw_far_string_clipped"></a>**`Draw_Far_String_Clipped`**: The clipped Draw_Far_String: draws the far string text at (x, y) inside the clip window (Draw_Clipped_String).  
   `void far Draw_Far_String_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8E7, MAGIC.EXE 0xBDC3, ITEMMAKE.EXE 0x11C11  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_0D400`](#fun_0d400).  
+  Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_String_Copy`](#far_string_copy).  
   Called by [`FUN_A0A45`](#fun_a0a45).
 - <a id="draw_far_string_centered_clipped"></a>**`Draw_Far_String_Centered_Clipped`**: The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window (Draw_Clipped_String_Centered).  
   `void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)`  
@@ -1128,24 +1128,24 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Long_Number_Right(int x, int y, long value)`  
   WIZARDS.EXE 0xCAB8, MAGIC.EXE 0xBF94, ITEMMAKE.EXE 0x11DE2  
   Calls [`Draw_String_Right`](#draw_string_right).
-- <a id="draw_clipped_number"></a>**`Draw_Clipped_Number`**: The clipped Draw_Number: draws value in decimal at (x, y) inside the clip window (FUN_0D400); returns the end x.  
+- <a id="draw_clipped_number"></a>**`Draw_Clipped_Number`**: The clipped Draw_Number: draws value in decimal at (x, y) inside the clip window (Draw_Clipped_String); returns the end x.  
   `int far Draw_Clipped_Number(int x, int y, int value)`  
   WIZARDS.EXE 0xCAF1, MAGIC.EXE 0xBFCD, ITEMMAKE.EXE 0x11E1B  
-  Calls [`FUN_0D400`](#fun_0d400).  
+  Calls [`Draw_Clipped_String`](#draw_clipped_string).  
   Called by [`FUN_A1129`](#fun_a1129).
 - <a id="draw_clipped_long_number"></a>**`Draw_Clipped_Long_Number`**: The clipped Draw_Long_Number: draws a long value in decimal at (x, y) inside the clip window; returns the end x.  
   `int far Draw_Clipped_Long_Number(int x, int y, long value)`  
   WIZARDS.EXE 0xCB28, MAGIC.EXE 0xC004, ITEMMAKE.EXE 0x11E52  
-  Calls [`FUN_0D400`](#fun_0d400).
+  Calls [`Draw_Clipped_String`](#draw_clipped_string).
 - <a id="draw_clipped_string_right"></a>**`Draw_Clipped_String_Right`**: The clipped Draw_String_Right: draws text ending at x inside the clip window; returns the end x.  
   `int far Draw_Clipped_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB62, MAGIC.EXE 0xC03E, ITEMMAKE.EXE 0x11E8C  
-  Calls [`FUN_0D400`](#fun_0d400), [`Get_String_Width`](#get_string_width).  
+  Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
   Called by [`Draw_Clipped_Long_Number_Right`](#draw_clipped_long_number_right), [`Draw_Clipped_Number_Right`](#draw_clipped_number_right), [`Draw_Far_String_Right_Clipped`](#draw_far_string_right_clipped), [`FUN_0E565`](#fun_0e565).
 - <a id="draw_clipped_string_centered"></a>**`Draw_Clipped_String_Centered`**: The clipped Draw_String_Centered: draws text centred on x inside the clip window; returns the end x. returns the end x.  
   `int far Draw_Clipped_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCB97, MAGIC.EXE 0xC073, ITEMMAKE.EXE 0x11EC1  
-  Calls [`FUN_0D400`](#fun_0d400), [`Get_String_Width`](#get_string_width).  
+  Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Get_String_Width`](#get_string_width).  
   Called by [`Draw_Far_String_Centered_Clipped`](#draw_far_string_centered_clipped), [`FUN_0E565`](#fun_0e565), [`FUN_58567`](#fun_58567), [`FUN_A1129`](#fun_a1129).
 - <a id="draw_clipped_number_right"></a>**`Draw_Clipped_Number_Right`**: The clipped Draw_Number_Right: draws value in decimal ending at x inside the clip window; returns the end x.  
   `int far Draw_Clipped_Number_Right(int x, int y, int value)`  
@@ -1182,22 +1182,22 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Select_Color_Block_0(void)`  
   WIZARDS.EXE 0xD040, MAGIC.EXE 0xC51C, ITEMMAKE.EXE 0x1236A  
   Calls [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Unstyled_String`](#draw_unstyled_string), [`FUN_0D5BA`](#fun_0d5ba), [`FUN_0DB23`](#fun_0db23), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
 - <a id="toggle_color_block_1"></a>**`Toggle_Color_Block_1`**: Text codes 2 and 4: colour block 1, or back to block 0 if block 1 is in use.  
   `void far Toggle_Color_Block_1(void)`  
   WIZARDS.EXE 0xD04E, MAGIC.EXE 0xC52A, ITEMMAKE.EXE 0x12378  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Unstyled_String`](#draw_unstyled_string), [`FUN_0D5BA`](#fun_0d5ba), [`FUN_0DB23`](#fun_0db23), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_1CC21`](#fun_1cc21), [`FUN_1FCFF`](#fun_1fcff).
 - <a id="toggle_color_block_2"></a>**`Toggle_Color_Block_2`**: Text code 3: colour block 2, or back to block 0 if block 2 is in use.  
   `void far Toggle_Color_Block_2(void)`  
   WIZARDS.EXE 0xD075, MAGIC.EXE 0xC551, ITEMMAKE.EXE 0x1239F  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Unstyled_String`](#draw_unstyled_string), [`FUN_0D5BA`](#fun_0d5ba), [`FUN_0DB23`](#fun_0db23).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap).
 - <a id="select_color_block"></a>**`Select_Color_Block`**: Makes colour block 0-2 the current colours: copies its 16 bytes (14h + 16 * block) to 00h-0Fh as eight words, and records it as the block in use (13h).  
   `void far Select_Color_Block(int block)`  
   WIZARDS.EXE 0xD09C, MAGIC.EXE 0xC578, ITEMMAKE.EXE 0x123C6  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Byte`](#far_poke_byte), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Styled_String`](#draw_styled_string), [`FUN_0D400`](#fun_0d400), [`FUN_0D915`](#fun_0d915), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).
+  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).
 - <a id="fun_0d0f5"></a>**`FUN_0D0F5`**: game logic, debug output.  
   `int far FUN_0D0F5(int x, int y, int value, char *text)`  
   WIZARDS.EXE 0xD0F5, MAGIC.EXE 0xC5D1, ITEMMAKE.EXE 0x1241F  
@@ -1228,23 +1228,23 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
 - <a id="fun_0d2b8"></a>**`FUN_0D2B8`**: game logic, debug output.  
   `void far FUN_0D2B8(int x, int y, char *text)`  
   WIZARDS.EXE 0xD2B8, MAGIC.EXE 0xC794, ITEMMAKE.EXE 0x125E2  
-  Calls [`Far_Peek_Byte`](#far_peek_byte), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`FUN_0D400`](#fun_0d400), [`Get_String_Width`](#get_string_width), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Window`](#set_window).  
+  Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_Peek_Byte`](#far_peek_byte), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`Get_String_Width`](#get_string_width), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Font`](#set_font), [`Set_Window`](#set_window).  
   Called by [`FUN_0D0F5`](#fun_0d0f5), [`FUN_0D192`](#fun_0d192), [`FUN_0D1B6`](#fun_0d1b6), [`FUN_0D1F0`](#fun_0d1f0), [`FUN_0D22D`](#fun_0d22d), [`FUN_0D26D`](#fun_0d26d).
-- <a id="fun_0d400"></a>**`FUN_0D400`**: The clipped Draw_Styled_String, not justified: draws the style's copies of text (near, DS) in colour text_shadow_color and then the text at (x, y), each with FUN_0D5BA, inside the clip window.  
-  `void far FUN_0D400(int x, int y, char *text)`  
+- <a id="draw_clipped_string"></a>**`Draw_Clipped_String`**: The clipped Draw_String: draws text (near, DS) at (x, y) in the current font with its style, inside the clip window: the style's copies in text_shadow_color, then the text, each with Draw_Clipped_Unstyled_String.  
+  `void far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
-  Calls [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`FUN_0D5BA`](#fun_0d5ba), [`Select_Color_Block`](#select_color_block).  
+  Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
   Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`FUN_0D2B8`](#fun_0d2b8), [`FUN_0E565`](#fun_0e565), [`FUN_A0A45`](#fun_a0a45), [`FUN_A1129`](#fun_a1129).
-- <a id="fun_0d5ba"></a>**`FUN_0D5BA`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with FUN_0D6D3, which clips each to the window, obeying the colour codes when flag is nonzero and stopping at the end or at any other text code.  
-  `int far FUN_0D5BA(int x, int y, char *text, int flag)`  
+- <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
+  `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
-  Calls [`Far_Peek_Word`](#far_peek_word), [`FUN_0D6D3`](#fun_0d6d3), [`Get_String_Width`](#get_string_width), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).  
-  Called by [`FUN_0D400`](#fun_0d400).
-- <a id="fun_0d6d3"></a>**`FUN_0D6D3`**: Draws character c (20h-7Eh) of the current font at (x, y), clipped to the clip window: whole with Draw_Char when it lies inside, else the part inside with Draw_Clipped_Glyph, or nothing when no column of it is inside.  
-  `int far FUN_0D6D3(int x, int y, int c)`  
+  Calls [`Draw_Clipped_Char`](#draw_clipped_char), [`Far_Peek_Word`](#far_peek_word), [`Get_String_Width`](#get_string_width), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).  
+  Called by [`Draw_Clipped_String`](#draw_clipped_string).
+- <a id="draw_clipped_char"></a>**`Draw_Clipped_Char`**: Draws character ch (20h-7Eh) of the current font at (x, y), clipped to the clip window: whole with Draw_Char when it lies inside, else the part inside with Draw_Clipped_Glyph, or nothing when no column of it is inside.  
+  `int far Draw_Clipped_Char(int x, int y, int ch)`  
   WIZARDS.EXE 0xD6D3, MAGIC.EXE 0xCBAF, ITEMMAKE.EXE 0x129FD  
   Calls [`Draw_Char`](#draw_char), [`Draw_Clipped_Glyph`](#draw_clipped_glyph).  
-  Called by [`FUN_0D5BA`](#fun_0d5ba).
+  Called by [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string).
 - <a id="get_current_font"></a>**`Get_Current_Font`**: Returns the current font, 0-7, as Set_Font recorded it (cur_font).  
   `int far Get_Current_Font(void)`  
   WIZARDS.EXE 0xD7F5, MAGIC.EXE 0xCCD1, ITEMMAKE.EXE 0x12B1F  
@@ -1261,12 +1261,12 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Get_Font_Color_Set_2(void)`  
   WIZARDS.EXE 0xD834, MAGIC.EXE 0xCD10, ITEMMAKE.EXE 0x12B5E  
   Called by [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7).
-- <a id="fun_0d849"></a>**`FUN_0D849`**: Copies the far string unit into near_buffer at offset.  
-  `void far FUN_0D849(int offset, struct Spell_Data far *unit)`  
+- <a id="copy_far_string_to_near_buffer"></a>**`Copy_Far_String_To_Near_Buffer`**: Copies the far string text into near_buffer at offset, as Draw_Far_String does before drawing.  
+  `void far Copy_Far_String_To_Near_Buffer(int offset, void far *text)`  
   WIZARDS.EXE 0xD849, MAGIC.EXE 0xCD25, ITEMMAKE.EXE 0x12B73  
   Calls [`Far_String_Copy`](#far_string_copy).
-- <a id="fun_0d866"></a>**`FUN_0D866`**: Returns the current font's line gap in effect: its line advance less its height.  
-  `int far FUN_0D866(void)`  
+- <a id="get_font_line_spacing"></a>**`Get_Font_Line_Spacing`**: The gap between lines that Set_Font_Line_Spacing sets: the current font's line advance less its height.  
+  `int far Get_Font_Line_Spacing(void)`  
   WIZARDS.EXE 0xD866, MAGIC.EXE 0xCD42, ITEMMAKE.EXE 0x12B90  
   Calls [`Far_Peek_Byte`](#far_peek_byte), [`Far_Peek_Word`](#far_peek_word).  
   Called by [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202).
@@ -1274,53 +1274,53 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Trim_String(char *str)`  
   WIZARDS.EXE 0xD89A, MAGIC.EXE 0xCD76, ITEMMAKE.EXE 0x12BC4  
   Called by [`FUN_3C94E`](#fun_3c94e), [`FUN_5BCC9`](#fun_5bcc9), [`FUN_M31F20`](#fun_m31f20).
-- <a id="fun_0d8f9"></a>**`FUN_0D8F9`**: Draws text at (x, y) into the bitmap at segment colour, not justified (FUN_0D915).  
-  `void far FUN_0D8F9(int x, int y, char *text, int colour)`  
+- <a id="draw_string_to_bitmap"></a>**`Draw_String_To_Bitmap`**: Draw_String into a bitmap: draws text (near, DS) at (x, y) in the current font with its style, not justified (Draw_Styled_String_To_Bitmap), into the bitmap at segment bitmap_seg.  
+  `void far Draw_String_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD8F9, MAGIC.EXE 0xCDD5, ITEMMAKE.EXE 0x12C23  
-  Calls [`FUN_0D915`](#fun_0d915).  
-  Called by [`FUN_0DCCC`](#fun_0dccc), [`FUN_0DD03`](#fun_0dd03), [`FUN_0DD64`](#fun_0dd64), [`FUN_0EF89`](#fun_0ef89), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276), [`FUN_M499B0`](#fun_m499b0).
-- <a id="fun_0d915"></a>**`FUN_0D915`**: Draw_Styled_String into a bitmap: draws the style's copies of text in colour text_shadow_color and then the text at (x, y), justified to width unless 0, with FUN_0DB23 into the bitmap at segment colour.  
-  `void far FUN_0D915(int x, int y, char *text, int width, int colour)`  
+  Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
+  Called by [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_617FC`](#fun_617fc), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_B6276`](#fun_b6276), [`FUN_M499B0`](#fun_m499b0).
+- <a id="draw_styled_string_to_bitmap"></a>**`Draw_Styled_String_To_Bitmap`**: Draw_Styled_String into the bitmap at segment bitmap_seg: draws the style's copies of text in text_shadow_color and then the text at (x, y), justified to width unless 0, with Draw_Unstyled_String_To_Bitmap.  
+  `void far Draw_Styled_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xD915, MAGIC.EXE 0xCDF1, ITEMMAKE.EXE 0x12C3F  
-  Calls [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`FUN_0DB23`](#fun_0db23), [`Select_Color_Block`](#select_color_block).  
-  Called by [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DD40`](#fun_0dd40).
-- <a id="fun_0db23"></a>**`FUN_0DB23`**: Draw_Unstyled_String into a bitmap: draws each character with Draw_Char_To_Bitmap(x, y, c, colour), colour being the bitmap's segment.  
-  `int far FUN_0DB23(int x, int y, char *text, int flag, int width, int colour)`  
+  Calls [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
+  Called by [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap).
+- <a id="draw_unstyled_string_to_bitmap"></a>**`Draw_Unstyled_String_To_Bitmap`**: Draw_Unstyled_String into the bitmap at segment bitmap_seg, a character at a time with Draw_Char_To_Bitmap.  
+  `int far Draw_Unstyled_String_To_Bitmap(int x, int y, char *text, int use_color_codes, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDB23, MAGIC.EXE 0xCFFF, ITEMMAKE.EXE 0x12E4D  
   Calls [`Draw_Char_To_Bitmap`](#draw_char_to_bitmap), [`Far_Peek_Word`](#far_peek_word), [`Get_String_Width`](#get_string_width), [`Select_Color_Block_0`](#select_color_block_0), [`Toggle_Color_Block_1`](#toggle_color_block_1), [`Toggle_Color_Block_2`](#toggle_color_block_2).  
-  Called by [`FUN_0D915`](#fun_0d915).
-- <a id="fun_0dccc"></a>**`FUN_0DCCC`**: The right-aligned FUN_0D8F9: draws text into the bitmap colour so that it ends at x.  
-  `int far FUN_0DCCC(int x, int y, char *text, int colour)`  
+  Called by [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).
+- <a id="draw_string_right_to_bitmap"></a>**`Draw_String_Right_To_Bitmap`**: Draw_String_Right into a bitmap: draws text into the bitmap at segment bitmap_seg so that its last pixel column is x (Draw_String_To_Bitmap).  
+  `int far Draw_String_Right_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDCCC, MAGIC.EXE 0xD1A8, ITEMMAKE.EXE 0x12FF6  
-  Calls [`FUN_0D8F9`](#fun_0d8f9), [`Get_String_Width`](#get_string_width).  
-  Called by [`FUN_0DD92`](#fun_0dd92), [`FUN_0EF89`](#fun_0ef89), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00).
-- <a id="fun_0dd03"></a>**`FUN_0DD03`**: The centred FUN_0D8F9: draws text into the bitmap colour centred on x.  
-  `int far FUN_0DD03(int x, int y, char *text, int colour)`  
+  Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
+  Called by [`Draw_Far_String_Right_To_Bitmap`](#draw_far_string_right_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_917E0`](#fun_917e0), [`FUN_91CB6`](#fun_91cb6), [`FUN_93B00`](#fun_93b00).
+- <a id="draw_string_centered_to_bitmap"></a>**`Draw_String_Centered_To_Bitmap`**: Draw_String_Centered into a bitmap: draws text into the bitmap at segment bitmap_seg centred on x (Draw_String_To_Bitmap).  
+  `int far Draw_String_Centered_To_Bitmap(int x, int y, char *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD03, MAGIC.EXE 0xD1DF, ITEMMAKE.EXE 0x1302D  
-  Calls [`FUN_0D8F9`](#fun_0d8f9), [`Get_String_Width`](#get_string_width).  
-  Called by [`FUN_0DDC0`](#fun_0ddc0), [`FUN_0EF89`](#fun_0ef89), [`FUN_92548`](#fun_92548), [`FUN_94AA1`](#fun_94aa1).
-- <a id="fun_0dd40"></a>**`FUN_0DD40`**: Draws text into the bitmap colour justified to width pixels (FUN_0D915), a negative width taken as 0.  
-  `void far FUN_0DD40(int x, int y, char *text, int width, int colour)`  
+  Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width).  
+  Called by [`Draw_Far_Str_Centered_To_Bitmap`](#draw_far_str_centered_to_bitmap), [`FUN_0EF89`](#fun_0ef89), [`FUN_92548`](#fun_92548), [`FUN_94AA1`](#fun_94aa1).
+- <a id="draw_justified_string_to_bitmap"></a>**`Draw_Justified_String_To_Bitmap`**: Draw_Justified_String into a bitmap: draws text into the bitmap at segment bitmap_seg justified to width pixels (Draw_Styled_String_To_Bitmap), a negative width taken as 0.  
+  `void far Draw_Justified_String_To_Bitmap(int x, int y, char *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD40, MAGIC.EXE 0xD21C, ITEMMAKE.EXE 0x1306A  
-  Calls [`FUN_0D915`](#fun_0d915).  
-  Called by [`FUN_0DDEE`](#fun_0ddee), [`FUN_0EF89`](#fun_0ef89).
-- <a id="fun_0dd64"></a>**`FUN_0DD64`**: Draw_Far_String into a bitmap: copies the far string unit into near_buffer and draws it at (x, y) into the bitmap colour (FUN_0D8F9).  
-  `void far FUN_0DD64(int x, int y, void far *unit, int colour)`  
+  Calls [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap).  
+  Called by [`Draw_Far_Str_Justified_To_Bitmap`](#draw_far_str_justified_to_bitmap), [`FUN_0EF89`](#fun_0ef89).
+- <a id="draw_far_string_to_bitmap"></a>**`Draw_Far_String_To_Bitmap`**: Draw_Far_String into a bitmap: copies the far string text into near_buffer and draws it at (x, y) into the bitmap at segment bitmap_seg (Draw_String_To_Bitmap).  
+  `void far Draw_Far_String_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD64, MAGIC.EXE 0xD240, ITEMMAKE.EXE 0x1308E  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_0D8F9`](#fun_0d8f9).  
+  Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy).  
   Called by [`FUN_617FC`](#fun_617fc).
-- <a id="fun_0dd92"></a>**`FUN_0DD92`**: The right-aligned FUN_0DD64: draws the far string into the bitmap colour ending at x (FUN_0DCCC).  
-  `void far FUN_0DD92(int x, int y, void far *unit, int colour)`  
+- <a id="draw_far_string_right_to_bitmap"></a>**`Draw_Far_String_Right_To_Bitmap`**: The right-aligned Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg ending at x (Draw_String_Right_To_Bitmap).  
+  `void far Draw_Far_String_Right_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDD92, MAGIC.EXE 0xD26E, ITEMMAKE.EXE 0x130BC  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_0DCCC`](#fun_0dccc).
-- <a id="fun_0ddc0"></a>**`FUN_0DDC0`**: The centred FUN_0DD64: draws the far string into the bitmap colour centred on x (FUN_0DD03).  
-  `void far FUN_0DDC0(int x, int y, void far *unit, int colour)`  
+  Calls [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Far_String_Copy`](#far_string_copy).
+- <a id="draw_far_str_centered_to_bitmap"></a>**`Draw_Far_Str_Centered_To_Bitmap`**: The centred Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg centred on x (Draw_String_Centered_To_Bitmap).  
+  `void far Draw_Far_Str_Centered_To_Bitmap(int x, int y, void far *text, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDDC0, MAGIC.EXE 0xD29C, ITEMMAKE.EXE 0x130EA  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_0DD03`](#fun_0dd03).
-- <a id="fun_0ddee"></a>**`FUN_0DDEE`**: The justified FUN_0DD64: draws the far string into the bitmap colour justified to width pixels (FUN_0DD40).  
-  `void far FUN_0DDEE(int x, int y, struct Spell_Data far *unit, int width, int colour)`  
+  Calls [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Far_String_Copy`](#far_string_copy).
+- <a id="draw_far_str_justified_to_bitmap"></a>**`Draw_Far_Str_Justified_To_Bitmap`**: The justified Draw_Far_String_To_Bitmap: draws the far string text into the bitmap at segment bitmap_seg justified to width pixels (Draw_Justified_String_To_Bitmap).  
+  `void far Draw_Far_Str_Justified_To_Bitmap(int x, int y, void far *text, int width, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xDDEE, MAGIC.EXE 0xD2CA, ITEMMAKE.EXE 0x13118  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_0DD40`](#fun_0dd40).
+  Calls [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Far_String_Copy`](#far_string_copy).
 
 ## S0DE20.ASM
 
@@ -1338,7 +1338,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
   Calls [`VGA_Write_Glyph`](#vga_write_glyph).  
-  Called by [`Draw_Unstyled_String`](#draw_unstyled_string), [`FUN_0D6D3`](#fun_0d6d3).
+  Called by [`Draw_Clipped_Char`](#draw_clipped_char), [`Draw_Unstyled_String`](#draw_unstyled_string).
 - <a id="draw_char_transparent"></a>**`Draw_Char_Transparent`**: Draw_Char with a transparent background: draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), through VGA_Write_Glyph_Transparent, which leaves the pixels of the glyph's colour index 0 as they are.  
   `int far Draw_Char_Transparent(int x, int y, int c)`  
   WIZARDS.EXE 0xE042, MAGIC.EXE 0xD51E, ITEMMAKE.EXE 0x1336C  
@@ -1347,7 +1347,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="draw_char_to_bitmap"></a>**`Draw_Char_To_Bitmap`**: Draws character c of the current font into a bitmap in memory, not on the screen, its top left at (x, y).  
   `int far Draw_Char_To_Bitmap(int x, int y, int c, unsigned bitmap_seg)`  
   WIZARDS.EXE 0xE0B6, MAGIC.EXE 0xD592, ITEMMAKE.EXE 0x133E0  
-  Called by [`FUN_0DB23`](#fun_0db23).
+  Called by [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap).
 - <a id="vga_write_glyph"></a>**`VGA_Write_Glyph`**: Writes a glyph to video memory in unchained mode, opaque: the pixels of colour index 0 are drawn in current colour 0 like the others.  
   `VGA_Write_Glyph (far, called from Draw_Char with its inputs in registers)`  
   WIZARDS.EXE 0xE165, MAGIC.EXE 0xD641, ITEMMAKE.EXE 0x1348F  
@@ -1359,12 +1359,12 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="get_string_width"></a>**`Get_String_Width`**: Returns in AX the width in pixels of text in the current font: the widths of its characters 20h-7Dh plus the font's gap between each two.  
   `int far Get_String_Width(char *text)`  
   WIZARDS.EXE 0xE26A, MAGIC.EXE 0xD746, ITEMMAKE.EXE 0x13594  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Unstyled_String`](#draw_unstyled_string), [`FUN_0D0F5`](#fun_0d0f5), [`FUN_0D2B8`](#fun_0d2b8), [`FUN_0D5BA`](#fun_0d5ba), [`FUN_0DB23`](#fun_0db23), [`FUN_0DCCC`](#fun_0dccc), [`FUN_0DD03`](#fun_0dd03) and 12 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right`](#draw_string_right), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_Unstyled_String`](#draw_unstyled_string), [`Draw_Unstyled_String_To_Bitmap`](#draw_unstyled_string_to_bitmap), [`FUN_0D0F5`](#fun_0d0f5), [`FUN_0D2B8`](#fun_0d2b8) and 12 more.
 - <a id="draw_clipped_glyph"></a>**`Draw_Clipped_Glyph`**: Draws part of a glyph of the current font on the page that draw_page_seg points at, for a character that the clip window cuts: of glyph [bp+0Ah] (the character less 20h), columns [bp+0Ch] to [bp+0Ch] + [bp+0Eh] - 1 and rows [bp+10h] to [bp+12h] - 1, with the first of them at (x [bp+6], y [bp+8]).  
   `void far Draw_Clipped_Glyph(int x, int y, int glyph, int skip_cols, int cols, int first_row, int end_row)`  
   WIZARDS.EXE 0xE2BF, MAGIC.EXE 0xD79B, ITEMMAKE.EXE 0x135E9  
   Calls [`VGA_Write_Clipped_Glyph`](#vga_write_clipped_glyph).  
-  Called by [`FUN_0D6D3`](#fun_0d6d3).
+  Called by [`Draw_Clipped_Char`](#draw_clipped_char).
 - <a id="vga_write_clipped_glyph"></a>**`VGA_Write_Clipped_Glyph`**: Writes part of a glyph to video memory in unchained mode: its next DX columns, and of each only rows AX to CX - 1.  
   `VGA_Write_Clipped_Glyph (far, called from Draw_Clipped_Glyph with its inputs in registers)`  
   WIZARDS.EXE 0xE313, MAGIC.EXE 0xD7EF, ITEMMAKE.EXE 0x1363D  
@@ -1377,10 +1377,10 @@ The screen routines address video memory a row at a time: row y of the page that
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_4D509`](#fun_4d509), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_512D5`](#fun_512d5), [`FUN_52AB9`](#fun_52ab9), [`FUN_63138`](#fun_63138), [`FUN_6395A`](#fun_6395a), [`FUN_63A7D`](#fun_63a7d), [`FUN_6462E`](#fun_6462e), [`FUN_6823F`](#fun_6823f), [`FUN_6F78B`](#fun_6f78b) and 17 more.
-- <a id="fun_0e565"></a>**`FUN_0E565`**: Like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400), right-aligned (1, Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).  
+- <a id="fun_0e565"></a>**`FUN_0E565`**: Like FUN_0E3D1, draws each laid-out line left-aligned (0, Draw_Clipped_String), right-aligned (1, Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).  
   `void far FUN_0E565(int x, int y, int w, char *s, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
-  Calls [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`FUN_0D400`](#fun_0d400), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).
+  Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).
 - <a id="add_marked_text_areas"></a>**`Add_Marked_Text_Areas`**: Lays text out as FUN_0E3D1 would draw it and adds a click area (Add_Set_Value_Area) over each span between a pair of 0x04 marks: picking the nth stores n in the int at address `variable`.  
   `void far Add_Marked_Text_Areas(int x, int y, int width, char *text, int align, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0xE665, MAGIC.EXE 0xDB41, ITEMMAKE.EXE 0x1398F  
@@ -1425,10 +1425,10 @@ The screen routines address video memory a row at a time: row y of the page that
   `int far Get_Font_Max_Char_Width(void)`  
   WIZARDS.EXE 0xEF3E, MAGIC.EXE 0xE41A, ITEMMAKE.EXE 0x14268  
   Calls [`Far_Peek_Byte`](#far_peek_byte).
-- <a id="fun_0ef89"></a>**`FUN_0EF89`**: Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, FUN_0D8F9), right- aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).  
+- <a id="fun_0ef89"></a>**`FUN_0EF89`**: Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, Draw_String_To_Bitmap), right- aligned (1, Draw_String_Right_To_Bitmap), centred (2, Draw_String_Centered_To_Bitmap) or justified (3, Draw_Justified_String_To_Bitmap).  
   `void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)`  
   WIZARDS.EXE 0xEF89, MAGIC.EXE 0xE465, ITEMMAKE.EXE 0x142B3  
-  Calls [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DCCC`](#fun_0dccc), [`FUN_0DD03`](#fun_0dd03), [`FUN_0DD40`](#fun_0dd40), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
+  Calls [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1).
 - <a id="fun_0f129"></a>**`FUN_0F129`**: Sets line_tables_allocated and allocates the four line tables text_line_lefts/text_line_rights/text_line_tops/text_line_starts, each Segment_To_Far_Pointer of a block of 8 from FUN_07B8F.  
   `void far FUN_0F129(void)`  
@@ -2778,11 +2778,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1ea13"></a>**`FUN_1EA13`**: Runs a scrolling list of vis type 10 entries (records of stride bytes at list, flags enabling them) with up/down arrow buttons, scrolling by page or line until a pick or Esc; stores the selection at *sel and returns the picked row (or -1 after restoring *sel).  
   `int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel, int *flags,`  
   WIZARDS.EXE 0x1EA13, MAGIC.EXE 0x1CF55, ITEMMAKE.EXE 0x23469; also in `I1DB90.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_0D866`](#fun_0d866), [`FUN_1D367`](#fun_1d367), [`FUN_1DC0C`](#fun_1dc0c), [`FUN_1FC38`](#fun_1fc38), [`FUN_225C1`](#fun_225c1), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1) and 10 more.
+  Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_1D367`](#fun_1d367), [`FUN_1DC0C`](#fun_1dc0c), [`FUN_1FC38`](#fun_1fc38), [`FUN_225C1`](#fun_225c1), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1), [`Get_Font_Color_Set_2`](#get_font_color_set_2) and 10 more.
 - <a id="fun_1f4b7"></a>**`FUN_1F4B7`**: Draws every entry of a list (records of `stride` bytes) as controls under a title control, waits for a click on an enabled entry and returns its index (-1 if cancelled).  
   `int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *sel, int *flags,`  
   WIZARDS.EXE 0x1F4B7, MAGIC.EXE 0x1D9F9, ITEMMAKE.EXE 0x23F0D; also in `I1DB90.C`  
-  Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_0D866`](#fun_0d866), [`FUN_1D367`](#fun_1d367), [`FUN_1FC38`](#fun_1fc38), [`FUN_225C1`](#fun_225c1), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_2`](#get_font_color_set_2), [`Get_Font_Height`](#get_font_height) and 8 more.  
+  Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_1D367`](#fun_1d367), [`FUN_1FC38`](#fun_1fc38), [`FUN_225C1`](#fun_225c1), [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_2`](#get_font_color_set_2), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing) and 8 more.  
   Called by [`FUN_63B23`](#fun_63b23), [`FUN_63CC5`](#fun_63cc5), [`FUN_64104`](#fun_64104), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67051`](#fun_67051), [`FUN_67DB6`](#fun_67db6).
 - <a id="disable_list_hover_select"></a>**`Disable_List_Hover_Select`**: Clears list_hover_selects for the next list.  
   `void far Disable_List_Hover_Select(void)`  
@@ -2827,12 +2827,12 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1fcff"></a>**`FUN_1FCFF`**: Redraws every entry of control_table by its type (the focused one via FUN_21202), clamping slider values, blinking the text-entry cursor, outlining entries when show_control_outlines is set and the cur_help_regions rectangles when show_help_outlines is set, then restores the clip window.  
   `void far FUN_1FCFF(void)`  
   WIZARDS.EXE 0x1FCFF, MAGIC.EXE 0x1E241, ITEMMAKE.EXE 0x24755; also in `I1DB90.C`  
-  Calls [`Draw_Clipped_Line`](#draw_clipped_line), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_0D866`](#fun_0d866), [`FUN_13913`](#fun_13913), [`FUN_13D2C`](#fun_13d2c), [`FUN_13D92`](#fun_13d92), [`FUN_21202`](#fun_21202), [`Get_Font_Height`](#get_font_height), [`Reset_Window`](#reset_window) and 8 more.  
+  Calls [`Draw_Clipped_Line`](#draw_clipped_line), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_13913`](#fun_13913), [`FUN_13D2C`](#fun_13d2c), [`FUN_13D92`](#fun_13d92), [`FUN_21202`](#fun_21202), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Reset_Window`](#reset_window) and 8 more.  
   Called by [`FUN_225C1`](#fun_225c1), [`FUN_8C445`](#fun_8c445), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_I0765C`](#fun_i0765c).
 - <a id="fun_21202"></a>**`FUN_21202`**: (no description yet)  
   `void far FUN_21202(int n, int state)`  
   WIZARDS.EXE 0x21202, MAGIC.EXE 0x1F744, ITEMMAKE.EXE 0x25C58; also in `I1DB90.C`  
-  Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_0D866`](#fun_0d866), [`FUN_13913`](#fun_13913), [`FUN_13D2C`](#fun_13d2c), [`FUN_13D92`](#fun_13d92), [`FUN_1C3FF`](#fun_1c3ff), [`Get_Font_Height`](#get_font_height), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Select_Color_Block_0`](#select_color_block_0) and 2 more.  
+  Calls [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_13913`](#fun_13913), [`FUN_13D2C`](#fun_13d2c), [`FUN_13D92`](#fun_13d92), [`FUN_1C3FF`](#fun_1c3ff), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Select_Color_Block_0`](#select_color_block_0) and 2 more.  
   Called by [`FUN_1906C`](#fun_1906c), [`FUN_1FCFF`](#fun_1fcff), [`FUN_222C8`](#fun_222c8).
 - <a id="fun_222c8"></a>**`FUN_222C8`**: (no description yet)  
   `void far FUN_222C8(int n, int x, int y)`  
@@ -5131,7 +5131,7 @@ FUN_616D0 displays the selected record's panel until the escape key is pressed. 
 - <a id="fun_617fc"></a>**`FUN_617FC`**: (no description yet)  
   `void far FUN_617FC(int p1, int p2, int p3)`  
   WIZARDS.EXE 0x617FC  
-  Calls [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DD64`](#fun_0dd64), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_61AD4`](#fun_61ad4), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Far_String_To_Bitmap`](#draw_far_string_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_61AD4`](#fun_61ad4), [`Get_String_Width`](#get_string_width), [`List_Item_Popup_Powers`](#list_item_popup_powers), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_A1C40`](#fun_a1c40).
 - <a id="fun_619c5"></a>**`FUN_619C5`**: (no description yet)  
   `void far FUN_619C5(void)`  
@@ -6897,12 +6897,12 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_917e0"></a>**`FUN_917E0`**: Draws up to six rows of rec.f_10 units (rec.f_1C of them): a bar of value/casting_limit segments, the unit's name and its value; blanks the unused rows.  
   `void far FUN_917E0(struct Spell_Book_Page rec, int color)`  
   WIZARDS.EXE 0x917E0  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Far_String_Copy`](#far_string_copy), [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DCCC`](#fun_0dccc), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_15896`](#fun_15896), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_15896`](#fun_15896), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`FUN_921A7`](#fun_921a7), [`FUN_92548`](#fun_92548).
 - <a id="fun_91cb6"></a>**`FUN_91CB6`**: Like FUN_917E0 for column p: a bar of f_1A (p < 19) or Calculate_Spell_Cost value against casting_limit (p <= 19) or a Combat_Cost_Multiplier/wizard_records[0].f_25C limit (p > 19), none for some unit kinds.  
   `void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)`  
   WIZARDS.EXE 0x91CB6  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Far_String_Copy`](#far_string_copy), [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DCCC`](#fun_0dccc), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_15896`](#fun_15896), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_13BBB`](#fun_13bbb), [`FUN_15438`](#fun_15438), [`FUN_15896`](#fun_15896), [`Get_String_Width`](#get_string_width), [`Set_Font_Colors`](#set_font_colors).  
   Called by [`FUN_923B5`](#fun_923b5), [`FUN_92548`](#fun_92548).
 - <a id="fun_921a7"></a>**`FUN_921A7`**: Draws at (x, y) the spell_book_picture picture, realm_bar_segment_pictures[11]/[10] if more records lie before or after cur_spell_book_page, then records spell_book_pages[cur_spell_book_page] and [cur_spell_book_page + 1] with FUN_917E0.  
   `void far FUN_921A7(int px, int y)`  
@@ -6917,7 +6917,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_92548"></a>**`FUN_92548`**: Animates in four frames the spell_book_pages record pages turning forward (dir 1) or back, drawing records with FUN_917E0 (mode 0) or FUN_91CB6 for column p and a page edge.  
   `void far FUN_92548(int dir, int mode, int p)`  
   WIZARDS.EXE 0x92548  
-  Calls [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String_Centered`](#draw_string_centered), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_0DD03`](#fun_0dd03), [`FUN_13176`](#fun_13176), [`FUN_131FA`](#fun_131fa), [`FUN_13913`](#fun_13913), [`FUN_13BBB`](#fun_13bbb), [`FUN_152D2`](#fun_152d2), [`FUN_1530B`](#fun_1530b) and 16 more.  
+  Calls [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`FUN_06DC3`](#fun_06dc3), [`FUN_07E1C`](#fun_07e1c), [`FUN_13176`](#fun_13176), [`FUN_131FA`](#fun_131fa), [`FUN_13913`](#fun_13913), [`FUN_13BBB`](#fun_13bbb), [`FUN_152D2`](#fun_152d2), [`FUN_1530B`](#fun_1530b) and 16 more.  
   Called by [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
@@ -6959,7 +6959,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_93b00"></a>**`FUN_93B00`**: Announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of  
   `int far FUN_93B00(int spell, int mode)`  
   WIZARDS.EXE 0x93B00  
-  Calls [`Add_Click_Area`](#add_click_area), [`Blank_Screen`](#blank_screen), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_06DC3`](#fun_06dc3), [`FUN_06E38`](#fun_06e38) and 37 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Blank_Screen`](#blank_screen), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range) and 37 more.  
   Called by [`FUN_BE765`](#fun_be765).
 - <a id="fun_94275"></a>**`FUN_94275`**: Draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.  
   `void far FUN_94275(void)`  
@@ -6979,7 +6979,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_94aa1"></a>**`FUN_94AA1`**: Draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < research_spell_book_page) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.  
   `void far FUN_94AA1(int n, int color, int mode)`  
   WIZARDS.EXE 0x94AA1  
-  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Far_String_Copy`](#far_string_copy), [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0DD03`](#fun_0dd03), [`FUN_0EF89`](#fun_0ef89), [`FUN_13176`](#fun_13176), [`Set_Font_Char_Spacing`](#set_font_char_spacing), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
+  Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_0EF89`](#fun_0ef89), [`FUN_13176`](#fun_13176), [`Set_Font_Char_Spacing`](#set_font_char_spacing), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing).  
   Called by [`FUN_932C0`](#fun_932c0), [`FUN_93854`](#fun_93854), [`FUN_94275`](#fun_94275).
 - <a id="fun_95103"></a>**`FUN_95103`**: Asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.  
   `int far FUN_95103(void)`  
@@ -7440,12 +7440,12 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
   `int far FUN_A0A45(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
-  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0722B`](#fun_0722b), [`FUN_0D400`](#fun_0d400), [`FUN_11964`](#fun_11964), [`FUN_13913`](#fun_13913) and 20 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0722B`](#fun_0722b), [`FUN_11964`](#fun_11964), [`FUN_13913`](#fun_13913) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
 - <a id="fun_a1129"></a>**`FUN_A1129`**: Draws the month's event report at report_text_top + report_scroll_y, section by section (random events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.  
   `void far FUN_A1129(int show_empty)`  
   WIZARDS.EXE 0xA1129  
-  Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`FUN_0D400`](#fun_0d400), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
+  Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
   Called by [`FUN_A0A45`](#fun_a0a45).
 
 ## SA1BD0.C
@@ -8128,7 +8128,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b6276"></a>**`FUN_B6276`**: Multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the entry at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark from row to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36 frames.  
   `void far FUN_B6276(int pos, int player, int other, int row)`  
   WIZARDS.EXE 0xB6276  
-  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Cost_Against_Dispel`](#cost_against_dispel), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0D8F9`](#fun_0d8f9), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_13176`](#fun_13176), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_152D2`](#fun_152d2), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1FC38`](#fun_1fc38) and 7 more.  
+  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Cost_Against_Dispel`](#cost_against_dispel), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_13176`](#fun_13176), [`FUN_13913`](#fun_13913), [`FUN_13A01`](#fun_13a01), [`FUN_152D2`](#fun_152d2), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1FC38`](#fun_1fc38) and 7 more.  
   Called by [`FUN_B5DC0`](#fun_b5dc0).
 - <a id="fun_b6576"></a>**`FUN_B6576`**: Like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's f_482 mark; then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets g_CA52.  
   `void far FUN_B6576(int pos, int player, int other, int row)`  
@@ -10915,7 +10915,7 @@ FUN_M499B0 draws one frame of the scrolling credits, fading the lines in and out
 - <a id="fun_m499b0"></a>**`FUN_M499B0`**: (no description yet)  
   `int far FUN_M499B0(void)`  
   MAGIC.EXE 0x499B0  
-  Calls [`FUN_0D8F9`](#fun_0d8f9), [`FUN_13176`](#fun_13176), [`FUN_1530B`](#fun_1530b), [`Get_String_Width`](#get_string_width), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Window`](#set_window).  
+  Calls [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`FUN_13176`](#fun_13176), [`FUN_1530B`](#fun_1530b), [`Get_String_Width`](#get_string_width), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Window`](#set_window).  
   Called by [`FUN_M064BA`](#fun_m064ba).
 - <a id="fun_m49b83"></a>**`FUN_M49B83`**: (no description yet)  
   `void far FUN_M49B83(void)`  

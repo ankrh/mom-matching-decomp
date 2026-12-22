@@ -48,7 +48,7 @@ void far FUN_0E3D1(int x, int y, int w, char *s, int align)
     num_wrap_boxes = 0;
 }
 /*
- * Like FUN_0E3D1, draws each laid-out line left-aligned (0, FUN_0D400), right-aligned (1,
+ * Like FUN_0E3D1, draws each laid-out line left-aligned (0, Draw_Clipped_String), right-aligned (1,
  * Draw_Clipped_String_Right) or centred (2, Draw_Clipped_String_Centered).
  */
 void far FUN_0E565(int x, int y, int w, char *s, int align)
@@ -59,7 +59,7 @@ void far FUN_0E565(int x, int y, int w, char *s, int align)
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0D400(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
+            Draw_Clipped_String(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i]);
             break;
         case 1:
             /* the target pushes w as a fourth argument to Draw_Clipped_String_Right and Draw_Clipped_String_Centered, whose
@@ -462,8 +462,8 @@ int far Get_Font_Max_Char_Width(void)
 }
 
 /*
- * Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, FUN_0D8F9), right-
- * aligned (1, FUN_0DCCC), centred (2, FUN_0DD03) or justified (3, FUN_0DD40).
+ * Like FUN_0E3D1 with a colour argument, draws each line left-aligned (0, Draw_String_To_Bitmap), right-
+ * aligned (1, Draw_String_Right_To_Bitmap), centred (2, Draw_String_Centered_To_Bitmap) or justified (3, Draw_Justified_String_To_Bitmap).
  */
 void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
 {
@@ -473,21 +473,21 @@ void far FUN_0EF89(int x, int y, int w, char *s, int align, int color)
     for (i = 0; i < num_text_lines; i++) {
         switch (align) {
         case 0:
-            FUN_0D8F9(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
+            Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
             break;
         case 1:
-            /* the target pushes w and color as fourth and fifth arguments to FUN_0DCCC and
-               FUN_0DD03, whose prototypes (used by other files) take four */
-            ((void (far *)(int, int, char *, int, int))FUN_0DCCC)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w, color);
+            /* the target pushes w and color as fourth and fifth arguments to Draw_String_Right_To_Bitmap and
+               Draw_String_Centered_To_Bitmap, whose prototypes (used by other files) take four */
+            ((void (far *)(int, int, char *, int, int))Draw_String_Right_To_Bitmap)(text_line_rights[i], text_line_tops[i], s + text_line_starts[i], w, color);
             break;
         case 2:
-            ((void (far *)(int, int, char *, int, int))FUN_0DD03)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w, color);
+            ((void (far *)(int, int, char *, int, int))Draw_String_Centered_To_Bitmap)((text_line_lefts[i] + text_line_rights[i]) / 2, text_line_tops[i], s + text_line_starts[i], w, color);
             break;
         case 3:
             if (num_text_lines - 1 != i) {
-                FUN_0DD40(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], color);
+                Draw_Justified_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], text_line_rights[i] - text_line_lefts[i], color);
             } else {
-                FUN_0D8F9(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
+                Draw_String_To_Bitmap(text_line_lefts[i], text_line_tops[i], s + text_line_starts[i], color);
             }
             break;
         }

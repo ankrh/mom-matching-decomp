@@ -388,11 +388,11 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                     if (spell_data[abs(unit)].type == 11) {
                         w = Get_String_Width("Special");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        FUN_0D8F9(9, i * 22 + 7, "Special", color);
+                        Draw_String_To_Bitmap(9, i * 22 + 7, "Special", color);
                     } else {
                         w = Get_String_Width("Instant");
                         FUN_15896(9, i * 22 + 7, w + 12, i * 22 + 12, color);
-                        FUN_0D8F9(9, i * 22 + 7, "Instant", color);
+                        Draw_String_To_Bitmap(9, i * 22 + 7, "Instant", color);
                     }
                 }
                 FUN_15896(0, i * 22 + 7, 8, i * 22 + 12, color);
@@ -425,7 +425,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
-            FUN_0D8F9(0, i * 22, name, color);
+            Draw_String_To_Bitmap(0, i * 22, name, color);
             val = abs(unit) == wizard_records[0].casting_spell ? wizard_records[0].casting_cost_left : Calculate_Spell_Cost(0, abs(unit), 0);
             if (val < 0)
                 val = 0;
@@ -436,7 +436,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
             strcat(num, " MP");
             w = Get_String_Width(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
-            FUN_0DCCC(0x79, i * 22, num, color);
+            Draw_String_Right_To_Bitmap(0x79, i * 22, num, color);
         } else {
             FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
         }
@@ -527,7 +527,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
             Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = Get_String_Width(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
-            FUN_0D8F9(0, i * 22, name, color);
+            Draw_String_To_Bitmap(0, i * 22, name, color);
             if (val == 0) {
                 strcpy(num, "?");
             } else if (val == 0x56CE) {
@@ -538,7 +538,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
             }
             w = Get_String_Width(num);
             FUN_15896(0x76 - w, i * 22, 0x79, i * 22 + 5, color);
-            FUN_0DCCC(0x78, i * 22, num, color);
+            Draw_String_Right_To_Bitmap(0x78, i * 22, num, color);
         } else {
             FUN_15896(0, i * 22, 0x79, i * 22 + 17, color);
         }
@@ -710,7 +710,7 @@ void far FUN_92548(int dir, int mode, int p)
         Set_Font_Colors(4, marks);
         if (abs(n - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
-            FUN_0DD03(0x3E, 0x1E, spell_book_pages[n].title, color2);
+            Draw_String_Centered_To_Bitmap(0x3E, 0x1E, spell_book_pages[n].title, color2);
         Scale_Bitmap(color2, pos[k], 100);
         if ((dir == 1 && k == 0) || (dir == 0 && k == 3)) {
             FUN_131FA(0, 0, 3, -4, color2);

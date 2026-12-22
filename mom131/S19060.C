@@ -2528,7 +2528,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     Clear_Controls();
     right = x + w;
     fh = Get_Font_Height();
-    lineh = fh + FUN_0D866();
+    lineh = fh + Get_Font_Line_Spacing();
     done = 0;
     i = 0;
     cnt = 0;
@@ -2797,7 +2797,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     Clear_Controls();
     right = x + w;
     fh = Get_Font_Height();
-    lineh = fh + FUN_0D866();
+    lineh = fh + Get_Font_Line_Spacing();
     done = 0;
     i = 0;
     cnt = 0;
@@ -3192,7 +3192,7 @@ void far FUN_1FCFF(void)
                 break;
             case 10:
                 Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
-                w = FUN_0D866() / 2;
+                w = Get_Font_Line_Spacing() / 2;
                 if (w == 0) {
                     w = 1;
                 }
@@ -3466,7 +3466,7 @@ void far FUN_21202(int n, int state)
         }
         i = n;
         Set_Font(control_table[i].font, control_table[i].color_set, list_color_set_2);
-        w = FUN_0D866() / 2;
+        w = Get_Font_Line_Spacing() / 2;
         if (w == 0) {
             w = 1;
         }

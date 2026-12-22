@@ -164,8 +164,8 @@ int far FUN_A0A45(int show_empty)
     Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); Copy_Shown_Page_To_Back_Page();
 }
 
-/* FUN_0D400 and Draw_Far_String_Clipped are void but leave the end x in AX, which this routine uses */
-#define DRAW_TEXT ((int (far *)(int, int, char *))FUN_0D400)
+/* Draw_Clipped_String and Draw_Far_String_Clipped are void but leave the end x in AX, which this routine uses */
+#define DRAW_TEXT ((int (far *)(int, int, char *))Draw_Clipped_String)
 #define DRAW_UNIT ((int (far *)(int, int, void far *))Draw_Far_String_Clipped)
 
 /*
@@ -253,19 +253,19 @@ void far FUN_A1129(int show_empty)
             x = DRAW_TEXT(0x46, report_text_top + report_scroll_y + y, unit_types[disbanded_units[i].unit_type].name);
             switch (disbanded_units[i].reason) {
             case 0:
-                FUN_0D400(x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
+                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - deserted: lack of food.");
                 break;
             case 1:
-                FUN_0D400(x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
+                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - deserted: lack of gold.");
                 break;
             case 2:
-                FUN_0D400(x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
+                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " - dispelled: lack of mana.");
                 break;
             case 3:
-                FUN_0D400(x, report_text_top + report_scroll_y + y, " deserted to make room for new units");
+                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " deserted to make room for new units");
                 break;
             case 4:
-                FUN_0D400(x, report_text_top + report_scroll_y + y, " drowned because unit carrying it was destroyed.");
+                Draw_Clipped_String(x, report_text_top + report_scroll_y + y, " drowned because unit carrying it was destroyed.");
                 break;
             }
             y += 7;
@@ -291,7 +291,7 @@ void far FUN_A1129(int show_empty)
                 Far_String_Copy(name, 0, &city_list[killed_units[i].city]);
                 strcat(message_buffer, name);
             }
-            FUN_0D400(0x46, report_text_top + report_scroll_y + y, message_buffer);
+            Draw_Clipped_String(0x46, report_text_top + report_scroll_y + y, message_buffer);
             y += 7;
         }
         y += 2;
