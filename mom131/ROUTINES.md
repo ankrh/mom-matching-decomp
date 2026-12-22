@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1672 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1683 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -148,7 +148,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
 - [`SD89F0.C`](#sd89f0c): 19 routines, 14 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
-- [`SDC440.C`](#sdc440c): 59 routines, 38 named
+- [`SDC440.C`](#sdc440c): 59 routines, 49 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 32 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Power_Distribution`](#ai_set_power_distribution), [`AI_Set_Tax_Rate_And_Farmers`](#ai_set_tax_rate_and_farmers), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Warp_Creature`](#apply_warp_creature), [`Break_Treaty`](#break_treaty), [`Build_Random_Item`](#build_random_item) and 173 more.
+  Called by [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city), [`AI_Pick_Summoning_Circle_City`](#ai_pick_summoning_circle_city), [`AI_Pick_Warp_Node_Target`](#ai_pick_warp_node_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -1634,7 +1634,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_62BF2`](#fun_62bf2), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
+  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_62BF2`](#fun_62bf2), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
@@ -7602,20 +7602,20 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA4EEE  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Chaos_Channels`](#apply_chaos_channels), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5052"></a>**`FUN_A5052`**: Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit 1.  
+- <a id="fun_a5052"></a>**`FUN_A5052`**: Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else AI_Pick_Warp_Node_Target), shows it if seen, sets f_2E bit 1.  
   `int far FUN_A5052(int p)`  
   WIZARDS.EXE 0xA5052  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E1AEB`](#fun_e1aeb), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_Warp_Node_Target`](#ai_pick_warp_node_target), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a52c7"></a>**`FUN_A52C7`**: Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.  
+- <a id="fun_a52c7"></a>**`FUN_A52C7`**: Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else AI_Pick_Square_Spell_Target); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.  
   `int far FUN_A52C7(int p)`  
   WIZARDS.EXE 0xA52C7  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5602"></a>**`FUN_A5602`**: Picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.  
+- <a id="fun_a5602"></a>**`FUN_A5602`**: Picks a stack for spell 0x13 (FUN_50200 for player 0, else AI_Pick_Square_Spell_Target), shows it if seen, and clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.  
   `int far FUN_A5602(int p)`  
   WIZARDS.EXE 0xA5602  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a57ce"></a>**`FUN_A57CE`**: Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.  
   `int far FUN_A57CE(int p)`  
@@ -7654,10 +7654,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA697D  
   Calls [`FUN_7DAF0`](#fun_7daf0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B79D0`](#fun_b79d0), [`List_City_Garrison`](#list_city_garrison), [`Load_Battle_Unit`](#load_battle_unit), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.  
+- <a id="fun_a6bd1"></a>**`FUN_A6BD1`**: Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list coordinates, else AI_Pick_Square_Spell_Target), runs FUN_A4AEA on each city_list unit there, and on success shows the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.  
   `int far FUN_A6BD1(int player)`  
   WIZARDS.EXE 0xA6BD1  
-  Calls [`Change_Relations`](#change_relations), [`FUN_50200`](#fun_50200), [`FUN_A44A0`](#fun_a44a0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Change_Relations`](#change_relations), [`FUN_50200`](#fun_50200), [`FUN_A44A0`](#fun_a44a0), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible) and 1 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_drain_power"></a>**`Apply_Drain_Power`**: Drain Power: the target wizard loses 10d20 mana, or all it has if that is less; returns the mana lost.  
   `int far Apply_Drain_Power(int target)`  
@@ -7674,40 +7674,40 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xA6F8F  
   Calls [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`Cost_Against_Dispel`](#cost_against_dispel), [`FUN_B5DC0`](#fun_b5dc0), [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a70b8"></a>**`FUN_A70B8`**: Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4* tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.  
+- <a id="fun_a70b8"></a>**`FUN_A70B8`**: Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its square_terrain terrain % 0x2FA is not 0xA8-0xAA, else AI_Pick_Square_Spell_Target); if ok, applies the FUN_C4* tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.  
   `int far FUN_A70B8(int player)`  
   WIZARDS.EXE 0xA70B8  
-  Calls [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29) and 23 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Change_Square_To_Forest`](#change_square_to_forest), [`Change_Square_To_Grasslands`](#change_square_to_grasslands), [`Change_Square_To_Hills`](#change_square_to_hills), [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03) and 23 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible, applies Change_Square_To_Volcano, bumps th  
+- <a id="fun_a7607"></a>**`FUN_A7607`**: Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs FUN_A4AEA on units on the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when visible, applies Change_Square_To  
   `int far FUN_A7607(int player)`  
   WIZARDS.EXE 0xA7607  
-  Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2) and 7 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Change_Square_To_Volcano`](#change_square_to_volcano), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Count_Volcanoes`](#count_volcanoes), [`Damage_City`](#damage_city), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636) and 7 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a7aa2"></a>**`FUN_A7AA2`**: Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.  
+- <a id="fun_a7aa2"></a>**`FUN_A7AA2`**: Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials low nibble is 1-6, else AI_Pick_Square_Spell_Target); if ok, shows the effect (player 0, or enemy_spells 1, wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2, else 2->5, 1->4, 3->6; returns ok.  
   `int far FUN_A7AA2(int player)`  
   WIZARDS.EXE 0xA7AA2  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8017"></a>**`FUN_A8017`**: Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12, animation wh  
+- <a id="fun_a8017"></a>**`FUN_A8017`**: Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at leas  
   `int far FUN_A8017(int player)`  
   WIZARDS.EXE 0xA8017  
-  Calls [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2), [`Get_Picture_Frame_Count`](#get_picture_frame_count) and 14 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_A4AEA`](#fun_a4aea), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_CF636`](#fun_cf636), [`Get_Picture_Frame_Count`](#get_picture_frame_count) and 14 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_a8518"></a>**`FUN_A8518`**: Spell 0x2F: picks a city (player 0 via FUN_50200(0), else AI_Pick_Unit_Spell_Target); if ok, shows the effect (player 0 or Square_Is_Visible visible) and moves the city's unit_list coordinates to the player's wizard_records f_2E/f_30/f_32, then calls Make_Room_In_Group; returns ok.  
   `int far FUN_A8518(int player)`  
   WIZARDS.EXE 0xA8518  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`Make_Room_In_Group`](#make_room_in_group), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.  
+- <a id="fun_a8690"></a>**`FUN_A8690`**: Spell 0x37: picks a tile (player 0 via FUN_50200(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.  
   `int far FUN_A8690(int player)`  
   WIZARDS.EXE 0xA8690  
-  Calls [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`FUN_E25A2`](#fun_e25a2), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 9 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Build_Remap_Table_Range`](#build_remap_table_range), [`Center_Map_View`](#center_map_view), [`Draw_EMM_Animation`](#draw_emm_animation), [`Enchant_Road_Square`](#enchant_road_square), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_B16CC`](#fun_b16cc), [`FUN_B1D29`](#fun_b1d29), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 9 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
+- <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
   WIZARDS.EXE 0xA889C  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_CF636`](#fun_cf636), [`FUN_CF89D`](#fun_cf89d), [`FUN_E37BE`](#fun_e37be), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space).  
+  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_CF636`](#fun_cf636), [`FUN_CF89D`](#fun_cf89d), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player, since Holy Arms now gives it to them all.  
   `void far Remove_Holy_Weapon_Enchantments(int player)`  
@@ -7828,10 +7828,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAC91B  
   Calls [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_44927`](#fun_44927), [`List_Square_Units`](#list_square_units), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`FUN_ACA3D`](#fun_aca3d).
-- <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless Check_Plane_Shift objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
+- <a id="fun_aca3d"></a>**`FUN_ACA3D`**: Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at the place FUN_50200 (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.  
   `int far FUN_ACA3D(register int a)`  
   WIZARDS.EXE 0xACA3D  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_AC91B`](#fun_ac91b) and 18 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200) and 18 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="great_wasting_corrupt_land"></a>**`Great_Wasting_Corrupt_Land`**: Great Wasting's effect each turn: Corruption on 4 to 6 random land squares (up to 50 tries each) not yet corrupted and not within 2 squares of one of the casting wizard's own cities.  
   `void far Great_Wasting_Corrupt_Land(int player)`  
@@ -7848,10 +7848,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAD395  
   Calls [`Change_Square_To_Volcano`](#change_square_to_volcano), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die), [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Is_Volcano`](#square_is_volcano), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
-- <a id="fun_ad52e"></a>**`FUN_AD52E`**: Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else FUN_E25A2), animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.  
+- <a id="fun_ad52e"></a>**`FUN_AD52E`**: Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else AI_Pick_Square_Spell_Target), animates it if shown (spell_animations == 1), then makes a unit_list record there with FUN_97B30.  
   `void far FUN_AD52E(int arg)`  
   WIZARDS.EXE 0xAD52E  
-  Calls [`FUN_50200`](#fun_50200), [`FUN_97B30`](#fun_97b30), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2), [`List_Square_Units`](#list_square_units), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space) and 3 more.  
+  Calls [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_50200`](#fun_50200), [`FUN_97B30`](#fun_97b30), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`List_Square_Units`](#list_square_units), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space) and 3 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="nightshade_dispel_city_spells"></a>**`Nightshade_Dispel_City_Spells`**: Nightshade's effect each turn: tries to dispel each city spell on the city cast by a wizard other than its owner, at strength 100 per Nightshade (counted in city_spells[0x5C - 0x43]).  
   `void far Nightshade_Dispel_City_Spells(register int city)`  
@@ -8068,7 +8068,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b29d4"></a>**`FUN_B29D4`**: Returns 1 if map square x,y,plane is a target for Disenchant Area: it holds a city, a warped node (f_2E bit 0) or a unit; else 0.  
   `int far FUN_B29D4(int p)`  
   WIZARDS.EXE 0xB29D4  
-  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Change_Relations`](#change_relations) and 68 more.  
+  Calls [`Add_New_Item`](#add_new_item), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Calc_Unit_Level`](#calc_unit_level) and 68 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
@@ -9471,12 +9471,12 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="ai_find_transmute_square"></a>**`AI_Find_Transmute_Square`**: Transmute's target: of the squares within 2 of the player's cities, takes one with Iron Ore, Coal or Silver Ore by the most valuable city, stores its x, y and plane and returns 1; else 0.  
   `int far AI_Find_Transmute_Square(int player, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFDED  
-  Called by [`FUN_DF758`](#fun_df758), [`FUN_E25A2`](#fun_e25a2).
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_DF758`](#fun_df758).
 - <a id="ai_find_change_terrain_square"></a>**`AI_Find_Change_Terrain_Square`**: Change Terrain's target: of the Desert and Swamp squares within 2 of owner's cities, takes one by the most valuable city, stores its x, y and plane and returns 1; else 0.  
   `int far AI_Find_Change_Terrain_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xDFF6C  
   Calls [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Swamp`](#square_is_swamp).  
-  Called by [`FUN_DF758`](#fun_df758), [`FUN_E25A2`](#fun_e25a2).
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`FUN_DF758`](#fun_df758).
 - <a id="ai_find_move_fortress_city"></a>**`AI_Find_Move_Fortress_City`**: Move Fortress's target: stores in *city the player's city whose own units are the strongest, if stronger than the fortress city's, and returns 1; returns 0 if there is none.  
   `int far AI_Find_Move_Fortress_City(int player, int *city)`  
   WIZARDS.EXE 0xE00BD  
@@ -9533,13 +9533,13 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)`  
   WIZARDS.EXE 0xE082C  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
-- <a id="fun_e08ad"></a>**`FUN_E08AD`**: Of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear, else one in 10 at random with a random kind 0-4; stores the last taken index in *out and its kind in *kind_out and returns 1, else 0.  
-  `int far FUN_E08AD(int owner, int *out, int *kind_out)`  
+- <a id="ai_pick_spell_ward_city"></a>**`AI_Pick_Spell_Ward_City`**: The computer wizard's Spell Ward target: owner's most valuable city that lacks the ward against the human player's (wizard 0's) first realm, else second, else one time in 10 a random ward.  
+  `int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)`  
   WIZARDS.EXE 0xE08AD  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_DF758`](#fun_df758), [`FUN_E37BE`](#fun_e37be).
-- <a id="fun_e0b51"></a>**`FUN_E0B51`**: When kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at random, does as AI_Find_Wall_Of_Stone_City for owner's records with f_59 == 0; else returns 0.  
-  `int far FUN_E0B51(int owner, int *out)`  
+  Called by [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_DF758`](#fun_df758).
+- <a id="ai_pick_consecration_city"></a>**`AI_Pick_Consecration_City`**: The computer wizard's Consecration target: when the human player's (wizard 0's) first or second realm is Death or Chaos, else one time in 10, stores in *city owner's most valuable city without Consecration and returns 1; else returns 0.  
+  `int far AI_Pick_Consecration_City(int owner, int *city)`  
   WIZARDS.EXE 0xE0B51  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_DF758`](#fun_df758).
@@ -9551,7 +9551,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `int far AI_Quit_Spell_Not_Found(int spell)`  
   WIZARDS.EXE 0xE0C7A  
   Calls [`Far_String_Copy`](#far_string_copy), [`Is_Debug_Disabled`](#is_debug_disabled), [`Quit_With_Message`](#quit_with_message).  
-  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`FUN_E25A2`](#fun_e25a2), [`FUN_E36FC`](#fun_e36fc).
+  Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target).
 - <a id="ai_cancel_harmful_enchantments"></a>**`AI_Cancel_Harmful_Enchantments`**: Cancels a computer wizard's Enchantments that work against its realms, and all of them at 0 mana.  
   `void far AI_Cancel_Harmful_Enchantments(int player)`  
   WIZARDS.EXE 0xE0CC8  
@@ -9575,8 +9575,8 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *unit, int no_fantastic, int fantastic_only,`  
   WIZARDS.EXE 0xE1708  
   Called by [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target).
-- <a id="fun_e1aeb"></a>**`FUN_E1AEB`**: For spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or Roll_Die(ai_num_hostile_wizards), stores in out the magic_nodes node of that f_03 with f_2E bit 1 and the highest f_04 (> 0) and returns 1; else 0.  
-  `int far FUN_E1AEB(int *out, int spell)`  
+- <a id="ai_pick_warp_node_target"></a>**`AI_Pick_Warp_Node_Target`**: The computer wizard's Warp Node target: picks the human player (wizard 0) one time in 2, else another wizard, stores in *node that wizard's most powerful node that is already warped (see the BUGs below) and returns 1; else returns 0.  
+  `int far AI_Pick_Warp_Node_Target(int *node, int spell)`  
   WIZARDS.EXE 0xE1AEB  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_A5052`](#fun_a5052).
@@ -9585,57 +9585,57 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   WIZARDS.EXE 0xE1BB3  
   Calls [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
   Called by [`FUN_A6F8F`](#fun_a6f8f), [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_e25a2"></a>**`FUN_E25A2`**: Stores kind in an unused local at the end, as the code does.  
-  `int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, int owner)`  
+- <a id="ai_pick_square_spell_target"></a>**`AI_Pick_Square_Spell_Target`**: The computer player's target square for a spell cast on a map square: the spell's own picker stores x, y and plane and gives 1, or 0 if none. target_kind is not used.  
+  `int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int *out_plane, int spell, int owner)`  
   WIZARDS.EXE 0xE25A2  
-  Calls [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Transmute_Square`](#ai_find_transmute_square), [`AI_Pick_Enchant_Road_Square`](#ai_pick_enchant_road_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Natures_Cures_Square`](#ai_pick_natures_cures_square), [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`FUN_E2904`](#fun_e2904), [`FUN_E2C5F`](#fun_e2c5f), [`FUN_E3016`](#fun_e3016).  
+  Calls [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`AI_Find_Transmute_Square`](#ai_find_transmute_square), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enchant_Road_Square`](#ai_pick_enchant_road_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Natures_Cures_Square`](#ai_pick_natures_cures_square), [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found).  
   Called by [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2), [`FUN_A8017`](#fun_a8017), [`FUN_A8690`](#fun_a8690), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_B29D4`](#fun_b29d4).
 - <a id="ai_pick_enemy_group_square"></a>**`AI_Pick_Enemy_Group_Square`**: The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.  
   `int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE26C4  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E25A2`](#fun_e25a2).
-- <a id="fun_e2904"></a>**`FUN_E2904`**: Picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r around its square for r up to 9 until Square_Takes_Floating_Island returns 1 there, stores that x, y and the plane in out_x, *out_y, *out_plane and returns 1; else 0.  
-  `int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)`  
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
+- <a id="ai_pick_floating_island_square"></a>**`AI_Pick_Floating_Island_Square`**: The computer wizard's Floating Island target: picks one of owner's cities at random (up to 200 tries), then looks along the four straight lines from it, 0 to 9 squares out, for a square that takes a Floating Island; stores that square and returns 1, else 0.  
+  `int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE2904  
   Calls [`Roll_Die`](#roll_die), [`Square_Takes_Floating_Island`](#square_takes_floating_island).  
-  Called by [`FUN_E25A2`](#fun_e25a2).
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
 - <a id="ai_pick_enchant_road_square"></a>**`AI_Pick_Enchant_Road_Square`**: The computer wizard's Enchant Road target: of all cities, the one with the highest ai_city_own_strength whose square has a road but no enchanted road; stores its square and returns 1, else 0. owner is copied but unused.  
   `int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE2AC4  
-  Called by [`FUN_E25A2`](#fun_e25a2).
-- <a id="fun_e2c5f"></a>**`FUN_E2C5F`**: The unit result reads unit_list at best_stack, not best_unit, as the code does.  
-  `int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)`  
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
+- <a id="ai_pick_disenchant_square"></a>**`AI_Pick_Disenchant_Square`**: The computer wizard's Disenchant True or Disenchant Area target: one time in 2 a human player's (wizard 0's) city with Flying Fortress, else owner's most powerful warped node, else owner's most valuable city under Chaos Rift, Evil Presence, Cursed Lands or Famine, else the costliest enchanted unit of the human player on the landmass of owner's fortress.  
+  `int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE2C5F  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_E25A2`](#fun_e25a2).
-- <a id="fun_e3016"></a>**`FUN_E3016`**: The result's plane is the last tried record's, not best_plane, as the code does.  
-  `int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)`  
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
+- <a id="ai_pick_enemy_land_square"></a>**`AI_Pick_Enemy_Land_Square`**: The computer wizard's Corruption or Raise Volcano target (spell): of the enemy cities owner knows of, the most valuable one with a land square within 2 (not a corner of the 5x5) that is no volcano and has no corruption, nor for Raise Volcano a mountain, hills, river or node, found in 25 random tries; stores that square and returns 1, else 0.  
+  `int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_plane, int spell)`  
   WIZARDS.EXE 0xE3016  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Land`](#square_is_land), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_Node`](#square_is_node), [`Square_Is_River`](#square_is_river), [`Square_Is_Volcano`](#square_is_volcano).  
-  Called by [`FUN_E25A2`](#fun_e25a2).
-- <a id="fun_e3269"></a>**`FUN_E3269`**: The result's plane is the last tried record's, not best_plane, as the code does.  
-  `int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)`  
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
+- <a id="ai_pick_enemy_flat_land_square"></a>**`AI_Pick_Enemy_Flat_Land_Square`**: Never called: as AI_Pick_Enemy_Land_Square does for Raise Volcano, but allowing rivers.  
+  `int far AI_Pick_Enemy_Flat_Land_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE3269  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Land`](#square_is_land), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_Node`](#square_is_node), [`Square_Is_Volcano`](#square_is_volcano).
 - <a id="ai_pick_plane_shift_square"></a>**`AI_Pick_Plane_Shift_Square`**: Plane Shift's target: of the AI's own groups on Arcanus with a unit that can Create Outpost and not on the x, y of a city on either plane, stores the square of the strongest whose Myrror square takes it (sailable for a group with a transport, else land) and returns 1; else 0.  
   `int far AI_Pick_Plane_Shift_Square(register int i, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE34A0  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
-  Called by [`FUN_E25A2`](#fun_e25a2).
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
 - <a id="ai_pick_natures_cures_square"></a>**`AI_Pick_Natures_Cures_Square`**: The computer wizard's Nature's Cures target: stores the square of owner's most damaged unit and returns 1; returns 0 if none of its units is damaged.  
   `int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out_plane)`  
   WIZARDS.EXE 0xE3652  
-  Called by [`FUN_E25A2`](#fun_e25a2).
-- <a id="fun_e36fc"></a>**`FUN_E36FC`**: Returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out ai_hostile_wizards[0] (1 in 2) or ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1] and returns 1 if that player's f_52 is set and spell_data[f_52].f_1A - f_4E <= player p's f_25C - 50, else 0; for other spells calls AI_Quit_Spell_Not_Found(type).  
-  `int far FUN_E36FC(int *out, int type, int p)`  
+  Called by [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target).
+- <a id="ai_pick_wizard_spell_target"></a>**`AI_Pick_Wizard_Spell_Target`**: The computer player's target wizard for Drain Power, Subversion, Cruel Unminding or Spell Blast: one of the wizards it is hostile to (the first in its list one time in 2), stored in *wizard.  
+  `int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)`  
   WIZARDS.EXE 0xE36FC  
   Calls [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Roll_Die`](#roll_die).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_e37be"></a>**`FUN_E37BE`**: Returns FUN_E08AD(p, out, kind_out).  
-  `int far FUN_E37BE(int *out, int *kind_out, int p)`  
+- <a id="ai_pick_spell_ward_target"></a>**`AI_Pick_Spell_Ward_Target`**: The computer player's Spell Ward target, with its arguments in the order of the other spell target pickers: as AI_Pick_Spell_Ward_City, the city in *city and the ward's realm in *realm.  
+  `int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)`  
   WIZARDS.EXE 0xE37BE  
-  Calls [`FUN_E08AD`](#fun_e08ad).  
+  Calls [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city).  
   Called by [`FUN_A889C`](#fun_a889c).
 - <a id="more_myrror_cities_than_human"></a>**`More_Myrror_Cities_Than_Human`**: Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0.  
   `int far More_Myrror_Cities_Than_Human(int owner)`  
@@ -9644,9 +9644,9 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="square_takes_floating_island"></a>**`Square_Takes_Floating_Island`**: Whether the computer may summon a Floating Island on square x, y of plane: 1 for ocean and shore tiles (square_terrain mod 762, as Square_Is_Ocean_Or_Shore), save tiles 18 and 197-200; else 0.  
   `int far Square_Takes_Floating_Island(int x, int y, int plane)`  
   WIZARDS.EXE 0xE3861  
-  Called by [`FUN_E2904`](#fun_e2904).
-- <a id="fun_e38de"></a>**`FUN_E38DE`**: Finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is not also on wizard_records[owner]'s f_2E/f_30/f_32 square, sets summoning_circle_countdown[owner] to 2d50 and stores it in *out; else sets summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the most other-owner minus own records, and stores in *out owner's record ther  
-  `int far FUN_E38DE(int owner, int *out)`  
+  Called by [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square).
+- <a id="ai_pick_summoning_circle_city"></a>**`AI_Pick_Summoning_Circle_City`**: The computer wizard's Summoning Circle target: with the circle away from owner's fortress city, that city; else the most populous of owner's other cities on the landmass where others' cities (neutral ones too) most outnumber its own.  
+  `int far AI_Pick_Summoning_Circle_City(int owner, int *city)`  
   WIZARDS.EXE 0xE38DE  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target).
@@ -9915,7 +9915,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_node"></a>**`Square_Is_Node`**: Returns 1 if the square is a Sorcery (0xA8), Nature (0xA9) or Chaos (0xAA) node, else 0.  
   `int far Square_Is_Node(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC85C  
-  Called by [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square).
 - <a id="square_food_in_quarters"></a>**`Square_Food_In_Quarters`**: The food a square's terrain gives a city, in quarters: 6 Grasslands, 2 Forest, Hills and shore, 8 rivers (and the shore tiles 0xC5-0xE8 among them) and Sorcery nodes, 10 Nature nodes, else 0; half if two cities share the square.  
   `int far Square_Food_In_Quarters(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC8B1  
@@ -9939,7 +9939,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10037,11 +10037,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_D89F0`](#fun_d89f0), [`Lay_Out_City_View_Grid`](#lay_out_city_view_grid).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
@@ -10061,11 +10061,11 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
-  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_AD395`](#fun_ad395), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_AD395`](#fun_ad395).
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
-  Called by [`Apply_Consecration`](#apply_consecration), [`FUN_AD240`](#fun_ad240), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
+  Called by [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Apply_Consecration`](#apply_consecration), [`FUN_AD240`](#fun_ad240), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
 - <a id="fun_edb27"></a>**`FUN_EDB27`**: Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0.  
   `int far FUN_EDB27(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDB27
@@ -10077,7 +10077,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land).  
   `int far Square_Is_Land(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDD57  
-  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Nearest_Landmass_Square`](#nearest_landmass_square).
+  Called by [`AI_Free_Land_Square_Near`](#ai_free_land_square_near), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`Find_Empty_Adjacent_Land_Square`](#find_empty_adjacent_land_square), [`Nearest_Landmass_Square`](#nearest_landmass_square).
 - <a id="wrapped_square_is_ocean_or_shore"></a>**`Wrapped_Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count.  
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  

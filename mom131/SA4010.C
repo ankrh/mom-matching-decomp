@@ -368,7 +368,7 @@ int far FUN_A4EEE(int p)
 
 /*
  * Picks a magic_nodes node for spell 0xBA (FUN_50200 for player 0, re-asking with message
- * 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else FUN_E1AEB), shows it if seen, sets f_2E bit
+ * 0x1E/0x1F/0x20 if f_2E bit 1, unowned or own; else AI_Pick_Warp_Node_Target), shows it if seen, sets f_2E bit
  * 1.
  */
 int far FUN_A5052(int p)
@@ -404,7 +404,7 @@ int far FUN_A5052(int p)
             }
         }
     } else {
-        r = FUN_E1AEB(&node, 0xBA);
+        r = AI_Pick_Warp_Node_Target(&node, 0xBA);
     }
     if (r == 1) {
         if (p == 0 || magic_nodes[node].owner == 0 ||
@@ -427,7 +427,7 @@ int far FUN_A5052(int p)
 
 /*
  * Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else
- * FUN_E25A2); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
+ * AI_Pick_Square_Spell_Target); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
  */
 int far FUN_A52C7(int p)
 {
@@ -468,7 +468,7 @@ int far FUN_A52C7(int p)
         plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        r = FUN_E25A2(3, &x, &y, &plane, 0x44, p);
+        r = AI_Pick_Square_Spell_Target(3, &x, &y, &plane, 0x44, p);
     }
     if (r == 1) {
         for (i = 0; i < city_count; i++) {
@@ -501,7 +501,7 @@ int far FUN_A52C7(int p)
 }
 
 /*
- * Picks a stack for spell 0x13 (FUN_50200 for player 0, else FUN_E25A2), shows it if seen, and
+ * Picks a stack for spell 0x13 (FUN_50200 for player 0, else AI_Pick_Square_Spell_Target), shows it if seen, and
  * clears f_11 of each unit there whose unit_types f_0D is not 20 and f_17 lacks 0x20.
  */
 int far FUN_A5602(int p)
@@ -515,7 +515,7 @@ int far FUN_A5602(int p)
     int i;
 
     if (p == 0) r = FUN_50200(1, &x, &y, &plane, &d, &e, "Nature's Cures");
-    else r = FUN_E25A2(1, &x, &y, &plane, 0x13, p);
+    else r = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x13, p);
     y = unit_list[x].y;
     plane = unit_list[x].plane;
     x = unit_list[x].x;

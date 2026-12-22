@@ -429,7 +429,7 @@ void far FUN_AC91B(register int a, int b, int c)
 
 /*
  * Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
- * the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless Check_Plane_Shift objects (a
+ * the place FUN_50200 (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a
  * message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
  */
 int far FUN_ACA3D(register int a)
@@ -471,7 +471,7 @@ int far FUN_ACA3D(register int a)
         z = unit_list[x].plane;
         x = unit_list[x].x;
     } else
-        r = FUN_E25A2(1, &x, &y, &z, 0x84, a);
+        r = AI_Pick_Square_Spell_Target(1, &x, &y, &z, 0x84, a);
     other = (z + 1) % 2;
     if (r == 1) {
         List_Square_Units(x, y, z, &n, list);
@@ -730,7 +730,7 @@ void far FUN_AD395(int arg)
 /*
  * Picks a place (FUN_50200 for a == 0, re-asking with a message_buffer message unless
  * Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else
- * FUN_E25A2), animates it if shown (spell_animations == 1), then makes a unit_list record there
+ * AI_Pick_Square_Spell_Target), animates it if shown (spell_animations == 1), then makes a unit_list record there
  * with FUN_97B30.
  */
 void far FUN_AD52E(int arg)
@@ -773,7 +773,7 @@ void far FUN_AD52E(int arg)
             }
         }
     } else
-        r = FUN_E25A2(4, &x, &y, &z, 0x2B, a);
+        r = AI_Pick_Square_Spell_Target(4, &x, &y, &z, 0x2B, a);
     if (r == 1) {
         if ((a == 0 || Square_Is_Visible(x, y, z) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;

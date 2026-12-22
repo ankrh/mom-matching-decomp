@@ -141,7 +141,7 @@ int far FUN_A697D(int player)
 
 /*
  * Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list
- * coordinates, else FUN_E25A2), runs FUN_A4AEA on each city_list unit there, and on success shows
+ * coordinates, else AI_Pick_Square_Spell_Target), runs FUN_A4AEA on each city_list unit there, and on success shows
  * the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.
  */
 int far FUN_A6BD1(int player)
@@ -160,7 +160,7 @@ int far FUN_A6BD1(int player)
         p = unit_list[x].plane;
         x = unit_list[x].x;
     } else {
-        ok = FUN_E25A2(3, &x, &y, &p, 0xBB, player);
+        ok = AI_Pick_Square_Spell_Target(3, &x, &y, &p, 0xBB, player);
     }
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
@@ -297,7 +297,7 @@ int far FUN_A6F8F(int player)
 
 /*
  * Spell 0xF: picks a tile (player 0 via FUN_50200(4), re-asking until FUN_ED* accepts it and its
- * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else FUN_E25A2); if ok, applies the FUN_C4*
+ * square_terrain terrain % 0x2FA is not 0xA8-0xAA, else AI_Pick_Square_Spell_Target); if ok, applies the FUN_C4*
  * tile effects, with a Get_Picture_Frame_Count-long (at least 12) animation centered there when visible and
  * spell_animations is 1; restores map_view_x/map_view_y/map_plane if moved; returns ok.
  */
@@ -343,7 +343,7 @@ int far FUN_A70B8(int player)
             }
         }
     } else {
-        ok = FUN_E25A2(4, &x, &y, &p, 0xF, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0xF, player);
     }
     if (ok == 1) {
         if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
@@ -424,7 +424,7 @@ int far FUN_A70B8(int player)
 /*
  * Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while
  * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
- * 0xA8-0xAA, else FUN_E25A2); notes up to two city_list units nearby, runs FUN_A4AEA on units on
+ * 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs FUN_A4AEA on units on
  * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
  * visible, applies Change_Square_To_Volcano, bumps the player's wizard_records f_28 and calls
  * City_Attack_Spell_Relations on the noted units; returns ok.
@@ -482,7 +482,7 @@ int far FUN_A7607(int player)
             }
         }
     } else {
-        ok = FUN_E25A2(4, &x, &y, &p, 0x62, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x62, player);
     }
     if (ok == 1) {
         count = 0;
@@ -538,7 +538,7 @@ int far FUN_A7607(int player)
 
 /*
  * Spell 0x12: picks a tile (player 0 via FUN_50200(4), re-asking until its square_terrain_specials
- * low nibble is 1-6, else FUN_E25A2); if ok, shows the effect (player 0, or enemy_spells 1,
+ * low nibble is 1-6, else AI_Pick_Square_Spell_Target); if ok, shows the effect (player 0, or enemy_spells 1,
  * wizard_records[0].f_482[22] > 0 and square_explored set) and swaps that nibble 6->3, 4->1, 5->2,
  * else 2->5, 1->4, 3->6; returns ok.
  */
@@ -573,7 +573,7 @@ int far FUN_A7AA2(int player)
             }
         }
     } else {
-        ok = FUN_E25A2(4, &x, &y, &p, 0x12, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x12, player);
     }
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
@@ -620,7 +620,7 @@ int far FUN_A7AA2(int player)
 /*
  * Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain
  * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
- * FUN_E25A2); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if
+ * AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if
  * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12,
  * animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores
  * map_view_x/map_view_y/map_plane; returns ok.
@@ -674,7 +674,7 @@ int far FUN_A8017(int player)
             }
         }
     } else {
-        ok = FUN_E25A2(4, &x, &y, &p, 0x55, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x55, player);
     }
     count = 0;
     for (i = 0; i < city_count; i++) {
@@ -780,7 +780,7 @@ int far FUN_A8518(int player)
 }
 
 /*
- * Spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of
+ * Spell 0x37: picks a tile (player 0 via FUN_50200(4), else AI_Pick_Square_Spell_Target); if ok, plays 22 frames of
  * the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and
  * square_explored set), then calls Enchant_Road_Square on each tile of the 5x5 square around it (x wrapping
  * at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
@@ -811,7 +811,7 @@ int far FUN_A8690(int player)
     if (player == 0) {
         ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
     } else {
-        ok = FUN_E25A2(4, &x, &y, &p, 0x37, player);
+        ok = AI_Pick_Square_Spell_Target(4, &x, &y, &p, 0x37, player);
     }
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && square_explored[p][y][x] != 0)) {
@@ -858,7 +858,7 @@ int far FUN_A8690(int player)
 
 /*
  * Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the
- * five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player
+ * five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player
  * 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0)
  * around setting f_43[9+kind] to player + 1.
  */
@@ -939,7 +939,7 @@ int far FUN_A889C(int player)
             }
         }
     } else {
-        ok = FUN_E37BE(&city, &choice, player);
+        ok = AI_Pick_Spell_Ward_Target(&city, &choice, player);
         choice += 9;
     }
     if (ok == 1) {

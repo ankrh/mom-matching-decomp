@@ -1147,7 +1147,7 @@ int far FUN_DF35C(int p)
 }
 /*
  * Weighs 19 unit types player p has (f_236 == 2) in ai_spell_weights, each only when its target
- * search (AI_Find_Wall_Of_Stone_City .. FUN_E0B51) finds one, damps them when other players have
+ * search (AI_Find_Wall_Of_Stone_City .. AI_Pick_Consecration_City) finds one, damps them when other players have
  * certain settings, and returns the type Pick_By_Weight picks (0 if none).
  */
 int far FUN_DF758(int p)
@@ -1194,9 +1194,9 @@ int far FUN_DF758(int p)
         ai_spell_weights[15] = 100;
     if (has[0xB9] == 2 && AI_Pick_Cloud_Of_Shadow_City(p, &idx) == 1)
         ai_spell_weights[16] = game_turn / 20;
-    if (has[0x48] == 2 && FUN_E08AD(p, &idx, &kind) == 1)
+    if (has[0x48] == 2 && AI_Pick_Spell_Ward_City(p, &idx, &kind) == 1)
         ai_spell_weights[17] = 100;
-    if (has[0x9B] == 2 && FUN_E0B51(p, &idx) == 1)
+    if (has[0x9B] == 2 && AI_Pick_Consecration_City(p, &idx) == 1)
         ai_spell_weights[18] = 100;
     if (has[0xB2] == 2 && AI_Find_Wall_Of_Darkness_City(p, &idx) == 1)
         ai_spell_weights[19] = game_turn / 20;
@@ -1787,107 +1787,108 @@ int far AI_Pick_Cloud_Of_Shadow_City(int owner, int *city)
 }
 
 /*
- * Of owner's records with ai_city_own_value[i] above the best so far, takes one whose flag
- * (f_4C..f_50) for kind wizard_records[0].f_4C4, else for kind wizard_records[0].f_4C6, is clear,
- * else one in 10 at random with a random kind 0-4; stores the last taken index in *out and its
- * kind in *kind_out and returns 1, else 0.
+ * The computer wizard's Spell Ward target: owner's most valuable city that lacks the ward against
+ * the human player's (wizard 0's) first realm, else second, else one time in 10 a random ward.
+ * Stores the city in *city and the ward's realm (0 Nature .. 4 Death) in *realm and returns 1; else 0.
  */
-int far FUN_E08AD(int owner, int *out, int *kind_out)
+int far AI_Pick_Spell_Ward_City(int owner, int *city, int *realm)
 {
-    int max;
-    int first;
-    int second;
-    int kind;
-    int best;
+    int max_value;
+    int human_primary;
+    int human_secondary;
+    int ward;
+    int best_city;
     int i;
 
-    best = -1;
-    max = 0;
-    first = wizard_records[0].primary_realm;
-    second = wizard_records[0].secondary_realm;
+    best_city = -1;
+    max_value = 0;
+    human_primary = wizard_records[0].primary_realm;
+    human_secondary = wizard_records[0].secondary_realm;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner != owner)
             continue;
-        if (ai_city_own_value[i] <= max)
+        if (ai_city_own_value[i] <= max_value)
             continue;
-        if (first == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 0;
-        } else if (first == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 2;
-        } else if (first == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 1;
-        } else if (first == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 4;
-        } else if (first == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 3;
-        } else if (second == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 0;
-        } else if (second == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 2;
-        } else if (second == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 1;
-        } else if (second == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 4;
-        } else if (second == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = 3;
+        if (human_primary == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {         /* Nature Ward */
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 0;
+        } else if (human_primary == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {  /* Chaos Ward */
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 2;
+        } else if (human_primary == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {  /* Sorcery Ward */
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 1;
+        } else if (human_primary == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {  /* Death Ward */
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 4;
+        } else if (human_primary == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {  /* Life Ward */
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 3;
+        } else if (human_secondary == 0 && city_list[i].city_spells[0x4C - 0x43] == 0) {
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 0;
+        } else if (human_secondary == 2 && city_list[i].city_spells[0x4E - 0x43] == 0) {
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 2;
+        } else if (human_secondary == 1 && city_list[i].city_spells[0x4D - 0x43] == 0) {
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 1;
+        } else if (human_secondary == 4 && city_list[i].city_spells[0x50 - 0x43] == 0) {
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 4;
+        } else if (human_secondary == 3 && city_list[i].city_spells[0x4F - 0x43] == 0) {
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = 3;
         } else if (Roll_Die(10) == 1) {
-            best = i;
-            max = ai_city_own_value[i];
-            kind = Roll_Die(5) - 1;
+            best_city = i;
+            max_value = ai_city_own_value[i];
+            ward = Roll_Die(5) - 1;
         }
     }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
-    *kind_out = kind;
+    *city = best_city;
+    *realm = ward;
     return 1;
 }
 
 /*
- * When kind wizard_records[0].f_4C4 or wizard_records[0].f_4C6 is 4 or 2, else one time in 10 at
- * random, does as AI_Find_Wall_Of_Stone_City for owner's records with f_59 == 0; else returns 0.
+ * The computer wizard's Consecration target: when the human player's (wizard 0's) first or second
+ * realm is Death or Chaos, else one time in 10, stores in *city owner's most valuable city without
+ * Consecration and returns 1; else returns 0.
  */
-int far FUN_E0B51(int owner, int *out)
+int far AI_Pick_Consecration_City(int owner, int *city)
 {
-    int max;
-    int first;
-    int second;
-    int best;
+    int max_value;
+    int human_primary;
+    int human_secondary;
+    int best_city;
     int i;
 
-    best = -1;
-    max = 0;
-    first = wizard_records[0].primary_realm;
-    second = wizard_records[0].secondary_realm;
-    if (first == 4 || second == 4 || first == 2 || second == 2 || Roll_Die(10) == 1)
+    best_city = -1;
+    max_value = 0;
+    human_primary = wizard_records[0].primary_realm;
+    human_secondary = wizard_records[0].secondary_realm;
+    if (human_primary == 4 || human_secondary == 4 || human_primary == 2 || human_secondary == 2 || Roll_Die(10) == 1)
         for (i = 0; i < city_count; i++)
-            if (city_list[i].owner == owner && ai_city_own_value[i] > max && city_list[i].city_spells[0x59 - 0x43] == 0) {
-                best = i;
-                max = ai_city_own_value[i];
+            if (city_list[i].owner == owner && ai_city_own_value[i] > max_value
+                && city_list[i].city_spells[0x59 - 0x43] == 0) {  /* Consecration */
+                best_city = i;
+                max_value = ai_city_own_value[i];
             }
-    if (best == -1)
+    if (best_city == -1)
         return 0;
-    *out = best;
+    *city = best_city;
     return 1;
 }
 
@@ -2009,9 +2010,9 @@ int far AI_Pick_City_Spell_Target(int target_kind, int *city, int spell, int pla
         case 0x94: return AI_Find_Stream_Of_Life_City(player, city);
         case 0x99: return AI_Pick_Astral_Gate_City(player, city);
         case 0x91: return AI_Find_Prosperity_City(player, city);
-        case 0x9B: return FUN_E0B51(player, city);
+        case 0x9B: return AI_Pick_Consecration_City(player, city);
         case 0xB9: return AI_Pick_Cloud_Of_Shadow_City(player, city);
-        case 0xCB: return FUN_E38DE(player, city);
+        case 0xCB: return AI_Pick_Summoning_Circle_City(player, city);
         case 0xA3: return AI_Pick_Dark_Rituals_City(player, city);
         case 0x1D: return AI_Find_Gaias_Blessing_City(player, city);
         default: AI_Quit_Spell_Not_Found(spell);
@@ -2213,33 +2214,38 @@ int far AI_Pick_Unit_Enchantment_Target(int player, long enchantment_bit, int *u
     return 1;
 }
 /*
- * For spell 0xBA with ai_num_hostile_wizards set, picks owner 0 (1 in 2) or
- * Roll_Die(ai_num_hostile_wizards), stores in out the magic_nodes node of that f_03 with f_2E bit
- * 1 and the highest f_04 (> 0) and returns 1; else 0.
+ * The computer wizard's Warp Node target: picks the human player (wizard 0) one time in 2, else
+ * another wizard, stores in *node that wizard's most powerful node that is already warped (see the
+ * BUGs below) and returns 1; else returns 0. Returns 0 too for a spell other than Warp Node.
  */
-int far FUN_E1AEB(int *out, int spell)
+int far AI_Pick_Warp_Node_Target(int *node, int spell)
 {
-    int plane;
-    int max;
-    int best;
+    int target_wizard;
+    int max_power;
+    int best_node;
     int i;
 
     if (spell != 0xBA || ai_num_hostile_wizards == 0)
         return 0;
     if (Roll_Die(2) == 1)
-        plane = 0;
+        target_wizard = 0;
     else
-        plane = Roll_Die(ai_num_hostile_wizards);
-    best = -1;
-    max = 0;
+        /* BUG: takes the roll, 1 to ai_num_hostile_wizards, as a wizard number instead of
+           ai_hostile_wizards[roll - 1] (as AI_Pick_Wizard_Spell_Target does), so the computer may aim Warp Node at
+           a wizard it is at peace with, or at its own nodes. */
+        target_wizard = Roll_Die(ai_num_hostile_wizards);
+    best_node = -1;
+    max_power = 0;
     for (i = 0; i < 30; i++)
-        if (magic_nodes[i].owner == plane && magic_nodes[i].power > max && (magic_nodes[i].f_2E & 1) == 1) {
-            max = magic_nodes[i].power;
-            best = i;
+        /* BUG: takes only nodes already warped (f_2E bit 1, which Warp Node sets and the human
+           player's own casting refuses), so the computer's Warp Node never warps a fresh node. */
+        if (magic_nodes[i].owner == target_wizard && magic_nodes[i].power > max_power && (magic_nodes[i].f_2E & 1) == 1) {
+            max_power = magic_nodes[i].power;
+            best_node = i;
         }
-    if (best == -1)
+    if (best_node == -1)
         return 0;
-    *out = best;
+    *node = best_node;
     return 1;
 }
 /*
@@ -2442,32 +2448,35 @@ int far AI_Pick_Enemy_Enchantment(int *wizard, int *enchantment, int spell, int 
     AI_Quit_Spell_Not_Found(spell);
 }
 
-/* Stores kind in an unused local at the end, as the code does. */
-int far FUN_E25A2(int kind, int *out_x, int *out_y, int *out_plane, int type, int owner)
+/*
+ * The computer player's target square for a spell cast on a map square: the spell's own picker
+ * stores x, y and plane and gives 1, or 0 if none. target_kind is not used.
+ */
+int far AI_Pick_Square_Spell_Target(int target_kind, int *out_x, int *out_y, int *out_plane, int spell, int owner)
 {
-    int k;
+    int unused_kind;
 
-    if (type == 0x12)
+    if (spell == 0x12)  /* Transmute */
         return AI_Find_Transmute_Square(owner, out_x, out_y, out_plane);
-    else if (type == 0x0F)
+    else if (spell == 0x0F)  /* Change Terrain */
         return AI_Find_Change_Terrain_Square(owner, out_x, out_y, out_plane);
-    else if (type == 0x19 || type == 0x6B || type == 0xBB || type == 0x44)
+    else if (spell == 0x19 || spell == 0x6B || spell == 0xBB || spell == 0x44)  /* Ice Storm, Fire Storm, Black Wind, Stasis */
         return AI_Pick_Enemy_Group_Square(owner, out_x, out_y, out_plane);
-    else if (type == 0x2B)
-        return FUN_E2904(owner, out_x, out_y, out_plane);
-    else if (type == 0x37)
+    else if (spell == 0x2B)  /* Floating Island */
+        return AI_Pick_Floating_Island_Square(owner, out_x, out_y, out_plane);
+    else if (spell == 0x37)  /* Enchant Road */
         return AI_Pick_Enchant_Road_Square(owner, out_x, out_y, out_plane);
-    else if (type == 0x34 || type == 0xCC)
-        return FUN_E2C5F(owner, out_x, out_y, out_plane);
-    else if (type == 0x55 || type == 0x62)
-        return FUN_E3016(owner, out_x, out_y, out_plane, type);
-    else if (type == 0x84)
+    else if (spell == 0x34 || spell == 0xCC)  /* Disenchant True, Disenchant Area */
+        return AI_Pick_Disenchant_Square(owner, out_x, out_y, out_plane);
+    else if (spell == 0x55 || spell == 0x62)  /* Corruption, Raise Volcano */
+        return AI_Pick_Enemy_Land_Square(owner, out_x, out_y, out_plane, spell);
+    else if (spell == 0x84)  /* Plane Shift */
         return AI_Pick_Plane_Shift_Square(owner, out_x, out_y, out_plane);
-    else if (type == 0x13)
+    else if (spell == 0x13)  /* Nature's Cures */
         return AI_Pick_Natures_Cures_Square(owner, out_x, out_y, out_plane);
     else
-        AI_Quit_Spell_Not_Found(type);
-    k = kind;
+        AI_Quit_Spell_Not_Found(spell);
+    unused_kind = target_kind;  /* an unused local the code stores target_kind in, kept for the bytes */
 }
 /* The target of Ice Storm, Fire Storm, Black Wind and Stasis: stores the square of the strongest enemy
    group that owner's cities (within their scouting range) or units (within 2) see and returns 1; else 0.
@@ -2534,77 +2543,80 @@ int far AI_Pick_Enemy_Group_Square(int owner, int *out_x, int *out_y, int *out_p
     return 1;
 }
 /*
- * Picks a random city_list record of owner (up to 200 tries), then steps x+r, y+r, x-r, y-r around
- * its square for r up to 9 until Square_Takes_Floating_Island returns 1 there, stores that x, y
- * and the plane in out_x, *out_y, *out_plane and returns 1; else 0.
+ * The computer wizard's Floating Island target: picks one of owner's cities at random (up to 200
+ * tries), then looks along the four straight lines from it, 0 to 9 squares out, for a square that
+ * takes a Floating Island; stores that square and returns 1, else 0.
  */
-int far FUN_E2904(int owner, int *out_x, int *out_y, int *out_plane)
+int far AI_Pick_Floating_Island_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int x;
     int y;
-    int dir;
+    int negative;  /* 1 to look at x - r, then y - r; 0 at x + r, then y + r */
     int plane;
-    int side;
+    int on_y;      /* 0 to look along x, 1 along y */
     int found_x;
     int found_y;
-    int o;
+    int unused_owner;
     int tries;
-    int idx;
+    int city;
     register int r;
     register int found;
 
-    o = owner;
+    unused_owner = owner;
     found = 0;
     for (tries = 0; tries < 200 && found == 0; tries++) {
-        idx = Roll_Die(city_count) - 1;
-        if (city_list[idx].owner == owner) {
+        city = Roll_Die(city_count) - 1;
+        if (city_list[city].owner == owner) {
             found = 1;
-            plane = city_list[idx].plane;
-            x = city_list[idx].x;
-            y = city_list[idx].y;
+            plane = city_list[city].plane;
+            x = city_list[city].x;
+            y = city_list[city].y;
         }
     }
     if (found == 0)
         return 0;
     r = 0;
-    dir = 1;
-    side = 0;
+    negative = 1;
+    on_y = 0;
     found = 0;
+    /* BUG: x +- r is not wrapped round the map and y +- r is not kept within it, so from a city
+       near the map's edge the test reads squares of another row or plane and may place the
+       island off the map (x below 0 or above 59, y outside 0-39). */
     while (found == 0 && r < 10) {
-        if (dir == 0) {
-            if (side == 0) {
+        if (negative == 0) {
+            if (on_y == 0) {
                 if (Square_Takes_Floating_Island(x + r, y, plane) == 1) {
                     found = 1;
                     found_x = x + r;
                     found_y = y;
                 }
-                side = 1;
+                on_y = 1;
             } else {
                 if (Square_Takes_Floating_Island(x, y + r, plane) == 1) {
                     found = 1;
                     found_x = x;
                     found_y = y + r;
                 }
-                side = 0;
-                dir = 1;
+                on_y = 0;
+                negative = 1;
             }
         } else {
-            if (side == 0) {
+            if (on_y == 0) {
                 if (Square_Takes_Floating_Island(x - r, y, plane) == 1) {
                     found = 1;
                     found_x = x - r;
                     found_y = y;
                 }
-                side = 1;
+                on_y = 1;
             } else {
                 if (Square_Takes_Floating_Island(x, y - r, plane) == 1) {
                     found = 1;
                     found_x = x;
                     found_y = y - r;
                 }
-                side = 0;
+                on_y = 0;
                 r++;
-                dir = 0;
+                negative = 0;
             }
         }
     }
@@ -2663,18 +2675,23 @@ int far AI_Pick_Enchant_Road_Square(int owner, int *out_x, int *out_y, int *out_
     *out_plane = city_list[best].plane;
     return 1;
 }
-/* The unit result reads unit_list at best_stack, not best_unit, as the code does. */
-int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
+/*
+ * The computer wizard's Disenchant True or Disenchant Area target: one time in 2 a human player's
+ * (wizard 0's) city with Flying Fortress, else owner's most powerful warped node, else owner's most
+ * valuable city under Chaos Rift, Evil Presence, Cursed Lands or Famine, else the costliest enchanted
+ * unit of the human player on the landmass of owner's fortress. Stores its square and returns 1; else 0.
+ */
+int far AI_Pick_Disenchant_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
     int max;
     int best_node;
-    int best_stack;
+    int best_city;
     int best_unit;
-    int terrain;
+    int landmass;
     register int i;
 
     for (i = 0; i < city_count; i++)
-        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && Roll_Die(2) == 1) {
+        if (city_list[i].owner == 0 && city_list[i].city_spells[0x4B - 0x43] != 0 && Roll_Die(2) == 1) {  /* Flying Fortress */
             *out_x = city_list[i].x;
             *out_y = city_list[i].y;
             *out_plane = city_list[i].plane;
@@ -2683,7 +2700,7 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
     best_node = -1;
     max = 0;
     for (i = 0; i < 30; i++)
-        if (magic_nodes[i].owner == owner && (magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].power > max) {
+        if (magic_nodes[i].owner == owner && (magic_nodes[i].f_2E & 1) > 0 && magic_nodes[i].power > max) {  /* warped */
             best_node = i;
             max = magic_nodes[i].power;
         }
@@ -2693,23 +2710,23 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
         *out_plane = magic_nodes[best_node].plane;
         return 1;
     }
-    best_stack = -1;
+    best_city = -1;
     max = 0;
     for (i = 0; i < city_count; i++)
         if (city_list[i].owner == owner
-            && (city_list[i].city_spells[0x47 - 0x43] != 0 || city_list[i].city_spells[0x4A - 0x43] != 0
-                || city_list[i].city_spells[0x44 - 0x43] != 0 || city_list[i].city_spells[0x46 - 0x43] != 0)
+            && (city_list[i].city_spells[0x47 - 0x43] != 0 || city_list[i].city_spells[0x4A - 0x43] != 0     /* Cursed Lands, Famine */
+                || city_list[i].city_spells[0x44 - 0x43] != 0 || city_list[i].city_spells[0x46 - 0x43] != 0)  /* Chaos Rift, Evil Presence */
             && ai_city_own_value[i] > max) {
-            best_stack = i;
+            best_city = i;
             max = ai_city_own_value[i];
         }
-    if (best_stack != -1) {
-        *out_x = city_list[best_stack].x;
-        *out_y = city_list[best_stack].y;
-        *out_plane = city_list[best_stack].plane;
+    if (best_city != -1) {
+        *out_x = city_list[best_city].x;
+        *out_y = city_list[best_city].y;
+        *out_plane = city_list[best_city].plane;
         return 1;
     }
-    terrain = square_landmass[wizard_fortresses[owner].plane][wizard_fortresses[owner].y][wizard_fortresses[owner].x];
+    landmass = square_landmass[wizard_fortresses[owner].plane][wizard_fortresses[owner].y][wizard_fortresses[owner].x];
     best_unit = -1;
     max = 0;
     for (i = 0; i < unit_count; i++) {
@@ -2717,52 +2734,60 @@ int far FUN_E2C5F(int owner, int *out_x, int *out_y, int *out_plane)
             continue;
         if (unit_list[i].enchantments == 0)
             continue;
-        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass
             && unit_types[unit_list[i].unit_type].cost > max) {
             best_unit = i;
             max = unit_types[unit_list[i].unit_type].cost;
         }
     }
     if (best_unit != -1) {
-        *out_x = unit_list[best_stack].x;
-        *out_y = unit_list[best_stack].y;
-        *out_plane = unit_list[best_stack].plane;
+        /* BUG: reads unit_list at best_city, which is -1 here, not at best_unit, so the square
+           comes from the bytes before the first unit and the Disenchant is cast at a square
+           that has nothing to do with the unit chosen. */
+        *out_x = unit_list[best_city].x;
+        *out_y = unit_list[best_city].y;
+        *out_plane = unit_list[best_city].plane;
         return 1;
     }
     return 0;
 }
 
-/* The result's plane is the last tried record's, not best_plane, as the code does. */
-int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
+/*
+ * The computer wizard's Corruption or Raise Volcano target (spell): of the enemy cities owner knows
+ * of, the most valuable one with a land square within 2 (not a corner of the 5x5) that is no volcano
+ * and has no corruption, nor for Raise Volcano a mountain, hills, river or node, found in 25 random
+ * tries; stores that square and returns 1, else 0.
+ */
+int far AI_Pick_Enemy_Land_Square(int owner, int *out_x, int *out_y, int *out_plane, int spell)
 {
-    int max;
-    int found;
+    int max_value;
+    int best_city;
     int dx;
     int dy;
-    int done;
+    int square_found;
     int tries;
     int best_x;
     int best_y;
     int y;
-    int best_plane;
+    int best_plane;  /* set but never read; see the BUG below */
     int plane;
     int corner;
     register int i;
     register int x;
 
-    found = -1;
-    max = 0;
+    best_city = -1;
+    max_value = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == owner)
             continue;
-        if (city_list[i].owner == 5)
+        if (city_list[i].owner == 5)  /* neutral */
             continue;
-        if (ai_city_enemy_value[i] <= max)
+        if (ai_city_enemy_value[i] <= max_value)
             continue;
         if (Far_Test_Bit(owner, &city_list[i].known_to_wizards) == 0)
             continue;
         plane = city_list[i].plane;
-        for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
+        for (tries = 0, square_found = 0; tries < 25 && square_found == 0; tries++) {
             dx = Roll_Die(5) - 3;
             dy = Roll_Die(5) - 3;
             if ((dx == -2 && (dy == -2 || dy == 2)) || (dx == 2 && (dy == -2 || dy == 2)))
@@ -2774,57 +2799,63 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
             if (corner == 0 && x > 0 && x < 60 && y > 0 && y < 40
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0
-                && (mode == 0x55
+                && (spell == 0x55  /* Corruption */
                     || (Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
                         && Square_Is_River(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0))) {
-                found = i;
-                max = ai_city_enemy_value[i];
+                best_city = i;
+                max_value = ai_city_enemy_value[i];
                 best_x = x;
                 best_y = y;
                 best_plane = plane;
-                done = 1;
+                square_found = 1;
             }
         }
     }
-    if (found != -1) {
+    if (best_city != -1) {
         *out_x = best_x;
         *out_y = best_y;
+        /* BUG: plane, not best_plane: the plane of the last city tried, so when a later, more
+           valuable city on the other plane gave no square, the spell lands on the other plane. */
         *out_plane = plane;
         return 1;
     }
     return 0;
 }
-/* The result's plane is the last tried record's, not best_plane, as the code does. */
-int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
+/*
+ * Never called: as AI_Pick_Enemy_Land_Square does for Raise Volcano, but allowing rivers. Stores a land square near
+ * the most valuable enemy city owner knows of that is no volcano, mountain, hills or node and has no
+ * corruption, and returns 1; else 0.
+ */
+int far AI_Pick_Enemy_Flat_Land_Square(int owner, int *out_x, int *out_y, int *out_plane)
 {
-    int max;
-    int found;
+    int max_value;
+    int best_city;
     int dx;
     int dy;
-    int done;
+    int square_found;
     int tries;
     int best_x;
     int best_y;
     int y;
-    int best_plane;
+    int best_plane;  /* set but never read; see the LATENT BUG below */
     int plane;
     int corner;
     register int i;
     register int x;
 
-    found = -1;
-    max = 0;
+    best_city = -1;
+    max_value = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == owner)
             continue;
-        if (city_list[i].owner == 5)
+        if (city_list[i].owner == 5)  /* neutral */
             continue;
         if (Far_Test_Bit(owner, &city_list[i].known_to_wizards) == 0)
             continue;
-        if (ai_city_enemy_value[i] <= max)
+        if (ai_city_enemy_value[i] <= max_value)
             continue;
         plane = city_list[i].plane;
-        for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
+        for (tries = 0, square_found = 0; tries < 25 && square_found == 0; tries++) {
             dx = Roll_Die(5) - 3;
             dy = Roll_Die(5) - 3;
             if ((dx == -2 && (dy == -2 || dy == 2)) || (dx == 2 && (dy == -2 || dy == 2)))
@@ -2837,18 +2868,20 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
                 && Square_Is_Land(x, y, plane) == 1 && Square_Is_Volcano(x, y, plane) == 0
                 && Square_Has_Corruption(x, y, plane) == 0 && Square_Is_Hills(x, y, plane) == 0
                 && Square_Is_Mountain(x, y, plane) == 0 && Square_Is_Node(x, y, plane) == 0) {
-                found = i;
-                max = ai_city_enemy_value[i];
+                best_city = i;
+                max_value = ai_city_enemy_value[i];
                 best_x = x;
                 best_y = y;
                 best_plane = plane;
-                done = 1;
+                square_found = 1;
             }
         }
     }
-    if (found != -1) {
+    if (best_city != -1) {
         *out_x = best_x;
         *out_y = best_y;
+        /* LATENT BUG: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the
+           last city tried, not of the square found. */
         *out_plane = plane;
         return 1;
     }
@@ -2924,29 +2957,30 @@ int far AI_Pick_Natures_Cures_Square(int owner, int *out_x, int *out_y, int *out
     return 1;
 }
 /*
- * Returns 0 if ai_num_hostile_wizards is 0; for spells 0xAB, 0xB1, 0xBF and 0x3A, stores in *out
- * ai_hostile_wizards[0] (1 in 2) or ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1] and
- * returns 1 if that player's f_52 is set and spell_data[f_52].f_1A - f_4E <= player p's f_25C -
- * 50, else 0; for other spells calls AI_Quit_Spell_Not_Found(type).
+ * The computer player's target wizard for Drain Power, Subversion, Cruel Unminding or Spell Blast:
+ * one of the wizards it is hostile to (the first in its list one time in 2), stored in *wizard.
+ * Returns 1 if that wizard is casting a spell whose mana so far, what Spell Blast costs, leaves
+ * player 50 mana; else 0. The test is made for all four spells.
  */
-int far FUN_E36FC(int *out, int type, int p)
+int far AI_Pick_Wizard_Spell_Target(int *wizard, int spell, int player)
 {
     if (ai_num_hostile_wizards == 0)
         return 0;
-    if (type == 0xAB || type == 0xB1 || type == 0xBF || type == 0x3A) {
-        *out = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
-        if (wizard_records[*out].casting_spell == 0)
+    if (spell == 0xAB || spell == 0xB1 || spell == 0xBF || spell == 0x3A) {
+        *wizard = Roll_Die(2) == 1 ? ai_hostile_wizards[0] : ai_hostile_wizards[Roll_Die(ai_num_hostile_wizards) - 1];
+        if (wizard_records[*wizard].casting_spell == 0)
             return 0;
-        if (spell_data[wizard_records[*out].casting_spell].cost - wizard_records[*out].casting_cost_left > wizard_records[p].mana - 50)
+        if (spell_data[wizard_records[*wizard].casting_spell].cost - wizard_records[*wizard].casting_cost_left > wizard_records[player].mana - 50)
             return 0;
         return 1;
     } else
-        AI_Quit_Spell_Not_Found(type);
+        AI_Quit_Spell_Not_Found(spell);
 }
-/* Returns FUN_E08AD(p, out, kind_out). */
-int far FUN_E37BE(int *out, int *kind_out, int p)
+/* The computer player's Spell Ward target, with its arguments in the order of the other spell
+   target pickers: as AI_Pick_Spell_Ward_City, the city in *city and the ward's realm in *realm. */
+int far AI_Pick_Spell_Ward_Target(int *city, int *realm, int player)
 {
-    return FUN_E08AD(p, out, kind_out);
+    return AI_Pick_Spell_Ward_City(player, city, realm);
 }
 /* Whether owner has more cities on Myrror than the human player (wizard 0): 1 if so, else 0. The
    code never sets the human's counts to 0 before counting, a quirk of the original. */
@@ -3006,92 +3040,90 @@ int far Square_Takes_Floating_Island(int x, int y, int plane)
 }
 
 /*
- * Finds the city_list record on wizard_fortresses[owner]'s square (returns 0 if none); if it is
- * not also on wizard_records[owner]'s f_2E/f_30/f_32 square, sets
- * summoning_circle_countdown[owner] to 2d50 and stores it in *out; else sets
- * summoning_circle_countdown[owner] to 20 + d30, picks owner's square_landmass region with the
- * most other-owner minus own records, and stores in *out owner's record there with the highest
- * f_14 (other than that record).
+ * The computer wizard's Summoning Circle target: with the circle away from owner's fortress city,
+ * that city; else the most populous of owner's other cities on the landmass where others' cities
+ * (neutral ones too) most outnumber its own. Sets the turns until it thinks of moving the circle again
+ * (summoning_circle_countdown), stores the city in *city and returns 1; else 0.
  */
-int far FUN_E38DE(int owner, int *out)
+int far AI_Pick_Summoning_Circle_City(int owner, int *city)
 {
-    int best_unit;
-    int best;
-    int best_terrain;
+    int best_city;
+    int best;           /* the best score, then the best population */
+    int best_landmass;
     int j;
-    int at_site;
-    int at_home;
-    int terrain;
-    int others;
-    int own;
+    int fortress_city;
+    int circle_city;
+    int landmass;
+    int other_cities;
+    int own_cities;
     int best_plane;
     int plane;
     int score;
     register int i;
 
-    at_site = -1;
-    at_home = -1;
+    fortress_city = -1;
+    circle_city = -1;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == wizard_fortresses[owner].x && city_list[i].y == wizard_fortresses[owner].y
             && city_list[i].plane == wizard_fortresses[owner].plane)
-            at_site = i;
+            fortress_city = i;
         if (city_list[i].x == wizard_records[owner].summoning_circle_x && city_list[i].y == wizard_records[owner].summoning_circle_y
             && city_list[i].plane == wizard_records[owner].summoning_circle_plane)
-            at_home = i;
+            circle_city = i;
     }
-    if (at_site == -1)
+    if (fortress_city == -1)
         return 0;
-    if (at_home == -1 || at_site != at_home) {
+    if (circle_city == -1 || fortress_city != circle_city) {
         summoning_circle_countdown[owner] = Roll_Die(50) + Roll_Die(50);
-        *out = at_site;
+        *city = fortress_city;
         return 1;
-    } else {
+    } else {  /* the else, though the branch above returns, is needed for the bytes */
         summoning_circle_countdown[owner] = Roll_Die(30) + 20;
         best = -100;
-        best_terrain = -1;
+        best_landmass = -1;
         best_plane = 0;
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner != owner)
                 continue;
-            others = 0;
-            own = 0;
+            other_cities = 0;
+            own_cities = 0;
             plane = city_list[i].plane;
-            terrain = square_landmass[plane][city_list[i].y][city_list[i].x];
-            if (terrain == best_terrain)
+            landmass = square_landmass[plane][city_list[i].y][city_list[i].x];
+            if (landmass == best_landmass)
                 continue;
             for (j = 0; j < city_count; j++) {
                 if (city_list[j].plane == plane
-                    && square_landmass[plane][city_list[j].y][city_list[j].x] == terrain) {
+                    && square_landmass[plane][city_list[j].y][city_list[j].x] == landmass) {
                     if (city_list[j].owner == owner)
-                        own++;
+                        own_cities++;
                     else
-                        others++;
+                        other_cities++;
                 }
             }
-            score = others - own;
+            score = other_cities - own_cities;
             if (score > best) {
                 best = score;
-                best_terrain = terrain;
+                best_landmass = landmass;
                 best_plane = plane;
             }
         }
-        if (best_terrain == -1)
+        if (best_landmass == -1)
             return 0;
-        best_unit = -1;
+        best_city = -1;
         best = 0;
         for (i = 0; i < city_count; i++) {
-            if (i == at_site)
+            if (i == fortress_city)
                 continue;
-            if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == best_terrain
+            if (square_landmass[city_list[i].plane][city_list[i].y][city_list[i].x] == best_landmass
                 && city_list[i].plane == best_plane && city_list[i].owner == owner
                 && city_list[i].population > best) {
                 best = city_list[i].population;
-                best_unit = i;
+                best_city = i;
             }
         }
-        if (best_unit == -1)
+        if (best_city == -1)
             return 0;
-        *out = best_unit;
+        *city = best_city;
         return 1;
     }
 }

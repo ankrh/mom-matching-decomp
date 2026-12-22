@@ -305,7 +305,7 @@ int far FUN_B29D4(int p)
                 break;
             case 4:
                 ok = p == 0 ? FUN_50200(3, &v1, &v2, &v3, &v5, &v4, buf)
-                            : FUN_E25A2(3, &v1, &v2, &v3, id, p);
+                            : AI_Pick_Square_Spell_Target(3, &v1, &v2, &v3, id, p);
                 if (ok == 1) {
                     for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == unit_list[v1].x && city_list[i].y == unit_list[v1].y && city_list[i].plane == unit_list[v1].plane)
@@ -675,7 +675,7 @@ int far FUN_B29D4(int p)
                         FUN_CF636(message_buffer);
                     }
                 } else {
-                    ok = FUN_E36FC(&v1, id, p);
+                    ok = AI_Pick_Wizard_Spell_Target(&v1, id, p);
                     if (ok == 1) {
                         switch (spell_data[id].f_20.w) {
                         case 0:
@@ -723,7 +723,7 @@ int far FUN_B29D4(int p)
                         }
                     }
                 } else
-                    ok = FUN_E25A2(4, &v1, &v2, &v3, id, p);
+                    ok = AI_Pick_Square_Spell_Target(4, &v1, &v2, &v3, id, p);
                 if (ok == 1) {
                     flag = 0;
                     if (p == 0)
