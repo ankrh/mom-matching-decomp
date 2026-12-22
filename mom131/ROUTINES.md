@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1393 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1404 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -134,7 +134,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 14 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
-- [`SBFB90.C`](#sbfb90c): 36 routines, 20 named
+- [`SBFB90.C`](#sbfb90c): 36 routines, 31 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 6 named
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 12 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Research_Breakdown`](#city_research_breakdown), [`Continue_Group_Move`](#continue_group_move), [`Enchant_Road_Square`](#enchant_road_square), [`Find_Road_Building_Path`](#find_road_building_path) and 26 more.
+  Called by [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Build_Road`](#build_road), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Production_Cost`](#city_production_cost), [`City_Research_Breakdown`](#city_research_breakdown) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via Allocation_Error(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -1634,7 +1634,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
-  Called by [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_62BF2`](#fun_62bf2), [`FUN_C2746`](#fun_c2746), [`FUN_E0F89`](#fun_e0f89), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
+  Called by [`AI_Send_Engineers`](#ai_send_engineers), [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_62BF2`](#fun_62bf2), [`FUN_E0F89`](#fun_e0f89), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Is_Shared`](#square_is_shared), [`Square_Is_Visible`](#square_is_visible), [`Survey_City_Site`](#survey_city_site), [`Surveyor_Lair_At`](#surveyor_lair_at), [`Surveyor_Node_At`](#surveyor_node_at) and 2 more.
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
@@ -3497,7 +3497,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3a900"></a>**`FUN_3A900`**: Runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump, spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until it is closed.  
   `void far FUN_3A900(void)`  
   WIZARDS.EXE 0x3A900  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Number`](#draw_debug_number) and 43 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Building_Unneeded_By_Producing`](#building_unneeded_by_producing), [`Can_Sell_Building`](#can_sell_building), [`Center_City_Map`](#center_city_map), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Clear_Both_Pages`](#clear_both_pages), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number) and 43 more.  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_46209`](#fun_46209).
 - <a id="fun_3baef"></a>**`FUN_3BAEF`**: Fills the city screen's help entries in help_regions from city cur_city's race, buildings and list names, then redraws the city screen and shows the trade-goods/housing note (f_1C 1 or 2) or FUN_3FB79's icons.  
   `void far FUN_3BAEF(void)`  
@@ -3507,7 +3507,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3be07"></a>**`FUN_3BE07`**: Draws the city screen header (race, name, plague/population boom, population with growth), the turns-to-complete count, the current production's picture and the scrolling text in producing_name.  
   `void far FUN_3BE07(void)`  
   WIZARDS.EXE 0x3BE07  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Resources`](#draw_city_resources), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Wrapped_Text`](#draw_wrapped_text) and 18 more.  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Population_Growth`](#city_population_growth), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_City_Resources`](#draw_city_resources), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Unit_Figures`](#draw_unit_figures) and 18 more.  
   Called by [`FUN_3BAEF`](#fun_3baef).
 - <a id="fun_3c421"></a>**`FUN_3C421`**: Clears the input areas, resets map_grid_control/minimap_control/city_buy_control/city_change_control/city_ok_control/g_BF88 to -1000 and group_unit_controls[0..8] to -100, registers a Get_City_Unit_Box grid cell area for each of the num_cur_group_units entries in group_unit_controls, then sets up the list, label, button and icon areas of city cur_city.  
   `void far FUN_3C421(void)`  
@@ -3692,10 +3692,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3FA07  
   Calls [`Draw_Picture`](#draw_picture).  
   Called by [`Add_City_Resource_Controls`](#add_city_resource_controls), [`Draw_City_Resources`](#draw_city_resources), [`FUN_538A9`](#fun_538a9).
-- <a id="fun_3fb79"></a>**`FUN_3FB79`**: Draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/Draw_Clipped_Picture.  
+- <a id="fun_3fb79"></a>**`FUN_3FB79`**: Draws City_Production_Cost(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/Draw_Clipped_Picture.  
   `void far FUN_3FB79(int a)`  
   WIZARDS.EXE 0x3FB79  
-  Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`FUN_C1257`](#fun_c1257), [`Reset_Window`](#reset_window), [`Set_Window`](#set_window).  
+  Calls [`City_Production_Cost`](#city_production_cost), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Window`](#reset_window), [`Set_Window`](#set_window).  
   Called by [`FUN_3BAEF`](#fun_3baef).
 - <a id="list_city_spells"></a>**`List_City_Spells`**: Lists the city spells on a city into spells and their casters' wizard indices into owners (10 for Nightshade, which no wizard casts), sorted by owner, highest first; *count gets their number.  
   `void far List_City_Spells(int city, int *spells, int *owners, int *count)`  
@@ -3717,15 +3717,15 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3FEF6  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area).  
   Called by [`FUN_3C421`](#fun_3c421), [`FUN_3D460`](#fun_3d460), [`FUN_5B593`](#fun_5b593).
-- <a id="fun_3ffed"></a>**`FUN_3FFED`**: Clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).  
+- <a id="fun_3ffed"></a>**`FUN_3FFED`**: Clamps city_list[a].f_15 to between v1 = City_Minimum_Farmers(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).  
   `void far FUN_3FFED(int a, int x, int y)`  
   WIZARDS.EXE 0x3FFED  
-  Calls [`City_Rebels`](#city_rebels), [`Draw_Picture`](#draw_picture), [`FUN_C1A99`](#fun_c1a99).  
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`Draw_Picture`](#draw_picture).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_3D97D`](#fun_3d97d).
 - <a id="fun_401df"></a>**`FUN_401DF`**: Clamps city_list[a].f_15 like FUN_3FFED, then stores in townsfolk_controls[i] a 9x14 Add_Click_Area area for each of the f_14 - v2 icons from (x, y), spaced 9 (8 when f_14 > 0x13), with one gap of 4 at index v1 or f_15 (none when f_14 is 1).  
   `void far FUN_401DF(int a, int x, int y)`  
   WIZARDS.EXE 0x401DF  
-  Calls [`Add_Click_Area`](#add_click_area), [`City_Rebels`](#city_rebels), [`FUN_C1A99`](#fun_c1a99).  
+  Calls [`Add_Click_Area`](#add_click_area), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels).  
   Called by [`FUN_3C421`](#fun_3c421).
 - <a id="get_city_unit_box"></a>**`Get_City_Unit_Box`**: Gives the box of the idx-th unit in the city screen's grid of units, five to a row.  
   `void far Get_City_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)`  
@@ -3751,10 +3751,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   `void far Append_Possessive(char *name)`  
   WIZARDS.EXE 0x40624  
   Called by [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`FUN_6E3DC`](#fun_6e3dc).
-- <a id="fun_4065a"></a>**`FUN_4065A`**: Runs the Draw_Resource_Breakdown screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via FUN_C308C/City_Production_Breakdown/City_  
+- <a id="fun_4065a"></a>**`FUN_4065A`**: Runs the Draw_Resource_Breakdown screen for page breakdown_page (0..6): allocates text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via City_Food_Breakdown/City_Production_Break  
   `void far FUN_4065A(int page)`  
   WIZARDS.EXE 0x4065A  
-  Calls [`Add_Click_Area`](#add_click_area), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Research_Breakdown`](#city_research_breakdown), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_06DC3`](#fun_06dc3), [`FUN_08266`](#fun_08266) and 10 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Research_Breakdown`](#city_research_breakdown), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Resource_Breakdown`](#draw_resource_breakdown), [`FUN_06DC3`](#fun_06dc3) and 10 more.  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="draw_resource_breakdown"></a>**`Draw_Resource_Breakdown`**: Draws the window of a city's breakdown of food, production, building maintenance, gold, power or research (breakdown_page): each amount as icons and what gives or takes it, "(Replaced)" after a building another has replaced; building maintenance lists up to 17 buildings from breakdown_first_row.  
   `void far Draw_Resource_Breakdown(void)`  
@@ -3819,7 +3819,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_42bb1"></a>**`FUN_42BB1`**: (no description yet)  
   `int far FUN_42BB1(int p1, int p2)`  
   WIZARDS.EXE 0x42BB1  
-  Calls [`FUN_C1257`](#fun_c1257).  
+  Calls [`City_Production_Cost`](#city_production_cost).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3EF60`](#fun_3ef60), [`FUN_3EFB1`](#fun_3efb1), [`FUN_3F007`](#fun_3f007), [`FUN_42C28`](#fun_42c28), [`FUN_4B622`](#fun_4b622).
 - <a id="fun_42c28"></a>**`FUN_42C28`**: (no description yet)  
   `int far FUN_42C28(int p1, int p2)`  
@@ -4744,7 +4744,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52ab9"></a>**`FUN_52AB9`**: Draws the information panel for a unit (name, moves, upkeep, combat stats) or, in mode 0, for a city's build choice (cost, maintenance and what a building allows).  
   `void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int b, int c)`  
   WIZARDS.EXE 0x52AB9  
-  Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Stat_Icons`](#draw_stat_icons), [`Draw_String`](#draw_string), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy) and 20 more.  
+  Calls [`Add_List_Separator`](#add_list_separator), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`City_Production_Cost`](#city_production_cost), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Building_To_Bitmap`](#draw_building_to_bitmap), [`Draw_Hit_Points_Icons`](#draw_hit_points_icons), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Stat_Icons`](#draw_stat_icons), [`Draw_String`](#draw_string), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Wrapped_Text`](#draw_wrapped_text) and 20 more.  
   Called by [`FUN_41FAE`](#fun_41fae), [`FUN_529D6`](#fun_529d6), [`FUN_A1F6E`](#fun_a1f6e), [`FUN_A26A2`](#fun_a26a2).
 - <a id="fun_538a9"></a>**`FUN_538A9`**: Draws three components of a unit's upkeep using their combined total.  
   `void far FUN_538A9(int x, int y, int unit)`  
@@ -5767,7 +5767,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
   `void far FUN_6FE21(void)`  
   WIZARDS.EXE 0x6FE21  
-  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_C2746`](#fun_c2746), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font) and 17 more.  
+  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font), [`Set_Surveyor_Title_Font`](#set_surveyor_title_font) and 17 more.  
   Called by [`FUN_6FD69`](#fun_6fd69).
 - <a id="draw_surveyor_square"></a>**`Draw_Surveyor_Square`**: Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the city (special >= 300), the terrain special, lair or node (terrain and special as FUN_6FE21 codes them).  
   `void far Draw_Surveyor_Square(int terrain, int special)`  
@@ -7006,19 +7006,19 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
   `void far FUN_95A5C(void)`  
   WIZARDS.EXE 0x95A5C  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0), [`FUN_C1A99`](#fun_c1a99).  
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
 - <a id="fun_95ab6"></a>**`FUN_95AB6`**: (no description yet)  
   `void far FUN_95AB6(int player)`  
   WIZARDS.EXE 0x95AB6  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0), [`FUN_C1A99`](#fun_c1a99).
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Rebels`](#city_rebels), [`FUN_95BA0`](#fun_95ba0).
 
 ## S95BA0.C
 
 - <a id="fun_95ba0"></a>**`FUN_95BA0`**: Recomputes city's city_list f_64, f_5D, f_60, f_61, f_63 and f_62, then for an owner other than 0 or 5 scales each by its ai_difficulty_percent[game_difficulty] percent.  
   `void far FUN_95BA0(int city)`  
   WIZARDS.EXE 0x95BA0  
-  Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Research`](#city_research), [`FUN_C0162`](#fun_c0162), [`FUN_C039E`](#fun_c039e), [`FUN_C066D`](#fun_c066d), [`FUN_C0A7B`](#fun_c0a7b), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`City_Building_Maintenance`](#city_building_maintenance), [`City_Food`](#city_food), [`City_Gold`](#city_gold), [`City_Power`](#city_power), [`City_Production`](#city_production), [`City_Research`](#city_research), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_418B0`](#fun_418b0), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BC4A0`](#fun_bc4a0), [`FUN_BD98D`](#fun_bd98d).
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
@@ -8307,10 +8307,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
   Called by [`FUN_957C0`](#fun_957c0), [`FUN_M45943`](#fun_m45943).
-- <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.  
+- <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost threshold, completes its task f_1C (below 100) or item f_1C - 100.  
   `void far FUN_BC4F0(int unit)`  
   WIZARDS.EXE 0xBC4F0  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_97B30`](#fun_97b30), [`FUN_C1257`](#fun_c1257), [`FUN_CF636`](#fun_cf636), [`FUN_E4ACD`](#fun_e4acd), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
+  Calls [`City_Production_Cost`](#city_production_cost), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_97B30`](#fun_97b30), [`FUN_CF636`](#fun_cf636), [`FUN_E4ACD`](#fun_e4acd), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_BD98D`](#fun_bd98d).
 - <a id="collect_gold_income"></a>**`Collect_Gold_Income`**: Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its cities' gold less maintenance, and half the surplus food its units do not eat.  
   `void far Collect_Gold_Income(void)`  
@@ -8370,10 +8370,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Mana_Upkeep_Shortfall(void)`  
   WIZARDS.EXE 0xBD94A  
   Calls [`Compute_Wizards_Power`](#compute_wizards_power), [`Total_Mana_Upkeep`](#total_mana_upkeep).
-- <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
+- <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Apply_Consecration`](#apply_consecration), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_95BA0`](#fun_95ba0), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_C0EF0`](#fun_c0ef0), [`FUN_C1A99`](#fun_c1a99), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die) and 1 more.  
+  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_95BA0`](#fun_95ba0), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8468,37 +8468,37 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Outpost_Population(int city)`  
   WIZARDS.EXE 0xBFEC5  
   Called by [`FUN_5B9BC`](#fun_5b9bc).
-- <a id="fun_bfede"></a>**`FUN_BFEDE`**: Sums Square_Food_In_Quarters over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.  
-  `int far FUN_BFEDE(int i)`  
+- <a id="city_terrain_food"></a>**`City_Terrain_Food`**: Returns the food the terrain of the city's uncorrupted squares gives, half again under Gaia's Blessing: the base of its maximum population, beyond which farmers' food is halved.  
+  `int far City_Terrain_Food(int city)`  
   WIZARDS.EXE 0xBFEDE  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Food_In_Quarters`](#square_food_in_quarters).  
-  Called by [`FUN_C0162`](#fun_c0162), [`FUN_C030B`](#fun_c030b), [`FUN_C1A99`](#fun_c1a99), [`FUN_C1C0B`](#fun_c1c0b), [`FUN_C308C`](#fun_c308c).
+  Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers), [`FUN_C1C0B`](#fun_c1c0b).
 - <a id="city_wild_game_food"></a>**`City_Wild_Game_Food`**: Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its uncorrupted squares: 2 for each, 1 for one shared with another city.  
   `int far City_Wild_Game_Food(int city)`  
   WIZARDS.EXE 0xBFF9C  
   Calls [`Far_Test_Bit`](#far_test_bit), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
-  Called by [`FUN_C0162`](#fun_c0162), [`FUN_C030B`](#fun_c030b), [`FUN_C1A99`](#fun_c1a99), [`FUN_C308C`](#fun_c308c).
+  Called by [`City_Food`](#city_food), [`City_Food_Breakdown`](#city_food_breakdown), [`City_Maximum_Population`](#city_maximum_population), [`City_Minimum_Farmers`](#city_minimum_farmers).
 - <a id="list_uncorrupted_city_squares"></a>**`List_Uncorrupted_City_Squares`**: Stores in xs/ys the squares of the city area around (x, y) on the plane (within 2, corners cut) that are not corrupted (square_flags 0x20), and returns their count.  
   `int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)`  
   WIZARDS.EXE 0xC008C  
-  Called by [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Weapon_Quality`](#city_weapon_quality), [`City_Wild_Game_Food`](#city_wild_game_food), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`FUN_BFEDE`](#fun_bfede), [`FUN_C039E`](#fun_c039e), [`FUN_C066D`](#fun_c066d), [`FUN_C0A7B`](#fun_c0a7b), [`FUN_C1257`](#fun_c1257) and 1 more.
-- <a id="fun_c0162"></a>**`FUN_C0162`**: Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus City_Wild_Game_Food(i).  
-  `int far FUN_C0162(int i)`  
+  Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`City_Power`](#city_power), [`City_Power_Breakdown`](#city_power_breakdown), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`City_Production_Cost`](#city_production_cost), [`City_Terrain_Food`](#city_terrain_food), [`City_Weapon_Quality`](#city_weapon_quality), [`City_Wild_Game_Food`](#city_wild_game_food), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities) and 1 more.
+- <a id="city_food"></a>**`City_Food`**: Returns the city's food per turn: its farmers' (3 each for Halflings or with an Animists Guild, else 2), Foresters Guild, Famine, Granary, Farmers Market and Wild Game; 0 for an outpost.  
+  `int far City_Food(int city)`  
   WIZARDS.EXE 0xC0162  
-  Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede).  
+  Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food).  
   Called by [`FUN_95BA0`](#fun_95ba0).
-- <a id="fun_c030b"></a>**`FUN_C030B`**: Takes FUN_BFEDE(i) for city_list record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus City_Wild_Game_Food(i).  
-  `int far FUN_C030B(int i)`  
+- <a id="city_maximum_population"></a>**`City_Maximum_Population`**: Returns the city's maximum population, in thousands: its terrain's food (halved by Famine) plus its Granary, Farmers Market and Wild Game.  
+  `int far City_Maximum_Population(int city)`  
   WIZARDS.EXE 0xC030B  
-  Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede).  
-  Called by [`FUN_C0EF0`](#fun_c0ef0), [`FUN_C2746`](#fun_c2746).
-- <a id="fun_c039e"></a>**`FUN_C039E`**: Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 - f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus Square_Production_Bonus over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding up) i  
-  `int far FUN_C039E(int i)`  
+  Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food).  
+  Called by [`City_Population_Growth`](#city_population_growth), [`Survey_City_Site`](#survey_city_site).
+- <a id="city_production"></a>**`City_Production`**: Returns the city's production per turn: 2 per worker (3 for Dwarven and Klackon) and a half per farmer, raised by its squares, buildings and Inspirations, halved by Cursed Lands; 0 for an outpost.  
+  `int far City_Production(int city)`  
   WIZARDS.EXE 0xC039E  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Production_Bonus`](#square_production_bonus).  
   Called by [`FUN_95BA0`](#fun_95ba0).
-- <a id="fun_c066d"></a>**`FUN_C066D`**: Returns 0 if city_list record i has f_14 zero; else takes a percentage Road_Gold_Bonus(i) + Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus Square_Terrain_S  
-  `int far FUN_C066D(int i)`  
+- <a id="city_gold"></a>**`City_Gold`**: Returns the city's gold per turn, at most 255: tax on its non-rebels and its terrain specials, raised by its site, roads, race, buildings and Prosperity, plus half its production in Trade Goods.  
+  `int far City_Gold(int city)`  
   WIZARDS.EXE 0xC066D  
   Calls [`City_Rebels`](#city_rebels), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold).  
   Called by [`FUN_95BA0`](#fun_95ba0).
@@ -8506,18 +8506,18 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far City_Research(int city)`  
   WIZARDS.EXE 0xC0985  
   Called by [`FUN_95BA0`](#fun_95ba0).
-- <a id="fun_c0a7b"></a>**`FUN_C0A7B`**: Returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (p  
-  `int far FUN_C0A7B(int i)`  
+- <a id="city_power"></a>**`City_Power`**: Returns the city's magic power per turn from its religious buildings, guilds, race, fortress, terrain specials and Good or Bad Moon; 0 for an outpost, a neutral city or in a Mana Short.  
+  `int far City_Power(int city)`  
   WIZARDS.EXE 0xC0A7B  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Square_Terrain_Special_Power`](#square_terrain_special_power).  
   Called by [`FUN_95BA0`](#fun_95ba0).
-- <a id="fun_c0ef0"></a>**`FUN_C0EF0`**: Returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent   
-  `int far FUN_C0EF0(int i)`  
+- <a id="city_population_growth"></a>**`City_Population_Growth`**: Returns the city's population growth this turn in tens of people, from its room below its maximum population, race, buildings, spells and Housing; negative when it lacks food.  
+  `int far City_Population_Growth(int city)`  
   WIZARDS.EXE 0xC0EF0  
-  Calls [`City_Rebels`](#city_rebels), [`FUN_C030B`](#fun_c030b).  
+  Calls [`City_Maximum_Population`](#city_maximum_population), [`City_Rebels`](#city_rebels).  
   Called by [`FUN_3BE07`](#fun_3be07), [`FUN_BD98D`](#fun_bd98d).
-- <a id="fun_c1257"></a>**`FUN_C1257`**: After Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting Square_Unit_Cost_Reduction over the List_Uncorrupted_City_Squares tiles, floored at 50%.  
-  `int far FUN_C1257(int i)`  
+- <a id="city_production_cost"></a>**`City_Production_Cost`**: Returns the production cost of what the city is producing; a unit's is cut by the city's Iron Ore and Coal to no less than half, except for transports and units with Purify, Fire Ball or Doombolt Spell.  
+  `int far City_Production_Cost(int city)`  
   WIZARDS.EXE 0xC1257  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Square_Unit_Cost_Reduction`](#square_unit_cost_reduction).  
   Called by [`FUN_3FB79`](#fun_3fb79), [`FUN_42BB1`](#fun_42bb1), [`FUN_52AB9`](#fun_52ab9), [`FUN_BC4F0`](#fun_bc4f0).
@@ -8534,15 +8534,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far FUN_C1A08(void)`  
   WIZARDS.EXE 0xC1A08  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_c1a99"></a>**`FUN_C1A99`**: After Map_EMM_Data, takes city_list record i's f_14 minus City_Wild_Game_Food(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.  
-  `int far FUN_C1A99(int i)`  
+- <a id="city_minimum_farmers"></a>**`City_Minimum_Farmers`**: Returns the fewest farmers whose food, with the Granary, Farmers Market and Wild Game, feeds the city's population (at most all of it), as City_Food reckons food.  
+  `int far City_Minimum_Farmers(int city)`  
   WIZARDS.EXE 0xC1A99  
-  Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_BD98D`](#fun_bd98d), [`FUN_CD1DD`](#fun_cd1dd).
-- <a id="fun_c1c0b"></a>**`FUN_C1C0B`**: After Map_EMM_Data, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if  
+- <a id="fun_c1c0b"></a>**`FUN_C1C0B`**: After Map_EMM_Data, for each city_list record i with f_14 zero, sums City_Terrain_Food(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtrac  
   `void far FUN_C1C0B(void)`  
   WIZARDS.EXE 0xC1C0B  
-  Calls [`FUN_BFEDE`](#fun_bfede), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die).  
+  Calls [`City_Terrain_Food`](#city_terrain_food), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="update_astrologer_and_historian"></a>**`Update_Astrologer_And_Historian`**: At each turn's end, sets every wizard's Astrologer ratings (magic power, army strength and spell research scaled to at most 200) and population rating, and records their sum / 7, scaled to at most 160, as the turn's score on the Historian graph (scrolling it once full).  
   `void far Update_Astrologer_And_Historian(void)`  
@@ -8569,11 +8569,11 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="city_rebels"></a>**`City_Rebels`**: Returns the city's rebels: its population times its unrest percent, less those its buildings, spells and garrison calm; also cuts its farmers to fit beside them.  
   `int far City_Rebels(int city)`  
   WIZARDS.EXE 0xC22BC  
-  Called by [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Production_Breakdown`](#city_production_breakdown), [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6), [`FUN_C039E`](#fun_c039e), [`FUN_C066D`](#fun_c066d), [`FUN_C0EF0`](#fun_c0ef0).
-- <a id="fun_c2746"></a>**`FUN_C2746`**: After Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums Square_Food_In_Quarters (+2 for square_terrain_specials bit 0x40), Square_Production_Bonus, Square_Unit_Cost_Reduction (capped at 50), Square_Terrain_Special_Gold and Square_Terrai  
-  `void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *power, int *r4,`  
+  Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`City_Population_Growth`](#city_population_growth), [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`FUN_3A900`](#fun_3a900), [`FUN_3FFED`](#fun_3ffed), [`FUN_401DF`](#fun_401df), [`FUN_95A5C`](#fun_95a5c), [`FUN_95AB6`](#fun_95ab6).
+- <a id="survey_city_site"></a>**`Survey_City_Site`**: Surveys a city site's explored squares for the Surveyor and the computer players' settlers; squares in another city's area count half; a city standing there adds its own bonuses.  
+  `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  
-  Calls [`Far_Test_Bit`](#far_test_bit), [`FUN_C030B`](#fun_c030b), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
+  Calls [`City_Maximum_Population`](#city_maximum_population), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
   Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
 - <a id="update_city_areas"></a>**`Update_City_Areas`**: Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.  
   `void far Update_City_Areas(void)`  
@@ -8590,10 +8590,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC2F67  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`Remove_City`](#remove_city).
-- <a id="fun_c308c"></a>**`FUN_C308C`**: After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] h  
-  `int far FUN_C308C(int i, int *out)`  
+- <a id="city_food_breakdown"></a>**`City_Food_Breakdown`**: The original returns 0 for an outpost and has no return at its end.  
+  `int far City_Food_Breakdown(int city, int *breakdown)`  
   WIZARDS.EXE 0xC308C  
-  Calls [`City_Wild_Game_Food`](#city_wild_game_food), [`FUN_BFEDE`](#fun_bfede), [`Map_EMM_Data`](#map_emm_data).  
+  Calls [`City_Terrain_Food`](#city_terrain_food), [`City_Wild_Game_Food`](#city_wild_game_food), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_4065A`](#fun_4065a).
 - <a id="city_gold_breakdown"></a>**`City_Gold_Breakdown`**: Fills the city's gold breakdown rows (15, as the city screen lists them): 0 taxes (doubled for Dwarven), 1 Trade Goods, 2-4 Silver Ore, Gold Ore and Gems, 5 Miners Guild, 6 roads, river and shore (+50% Nomad), 7 Marketplace, 8 Bank, 9 Merchants Guild, 10 Prosperity.  
   `int far City_Gold_Breakdown(int city, int *gold)`  
@@ -8834,10 +8834,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xCD083  
   Calls [`Roll_Die`](#roll_die), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cd1dd"></a>**`FUN_CD1DD`**: For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.  
+- <a id="fun_cd1dd"></a>**`FUN_CD1DD`**: For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 == 1) or half of City_Minimum_Farmers(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.  
   `void far FUN_CD1DD(void)`  
   WIZARDS.EXE 0xCD1DD  
-  Calls [`Count_Units_At`](#count_units_at), [`FUN_C1A99`](#fun_c1a99).  
+  Calls [`City_Minimum_Farmers`](#city_minimum_farmers), [`Count_Units_At`](#count_units_at).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="ai_trim_settlers_and_engineers"></a>**`AI_Trim_Settlers_And_Engineers`**: Disbands computer wizard `player`'s settlers (Create Outpost) beyond the first on each landmass, and after turn 200 its engineers (Construction) beyond the first on each landmass.  
   `void far AI_Trim_Settlers_And_Engineers(int player)`  
@@ -9798,7 +9798,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e9831"></a>**`FUN_E9831`**: Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and Roll_Die(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to AI_Find_Cros  
   `int far FUN_E9831(int player, int region)`  
   WIZARDS.EXE 0xE9831  
-  Calls [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Settle`](#ai_order_settle), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`Approximate_Distance`](#approximate_distance), [`City_Site_Problem`](#city_site_problem), [`FUN_C2746`](#fun_c2746), [`Map_AI_Tables`](#map_ai_tables), [`Other_Unit_Nearby`](#other_unit_nearby), [`Roll_Die`](#roll_die).  
+  Calls [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Settle`](#ai_order_settle), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`Approximate_Distance`](#approximate_distance), [`City_Site_Problem`](#city_site_problem), [`Map_AI_Tables`](#map_ai_tables), [`Other_Unit_Nearby`](#other_unit_nearby), [`Roll_Die`](#roll_die), [`Survey_City_Site`](#survey_city_site).  
   Called by [`FUN_E51D0`](#fun_e51d0).
 - <a id="ai_send_purifiers"></a>**`AI_Send_Purifiers`**: Finds the first corrupted square of `landmass` on `plane` free of others' units with an unguarded city, lair or node (ai_square_threats exactly 0x8000) within 2 squares; returns 0 if there is none.  
   `int far AI_Send_Purifiers(int landmass, register int plane)`  
@@ -9920,22 +9920,22 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Food_In_Quarters(int x, int y, int plane)`  
   WIZARDS.EXE 0xEC8B1  
   Calls [`Square_Is_Shared`](#square_is_shared).  
-  Called by [`FUN_BFEDE`](#fun_bfede), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Terrain_Food`](#city_terrain_food), [`Survey_City_Site`](#survey_city_site).
 - <a id="square_production_bonus"></a>**`Square_Production_Bonus`**: A square's bonus to a city's production, in percent: 5 Mountain and Chaos nodes, 3 Hills and Desert (but not its tile 0xA5), 3 Forest and Nature nodes, or 6 if gaias_blessing is 1, else 0; half if two cities share the square.  
   `int far Square_Production_Bonus(int x, int y, int plane, int gaias_blessing)`  
   WIZARDS.EXE 0xEC9EA  
   Calls [`Square_Is_Shared`](#square_is_shared).  
-  Called by [`City_Production_Breakdown`](#city_production_breakdown), [`FUN_C039E`](#fun_c039e), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Production`](#city_production), [`City_Production_Breakdown`](#city_production_breakdown), [`Survey_City_Site`](#survey_city_site).
 - <a id="square_gold_bonus"></a>**`Square_Gold_Bonus`**: A city's gold bonus in percent from its square: 20 on a river, 10 beside ocean or shore, 30 for both.  
   `int far Square_Gold_Bonus(int x, int y, int plane)`  
   WIZARDS.EXE 0xECABC  
   Calls [`Square_Is_River`](#square_is_river), [`Square_Is_Sailable`](#square_is_sailable).  
-  Called by [`City_Gold_Breakdown`](#city_gold_breakdown), [`FUN_C066D`](#fun_c066d), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`Survey_City_Site`](#survey_city_site).
 - <a id="road_gold_bonus"></a>**`Road_Gold_Bonus`**: A city's gold bonus in percent from the cities joined to it by road: 1 per thousand people of each, half that for one of its own race, at most three times its own population.  
   `int far Road_Gold_Bonus(register int city)`  
   WIZARDS.EXE 0xECB6F  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`City_Gold_Breakdown`](#city_gold_breakdown), [`FUN_C066D`](#fun_c066d), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Gold`](#city_gold), [`City_Gold_Breakdown`](#city_gold_breakdown), [`Survey_City_Site`](#survey_city_site).
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
@@ -9944,7 +9944,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
   Calls [`Square_Is_Shared`](#square_is_shared).  
-  Called by [`FUN_C066D`](#fun_c066d), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Gold`](#city_gold), [`Survey_City_Site`](#survey_city_site).
 - <a id="square_silver_ore_gold"></a>**`Square_Silver_Ore_Gold`**: The gold a square's Silver Ore gives a city each turn, reckoned as in Square_Terrain_Special_Gold; 0 if it has none.  
   `int far Square_Silver_Ore_Gold(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECDAC  
@@ -9964,7 +9964,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `int far Square_Terrain_Special_Power(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECF38  
   Calls [`Square_Is_Shared`](#square_is_shared).  
-  Called by [`City_Power_Breakdown`](#city_power_breakdown), [`FUN_C0A7B`](#fun_c0a7b), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Power`](#city_power), [`City_Power_Breakdown`](#city_power_breakdown), [`Survey_City_Site`](#survey_city_site).
 - <a id="square_mithril_ore_power"></a>**`Square_Mithril_Ore_Power`**: The magic power a square's Mithril Ore gives a city each turn, 0 if it has none; reckoned as in Square_Terrain_Special_Power, but miners_guild is ignored, as written.  
   `int far Square_Mithril_Ore_Power(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECFCD  
@@ -9988,16 +9988,16 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_has_mithril_ore"></a>**`Square_Has_Mithril_Ore`**: Returns 1 if the square's terrain special is Mithril Ore (6), else 0.  
   `int far Square_Has_Mithril_Ore(int x, int y, int plane)`  
   WIZARDS.EXE 0xED18D  
-  Called by [`FUN_C2746`](#fun_c2746).
+  Called by [`Survey_City_Site`](#survey_city_site).
 - <a id="square_has_adamantium_ore"></a>**`Square_Has_Adamantium_Ore`**: Returns 1 if the square's terrain special is Adamantium Ore (7), else 0.  
   `int far Square_Has_Adamantium_Ore(int x, int y, int plane)`  
   WIZARDS.EXE 0xED1CC  
-  Called by [`FUN_C2746`](#fun_c2746).
+  Called by [`Survey_City_Site`](#survey_city_site).
 - <a id="square_unit_cost_reduction"></a>**`Square_Unit_Cost_Reduction`**: The percent by which a square's Iron Ore (5) or Coal (10) cuts the cost of a city's normal units: doubled with a Miners Guild, doubled if the city is Dwarven, halved if two cities share the square.  
   `int far Square_Unit_Cost_Reduction(register int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xED20B  
   Calls [`Square_Is_Shared`](#square_is_shared).  
-  Called by [`FUN_C1257`](#fun_c1257), [`FUN_C2746`](#fun_c2746).
+  Called by [`City_Production_Cost`](#city_production_cost), [`Survey_City_Site`](#survey_city_site).
 - <a id="city_weapon_quality"></a>**`City_Weapon_Quality`**: The weapon quality (unit_list mutations) a normal unit built in a city gets: 0 without an Alchemists Guild (building 0x13), else 1 Magic Weapon, 2 Mithril with Mithril Ore, 3 Adamantium with Adamantium Ore.  
   `int far City_Weapon_Quality(int city_arg)`  
   WIZARDS.EXE 0xED297  

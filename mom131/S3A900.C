@@ -220,7 +220,7 @@ void far FUN_3A900(void)
     Reset_Map_Draw();
     Set_Buildings_Sellable(cur_city);
     Fill_City_Spell_List();
-    minpop = FUN_C1A99(cur_city);
+    minpop = City_Minimum_Farmers(cur_city);
     if (city_list[cur_city].farmers < minpop)
         city_list[cur_city].farmers = minpop;
     used = City_Rebels(cur_city);
@@ -535,7 +535,7 @@ void far FUN_3A900(void)
         for (i = 0; i < city_list[cur_city].population - City_Rebels(cur_city); i++) {
             if (((int *)townsfolk_controls)[i] == input) {
                 FUN_071FF();
-                minpop = FUN_C1A99(cur_city);
+                minpop = City_Minimum_Farmers(cur_city);
                 used = City_Rebels(cur_city);
                 if (minpop == 0) {
                     if (city_list[cur_city].farmers == 0)
@@ -702,7 +702,7 @@ void far FUN_3BE07(void)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " (");
     Map_EMM_Data();
-    n = FUN_C0EF0(cur_city) * 10;
+    n = City_Population_Growth(cur_city) * 10;
     itoa(n, text_part_buf, 10);
     if (n > -1)
         strcat(text_buf, "+");

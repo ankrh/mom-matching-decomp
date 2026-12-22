@@ -1615,7 +1615,7 @@ void far AI_Send_Melders(int player)
  * whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails
  * City_Site_Problem and Roll_Die(5) is at most a chance set by the player's f_1A (only when
  * Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else
- * sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (FUN_C2746
+ * sends it to AI_Find_Crossing_Tower's target, else to the best-scoring free tile (Survey_City_Site
  * values over Approximate_Distance distance) in the landmass_square_heads/landmass_square_next
  * list of region `region`, or hands it to AI_Send_Settlers_To_New_Landmass if there is none.
  */
@@ -1692,7 +1692,7 @@ int far FUN_E9831(int player, int region)
                 dist = Approximate_Distance(x, y, tx, ty);
                 if (dist == 0)
                     continue;
-                FUN_C2746(tx, ty, extra, &n20, &n22, &n24, &n26, &n28, &n2A, &n2C, &n30, &n32,
+                Survey_City_Site(tx, ty, extra, &n20, &n22, &n24, &n26, &n28, &n2A, &n2C, &n30, &n32,
                           &n12, &n14);
                 score = (n20 * 10 + n22 + n24 + n26 + n28 * 3 + n2A * 5 + n2C * 10 + n30 * 20 +
                          n32 * 50 + n12 * 50) / dist;

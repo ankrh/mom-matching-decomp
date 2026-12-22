@@ -537,7 +537,7 @@ int far FUN_42BB1(int p1, int p2)
     result = 0;
     saved = city_list[index].producing;
     city_list[index].producing = p1;
-    result = FUN_C1257(index);
+    result = City_Production_Cost(index);
     result = result - city_list[index].production_accumulated;
     if (result < 0)
         result = 0;

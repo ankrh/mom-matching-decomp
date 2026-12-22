@@ -81,29 +81,27 @@ int far Outpost_Population(int city)
 {
     return city_list[city].population_tens;
 }
-/*
- * Sums Square_Food_In_Quarters over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2
- * if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
- */
-int far FUN_BFEDE(int i)
+/* Returns the food the terrain of the city's uncorrupted squares gives, half again under
+   Gaia's Blessing: the base of its maximum population, beyond which farmers' food is halved. */
+int far City_Terrain_Food(int city)
 {
-    int n;
-    int p;
+    int num_squares;
+    int plane;
     int xs[25];
     int ys[25];
     int k;
-    int sum;
+    int quarters;
 
-    p = city_list[i].plane;
-    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-    sum = 0;
-    for (k = 0; k < n; k++) {
-        sum += Square_Food_In_Quarters(xs[k], ys[k], p);
+    plane = city_list[city].plane;
+    num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+    quarters = 0;
+    for (k = 0; k < num_squares; k++) {
+        quarters += Square_Food_In_Quarters(xs[k], ys[k], plane);
     }
-    if ((signed char)city_list[i].city_spells[0x11] > 0) {
-        sum = sum * 3 / 2;
+    if ((signed char)city_list[city].city_spells[0x11] > 0) {   /* Gaia's Blessing */
+        quarters = quarters * 3 / 2;
     }
-    return sum / 4;
+    return quarters / 4;
 }
 /* Returns the food the city gets from Wild Game (square_terrain_specials 0x40) on its
    uncorrupted squares: 2 for each, 1 for one shared with another city. */
@@ -178,205 +176,188 @@ int far List_Uncorrupted_City_Squares(int x, int y, int plane, int *xs, int *ys)
     }
     return count;
 }
-/*
- * Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if
- * f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte
- * 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if
- * byte 0x3D is 0 or 1, and returns that plus City_Wild_Game_Food(i).
- */
-int far FUN_C0162(int i)
+/* Returns the city's food per turn: its farmers' (3 each for Halflings or with an Animists
+   Guild, else 2), Foresters Guild, Famine, Granary, Farmers Market and Wild Game; 0 for an outpost. */
+int far City_Food(int city)
 {
+    int terrain_food;
     int food;
-    int n;
 
-    if (city_list[i].population == 0) {
+    if (city_list[city].population == 0) {
         return 0;
     }
-    food = FUN_BFEDE(i);
-    if (city_list[i].farmers > city_list[i].population) {
-        city_list[i].farmers = city_list[i].population;
+    terrain_food = City_Terrain_Food(city);
+    if (city_list[city].farmers > city_list[city].population) {
+        city_list[city].farmers = city_list[city].population;
     }
-    n = (city_list[i].race == 6 || city_list[i].buildings[0x0A] == 1 || city_list[i].buildings[0x0A] == 0)
-        ? city_list[i].farmers * 3 : city_list[i].farmers * 2;
-    if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
-        n += 2;
+    food = (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0)
+        ? city_list[city].farmers * 3 : city_list[city].farmers * 2;   /* Halfling, Animists Guild */
+    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        food += 2;
     }
-    if ((signed char)city_list[i].city_spells[0x07] > 0) {
-        n /= 2;
+    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+        food /= 2;
     }
-    if (n > food) {
-        n = food + (n - food) / 2;
+    if (food > terrain_food) {
+        food = terrain_food + (food - terrain_food) / 2;
     }
-    if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
-        n += 2;
+    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+        food += 2;
     }
-    if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) {
-        n += 3;
+    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+        food += 3;
     }
-    n += City_Wild_Game_Food(i);
-    return n;
+    food += City_Wild_Game_Food(city);
+    return food;
 }
-/*
- * Takes FUN_BFEDE(i) for city_list record i, halves it if byte 0x4A is positive, adds 2 if byte
- * 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus City_Wild_Game_Food(i).
- */
-int far FUN_C030B(int i)
+/* Returns the city's maximum population, in thousands: its terrain's food (halved by Famine)
+   plus its Granary, Farmers Market and Wild Game. */
+int far City_Maximum_Population(int city)
 {
-    int n;
+    int max_population;
 
-    n = FUN_BFEDE(i);
-    if ((signed char)city_list[i].city_spells[0x07] > 0) {
-        n /= 2;
+    max_population = City_Terrain_Food(city);
+    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+        max_population /= 2;
     }
-    if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
-        n += 2;
+    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+        max_population += 2;
     }
-    if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) {
-        n += 3;
+    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+        max_population += 3;
     }
-    n += City_Wild_Game_Food(i);
-    return n;
+    max_population += City_Wild_Game_Food(city);
+    return max_population;
 }
-/*
- * Returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes (f_15 + (f_14 -
- * f_15 - City_Rebels(i)) times 6 (if f_0E is 4 or 9) or 4, + 1) / 2, scales it by 100 percent plus
- * Square_Production_Bonus over the List_Uncorrupted_City_Squares tiles, +25 each for bytes 0x3E and 0x2E that
- * are 0 or 1, +50 each for bytes 0x41 and 0x40, +100 if byte 0x55 is positive, halves it (rounding
- * up) if byte 0x47 is positive, and returns it.
- */
-int far FUN_C039E(int i)
+/* Returns the city's production per turn: 2 per worker (3 for Dwarven and Klackon) and a half per
+   farmer, raised by its squares, buildings and Inspirations, halved by Cursed Lands; 0 for an outpost. */
+int far City_Production(int city)
 {
-    int n;
+    int num_squares;
     int k;
     int workers;
-    int v;
-    int owner;
-    int p;
-    int flag;
-    int mult;
+    int production;
+    int owner;  /* set but not used */
+    int plane;
+    int gaias_blessing;
+    int half_points_per_worker;
     int xs[25];
     int ys[25];
-    int pct;
+    int percent;
 
-    if (city_list[i].population == 0) {
+    if (city_list[city].population == 0) {
         return 0;
     }
-    owner = city_list[i].owner;
-    p = city_list[i].plane;
-    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-    if (city_list[i].farmers > city_list[i].population) {
-        city_list[i].farmers = city_list[i].population;
+    owner = city_list[city].owner;
+    plane = city_list[city].plane;
+    num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+    if (city_list[city].farmers > city_list[city].population) {
+        city_list[city].farmers = city_list[city].population;
     }
-    workers = city_list[i].population - city_list[i].farmers - City_Rebels(i);
-    if (city_list[i].race == 4 || city_list[i].race == 9) {
-        mult = 6;
+    workers = city_list[city].population - city_list[city].farmers - City_Rebels(city);
+    if (city_list[city].race == 4 || city_list[city].race == 9) {   /* Dwarven, Klackon */
+        half_points_per_worker = 6;
     } else {
-        mult = 4;
+        half_points_per_worker = 4;
     }
-    v = (workers * mult + city_list[i].farmers + 1) / 2;
-    if ((signed char)city_list[i].city_spells[0x11] > 0) {
-        flag = 1;
+    production = (workers * half_points_per_worker + city_list[city].farmers + 1) / 2;
+    if ((signed char)city_list[city].city_spells[0x11] > 0) {   /* Gaia's Blessing */
+        gaias_blessing = 1;
     } else {
-        flag = 0;
+        gaias_blessing = 0;
     }
-    pct = 100;
-    for (k = 0; k < n; k++) {
-        pct += Square_Production_Bonus(xs[k], ys[k], p, flag);
+    percent = 100;
+    for (k = 0; k < num_squares; k++) {
+        percent += Square_Production_Bonus(xs[k], ys[k], plane, gaias_blessing);
     }
-    if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
-        pct += 25;
+    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        percent += 25;
     }
-    if (city_list[i].buildings[0x0F] == 1 || city_list[i].buildings[0x0F] == 0) {
-        pct += 25;
+    if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+        percent += 25;
     }
-    if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
-        pct += 50;
+    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+        percent += 50;
     }
-    if (city_list[i].buildings[0x21] == 1 || city_list[i].buildings[0x21] == 0) {
-        pct += 50;
+    if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {   /* Mechanicians Guild */
+        percent += 50;
     }
-    if ((signed char)city_list[i].city_spells[0x12] > 0) {
-        pct += 100;
+    if ((signed char)city_list[city].city_spells[0x12] > 0) {   /* Inspirations */
+        percent += 100;
     }
-    v = (long)v * pct / 100;
-    if ((signed char)city_list[i].city_spells[0x04] > 0) {
-        v = (v + 1) / 2;
+    production = (long)production * percent / 100;
+    if ((signed char)city_list[city].city_spells[0x04] > 0) {   /* Cursed Lands */
+        production = (production + 1) / 2;
     }
-    return v;
+    return production;
 }
-/*
- * Returns 0 if city_list record i has f_14 zero; else takes a percentage Road_Gold_Bonus(i) +
- * Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is
- * 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 -
- * City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if
- * f_0E is 4, plus Square_Terrain_Special_Gold over the List_Uncorrupted_City_Squares tiles, scales it by 100 percent
- * plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
- */
-int far FUN_C066D(int i)
+/* Returns the city's gold per turn, at most 255: tax on its non-rebels and its terrain specials,
+   raised by its site, roads, race, buildings and Prosperity, plus half its production in Trade Goods. */
+int far City_Gold(int city)
 {
-    int v;
-    int n;
+    int gold;
+    int num_squares;
     int k;
     int owner;
-    int p;
-    int f1;
-    int f2;
-    int pct;
+    int plane;
+    int miners_guild;
+    int dwarven;
+    int percent;
     int xs[25];
     int ys[25];
 
-    if (city_list[i].population == 0) {
+    if (city_list[city].population == 0) {
         return 0;
     }
-    owner = city_list[i].owner;
-    p = city_list[i].plane;
-    n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-    pct = Road_Gold_Bonus(i) + Square_Gold_Bonus(city_list[i].x, city_list[i].y, city_list[i].plane);
-    if (city_list[i].race == 11) {
-        pct += 50;
+    owner = city_list[city].owner;
+    plane = city_list[city].plane;
+    num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+    percent = Road_Gold_Bonus(city) + Square_Gold_Bonus(city_list[city].x, city_list[city].y, city_list[city].plane);
+    if (city_list[city].race == 11) {   /* Nomad */
+        percent += 50;
     }
-    if (city_list[i].population * 3 < pct) {
-        pct = city_list[i].population * 3;
+    if (city_list[city].population * 3 < percent) {
+        percent = city_list[city].population * 3;
     }
-    if (city_list[i].buildings[0x1C] == 1 || city_list[i].buildings[0x1C] == 0) {
-        pct += 100;
+    if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {   /* Merchants Guild */
+        percent += 100;
     }
-    if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
-        f1 = 1;
+    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
+        miners_guild = 1;
     } else {
-        f1 = 0;
+        miners_guild = 0;
     }
-    if (city_list[i].buildings[0x1B] == 1 || city_list[i].buildings[0x1B] == 0) {
-        pct += 50;
+    if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {   /* Bank */
+        percent += 50;
     }
-    if (city_list[i].buildings[0x1A] == 1 || city_list[i].buildings[0x1A] == 0) {
-        pct += 50;
+    if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {   /* Marketplace */
+        percent += 50;
     }
-    if ((signed char)city_list[i].city_spells[0x13] > 0) {
-        pct += 100;
+    if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
+        percent += 100;
     }
     if (owner == 5) {
-        v = city_list[i].population - City_Rebels(i);
+        gold = city_list[city].population - City_Rebels(city);
     } else {
-        v = (city_list[i].population - City_Rebels(i)) * wizard_records[owner].tax_rate / 2;
+        gold = (city_list[city].population - City_Rebels(city)) * wizard_records[owner].tax_rate / 2;
     }
-    if (city_list[i].race == 4) {
-        v += v;
-        f2 = 1;
+    if (city_list[city].race == 4) {   /* Dwarven */
+        gold += gold;
+        dwarven = 1;
     } else {
-        f2 = 0;
+        dwarven = 0;
     }
-    for (k = 0; k < n; k++) {
-        v += Square_Terrain_Special_Gold(xs[k], ys[k], p, f1, f2);
+    for (k = 0; k < num_squares; k++) {
+        gold += Square_Terrain_Special_Gold(xs[k], ys[k], plane, miners_guild, dwarven);
     }
-    v = v * (pct + 100L) / 100;
-    if (city_list[i].producing == 1) {
-        v += city_list[i].city_spells[0x1A] / 2;
+    gold = gold * (percent + 100L) / 100;
+    if (city_list[city].producing == 1) {   /* Trade Goods */
+        gold += city_list[city].production / 2;
     }
-    if (v > 255) {
-        v = 255;
+    if (gold > 255) {
+        gold = 255;
     }
-    return v;
+    return gold;
 }
 /* Returns the city's research per turn from its Library, Sages Guild, University and
    Wizards Guild; 0 for an outpost or a neutral city. */
@@ -404,260 +385,241 @@ int far City_Research(int city)
     }
     return research;
 }
-/*
- * Returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums
- * 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's
- * wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32,
- * subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the
- * owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's
- * wizard_fortresses location, adds Square_Terrain_Special_Power over the List_Uncorrupted_City_Squares tiles, adjusts
- * by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and
- * returns it.
- */
-int far FUN_C0A7B(int i)
+/* Returns the city's magic power per turn from its religious buildings, guilds, race, fortress,
+   terrain specials and Good or Bad Moon; 0 for an outpost, a neutral city or in a Mana Short. */
+int far City_Power(int city)
 {
     int k;
     int owner;
-    int pct;
-    int base;
-    int count;
-    int p;
-    int f1;
-    int f2;
-    int sum;
+    int percent;
+    int religious;
+    int num_squares;
+    int plane;
+    int dwarven;
+    int miners_guild;
+    int num_spell_books;
     int xs[25];
     int ys[25];
-    int n;
+    int power;
 
-    owner = city_list[i].owner;
+    owner = city_list[city].owner;
     if (random_events->mana_short_status == 2) {
         return 0;
     }
-    if (city_list[i].population == 0 || owner == 5) {
+    if (city_list[city].population == 0 || owner == 5) {
         return 0;
     }
-    base = 0;
-    pct = 100;
+    religious = 0;
+    percent = 100;
     if (wizard_records[owner].divine_power != 0 || wizard_records[owner].infernal_power != 0) {
-        pct = 150;
+        percent = 150;
     }
-    if (city_list[i].city_spells[0x45 - 0x43] != 0) {
-        pct *= 2;
+    if (city_list[city].city_spells[0x02] != 0) {   /* Dark Rituals */
+        percent *= 2;
     }
-    if (city_list[i].buildings[0x16] == 1 || city_list[i].buildings[0x16] == 0) {
-        base++;
+    if (city_list[city].buildings[0x16] == 1 || city_list[city].buildings[0x16] == 0) {   /* Shrine */
+        religious++;
     }
-    if (city_list[i].buildings[0x17] == 1 || city_list[i].buildings[0x17] == 0) {
-        base += 2;
+    if (city_list[city].buildings[0x17] == 1 || city_list[city].buildings[0x17] == 0) {   /* Temple */
+        religious += 2;
     }
-    if (city_list[i].buildings[0x18] == 1 || city_list[i].buildings[0x18] == 0) {
-        base += 3;
+    if (city_list[city].buildings[0x18] == 1 || city_list[city].buildings[0x18] == 0) {   /* Parthenon */
+        religious += 3;
     }
-    if (city_list[i].buildings[0x19] == 1 || city_list[i].buildings[0x19] == 0) {
-        base += 4;
+    if (city_list[city].buildings[0x19] == 1 || city_list[city].buildings[0x19] == 0) {   /* Cathedral */
+        religious += 4;
     }
-    base = base * pct / 100;
-    n = base;
-    if (city_list[i].buildings[0x13] == 1 || city_list[i].buildings[0x13] == 0) {
-        n += 3;
+    religious = religious * percent / 100;
+    power = religious;
+    if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {   /* Alchemists Guild */
+        power += 3;
     }
-    if (city_list[i].buildings[0x15] == 1 || city_list[i].buildings[0x15] == 0) {
-        n -= 3;
+    if (city_list[city].buildings[0x15] == 1 || city_list[city].buildings[0x15] == 0) {   /* Wizards Guild */
+        power -= 3;
     }
-    p = city_list[i].plane;
-    if (city_list[i].race == 2) {
-        n += city_list[i].population;
+    plane = city_list[city].plane;
+    if (city_list[city].race == 2) {   /* Dark Elf */
+        power += city_list[city].population;
     }
-    if (city_list[i].race == 7 || city_list[i].race == 1 || city_list[i].race == 3) {
-        n += city_list[i].population / 2;
+    if (city_list[city].race == 7 || city_list[city].race == 1 || city_list[city].race == 3) {   /* High Elf, Beastmen, Draconian */
+        power += city_list[city].population / 2;
     }
-    if (wizard_fortresses[owner].x == city_list[i].x && wizard_fortresses[owner].y == city_list[i].y
-        && wizard_fortresses[owner].plane == p) {
-        sum = wizard_records[owner].spell_books[0] + wizard_records[owner].spell_books[1] + wizard_records[owner].spell_books[2]
+    if (wizard_fortresses[owner].x == city_list[city].x && wizard_fortresses[owner].y == city_list[city].y
+        && wizard_fortresses[owner].plane == plane) {
+        num_spell_books = wizard_records[owner].spell_books[0] + wizard_records[owner].spell_books[1] + wizard_records[owner].spell_books[2]
             + wizard_records[owner].spell_books[3] + wizard_records[owner].spell_books[4];
-        if (p == 0) {
-            n += sum;
+        if (plane == 0) {
+            power += num_spell_books;
         } else {
-            n += sum + 5;
+            power += num_spell_books + 5;
         }
     }
-    if (city_list[i].race == 4) {
-        f1 = 1;
+    if (city_list[city].race == 4) {   /* Dwarven */
+        dwarven = 1;
     } else {
-        f1 = 0;
+        dwarven = 0;
     }
-    if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
-        f2 = 1;
+    if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+        miners_guild = 1;
     } else {
-        f2 = 0;
+        miners_guild = 0;
     }
-    count = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-    for (k = 0; k < count; k++) {
-        n += Square_Terrain_Special_Power(xs[k], ys[k], p, f2, f1);
+    num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+    for (k = 0; k < num_squares; k++) {
+        power += Square_Terrain_Special_Power(xs[k], ys[k], plane, miners_guild, dwarven);
     }
+    /* spell_books[3] Life, [4] Death */
     if (wizard_records[owner].spell_books[4] != 0 && random_events->good_moon_status == 2) {
-        n -= base / 2;
+        power -= religious / 2;
     }
     if (wizard_records[owner].spell_books[3] != 0 && random_events->bad_moon_status == 2) {
-        n -= base / 2;
+        power -= religious / 2;
     }
-    if (n < 0) {
-        n = 0;
+    if (power < 0) {
+        power = 0;
     }
     if (wizard_records[owner].spell_books[3] != 0 && random_events->good_moon_status == 2) {
-        n += base;
+        power += religious;
     }
     if (wizard_records[owner].spell_books[4] != 0 && random_events->bad_moon_status == 2) {
-        n += base;
+        power += religious;
     }
-    return n;
+    return power;
 }
-/*
- * Returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches
- * 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes
- * (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1,
- * doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it
- * by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free
- * share of f_14 after City_Rebels and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves
- * it for owner 5 (0 once f_14 reaches 2 * (game_difficulty + 1)) or scales it by
- * ai_difficulty_percent[game_difficulty][0] percent for owners other than 0, floors it at 0 and
- * returns it.
- */
-int far FUN_C0EF0(int i)
+/* Returns the city's population growth this turn in tens of people, from its room below its
+   maximum population, race, buildings, spells and Housing; negative when it lacks food. */
+int far City_Population_Growth(int city)
 {
-    int pct;
-    int max;
-    int n;
+    int percent;
+    int max_population;
+    int growth;
 
-    if (city_list[i].population == 0) {
+    if (city_list[city].population == 0) {
         return 0;
     }
-    max = FUN_C030B(i);
-    if (city_list[i].population == max) {
+    max_population = City_Maximum_Population(city);
+    if (city_list[city].population == max_population) {
         return 0;
     }
-    if (max == 0) {
-        return -city_list[i].population;
+    if (max_population == 0) {
+        return -city_list[city].population;
     }
-    if (city_list[i].city_spells[0x21] < city_list[i].population) {
-        n = (city_list[i].city_spells[0x21] - city_list[i].population) * 5;
-        return n;
+    if (city_list[city].food < city_list[city].population) {
+        growth = (city_list[city].food - city_list[city].population) * 5;
+        return growth;
     }
-    n = (max - city_list[i].population + 1) / 2 + race_types[city_list[i].race].population_growth;
-    if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
-        n += 2;
+    growth = (max_population - city_list[city].population + 1) / 2 + race_types[city_list[city].race].population_growth;
+    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+        growth += 2;
     }
-    if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) {
-        n += 3;
+    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+        growth += 3;
     }
-    if (city_list[i].population >= 25) {
+    if (city_list[city].population >= 25) {
         return 0;
     }
-    if ((signed char)city_list[i].city_spells[0x10] > 0) {
-        n *= 2;
+    if ((signed char)city_list[city].city_spells[0x10] > 0) {   /* Stream of Life */
+        growth *= 2;
     }
-    if (random_events->population_boom_status != 0 && random_events->population_boom_city == i) {
-        n *= 2;
+    if (random_events->population_boom_status != 0 && random_events->population_boom_city == city) {
+        growth *= 2;
     }
-    pct = 0;
-    if ((signed char)city_list[i].city_spells[0x02] > 0) {
-        pct -= 25;
+    percent = 0;
+    if ((signed char)city_list[city].city_spells[0x02] > 0) {   /* Dark Rituals */
+        percent -= 25;
     }
-    if (city_list[i].producing == 2) {
-        if (city_list[i].population == 1) {
-            pct += 50;
+    if (city_list[city].producing == 2) {   /* Housing: the workers' share, more with Sawmill and Builders Hall */
+        if (city_list[city].population == 1) {
+            percent += 50;
         } else {
-            pct += (city_list[i].population - City_Rebels(i) - city_list[i].farmers) * 100 / city_list[i].population;
+            percent += (city_list[city].population - City_Rebels(city) - city_list[city].farmers) * 100 / city_list[city].population;
         }
-        if (city_list[i].buildings[0x0F] == 1 || city_list[i].buildings[0x0F] == 0) {
-            pct += 10;
+        if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+            percent += 10;
         }
-        if (city_list[i].buildings[0x20] == 1 || city_list[i].buildings[0x20] == 0) {
-            pct += 15;
+        if (city_list[city].buildings[0x20] == 1 || city_list[city].buildings[0x20] == 0) {   /* Builders Hall */
+            percent += 15;
         }
-        if (city_list[i].population >= 25) {
+        if (city_list[city].population >= 25) {
             return 0;
         }
     }
-    n = (long)n * (pct + 100) / 100;
-    if (city_list[i].owner == 5) {
-        n /= 2;
-        if (city_list[i].population >= (game_difficulty + 1) * 2) {
-            n = 0;
+    growth = (long)growth * (percent + 100) / 100;
+    if (city_list[city].owner == 5) {
+        /* a neutral city grows at half speed, and not beyond 2 per difficulty level */
+        growth /= 2;
+        if (city_list[city].population >= (game_difficulty + 1) * 2) {
+            growth = 0;
         }
-    } else if (city_list[i].owner != 0) {
-        n = (long)n * ai_difficulty_percent[game_difficulty][0] / 100;
+    } else if (city_list[city].owner != 0) {
+        growth = (long)growth * ai_difficulty_percent[game_difficulty][0] / 100;
     }
-    if (n <= 0) {
-        n = 0;
+    if (growth <= 0) {
+        growth = 0;
     }
-    return n;
+    return growth;
 }
-/*
- * After Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C <
- * 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or
- * unit_types f_1C bits 2/4 are set) to the percentage left after subtracting Square_Unit_Cost_Reduction over the
- * List_Uncorrupted_City_Squares tiles, floored at 50%.
- */
-int far FUN_C1257(int i)
+/* Returns the production cost of what the city is producing; a unit's is cut by the city's Iron Ore
+   and Coal to no less than half, except for transports and units with Purify, Fire Ball or Doombolt Spell. */
+int far City_Production_Cost(int city)
 {
-    int v;
-    int n;
-    int p;
-    int ok;
-    int f1;
+    int cost;
+    int num_squares;
+    int plane;
+    int reducible;
+    int dwarven;
     int k;
-    int pct;
-    int f2;
+    int percent;
+    int miners_guild;
     int xs[25];
     int ys[25];
-    int t;
+    int producing;
 
     Map_EMM_Data();
-    t = city_list[i].producing;
-    if (city_list[i].race == 4) {
-        f1 = 1;
+    producing = city_list[city].producing;
+    if (city_list[city].race == 4) {   /* Dwarven */
+        dwarven = 1;
     } else {
-        f1 = 0;
+        dwarven = 0;
     }
-    if (t < 100) {
-        v = building_data[t].cost;
+    if (producing < 100) {
+        cost = building_data[producing].cost;
     } else {
-        v = unit_types[t - 100].cost;
-        p = city_list[i].plane;
-        n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-        pct = 100;
-        ok = 1;
-        if (unit_types[t - 100].abilities & 0x4000) {
-            ok = 0;
+        cost = unit_types[producing - 100].cost;
+        plane = city_list[city].plane;
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, xs, ys);
+        percent = 100;
+        reducible = 1;
+        if (unit_types[producing - 100].abilities & 0x4000) {   /* Purify */
+            reducible = 0;
         }
-        if (unit_types[t - 100].transport_capacity != 0) {
-            ok = 0;
+        if (unit_types[producing - 100].transport_capacity != 0) {
+            reducible = 0;
         }
-        if (unit_types[t - 100].spell_abilities & 2) {
-            ok = 0;
+        if (unit_types[producing - 100].spell_abilities & 2) {   /* Fire Ball Spell */
+            reducible = 0;
         }
-        if (unit_types[t - 100].spell_abilities & 4) {
-            ok = 0;
+        if (unit_types[producing - 100].spell_abilities & 4) {   /* Doombolt Spell */
+            reducible = 0;
         }
-        if (city_list[i].buildings[0x22] == 1 || city_list[i].buildings[0x22] == 0) {
-            f2 = 1;
+        if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+            miners_guild = 1;
         } else {
-            f2 = 0;
+            miners_guild = 0;
         }
-        if (ok == 1) {
-            for (k = 0; k < n; k++) {
-                pct -= Square_Unit_Cost_Reduction(xs[k], ys[k], p, f2, f1);
+        if (reducible == 1) {
+            for (k = 0; k < num_squares; k++) {
+                percent -= Square_Unit_Cost_Reduction(xs[k], ys[k], plane, miners_guild, dwarven);
             }
-            if (pct < 50) {
-                pct = 50;
+            if (percent < 50) {
+                percent = 50;
             }
-            if (pct != 100) {
-                v = (long)v * pct / 100;
+            if (percent != 100) {
+                cost = (long)cost * percent / 100;
             }
         }
     }
-    return v;
+    return cost;
 }
 /* Finds where a new unit of unit_type can appear at the player's fortress: returns 1 with
    the fortress city's square if it holds under 9 units, else 0, having stored the last
@@ -893,56 +855,52 @@ void far FUN_C1A08(void)
         }
     }
 }
-/*
- * After Map_EMM_Data, takes city_list record i's f_14 minus City_Wild_Game_Food(i), less 2 if byte
- * 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0
- * (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over
- * FUN_BFEDE(i) halved) reaches it, and returns k.
- */
-int far FUN_C1A99(int i)
+/* Returns the fewest farmers whose food, with the Granary, Farmers Market and Wild Game, feeds
+   the city's population (at most all of it), as City_Food reckons food. */
+int far City_Minimum_Farmers(int city)
 {
-    int k;
-    int surplus;
-    int pop;
+    int farmers;
+    int food_needed;
+    int population;
+    int terrain_food;
+    int food_per_farmer;
     int food;
-    int mult;
-    int n;
 
     Map_EMM_Data();
-    pop = city_list[i].population;
-    surplus = pop - City_Wild_Game_Food(i);
-    if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
-        surplus -= 2;
+    population = city_list[city].population;
+    food_needed = population - City_Wild_Game_Food(city);
+    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+        food_needed -= 2;
     }
-    if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) {
-        surplus -= 3;
+    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+        food_needed -= 3;
     }
-    if (surplus <= 0) {
+    if (food_needed <= 0) {
         return 0;
     }
-    food = FUN_BFEDE(i);
-    if (city_list[i].buildings[0x0A] == 1 || city_list[i].buildings[0x0A] == 0 || city_list[i].race == 6) {
-        mult = 3;
+    terrain_food = City_Terrain_Food(city);
+    if (city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0 || city_list[city].race == 6) {   /* Animists Guild, Halfling */
+        food_per_farmer = 3;
     } else {
-        mult = 2;
+        food_per_farmer = 2;
     }
-    for (k = 0, n = 0; n < surplus && k < pop; ) {
-        k++;
-        n = k * mult;
-        if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
-            n += 2;
+    for (farmers = 0, food = 0; food < food_needed && farmers < population; ) {
+        farmers++;
+        food = farmers * food_per_farmer;
+        if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+            food += 2;
         }
-        if ((signed char)city_list[i].city_spells[0x07] > 0) {
-            n /= 2;
+        if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+            food /= 2;
         }
-        if (n > food) {
-            n = food + (n - food) / 2;
+        if (food > terrain_food) {
+            food = terrain_food + (food - terrain_food) / 2;
         }
     }
-    return k;
+    return farmers;
 }
 /*
- * After Map_EMM_Data, for each city_list record i with f_14 zero, sums FUN_BFEDE(i),
+ * After Map_EMM_Data, for each city_list record i with f_14 zero, sums City_Terrain_Food(i),
  * race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per
  * List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it
  * reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds
@@ -964,7 +922,7 @@ void far FUN_C1C0B(void)
     Map_EMM_Data();
     for (i = 0; i < city_count; i++) {
         if (city_list[i].population == 0) {
-            growth = FUN_BFEDE(i);
+            growth = City_Terrain_Food(i);
             growth += race_types[city_list[i].race].outpost_growth;
             if (city_list[i].city_spells[0x11] != 0) {
                 growth += 20;
@@ -1253,164 +1211,157 @@ int far City_Rebels(int city)
     }
     return rebels;
 }
-/*
- * After Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to
- * Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39)
- * with square_explored set sums Square_Food_In_Quarters (+2 for square_terrain_specials bit 0x40), Square_Production_Bonus,
- * Square_Unit_Cost_Reduction (capped at 50), Square_Terrain_Special_Gold and Square_Terrain_Special_Power (halved, food with carry, if no city and
- * Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials
- * bit 0x80, Square_Has_Mithril_Ore and Square_Has_Adamantium_Ore (the latter clearing the former),
- * and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its
- * building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps
- * food at 25 and flags any 3x3 tile with square_explored set for which Square_Is_Sailable is
- * nonzero.
- */
-void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *power, int *r4,
-    int *r5, int *r6, int *r7, int *r8, int *r9, int *r10)
+/* Surveys a city site's explored squares for the Surveyor and the computer players' settlers;
+   squares in another city's area count half; a city standing there adds its own bonuses. */
+void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,
+    int *unit_cost_reduction, int *terrain_special_gold, int *terrain_special_power, int *nightshade,
+    int *mithril_ore, int *adamantium_ore, int *sailable_nearby, int *unexplored)
 {
-    int tx;
-    int t;
-    int rem;
-    int v;
-    int found;
+    int square_x;
+    int square;
+    int odd_quarter;   /* the half quarter of food left over from shared squares */
+    int quarters;
+    int city_found;
     int i;
     int city;
     int wx;
-    int ty;
+    int square_y;
 
     Map_EMM_Data();
-    found = 0;
+    city_found = 0;
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
-            found = 1;
+        if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane) {
+            city_found = 1;
             city = i;
         }
     }
-    *food = 0;
-    *prod = 0;
-    *gold = 0;
-    *power = 0;
-    *r4 = 0;
-    *r5 = 0;
-    *r6 = 0;
-    *r7 = 0;
-    *r8 = 0;
-    *r9 = 0;
-    *r10 = 0;
-    rem = 0;
-    *gold = Square_Gold_Bonus(x, y, p);
-    for (ty = y - 2; ty < y + 3; ty++) {
-        if (ty > 0 && ty < 40) {
-            for (tx = x - 2; tx < x + 3; tx++) {
-                if ((y - 2 == ty && (x - 2 == tx || x + 2 == tx))
-                    || (y + 2 == ty && (x - 2 == tx || x + 2 == tx))) {
+    *max_population = 0;
+    *production_bonus = 0;
+    *gold_bonus = 0;
+    *unit_cost_reduction = 0;
+    *terrain_special_gold = 0;
+    *terrain_special_power = 0;
+    *nightshade = 0;
+    *mithril_ore = 0;
+    *adamantium_ore = 0;
+    *sailable_nearby = 0;
+    *unexplored = 0;
+    odd_quarter = 0;
+    *gold_bonus = Square_Gold_Bonus(x, y, plane);
+    /* the city area: 5 by 5 without the corners; *max_population sums food in quarters */
+    for (square_y = y - 2; square_y < y + 3; square_y++) {
+        if (square_y > 0 && square_y < 40) {
+            for (square_x = x - 2; square_x < x + 3; square_x++) {
+                if ((y - 2 == square_y && (x - 2 == square_x || x + 2 == square_x))
+                    || (y + 2 == square_y && (x - 2 == square_x || x + 2 == square_x))) {
                     continue;
                 }
-                wx = tx;
+                wx = square_x;
                 if (wx < 0) {
                     wx += 60;
                 }
                 if (wx >= 60) {
                     wx -= 60;
                 }
-                if (square_explored[p][ty][wx] != 0) {
-                    t = ty * 60 + wx;
-                    if (found == 0 && Far_Test_Bit(t, city_area_squares + p * 2400)) {
-                        v = Square_Food_In_Quarters(wx, ty, p);
-                        if (square_terrain_specials[p][ty][wx] & 0x40) {
-                            v += 2;
+                if (square_explored[plane][square_y][wx] != 0) {
+                    square = square_y * 60 + wx;
+                    if (city_found == 0 && Far_Test_Bit(square, city_area_squares + plane * 2400)) {
+                        /* in another city's area: half of everything */
+                        quarters = Square_Food_In_Quarters(wx, square_y, plane);
+                        if (square_terrain_specials[plane][square_y][wx] & 0x40) {   /* Wild Game */
+                            quarters += 2;
                         }
-                        *food += (v + rem) / 2;
-                        rem = (v + rem) % 2;
-                        *prod += Square_Production_Bonus(wx, ty, p, 0) / 2;
-                        *power += Square_Unit_Cost_Reduction(wx, ty, p, 0, 0) / 2;
-                        if (*power > 50) {
-                            *power = 50;
+                        *max_population += (quarters + odd_quarter) / 2;
+                        odd_quarter = (quarters + odd_quarter) % 2;
+                        *production_bonus += Square_Production_Bonus(wx, square_y, plane, 0) / 2;
+                        *unit_cost_reduction += Square_Unit_Cost_Reduction(wx, square_y, plane, 0, 0) / 2;
+                        if (*unit_cost_reduction > 50) {
+                            *unit_cost_reduction = 50;
                         }
-                        *r4 += Square_Terrain_Special_Gold(wx, ty, p, 0, 0) / 2;
-                        *r5 += Square_Terrain_Special_Power(wx, ty, p, 0, 0) / 2;
+                        *terrain_special_gold += Square_Terrain_Special_Gold(wx, square_y, plane, 0, 0) / 2;
+                        *terrain_special_power += Square_Terrain_Special_Power(wx, square_y, plane, 0, 0) / 2;
                     } else {
-                        *food += Square_Food_In_Quarters(wx, ty, p);
-                        if (square_terrain_specials[p][ty][wx] & 0x40) {
-                            *food += 2;
+                        *max_population += Square_Food_In_Quarters(wx, square_y, plane);
+                        if (square_terrain_specials[plane][square_y][wx] & 0x40) {   /* Wild Game */
+                            *max_population += 2;
                         }
-                        *prod += Square_Production_Bonus(wx, ty, p, 0);
-                        *power += Square_Unit_Cost_Reduction(wx, ty, p, 0, 0);
-                        if (*power > 50) {
-                            *power = 50;
+                        *production_bonus += Square_Production_Bonus(wx, square_y, plane, 0);
+                        *unit_cost_reduction += Square_Unit_Cost_Reduction(wx, square_y, plane, 0, 0);
+                        if (*unit_cost_reduction > 50) {
+                            *unit_cost_reduction = 50;
                         }
-                        *r4 += Square_Terrain_Special_Gold(wx, ty, p, 0, 0);
-                        *r5 += Square_Terrain_Special_Power(wx, ty, p, 0, 0);
+                        *terrain_special_gold += Square_Terrain_Special_Gold(wx, square_y, plane, 0, 0);
+                        *terrain_special_power += Square_Terrain_Special_Power(wx, square_y, plane, 0, 0);
                     }
-                    if (square_terrain_specials[p][ty][wx] & 0x80) {
-                        *r6 = 1;
+                    if (square_terrain_specials[plane][square_y][wx] & 0x80) {
+                        *nightshade = 1;
                     }
-                    if (Square_Has_Mithril_Ore(wx, ty, p) == 1) {
-                        *r7 = 1;
+                    if (Square_Has_Mithril_Ore(wx, square_y, plane) == 1) {
+                        *mithril_ore = 1;
                     }
-                    if (Square_Has_Adamantium_Ore(wx, ty, p) == 1) {
-                        *r8 = 1;
-                        *r7 = 0;
+                    if (Square_Has_Adamantium_Ore(wx, square_y, plane) == 1) {
+                        *adamantium_ore = 1;
+                        *mithril_ore = 0;
                     }
                 } else {
-                    *r10 = 1;
+                    *unexplored = 1;
                 }
             }
         }
     }
-    *food = *food / 4;
-    if (found == 1) {
-        *food = FUN_C030B(city);
-        if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {
-            *prod += 25;
+    *max_population = *max_population / 4;
+    if (city_found == 1) {
+        *max_population = City_Maximum_Population(city);
+        if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+            *production_bonus += 25;
         }
-        if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {
-            *prod += 25;
+        if (city_list[city].buildings[0x0F] == 1 || city_list[city].buildings[0x0F] == 0) {   /* Sawmill */
+            *production_bonus += 25;
         }
-        if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {
-            *prod += 50;
+        if (city_list[city].buildings[0x22] == 1 || city_list[city].buildings[0x22] == 0) {   /* Miners Guild */
+            *production_bonus += 50;
         }
-        if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {
-            *prod += 50;
+        if (city_list[city].buildings[0x21] == 1 || city_list[city].buildings[0x21] == 0) {   /* Mechanicians Guild */
+            *production_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[0x12] > 0) {
-            *prod += 100;
+        if ((signed char)city_list[city].city_spells[0x12] > 0) {   /* Inspirations */
+            *production_bonus += 100;
         }
-        if (city_list[city].race == 11) {
-            *gold += 50;
+        if (city_list[city].race == 11) {   /* Nomad */
+            *gold_bonus += 50;
         }
-        *gold += Road_Gold_Bonus(city);
-        if (city_list[city].population * 3 < *gold) {
-            *gold = city_list[city].population * 3;
+        *gold_bonus += Road_Gold_Bonus(city);
+        if (city_list[city].population * 3 < *gold_bonus) {
+            *gold_bonus = city_list[city].population * 3;
         }
-        if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {
-            *gold += 100;
+        if (city_list[city].buildings[0x1C] == 1 || city_list[city].buildings[0x1C] == 0) {   /* Merchants Guild */
+            *gold_bonus += 100;
         }
-        if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {
-            *gold += 50;
+        if (city_list[city].buildings[0x1B] == 1 || city_list[city].buildings[0x1B] == 0) {   /* Bank */
+            *gold_bonus += 50;
         }
-        if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {
-            *gold += 50;
+        if (city_list[city].buildings[0x1A] == 1 || city_list[city].buildings[0x1A] == 0) {   /* Marketplace */
+            *gold_bonus += 50;
         }
-        if ((signed char)city_list[city].city_spells[0x13] > 0) {
-            *gold += 100;
+        if ((signed char)city_list[city].city_spells[0x13] > 0) {   /* Prosperity */
+            *gold_bonus += 100;
         }
     }
-    if (*food > 25) {
-        *food = 25;
+    if (*max_population > 25) {
+        *max_population = 25;
     }
-    for (ty = y - 1; ty < y + 2; ty++) {
-        if (ty > 0 && ty < 40) {
-            for (tx = x - 1; tx < x + 2; tx++) {
-                wx = tx;
+    for (square_y = y - 1; square_y < y + 2; square_y++) {
+        if (square_y > 0 && square_y < 40) {
+            for (square_x = x - 1; square_x < x + 2; square_x++) {
+                wx = square_x;
                 if (wx < 0) {
                     wx += 60;
                 }
                 if (wx >= 60) {
                     wx -= 60;
                 }
-                if (square_explored[p][ty][wx] != 0 && Square_Is_Sailable(wx, ty, p) != 0) {
-                    *r9 = 1;
+                if (square_explored[plane][square_y][wx] != 0 && Square_Is_Sailable(wx, square_y, plane) != 0) {
+                    *sailable_nearby = 1;
                 }
             }
         }
@@ -1503,77 +1454,73 @@ void far Remove_Road(int x, int y, int plane)
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xF7;   /* no road */
     square_flags[plane][y][x] = square_flags[plane][y][x] & 0xEF;   /* not enchanted */
 }
-/*
- * After Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero;
- * else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3
- * if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against
- * 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte
- * 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that
- * are 0 or 1, and out[5] City_Wild_Game_Food(i).
- */
-int far FUN_C308C(int i, int *out)
+/* Fills the city screen's 15 food breakdown amounts: [0] farmers, [1] Animists Guild, [2] Granary,
+   [3] Farmers Market, [4] Foresters Guild, [5] Wild Game, [6] Gaia's Blessing, [7] Famine's loss. */
+/* The original returns 0 for an outpost and has no return at its end. */
+int far City_Food_Breakdown(int city, int *breakdown)
 {
-    int n;
-    int k;
     int food;
+    int k;
+    int terrain_food;
     int total;
 
     Map_EMM_Data();
     for (k = 0; k < 15; k++) {
-        out[k] = 0;
+        breakdown[k] = 0;
     }
-    if (city_list[i].population == 0) {
+    if (city_list[city].population == 0) {
         return 0;
     }
-    food = FUN_BFEDE(i);
-    if (city_list[i].farmers > city_list[i].population) {
-        city_list[i].farmers = city_list[i].population;
+    terrain_food = City_Terrain_Food(city);
+    if (city_list[city].farmers > city_list[city].population) {
+        city_list[city].farmers = city_list[city].population;
     }
-    n = (city_list[i].race == 6 || city_list[i].buildings[0x0A] == 1 || city_list[i].buildings[0x0A] == 0)
-        ? city_list[i].farmers * 3 : city_list[i].farmers * 2;
-    if (city_list[i].city_spells[0x11] != 0) {
-        food = food * 2 / 3;
+    food = (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0)
+        ? city_list[city].farmers * 3 : city_list[city].farmers * 2;   /* Halfling, Animists Guild */
+    if (city_list[city].city_spells[0x11] != 0) {   /* the terrain's food without Gaia's Blessing */
+        terrain_food = terrain_food * 2 / 3;
     }
-    if (n > food) {
-        n = food + (n - food) / 2;
+    if (food > terrain_food) {
+        food = terrain_food + (food - terrain_food) / 2;
     }
-    total = n;
-    n = (city_list[i].race == 6) ? city_list[i].farmers * 3 : city_list[i].farmers * 2;
-    if (n > food) {
-        n = food + (n - food) / 2;
+    total = food;
+    food = (city_list[city].race == 6) ? city_list[city].farmers * 3 : city_list[city].farmers * 2;
+    if (food > terrain_food) {
+        food = terrain_food + (food - terrain_food) / 2;
     }
-    out[0] = n;
-    out[1] = total - n;
-    if (city_list[i].buildings[0x1F] == 1 || city_list[i].buildings[0x1F] == 0) {
-        if (n > food) {
-            out[4] = 1;
+    breakdown[0] = food;
+    breakdown[1] = total - food;
+    if (city_list[city].buildings[0x1F] == 1 || city_list[city].buildings[0x1F] == 0) {   /* Foresters Guild */
+        if (food > terrain_food) {
+            breakdown[4] = 1;
         } else {
-            out[4] = 2;
+            breakdown[4] = 2;
         }
-        n += 2;
+        food += 2;
     }
-    if (city_list[i].city_spells[0x11] != 0) {
-        food = FUN_BFEDE(i);
-        if (city_list[i].race == 6 || city_list[i].buildings[0x0A] == 1 || city_list[i].buildings[0x0A] == 0) {
-            n += city_list[i].farmers * 3;
+    if (city_list[city].city_spells[0x11] != 0) {   /* Gaia's Blessing */
+        terrain_food = City_Terrain_Food(city);
+        /* a quirk of the original: += with the guild or Halflings, = without */
+        if (city_list[city].race == 6 || city_list[city].buildings[0x0A] == 1 || city_list[city].buildings[0x0A] == 0) {
+            food += city_list[city].farmers * 3;
         } else {
-            n = city_list[i].farmers * 2;
+            food = city_list[city].farmers * 2;
         }
-        if (n > food) {
-            n = food + (n - food) / 2;
+        if (food > terrain_food) {
+            food = terrain_food + (food - terrain_food) / 2;
         }
-        out[6] = n - out[0] - out[1];
+        breakdown[6] = food - breakdown[0] - breakdown[1];
     }
-    if ((signed char)city_list[i].city_spells[0x07] > 0) {
-        out[7] = n / 2;
+    if ((signed char)city_list[city].city_spells[0x07] > 0) {   /* Famine */
+        breakdown[7] = food / 2;
     }
-    if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
-        out[2] = 2;
+    if (city_list[city].buildings[0x1D] == 1 || city_list[city].buildings[0x1D] == 0) {   /* Granary */
+        breakdown[2] = 2;
     }
-    if (city_list[i].buildings[0x1E] == 1 || city_list[i].buildings[0x1E] == 0) {
-        out[3] = 3;
+    if (city_list[city].buildings[0x1E] == 1 || city_list[city].buildings[0x1E] == 0) {   /* Farmers Market */
+        breakdown[3] = 3;
     }
-    out[5] = City_Wild_Game_Food(i);
+    breakdown[5] = City_Wild_Game_Food(city);
 }
 /*
  * Fills the city's gold breakdown rows (15, as the city screen lists them): 0 taxes (doubled for

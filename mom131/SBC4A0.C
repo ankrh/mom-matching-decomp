@@ -30,7 +30,7 @@ void far Clear_End_Of_Turn_Summary(void)
 }
 
 /*
- * Adds a city_list record's f_5D to its progress f_5E and, once that reaches the FUN_C1257
+ * Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost
  * threshold, completes its task f_1C (below 100) or item f_1C - 100.
  */
 void far FUN_BC4F0(int unit)
@@ -40,7 +40,7 @@ void far FUN_BC4F0(int unit)
     int b;
     int limit;
 
-    limit = FUN_C1257(unit);
+    limit = City_Production_Cost(unit);
     if (city_list[unit].population > 0) {
         if (city_list[unit].producing < 100) {
             if (city_list[unit].producing < 3) {
@@ -567,7 +567,7 @@ int far Mana_Upkeep_Shortfall(void)
 }
 
 /*
- * Grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14 (and f_13,
+ * Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13,
  * f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0,
  * and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
  */
@@ -590,7 +590,7 @@ void far FUN_BD98D(void)
             if (city_list[i].population_tens >= 10) {
                 city_list[i].population = 1;
                 city_list[i].size = 1;
-                city_list[i].farmers = FUN_C1A99(i);
+                city_list[i].farmers = City_Minimum_Farmers(i);
                 FUN_95BA0(i);
                 if (city_list[i].owner == 0 && num_grown_outposts < 20) {
                     grown_outposts[num_grown_outposts] = i;
@@ -598,14 +598,14 @@ void far FUN_BD98D(void)
                 }
             }
         } else {
-            growth = FUN_C0EF0(i);
+            growth = City_Population_Growth(i);
             city_list[i].population_tens += growth;
             if (city_list[i].population_tens >= 100 && city_list[i].population < 25) {
-                change = FUN_C1A99(i);
+                change = City_Minimum_Farmers(i);
                 change = city_list[i].farmers - change;
                 city_list[i].population = city_list[i].population + 1;
                 city_list[i].population_tens = 0;
-                size = FUN_C1A99(i);
+                size = City_Minimum_Farmers(i);
                 city_list[i].farmers = size + change;
                 if (city_list[i].farmers > city_list[i].population) {
                     city_list[i].farmers = city_list[i].population;

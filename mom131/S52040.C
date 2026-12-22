@@ -328,7 +328,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     if (m == 0) {
         w = city_list[cur_city].producing;
         city_list[cur_city].producing = unit;
-        cost = FUN_C1257(cur_city);
+        cost = City_Production_Cost(cur_city);
         city_list[cur_city].producing = w;
         xoff = 4;
         Draw_String(xoff + unit_view_x + 0x33, unit_view_y + 0x22, "Cost");

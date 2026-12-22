@@ -154,7 +154,7 @@ void far FUN_6FE21(void)
             }
             switch (kind) {
             case 0:
-                FUN_C2746(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
+                Survey_City_Site(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
                 Set_Surveyor_Title_Font();
                 Draw_String_Centered(280, 143, "City Resources");
                 Set_Surveyor_Detail_Font();

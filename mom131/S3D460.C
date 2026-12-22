@@ -1014,7 +1014,7 @@ void far Draw_Resource_Icons(int *x_pos, int y, int total, int amount, int ten_p
 }
 
 /*
- * Draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past
+ * Draws City_Production_Cost(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past
  * 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and
  * production_empty_picture after, the next one half-filled with production_filled_picture per its
  * remainder via Set_Window/Draw_Clipped_Picture.
@@ -1040,7 +1040,7 @@ void far FUN_3FB79(int a)
     cols = 10;
     full = city_list[a].production_accumulated / ten;
     part = city_list[a].production_accumulated % ten;
-    n = FUN_C1257(a) / ten;
+    n = City_Production_Cost(a) / ten;
     if (n == 0) {
         n = 1;
     }
@@ -1186,7 +1186,7 @@ void far Add_City_Spell_List_Controls(int left, int top)
 }
 
 /*
- * Clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then
+ * Clamps city_list[a].f_15 to between v1 = City_Minimum_Farmers(a) and f_14 - v2 (v2 = City_Rebels(a)), then
  * draws via Draw_Picture from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the
  * first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2
  * icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
@@ -1201,7 +1201,7 @@ void far FUN_3FFED(int a, int x, int y)
     int v2;
     int dx;
 
-    v1 = FUN_C1A99(a);
+    v1 = City_Minimum_Farmers(a);
     v2 = City_Rebels(a);
     if (city_list[a].farmers < v1) {
         city_list[a].farmers = v1;
@@ -1260,7 +1260,7 @@ void far FUN_401DF(int a, int x, int y)
     int v2;
     int dx;
 
-    v1 = FUN_C1A99(a);
+    v1 = City_Minimum_Farmers(a);
     v2 = City_Rebels(a);
     if (city_list[a].farmers < v1) {
         city_list[a].farmers = v1;
@@ -1441,7 +1441,7 @@ void far Append_Possessive(char *name)
  * text_buf/text_part_buf/breakdown_amounts and the 15 breakdown_labels labels, loads the
  * breakdown_top_picture/breakdown_bottom_picture box images from "HELP" and, per page, labels from
  * "LISTDAT" entries (0, 15, 30, 45 or 60 on) and breakdown_amounts values of city cur_city via
- * FUN_C308C/City_Production_Breakdown/City_Gold_Breakdown/City_Power_Breakdown/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
+ * City_Food_Breakdown/City_Production_Breakdown/City_Gold_Breakdown/City_Power_Breakdown/City_Research_Breakdown, counting nonzero ones in num_breakdown_rows;
  * page 3 lists the f_1F indices 1..0x23 that are 0 or 1, with a "M" area toggling
  * breakdown_first_row between 0 and 0x11 when over 0x11; redraws until the full-screen area is
  * clicked.
@@ -1482,7 +1482,7 @@ void far FUN_4065A(int page)
             Load_LBX_Records_To_Buffer("LISTDAT", 0, text_buf, base + i, 1, 200);
             strcpy(breakdown_labels[i], text_buf);
         }
-        FUN_C308C(cur_city, breakdown_amounts);
+        City_Food_Breakdown(cur_city, breakdown_amounts);
         for (i = 0; i < 0xF; i++) {
             if (breakdown_amounts[i] != 0) {
                 num_breakdown_rows++;

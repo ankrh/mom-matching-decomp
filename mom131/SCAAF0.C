@@ -676,7 +676,7 @@ void far FUN_CD083(int p1)
 
 /*
  * For each city_list entry with f_12 == 5, sets f_15 to the rounded-up third (f_0E == 6 or f_29 ==
- * 1) or half of FUN_C1A99(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
+ * 1) or half of City_Minimum_Farmers(i) plus Count_Units_At of its f_0F/f_10/f_11, capped at f_14.
  */
 void far FUN_CD1DD(void)
 {
@@ -686,7 +686,7 @@ void far FUN_CD1DD(void)
 
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 5) {
-            a = FUN_C1A99(i);
+            a = City_Minimum_Farmers(i);
             b = Count_Units_At(city_list[i].x, city_list[i].y, city_list[i].plane);
             if (city_list[i].race == 6 || city_list[i].buildings[0x29 - 0x1F] == 1) {
                 city_list[i].farmers = (a + b) / 3;
