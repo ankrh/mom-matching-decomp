@@ -24,7 +24,7 @@ int far FUN_B9B60(int unit)
         percent = 1;
     }
     List_Castable_Combat_Spells(unit, list, percent);
-    level = FUN_9EAAF(player);
+    level = Rate_Combat_Odds(player);
     for (i = 0; i < g_C926; i++) {
         percent = FUN_B9C1D(player, list[i], level);
         if (percent > best) {

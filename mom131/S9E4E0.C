@@ -205,24 +205,24 @@ int far Keep_Units_Aboard_Ships(int player)
     }
     return count;
 }
-/*
- * Rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units
- * records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
- */
-int far FUN_9EAAF(int owner)
+/* Rates a player's side in combat against the other by its units' Battle_Unit_Rating, from 0 (the
+   enemy at least four times as strong) to 5 (the player at least four times as strong); 0 if the player's
+   units have no Melee or Range, 5 if the enemy's have none. From turn 2, computer units without a
+   target are not counted. */
+int far Rate_Combat_Odds(int player)
 {
     int i;
-    int ours;
-    int theirs;
-    int result;
-    int strength;
-    int ours_sum;
-    int theirs_sum;
+    int own_rating;
+    int enemy_rating;
+    int odds;
+    int rating;
+    int own_attack;
+    int enemy_attack;
 
-    ours = 0;
-    theirs = 0;
-    ours_sum = 0;
-    theirs_sum = 0;
+    own_rating = 0;
+    enemy_rating = 0;
+    own_attack = 0;
+    enemy_attack = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status != 0) {
             continue;
@@ -230,35 +230,35 @@ int far FUN_9EAAF(int owner)
         if (combat_turn >= 2 && battle_units[i].target_idx == -1 && battle_units[i].owner != 0) {
             continue;
         }
-        strength = Battle_Unit_Rating(i);
-        if (battle_units[i].owner == owner) {
-            ours += strength;
-            ours_sum += battle_units[i].melee + battle_units[i].range;
+        rating = Battle_Unit_Rating(i);
+        if (battle_units[i].owner == player) {
+            own_rating += rating;
+            own_attack += battle_units[i].melee + battle_units[i].range;
         } else {
-            theirs += strength;
-            theirs_sum += battle_units[i].melee + battle_units[i].range;
+            enemy_rating += rating;
+            enemy_attack += battle_units[i].melee + battle_units[i].range;
         }
     }
-    if (ours == 0 || ours_sum == 0) {
+    if (own_rating == 0 || own_attack == 0) {
         return 0;
     }
-    if (theirs == 0 || theirs_sum == 0) {
+    if (enemy_rating == 0 || enemy_attack == 0) {
         return 5;
     }
-    if (theirs / ours > 3) {
-        result = 0;
-    } else if (theirs / ours > 2) {
-        result = 1;
-    } else if (theirs * 2 >= ours * 3) {
-        result = 2;
-    } else if (ours / theirs > 3) {
-        result = 5;
-    } else if (ours / theirs > 2) {
-        result = 4;
+    if (enemy_rating / own_rating > 3) {
+        odds = 0;
+    } else if (enemy_rating / own_rating > 2) {
+        odds = 1;
+    } else if (enemy_rating * 2 >= own_rating * 3) {  /* at least half as strong again */
+        odds = 2;
+    } else if (own_rating / enemy_rating > 3) {
+        odds = 5;
+    } else if (own_rating / enemy_rating > 2) {
+        odds = 4;
     } else {
-        result = 3;
+        odds = 3;
     }
-    return result;
+    return odds;
 }
 /*
  * Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
@@ -604,35 +604,35 @@ void far FUN_9F3E7(int count, int *units)
         FUN_9D71C();
     }
 }
-/*
- * If FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with field
- * 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.
- */
-int far FUN_9F7B8(int owner)
+/* Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0)
+   and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers;
+   else 0. */
+int far Computer_Should_Flee_Combat(int player)
 {
-    int rating;
-    int equipped;
-    int ready;
-    int count;
+    int odds;
+    int num_heroes;
+    int num_settlers_engineers;
+    int num_units;
     int i;
 
-    equipped = 0;
-    ready = 0;
-    count = 0;
-    rating = FUN_9EAAF(owner);
-    if (rating == 0) {
+    num_heroes = 0;
+    num_settlers_engineers = 0;
+    num_units = 0;
+    odds = Rate_Combat_Odds(player);
+    if (odds == 0) {
         for (i = 0; i < num_battle_units; i++) {
-            if ((battle_units[i].status == 0 || battle_units[i].status == 3) && battle_units[i].owner == owner) {
-                count++;
+            if ((battle_units[i].status == 0 || battle_units[i].status == 3) && battle_units[i].owner == player) {
+                num_units++;
                 if (unit_list[battle_units[i].unit_idx].hero_idx > -1) {
-                    equipped++;
+                    num_heroes++;
                 }
+                /* Create Outpost (0x20) or Construction */
                 if ((battle_units[i].abilities & 0x20) || battle_units[i].construction > 0) {
-                    ready++;
+                    num_settlers_engineers++;
                 }
             }
         }
-        if (equipped > 0 || count == ready) {
+        if (num_heroes > 0 || num_units == num_settlers_engineers) {
             return 1;
         }
     }

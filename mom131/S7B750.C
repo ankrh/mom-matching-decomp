@@ -39,7 +39,7 @@ int far FUN_7B750(void)
     if (combat_turn > 50) {
         return combat_defender;
     }
-    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 && FUN_9F7B8(computer_side) == 1) {
+    if (computer_side != 5 && wizard_city_combat == 0 && combat_turn > 1 && Computer_Should_Flee_Combat(computer_side) == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == computer_side) {
                 battle_units[i].action = 150;

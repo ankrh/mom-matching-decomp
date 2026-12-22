@@ -10,7 +10,7 @@ int ai_wall_flags;     /* walls the computer fights by: 1 City Walls, 2 Wall of 
 
 /*
  * Sets the f_54 order of each active battle_units unit of a player from the strength and count of
- * its own and the opposing units and the player's mode (FUN_9EAAF).
+ * its own and the opposing units and the player's mode (Rate_Combat_Odds).
  */
 int far FUN_886A0(int player)
 {
@@ -50,7 +50,7 @@ int far FUN_886A0(int player)
         other += Last_Ranged_Battle_Unit_Range(combat_attacker);
     if (own_count == 0 || other_count == 0)
         return 0;
-    mode = FUN_9EAAF(player);
+    mode = Rate_Combat_Odds(player);
     diff = own - other;
     idle_count = 0;
     for (i = 0; i < num_battle_units; i++) {

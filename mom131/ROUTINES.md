@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1220 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1222 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -116,7 +116,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S97B30.C`](#s97b30c): 14 routines, 12 named
 - [`S98F60.C`](#s98f60c): 15 routines, 7 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 1 named
-- [`S9E4E0.C`](#s9e4e0c): 21 routines, 10 named
+- [`S9E4E0.C`](#s9e4e0c): 21 routines, 12 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 1 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 0 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 0 named
@@ -6342,7 +6342,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7b750"></a>**`FUN_7B750`**: Counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.  
   `int far FUN_7B750(void)`  
   WIZARDS.EXE 0x7B750  
-  Calls [`FUN_9F7B8`](#fun_9f7b8).  
+  Calls [`Computer_Should_Flee_Combat`](#computer_should_flee_combat).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_74699`](#fun_74699).
 - <a id="set_banner_colors"></a>**`Set_Banner_Colors`**: Recolours the figure picture in work_picture_buf to the player's banner: its colours 0xD6-0xDA become the five banner_colors of that wizard's banner.  
   `void far Set_Banner_Colors(int player)`  
@@ -6687,10 +6687,10 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
 
 ## S886A0.C
 
-- <a id="fun_886a0"></a>**`FUN_886A0`**: Sets the f_54 order of each active battle_units unit of a player from the strength and count of its own and the opposing units and the player's mode (FUN_9EAAF).  
+- <a id="fun_886a0"></a>**`FUN_886A0`**: Sets the f_54 order of each active battle_units unit of a player from the strength and count of its own and the opposing units and the player's mode (Rate_Combat_Odds).  
   `int far FUN_886A0(int player)`  
   WIZARDS.EXE 0x886A0  
-  Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_9EAAF`](#fun_9eaaf), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range).  
+  Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_0FFA8`](#fun_0ffa8), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (FUN_8A6F6) and/or attacks (FUN_9AD04) its f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.  
   `void far FUN_889E4(int unit, int x, int y)`  
@@ -7324,11 +7324,11 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9E979  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
   Called by [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9).
-- <a id="fun_9eaaf"></a>**`FUN_9EAAF`**: Rates the owner's Battle_Unit_Rating strength against everyone else's over active battle_units records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).  
-  `int far FUN_9EAAF(int owner)`  
+- <a id="rate_combat_odds"></a>**`Rate_Combat_Odds`**: Rates a player's side in combat against the other by its units' Battle_Unit_Rating, from 0 (the enemy at least four times as strong) to 5 (the player at least four times as strong); 0 if the player's units have no Melee or Range, 5 if the enemy's have none.  
+  `int far Rate_Combat_Odds(int player)`  
   WIZARDS.EXE 0x9EAAF  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
-  Called by [`FUN_886A0`](#fun_886a0), [`FUN_9F7B8`](#fun_9f7b8), [`FUN_B9B60`](#fun_b9b60).
+  Called by [`Computer_Should_Flee_Combat`](#computer_should_flee_combat), [`FUN_886A0`](#fun_886a0), [`FUN_B9B60`](#fun_b9b60).
 - <a id="fun_9ec30"></a>**`FUN_9EC30`**: Returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).  
   `int far FUN_9EC30(int unit)`  
   WIZARDS.EXE 0x9EC30  
@@ -7379,10 +7379,10 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   WIZARDS.EXE 0x9F3E7  
   Calls [`Add_Gold`](#add_gold), [`FUN_07D1E`](#fun_07d1e), [`FUN_44927`](#fun_44927), [`FUN_6A2A4`](#fun_6a2a4), [`FUN_9D71C`](#fun_9d71c), [`FUN_9DF98`](#fun_9df98), [`FUN_9E087`](#fun_9e087), [`FUN_9F89B`](#fun_9f89b), [`FUN_9FACE`](#fun_9face), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
-- <a id="fun_9f7b8"></a>**`FUN_9F7B8`**: If FUN_9EAAF of the owner is 0, returns 1 if any of the owner's battle_units records with field 0x34 0 or 3 has unit_list f_06 > -1, or all of them have field 0x1C bit 0x20 or f_14 > 0.  
-  `int far FUN_9F7B8(int owner)`  
+- <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
+  `int far Computer_Should_Flee_Combat(int player)`  
   WIZARDS.EXE 0x9F7B8  
-  Calls [`FUN_9EAAF`](#fun_9eaaf).  
+  Calls [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`FUN_7B750`](#fun_7b750).
 - <a id="fun_9f89b"></a>**`FUN_9F89B`**: Returns 1 if FUN_0FFA8(100) <= a chance for the wizard against a city_list record (0 if field 0x12 is 5): +25/+10/-200 by wizard_records f_18 (f_18 4: +25 or -200 by its byte 0x1A0 + field 0x12), +10 if fewer than 3 active battle_units records, +ours*50/theirs - 50 over unit_list records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.  
   `int far FUN_9F89B(int wizard, int city)`  
@@ -8269,7 +8269,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b9b60"></a>**`FUN_B9B60`**: Picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with List_Castable_Combat_Spells and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).  
   `int far FUN_B9B60(int unit)`  
   WIZARDS.EXE 0xB9B60  
-  Calls [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d), [`List_Castable_Combat_Spells`](#list_castable_combat_spells).  
+  Calls [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`FUN_B9C1D`](#fun_b9c1d), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`FUN_831CB`](#fun_831cb).
 - <a id="fun_b9c1d"></a>**`FUN_B9C1D`**: Scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).  
   `int far FUN_B9C1D(int player, int spell, int level)`  
@@ -8280,7 +8280,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_886A0`](#fun_886a0), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_886A0`](#fun_886a0), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  
