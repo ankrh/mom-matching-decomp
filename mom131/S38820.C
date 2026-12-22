@@ -11,7 +11,7 @@ void far FUN_38820(void)
         city_list[i].buildings[0] = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].plane == 2) unit_list[i].plane = 0;
-        if (FUN_4E426(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
+        if (Unsealed_Tower_At_Square(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1)
             unit_list[i].in_tower = 1;
         else unit_list[i].in_tower = 0;
     }
@@ -45,7 +45,7 @@ void far FUN_389F2(void)
         Set_Random_Seed(value);
     all_units_moved = 0;
     group_newly_selected = 1;
-    FUN_4D9ED();
+    Start_Group_Blink();
     map_plane = 0;
     for (i = 0; i < city_count; i++)
         FUN_95BA0(i);

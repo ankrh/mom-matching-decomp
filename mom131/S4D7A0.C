@@ -4,7 +4,7 @@
  * FUN_4D9C7, uncalled, copies its argument to a local, leaving it in AX.
  * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
  * Hide_Active_Group hides the active group.
- * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls Reset_Map_Draw.
+ * Start_Group_Blink starts the active group blinking while it has units left to move, and has the next map view draw redraw every square.
  * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * Set_Minimap_Size sets the minimap's size in map squares.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
@@ -13,7 +13,7 @@
  * FUN_4E247 computes a bounded map region and passes it to FUN_D2525.
  * FUN_4E310 sets each unit_list entry's f_12 from its type and ownership status.
  * Clear_Group_Draw_Priority gives the active group's units draw priority 0, leaving them to the group blink.
- * FUN_4E426 finds a matching pair in tower_sites unless Planar_Seal_In_Effect returns 1.
+ * Unsealed_Tower_At_Square returns whether a tower stands on the square and Planar Seal is not in effect.
  */
 #include "MOM.H"
 int minimap_height; /* in map squares */
@@ -140,7 +140,9 @@ void far Hide_Active_Group(void)
     group_blink_frame = -2;
 }
 
-void far FUN_4D9ED(void)
+/* Starts the active group blinking (group_blink_frame 0) while it has units and some are left to
+   move, and has the next map view draw redraw every square. */
+void far Start_Group_Blink(void)
 {
     if (all_units_moved == 0 && num_cur_group_units > 0)
         group_blink_frame = 0;
@@ -382,12 +384,14 @@ void far Clear_Group_Draw_Priority(void)
     }
 }
 
-int far FUN_4E426(int p1, int p2, int p3)
+/* Returns 1 if one of the 6 towers stands on square (x, y) and Planar Seal is not in effect, else
+   0; the plane is unused, as a tower stands on both. */
+int far Unsealed_Tower_At_Square(int x, int y, int plane)
 {
-    register int i, found;
+    register int tower, found;
     found = 0;
-    for (i = 0; i < 6 && found == 0; i++) {
-        if (tower_sites[i].x == p1 && tower_sites[i].y == p2)
+    for (tower = 0; tower < 6 && found == 0; tower++) {
+        if (tower_sites[tower].x == x && tower_sites[tower].y == y)
             found = 1;
     }
     if (found == 1 && Planar_Seal_In_Effect() == 1)

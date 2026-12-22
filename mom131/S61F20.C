@@ -132,7 +132,7 @@ int far FUN_62084(int p1, int p2)
                 unit_list[unit_count - 1].y = combat_y;
                 unit_list[unit_count - 1].plane = combat_plane;
             }
-            FUN_4D9ED();
+            Start_Group_Blink();
         }
         if (lair_sites[idx].num_items > 0 && player == human_player) {
             save = cur_screen;

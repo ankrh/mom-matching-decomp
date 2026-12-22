@@ -1,4 +1,4 @@
-/* * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via FUN_4D9ED), then refreshes with Selected_Units_Moves and FUN_473EA.
+/* * FUN_46890 toggles the selection (f_02) of cur_group_units entry `index`: refuses units in state 4 or with f_08 < 1, first clears every selection when group_newly_selected is set and several are selected, readies a newly selected unit (clearing its orders and redrawing via Start_Group_Blink), then refreshes with Selected_Units_Moves and FUN_473EA.
    * FUN_46AAC moves the selected units (FUN_4747F) to (x, y) with FUN_710D0 unless y is 0 or 0x27, recentres the map on the lead unit (FUN_485E9), and if Update_Group_Moves then returns less than 1 marks units without orders as done (f_07 = 1, f_0B = 4) and moves on to the next unit (FUN_46F75), then redraws.
    * FUN_46C43 moves a player's stack from (x, y) with FUN_710D0, clears the orders of units left standing at the start, reports the first unit's arrival or remaining path (Free_Cached_Path/FUN_CF05D) and redraws the map for human_player.
    * FUN_46F75 repeatedly picks the player's next unit with Select_Next_Unit and centres on it, moving it along its pending path (FUN_46C43) while its order is 3, or clearing the order once it has arrived; when none is left it sets all_units_moved and redraws the map at the given position.
@@ -54,7 +54,7 @@ int far FUN_46890(int index)
                         unit_list[unit].finished = 1;
                     } else {
                         all_units_moved = 0;
-                        FUN_4D9ED();
+                        Start_Group_Blink();
                     }
                 }
             }
@@ -114,7 +114,7 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
     Clear_Group_Draw_Priority();
     FUN_4DCE7(*px, *py, *plane);
     FUN_45798();
-    FUN_4D9ED();
+    Start_Group_Blink();
 }
 
 int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int plane)
@@ -169,7 +169,7 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
         FUN_4E310();
         Clear_Group_Draw_Priority();
         FUN_4DCE7(*px, *py, plane);
-        FUN_4D9ED();
+        Start_Group_Blink();
     }
     return result;
 }

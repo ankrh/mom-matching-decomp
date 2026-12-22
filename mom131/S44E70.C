@@ -115,7 +115,7 @@ void far FUN_450AA(int i)
     FUN_4E310();
     Clear_Group_Draw_Priority();
     all_units_moved = 0;
-    FUN_4D9ED();
+    Start_Group_Blink();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
 }
 
@@ -126,7 +126,7 @@ void far FUN_45130(void)
     FUN_4E310();
     Clear_Group_Draw_Priority();
     all_units_moved = 0;
-    FUN_4D9ED();
+    Start_Group_Blink();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
 }
 

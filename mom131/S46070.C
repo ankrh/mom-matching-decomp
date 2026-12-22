@@ -125,7 +125,7 @@ void far FUN_46209(void)
         FUN_B29D4(human_player);
     all_units_moved = 0;
     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
-    FUN_4D9ED();
+    Start_Group_Blink();
 }
 
 void far FUN_46509(void)

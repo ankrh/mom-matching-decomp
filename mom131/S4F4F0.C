@@ -61,7 +61,7 @@ int far FUN_4F4F0(void)
     road_turns = turns;
     road_dest_x = road_start_x;
     road_dest_y = road_start_y;
-    FUN_4D9ED();
+    Start_Group_Blink();
     Set_Text_Shadow_Color(0);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_4F98D, 1);

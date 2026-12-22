@@ -140,7 +140,7 @@ void far FUN_42F20(void)
     Clear_Controls();
     g_C088 = 1;
     FUN_4A5E7();
-    FUN_4D9ED();
+    Start_Group_Blink();
     Set_Text_Shadow_Color(0);
     FUN_4E310();
     Clear_Group_Draw_Priority();
@@ -341,7 +341,7 @@ void far FUN_42F20(void)
         }
         if (input == patrol_control) {
             FUN_071FF();
-            FUN_4D9ED();
+            Start_Group_Blink();
             FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
@@ -387,7 +387,7 @@ void far FUN_42F20(void)
         }
         if (input == done_control) {
             FUN_071FF();
-            FUN_4D9ED();
+            Start_Group_Blink();
             FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
@@ -399,7 +399,7 @@ void far FUN_42F20(void)
         }
         if (input == wait_control) {
             FUN_071FF();
-            FUN_4D9ED();
+            Start_Group_Blink();
             FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
             FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
             FUN_44956();
@@ -440,7 +440,7 @@ void far FUN_42F20(void)
                 Set_Redraw_Routine(FUN_44927, 1);
                 FUN_4A5E7();
                 Set_Standard_Cursor();
-                FUN_4D9ED();
+                Start_Group_Blink();
                 FUN_4E310();
                 Clear_Group_Draw_Priority();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
@@ -603,7 +603,7 @@ void far FUN_42F20(void)
                         if (all_units_moved == 1) {
                             all_units_moved = 0;
                         }
-                        FUN_4D9ED();
+                        Start_Group_Blink();
                         group_blink_frame = 0;
                         FUN_4E310();
                         Clear_Group_Draw_Priority();
@@ -900,7 +900,7 @@ void far FUN_44956(void)
     FUN_4A5E7();
     Disable_Redraw_Routine();
     Clear_Controls();
-    FUN_4D9ED();
+    Start_Group_Blink();
     FUN_4E310();
     Clear_Group_Draw_Priority();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);

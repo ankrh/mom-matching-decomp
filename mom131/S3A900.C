@@ -585,7 +585,7 @@ void far FUN_3A900(void)
     Clear_Help_Regions();
     Clear_Controls();
     Reset_Window();
-    FUN_4D9ED();
+    Start_Group_Blink();
 }
 
 void far FUN_3BAEF(void)

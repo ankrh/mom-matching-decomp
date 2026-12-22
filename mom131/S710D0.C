@@ -62,7 +62,7 @@ int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plan
     cnt = FUN_73FE8(units, count);
     if (cnt < 1) {
 fail:
-        FUN_4D9ED();
+        Start_Group_Blink();
         return 0;
     }
     for (i = 0; i < 8; i++)
@@ -228,7 +228,7 @@ fail:
             unit_list[unit].finished = 1;
     }
     FUN_72B0D(count, units);
-    FUN_4D9ED();
+    Start_Group_Blink();
     if (player == human_player)
         FUN_6DA79();
     return 1;
