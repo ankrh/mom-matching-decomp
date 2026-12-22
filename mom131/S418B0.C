@@ -3,8 +3,8 @@
    Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap.
    FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
    Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
-   FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
-   FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls Draw_Unit_View, and draws each build_choices entry's row with its colors and name.
+   Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page.
+   Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name.
    List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it.
    List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings.
    City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area).
@@ -93,7 +93,7 @@ void far FUN_418B0(void)
     if (num_abilities > 9)
         abilities_scroll = 1;
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_41F9F, 1);
+    Set_Redraw_Routine(Draw_Build_Screen, 1);
     FUN_41D9F();
     g_C004 = 0;
     redraw = 0;
@@ -130,7 +130,7 @@ void far FUN_418B0(void)
                     if (city_garrison_full == 1 && i < num_unit_choices) {
                         strcpy(text_buf, "There are already too many units currently in the city.");
                         FUN_CF622(text_buf);
-                        Set_Redraw_Routine(FUN_41F9F, 1);
+                        Set_Redraw_Routine(Draw_Build_Screen, 1);
                         redraw = 1;
                     } else if (build_choice_idx == i) {
                         city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
@@ -148,7 +148,7 @@ void far FUN_418B0(void)
                 } else {
                     strcpy(text_buf, "There is not enough population to support new construction.");
                     FUN_CF622(text_buf);
-                    Set_Redraw_Routine(FUN_41F9F, 1);
+                    Set_Redraw_Routine(Draw_Build_Screen, 1);
                     redraw = 1;
                 }
                 Set_Build_Screen_Help();
@@ -165,7 +165,7 @@ void far FUN_418B0(void)
         FUN_543D4(input, &help);
         if (done == 0 && redraw == 0) {
             Restore_Back_Page_From_Page_2();
-            FUN_41F9F();
+            Draw_Build_Screen();
             Show_Back_Page();
             first = 0;
             Wait_Ticks_After_Mark(2);
@@ -252,28 +252,33 @@ void far Add_Build_Screen_Controls(void)
     build_ok_control = Add_Button(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
 }
 
-void far FUN_41F9F(void)
+/* The build screen's redraw routine: draws the build screen on the back page. */
+void far Draw_Build_Screen(void)
 {
     Set_Draw_To_Back_Page();
-    FUN_41FAE();
+    Draw_Build_Screen_Contents();
 }
 
-void far FUN_41FAE(void)
+/* Draws the build screen: the chosen choice in the unit view (with its help), then each choice's row,
+   buildings in the left column and units in the right, its name colored by whether it can be built. */
+void far Draw_Build_Screen_Contents(void)
 {
-    int y, x1, y1, x2, y2, value, n, m, k;
+    int y, unused_x1, unused_y1, unused_x2, unused_y2, choice, unit_type, unit_row, building_row;
     char colors[6];
     register int i, x;
 
     x = build_screen_x;
     y = build_screen_y;
     g_C004 = 0;
-    x1 = x + g_C024;
-    y1 = y + g_C022;
+    unused_x1 = x + g_C024;  /* the four unused_ are never read, but in the original */
+    unused_y1 = y + g_C022;
     Set_Font(2, 1, 0, 0);
-    x2 = x + g_C020;
-    y2 = y + g_C01E;
-    value = ((int *)build_choices)[build_choice_idx];
-    if (value >= 100) {
+    unused_x2 = x + g_C020;
+    unused_y2 = y + g_C01E;
+    choice = build_choices[build_choice_idx];
+    /* help for the unit view's parts: 28-30 a building's, 31-42 a unit's; 32 keeps what
+       Set_Build_Screen_Help loaded, for both */
+    if (choice >= 100) {
         help_regions[28].help_entry = -1;
         help_regions[29].help_entry = -1;
         help_regions[30].help_entry = -1;
@@ -288,9 +293,9 @@ void far FUN_41FAE(void)
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
         help_regions[42].help_entry = 0x1f0;
-        n = value - 100;
-        Load_Battle_Unit_From_Unit_Type(n, battle_unit);
-        List_Unit_Type_Abilities(n, build_abilities, &num_abilities);
+        unit_type = choice - 100;
+        Load_Battle_Unit_From_Unit_Type(unit_type, battle_unit);
+        List_Unit_Type_Abilities(unit_type, build_abilities, &num_abilities);
         Init_Build_View_Abilities(num_abilities);
     } else {
         help_regions[28].help_entry = 0x17a;
@@ -309,21 +314,22 @@ void far FUN_41FAE(void)
         help_regions[42].help_entry = -1;
         Init_Build_View_Abilities(0);
     }
-    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, num_abilities, build_item_picture_buf);
-    m = 0;
-    k = 0;
+    Draw_Unit_View(build_screen_x + build_row_width, build_screen_y, 0, choice, build_abilities, num_abilities, build_item_picture_buf);
+    unit_row = 0;
+    building_row = 0;
     for (i = 0; i < num_build_choices; i++) {
-        if (((int *)build_choices)[i] < 100) {
+        if (build_choices[i] < 100) {
             x = building_column_x;
-            y = building_column_y + k * build_row_spacing;
+            y = building_column_y + building_row * build_row_spacing;
             Draw_Picture(x, y, build_building_row_picture);
-            k++;
+            building_row++;
         } else {
             x = unit_column_x;
-            y = unit_column_y + m * build_row_spacing;
+            y = unit_column_y + unit_row * build_row_spacing;
             Draw_Picture(x, y, build_unit_row_picture);
-            m++;
+            unit_row++;
         }
+        /* supported: the chosen one highlighted, units grayed while the city is full; else grayed */
         if (i < num_supported_choices) {
             colors[0] = 0xfb;
             colors[1] = 1;
@@ -345,11 +351,11 @@ void far FUN_41FAE(void)
         Set_Font_Colors(2, colors);
         Set_Font_Style_Shadow_Down(2, 0xf, 0, 0);
         Set_Font_Space_Width(1);
-        if (((int *)build_choices)[i] >= 100) {
-            n = ((int *)build_choices)[i] - 100;
-            Draw_String(x + 3, y + 1, unit_types[n].name);
+        if (build_choices[i] >= 100) {
+            unit_type = build_choices[i] - 100;
+            Draw_String(x + 3, y + 1, unit_types[unit_type].name);
         } else {
-            Draw_Far_String(x + 2, y + 1, &building_data[((int *)build_choices)[i]]);
+            Draw_Far_String(x + 2, y + 1, &building_data[build_choices[i]]);  /* its name, the record's first bytes */
         }
     }
 }
