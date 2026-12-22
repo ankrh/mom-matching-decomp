@@ -13,9 +13,10 @@ likely wrote it, not just in whatever form happens to match.
 Master of Magic 1.31, the version sold today as Master of Magic Classic, comes first.
 
 - **Matching: done.** Every routine of the game's three programs compiles to the game's own
-  code: WIZARDS.EXE (the main game, 2,080 routines), MAGIC.EXE (setting up a new game, 796) and
-  ITEMMAKE.EXE (the item editor, 695). Linked, the source gives back all three files byte for
-  byte.
+  code: MAGIC.EXE, the program players start (the main menu, loading a game and setting up a new
+  one, 796 routines), which hands over to WIZARDS.EXE, the game itself (the map, cities, combat,
+  2,080), and ITEMMAKE.EXE, the item editor (695). Linked, the source gives back all three files
+  byte for byte.
 - **Naming: under way.** The data, record fields and types have names in the game's own terms
   (`GLOSSARY.md`). Routines are being named and commented from the bottom of the call graph up,
   by AI agents whose every change is checked against the game's bytes. Until a routine has its
@@ -41,7 +42,7 @@ marks, including latent ones that the game never sets off.
 
 The repository holds none of the game's files. To check the work you need:
 
-- your own copy of Master of Magic 1.31, from any source, whose WIZARDS.EXE, MAGIC.EXE and
+- your own copy of Master of Magic 1.31, from any source, whose MAGIC.EXE, WIZARDS.EXE and
   ITEMMAKE.EXE are the same files as Steam's Master of Magic Classic ships: the setup's check
   tells you whether yours are;
 - Borland C++ 3.1, which the project does not supply;
@@ -52,13 +53,13 @@ The repository holds none of the game's files. To check the work you need:
 ```
 python tools/setup_toolchain.py setup --borland PATH/TO/BORLANDC --game PATH/TO/GAME
 python tools/matching/match_dos.py verify mom131
-python tools/matching/link_dos.py mom131
 python tools/matching/link_dos.py mom131 --exe MAGIC.EXE
+python tools/matching/link_dos.py mom131 --exe WIZARDS.EXE
 python tools/matching/link_dos.py mom131 --exe ITEMMAKE.EXE
 ```
 
-The second command checks every routine against the game; the last three relink WIZARDS.EXE,
-MAGIC.EXE and ITEMMAKE.EXE from the source and compare each with the game's file byte for byte.
+The second command checks every routine against the game; the last three relink each program
+from the source and compare it with the game's file byte for byte.
 
 ## Licence and legal notice
 
