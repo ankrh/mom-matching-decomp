@@ -45,25 +45,24 @@ char loses_text[8] = " loses ";
 char casting_ability_points_text[27] = " points of casting ability";
 
 /*
- * Loads a screen's pictures from the spellscr_capitalized_lbx/monster_lbx files (background, a
- * picture by record a's f_03 or a's special value, one by wizard_records[b].f_00), draws it and
- * shows it.
+ * Loads the summoning screen of player summoning unit_type (-1 an enchanted item, -2 or -3 a hero,
+ * -20 or -30 a champion): its background drawn to page 2, the realm's palette and the pictures.
  */
-void far FUN_B6960(int a, int b)
+void far Load_Summoning_Screen(int unit_type, int player)
 {
-    int pic;
-    int handle;
+    int palette;    /* the summoned unit's realm (race 15-20), Arcane for an item or hero; then its SPELLSCR.LBX palette */
+    int picture;
 
-    if (a < 0) {
-        pic = 15;
+    if (unit_type < 0) {
+        palette = 15;   /* Arcane */
     } else {
-        pic = unit_types[a].race;
+        palette = unit_types[unit_type].race;
     }
-    pic = pic + 46;
+    palette = palette + 46;
     Mark_Space(screen_space);
     summon_background_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 9, screen_space);
-    handle = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, pic, screen_space);
-    Load_Picture_Base_Palette(handle);
+    picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, palette, screen_space);
+    Load_Picture_Base_Palette(picture);
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     Draw_Picture(30, 42, summon_background_picture);
@@ -72,22 +71,23 @@ void far FUN_B6960(int a, int b)
     Mark_Space(screen_space);
     summon_back_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 10, screen_space);
     summon_front_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 11, screen_space);
-    if (a > 0) {
-        summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, a - spell_data[201].f_20.w, screen_space);
+    if (unit_type > 0) {
+        /* MONSTER.LBX's pictures begin with Magic Spirit's, the unit spell 201 summons */
+        summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, unit_type - spell_data[201].f_20.w, screen_space);
     } else {
-        if (a == -1) {
+        if (unit_type == -1) {
             summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 46, screen_space);
         }
-        if (a == -2 || a == -20) {
+        if (unit_type == -2 || unit_type == -20) {
             summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 45, screen_space);
         }
-        if (a == -3 || a == -30) {
+        if (unit_type == -3 || unit_type == -30) {
             summoned_picture = Append_LBX_Entry_To_Space(monster_lbx, 44, screen_space);
         }
     }
-    casting_wizard_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, wizard_records[b].portrait + 46, screen_space);
-    handle = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, pic, screen_space);
-    Load_Picture_Base_Palette(handle);
+    casting_wizard_picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, wizard_records[player].portrait + 46, screen_space);
+    picture = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, palette, screen_space);
+    Load_Picture_Base_Palette(picture);
     Apply_Palette();
 }
 
@@ -150,7 +150,7 @@ void far FUN_B6C92(int a, int b, int c)
     g_CA2C = a;
     Reset_Screen_Space();
     Redraw_And_Show_Main_Screen();
-    FUN_B6960(a, c);
+    Load_Summoning_Screen(a, c);
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
     screen_transition = 3;
     Clear_Controls();
@@ -452,14 +452,15 @@ void far Load_Global_Spell_Pictures(register int spell, int player)
 }
 
 /*
- * Unless leave_screen is 1, draws that unit screen's frame by stage g_CA12 (if spell_animations),
- * with a caption completed_casting_text or wizard_records[g_CA50]'s name + has_cast_text, and from
- * g_CA12 34 spell_data[cur_spell]'s name.
+ * Redraws the screen of wizard g_CA50 having cast global spell cur_spell, at stage g_CA12: the
+ * portrait over its background (dissolving in to stage 14), dissolving into the spell's picture from
+ * stage 20, above "You have completed casting..." or "<wizard> has cast...", from stage 34 the
+ * spell's name instead; all at once with spell animations off. Draws nothing once leave_screen is 1.
  */
-void far FUN_B76DE(void)
+void far Draw_Global_Spell_Screen(void)
 {
-    register int x;
-    register int y;
+    register int x;     /* the portrait frame's left edge */
+    register int y;     /* and top */
 
     x = 58;
     y = 28;
@@ -521,7 +522,7 @@ void far FUN_B76DE(void)
 
 /*
  * Plays the music_lbx item for unit type b (40, or its f_20 + 19), loads Load_Global_Spell_Pictures's pictures for
- * b and record a and draws FUN_B76DE's screen for 120 stages (reloading at 10/20/30) or until the
+ * b and record a and draws Draw_Global_Spell_Screen's screen for 120 stages (reloading at 10/20/30) or until the
  * key Add_Click_Area set up is pressed.
  */
 void far FUN_B79D0(int a, int b)
@@ -555,7 +556,7 @@ void far FUN_B79D0(int a, int b)
     Load_Global_Spell_Pictures(b, a);
     Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
-    Set_Redraw_Routine(FUN_B76DE, 2);
+    Set_Redraw_Routine(Draw_Global_Spell_Screen, 2);
     leave_screen = 0;
     for (g_CA12 = 0; g_CA12 < 120 && leave_screen == 0; g_CA12++) {
         key = abs(Get_Input());
@@ -582,7 +583,7 @@ void far FUN_B79D0(int a, int b)
             screen_transition = 3;
         }
         Set_Draw_To_Back_Page();
-        FUN_B76DE();
+        Draw_Global_Spell_Screen();
         Show_Back_Page();
     }
     Undo_Space_To_Mark(screen_space);
@@ -592,52 +593,52 @@ void far FUN_B79D0(int a, int b)
 }
 
 /*
- * Draws a four-slot panel (spellscr_caps_lbx picture 72 if a is 0x3A, else 0), one
- * lilwiz_capitalized_lbx picture per wizard_records record by f_00 * 5 + f_16, or magic_caps_lbx
- * 6/51 by wizard_fortresses[i + 1].f_03, then Load_LBX_Records_To_Buffer.
+ * Loads the screen for choosing the wizard spell targets (Spell Blast's has its own background):
+ * draws to page 2 each opponent's portrait if known, a gem if unknown, a broken gem if fallen, and
+ * loads the screen's help.
  */
-void far FUN_B7BA5(int a)
+void far Load_Target_Wizard_Screen(int spell)
 {
-    int x;
-    int y;
-    int px;
-    int py;
-    register int i;
-    register int n;
+    int x;      /* the panel's left edge */
+    int y;      /* and top */
+    int slot_x;
+    int slot_y;
+    register int slot;      /* opponent slot 0-3, for player slot + 1 */
+    register int player;
 
     x = 50;
     y = 20;
     Reset_Screen_Space();
-    if (a != 0x3a) {
+    if (spell != 58) {      /* Spell Blast */
         wizard_target_background = Append_LBX_Entry_To_Space(spellscr_caps_lbx, 0, screen_space);
     } else {
-        wizard_target_background = Append_LBX_Entry_To_Space(spellscr_caps_lbx, 0x48, screen_space);
+        wizard_target_background = Append_LBX_Entry_To_Space(spellscr_caps_lbx, 72, screen_space);
     }
-    cancel_button = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 0x47, screen_space);
+    cancel_button = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, 71, screen_space);
     wizard_gem_picture = Append_LBX_Entry_To_Space(magic_caps_lbx, 6, screen_space);
-    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_caps_lbx, 0x33, screen_space);
-    for (n = 1; n < num_players; n++) {
-        wizard_portrait_pictures[n] = Append_LBX_Entry_To_Space(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
+    defeated_wizard_gem_picture = Append_LBX_Entry_To_Space(magic_caps_lbx, 51, screen_space);
+    for (player = 1; player < num_players; player++) {
+        wizard_portrait_pictures[player] = Append_LBX_Entry_To_Space(lilwiz_capitalized_lbx, wizard_records[player].portrait * 5 + wizard_records[player].banner, screen_space);
     }
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     Draw_Picture(x - 5, y - 10, wizard_target_background);
     ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
-    Set_Text_Background_Color(0xf9);
-    for (i = 0; i < 4; i++) {
-        px = x + i % 2 * 0x4d + 0x13;
-        py = y + i / 2 * 0x3d + 0x1b;
-        if (wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
-            Draw_Picture(px, py, wizard_portrait_pictures[i + 1]);
-        } else if (wizard_fortresses[i + 1].active == 1) {
-            Draw_Picture(px, py, wizard_gem_picture);
+    Set_Text_Background_Color(249);
+    for (slot = 0; slot < 4; slot++) {
+        slot_x = x + slot % 2 * 77 + 19;
+        slot_y = y + slot / 2 * 61 + 27;
+        if (wizard_records[0].contacted[slot + 1] == 1 && wizard_fortresses[slot + 1].active == 1) {
+            Draw_Picture(slot_x, slot_y, wizard_portrait_pictures[slot + 1]);
+        } else if (wizard_fortresses[slot + 1].active == 1) {
+            Draw_Picture(slot_x, slot_y, wizard_gem_picture);
         } else {
-            Draw_Picture(px, py - 1, defeated_wizard_gem_picture);
+            Draw_Picture(slot_x, slot_y - 1, defeated_wizard_gem_picture);
         }
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    Load_LBX_Records_To_Buffer(hlpentry_lbx, 0x25, (char *)help_regions, 0, 7, 10);
+    Load_LBX_Records_To_Buffer(hlpentry_lbx, 37, (char *)help_regions, 0, 7, 10);
 }
 
 /*
@@ -747,7 +748,7 @@ int far FUN_B8101(int a)
     y = 20;
     cur_spell = a;
     showing_prompt = 1;
-    FUN_B7BA5(a);
+    Load_Target_Wizard_Screen(a);
     Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
     Clear_Controls();
     for (i = 0; i < 4; i++) {
@@ -802,7 +803,7 @@ int far FUN_B8101(int a)
                 target = i + 1;
                 Run_Mirror_Screen(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
-                FUN_B7BA5(a);
+                Load_Target_Wizard_Screen(a);
                 Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);
                 Clear_Controls();
                 for (i = 0; i < 4; i++) {
