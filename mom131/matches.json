@@ -536,8 +536,8 @@
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "FUN_I06559", "FUN_I06594", "Draw_Item_Editor", "Make_Item_Name", "Calculate_Item_Cost",
       "List_Embeddable_Spells", "Add_Item_Editor_Controls", "FUN_I0765C", "Store_Edited_Item", "Load_Edited_Item", "List_Item_Powers",
-      "Draw_Embed_Spell_List", "FUN_I08875", "FUN_I08BCC", "Add_Item", "FUN_I08C8D", "Delete_Item",
-      "FUN_I08D36", "FUN_07215", "FUN_I08D54", "FUN_06DC3", "Fade_Out_4_Steps", "Fade_In_4_Steps", "FUN_I08E5D",
+      "Draw_Embed_Spell_List", "FUN_I08875", "Add_Premade_Item", "Add_Item", "Choose_Random_Premade_Item", "Delete_Item",
+      "Play_Button_Click_Sound", "FUN_07215", "Play_Button_Click_Sound_2", "FUN_06DC3", "Fade_Out_4_Steps", "Fade_In_4_Steps", "FUN_I08E5D",
       "Step_Item_Glow", "Draw_Glowing_Item_Picture", "FUN_I09202", "FUN_I09207", "FUN_I0920C", "Load_Game_Settings",
       "Default_Game_Settings", "FUN_071F5", "FUN_071FA"],
     "I0CF70.C": ["Near_Allocate_Mark", "Near_Allocate_Undo", "Near_Allocate_Reset", "Near_Allocate_First", "Near_Allocate_Next", "Near_Allocation_Error",

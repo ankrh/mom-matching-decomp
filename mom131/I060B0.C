@@ -962,20 +962,20 @@ char far FUN_I08875(void)
     return result;
 }
 
-/* Loads an item record and copies it into an available slot. */
-void far FUN_I08BCC(int n)
+/* Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the
+   scratch record item_data[132] and adds a copy of it to the item list with Add_Item. */
+void far Add_Premade_Item(register int premade_item)
 {
-    char record[0x38];
-    register int i = n;
-    itemmake_premade_items_used[i] = 1;
-    Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, record, i, 1, 0x38);
-    Far_Copy(&item_data[0x84], record, 0x38);
-    Add_Item(0x84);
-    return;
+    struct Item_Data record;
+    itemmake_premade_items_used[premade_item] = 1;
+    Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
+    Far_Copy(&item_data[132], &record, sizeof(struct Item_Data));
+    Add_Item(132);
+    return;   /* compiles to a jump to the epilogue, which the bytes have */
 }
 
 /* Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the
-   scratch record FUN_I08BCC fills); returns the new item's index, or -1 if none is free. */
+   scratch record Add_Premade_Item fills); returns the new item's index, or -1 if none is free. */
 int far Add_Item(int item_idx)
 {
     int i, new_item = -1;
@@ -989,24 +989,26 @@ int far Add_Item(int item_idx)
     return new_item;
 }
 
-/* Selects an unused random item within power and cost limits. */
-int far FUN_I08C8D(int unused, int *limits, int cost)
+/* Chooses at random a premade ITEMDATA.LBX item not yet given out whose required spell books
+   are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its
+   index. It tries until it finds one; mode, which WIZARDS.EXE's FUN_8D987 reads, goes unused here. */
+int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)
 {
-    int maximum;
+    int cost_limit;
     struct Item_Data record;
-    register int item = -1;
-    register int i;
-    if (cost == 0) maximum = 20000;
-    else maximum = cost;
-    while (item == -1) {
-        item = Roll_Die(250) - 1;
-        Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, item, 1, 0x38);
-        if (itemmake_premade_items_used[item] == 1) item = -1;
-        for (i = 0; i < 5; i++)
-            if (record.required_spell_books[i] > limits[i]) item = -1;
-        if (record.cost > maximum) item = -1;
+    register int premade_item = -1;
+    register int realm;
+    if (max_cost == 0) cost_limit = 20000;
+    else cost_limit = max_cost;
+    while (premade_item == -1) {
+        premade_item = Roll_Die(250) - 1;
+        Load_LBX_Records_To_Buffer("Itemdata.LBX", 0, (char *)&record, premade_item, 1, sizeof(struct Item_Data));
+        if (itemmake_premade_items_used[premade_item] == 1) premade_item = -1;
+        for (realm = 0; realm < 5; realm++)
+            if (record.required_spell_books[realm] > spell_books[realm]) premade_item = -1;
+        if (record.cost > cost_limit) premade_item = -1;
     }
-    return item;
+    return premade_item;
 }
 
 /* Deletes an item: a cost of 0 marks its item_data record unused. */
@@ -1015,8 +1017,9 @@ void far Delete_Item(int item_idx)
     item_data[item_idx].cost = 0;
 }
 
-/* Plays the sound resource held in itemmake_button_click_sound. */
-void far FUN_I08D36(void)
+/* Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's FUN_071FF it
+   does not check the Sound Effects setting. */
+void far Play_Button_Click_Sound(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }
@@ -1026,8 +1029,9 @@ void far FUN_07215(void)
     Play_Music_Or_Sound(warning_sound);
 }
 
-/* Plays the sound resource held in itemmake_button_click_sound. */
-void far FUN_I08D54(void)
+/* Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has FUN_0722B
+   beside FUN_071FF); nothing in ITEMMAKE.EXE calls either. */
+void far Play_Button_Click_Sound_2(void)
 {
     Play_Music_Or_Sound(itemmake_button_click_sound);
 }

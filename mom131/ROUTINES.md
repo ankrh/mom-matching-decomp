@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1460 of 2221 routines are named, 2069 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1464 of 2221 routines are named, 2069 described.
 
 ## Files
 
@@ -167,7 +167,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M45880.C`](#m45880c): 17 routines, 9 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 1 named
-- [`I060B0.C`](#i060b0c): 34 routines, 18 named
+- [`I060B0.C`](#i060b0c): 34 routines, 22 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 5 named
 - [`I1DB90.C`](#i1db90c): 85 routines, 76 named
@@ -601,7 +601,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `void far Load_LBX_Records_To_Buffer(char *name, int entry, char *buffer, int first, int count, int record_size)`  
   WIZARDS.EXE 0x8C3F, MAGIC.EXE 0x811B, ITEMMAKE.EXE 0xE00A; also in `I0D6B0.C`  
   Calls [`Allocate_Space_No_Header`](#allocate_space_no_header), [`Far_Peek_Dword`](#far_peek_dword), [`Far_Peek_Word`](#far_peek_word), [`LBX_Close`](#lbx_close), [`LBX_Open`](#lbx_open), [`LBX_Read_Buffer`](#lbx_read_buffer), [`LBX_Read_Segment`](#lbx_read_segment), [`LBX_Seek`](#lbx_seek), [`Normalize_LBX_Name`](#normalize_lbx_name), [`Quit_With_LBX_Error`](#quit_with_lbx_error), [`Read_EMM_LBX_Records`](#read_emm_lbx_records), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_6118C`](#fun_6118c), [`FUN_682D9`](#fun_682d9), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9), [`FUN_7B2EC`](#fun_7b2ec), [`FUN_7B31F`](#fun_7b31f), [`FUN_7B352`](#fun_7b352), [`FUN_7B385`](#fun_7b385) and 79 more.
+  Called by [`Add_Premade_Item`](#add_premade_item), [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_6118C`](#fun_6118c), [`FUN_682D9`](#fun_682d9), [`FUN_7B220`](#fun_7b220), [`FUN_7B253`](#fun_7b253), [`FUN_7B286`](#fun_7b286), [`FUN_7B2B9`](#fun_7b2b9), [`FUN_7B2EC`](#fun_7b2ec), [`FUN_7B31F`](#fun_7b31f) and 79 more.
 - <a id="open_lbx_entry"></a>**`Open_LBX_Entry`**: Opens NAME.LBX unless it is already open (reading the second header, at 0x200, when second_header is set and g_7392 is not 2), gives an entry's file offset and size, and returns the file handle.  
   `int far Open_LBX_Entry(char *name, int entry, long *entry_start, long *entry_size, int second_header)`  
   WIZARDS.EXE 0x8F6E, MAGIC.EXE 0x844A, ITEMMAKE.EXE 0xE2F1; also in `I0D6B0.C`  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_06F96`](#fun_06f96), [`FUN_0702B`](#fun_0702b), [`FUN_070F5`](#fun_070f5), [`FUN_07159`](#fun_07159), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4), [`FUN_6334B`](#fun_6334b) and 173 more.
+  Called by [`Choose_Random_Premade_Item`](#choose_random_premade_item), [`FUN_06F96`](#fun_06f96), [`FUN_0702B`](#fun_0702b), [`FUN_070F5`](#fun_070f5), [`FUN_07159`](#fun_07159), [`FUN_3E6F2`](#fun_3e6f2), [`FUN_42F20`](#fun_42f20), [`FUN_47FF7`](#fun_47ff7), [`FUN_5F7A0`](#fun_5f7a0), [`FUN_600E7`](#fun_600e7), [`FUN_61475`](#fun_61475), [`FUN_615C4`](#fun_615c4) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -1630,7 +1630,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
-  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b), [`FUN_B0F84`](#fun_b0f84) and 14 more.
+  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Add_Premade_Item`](#add_premade_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b) and 14 more.
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
@@ -10989,29 +10989,29 @@ The game's credits, which scroll up through a window of the main menu: their lin
   ITEMMAKE.EXE 0x8875  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`FUN_06DC3`](#fun_06dc3), [`FUN_1FC38`](#fun_1fc38), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Redraw_Routine`](#set_redraw_routine).  
   Called by [`FUN_I0765C`](#fun_i0765c).
-- <a id="fun_i08bcc"></a>**`FUN_I08BCC`**: Loads an item record and copies it into an available slot.  
-  `void far FUN_I08BCC(int n)`  
+- <a id="add_premade_item"></a>**`Add_Premade_Item`**: Gives out premade item premade_item: marks it used, loads its ITEMDATA.LBX record into the scratch record item_data[132] and adds a copy of it to the item list with Add_Item.  
+  `void far Add_Premade_Item(register int premade_item)`  
   ITEMMAKE.EXE 0x8BCC  
   Calls [`Add_Item`](#add_item), [`Far_Copy`](#far_copy), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer).
-- <a id="add_item"></a>**`Add_Item`**: Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the scratch record FUN_I08BCC fills); returns the new item's index, or -1 if none is free.  
+- <a id="add_item"></a>**`Add_Item`**: Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the scratch record Add_Premade_Item fills); returns the new item's index, or -1 if none is free.  
   `int far Add_Item(int item_idx)`  
   ITEMMAKE.EXE 0x8C29  
   Calls [`Far_Copy`](#far_copy).  
-  Called by [`FUN_I08BCC`](#fun_i08bcc).
-- <a id="fun_i08c8d"></a>**`FUN_I08C8D`**: Selects an unused random item within power and cost limits.  
-  `int far FUN_I08C8D(int unused, int *limits, int cost)`  
+  Called by [`Add_Premade_Item`](#add_premade_item).
+- <a id="choose_random_premade_item"></a>**`Choose_Random_Premade_Item`**: Chooses at random a premade ITEMDATA.LBX item not yet given out whose required spell books are within spell_books (by realm) and whose cost is within max_cost (0: any); returns its index.  
+  `int far Choose_Random_Premade_Item(int mode, int *spell_books, int max_cost)`  
   ITEMMAKE.EXE 0x8C8D  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).
 - <a id="delete_item"></a>**`Delete_Item`**: Deletes an item: a cost of 0 marks its item_data record unused.  
   `void far Delete_Item(int item_idx)`  
   ITEMMAKE.EXE 0x8D1D
-- <a id="fun_i08d36"></a>**`FUN_I08D36`**: Plays the sound resource held in itemmake_button_click_sound.  
-  `void far FUN_I08D36(void)`  
+- <a id="play_button_click_sound"></a>**`Play_Button_Click_Sound`**: Plays the button click sound (SOUNDFX.LBX entry 2); unlike WIZARDS.EXE's FUN_071FF it does not check the Sound Effects setting.  
+  `void far Play_Button_Click_Sound(void)`  
   ITEMMAKE.EXE 0x8D36  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).
 - [`FUN_07215`](#fun_07215): compiled here too, from the same code as in `S068C0.C`.
-- <a id="fun_i08d54"></a>**`FUN_I08D54`**: Plays the sound resource held in itemmake_button_click_sound.  
-  `void far FUN_I08D54(void)`  
+- <a id="play_button_click_sound_2"></a>**`Play_Button_Click_Sound_2`**: Plays the button click sound, the same as Play_Button_Click_Sound (as WIZARDS.EXE has FUN_0722B beside FUN_071FF); nothing in ITEMMAKE.EXE calls either.  
+  `void far Play_Button_Click_Sound_2(void)`  
   ITEMMAKE.EXE 0x8D54  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).
 - [`FUN_06DC3`](#fun_06dc3): compiled here too, from the same code as in `S068C0.C`.
