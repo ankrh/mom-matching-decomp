@@ -1,16 +1,16 @@
 /* FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position.
    FUN_50AB2 resets interface handles and creates controls for the current view.
    FUN_50B84 draws the current view and its interface.
-   FUN_50C2C converts map coordinates within a 12 by 10 view to screen coordinates.
+   Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view.
    FUN_50CC9 allocates a heap block and two buffers.
    FUN_50CFA builds a spell target selection prompt.
-   FUN_50DB3 copies two coordinates and moves boundary values inward.
-   FUN_50DE8 resets three values to -1.
-   FUN_50DFF sets one value and resets the other two to -1.
-   FUN_50E16 sets one value and resets the other two to -1.
-   FUN_50E2D sets one value and resets the other two to -1.
-   FUN_50E44 sets one value and resets the other two to -1.
-   FUN_50E5B converts view offsets to map coordinates and checks the map cell.
+   Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled).
+   Clear_Spell_Target clears the spell target.
+   Set_Spell_Target_Friendly_Group targets a friendly group.
+   Set_Spell_Target_City targets a city.
+   Set_Spell_Target_Enemy_Group targets an enemy group.
+   Set_Spell_Target_Node targets a magic node.
+   Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore.
    FUN_50F0A builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind.
    FUN_512D5 draws the casting prompt and advances its animation counters.
  */
@@ -111,7 +111,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                 FUN_071FF();
                 id = abs(id);
                 if (spell_target_kind == 4) {
-                    done = FUN_50E5B(map_grid_col, map_grid_row);
+                    done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
                 } else {
                     if (id < 1000) {
                         if (unit_list[id].owner == human_player) {
@@ -166,15 +166,15 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         if (spell_target_row == 9) spell_target_row--;
                         switch (spell_target_kind) {
                         case 4:
-                            FUN_50E5B(map_grid_col, map_grid_row);
+                            Set_Spell_Target_Square(map_grid_col, map_grid_row);
                             done = 1;
                             break;
                         case 5:
-                            FUN_50E16(id);
+                            Set_Spell_Target_City(id);
                             done = 1;
                             break;
                         case 6:
-                            FUN_50E16(id);
+                            Set_Spell_Target_City(id);
                             done = 1;
                             break;
                         case 0:
@@ -185,7 +185,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 done = 1;
                             } else {
                                 Clear_Help_Regions();
-                                FUN_50DE8();
+                                Clear_Spell_Target();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
@@ -198,7 +198,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             }
                             break;
                         case 1:
-                            FUN_50DFF(id);
+                            Set_Spell_Target_Friendly_Group(id);
                             done = 1;
                             break;
                         case 2:
@@ -209,7 +209,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 done = 1;
                             } else {
                                 Clear_Help_Regions();
-                                FUN_50DE8();
+                                Clear_Spell_Target();
                                 FUN_50CC9();
                                 FUN_50CFA(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
@@ -222,18 +222,18 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             }
                             break;
                         case 3:
-                            FUN_50E2D(id);
+                            Set_Spell_Target_Enemy_Group(id);
                             done = 1;
                             break;
                         case 7:
-                            FUN_50E44(id);
+                            Set_Spell_Target_Node(id);
                             done = 1;
                             break;
                         }
                     }
                 }
             } else if (spell_target_kind == 4) {
-                done = FUN_50E5B(map_grid_col, map_grid_row);
+                done = Set_Spell_Target_Square(map_grid_col, map_grid_row);
             }
         }
         if (abs(input) == minimap_control) {
@@ -385,35 +385,37 @@ void far FUN_50B84(void)
     FUN_13913(263, 181, panel_cancel_button_picture);
 }
 
-int far FUN_50C2C(int p1, int p2, int * p3, int * p4)
+/* Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose
+   top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0. */
+int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)
 {
-    int y, found;
-    int x;
+    int row, in_view;
+    int col;
 
-    found = 0;
-    y = *p4;
-    if (y >= p2 && y < p2 + 10) {
-        y = y - p2;
-        x = *p3;
-        if (x >= p1 && x < p1 + 12) {
-            x -= p1;
-            found = 1;
+    in_view = 0;
+    row = *y;
+    if (row >= view_y && row < view_y + 10) {
+        row = row - view_y;
+        col = *x;
+        if (col >= view_x && col < view_x + 12) {
+            col -= view_x;
+            in_view = 1;
         } else {
-            x += 60;
-            if (x >= p1 && x < p1 + 12) {
-                x -= p1;
-                found = 1;
+            col += 60;
+            if (col >= view_x && col < view_x + 12) {
+                col -= view_x;
+                in_view = 1;
             }
         }
     }
-    if (found == 1) {
-        *p3 = x * 20;
-        *p4 = y * 18 + 20;
+    if (in_view == 1) {
+        *x = col * 20;
+        *y = row * 18 + 20;
     } else {
-        *p3 = 0;
-        *p4 = 0;
+        *x = 0;
+        *y = 0;
     }
-    return found;
+    return in_view;
 }
 
 void far FUN_50CC9(void)
@@ -443,63 +445,72 @@ void far FUN_50CFA(int kind, char *spell)
     strcat(spell_target_prompt, "\001 spell.");
 }
 
-void far FUN_50DB3(int *x, int *y, int a, int b)
+/* Sets *col, *row to the map view cell new_col, new_row, moved in off the view's edge, as
+   FUN_50200 keeps spell_target_col and spell_target_row (uncalled). */
+void far Clamp_Spell_Target_Cell(int *col, int *row, int new_col, int new_row)
 {
-    *x = a;
-    *y = b;
-    if (*x == 0) ++*x;
-    if (*x == 11) --*x;
-    if (*y == 0) ++*y;
-    if (*y == 9) --*y;
+    *col = new_col;
+    *row = new_row;
+    if (*col == 0) ++*col;
+    if (*col == 11) --*col;
+    if (*row == 0) ++*row;
+    if (*row == 9) --*row;
 }
 
-void far FUN_50DE8(void)
+/* Clears the spell target: no unit, city, node or square chosen. */
+void far Clear_Spell_Target(void)
 {
     spell_target = -1;
     spell_target_y = -1;
     spell_target_plane = -1;
 }
 
-void far FUN_50DFF(int value)
+/* Targets the friendly group of the unit unit_idx. */
+void far Set_Spell_Target_Friendly_Group(int unit_idx)
 {
-    spell_target = value;
+    spell_target = unit_idx;
     spell_target_y = -1;
     spell_target_plane = -1;
 }
 
-void far FUN_50E16(int value)
+/* Targets the city city_idx, friendly or enemy. */
+void far Set_Spell_Target_City(int city_idx)
 {
-    spell_target = value;
+    spell_target = city_idx;
     spell_target_y = -1;
     spell_target_plane = -1;
 }
 
-void far FUN_50E2D(int value)
+/* Targets the enemy group of the unit unit_idx. */
+void far Set_Spell_Target_Enemy_Group(int unit_idx)
 {
-    spell_target = value;
+    spell_target = unit_idx;
     spell_target_y = -1;
     spell_target_plane = -1;
 }
 
-void far FUN_50E44(int value)
+/* Targets the magic node node_idx. */
+void far Set_Spell_Target_Node(int node_idx)
 {
-    spell_target = value;
+    spell_target = node_idx;
     spell_target_y = -1;
     spell_target_plane = -1;
 }
 
-int far FUN_50E5B(int x, int y)
+/* Targets the map square under map view cell col, row; 1 if it is explored or the spell is
+   Earth Lore (spell 10), else 0 and the target is cleared. */
+int far Set_Spell_Target_Square(int col, int row)
 {
     int result = 0;
-    spell_target_col = x;
-    spell_target_row = y;
+    spell_target_col = col;
+    spell_target_row = row;
     if (spell_target_col == 0) spell_target_col++;
     if (spell_target_col == 11) spell_target_col--;
     if (spell_target_row == 0) spell_target_row++;
     if (spell_target_row == 9) spell_target_row--;
-    spell_target = map_view_x + x;
+    spell_target = map_view_x + col;
     if (spell_target >= 60) spell_target = spell_target - 60;
-    spell_target_y = map_view_y + y;
+    spell_target_y = map_view_y + row;
     spell_target_plane = map_plane;
     if (square_explored[spell_target_plane][spell_target_y][spell_target] == 0 && spell_target_spell != 10) {
         spell_target = -1;

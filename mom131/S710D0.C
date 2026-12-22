@@ -406,20 +406,20 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 FUN_4DCE7(*px, *py, plane);
                 sx = lx;
                 sy = ly;
-                FUN_50C2C(*px, *py, &sx, &sy);
+                Square_To_Map_View_Position(*px, *py, &sx, &sy);
                 if (player == human_player)
                     FUN_45B1F(cx, cy, plane, moves);
             } else {
                 sx = lx;
                 sy = ly;
-                FUN_50C2C(*px, *py, &sx, &sy);
+                Square_To_Map_View_Position(*px, *py, &sx, &sy);
             }
             ox = lx;
             oy = ly;
-            FUN_50C2C(*px, *py, &ox, &oy);
+            Square_To_Map_View_Position(*px, *py, &ox, &oy);
             qx = tx;
             qy = ty;
-            FUN_50C2C(*px, *py, &qx, &qy);
+            Square_To_Map_View_Position(*px, *py, &qx, &qy);
             Set_Window(0, 20, 239, 199);
             for (j = 0; j < steps; j++) {
                 Set_Draw_To_Back_Page();

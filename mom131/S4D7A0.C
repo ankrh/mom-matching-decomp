@@ -5,7 +5,7 @@
  * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
  * Hide_Active_Group hides the active group.
  * FUN_4D9ED clears group_blink_frame when all_units_moved is zero and num_cur_group_units is positive, then calls FUN_D24E0.
- * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with FUN_50C2C, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
+ * FUN_4DA0B: unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.
  * Set_Minimap_Size sets the minimap's size in map squares.
  * FUN_4DB9D draws an image and four corner marks centered within the given dimensions.
  * FUN_4DCE7 fills the 12x10 map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index + 1000.
@@ -164,7 +164,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         return;
     x = unit_list[u].x;
     y = unit_list[u].y;
-    r = FUN_50C2C(p1, p2, &x, &y);
+    r = Square_To_Map_View_Position(p1, p2, &x, &y);
     if (group_blink_frame != -1)
         group_blink_frame = (group_blink_frame + 1) % 8;
     if (group_blink_frame != -1 && group_blink_frame <= 3)

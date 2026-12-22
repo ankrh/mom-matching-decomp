@@ -585,7 +585,7 @@ void far FUN_B1D9F(int x, int y, int z)
     save_86 = map_plane;
     FUN_489B8(&map_view_x, &map_view_y, x, y, z);
     map_plane = z;
-    FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
+    Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
     if (spell_sound != -1)
         FUN_2467B(spell_sound);
     for (i = 0; i < frames + 3; i++) {

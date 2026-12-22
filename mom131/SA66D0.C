@@ -354,7 +354,7 @@ int far FUN_A70B8(int player)
             FUN_4DCE7(map_view_x, map_view_y, map_plane);
             vx = x;
             vy = y;
-            FUN_50C2C(map_view_x, map_view_y, &vx, &vy);
+            Square_To_Map_View_Position(map_view_x, map_view_y, &vx, &vy);
             for (i = 0; i < frames; i++) {
                 Mark_Time();
                 if (i == 8) {
@@ -673,7 +673,7 @@ int far FUN_A8017(int player)
             map_plane = p;
             vx = x;
             vy = y;
-            FUN_50C2C(map_view_x, map_view_y, &vx, &vy);
+            Square_To_Map_View_Position(map_view_x, map_view_y, &vx, &vy);
             for (i = 0; i < frames; i++) {
                 Mark_Time();
                 if (i == 11) {

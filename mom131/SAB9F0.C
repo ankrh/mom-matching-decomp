@@ -19,7 +19,7 @@
    if their first records' f_03 differ, 3 if they agree but hold over 9 together, else 1 if
    FUN_ED6A5 passes and FUN_515F8's entries 3..5 are all <= 0, else 0.
    FUN_AC91B: flips f_02 of the unit_list records FUN_96E87 lists at (a, b) for side c, redraws
-   (FUN_4DCE7, FUN_11317 at FUN_50C2C's screen position), then flips them back.
+   (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
    FUN_ACA3D: fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
    the place FUN_50200 (a == 0) or FUN_E25A2 picks, animating it, unless FUN_AC84E objects (a
    message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
@@ -424,7 +424,7 @@ void far FUN_AC91B(register int a, int b, int c)
 
     x = a;
     y = b;
-    FUN_50C2C(map_view_x, map_view_y, &x, &y);
+    Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
     FUN_96E87(a, b, c, &n, list);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
@@ -493,7 +493,7 @@ int far FUN_ACA3D(register int a)
             map_plane = z;
             sx = x;
             sy = y;
-            FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
+            Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
             FUN_AC91B(x, y, z);
@@ -581,7 +581,7 @@ int far FUN_ACA3D(register int a)
             FUN_2467B(hdl);
             sx = x;
             sy = y;
-            FUN_50C2C(map_view_x, map_view_y, &sx, &sy);
+            Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             map_plane = unit_list[list[0]].plane;
             FUN_4DCE7(map_view_x, map_view_y, map_plane);
             FUN_AC91B(x, y, map_plane);

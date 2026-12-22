@@ -324,7 +324,7 @@ int far FUN_B7148(int a, int b, int c)
     } else {
         x = city_list[a].x;
         y = city_list[a].y;
-        FUN_50C2C(map_view_x, map_view_y, &x, &y);
+        Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
         FUN_D1167(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_3();

@@ -214,7 +214,7 @@ void far FUN_4AEA5(int count, signed char *xs, signed char *ys)
     for (i = 0; i < count; i++) {
         x = xs[i];
         y = ys[i];
-        if (FUN_50C2C(map_view_x, map_view_y, &x, &y) == 1)
+        if (Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y) == 1)
             FUN_13913(x + 8, y + 6, path_marker_picture);
     }
 }
