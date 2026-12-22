@@ -268,7 +268,7 @@ void far FUN_06CCF(void)
             FUN_46209();
             break;
         case 12:
-            FUN_B0748();
+            Run_Overland_Spell_Book();
             break;
         case 14:
             Run_Advisor(-1);

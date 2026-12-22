@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2149 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2151 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -126,7 +126,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA90F0.C`](#sa90f0c): 10 routines, 10 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 18 named
 - [`SAE020.C`](#sae020c): 21 routines, 21 named
-- [`SB06C0.C`](#sb06c0c): 12 routines, 10 named
+- [`SB06C0.C`](#sb06c0c): 12 routines, 12 named
 - [`SB2010.C`](#sb2010c): 6 routines, 6 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 12 named
 - [`SB6960.C`](#sb6960c): 13 routines, 13 named
@@ -181,7 +181,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ccf"></a>**`FUN_06CCF`**: Loops until cur_screen is 4, each pass resetting input (Clear_Controls, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after Run_Load_Save_Screen it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls Play_Background_Music (now 1) or Stop_Music.  
   `void far FUN_06CCF(void)`  
   WIZARDS.EXE 0x6CCF  
-  Calls [`Clear_Controls`](#clear_controls), [`FUN_46209`](#fun_46209), [`FUN_B0748`](#fun_b0748), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Load_Save_Screen`](#run_load_save_screen) and 5 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`FUN_46209`](#fun_46209), [`Play_Background_Music`](#play_background_music), [`Run_Advisor`](#run_advisor), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Diplomacy_Screen`](#run_diplomacy_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Load_Save_Screen`](#run_load_save_screen), [`Run_Magic_Screen`](#run_magic_screen) and 5 more.  
   Called by [`main`](#main).
 - <a id="show_back_page"></a>**`Show_Back_Page`**: Shows the back page with the transition screen_transition asks for (1 wipe, 2 fade in, 3 dissolve, 4 zoom, 5 palette only, else a plain flip), then resets it to none.  
   `void far Show_Back_Page(void)`  
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book) and 15 more.
+  Called by [`FUN_6B110`](#fun_6b110), [`Pick_Spell_Target`](#pick_spell_target), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -243,7 +243,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_B0748`](#fun_b0748), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Main_Screen`](#run_main_screen), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
+  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Hero_Items_Screen`](#run_hero_items_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
@@ -1451,7 +1451,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Build_Shade_Remap_Table(void)`  
   WIZARDS.EXE 0xF280, MAGIC.EXE 0xE75C, ITEMMAKE.EXE 0x145AA  
   Calls [`Build_Remap_Table`](#build_remap_table).  
-  Called by [`Apply_Random_Events`](#apply_random_events), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Lair`](#enter_lair), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`Enter_Lair`](#enter_lair), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Notice`](#show_notice), [`Show_Pending_Item_Popup`](#show_pending_item_popup) and 2 more.
 - <a id="build_remap_tables"></a>**`Build_Remap_Tables`**: Builds all 24 colour-remap tables for the loaded palette: table 0 the shade (50% black), tables 1-23 tinted by their specification in remap_specs_seg, 4 bytes each: red, green, blue, percent.  
   `void far Build_Remap_Tables(void)`  
   WIZARDS.EXE 0xF29D, MAGIC.EXE 0xE779, ITEMMAKE.EXE 0x145C7  
@@ -1471,7 +1471,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
   `void far Unflag_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF3DE, MAGIC.EXE 0xE8BA, ITEMMAKE.EXE 0x14708  
   Calls [`Far_Poke_Byte`](#far_poke_byte).  
-  Called by [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
+  Called by [`Apply_Random_Events`](#apply_random_events), [`Enter_Lair`](#enter_lair), [`FUN_6B110`](#fun_6b110), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Notice`](#show_notice) and 3 more.
 - <a id="blacken_palette_range"></a>**`Blacken_Palette_Range`**: Sets shadow palette entries first..last to black (0, 0, 0) without flagging them for the DAC.  
   `void far Blacken_Palette_Range(int first, int last)`  
   WIZARDS.EXE 0xF400, MAGIC.EXE 0xE8DC, ITEMMAKE.EXE 0x1472A
@@ -1490,7 +1490,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
 - <a id="reset_color_cycle"></a>**`Reset_Color_Cycle`**: Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient.  
   `void far Reset_Color_Cycle(void)`  
   WIZARDS.EXE 0xF4C8, MAGIC.EXE 0xE9A4, ITEMMAKE.EXE 0x147F2  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Screen`](#run_main_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.
+  Called by [`FUN_6B110`](#fun_6b110), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_City_Screen`](#run_city_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Final_Score_Screen`](#run_final_score_screen), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene) and 2 more.
 - <a id="cycle_palette_color"></a>**`Cycle_Palette_Color`**: Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.  
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book) and 8 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_6B110`](#fun_6b110), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Summoning_Screen`](#load_summoning_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cities_Screen`](#run_cities_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Hero_Items_Screen`](#run_hero_items_screen) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2577,11 +2577,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_B0748`](#fun_b0748), [`FUN_M066EE`](#fun_m066ee), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Select_Race`](#select_race), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Set_Alchemy_Help`](#set_alchemy_help) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_M066EE`](#fun_m066ee), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Select_Race`](#select_race), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Set_Alchemy_Help`](#set_alchemy_help) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_6B110`](#fun_6b110), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Advisor`](#run_advisor), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Build_Screen`](#run_build_screen) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -2809,7 +2809,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
   Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Spell_Binding`](#apply_spell_binding), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748) and 72 more.
+  Called by [`Apply_Disjunction`](#apply_disjunction), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Spell_Binding`](#apply_spell_binding), [`Ask_Raze_City`](#ask_raze_city), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`FUN_6B110`](#fun_6b110), [`FUN_I0920C`](#fun_i0920c) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
@@ -2860,7 +2860,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="disable_redraw_routine"></a>**`Disable_Redraw_Routine`**: Stops the redraw routine being called.  
   `void far Disable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22515, MAGIC.EXE 0x20A57, ITEMMAKE.EXE 0x26F6B; also in `I1DB90.C`  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748) and 64 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`Name_New_Outpost`](#name_new_outpost) and 64 more.
 - <a id="enable_redraw_routine"></a>**`Enable_Redraw_Routine`**: Has the redraw routine called again.  
   `void far Enable_Redraw_Routine(void)`  
   WIZARDS.EXE 0x22520, MAGIC.EXE 0x20A62, ITEMMAKE.EXE 0x26F76; also in `I1DB90.C`
@@ -4295,11 +4295,11 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="stop_shortage_flash"></a>**`Stop_Shortage_Flash`**: Stops negative gold, food and mana flashing red in the main screen's panel (end of turn, hire screens, spell book).  
   `void far Stop_Shortage_Flash(void)`  
   WIZARDS.EXE 0x4AB89  
-  Called by [`FUN_957C0`](#fun_957c0), [`FUN_B0748`](#fun_b0748), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`FUN_957C0`](#fun_957c0), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="start_shortage_flash"></a>**`Start_Shortage_Flash`**: Lets negative gold, food and mana flash red in the main screen's panel again.  
   `void far Start_Shortage_Flash(void)`  
   WIZARDS.EXE 0x4AB94  
-  Called by [`FUN_957C0`](#fun_957c0), [`FUN_B0748`](#fun_b0748), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
+  Called by [`FUN_957C0`](#fun_957c0), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
 - <a id="draw_disabled_order_buttons"></a>**`Draw_Disabled_Order_Buttons`**: Draws the main screen's group order buttons disabled, when no group is selected or a spell's target is being chosen: Done, Patrol, Wait and the special action, blank when there is none.  
   `void far Draw_Disabled_Order_Buttons(void)`  
   WIZARDS.EXE 0x4AB9F  
@@ -6456,7 +6456,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="destroy_item"></a>**`Destroy_Item`**: Destroys an item: a cost of 0 marks its item_list record unused.  
   `void far Destroy_Item(int item_idx)`  
   WIZARDS.EXE 0x7DB64  
-  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`FUN_B0F84`](#fun_b0f84), [`Remove_Unit`](#remove_unit), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`AI_Distribute_Hero_Items`](#ai_distribute_hero_items), [`Remove_Unit`](#remove_unit), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Settle_Combat_Results`](#settle_combat_results), [`Show_Merchant_Offer`](#show_merchant_offer), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="ai_distribute_hero_items"></a>**`AI_Distribute_Hero_Items`**: Equips a computer wizard's heroes from num_items new items and all the items they already carry, highest unit type first; what no hero takes becomes mana at half its cost.  
   `void far AI_Distribute_Hero_Items(int player, int num_items, int *items)`  
   WIZARDS.EXE 0x7DB7D  
@@ -6772,7 +6772,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Run_New_Item_Screen(int player, int artifact)`  
   WIZARDS.EXE 0x8C445  
   Calls [`Add_New_Item_Controls`](#add_new_item_controls), [`Calc_Item_Cost`](#calc_item_cost), [`Choose_Spell_Charges`](#choose_spell_charges), [`Clear_Controls`](#clear_controls), [`Draw_Controls`](#draw_controls), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Far_Clear`](#far_clear), [`Get_Input`](#get_input), [`List_Available_Item_Powers`](#list_available_item_powers), [`List_Known_Embeddable_Spells`](#list_known_embeddable_spells), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_New_Item_Screen`](#load_new_item_screen) and 9 more.  
-  Called by [`FUN_B0F84`](#fun_b0f84).
+  Called by [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="store_new_item"></a>**`Store_New_Item`**: Writes the item being made into item_list[item_idx]: its name from message_buffer, picture, type and slot, cost, the bonuses and other chosen item powers; its embedded spell and charges are kept.  
   `void far Store_New_Item(register int item_idx)`  
   WIZARDS.EXE 0x8CB9C  
@@ -6811,7 +6811,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Create_Random_Item(int mode, int *spell_books, int budget)`  
   WIZARDS.EXE 0x8D987  
   Calls [`Add_Premade_Or_Random_Item`](#add_premade_or_random_item), [`Build_Random_Item`](#build_random_item), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_B0F84`](#fun_b0f84), [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Roll_Random_Event`](#roll_random_event).
+  Called by [`Roll_Lair_Treasure`](#roll_lair_treasure), [`Roll_Merchant_And_Hire_Offers`](#roll_merchant_and_hire_offers), [`Roll_Random_Event`](#roll_random_event), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 
 ## S8DBD0.C
 
@@ -6888,7 +6888,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Build_Overland_Spell_Book(int mode, int spells_per_page)`  
   WIZARDS.EXE 0x90E8B  
   Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`List_Wizard_Spells`](#list_wizard_spells), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
-  Called by [`Choose_Research_Spell`](#choose_research_spell), [`FUN_B0748`](#fun_b0748), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Show_Learned_Spell`](#show_learned_spell).
+  Called by [`Choose_Research_Spell`](#choose_research_spell), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Learned_Spell`](#show_learned_spell).
 - <a id="turns_to_cast_spell"></a>**`Turns_To_Cast_Spell`**: Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it may spend a turn (its skill, but at most its mana plus mana income); 999 if it may spend none.  
   `int far Turns_To_Cast_Spell(int player, int spell)`  
   WIZARDS.EXE 0x91158  
@@ -6922,7 +6922,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)`  
   WIZARDS.EXE 0x92548  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen) and 16 more.  
-  Called by [`FUN_B0748`](#fun_b0748), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
+  Called by [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Overland_Spell_Book`](#run_overland_spell_book).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
   WIZARDS.EXE 0x92D88  
@@ -7142,7 +7142,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Banish_Wizard`](#banish_wizard), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Combat_Spell`](#cast_combat_spell), [`Cast_Overland_Spell`](#cast_overland_spell), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_B0F84`](#fun_b0f84), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
+  Called by [`Banish_Wizard`](#banish_wizard), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Combat_Spell`](#cast_combat_spell), [`Cast_Overland_Spell`](#cast_overland_spell), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Learned_Spell`](#show_learned_spell) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -7536,7 +7536,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Enchantment_Spell_Relations(int caster, int spell, int divisor)`  
   WIZARDS.EXE 0xA34FB  
   Calls [`Change_Relations`](#change_relations).  
-  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Cast_Overland_Spell`](#cast_overland_spell), [`FUN_B0F84`](#fun_b0f84).
+  Called by [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Cast_Overland_Spell`](#cast_overland_spell), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="sort_research_spells"></a>**`Sort_Research_Spells`**: Insertion-sorts the wizard's first count research choices by the turns each takes to learn: its research cost over the wizard's research per turn with the realm's bonus (the cost itself where that is 0).  
   `void far Sort_Research_Spells(int player, int count)`  
   WIZARDS.EXE 0xA3846  
@@ -7989,27 +7989,27 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Save_Overland_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0xB06C0  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Screen_Space`](#reset_screen_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
-  Called by [`FUN_B0748`](#fun_b0748).
+  Called by [`Run_Overland_Spell_Book`](#run_overland_spell_book).
 - <a id="draw_overland_spell_book_screen"></a>**`Draw_Overland_Spell_Book_Screen`**: Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2, under the open spell book at 16,10; the spell book's redraw routine.  
   `void far Draw_Overland_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0xB072F  
   Calls [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`FUN_B0748`](#fun_b0748).
-- <a id="fun_b0748"></a>**`FUN_B0748`**: Runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets the player page through with the arrows, confirms replacing the spell in progress, checks the choice with Confirm_Overland_Spell_Choice and on a cast calls FUN_B0F84 for player 0.  
-  `void far FUN_B0748(void)`  
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Run_Overland_Spell_Book`](#run_overland_spell_book).
+- <a id="run_overland_spell_book"></a>**`Run_Overland_Spell_Book`**: Runs the human player's overland spell book (the main screen's Spells), opened at the spell in progress, until the player picks a spell to cast, aborts the one in progress or closes the book; a picked spell, once any warning is confirmed, replaces the spell in progress (Start_Casting_Overland_Spell).  
+  `void far Run_Overland_Spell_Book(void)`  
   WIZARDS.EXE 0xB0748  
   Calls [`Add_Click_Area`](#add_click_area), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen), [`Far_String_Copy`](#far_string_copy), [`Flag_Palette_Range`](#flag_palette_range) and 17 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
-- <a id="fun_b0f84"></a>**`FUN_B0F84`**: Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or the 0xCF/0xD3 special cases, f_50, f_52); for player 0, when f_4E fits within the smaller of f_54 and f_25C, takes it from both and returns 1, otherwise 0.  
-  `int far FUN_B0F84(int player, int spell, int arg)`  
+- <a id="start_casting_overland_spell"></a>**`Start_Casting_Overland_Spell`**: Makes spell the one player is casting and sets its cost: the Additional Power panel or the item screen for the human player, triple power for a computer wizard's Additional Power spell.  
+  `int far Start_Casting_Overland_Spell(int player, int spell, int slot)`  
   WIZARDS.EXE 0xB0F84  
   Calls [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Cast_Overland_Spell`](#cast_overland_spell), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Far_Copy`](#far_copy), [`Reset_Screen_Space`](#reset_screen_space), [`Run_New_Item_Screen`](#run_new_item_screen), [`Run_Overland_Additional_Power`](#run_overland_additional_power), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen).  
-  Called by [`FUN_B0748`](#fun_b0748), [`FUN_DCD26`](#fun_dcd26).
+  Called by [`FUN_DCD26`](#fun_dcd26), [`Run_Overland_Spell_Book`](#run_overland_spell_book).
 - <a id="confirm_overland_spell_choice"></a>**`Confirm_Overland_Spell_Choice`**: Warns the human player when the overland spell picked from the spell book would do nothing (MESSAGE.LBX 12-17) and asks whether to cast it anyway; *answer (1 to cast) becomes the reply, or 0 for Holy Weapon under Holy Arms, and stays as it was when there is nothing to warn of.  
   `void far Confirm_Overland_Spell_Choice(int spell, int *answer)`  
   WIZARDS.EXE 0xB1427  
   Calls [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Confirm_Box`](#show_confirm_box), [`Show_Warning`](#show_warning).  
-  Called by [`FUN_B0748`](#fun_b0748).
+  Called by [`Run_Overland_Spell_Book`](#run_overland_spell_book).
 - <a id="redraw_and_show_main_screen"></a>**`Redraw_And_Show_Main_Screen`**: Redraws the overland main screen on the back page and shows it.  
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
@@ -8019,7 +8019,7 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
   Calls [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`FUN_B0748`](#fun_b0748), [`FUN_B0F84`](#fun_b0f84), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up) and 2 more.
+  Called by [`Cast_Earth_Lore`](#cast_earth_lore), [`Cast_Enchant_Road`](#cast_enchant_road), [`Cast_Transmute`](#cast_transmute), [`Give_Slain_Hero_Items`](#give_slain_hero_items), [`Run_City_Spell_View`](#run_city_spell_view), [`Run_Disjunction_Screen`](#run_disjunction_screen), [`Run_Global_Spell_Screen`](#run_global_spell_screen), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Run_Summoning_Screen`](#run_summoning_screen), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen), [`Show_Hero_Level_Up`](#show_hero_level_up), [`Show_Merchant_Offer`](#show_merchant_offer) and 2 more.
 - <a id="show_overland_fizzle_message"></a>**`Show_Overland_Fizzle_Message`**: Tells the human player, with a picture and music, that counter_player's counter_spell (a ward, Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when neither wizard is the human player (player 0).  
   `int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xB16E5  
@@ -8071,7 +8071,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Cast_Overland_Spell(int player)`  
   WIZARDS.EXE 0xB29D4  
   Calls [`Add_New_Item`](#add_new_item), [`Add_Unit`](#add_unit), [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`AI_Pick_Enemy_Enchantment`](#ai_pick_enemy_enchantment), [`AI_Pick_Square_Spell_Target`](#ai_pick_square_spell_target), [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`AI_Pick_Wizard_Spell_Target`](#ai_pick_wizard_spell_target), [`Apply_Consecration`](#apply_consecration), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Overland_Disenchant_Area`](#apply_overland_disenchant_area) and 68 more.  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_B0F84`](#fun_b0f84), [`FUN_CAB1F`](#fun_cab1f).
+  Called by [`FUN_46209`](#fun_46209), [`FUN_CAB1F`](#fun_cab1f), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="enchantment_to_spell"></a>**`Enchantment_To_Spell`**: Returns the spell (spell_data index) of an enchantment slot 0..23 of a wizard's enchantments.  
   `int far Enchantment_To_Spell(int slot)`  
   WIZARDS.EXE 0xB48EE  
@@ -8098,7 +8098,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Run_Overland_Additional_Power(int spell, int slot)`  
   WIZARDS.EXE 0xB4FCD  
   Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Get_Input`](#get_input), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Spell_Cost_Reduction`](#spell_cost_reduction) and 2 more.  
-  Called by [`FUN_B0F84`](#fun_b0f84).
+  Called by [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="load_combat_additional_power"></a>**`Load_Combat_Additional_Power`**: Loads the combat Additional Power panel's pictures as Load_Overland_Additional_Power does, keeping the combat's own screen space, plus the page bitmap and realm bar bitmaps that Draw_Combat_Spell_Book redraws with.  
   `void far Load_Combat_Additional_Power(void)`  
   WIZARDS.EXE 0xB518E  
@@ -8234,7 +8234,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Show_Mastery_Started_Screen(int player)`  
   WIZARDS.EXE 0xB9123  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Palette`](#load_palette) and 12 more.  
-  Called by [`FUN_B0F84`](#fun_b0f84).
+  Called by [`Start_Casting_Overland_Spell`](#start_casting_overland_spell).
 - <a id="load_spell_of_mastery_screen"></a>**`Load_Spell_Of_Mastery_Screen`**: Sets up the Spell of Mastery screen: draws the wizard's lab behind it and loads the casting wizard spell_of_mastery_wizard's portrait and the pictures drawn over the lab.  
   `void far Load_Spell_Of_Mastery_Screen(void)`  
   WIZARDS.EXE 0xB931A  
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Banish_Wizard`](#banish_wizard), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`FUN_B0748`](#fun_b0748), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen) and 4 more.
+  Called by [`Ask_Turn_Off_Unit_Enchantment`](#ask_turn_off_unit_enchantment), [`Banish_Wizard`](#banish_wizard), [`Confirm_Overland_Spell_Choice`](#confirm_overland_spell_choice), [`FUN_6B110`](#fun_6b110), [`FUN_72D60`](#fun_72d60), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item), [`Run_City_Screen`](#run_city_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Main_Screen`](#run_main_screen), [`Run_New_Item_Screen`](#run_new_item_screen) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
@@ -9403,7 +9403,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="fun_dcd26"></a>**`FUN_DCD26`**: Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell ..  
   `void far FUN_DCD26(int p)`  
   WIZARDS.EXE 0xDCD26  
-  Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`FUN_B0F84`](#fun_b0f84), [`Wizard_Net_Income`](#wizard_net_income).  
+  Calls [`AI_List_Known_Spells`](#ai_list_known_spells), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Disenchant`](#ai_pick_disenchant), [`AI_Pick_Disjunction`](#ai_pick_disjunction), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Start_Casting_Overland_Spell`](#start_casting_overland_spell), [`Wizard_Net_Income`](#wizard_net_income).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="ai_pick_spell_kind"></a>**`AI_Pick_Spell_Kind`**: A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as FUN_DCD26 goes on: 0 none, 1 summoning, 2 unit enchantments, 3 spells on its own cities and lands, 4 Disenchant, 5 Disjunction, 6 Summoning Circle, 7 against its target wizard, 8 and 9 enchantments, 10 Spell of Mastery.  
   `int far AI_Pick_Spell_Kind(int player)`  

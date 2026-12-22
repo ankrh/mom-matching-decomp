@@ -301,7 +301,7 @@
       "Roll_Spell_Fizzle", "Animate_Cracks_Call", "Animate_Bolt_Spell", "Animate_Spell_On_Square", "Move_By_Teleporting", "Move_By_Merging", "Animate_Unit_Appearing",
       "Animate_Lightning_Bolt", "Add_Vortex", "Set_Vortex_Move_Cursor", "Player_Move_Vortex", "Move_Vortexes", "Move_Vortex", "Cast_Call_Chaos",
       "Apply_Call_Chaos"],
-    "SB06C0.C": ["Save_Overland_Spell_Book_Screen", "Draw_Overland_Spell_Book_Screen", "FUN_B0748", "FUN_B0F84", "Confirm_Overland_Spell_Choice", "Redraw_And_Show_Main_Screen",
+    "SB06C0.C": ["Save_Overland_Spell_Book_Screen", "Draw_Overland_Spell_Book_Screen", "Run_Overland_Spell_Book", "Start_Casting_Overland_Spell", "Confirm_Overland_Spell_Choice", "Redraw_And_Show_Main_Screen",
       "Dissolve_To_Main_Screen", "Show_Overland_Fizzle_Message", "Load_Spell_Music", "Load_Spell_Animation", "Load_Spell_Sound", "Play_Overland_Spell_Animation"],
     "SB2010.C": ["City_Spell_To_Spell", "Cost_Against_Dispel", "Apply_Overland_Disenchant_Area", "Square_Has_Dispel_Target", "Cast_Overland_Spell", "Enchantment_To_Spell"],
     "SB4B90.C": ["Pick_Hero_To_Resurrect", "Load_Overland_Additional_Power", "Draw_Overland_Additional_Power", "Run_Overland_Additional_Power", "Load_Combat_Additional_Power", "Draw_Combat_Additional_Power",

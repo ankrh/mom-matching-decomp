@@ -135,7 +135,7 @@ int far AI_Pick_Research_Spell(int player)
  * Lists player p's unit types (AI_List_Known_Spells), picks a unit type by the choice AI_Pick_Spell_Kind
  * returns (0, 0xCB, 0xD5 or a picker AI_Pick_Summoning_Spell .. AI_Pick_Disjunction), drops it to 0 if its
  * spell_data f_1A/50 exceeds f_25C/10 plus Wizard_Net_Income's third value, and passes it to
- * FUN_B0F84(p, type, unset local).
+ * Start_Casting_Overland_Spell(p, type, unset local).
  */
 void far FUN_DCD26(int p)
 {
@@ -190,7 +190,7 @@ void far FUN_DCD26(int p)
     lim = wizard_records[p].mana / 10 + c;
     if (spell_data[type].cost / 50 > lim)
         type = 0;
-    FUN_B0F84(p, type, x);
+    Start_Casting_Overland_Spell(p, type, x);
 }
 /*
  * A computer wizard picks by weighted chance the kind of overland spell to cast this turn, as FUN_DCD26
