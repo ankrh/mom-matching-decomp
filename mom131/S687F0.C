@@ -100,7 +100,7 @@ int far FUN_68A41(int a, int b)
     } else {
         if (FUN_0FFA8(20) == 1 && (wizard_records[b].objective == 1 || wizard_records[b].objective == 4) && wizard_records[b].personality != 4 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
             x = 0; x = 0;
-            FUN_650B2(a, b, &x, &y);
+            Fortress_Landmass_Unit_Costs(a, b, &x, &y);
             if (y > x) {
                 if (x > 0) modifier = -(int)(100L * y / x) - 50;
                 else modifier = -100;
@@ -113,7 +113,7 @@ int far FUN_68A41(int a, int b)
         }
         if (FUN_0FFA8(20) == 1 && (a != 0 || wizard_records[a].peace_turns[b] < 1)) {
             x = 0; x = 0;
-            FUN_650B2(a, b, &x, &y);
+            Fortress_Landmass_Unit_Costs(a, b, &x, &y);
             if (y > x) {
                 if (x > 0) modifier = -(int)(100L * y / x) - 50;
                 else modifier = -100;

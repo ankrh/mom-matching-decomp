@@ -16,8 +16,8 @@
  * FUN_64E3C: allocates diplomacy buffers and loads the wizard, background, and diplomacy images.
  * FUN_64FAD: draws two diplomacy images selected by the current wizard's relation value.
  * FUN_65006: loads and draws a wizard-specific diplomacy image over five frames.
- * FUN_650AD: returns without doing anything.
- * FUN_650B2: sums unit_types's f_0A over the units of wizards p1 and p2 standing on the same plane and map square value as p2's wizard_fortresses entry into *p3 and *p4; returns 0 if either wizard is 5.
+ * FUN_650AD: an empty routine; nothing calls it.
+ * Fortress_Landmass_Unit_Costs: sums the production cost of two wizards' units on the landmass of the second one's fortress; returns 0 if either is the neutral player.
  */
 #include "MOM.H"
 int num_allies;
@@ -478,7 +478,7 @@ void far FUN_646A2(void)
         break;
     case 2:
         choice = 0;
-        if (!FUN_650B2(human_player, diplomacy_wizard, &theirs, &mine)) break;
+        if (!Fortress_Landmass_Unit_Costs(human_player, diplomacy_wizard, &theirs, &mine)) break;
         if (mine > theirs) {
             if (theirs > 0) pct = -(int)(mine * 100 / theirs) - 50;
             else pct = -100;
@@ -694,31 +694,34 @@ void far FUN_65006(void)
     }
 }
 
+/* An empty routine: does nothing, and nothing calls it. */
 void far FUN_650AD(void)
 {
 }
 
-int far FUN_650B2(int p1, int p2, long * p3, long * p4)
+/* Sums the production cost of wizard's and fortress_wizard's units on the landmass of
+   fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5). */
+int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)
 {
-    int terrain;
+    int landmass;
     int plane;
     int i;
 
-    *p3 = 0;
-    *p4 = 0;
-    if (p2 == 5 || p1 == 5) return 0;
-    terrain = square_landmass[wizard_fortresses[p2].plane][wizard_fortresses[p2].y][wizard_fortresses[p2].x];
-    plane = wizard_fortresses[p2].plane;
-    *p3 = 0;
-    *p4 = 0;
+    *wizard_cost = 0;
+    *fortress_wizard_cost = 0;
+    if (fortress_wizard == 5 || wizard == 5) return 0;
+    landmass = square_landmass[wizard_fortresses[fortress_wizard].plane][wizard_fortresses[fortress_wizard].y][wizard_fortresses[fortress_wizard].x];
+    plane = wizard_fortresses[fortress_wizard].plane;
+    *wizard_cost = 0;  /* zeroed again, as the original does */
+    *fortress_wizard_cost = 0;
     for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner != p1 && unit_list[i].owner != p2) continue;
+        if (unit_list[i].owner != wizard && unit_list[i].owner != fortress_wizard) continue;
         if (unit_list[i].plane != plane) continue;
-        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == terrain) {
-            if (unit_list[i].owner == p1)
-                *p3 = *p3 + unit_types[unit_list[i].unit_type].cost;
+        if (square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
+            if (unit_list[i].owner == wizard)
+                *wizard_cost = *wizard_cost + unit_types[unit_list[i].unit_type].cost;
             else
-                *p4 = *p4 + unit_types[unit_list[i].unit_type].cost;
+                *fortress_wizard_cost = *fortress_wizard_cost + unit_types[unit_list[i].unit_type].cost;
         }
     }
     return 1;

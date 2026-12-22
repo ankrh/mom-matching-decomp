@@ -431,7 +431,7 @@ void far FUN_64E3C(void);
 void far FUN_64FAD(void);
 void far FUN_65006(void);
 void far FUN_650AD(void);
-int far FUN_650B2(int, int, long *, long *);
+int far Fortress_Landmass_Unit_Costs(int, int, long *, long *);
 int far Find_Lair_At(int, int, int);
 void far Clear_Lair(int);
 int far FUN_62050(int, int, int, int);
