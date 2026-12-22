@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1883 of 2221 routines are named, 2158 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1886 of 2221 routines are named, 2158 described.
 
 ## Files
 
@@ -130,7 +130,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
 - [`SB6960.C`](#sb6960c): 13 routines, 5 named
-- [`SB8A10.C`](#sb8a10c): 11 routines, 4 named
+- [`SB8A10.C`](#sb8a10c): 11 routines, 7 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
@@ -8210,8 +8210,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SB8A10.C
 
-- <a id="fun_b8a10"></a>**`FUN_B8A10`**: Loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 + 0x1E, draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into message_buffer and sets work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900).  
-  `void far FUN_B8A10(int p1)`  
+- <a id="load_mastery_loss_screen"></a>**`Load_Mastery_Loss_Screen`**: Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its background, loads the pictures of the player's portrait and familiar, and words the message.  
+  `void far Load_Mastery_Loss_Screen(int portrait)`  
   WIZARDS.EXE 0xB8A10  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Picture_Base_Palette`](#load_picture_base_palette), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_B8F98`](#fun_b8f98).
@@ -8223,7 +8223,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b8f98"></a>**`FUN_B8F98`**: Plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.  
   `void far FUN_B8F98(void)`  
   WIZARDS.EXE 0xB8F98  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="draw_mastery_started_frame"></a>**`Draw_Mastery_Started_Frame`**: Draws a frame of the screen announcing that a wizard has started casting the Spell of Mastery: the "spellscr" animation one frame on, under message_buffer and "Spell of Mastery"; counts the frames in combat_x.  
   `void far Draw_Mastery_Started_Frame(void)`  
@@ -8235,8 +8235,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB9123  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_Palette`](#load_palette) and 12 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
-- <a id="fun_b931a"></a>**`FUN_B931A`**: Draws a wizlab image and loads splmastr images for the selected wizard.  
-  `void far FUN_B931A(void)`  
+- <a id="load_spell_of_mastery_screen"></a>**`Load_Spell_Of_Mastery_Screen`**: Sets up the Spell of Mastery screen: draws the wizard's lab behind it and loads the casting wizard spell_of_mastery_wizard's portrait and the pictures drawn over the lab.  
+  `void far Load_Spell_Of_Mastery_Screen(void)`  
   WIZARDS.EXE 0xB931A  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_B94AC`](#fun_b94ac).
@@ -8250,8 +8250,8 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB94AC  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7CDC0`](#fun_7cdc0) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_b970e"></a>**`FUN_B970E`**: Resets the resource space and loads combat effects and a selected monster image.  
-  `void far FUN_B970E(int p1)`  
+- <a id="load_raise_undead_pictures"></a>**`Load_Raise_Undead_Pictures`**: Loads the pictures of the screen of units raised from the dead after combat: the grave and the "Monster" picture of unit_type (Zombies, or the units' creator; 10 for none has its own picture).  
+  `void far Load_Raise_Undead_Pictures(register int unit_type)`  
   WIZARDS.EXE 0xB970E  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space).  
   Called by [`FUN_B990D`](#fun_b990d).
@@ -8263,7 +8263,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_b990d"></a>**`FUN_B990D`**: Loads the selected monster, draws its animation for up to 100 frames or until escape, then frees its resources.  
   `void far FUN_B990D(int p1)`  
   WIZARDS.EXE 0xB990D  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`FUN_B970E`](#fun_b970e), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Draw_Raise_Undead_Frame`](#draw_raise_undead_frame), [`Get_Input`](#get_input), [`Load_Raise_Undead_Pictures`](#load_raise_undead_pictures), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Redraw_Routine`](#set_redraw_routine), [`Show_Back_Page`](#show_back_page), [`Undo_Space_To_Mark`](#undo_space_to_mark), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
   Called by [`FUN_9BCE0`](#fun_9bce0).
 
 ## SB9B60.C

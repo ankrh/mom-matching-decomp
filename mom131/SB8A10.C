@@ -9,11 +9,10 @@ int g_CA60;
 int g_CA62;
 int raise_background_picture;
 /*
- * Loads "spellose" entries 0x1C and 0x1D and entries p1, p1 + 0xE and wizard_records[0].f_4C4 +
- * 0x1E, draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the"
- * into message_buffer and sets work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900).
+ * Sets up the screen of the human player's loss to another wizard's Spell of Mastery: draws its
+ * background, loads the pictures of the player's portrait and familiar, and words the message.
  */
-void far FUN_B8A10(int p1)
+void far Load_Mastery_Loss_Screen(int portrait)
 {
     background_picture = Load_LBX_Entry_Into_Space("spellose", 0x1C, screen_space);
     familiar_picture = Append_LBX_Entry_To_Space("spellose", wizard_records[0].primary_realm + 0x1E, screen_space);
@@ -25,9 +24,9 @@ void far FUN_B8A10(int p1)
     strcpy(message_buffer, wizard_records[spell_of_mastery_winner].name);
     strcat(message_buffer, " has cast the");
     g_CA5A = Load_LBX_Entry_Into_Space("spellose", 0x1D, screen_space);
-    losing_wizard_animation = Append_LBX_Entry_To_Space("spellose", p1, screen_space);
-    wizard_picture = Append_LBX_Entry_To_Space("spellose", p1 + 0xE, screen_space);
-    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x384);
+    losing_wizard_animation = Append_LBX_Entry_To_Space("spellose", portrait, screen_space);
+    wizard_picture = Append_LBX_Entry_To_Space("spellose", portrait + 0xE, screen_space);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 900);
 }
 
 /*
@@ -113,7 +112,7 @@ void far FUN_B8F98(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
-    FUN_B8A10(wizard_records[0].portrait);
+    Load_Mastery_Loss_Screen(wizard_records[0].portrait);
     Set_Redraw_Routine(Draw_Spell_Of_Mastery_Loss_Frame, 2);
     animation_frame = 0;
     screen_transition = 3;
@@ -215,8 +214,11 @@ void far FUN_B9123(int p1)
     Fade_In_4_Steps();
 }
 
-/* Draws a wizlab image and loads splmastr images for the selected wizard. */
-void far FUN_B931A(void)
+/*
+ * Sets up the Spell of Mastery screen: draws the wizard's lab behind it and loads the casting
+ * wizard spell_of_mastery_wizard's portrait and the pictures drawn over the lab.
+ */
+void far Load_Spell_Of_Mastery_Screen(void)
 {
     Set_Draw_To_Back_Page();
     wizlab_background = Load_LBX_Entry_Into_Space("wizlab", 0x13, screen_space);
@@ -281,7 +283,7 @@ void far FUN_B94AC(int p1)
     spell_music = Load_LBX_Entry_Into_Space("music", 0xC, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Fade_Out_4_Steps();
-    FUN_B931A();
+    Load_Spell_Of_Mastery_Screen();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
@@ -335,18 +337,22 @@ void far FUN_B94AC(int p1)
     Run_Game_Program("MAGIC.EXE", "JENNY", "", "");
 }
 
-/* Resets the resource space and loads combat effects and a selected monster image. */
-void far FUN_B970E(int p1)
+/*
+ * Loads the pictures of the screen of units raised from the dead after combat: the grave and the
+ * "Monster" picture of unit_type (Zombies, or the units' creator; 10 for none has its own picture).
+ * Marks screen_space first, for the caller to free them.
+ */
+void far Load_Raise_Undead_Pictures(register int unit_type)
 {
-    register int i = p1;
     Mark_Space(screen_space);
     raise_background_picture = Append_LBX_Entry_To_Space("cmbtfx", 0x1B, screen_space);
     g_CA62 = Append_LBX_Entry_To_Space("cmbtfx", 0x1D, screen_space);
     g_CA60 = Append_LBX_Entry_To_Space("cmbtfx", 0x1E, screen_space);
     g_CA5E = Append_LBX_Entry_To_Space("cmbtfx", 0x1F, screen_space);
-    if (i > 10)
-        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", i - spell_data[201].f_20.w, screen_space);
-    else if (i == 10)
+    /* spell_data[201]'s unit is the first fantastic unit, Monster entry 0 */
+    if (unit_type > 10)
+        raised_unit_picture = Append_LBX_Entry_To_Space("Monster", unit_type - spell_data[201].f_20.w, screen_space);
+    else if (unit_type == 10)
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2E, screen_space);
     else
         raised_unit_picture = Append_LBX_Entry_To_Space("Monster", 0x2F, screen_space);
@@ -392,7 +398,7 @@ void far FUN_B990D(int p1)
     int key;
     register int done;
 
-    FUN_B970E(p1);
+    Load_Raise_Undead_Pictures(p1);
     animation_frame = 0;
     Set_Redraw_Routine(Draw_Raise_Undead_Frame, 2);
     Clear_Controls();
