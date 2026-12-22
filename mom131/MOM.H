@@ -408,7 +408,7 @@ int far FUN_5B320(int, int, int, int, int, int);
 void far FUN_5B593(int, int, int);
 void far FUN_5B9BC(void);
 void far FUN_5BC07(void);
-void far FUN_5BC64(int, int *, int *, int *, int *);
+void far Get_Outpost_Unit_Box(int, int *, int *, int *, int *);
 void far FUN_5BCC9();
 void far FUN_5BE73(void);
 int far FUN_5BEBE(int, int, int);

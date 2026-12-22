@@ -3,7 +3,7 @@
  * FUN_5B593: runs the new outpost screen's input loop: unit and spell clicks, list scrolling and cancel.
  * FUN_5B9BC: draws the new outpost screen, including its units, population and name.
  * FUN_5BC07: allocates the segment's buffers (text_buf, text_part_buf, city_spell_list, city_spell_owners, city_spell_controls) and calls FUN_07D1E(screen_space, 1).
- * FUN_5BC64: calculates the bounds of a grid cell from its index.
+ * Get_Outpost_Unit_Box: gives the box of the idx-th unit in the outpost screen's grid of units.
  * FUN_5BCC9: lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.
  * FUN_5BE73: draws the New Outpost label over its background.
  * FUN_5BEBE: checks a proposed outpost site for terrain, occupied locations, and nearby cities.
@@ -107,7 +107,7 @@ void far FUN_5B593(int p1, int p2, int p3)
         for (i = 0; i < 9; i++) group_unit_controls[i] = -100;
         if (outpost_just_founded == 0) {
             for (i = 0; i < num_outpost_units; i++) {
-                FUN_5BC64(i, &x1, &y1, &x2, &y2);
+                Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
                 group_unit_controls[i] = Add_Click_Area(x1, y1, x2, y2, "", -1);
             }
         }
@@ -171,7 +171,7 @@ void far FUN_5B593(int p1, int p2, int p3)
             if (-group_unit_controls[i] == input) {
                 FUN_071FF();
                 Clear_Help_Regions();
-                FUN_5BC64(i, &x1, &y1, &x2, &y2);
+                Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
                 FUN_49323(outpost_units[i], x1 + 1, y1 + 1, x2 + 1, y2 + 1);
                 FUN_5BC07();
                 Disable_Redraw_Routine();
@@ -213,7 +213,7 @@ void far FUN_5B9BC(void)
     if (num_outpost_units > 0) help_regions[1].help_entry = -1;
     else help_regions[1].help_entry = 0x1f6;
     for (i = 0; i < num_outpost_units; i++) {
-        FUN_5BC64(i, &x1, &y1, &x2, &y2);
+        Get_Outpost_Unit_Box(i, &x1, &y1, &x2, &y2);
         FUN_49959(x1, y1, outpost_units[i], 1);
     }
     race = race_types[city_list[cur_city].race].house_type;
@@ -255,13 +255,15 @@ void far FUN_5BC07(void)
     r = FUN_07D1E(screen_space, 1);
 }
 
-void far FUN_5BC64(int n, int *x1, int *y1, int *x2, int *y2)
+/* Gives the box of the idx-th unit in the outpost screen's grid of units, five to a row;
+   the screen's window is at 30, 50. */
+void far Get_Outpost_Unit_Box(int idx, int *x1, int *y1, int *x2, int *y2)
 {
     int x, y;
     x = 30;
     y = 50;
-    *x1 = x + (n % 5) * 20 + 6;
-    *y1 = y + (n / 5) * 24 + 53;
+    *x1 = x + (idx % 5) * 20 + 6;
+    *y1 = y + (idx / 5) * 24 + 53;
     *x2 = *x1 + 17;
     *y2 = *y1 + 15;
 }
