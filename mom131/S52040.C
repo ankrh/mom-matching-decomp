@@ -367,7 +367,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
                 Set_Picture_Frame(unit_land_backdrop, 0);
                 Draw_Picture(xoff + unit_view_x + 5, unit_view_y + 5, unit_land_backdrop);
             }
-            FUN_6A454(xoff + unit_view_x + 0xb, unit_view_y - 3, u, m);
+            Draw_Unit_Figures(xoff + unit_view_x + 0xb, unit_view_y - 3, u, m);
             if (m != 0 && (battle_unit->immunities & 0x8000)) {
                 race = battle_unit->race;
                 t = type;

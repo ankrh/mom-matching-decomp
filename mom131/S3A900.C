@@ -736,7 +736,7 @@ void far FUN_3BE07(void)
             Set_Picture_Frame(unit_land_backdrop, 0);
             Draw_Picture(0xDA, 0x90, unit_land_backdrop);
         }
-        FUN_6A454(0xE0, 0x88, k, 0);
+        Draw_Unit_Figures(0xE0, 0x88, k, 0);
     } else {
         x = 0xD7;
         y = 0x93;

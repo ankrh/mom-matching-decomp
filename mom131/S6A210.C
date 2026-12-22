@@ -76,39 +76,43 @@ void far Get_Unit_Enchantment_Names(int unit, char **names, int *count)
     *count = n;
 }
 
-/* Draws a unit's figures at positions in its formation, applying its colors and effects. */
-void far FUN_6A454(int p1, int p2, int p3, int p4)
+/* Draws a unit's figures in their formation at x, y, in its owner's banner colors, shown
+   invisible and glowing with its enchantments; with is_unit 0, unit_or_type is a unit type,
+   drawn in the human player's banner, as the city screen shows what it builds. */
+void far Draw_Unit_Figures(int x, int y, int unit_or_type, int is_unit)
 {
-    int n, count, unused, type, owner, color, x, y;
+    int figure, figures, unused, unit_type, owner, banner, figure_x, figure_y;
     register int unit, i;
-    unit = p3;
-    if (p4 == 0) {
-        type = unit;
-        count = unit_types[type].figures;
-        color = wizard_records[human_player].banner;
+    unit = unit_or_type;
+    if (is_unit == 0) {
+        unit_type = unit;
+        figures = unit_types[unit_type].figures;
+        banner = wizard_records[human_player].banner;
     } else {
-        type = unit_list[unit].unit_type;
-        count = battle_unit->figures;
+        unit_type = unit_list[unit].unit_type;
+        figures = battle_unit->figures;
         owner = unit_list[unit].owner;
-        color = wizard_records[owner].banner;
-        if (spell_data[111].f_20.w == type)
-            count = 1;
+        banner = wizard_records[owner].banner;
+        /* the unit type spell 111 summons is drawn as one figure; the unit view counts its
+           figures as Heads (the Hydra) */
+        if (spell_data[111].f_20.w == unit_type)
+            figures = 1;
     }
-    unused = count - 1;
-    for (n = 0; n < count; n++) {
+    unused = figures - 1;
+    for (figure = 0; figure < figures; figure++) {
         Set_Picture_Frame(unit_figure_picture, 2);
         Draw_Picture_To_Bitmap(unit_figure_picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
-        if (p4 != 0) {
+            Replace_Bitmap_Color(unit_picture_buf, i + 0xD6, banner_colors[banner][i]);
+        if (is_unit != 0) {
             if (Unit_Has_Invisibility(unit) == 1)
                 Silhouette_Bitmap(unit_picture_buf, 0xE9);
             Add_Unit_Spell_Glow(unit);
-        } else if (unit_types[type].abilities & 0x40)
+        } else if (unit_types[unit_type].abilities & 0x40)
             Silhouette_Bitmap(unit_picture_buf, 0xE9);
         Set_Bitmap_Remap_Flag(unit_picture_buf);
-        Get_Figure_Position(count, n, &x, &y);
-        Draw_Bitmap(p1 + x, p2 + y, unit_picture_buf);
+        Get_Figure_Position(figures, figure, &figure_x, &figure_y);
+        Draw_Bitmap(x + figure_x, y + figure_y, unit_picture_buf);
     }
     Step_Unit_Glow();
 }
@@ -279,59 +283,69 @@ void far Toggle_Unit_Enchantment(int unit, long enchantment)
     unit_list[unit].enchantments = unit_list[unit].enchantments ^ enchantment;
 }
 
-/*
- * Checks a unit's stack for units whose type has f_14 > 0 and the
- * Unit_Has_Wind_Walking/Items_Give_Wind_Walking tests, and calls Disband_Unit on the unit or on stack
- * members past the f_14 total that pass the Unit_Can_Cross_Water/51DB8/51BBC/51E11 tests.
- */
-void far FUN_6ABAE(int unit)
+/* Disbands a unit left at sea with nothing to carry it: no ship and no Wind Walking unit in
+   its group, and it can neither cross water nor fly. Nothing in the game calls it. */
+void far Disband_Stranded_Unit(int unit)
 {
-    int doit;
-    int count;
-    int ok;
-    int others;
-    int self;
+    int stranded;
+    int group_count;
+    int at_sea;
+    int other_wind_walker;
+    int self_wind_walker;
     int unused;
-    int total;
-    int n;
-    int units[9];
+    int capacity;
+    int passengers;
+    int group[9];
     int i;
 
-    doit = 0;
+    stranded = 0;
     unused = 0;
-    ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0) ok = 0;
-    if (ok == 1) {
-        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, units);
-        total = 0;
-        for (i = 0; i < count; i++) {
-            if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) {
-                ok = 0;
-                total += unit_types[unit_list[units[i]].unit_type].transport_capacity;
+    at_sea = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
+        at_sea = 0;
+    if (at_sea == 1) {
+        List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &group_count, group);
+        capacity = 0;
+        for (i = 0; i < group_count; i++) {
+            if (group[i] != unit && unit_types[unit_list[group[i]].unit_type].transport_capacity > 0) {
+                at_sea = 0;
+                capacity += unit_types[unit_list[group[i]].unit_type].transport_capacity;
             }
         }
     }
-    if (ok == 1) {
-        self = 0;
-        if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1) self = 1;
-        others = 0;
-        for (i = 0; i < count; i++) {
-            if (units[i] != unit && (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)) others = 1;
+    if (at_sea == 1) {
+        self_wind_walker = 0;
+        if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
+            self_wind_walker = 1;
+        other_wind_walker = 0;
+        for (i = 0; i < group_count; i++) {
+            if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
+                other_wind_walker = 1;
         }
-        if (others == 0 && self == 0) {
-            doit = 1;
-            if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1) doit = 0;
+        if (other_wind_walker == 0 && self_wind_walker == 0) {
+            stranded = 1;
+            if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1
+                || Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1)
+                stranded = 0;
         }
-        if (total > 0) {
-            n = 0;
-            for (i = 0; i < count; i++) {
-                if (unit_list[units[i]].unit_type <= 0x22 || unit_types[unit_list[units[i]].unit_type].transport_capacity > 0) continue;
-                if (n > total && (Unit_Can_Cross_Water(units[i]) == 1 || Items_Give_Water_Walking(units[i]) == 1 || Unit_Is_Flying(units[i]) == 1 || Items_Give_Flight(units[i]) == 1)) Disband_Unit(units[i]);
-                n++;
+        /* Never runs: a ship in the group, the only source of capacity, cleared at_sea above.
+           It would disband the non-hero units past the ships' capacity that can cross water
+           or fly. */
+        if (capacity > 0) {
+            passengers = 0;
+            for (i = 0; i < group_count; i++) {
+                /* heroes (unit types 0-34) and ships are not passengers */
+                if (unit_list[group[i]].unit_type <= 34 || unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
+                    continue;
+                if (passengers > capacity && (Unit_Can_Cross_Water(group[i]) == 1 || Items_Give_Water_Walking(group[i]) == 1
+                    || Unit_Is_Flying(group[i]) == 1 || Items_Give_Flight(group[i]) == 1))
+                    Disband_Unit(group[i]);
+                passengers++;
             }
         }
     }
-    if (doit == 1) Disband_Unit(unit);
+    if (stranded == 1)
+        Disband_Unit(unit);
 }
 
 /* Lists the units a disbanded Wind Walking unit at sea would leave stranded: its group's units
@@ -339,7 +353,7 @@ void far FUN_6ABAE(int unit)
 int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)
 {
     /* The original never fills group or group_count: it lacks the List_Owner_Units_At call
-       that FUN_6ABAE makes, so both are read uninitialized. */
+       that Disband_Stranded_Unit makes, so both are read uninitialized. */
     int group_count;
     int at_sea;
     int other_wind_walker;
