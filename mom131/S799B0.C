@@ -2,12 +2,13 @@
    FUN_79C5B until Add_Click_Area's field is the one FUN_1FC38 returns, and releases them.
    FUN_79C5B: draws the panel sized by num_common_effects and num_enchantment_rows, the two players' names over their
    columns, and each combat_effects entry's picture and text, recording its hit box in help_regions.
-   FUN_79F7B: for two players (combat_opponent, human_player), fills combat_effects entries for each of four
-   per-player counts that is positive, then sets num_enchantment_rows to the larger player's entry count.
-   FUN_7A10C: clears combat_effects's 14 entries, fills them from game state, pads to even, count in num_common_effects.
-   FUN_7A36B: returns how many entries FUN_79F7B and FUN_7A10C would fill, before padding.
-   FUN_7A46B: sets combat_node_aura to the f_2D of the first magic_nodes record (of 30) whose f_02 is combat_plane
-   and that has an f_05/f_19 pair equal to combat_x/combat_y, or to -1 if none does.
+   Fill_Combat_Effects: fills the panel's effects: the common ones with Fill_Common_Combat_Effects, then the opponent's Crusade,
+   Holy Arms, Charm Of Life and Zombie Mastery in the left column and the human player's in the right.
+   Fill_Common_Combat_Effects: fills the effects both sides share (the node's dispelling, its aura, the city's Cloud Of
+   Shadow and Heavenly Light, Chaos Surge, Eternal Night), padded to even, into num_common_effects.
+   Count_Combat_Effects: returns how many effects are in play, the count Fill_Combat_Effects and Fill_Common_Combat_Effects fill before padding.
+   Find_Combat_Node_Aura: sets combat_node_aura to the type of the node on combat_plane whose aura holds the
+   combat square, or to -1 if none does.
    FUN_7A50E: unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E
    table) and its f_0D figures at the FUN_D808B positions for its f_13.
    FUN_7A80A: picks the owner's next unit with FUN_7A8C7 (setting no_unit_can_move if none, else clearing
@@ -89,7 +90,7 @@ void far FUN_799B0(void)
         (&crusade_picture)[i] = FUN_08283(compix_lbx, i + 0x2A, world_data_space);
     }
     combat_info_top_picture = FUN_08283(compix_lbx, 0x3A, screen_space);
-    FUN_79F7B();
+    Fill_Combat_Effects();
     combat_info_left = 0x32;
     combat_info_top = 0xA;
     if (num_common_effects > 0) {
@@ -219,42 +220,45 @@ void far FUN_79C5B(void)
         help_regions[i].y2 = y + 0xF;
     }
 }
-void far FUN_79F7B(void)
+/* Fills combat_effects for the combat info panel: the common effects, then each wizard's own
+   enchantments that act in combat, two to a row (the opponent's on the left, the human player's on the right);
+   num_enchantment_rows gets the longer column's length. */
+void far Fill_Combat_Effects(void)
 {
-    int pass;
-    int first;
+    int side;
+    int num_opponent_effects;
     register int slot;
-    register int player;
+    register int wizard;
 
-    FUN_7A10C();
+    Fill_Common_Combat_Effects();
     num_combat_effects = 0;
     slot = num_common_effects;
-    first = 0;
-    player = combat_opponent;
-    for (pass = 0; pass < 2; pass++) {
-        if (player < 5) {
-            if (wizard_records[player].enchantments[17] > 0) {
+    num_opponent_effects = 0;
+    wizard = combat_opponent;
+    for (side = 0; side < 2; side++) {
+        if (wizard < 5) {  /* not the neutral player */
+            if (wizard_records[wizard].enchantments[17] > 0) {
                 combat_effects[slot]->picture = crusade_picture;
                 combat_effects[slot]->help_entry = 0x26E;
                 strcpy(combat_effects[slot]->name, crusade_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[player].enchantments[19] > 0) {
+            if (wizard_records[wizard].enchantments[19] > 0) {
                 combat_effects[slot]->picture = holy_arms_picture;
                 combat_effects[slot]->help_entry = 0x26F;
                 strcpy(combat_effects[slot]->name, holy_arms_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[player].enchantments[21] > 0) {
+            if (wizard_records[wizard].enchantments[21] > 0) {
                 combat_effects[slot]->picture = charm_of_life_picture;
                 combat_effects[slot]->help_entry = 0x270;
                 strcpy(combat_effects[slot]->name, charm_of_life_name);
                 num_combat_effects++;
                 slot += 2;
             }
-            if (wizard_records[player].enchantments[2] > 0) {
+            if (wizard_records[wizard].enchantments[2] > 0) {
                 combat_effects[slot]->picture = zombie_mastery_picture;
                 combat_effects[slot]->help_entry = 0x271;
                 strcpy(combat_effects[slot]->name, zombie_mastery_name);
@@ -262,190 +266,201 @@ void far FUN_79F7B(void)
                 slot += 2;
             }
         }
-        player = human_player;
+        wizard = human_player;
         slot = num_common_effects + 1;
-        if (pass == 0) {
-            first = num_combat_effects;
+        if (side == 0) {
+            num_opponent_effects = num_combat_effects;
         }
     }
-    num_enchantment_rows = (num_combat_effects - first > first) ? num_combat_effects - first : first;
+    num_enchantment_rows = (num_combat_effects - num_opponent_effects > num_opponent_effects)
+                         ? num_combat_effects - num_opponent_effects : num_opponent_effects;
 }
 
-void far FUN_7A10C(void)
+/* Empties combat_effects and fills it with the effects in play for both sides: the node's dispelling,
+   its aura, the city's Cloud Of Shadow and Heavenly Light (shown as "Cloud Of Darkness" and "Holy Light"),
+   Chaos Surge and Eternal Night, padded to even. */
+void far Fill_Common_Combat_Effects(void)
 {
-    int n;
+    int slot;
     int i;
 
     for (i = 0; i < 14; i++) {
         combat_effects[i]->picture = -1;
     }
-    n = 0;
+    slot = 0;
+    /* a combat at a node: the node dispels the other realms' spells */
     switch (combat_structure) {
     case 9:
-        combat_effects[n]->picture = dispels_non_sorcery_picture;
-        combat_effects[n]->help_entry = 0x264;
-        strcpy(combat_effects[n]->name, dispels_non_sorcery_text);
-        n++;
+        combat_effects[slot]->picture = dispels_non_sorcery_picture;
+        combat_effects[slot]->help_entry = 0x264;
+        strcpy(combat_effects[slot]->name, dispels_non_sorcery_text);
+        slot++;
         break;
     case 10:
-        combat_effects[n]->picture = dispels_non_chaos_picture;
-        combat_effects[n]->help_entry = 0x265;
-        strcpy(combat_effects[n]->name, dispels_non_chaos_text);
-        n++;
+        combat_effects[slot]->picture = dispels_non_chaos_picture;
+        combat_effects[slot]->help_entry = 0x265;
+        strcpy(combat_effects[slot]->name, dispels_non_chaos_text);
+        slot++;
         break;
     case 11:
-        combat_effects[n]->picture = dispels_non_nature_picture;
-        combat_effects[n]->help_entry = 0x266;
-        strcpy(combat_effects[n]->name, dispels_non_nature_text);
-        n++;
+        combat_effects[slot]->picture = dispels_non_nature_picture;
+        combat_effects[slot]->help_entry = 0x266;
+        strcpy(combat_effects[slot]->name, dispels_non_nature_text);
+        slot++;
         break;
     }
     switch (combat_node_aura) {
     case 0:
-        combat_effects[n]->picture = sorcery_node_aura_picture;
-        combat_effects[n]->help_entry = 0x267;
-        strcpy(combat_effects[n]->name, sorcery_node_aura_name);
-        n++;
+        combat_effects[slot]->picture = sorcery_node_aura_picture;
+        combat_effects[slot]->help_entry = 0x267;
+        strcpy(combat_effects[slot]->name, sorcery_node_aura_name);
+        slot++;
         break;
     case 1:
-        combat_effects[n]->picture = nature_node_aura_picture;
-        combat_effects[n]->help_entry = 0x269;
-        strcpy(combat_effects[n]->name, nature_node_aura_name);
-        n++;
+        combat_effects[slot]->picture = nature_node_aura_picture;
+        combat_effects[slot]->help_entry = 0x269;
+        strcpy(combat_effects[slot]->name, nature_node_aura_name);
+        slot++;
         break;
     case 2:
-        combat_effects[n]->picture = chaos_node_aura_picture;
-        combat_effects[n]->help_entry = 0x268;
-        strcpy(combat_effects[n]->name, chaos_node_aura_name);
-        n++;
+        combat_effects[slot]->picture = chaos_node_aura_picture;
+        combat_effects[slot]->help_entry = 0x268;
+        strcpy(combat_effects[slot]->name, chaos_node_aura_name);
+        slot++;
         break;
     }
-    if (combat_target_type == 1) {
+    if (combat_target_type == 1) {  /* a city */
         if (combat_cloud_of_shadow > 0) {
-            combat_effects[n]->picture = cloud_of_darkness_picture;
-            combat_effects[n]->help_entry = 0x26A;
-            strcpy(combat_effects[n]->name, "Cloud Of Darkness");
-            n++;
+            combat_effects[slot]->picture = cloud_of_darkness_picture;
+            combat_effects[slot]->help_entry = 0x26A;
+            strcpy(combat_effects[slot]->name, "Cloud Of Darkness");
+            slot++;
         }
         if (combat_heavenly_light > 0) {
-            combat_effects[n]->picture = holy_light_picture;
-            combat_effects[n]->help_entry = 0x26B;
-            strcpy(combat_effects[n]->name, "Holy Light");
-            n++;
+            combat_effects[slot]->picture = holy_light_picture;
+            combat_effects[slot]->help_entry = 0x26B;
+            strcpy(combat_effects[slot]->name, "Holy Light");
+            slot++;
         }
     }
+    /* Chaos Surge and Eternal Night act on every combat, whichever wizard cast them */
     for (i = 0; i < 6; i++) {
         if (wizard_records[i].enchantments[10] > 0) {
-            combat_effects[n]->picture = chaos_surge_picture;
-            combat_effects[n]->help_entry = 0x26C;
-            strcpy(combat_effects[n]->name, "Chaos Surge");
-            n++;
+            combat_effects[slot]->picture = chaos_surge_picture;
+            combat_effects[slot]->help_entry = 0x26C;
+            strcpy(combat_effects[slot]->name, "Chaos Surge");
+            slot++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
         if (wizard_records[i].enchantments[0] > 0) {
-            combat_effects[n]->picture = eternal_night_picture;
-            combat_effects[n]->help_entry = 0x26D;
-            strcpy(combat_effects[n]->name, "Eternal Night");
-            n++;
+            combat_effects[slot]->picture = eternal_night_picture;
+            combat_effects[slot]->help_entry = 0x26D;
+            strcpy(combat_effects[slot]->name, "Eternal Night");
+            slot++;
             break;
         }
     }
-    if (n % 2) {
-        combat_effects[n]->picture = -1;
-        n++;
+    if (slot % 2) {  /* two to a row: an empty slot ends an odd row */
+        combat_effects[slot]->picture = -1;
+        slot++;
     }
-    num_common_effects = n;
+    num_common_effects = slot;
 }
 
-int far FUN_7A36B(void)
+/* Returns how many effects are in play in this combat: the ones Fill_Common_Combat_Effects and Fill_Combat_Effects list,
+   without the padding, read from combat_map since FUN_799B0's copies may not be set yet. */
+int far Count_Combat_Effects(void)
 {
-    int n;
-    int player;
+    int count;
+    int wizard;
     int i;
 
-    n = 0;
-    player = combat_opponent;
-    for (i = 0; i < 2; i++) {
-        if (player < 5) {
-            if (wizard_records[player].enchantments[17] > 0) {
-                n++;
+    count = 0;
+    wizard = combat_opponent;
+    for (i = 0; i < 2; i++) {  /* the opponent, then the human player */
+        if (wizard < 5) {  /* not the neutral player */
+            if (wizard_records[wizard].enchantments[17] > 0) {  /* Crusade */
+                count++;
             }
-            if (wizard_records[player].enchantments[19] > 0) {
-                n++;
+            if (wizard_records[wizard].enchantments[19] > 0) {  /* Holy Arms */
+                count++;
             }
-            if (wizard_records[player].enchantments[21] > 0) {
-                n++;
+            if (wizard_records[wizard].enchantments[21] > 0) {  /* Charm Of Life */
+                count++;
             }
-            if (wizard_records[player].enchantments[2] > 0) {
-                n++;
+            if (wizard_records[wizard].enchantments[2] > 0) {  /* Zombie Mastery */
+                count++;
             }
         }
-        player = human_player;
+        wizard = human_player;
     }
+    /* one case per node kind, as in Fill_Common_Combat_Effects */
     switch (combat_map->structure) {
     case 9:
-        n++;
+        count++;
         break;
     case 10:
-        n++;
+        count++;
         break;
     case 11:
-        n++;
+        count++;
         break;
     }
     switch (combat_node_aura) {
     case 0:
-        n++;
+        count++;
         break;
     case 1:
-        n++;
+        count++;
         break;
     case 2:
-        n++;
+        count++;
         break;
     }
-    if (combat_target_type == 1) {
-        if (combat_map->city_enchantments[6] > 0) {
-            n++;
+    if (combat_target_type == 1) {  /* a city */
+        if (combat_map->city_enchantments[6] > 0) {  /* Cloud Of Shadow */
+            count++;
         }
-        if (combat_map->city_enchantments[0x15] > 0) {
-            n++;
+        if (combat_map->city_enchantments[0x15] > 0) {  /* Heavenly Light */
+            count++;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[10] > 0) {
-            n++;
+        if (wizard_records[i].enchantments[10] > 0) {  /* Chaos Surge */
+            count++;
             break;
         }
     }
     for (i = 0; i < 6; i++) {
-        if (wizard_records[i].enchantments[0] > 0) {
-            n++;
+        if (wizard_records[i].enchantments[0] > 0) {  /* Eternal Night */
+            count++;
             break;
         }
     }
-    return n;
+    return count;
 }
 
-void far FUN_7A46B(void)
+/* Sets combat_node_aura to the type of the first node on combat_plane whose aura holds the
+   combat square (combat_x, combat_y), or to -1 if no node's does. */
+void far Find_Combat_Node_Aura(void)
 {
-    int i;
-    int j;
-    int found;
+    int node;
+    int square;
+    int aura;
 
-    found = -1;
-    for (i = 0; i < 30 && found == -1; i++) {
-        if (magic_nodes[i].plane == combat_plane) {
-            for (j = 0; j < magic_nodes[i].power && found == -1; j++) {
-                if (magic_nodes[i].aura_x[j] == combat_x && magic_nodes[i].aura_y[j] == combat_y) {
-                    found = magic_nodes[i].type;
+    aura = -1;
+    for (node = 0; node < 30 && aura == -1; node++) {
+        if (magic_nodes[node].plane == combat_plane) {
+            for (square = 0; square < magic_nodes[node].power && aura == -1; square++) {
+                if (magic_nodes[node].aura_x[square] == combat_x && magic_nodes[node].aura_y[square] == combat_y) {
+                    aura = magic_nodes[node].type;
                 }
             }
         }
     }
-    combat_node_aura = found;
+    combat_node_aura = aura;
 }
 
 void far FUN_7A50E(int unit)

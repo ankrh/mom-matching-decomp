@@ -231,7 +231,7 @@
       "FUN_77DBA", "FUN_77EB7", "FUN_77F8D", "FUN_7813D", "FUN_782C4", "FUN_783B3", "FUN_785E8"],
     "S788C0.C": ["FUN_788C0"],
     "S78920.C": ["FUN_78920", "FUN_78C3C", "List_Hero_Level_Up_Abilities"],
-    "S799B0.C": ["FUN_799B0", "FUN_79C5B", "FUN_79F7B", "FUN_7A10C", "FUN_7A36B", "FUN_7A46B",
+    "S799B0.C": ["FUN_799B0", "FUN_79C5B", "Fill_Combat_Effects", "Fill_Common_Combat_Effects", "Count_Combat_Effects", "Find_Combat_Node_Aura",
       "FUN_7A50E", "FUN_7A80A", "FUN_7A8C7", "FUN_7AAAE", "FUN_7AAD8", "FUN_7AB77", "FUN_7AF70",
       "FUN_7AFEE"],
     "S7B220.C": ["FUN_7B220", "FUN_7B253", "FUN_7B286", "FUN_7B2B9", "FUN_7B2EC", "FUN_7B31F",

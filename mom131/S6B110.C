@@ -120,11 +120,11 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     first_defender_enchantment_icon = 0;
     combat_terrain = FUN_9E8C0(p0E, p10, p12, 0);
     List_Combat_Enchantment_Icons();
-    FUN_7A46B();
+    Find_Combat_Node_Aura();
     no_unit_can_move = 0;
     combat_turn = 0;
     wizard_can_cast = 1;
-    num_combat_effects = FUN_7A36B();
+    num_combat_effects = Count_Combat_Effects();
     FUN_9A8AB(combat_terrain);
     FUN_DBB1E();
     silent_sound = FUN_08266("SOUNDFX", 0x6A, world_data_space);
