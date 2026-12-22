@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1214 of 2221 routines are named, 2011 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1216 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -104,7 +104,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 4 named
 - [`S80330.C`](#s80330c): 9 routines, 7 named
-- [`S83180.C`](#s83180c): 12 routines, 4 named
+- [`S83180.C`](#s83180c): 12 routines, 6 named
 - [`S858B0.C`](#s858b0c): 16 routines, 7 named
 - [`S886A0.C`](#s886a0c): 9 routines, 1 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 7 named
@@ -5610,7 +5610,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_8528D`](#fun_8528d), [`FUN_89ED6`](#fun_89ed6), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_89ED6`](#fun_89ed6), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Pick_Warp_Wood_Target`](#pick_warp_wood_target).
 - <a id="add_collateral_damage"></a>**`Add_Collateral_Damage`**: In a city combat, adds to collateral_damage one for each live attacking unit within the city walls' block.  
   `int far Add_Collateral_Damage(void)`  
   WIZARDS.EXE 0x6D85B  
@@ -6506,7 +6506,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="fun_80330"></a>**`FUN_80330`**: Picks a target for a combat spell by its kind (spell_data f_15): the index of the best scoring battle_units record (or a spot in *x, *y for summons), 0x63 if no target is needed, else -1.  
   `int far FUN_80330(int spell, int arg, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
-  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_8528D`](#fun_8528d), [`FUN_85606`](#fun_85606), [`FUN_87036`](#fun_87036), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target) and 5 more.  
+  Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_87036`](#fun_87036), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target) and 5 more.  
   Called by [`FUN_831CB`](#fun_831cb), [`FUN_89ED6`](#fun_89ed6), [`FUN_B9C1D`](#fun_b9c1d).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
@@ -6547,7 +6547,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2. FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best Battle_Unit_Rating score (+30 on a flagged combat_map->f_1558 square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as Pick_Disrupt_Target, else -1. FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best Battle_Unit_Rating score scaled by f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0. FUN_85606(pl): returns -1 when pl's wizard_fortresses location is the combat location; otherwise like FUN_854F9, but over pl's live battle units whose unit_list type has f_06 above -1.
+FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Picture(16, 10, spell_book_picture), then Save_Back_Page_To_Page_2. FUN_831AD(): runs Restore_Back_Page_From_Page_2, then calls FUN_923B5(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. FUN_846C8(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
 - <a id="fun_83180"></a>**`FUN_83180`**: (no description yet)  
   `void far FUN_83180(void)`  
@@ -6590,17 +6590,17 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
   `int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x851E5  
   Called by [`FUN_80330`](#fun_80330).
-- <a id="fun_8528d"></a>**`FUN_8528D`**: (no description yet)  
-  `int far FUN_8528D(int pl, int *px, int *py)`  
+- <a id="pick_cracks_call_target"></a>**`Pick_Cracks_Call_Target`**: The computer's target for player's Cracks Call: the visible enemy battle unit, not Flying, Merging or Non Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x, target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1.  
+  `int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x8528D  
   Calls [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating).  
   Called by [`FUN_80330`](#fun_80330).
-- <a id="fun_854f9"></a>**`FUN_854F9`**: (no description yet)  
-  `int far FUN_854F9(int pl)`  
+- <a id="fun_854f9"></a>**`FUN_854F9`**: Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the more it is wounded, else -1.  
+  `int far FUN_854F9(int player)`  
   WIZARDS.EXE 0x854F9  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).
-- <a id="fun_85606"></a>**`FUN_85606`**: (no description yet)  
-  `int far FUN_85606(int pl)`  
+- <a id="pick_recall_hero_target"></a>**`Pick_Recall_Hero_Target`**: The computer's target for player's Recall Hero: none (-1) when fighting at player's fortress, else player's live hero with the best Battle_Unit_Rating, the more so the more it is wounded, else -1.  
+  `int far Pick_Recall_Hero_Target(int player)`  
   WIZARDS.EXE 0x85606  
   Calls [`Battle_Unit_Rating`](#battle_unit_rating).  
   Called by [`FUN_80330`](#fun_80330).
@@ -8280,7 +8280,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`FUN_80330`](#fun_80330), [`FUN_8528D`](#fun_8528d), [`FUN_854F9`](#fun_854f9), [`FUN_85606`](#fun_85606), [`FUN_886A0`](#fun_886a0), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target).
+  Called by [`FUN_80330`](#fun_80330), [`FUN_854F9`](#fun_854f9), [`FUN_886A0`](#fun_886a0), [`FUN_9EAAF`](#fun_9eaaf), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  

@@ -13,12 +13,10 @@
    within 2 squares; stores it in *x, *y and returns 99, else -1.
    Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt;
    stores it in *x, *y and returns 99, else -1.
-   FUN_8528D(pl, x, y): picks the eligible enemy battle unit of pl with the best Battle_Unit_Rating score (+30 on a flagged combat_map->f_1558
-   square at x 5-7, y 11-13), stores its square in *x, *y and returns its index; failing one, tries the same fixed squares as Pick_Disrupt_Target, else -1.
-   FUN_854F9(pl): returns the index of pl's live battle unit with f_08 at least 200 and the best Battle_Unit_Rating score scaled by
-   f_13*f_10 / (f_0D*f_10 - f_39), or -1 if none scores above 0.
-   FUN_85606(pl): returns -1 when pl's wizard_fortresses location is the combat location; otherwise like FUN_854F9, but over pl's live
-   battle units whose unit_list type has f_06 above -1. */
+   Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y;
+   failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1.
+   FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1.
+   Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress. */
 #include "MOM.H"
 
 void far FUN_83180(void)
@@ -727,21 +725,27 @@ int far Pick_Disrupt_Target(int player, int *target_x, int *target_y)
     }
     return result;
 }
-int far FUN_8528D(int pl, int *px, int *py)
+/* The computer's target for player's Cracks Call: the visible enemy battle unit, not Flying, Merging or Non
+   Corporeal, with the best Battle_Unit_Rating (meant +30 on a standing wall), its square in *target_x,
+   *target_y; else Pick_Disrupt_Target's wall square, returning 99; else -1. */
+int far Pick_Cracks_Call_Target(int player, int *target_x, int *target_y)
 {
-    int best, ret, score, i;
+    int best, result, score, i;
 
     best = 0;
-    ret = -1;
+    result = -1;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner != pl && battle_units[i].status == 0 &&
-            (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
-            (battle_units[i].abilities & 0x800) == 0) {
-            if (Battle_Unit_Is_Visible(i) == 0)
+        if (battle_units[i].owner != player && battle_units[i].status == 0 &&
+            (battle_units[i].movement_flags & 8) == 0 &&        /* Flying */
+            (battle_units[i].movement_flags & 0x80) == 0 &&     /* Merging */
+            (battle_units[i].abilities & 0x800) == 0) {         /* Non Corporeal */
+            if (!Battle_Unit_Is_Visible(i))
                 continue;
             score = Battle_Unit_Rating(i);
-            if (combat_defender != pl && combat_map->city_walls == 1 &&
+            /* indexed [y][x], not [y - 10][x - 5] as the field is laid out, so this reads past
+               wall_sections, not the walls: a quirk of the original */
+            if (combat_defender != player && combat_map->city_walls == 1 &&
                 battle_units[i].x >= 5 && battle_units[i].x <= 7 &&
                 battle_units[i].y >= 11 && battle_units[i].y <= 13 &&
                 combat_map->wall_sections[battle_units[i].y][battle_units[i].x] == 1)
@@ -749,81 +753,88 @@ int far FUN_8528D(int pl, int *px, int *py)
         }
         if (score > best) {
             best = score;
-            ret = i;
-            *px = battle_units[i].x;
-            *py = battle_units[i].y;
+            result = i;
+            *target_x = battle_units[i].x;
+            *target_y = battle_units[i].y;
         }
     }
-    if (combat_defender != pl && combat_map->city_walls == 1 && ret == -1) {
-        if (combat_map->wall_sections[15][0] == 1) {
-            *px = 8;
-            *py = 13;
-            ret = 99;
-        } else if (combat_map->wall_sections[13][0] == 1) {
-            *px = 8;
-            *py = 11;
-            ret = 99;
-        } else if (combat_map->wall_sections[12][0] == 1) {
-            *px = 8;
-            *py = 10;
-            ret = 99;
-        } else if (combat_map->wall_sections[14][3] == 1) {
-            *px = 7;
-            *py = 13;
-            ret = 99;
-        } else if (combat_map->wall_sections[11][3] == 1) {
-            *px = 7;
-            *py = 10;
-            ret = 99;
+    if (combat_defender != player && combat_map->city_walls == 1 && result == -1) {
+        /* the same squares, and the same quirk, as Pick_Disrupt_Target */
+        if (combat_map->wall_sections[13][8] == 1) {
+            *target_x = 8;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[11][8] == 1) {
+            *target_x = 8;
+            *target_y = 11;
+            result = 99;
+        } else if (combat_map->wall_sections[10][8] == 1) {
+            *target_x = 8;
+            *target_y = 10;
+            result = 99;
+        } else if (combat_map->wall_sections[13][7] == 1) {
+            *target_x = 7;
+            *target_y = 13;
+            result = 99;
+        } else if (combat_map->wall_sections[10][7] == 1) {
+            *target_x = 7;
+            *target_y = 10;
+            result = 99;
         }
     }
-    return ret;
+    return result;
 }
-int far FUN_854F9(int pl)
+/* Picks player's live battle unit of cost 200 or more with the best Battle_Unit_Rating, the more so the
+   more it is wounded, else -1. Nothing calls it; Pick_Recall_Hero_Target does the same for heroes. */
+int far FUN_854F9(int player)
 {
-    int best, ret, num, den, i, score;
+    int best, result, full_hits, hits_left, i, score;
 
     best = 0;
-    ret = -1;
+    result = -1;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner == pl && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
+        if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].cost >= 200) {
             score = Battle_Unit_Rating(i);
-            num = battle_units[i].max_figures * battle_units[i].hit_points;
-            den = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
-            if (den != 0)
-                score = score * num / den;
+            full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
+            hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+            if (hits_left != 0)
+                score = score * full_hits / hits_left;
             if (score > best) {
                 best = score;
-                ret = i;
+                result = i;
             }
         }
     }
-    return ret;
+    return result;
 }
-int far FUN_85606(int pl)
+/* The computer's target for player's Recall Hero: none (-1) when fighting at player's fortress, else player's
+   live hero with the best Battle_Unit_Rating, the more so the more it is wounded, else -1. */
+int far Pick_Recall_Hero_Target(int player)
 {
-    int best, ret, num, den, i, score;
+    int best, result, full_hits, hits_left, i, score;
 
     best = 0;
-    ret = -1;
-    if (wizard_fortresses[pl].x == combat_x && wizard_fortresses[pl].y == combat_y && wizard_fortresses[pl].plane == combat_plane)
-        return ret;
+    result = -1;
+    if (wizard_fortresses[player].x == combat_x && wizard_fortresses[player].y == combat_y &&
+        wizard_fortresses[player].plane == combat_plane)
+        return result;
     for (i = 0; i < num_battle_units; i++) {
         score = -1;
-        if (battle_units[i].owner == pl && battle_units[i].status == 0 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
+        if (battle_units[i].owner == player && battle_units[i].status == 0 &&
+            unit_list[battle_units[i].unit_idx].hero_idx > -1) {
             score = Battle_Unit_Rating(i);
-            num = battle_units[i].max_figures * battle_units[i].hit_points;
-            den = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
-            if (den != 0)
-                score = score * num / den;
+            full_hits = battle_units[i].max_figures * battle_units[i].hit_points;
+            hits_left = battle_units[i].figures * battle_units[i].hit_points - battle_units[i].front_figure_damage;
+            if (hits_left != 0)
+                score = score * full_hits / hits_left;
             if (score > best) {
                 best = score;
-                ret = i;
+                result = i;
             }
         }
     }
-    return ret;
+    return result;
 }
 
 

@@ -228,10 +228,10 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             result = Pick_Disrupt_Target(arg, x, y);
         }
         if (spell == 0xCD) {
-            result = FUN_85606(arg);
+            result = Pick_Recall_Hero_Target(arg);
         }
         if (spell == 0x0B) {
-            result = FUN_8528D(arg, x, y);
+            result = Pick_Cracks_Call_Target(arg, x, y);
         }
         if (spell == 0x89) {
             result = 0x63;
