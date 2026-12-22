@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1571 of 2221 routines are named, 2101 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1573 of 2221 routines are named, 2101 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 7 named
 - [`S788C0.C`](#s788c0c): 1 routines, 0 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
-- [`S799B0.C`](#s799b0c): 14 routines, 7 named
+- [`S799B0.C`](#s799b0c): 14 routines, 9 named
 - [`S7B220.C`](#s7b220c): 24 routines, 1 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee) and 26 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437) and 24 more.
+  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_520E4`](#fun_520e4) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`FUN_6F208`](#fun_6f208), [`FUN_799B0`](#fun_799b0), [`FUN_7A50E`](#fun_7a50e), [`FUN_7AB77`](#fun_7ab77), [`FUN_7E920`](#fun_7e920), [`FUN_83F12`](#fun_83f12) and 29 more.
+  Called by [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4D351`](#fun_4d351), [`FUN_616D0`](#fun_616d0), [`FUN_619C5`](#fun_619c5), [`FUN_6F208`](#fun_6f208), [`FUN_799B0`](#fun_799b0), [`FUN_7AB77`](#fun_7ab77), [`FUN_7E920`](#fun_7e920), [`FUN_83F12`](#fun_83f12) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef), [`FUN_3961C`](#fun_3961c) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -1961,7 +1961,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)`  
   WIZARDS.EXE 0x13176, MAGIC.EXE 0x116B8, ITEMMAKE.EXE 0x17C9E  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
+  Called by [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
 - <a id="shear_bitmap_columns"></a>**`Shear_Bitmap_Columns`**: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1 at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
@@ -2078,7 +2078,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Draw_Bitmap_To_Bitmap(int x, int y, unsigned dst, unsigned src)`  
   WIZARDS.EXE 0x15438, MAGIC.EXE 0x1397A, ITEMMAKE.EXE 0x19F60  
   Calls [`Copy_Bitmap_Part`](#copy_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548).
+  Called by [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Glowing_Item`](#draw_glowing_item), [`Draw_Glowing_Item_Picture`](#draw_glowing_item_picture), [`Draw_Item_Popup`](#draw_item_popup), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_92548`](#fun_92548).
 - <a id="mask_bitmap"></a>**`Mask_Bitmap`**: masks bitmap dst by bitmap mask placed at column x, row y of dst, clipped as Draw_Bitmap_To_Bitmap clips: clears (to 0) each pixel of dst under a transparent pixel of mask (Mask_Bitmap_Columns).  
   `int far Mask_Bitmap(int x, int y, unsigned dst, unsigned mask)`  
   WIZARDS.EXE 0x155A0, MAGIC.EXE 0x13AE2, ITEMMAKE.EXE 0x1A0C8  
@@ -5568,7 +5568,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
 - <a id="fun_6b110"></a>**`FUN_6B110`**: Runs a battle: sets up the combat screen, loops on the player's input (map clicks, buttons, unit info) until a side wins or flees, then reports the outcome; returns 1 if the side in combat_attacker won.  
   `int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,`  
   WIZARDS.EXE 0x6B110  
-  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells), [`Build_Remap_Tables`](#build_remap_tables), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Check_Combat_End`](#check_combat_end) and 67 more.  
+  Calls [`Activate_Next_Battle_Unit`](#activate_next_battle_unit), [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Add_Combat_Enchantment_Controls`](#add_combat_enchantment_controls), [`Add_Grid_Control`](#add_grid_control), [`Add_Hotkey`](#add_hotkey), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Apply_Palette`](#apply_palette), [`Battle_Unit_Can_Cast_Spells`](#battle_unit_can_cast_spells), [`Build_Remap_Tables`](#build_remap_tables), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement) and 67 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 
 ## S6C580.C
@@ -6173,8 +6173,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Find_Combat_Node_Aura(void)`  
   WIZARDS.EXE 0x7A46B  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7a50e"></a>**`FUN_7A50E`**: Unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E table) and its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.  
-  `void far FUN_7A50E(int unit)`  
+- <a id="draw_unit_figures_picture"></a>**`Draw_Unit_Figures_Picture`**: Draws a live battle unit's figures together into unit_figures_picture (allocated in world_data_space even for a dead unit), facing 7, for the animations that fade it out and in.  
+  `void far Draw_Unit_Figures_Picture(int unit)`  
   WIZARDS.EXE 0x7A50E  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Picture_Effect`](#apply_picture_effect), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Battle_Unit_Animation`](#set_battle_unit_animation) and 3 more.  
   Called by [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380).
@@ -6198,13 +6198,13 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AAD8  
   Calls [`FUN_6CC78`](#fun_6cc78), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7ab77"></a>**`FUN_7AB77`**: Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with FUN_7AF70.  
+- <a id="fun_7ab77"></a>**`FUN_7AB77`**: Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments) and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons, combat_stat_icons and figure_pictures, then allocates buffers with Allocate_Combat_Near_Buffers.  
   `void far FUN_7AB77(void)`  
   WIZARDS.EXE 0x7AB77  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`FUN_7AF70`](#fun_7af70), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`FUN_08283`](#fun_08283), [`Mark_Space`](#mark_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7af70"></a>**`FUN_7AF70`**: Allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells, combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22 rows and text_buf with Near_Allocate_First and Near_Allocate_Next.  
-  `void far FUN_7AF70(void)`  
+- <a id="allocate_combat_near_buffers"></a>**`Allocate_Combat_Near_Buffers`**: Allocates combat's near-heap buffers from its start: the movement and path tables, combat_mouse_region, combat_grid's 22 rows and text_buf; again after screens that reuse it.  
+  `void far Allocate_Combat_Near_Buffers(void)`  
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AB77`](#fun_7ab77).
@@ -6348,7 +6348,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Banner_Colors(int player)`  
   WIZARDS.EXE 0x7B8A0  
   Calls [`Replace_Bitmap_Color`](#replace_bitmap_color).  
-  Called by [`FUN_7A50E`](#fun_7a50e), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5).
+  Called by [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5).
 - <a id="highlight_mouse_battle_unit"></a>**`Highlight_Mouse_Battle_Unit`**: Highlights the figure picture in work_picture_buf (colour 1 becomes 0xC6) when the battle unit it shows is the one under the mouse.  
   `void far Highlight_Mouse_Battle_Unit(int unit)`  
   WIZARDS.EXE 0x7B8ED  
@@ -6358,16 +6358,16 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Apply_Picture_Effect(int effect)`  
   WIZARDS.EXE 0x7B90E  
   Calls [`Clear_Bitmap_Color_Range`](#clear_bitmap_color_range), [`Greyscale_Bitmap`](#greyscale_bitmap), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Silhouette_Bitmap`](#silhouette_bitmap), [`Tint_Bitmap`](#tint_bitmap).  
-  Called by [`FUN_76D57`](#fun_76d57), [`FUN_7A50E`](#fun_7a50e), [`FUN_D85F5`](#fun_d85f5).
+  Called by [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_76D57`](#fun_76d57), [`FUN_D85F5`](#fun_d85f5).
 - <a id="set_enchantment_outline"></a>**`Set_Enchantment_Outline`**: Sets the battle unit's enchantment_outline to the realm_glow_colors row of the first of its unit enchantments (or Haste, combat_spells 0x800) in a fixed order; -1 if it has none or is invisible.  
   `void far Set_Enchantment_Outline(int unit)`  
   WIZARDS.EXE 0x7B9EA  
-  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
 - <a id="add_enchantment_outline"></a>**`Add_Enchantment_Outline`**: Outlines the figure picture in work_picture_buf in the shimmering glow of a realm's colours at glow_step, as a battle unit's enchantment_outline gives it; none if realm is -1.  
   `void far Add_Enchantment_Outline(int realm)`  
   WIZARDS.EXE 0x7BD5E  
   Calls [`Outline_Bitmap_Skip_Remaps`](#outline_bitmap_skip_remaps), [`Replace_Bitmap_Color_Scattered`](#replace_bitmap_color_scattered).  
-  Called by [`FUN_7A50E`](#fun_7a50e), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5).
+  Called by [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5).
 - <a id="set_sees_invisible"></a>**`Set_Sees_Invisible`**: Sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity (immunities 0x8), which lets it see invisible units.  
   `void far Set_Sees_Invisible(void)`  
   WIZARDS.EXE 0x7BDA0  
@@ -6376,7 +6376,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Invisibility_Effect(int unit)`  
   WIZARDS.EXE 0x7BE3B  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance).  
-  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_6B110`](#fun_6b110), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_6B110`](#fun_6b110).
 - <a id="set_combat_spell_effect"></a>**`Set_Combat_Spell_Effect`**: Sets the battle unit's picture_effect for Black Sleep (1, grey) or Warp Creature (3, tinted), and returns the combat_spell_pictures index of its first combat spell shown over it, or -1: Vertigo, Confusion, Whirlwind, Mind Storm, Shatter, Weakness, Mind Twist, or Web while it holds.  
   `int far Set_Combat_Spell_Effect(int unit)`  
   WIZARDS.EXE 0x7BFC0  
@@ -6385,7 +6385,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Battle_Unit_Animation(int unit)`  
   WIZARDS.EXE 0x7C12F  
   Calls [`Battle_Unit_Has_Flying_Movement`](#battle_unit_has_flying_movement).  
-  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`FUN_7A50E`](#fun_7a50e).
+  Called by [`Build_Combat_Draw_List`](#build_combat_draw_list), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture).
 - <a id="battle_unit_melee_icon"></a>**`Battle_Unit_Melee_Icon`**: Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from its weapon_quality, or -1 if it has no melee attack.  
   `int far Battle_Unit_Melee_Icon(int unit)`  
   WIZARDS.EXE 0x7C1EE  
@@ -7929,17 +7929,17 @@ FUN_A1BD0 initializes resources for the HIRE screen. FUN_A1C40 draws the merchan
 - <a id="fun_aedf4"></a>**`FUN_AEDF4`**: Teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.  
   `void far FUN_AEDF4(int unit, int x, int y)`  
   WIZARDS.EXE 0xAEDF4  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag) and 4 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag) and 4 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
 - <a id="fun_af07f"></a>**`FUN_AF07F`**: Like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.  
   `void far FUN_AF07F(int unit, int x, int y)`  
   WIZARDS.EXE 0xAF07F  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Window`](#reset_window) and 6 more.  
   Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_8A90D`](#fun_8a90d).
 - <a id="fun_af380"></a>**`FUN_AF380`**: Plays the unit's arrival at (x, y) over 16 frames of Draw_Spell_Cast_Message(b, a), with sound 0x6B when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.  
   `void far FUN_AF380(int unit, int x, int y, int a, int b)`  
   WIZARDS.EXE 0xAF380  
-  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_7A50E`](#fun_7a50e), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
+  Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Copy_Bitmap`](#copy_bitmap), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_08283`](#fun_08283), [`FUN_767A0`](#fun_767a0), [`FUN_B1A03`](#fun_b1a03), [`Mark_Space`](#mark_space), [`Mark_Time`](#mark_time) and 8 more.  
   Called by [`FUN_81DBE`](#fun_81dbe), [`FUN_87BAA`](#fun_87baa), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).
 - <a id="fun_af5d2"></a>**`FUN_AF5D2`**: Waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2 frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over Draw_Spell_Cast_Message(arg, 0x5B) if arg > -1.  
   `void far FUN_AF5D2(int x, int y, int arg)`  
@@ -9256,7 +9256,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="get_combat_figure_position"></a>**`Get_Combat_Figure_Position`**: Stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands, in pixels from its square's position.  
   `void far Get_Combat_Figure_Position(int num_figures, int figure_idx, int *x, int *y)`  
   WIZARDS.EXE 0xD808B  
-  Called by [`FUN_7A50E`](#fun_7a50e), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles).
+  Called by [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Start_Ranged_Attack_Missiles`](#start_ranged_attack_missiles).
 - <a id="add_combat_draw_entry"></a>**`Add_Combat_Draw_Entry`**: Adds a picture at screen point (x, y) to the combat draw list, sorted in by the combat square and the place in it the point falls on; the anchors say how far up and left of the point it is drawn.  
   `void far Add_Combat_Draw_Entry(int x, int y, int picture, int anchor_x, int anchor_y, int frame, int kind, int owner,`  
   WIZARDS.EXE 0xD82A8  
@@ -9270,7 +9270,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
   `void far Reset_Figure_EMM_Space(int figure_pictures_idx)`  
   WIZARDS.EXE 0xD84F1  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_7A50E`](#fun_7a50e), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5), [`FUN_F2D72`](#fun_f2d72).
+  Called by [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_D7E43`](#fun_d7e43), [`FUN_D85F5`](#fun_d85f5), [`FUN_F2D72`](#fun_f2d72).
 - <a id="reset_combat_tile_emm_space"></a>**`Reset_Combat_Tile_EMM_Space`**: Maps the TILEXXX EMM pages, which hold the combat terrain tiles, and makes the 0xBFF-paragraph space there empty again: its header gets the space signature and only itself used.  
   `void far Reset_Combat_Tile_EMM_Space(void)`  
   WIZARDS.EXE 0xD858D  

@@ -444,102 +444,103 @@ void far Find_Combat_Node_Aura(void)
     combat_node_aura = aura;
 }
 
-/*
- * Unless battle_units[unit].f_34 is set, draws the unit's figure picture (from its f_0E table) and
- * its f_0D figures at the Get_Combat_Figure_Position positions for its f_13.
- */
-void far FUN_7A50E(int unit)
+/* Draws a live battle unit's figures together into unit_figures_picture (allocated in
+   world_data_space even for a dead unit), facing 7, for the animations that fade it out and in. */
+void far Draw_Unit_Figures_Picture(int unit)
 {
-    int count;
-    int frames;
+    int num_figures;
+    int max_figures;
     int x;
     int y;
-    int f35;
-    int f50;
-    int f60;
-    int f0E;
-    int mode;
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    int far *table;
-    int handle;
+    int owner;
+    int enchantment_outline;
+    int picture_effect;
+    int figure_pictures_idx;
+    int frame;
+    int square_x;
+    int square_y;
+    int facing_x;
+    int facing_y;
+    int far *facing_pictures;
+    int table_segment;
     int offset;
-    int i;
-    int dir;
+    int figure;
+    int facing;
 
     unit_figures_picture = ((int (far *)(int, int))Allocate_Next_Space_Block)(world_data_space, 0x7C);
     if (battle_units[unit].status != 0) {
         return;
     }
-    Create_Blank_Bitmap(0x2F, 0x2A, unit_figures_picture);
-    count = battle_units[unit].figures;
-    frames = battle_units[unit].max_figures;
+    Create_Blank_Bitmap(47, 42, unit_figures_picture);
+    num_figures = battle_units[unit].figures;
+    max_figures = battle_units[unit].max_figures;
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[111].f_20.w) {
-        count = 1;
-        frames = 1;
+        num_figures = 1;
+        max_figures = 1;
     }
     Set_Enchantment_Outline(unit);
     Set_Battle_Unit_Animation(unit);
     Set_Invisibility_Effect(unit);
-    f0E = battle_units[unit].figure_pictures_idx;
-    f35 = battle_units[unit].owner;
-    f50 = battle_units[unit].enchantment_outline;
-    f60 = battle_units[unit].picture_effect;
+    figure_pictures_idx = battle_units[unit].figure_pictures_idx;
+    owner = battle_units[unit].owner;
+    enchantment_outline = battle_units[unit].enchantment_outline;
+    picture_effect = battle_units[unit].picture_effect;
     if (battle_units[unit].always_animated == 1) {
-        mode = animated_unit_frame;
+        frame = animated_unit_frame;
     } else if (battle_units[unit].moving == 1) {
-        mode = (battle_units[unit].f_62 == 1) ? animated_unit_frame : walk_frame;
+        frame = (battle_units[unit].f_62 == 1) ? animated_unit_frame : walk_frame;
     } else {
-        mode = 1;
+        frame = 1;
     }
-    x1 = battle_units[unit].x;
-    y1 = battle_units[unit].y;
-    x2 = battle_units[unit].facing_x;
-    y2 = battle_units[unit].facing_y;
-    if (x1 > x2) {
-        if (y1 > y2) {
-            dir = 0;
-        } else if (y1 < y2) {
-            dir = 6;
+    /* the facing, worked out as Add_Combat_Figure does */
+    square_x = battle_units[unit].x;
+    square_y = battle_units[unit].y;
+    facing_x = battle_units[unit].facing_x;
+    facing_y = battle_units[unit].facing_y;
+    if (square_x > facing_x) {
+        if (square_y > facing_y) {
+            facing = 0;
+        } else if (square_y < facing_y) {
+            facing = 6;
         } else {
-            dir = 7;
+            facing = 7;
         }
-    } else if (x1 < x2) {
-        if (y1 > y2) {
-            dir = 2;
-        } else if (y1 < y2) {
-            dir = 4;
+    } else if (square_x < facing_x) {
+        if (square_y > facing_y) {
+            facing = 2;
+        } else if (square_y < facing_y) {
+            facing = 4;
         } else {
-            dir = 3;
+            facing = 3;
         }
     } else {
-        if (y1 > y2) {
-            dir = 1;
-        } else if (y1 < y2) {
-            dir = 5;
+        if (square_y > facing_y) {
+            facing = 1;
+        } else if (square_y < facing_y) {
+            facing = 5;
         } else {
-            dir = 2;
+            facing = 2;
         }
     }
-    Reset_Figure_EMM_Space(f0E);
-    if ((f0E & 1) == 0) {
+    /* the unit's figure picture set, as Reset_Figure_EMM_Space maps it; its first block holds
+       the picture for each facing */
+    Reset_Figure_EMM_Space(figure_pictures_idx);
+    if ((figure_pictures_idx & 1) == 0) {
         offset = 0;
     } else {
         offset = 0x200;
     }
-    offset += f0E * 0x38;
-    handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
-    table = Segment_To_Far_Pointer(handle);
-    dir = 7;
-    Set_Picture_Frame(table[dir], mode);
-    Draw_Picture_To_Bitmap(table[dir], work_picture_buf);
-    Set_Banner_Colors(f35);
-    Add_Enchantment_Outline(f50);
-    Apply_Picture_Effect(f60);
-    for (i = 0; i < count; i++) {
-        Get_Combat_Figure_Position(frames, i, &x, &y);
+    offset += figure_pictures_idx * 0x38;
+    table_segment = Allocate_First_Space_Block(emm_page_frame + offset, 2);
+    facing_pictures = Segment_To_Far_Pointer(table_segment);
+    facing = 7;    /* the original overrides the facing worked out above */
+    Set_Picture_Frame(facing_pictures[facing], frame);
+    Draw_Picture_To_Bitmap(facing_pictures[facing], work_picture_buf);
+    Set_Banner_Colors(owner);
+    Add_Enchantment_Outline(enchantment_outline);
+    Apply_Picture_Effect(picture_effect);
+    for (figure = 0; figure < num_figures; figure++) {
+        Get_Combat_Figure_Position(max_figures, figure, &x, &y);
         Draw_Bitmap_To_Bitmap(x, y - 4, unit_figures_picture, work_picture_buf);
     }
 }
@@ -715,7 +716,7 @@ void far FUN_7AAD8(int unitArg)
 /*
  * Loads screen_space's tables (battle_units, holy_bonus/9A/96, a cleared combat_wide_enchantments)
  * and pictures into combat_enchantment_icons, g_C42x, active_unit_attack_icons, movement_icons,
- * combat_stat_icons and figure_pictures, then allocates buffers with FUN_7AF70.
+ * combat_stat_icons and figure_pictures, then allocates buffers with Allocate_Combat_Near_Buffers.
  */
 void far FUN_7AB77(void)
 {
@@ -772,14 +773,11 @@ void far FUN_7AB77(void)
         figure_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x37);
     }
     Undo_Space_To_Mark(screen_space);
-    FUN_7AF70();
+    Allocate_Combat_Near_Buffers();
 }
-/*
- * Allocates the buffers combat_move_costs, combat_path_costs, combat_path_from_cells,
- * combat_path_x, combat_path_y, combat_mouse_region, combat_grid's 22 rows and text_buf with
- * Near_Allocate_First and Near_Allocate_Next.
- */
-void far FUN_7AF70(void)
+/* Allocates combat's near-heap buffers from its start: the movement and path tables,
+   combat_mouse_region, combat_grid's 22 rows and text_buf; again after screens that reuse it. */
+void far Allocate_Combat_Near_Buffers(void)
 {
     register int i;
 

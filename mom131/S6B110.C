@@ -353,7 +353,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                             battle_units[unit].moves = saved;
                             unit_list[battle_units[unit].unit_idx].enchantments = savedL;
-                            FUN_7AF70();
+                            Allocate_Combat_Near_Buffers();
                             Fill_Combat_Grid();
                             Set_Redraw_Routine(FUN_767A0, 1);
                             List_Combat_Enchantment_Icons();
@@ -379,7 +379,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                         battle_units[unit].moves = saved;
                         unit_list[battle_units[unit].unit_idx].enchantments = savedL;
-                        FUN_7AF70();
+                        Allocate_Combat_Near_Buffers();
                         Fill_Combat_Grid();
                         Set_Redraw_Routine(FUN_767A0, 1);
                         List_Combat_Enchantment_Icons();
@@ -441,7 +441,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 FUN_799B0();
-                FUN_7AF70();
+                Allocate_Combat_Near_Buffers();
                 Set_Redraw_Routine(FUN_767A0, 1);
                 Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
@@ -477,7 +477,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[active_battle_unit].unit_idx);
                 battle_units[active_battle_unit].moves = saved;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;
-                FUN_7AF70();
+                Allocate_Combat_Near_Buffers();
                 Fill_Combat_Grid();
                 Set_Redraw_Routine(FUN_767A0, 1);
                 Draw_Combat_Background();

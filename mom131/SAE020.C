@@ -530,7 +530,7 @@ void far FUN_AEDF4(int unit, int x, int y)
         sound = FUN_08283("soundfx", 11, world_data_space);
         Play_Music_Or_Sound(sound);
     }
-    FUN_7A50E(unit);
+    Draw_Unit_Figures_Picture(unit);
     battle_units[unit].status = 4;
     Undo_Space_To_Mark(world_data_space);
     for (i = 150; i > 0; i -= step) {
@@ -593,7 +593,7 @@ void far FUN_AF07F(int unit, int x, int y)
         sound = FUN_08283("soundfx", 12, world_data_space);
         Play_Music_Or_Sound(sound);
     }
-    FUN_7A50E(unit);
+    Draw_Unit_Figures_Picture(unit);
     Undo_Space_To_Mark(world_data_space);
     battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
@@ -674,7 +674,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         battle_units[unit].facing_x = 14;
     }
     battle_units[unit].facing_y = 12;
-    FUN_7A50E(unit);
+    Draw_Unit_Figures_Picture(unit);
     battle_units[unit].status = 4;
     if (spell_sound != -1) {
         Play_Music_Or_Sound(spell_sound);
