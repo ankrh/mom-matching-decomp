@@ -784,7 +784,7 @@ int far FUN_0D26D(int x, int y, unsigned value)
 /*
  * FUN_0D2B8: game logic, debug output. Draws text in a box at (10x, 10y) on both screen pages,
  * so that it shows at once and survives the next page flip: a rectangle of colour 0 three
- * pixels larger than the text (FUN_0B2C4) and the text one pixel in from (10x, 10y), in font 0
+ * pixels larger than the text (Fill_Clipped_Rectangle) and the text one pixel in from (10x, 10y), in font 0
  * with colour set 0, the clip window opened to the whole 320x200 screen. Restores the page
  * drawn to (draw_page_seg), the clip window, the font and its first colour set.
  */
@@ -812,11 +812,11 @@ void far FUN_0D2B8(int x, int y, char *text)
     ((void (far *)(int, int))Set_Font)(0, 0);
     /* draw on the page being shown ... */
     Set_Draw_To_Shown_Page();
-    FUN_0B2C4(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     /* ... and on the back page */
     Set_Draw_To_Back_Page();
-    FUN_0B2C4(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
+    Fill_Clipped_Rectangle(x - 3, y - 3, x + Get_String_Width(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
     Set_Window(left, top, right, bottom);
     ((void (far *)(int, int))Set_Font)(saved_E81A, saved_E818);

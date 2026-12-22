@@ -318,7 +318,7 @@ void far FUN_4C732(void)
             x1 = army_grid_left + j * 18;
             y1 = army_grid_top + i * 22;
             if (k == army_list_selected)
-                FUN_0B89D(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
+                Draw_Rectangle_Effect(x1 + 1, y1 + 2, x1 + 0x13, y1 + 0x10, 0xF, 1);
             FUN_49959(x1, y1, army_list_units[k], 1);
             k++;
         }

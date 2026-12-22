@@ -300,13 +300,13 @@ void far FUN_4B622(void)
         if (i == cities_screen_cur_row) {
             g_C0BE = 0;
             y = i * 14 + 0x19;
-            FUN_0B89D(0x1E, y + 1, 0x51, y + 9, 0xF, 1);
-            FUN_0B89D(0x56, y + 1, 0x82, y + 9, 0xF, 1);
-            FUN_0B89D(0x87, y + 1, 0x96, y + 9, 0xF, 1);
-            FUN_0B89D(0x9B, y + 1, 0xAA, y + 9, 0xF, 1);
-            FUN_0B89D(0xAF, y + 1, 0xBE, y + 9, 0xF, 1);
-            FUN_0B89D(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
-            FUN_0B89D(0x113, y + 1, 0x121, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x1E, y + 1, 0x51, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x56, y + 1, 0x82, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x87, y + 1, 0x96, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x9B, y + 1, 0xAA, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0xAF, y + 1, 0xBE, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0xC3, y + 1, 0x10E, y + 9, 0xF, 1);
+            Draw_Rectangle_Effect(0x113, y + 1, 0x121, y + 9, 0xF, 1);
         }
         FUN_0C863(0x1F, i * 14 + 0x1B, &city_list[city]);
         FUN_0CC63(0x57, i * 14 + 0x1B, race_types[city_list[city].race].name);

@@ -4,16 +4,16 @@
  * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
  * Set_Window sets the clip window, kept on the screen and put in order.
  * Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199).
- * FUN_0B2C4 clips a rectangle to the stored bounds and fills it.
- * FUN_0B340 draws a pixel if its coordinates lie within the stored bounds.
- * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
- * FUN_0B3A6 forwards seven arguments to FUN_0B3CF with options 1 and 0.
- * FUN_0B3CF clips a line to the stored bounds, then draws it solid or with a repeating pattern.
- * FUN_0B695 draws a rectangle border with two colors.
- * FUN_0B6F6 draws a rectangle border from a position, size, and color.
- * FUN_0B76E draws a rectangle border from a position, size, and color using FUN_0B37E.
- * FUN_0B7E2 draws two nested rectangle borders with four colors.
- * FUN_0B89D selects a rectangle drawing operation by mode.
+ * Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window.
+ * Draw_Clipped_Pixel draws a pixel if it lies in the clip window.
+ * Draw_Clipped_Line draws a line in one colour, clipped to the clip window.
+ * Draw_Clipped_Pattern_Line draws a line in a repeating pattern of colours, clipped to the clip window.
+ * Clip_And_Draw_Line clips a line to the clip window, then draws it in one colour or in a pattern.
+ * Draw_Two_Color_Outline draws a rectangle's outline, its top and left edges in one colour, bottom and right in another.
+ * Draw_Sized_Outline draws a rectangle's outline in one colour, from its corner and size.
+ * Draw_Clipped_Sized_Outline draws a rectangle's outline in one colour, from its corner and size, clipped to the clip window.
+ * Draw_Double_Outline draws a two-pixel outline: two nested outlines, each two-coloured as Draw_Two_Color_Outline draws one.
+ * Draw_Rectangle_Effect fills, darkens, recolours or greys a rectangle, by mode.
  * DOS_Print_String prints a '$'-terminated message to the DOS console.
  */
 #include "MOM.H"
@@ -112,23 +112,25 @@ void far Reset_Window(void)
     clip_bottom = 199;
 }
 
-int far FUN_0B2C4(int a, int b, int p3, int p4, int p5)
+/* Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.
+   Returns 0 when it lies wholly outside the window, else nothing in particular. */
+int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)
 {
-    register int p1 = a, p2 = b;
-    if (p3 < clip_left) return 0;
-    if (p1 > clip_right) return 0;
-    if (p4 < clip_top) return 0;
-    if (p2 > clip_bottom) return 0;
-    if (p1 < clip_left) p1 = clip_left;
-    if (p2 < clip_top) p2 = clip_top;
-    if (p3 > clip_right) p3 = clip_right;
-    if (p4 > clip_bottom) p4 = clip_bottom;
-    VGA_Fill_Rectangle(p1, p2, p3, p4, p5);
+    if (x2 < clip_left) return 0;
+    if (x1 > clip_right) return 0;
+    if (y2 < clip_top) return 0;
+    if (y1 > clip_bottom) return 0;
+    if (x1 < clip_left) x1 = clip_left;
+    if (y1 < clip_top) y1 = clip_top;
+    if (x2 > clip_right) x2 = clip_right;
+    if (y2 > clip_bottom) y2 = clip_bottom;
+    VGA_Fill_Rectangle(x1, y1, x2, y2, color);
 }
 
-int far FUN_0B340(int a, int b, int color)
+/* Draws the pixel (x, y) in color if it lies in the clip window. Returns 0 when it does not,
+   else nothing in particular. */
+int far Draw_Clipped_Pixel(register int x, register int y, int color)
 {
-    register int x = a, y = b;
     if (x < clip_left) return 0;
     if (x > clip_right) return 0;
     if (y < clip_top) return 0;
@@ -136,35 +138,40 @@ int far FUN_0B340(int a, int b, int color)
     VGA_Draw_Pixel(x, y, color);
 }
 
-void far FUN_0B37E(int p1, int p2, int p3, int p4, int p5)
+/* Draws the line from (x1, y1) to (x2, y2) in color, clipped to the clip window. */
+void far Draw_Clipped_Line(int x1, int y1, int x2, int y2, int color)
 {
-    FUN_0B3CF(p1, p2, p3, p4, 0, p5, 0, 0, 0);
+    Clip_And_Draw_Line(x1, y1, x2, y2, 0, color, 0, 0, 0);
 }
 
-void far FUN_0B3A6(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
+/* Draws the line from (x1, y1) to (x2, y2) in the len colours at pattern, from colour phase on,
+   clipped to the clip window. pattern is the colours' near address as an int, as the road path drawing passes it. */
+void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, int pattern, int len, int phase)
 {
-    FUN_0B3CF(p1, p2, p3, p4, 1, 0, p5, p6, p7);
+    Clip_And_Draw_Line(x1, y1, x2, y2, 1, 0, (char *)pattern, len, phase);
 }
 
-void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int pattern, int len, int phase)
+/* Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color,
+   mode 1 in the len colours at pattern from colour phase on, moved on past the pixels clipped off its start. */
+void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color, char *pattern, int len, int phase)
 {
-    int clipped;
+    int outside;
     int tx, ty;
-    int skip;
+    int skipped;
     long dx, dy;
 
-    clipped = 0;
-    skip = 0;
+    outside = 0;
+    skipped = 0;
     if (x1 == x2) {
         if (x1 < clip_left || x2 > clip_right) {
-            clipped = 1;
+            outside = 1;
         } else {
             if (y2 < y1) {
                 ty = y2; y2 = y1; y1 = ty;
                 phase = len - 1 - phase;
             }
             if (y2 < clip_top || y1 > clip_bottom) {
-                clipped = 1;
+                outside = 1;
             } else {
                 if (y1 < clip_top) y1 = clip_top;
                 if (y2 > clip_bottom) y2 = clip_bottom;
@@ -179,32 +186,32 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
         dy = (long)y2 - (long)y1;
         dx = (long)x2 - (long)x1;
         if (x1 < clip_left) {
-            skip = clip_left - x1;
+            skipped = clip_left - x1;
             y1 = dy * (long)(clip_left - x1) / dx + y1;
             x1 = clip_left;
         }
         if (x1 > x2) {
-            clipped = 1;
+            outside = 1;
         } else {
             if (x2 > clip_right) {
                 y2 = dy * (long)(clip_right - x1) / dx + y1;
                 x2 = clip_right;
             }
-            if (x2 < x1) clipped = 1;
+            if (x2 < x1) outside = 1;
         }
     }
     if (y1 == y2) {
         if (y1 < clip_top || y2 > clip_bottom) {
-            clipped = 1;
+            outside = 1;
         } else {
             if (x2 < x1) {
                 tx = x2; x2 = x1; x1 = tx;
             }
             if (x2 < clip_left || x1 > clip_right) {
-                clipped = 1;
+                outside = 1;
             } else {
                 if (x1 < clip_left) {
-                    skip = clip_left - x1;
+                    skipped = clip_left - x1;
                     x1 = clip_left;
                 }
                 if (x2 > clip_right) x2 = clip_right;
@@ -222,35 +229,36 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
             y1 = clip_top;
         }
         if (y1 > y2) {
-            clipped = 1;
+            outside = 1;
         } else {
             if (y2 > clip_bottom) {
                 x2 = dx * (long)(clip_bottom - y1) / dy + x1;
                 y2 = clip_bottom;
             }
-            if (y2 < y1) clipped = 1;
+            if (y2 < y1) outside = 1;
         }
     }
-    if (!clipped) {
+    if (!outside) {
         if (mode == 0)
             VGA_Draw_Line(x1, y1, x2, y2, color);
         else
-            VGA_Draw_Pattern_Line(x1, y1, x2, y2, (char *)pattern, len, (phase + skip) % len);
+            VGA_Draw_Pattern_Line(x1, y1, x2, y2, pattern, len, (phase + skipped) % len);
     }
 }
 
-void far FUN_0B695(int a, int b, int c, int d, int e, int f)
+/* Draws the outline of the rectangle from (x1, y1) to (x2, y2): top and left edges in top_left_color,
+   bottom and right in bottom_right_color. Unclipped. */
+void far Draw_Two_Color_Outline(register int x1, register int y1, int x2, int y2, int top_left_color, int bottom_right_color)
 {
-    register int x = a, y = b;
-    VGA_Draw_Line(x, y, c, y, e);
-    VGA_Draw_Line(x, y, x, d, e);
-    VGA_Draw_Line(x + 1, d, c, d, f);
-    VGA_Draw_Line(c, y + 1, c, d, f);
+    VGA_Draw_Line(x1, y1, x2, y1, top_left_color);
+    VGA_Draw_Line(x1, y1, x1, y2, top_left_color);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, bottom_right_color);
+    VGA_Draw_Line(x2, y1 + 1, x2, y2, bottom_right_color);
 }
 
-void far FUN_0B6F6(int a, int b, int width, int height, int color)
+/* Draws in color the outline of the rectangle width by height pixels with its top left corner at (x, y). Unclipped. */
+void far Draw_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
-    register int x = a, y = b;
     int right = x + width - 1;
     int bottom = y + height - 1;
     VGA_Draw_Line(x, y, right, y, color);
@@ -259,46 +267,51 @@ void far FUN_0B6F6(int a, int b, int width, int height, int color)
     VGA_Draw_Line(right, y + 1, right, bottom, color);
 }
 
-void far FUN_0B76E(int a, int b, int width, int height, int color)
+/* Draw_Sized_Outline clipped to the clip window: draws in color the outline of the rectangle width by height
+   pixels with its top left corner at (x, y). */
+void far Draw_Clipped_Sized_Outline(register int x, register int y, int width, int height, int color)
 {
-    register int x = a, y = b;
     int right = x + width - 1;
     int bottom = y + height - 1;
-    FUN_0B37E(x, y, right, y, color);
-    FUN_0B37E(x, y, x, bottom, color);
-    FUN_0B37E(x + 1, bottom, right, bottom, color);
-    FUN_0B37E(right, y + 1, right, bottom, color);
+    Draw_Clipped_Line(x, y, right, y, color);
+    Draw_Clipped_Line(x, y, x, bottom, color);
+    Draw_Clipped_Line(x + 1, bottom, right, bottom, color);
+    Draw_Clipped_Line(right, y + 1, right, bottom, color);
 }
 
-void far FUN_0B7E2(int a, int b, int c, int d, int e, int f, int g, int h)
+/* Draws a two-pixel outline of the rectangle from (x1, y1) to (x2, y2), as the text dialog's boxes have:
+   Draw_Two_Color_Outline's outline in the outer colours and, one pixel in, another in the inner colours. Unclipped. */
+void far Draw_Double_Outline(register int x1, register int y1, int x2, int y2, int outer_top_left_color,
+    int inner_top_left_color, int outer_bottom_right_color, int inner_bottom_right_color)
 {
-    register int x = a, y = b;
-    VGA_Draw_Line(x, y, c, y, e);
-    VGA_Draw_Line(x, y, x, d, e);
-    VGA_Draw_Line(x + 1, d, c, d, g);
-    VGA_Draw_Line(c, y + 1, c, d, g);
-    x++;
-    y++;
-    c--;
-    d--;
-    VGA_Draw_Line(x, y, c, y, f);
-    VGA_Draw_Line(x, y, x, d, f);
-    VGA_Draw_Line(x + 1, d, c, d, h);
-    VGA_Draw_Line(c, y + 1, c, d, h);
+    VGA_Draw_Line(x1, y1, x2, y1, outer_top_left_color);
+    VGA_Draw_Line(x1, y1, x1, y2, outer_top_left_color);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, outer_bottom_right_color);
+    VGA_Draw_Line(x2, y1 + 1, x2, y2, outer_bottom_right_color);
+    x1++;
+    y1++;
+    x2--;
+    y2--;
+    VGA_Draw_Line(x1, y1, x2, y1, inner_top_left_color);
+    VGA_Draw_Line(x1, y1, x1, y2, inner_top_left_color);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, inner_bottom_right_color);
+    VGA_Draw_Line(x2, y1 + 1, x2, y2, inner_bottom_right_color);
 }
 
-void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, int h)
+/* Treats the rectangle from (x1, y1) to (x2, y2) by mode: 0 nothing, 1 fill in colour arg1, 3 darken (remap
+   table 0), 15 remap through table arg1, 5, 7 and 13 the colour fills of the routines called (arg1-arg4 theirs),
+   16 grey from colour arg1 on. Callers pass only the args their mode uses, so it has no full prototype. */
+void far Draw_Rectangle_Effect(register int x1, register int y1, int x2, int y2, int mode, int arg1, int arg2, int arg3, int arg4)
 {
-    register int x = a, y = b;
     switch (mode) {
     case 0: break;
-    case 1: VGA_Fill_Rectangle(x,y,c,d,e); break;
-    case 3: Remap_Rect_Colors(x,y,c,d,0); break;
-    case 15: Remap_Rect_Colors(x,y,c,d,e); break;
-    case 5: Fill_Vertical_Color_Bands(x,y,c,d,e,f,g,h); break;
-    case 7: Fill_Diagonal_Color_Cycle(x,y,c,d,e,f,g,h); break;
-    case 13: Fill_Two_Color_Noise(x,y,c,d,e,f,g,h); break;
-    case 16: Greyscale_Rectangle(x,y,c,d,e); break;
+    case 1: VGA_Fill_Rectangle(x1, y1, x2, y2, arg1); break;
+    case 3: Remap_Rect_Colors(x1, y1, x2, y2, 0); break;
+    case 15: Remap_Rect_Colors(x1, y1, x2, y2, arg1); break;
+    case 5: Fill_Vertical_Color_Bands(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case 7: Fill_Diagonal_Color_Cycle(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case 13: Fill_Two_Color_Noise(x1, y1, x2, y2, arg1, arg2, arg3, arg4); break;
+    case 16: Greyscale_Rectangle(x1, y1, x2, y2, arg1); break;
     }
 }
 

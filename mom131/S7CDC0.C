@@ -252,10 +252,10 @@ void far FUN_7D1A1(void)
     FUN_0CC63(base, 180, text_buf);
     value = total / 40;
     if (value > 200) value = 200;
-    FUN_0B89D(47, 189, 251, 189, 3);
-    FUN_0B89D(47, 190, 47, 197, 3);
-    FUN_0B89D(48, 197, 251, 197, 15, 1);
-    FUN_0B89D(251, 190, 251, 196, 15, 1);
+    Draw_Rectangle_Effect(47, 189, 251, 189, 3);
+    Draw_Rectangle_Effect(47, 190, 47, 197, 3);
+    Draw_Rectangle_Effect(48, 197, 251, 197, 15, 1);
+    Draw_Rectangle_Effect(251, 190, 251, 196, 15, 1);
     VGA_Fill_Rectangle(48, 190, 250, 196, 0);
     VGA_Fill_Rectangle(49, 191, value + 49, 195, 77);
     final_score = total;

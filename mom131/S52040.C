@@ -610,7 +610,7 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
             else
                 FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
-                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
                 x += 2;
@@ -623,7 +623,7 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
             else
                 FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i + width >= bonus)
-                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
                 x += 2;
@@ -635,7 +635,7 @@ int far FUN_539B1(int x0, int y0, int icon, int base, int width, int lost, int b
             else
                 FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= bonus)
-                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
                 x += 2;
@@ -681,7 +681,7 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
                 else
                     FUN_13913(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
-                    FUN_0B89D(x, y, x + 8, y + 7, 3);
+                    Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
@@ -692,7 +692,7 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
                     FUN_13913(x, y, bonus_stat_icon_pictures[icon]);
                 else
                     FUN_13913(x, y, stat_icon_pictures[icon]);
-                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
@@ -706,7 +706,7 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
                 else
                     FUN_13913(x, y, stat_icon_pictures[icon]);
                 if (i >= thr)
-                    FUN_0B89D(x, y, x + 8, y + 7, 3);
+                    Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
                 x += 10;
                 if ((i + 1) % 5 == 0)
                     x += 2;
@@ -720,7 +720,7 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
             else
                 FUN_13913(x, y, stat_icon_pictures[icon]);
             if (i >= thr)
-                FUN_0B89D(x, y, x + 8, y + 7, 3);
+                Draw_Rectangle_Effect(x, y, x + 8, y + 7, 3);
             x += 10;
             if ((i + 1) % 5 == 0)
                 x += 2;

@@ -811,23 +811,23 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
         }
         Set_Draw_To_Back_Page();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-        FUN_0B7E2(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
-        FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        Draw_Double_Outline(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+        Draw_Double_Outline(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         Set_Font(dialog_font, dialog_color_set);
         FUN_0CA11(0xA0, 0x62, title);
         Clear_Controls();
         if (*s1 != 0) {
-            FUN_0B7E2(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(0x78, 0x82, 0xC8, 0x91, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x88, s1);
             h1 = Add_Click_Area(0x78, 0x82, 0xC8, 0x91, "", (int)"NO_HELP");
         }
         if (*s2 != 0) {
-            FUN_0B7E2(0x78, 0x96, 0xC8, 0xA5, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(0x78, 0x96, 0xC8, 0xA5, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0x9C, s2);
             h2 = Add_Click_Area(0x78, 0x96, 0xC8, 0xA5, "", (int)"NO_HELP");
         }
         if (*s3 != 0) {
-            FUN_0B7E2(0x78, 0xAA, 0xC8, 0xB9, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
+            Draw_Double_Outline(0x78, 0xAA, 0xC8, 0xB9, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
             FUN_0CA11(0xA0, 0xB0, s3);
             h3 = Add_Click_Area(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
         }

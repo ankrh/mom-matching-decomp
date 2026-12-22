@@ -549,7 +549,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
         FUN_127E3();
     if (fade == 1) {
         Set_Draw_To_Back_Page();
-        FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
+        Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;
@@ -693,7 +693,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
         FUN_127E3();
     if (fade == 1) {
         Set_Draw_To_Back_Page();
-        FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
+        Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     }
     Save_Back_Page_To_Page_2();
     message_box_text = msg;

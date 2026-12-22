@@ -102,7 +102,7 @@ void far FUN_4E66F(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
             if (tile != 0 && tile != 15)
                 FUN_13913(screen_x, screen_y, unexplored_edge_pictures[tile]);
             if (tile == 0)
-                FUN_0B2C4(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
+                Fill_Clipped_Rectangle(screen_x, screen_y, screen_x + 19, screen_y + 17, 0);
             screen_x += 20;
         }
         screen_y += 18;

@@ -247,7 +247,7 @@ void far FUN_59AA4(void)
     FUN_0C54E(2,15,0,0); Set_Text_Shadow_Color(0xfe);
     FUN_0C9DC(309,11,text_buf);
     VGA_Draw_Line(16,183,303,183,180);
-    FUN_0B89D(16,184,303,184,3);
+    Draw_Rectangle_Effect(16,184,303,184,3);
     first=0; start=0;
     if(year>23) { first=year-23; start=11-month; }
     if((first+1)%5==0) { first++; start=23-month; }
@@ -413,7 +413,7 @@ void far FUN_5A213(void)
                     vals[j] = 200;
                 y = astrologer_screen_y + x + row * 7;
                 FUN_0CC63(astrologer_screen_x + 0xe, y, wizard_records[i].name);
-                FUN_0B89D(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
+                Draw_Rectangle_Effect(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
                 VGA_Fill_Rectangle(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
                           colors[wizard_records[i].banner]);
                 x += 0x31;

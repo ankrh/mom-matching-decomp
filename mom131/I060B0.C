@@ -861,7 +861,7 @@ void far FUN_I08635(void)
     FUN_I0676A();
     FUN_13D92(done_button_picture);
     FUN_13913(281, 180, done_button_picture);
-    FUN_0B89D(0, 0, 319, 199, 3);
+    Draw_Rectangle_Effect(0, 0, 319, 199, 3);
     FUN_13913(7, 6, itemmake_item_pictures[item_picture]);
     FUN_13913(x, y, spell_list_picture);
     FUN_13913(42, 16, spell_list_prev_picture);

@@ -258,7 +258,7 @@ void far FUN_600E7(void)
             FUN_0F280();
             Set_Draw_To_Back_Page();
             FUN_44927();
-            FUN_0B89D(0, 0, 319, 199, 3);
+            Draw_Rectangle_Effect(0, 0, 319, 199, 3);
             FUN_06DC3();
             FUN_127E3();
             units[0] = random_events->gift_item;

@@ -706,7 +706,7 @@ cy_len_v        EQU     <[bp-16h]>              ; Fill_Vertical_Color_Bands: ent
 ;                    int seed)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; draw_page_seg points at with diagonal bands of a colour cycle, dithered (mode 7 of FUN_0B89D).
+; draw_page_seg points at with diagonal bands of a colour cycle, dithered (mode 7 of Draw_Rectangle_Effect).
 ; Build_Color_Cycle builds the cycle in color_cycle from colours [bp+0Eh] and count [bp+10h]: 2 * count
 ; entries. A pixel's position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] / 2
 ; entries across the width and as much down the height, plus twice a byte of the random table
@@ -915,7 +915,7 @@ rm_table        EQU     <[bp+0Eh]>              ; Remap_Rect_Colors: number of t
 ;
 ; Remaps the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
 ; draw_page_seg points at through colour-remap table [bp+0Eh] of remap_tables_seg: a pixel of colour c becomes
-; byte c of the table (modes 3 and 15 of FUN_0B89D). It works a plane at a time, selecting it for
+; byte c of the table (modes 3 and 15 of Draw_Rectangle_Effect). It works a plane at a time, selecting it for
 ; both reading (the read map) and writing (the map mask), and reads, looks up and writes back each
 ; of the plane's bytes in the rectangle. It keeps the planes' spans in the CS variables
 ; L0B9CC-L0B9DE, since DS points at the table.
@@ -1178,7 +1178,7 @@ _Remap_Rect_Colors ENDP
 ; void far Greyscale_Rectangle(int x1, int y1, int x2, int y2, int base_colour)
 ;
 ; Greys the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
-; draw_page_seg points at (mode 16 of FUN_0B89D). It first builds in segment grey_remap_seg a remap table that
+; draw_page_seg points at (mode 16 of Draw_Rectangle_Effect). It first builds in segment grey_remap_seg a remap table that
 ; sends each colour to base_colour [bp+0Eh] plus its brightness in the shadow palette (palette_seg),
 ; (red * 1.5 + green * 1.5 + blue) / 16, 0-15; then it remaps the rectangle through the table a
 ; plane at a time, as Remap_Rect_Colors does.
@@ -1472,7 +1472,7 @@ _Greyscale_Rectangle ENDP
 ; void far Fill_Vertical_Color_Bands(int x1, int y1, int x2, int y2, int colours, int count, int scale,
 ;                    int seed)
 ;
-; Fill_Diagonal_Color_Cycle with vertical bands (mode 5 of FUN_0B89D): fills the rectangle from (x1 [bp+6],
+; Fill_Diagonal_Color_Cycle with vertical bands (mode 5 of Draw_Rectangle_Effect): fills the rectangle from (x1 [bp+6],
 ; y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at with the colour
 ; cycle that Build_Color_Cycle builds in color_cycle from colours [bp+0Eh] and count [bp+10h]. A pixel's
 ; position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] entries across the
@@ -1629,7 +1629,7 @@ nz_inner        EQU     <[bp-0Ch]>              ; inner bytes of a row
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
 ; draw_page_seg points at with random noise of colour_a [bp+0Eh] and colour_b [bp+10h] (low bytes;
-; mode 13 of FUN_0B89D). It writes each byte twice: all its pixels in colour_a, then in colour_b
+; mode 13 of Draw_Rectangle_Effect). It writes each byte twice: all its pixels in colour_a, then in colour_b
 ; those whose plane bit is set in a byte of the random table random_table. The table is read in
 ; turn down the left edge's byte column, down the right edge's, and along each row of the bytes
 ; between, each from a start that the generator FUN_0BE8D gives, seeded with seed [bp+14h]. A

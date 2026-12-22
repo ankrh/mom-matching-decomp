@@ -233,7 +233,7 @@ void far FUN_4FBBF(void)
         y2 = dy * 18 + 20;
         x2 += xoff;
         y2 += yoff;
-        if (skip == 0) FUN_0B3A6(x1, y1, x2, y2, (int)colors, count, road_path_color_phase);
+        if (skip == 0) Draw_Clipped_Pattern_Line(x1, y1, x2, y2, (int)colors, count, road_path_color_phase);
         x1 = x2;
         y1 = y2;
     }

@@ -11,8 +11,8 @@
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, Battle_Unit_Within_City_Walls is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes Square_Has_Standing_City_Wall; otherwise 1.
    Apply_Mana_Leak: Mana Leak at the start of a combat turn: the units of the side it was cast against lose 5 mana and a shot of a magical ranged attack, and their wizard 5 mana.
-   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
-   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, VGA_Draw_Line, FUN_0CA11).
+   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
+   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (Draw_Rectangle_Effect, VGA_Draw_Line, FUN_0CA11).
    Get_Free_Figure_Pictures_Idx: returns the first of the 18 figure picture sets that no battle unit in play is using (no return value if all are).
    Get_Combat_Winner: returns the side that has won the combat, the other having no units left in play (counting Confusion's turned units for the enemy), or -1.
  */
@@ -970,7 +970,7 @@ void far FUN_88041(void)
     x2 = width / 2 + 0xA8;
     y1 = 5;
     y2 = height + 8;
-    FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
+    Draw_Rectangle_Effect(x1, y1, x2, y2, 0xF, 8);
     VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);
@@ -1015,7 +1015,7 @@ void far FUN_88174(int unit, int spell)
     x2 = width / 2 + 0xA5;
     y1 = 5;
     y2 = 0xF;
-    FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
+    Draw_Rectangle_Effect(x1, y1, x2, y2, 0xF, 8);
     VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
     VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
     VGA_Draw_Line(x2, y1, x2, y2, 0xED);

@@ -728,7 +728,7 @@ struct Control {
     int help_entry;      /* record of HELP.LBX entry 2 to show; -1 for none */
     int font;
     int color_set;
-    int highlight_mode;  /* list entries: FUN_0B89D's mode for the selected entry's box */
+    int highlight_mode;  /* list entries: Draw_Rectangle_Effect's mode for the selected entry's box */
     int enabled;         /* list entries: nonzero if it can be selected; other types always can */
     int color_set_2;     /* list entries: the colour set of one that cannot be selected */
     int f_16;

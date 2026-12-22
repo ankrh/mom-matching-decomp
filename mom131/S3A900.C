@@ -1104,7 +1104,7 @@ void far FUN_3D00C(void)
         for (i = 0; i < 5; i++) {
             skip = 0;
             if ((j == 0 || j == 4) && (i == 0 || i == 4)) {
-                FUN_0B89D(x, y, x + 19, y + 17, 15, 7);
+                Draw_Rectangle_Effect(x, y, x + 19, y + 17, 15, 7);
                 skip = 1;
             }
             if (skip == 0) {

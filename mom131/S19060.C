@@ -3204,7 +3204,7 @@ void far FUN_1FCFF(void)
                         FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
                     }
                 } else {
-                    FUN_0B89D(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
+                    Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
                               control_table[i].y1 + h + 1, control_table[i].highlight_mode, control_table[i].f_1C,
                               control_table[i].f_1E, control_table[i].f_20, control_table[i].f_22);
                     FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);
@@ -3323,10 +3323,10 @@ void far FUN_1FCFF(void)
                 break;
             }
             if (show_control_outlines != 0 && control_table[i].type != 8) {
-                FUN_0B37E(control_table[i].x1, control_table[i].y1, control_table[i].x2, control_table[i].y1, 14);
-                FUN_0B37E(control_table[i].x1, control_table[i].y1, control_table[i].x1, control_table[i].y2, 14);
-                FUN_0B37E(control_table[i].x1, control_table[i].y2, control_table[i].x2, control_table[i].y2, 14);
-                FUN_0B37E(control_table[i].x2, control_table[i].y1, control_table[i].x2, control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x2, control_table[i].y1, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y1, control_table[i].x1, control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x1, control_table[i].y2, control_table[i].x2, control_table[i].y2, 14);
+                Draw_Clipped_Line(control_table[i].x2, control_table[i].y1, control_table[i].x2, control_table[i].y2, 14);
             }
         }
     }
@@ -3334,13 +3334,13 @@ void far FUN_1FCFF(void)
         for (i = 0; i < help_region_count; i++) {
             j = i * 5;
             if (((int *)cur_help_regions)[j] != -1) {
-                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
+                Draw_Clipped_Line(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
                           ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 2], 0xB4);
-                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
+                Draw_Clipped_Line(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 2],
                           ((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 4], 0xB4);
-                FUN_0B37E(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 4],
+                Draw_Clipped_Line(((int *)cur_help_regions)[j + 1], ((int *)cur_help_regions)[j + 4],
                           ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 4], 0xB4);
-                FUN_0B37E(((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 2],
+                Draw_Clipped_Line(((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 2],
                           ((int *)cur_help_regions)[j + 3], ((int *)cur_help_regions)[j + 4], 0xB4);
             }
         }
@@ -3479,7 +3479,7 @@ void far FUN_21202(int n, int state)
                 FUN_0D040();
             }
         } else {
-            FUN_0B89D(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
+            Draw_Rectangle_Effect(control_table[i].x1 - 1, control_table[i].y1 - w + 1, control_table[i].x2,
                       control_table[i].y1 + h + 1, control_table[i].highlight_mode, control_table[i].f_1C,
                       control_table[i].f_1E, control_table[i].f_20, control_table[i].f_22);
             FUN_0CC63(control_table[i].x1, control_table[i].y1 + 1, (char *)control_table[i].f_16);

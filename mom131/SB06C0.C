@@ -1,5 +1,5 @@
 /*
- * FUN_B06C0: runs a fixed sequence of calls, passing FUN_0B89D the full-screen rectangle
+ * FUN_B06C0: runs a fixed sequence of calls, passing Draw_Rectangle_Effect the full-screen rectangle
  *            0,0-319,199 with 3 and FUN_08C3F "hlpentry" and the help_regions table.
  * FUN_B072F: calls Restore_Back_Page_From_Page_2, then FUN_921A7 with 16 and 10.
  * FUN_B0748: runs the two-page spell list dialog: picks the page holding spell wizard_records[0].f_52, lets
@@ -33,7 +33,7 @@ void far FUN_B06C0(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();
-    FUN_0B89D(0, 0, 0x13F, 0xC7, 3);
+    Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     FUN_13913(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();

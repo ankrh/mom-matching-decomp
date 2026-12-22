@@ -106,7 +106,7 @@ void far FUN_418B0(void)
     FUN_0F3DE(0, 0xff);
     FUN_0F3BB(0, 0xff);
     FUN_0F31B(0, 1);
-    FUN_0B89D(0, 0, 0x13f, 0xc7, 3);
+    Draw_Rectangle_Effect(0, 0, 0x13f, 0xc7, 3);
     Save_Back_Page_To_Page_2();
     FUN_1FC82(1);
     done = 0;
