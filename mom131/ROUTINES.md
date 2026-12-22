@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1937 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1938 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -131,7 +131,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
 - [`SB6960.C`](#sb6960c): 13 routines, 6 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 7 named
-- [`SB9B60.C`](#sb9b60c): 6 routines, 5 named
+- [`SB9B60.C`](#sb9b60c): 6 routines, 6 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 33 named
@@ -5607,7 +5607,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Fill_Combat_Grid(void)`  
   WIZARDS.EXE 0x6D3EE  
   Calls [`Block_Moves_Through_City_Walls`](#block_moves_through_city_walls), [`Calculate_Unit_Movement`](#calculate_unit_movement), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging), [`Load_Combat_Move_Costs`](#load_combat_move_costs), [`Mark_Combat_Reach`](#mark_combat_reach), [`Square_Has_Standing_City_Wall`](#square_has_standing_city_wall).  
-  Called by [`End_Auto_Combat`](#end_auto_combat), [`FUN_6B110`](#fun_6b110), [`FUN_8972C`](#fun_8972c), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`End_Auto_Combat`](#end_auto_combat), [`FUN_6B110`](#fun_6b110), [`FUN_8972C`](#fun_8972c).
 - <a id="battle_unit_is_visible"></a>**`Battle_Unit_Is_Visible`**: Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or the other side has Illusions Immunity, or a live enemy unit stands next to it; else 0.  
   `int far Battle_Unit_Is_Visible(int unit)`  
   WIZARDS.EXE 0x6D74C  
@@ -6509,7 +6509,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
-  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`FUN_831CB`](#fun_831cb), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`FUN_831CB`](#fun_831cb).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
   WIZARDS.EXE 0x81353  
@@ -7146,7 +7146,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
-  Called by [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd), [`FUN_B9C1D`](#fun_b9c1d).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_831CB`](#fun_831cb), [`FUN_8C445`](#fun_8c445), [`FUN_B4FCD`](#fun_b4fcd), [`FUN_B54BD`](#fun_b54bd).
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
@@ -7212,7 +7212,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_resistance"></a>**`Battle_Unit_Resistance`**: Battle unit u's resistance against a spell or effect of realm realm (-1 for one of no realm, such as poison), with Charmed, Magic Immunity, Righteousness, Elemental Armor or Resist Elements, Bless and Resist Magic added.  
   `int far Battle_Unit_Resistance(struct Battle_Unit u, int realm)`  
   WIZARDS.EXE 0x9900D  
-  Called by [`Apply_Call_Chaos`](#apply_call_chaos), [`FUN_81DBE`](#fun_81dbe), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Apply_Call_Chaos`](#apply_call_chaos), [`FUN_81DBE`](#fun_81dbe), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Disintegrate_Target`](#pick_disintegrate_target), [`Pick_Warp_Creature_Target`](#pick_warp_creature_target), [`Roll_Resist`](#roll_resist).
 - <a id="attack_immunity_flags"></a>**`Attack_Immunity_Flags`**: The immunities (immunity_table bits) that battle unit unit's ranged (ranged > 0) or melee attack is subject to: 8 Illusions, 4 Missiles, 1 Fire, 0x20 Magic, 0x100 Weapon.  
   `int far Attack_Immunity_Flags(int unit, int ranged)`  
   WIZARDS.EXE 0x99150  
@@ -7256,7 +7256,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9AD04`](#fun_9ad04), [`FUN_B9C1D`](#fun_b9c1d), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9AD04`](#fun_9ad04), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that Fear stops from attacking: when battle unit unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails a Resist roll against Death.  
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
@@ -8268,13 +8268,13 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 
 ## SB9B60.C
 
-- <a id="ai_choose_combat_spell"></a>**`AI_Choose_Combat_Spell`**: Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells it can afford, the one FUN_B9C1D scores highest at the combat's odds; 0, no spell, if none scores above 0.  
+- <a id="ai_choose_combat_spell"></a>**`AI_Choose_Combat_Spell`**: Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells it can afford, the one AI_Score_Combat_Spell scores highest at the combat's odds; 0, no spell, if none scores above 0.  
   `int far AI_Choose_Combat_Spell(int caster)`  
   WIZARDS.EXE 0xB9B60  
-  Calls [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`FUN_B9C1D`](#fun_b9c1d), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
+  Calls [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
   Called by [`FUN_831CB`](#fun_831cb).
-- <a id="fun_b9c1d"></a>**`FUN_B9C1D`**: Scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and Roll_Die(20).  
-  `int far FUN_B9C1D(int player, int spell, int level)`  
+- <a id="ai_score_combat_spell"></a>**`AI_Score_Combat_Spell`**: The computer's score for wizard player casting spell in combat, at odds (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half its Spell_Cost_Reduction and a roll; -100 with no enemy left, -1 with no target.  
+  `int far AI_Score_Combat_Spell(int player, int spell, int odds)`  
   WIZARDS.EXE 0xB9C1D  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Fill_Combat_Grid`](#fill_combat_grid), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die), [`Spell_Cost_Reduction`](#spell_cost_reduction).  
   Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell).
@@ -8282,7 +8282,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Battle_Unit_Rating(int unit)`  
   WIZARDS.EXE 0xBB9DF  
   Calls [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Defense_Rating`](#defense_rating), [`Melee_Attack_Rating`](#melee_attack_rating), [`Ranged_Attack_Rating`](#ranged_attack_rating).  
-  Called by [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_854F9`](#fun_854f9), [`FUN_B9C1D`](#fun_b9c1d), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`FUN_854F9`](#fun_854f9), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Rate_Combat_Odds`](#rate_combat_odds).
 - <a id="calculate_realm_threats"></a>**`Calculate_Realm_Threats`**: For the combat AI, sizes up each side's threat by realm: adds to attacker_spell_realms / defender_spell_realms the realms of the damage and curse spells its wizard can afford now, then fills its realm strength from its units.  
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  

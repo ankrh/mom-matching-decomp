@@ -2,7 +2,7 @@
 
 /*
  * Chooses the combat spell a computer-run caster (battle unit, or player + 20) casts: of the spells
- * it can afford, the one FUN_B9C1D scores highest at the combat's odds; 0, no spell, if none scores above 0.
+ * it can afford, the one AI_Score_Combat_Spell scores highest at the combat's odds; 0, no spell, if none scores above 0.
  */
 int far AI_Choose_Combat_Spell(int caster)
 {
@@ -25,7 +25,7 @@ int far AI_Choose_Combat_Spell(int caster)
     List_Castable_Combat_Spells(caster, spells, value);
     odds = Rate_Combat_Odds(player);
     for (i = 0; i < g_C926; i++) {
-        value = FUN_B9C1D(player, spells[i], odds);
+        value = AI_Score_Combat_Spell(player, spells[i], odds);
         if (value > best_score) {
             best_score = value;
             best_spell = spells[i];
@@ -34,27 +34,28 @@ int far AI_Choose_Combat_Spell(int caster)
     return best_spell;
 }
 /*
- * Scores casting spell for player at a level index (an AI choice), by a switch over the spell on
- * the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and
- * Roll_Die(20).
+ * The computer's score for wizard player casting spell in combat, at odds (Rate_Combat_Odds, 0 hopeless to
+ * 5 sure to win): by the spell's kind and the battle units, plus half its Spell_Cost_Reduction and a roll;
+ * -100 with no enemy left, -1 with no target.
  */
-int far FUN_B9C1D(int player, int spell, int level)
+int far AI_Score_Combat_Spell(int player, int spell, int odds)
 {
     int i;
     int count;
     int score;
-    int tmp;
-    int *realms;
-    int flags;
+    int tmp;                    /* a second count, then the first of the enemy's combat_wide_enchantments */
+    int *enemy_realm_strength;
+    int enemy_realms;           /* bit 1 << realm per realm of the enemy's affordable damage and curse spells */
     int bonus;
     int enemies;
-    int ret;
-    int v10;
-    int a1C[6];
-    int a28[6];
-    int a34[6];
-    int a40[6];
-    int a4C[6];
+    int target;
+    int enemy_enchantment_score;
+    /* the score of each kind of spell by odds */
+    int damage_score[6];
+    int defense_score[6];
+    int offense_score[6];
+    int curse_score[6];
+    int summoning_score[6];
 
     Fill_Combat_Grid();
     enemies = 0;
@@ -66,75 +67,82 @@ int far FUN_B9C1D(int player, int spell, int level)
     if (enemies == 0) {
         return -100;
     }
-    a1C[0] = 500; a28[0] = -900; a34[0] = -900; a40[0] = -900; a4C[0] = 0;
-    a1C[1] = 0; a28[1] = 30; a34[1] = 10; a40[1] = 30; a4C[1] = 10;
-    a1C[2] = 10; a28[2] = 20; a34[2] = 20; a40[2] = 35; a4C[2] = 20;
-    a1C[3] = 20; a28[3] = 15; a34[3] = 20; a40[3] = 15; a4C[3] = 25;
-    a1C[4] = 30; a28[4] = 10; a34[4] = 20; a40[4] = 0; a4C[4] = 10;
-    a1C[5] = 40; a28[5] = 0; a34[5] = 10; a40[5] = 0; a4C[5] = -10;
+    damage_score[0] = 500; defense_score[0] = -900; offense_score[0] = -900; curse_score[0] = -900; summoning_score[0] = 0;
+    damage_score[1] = 0; defense_score[1] = 30; offense_score[1] = 10; curse_score[1] = 30; summoning_score[1] = 10;
+    damage_score[2] = 10; defense_score[2] = 20; offense_score[2] = 20; curse_score[2] = 35; summoning_score[2] = 20;
+    damage_score[3] = 20; defense_score[3] = 15; offense_score[3] = 20; curse_score[3] = 15; summoning_score[3] = 25;
+    damage_score[4] = 30; defense_score[4] = 10; offense_score[4] = 20; curse_score[4] = 0; summoning_score[4] = 10;
+    damage_score[5] = 40; defense_score[5] = 0; offense_score[5] = 10; curse_score[5] = 0; summoning_score[5] = -10;
+    /* BUG: g_9294 and g_9296 are set nowhere, so bonus is always 0: the enemy's spell realms add nothing
+       to a protective spell's score, and Counter Magic scores only its 30 for them.
+       enemy_enchantment_score, 500 while the enemy's Wrack, Mana Leak or Call Lightning is in effect,
+       is never read. */
     if (player == combat_attacker) {
-        flags = defender_spell_realms;
-        realms = defender_realm_strength;
+        enemy_realms = defender_spell_realms;
+        enemy_realm_strength = defender_realm_strength;
         bonus = g_9294;
         if (combat_wide_enchantments[9] > 0 || combat_wide_enchantments[0x1B] > 0 || combat_wide_enchantments[0x13] > 0) {
-            v10 = 500;
+            enemy_enchantment_score = 500;
         } else {
-            v10 = 0;
+            enemy_enchantment_score = 0;
         }
     } else {
-        flags = attacker_spell_realms;
-        realms = attacker_realm_strength;
+        enemy_realms = attacker_spell_realms;
+        enemy_realm_strength = attacker_realm_strength;
         bonus = g_9296;
         if (combat_wide_enchantments[8] > 0 || combat_wide_enchantments[0x1A] > 0 || combat_wide_enchantments[0x12] > 0) {
-            v10 = 500;
+            enemy_enchantment_score = 500;
         } else {
-            v10 = 0;
+            enemy_enchantment_score = 0;
         }
     }
-    ret = Pick_Combat_Spell_Target(spell, player, &score, &score);
-    if (ret < 0) {
+    /* score takes the summoning's spot here, both x and y, before it is cleared */
+    target = Pick_Combat_Spell_Target(spell, player, &score, &score);
+    if (target < 0) {
         return -1;
     }
     score = 0;
     switch (spell) {
-    case 2:
-        score += (realms[0] + realms[2]) / 4;
-        if ((flags & 0) || (flags & 2)) {
+    case 2:     /* Resist Elements */
+        score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 4;
+        /* LATENT BUG: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in
+           the like tests below; as bonus is always 0, what they test adds nothing to the score. */
+        if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus;
         }
         if (score != 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 7:
-        score += a28[level];
+    case 7:     /* Stone Skin */
+        score += defense_score[odds];
         score += 15;
         break;
-    case 13:
-        score += a1C[level];
+    case 13:    /* Ice Bolt */
+        score += damage_score[odds];
         break;
-    case 22:
-        score += a1C[level];
+    case 22:    /* Petrify */
+        score += damage_score[odds];
         break;
-    case 3:
+    case 3:     /* Wall of Stone: by the enemies it keeps out */
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != player
                     && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x10) == 0
-                    && (battle_units[i].movement_flags & 0x80) == 0) {
+                    && (battle_units[i].movement_flags & 0x80) == 0) {  /* not Flying, Teleporting or Merging */
                     count++;
                 }
             }
-            score += a28[level] * count;
+            score += defense_score[odds] * count;
         } else {
             score = -100;
         }
         break;
-    case 5:
-        score += a40[level];
+    case 5:     /* Web: more with an enemy flyer to ground */
+        score += curse_score[odds];
         count = 0;
         for (i = 0; i < num_battle_units && count == 0; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -144,7 +152,7 @@ int far FUN_B9C1D(int player, int spell, int level)
         }
         score += count * 10;
         break;
-    case 1:
+    case 1:     /* Earth to Mud: when player's ranged attacks outweigh the enemy's by half again */
         count = 0;
         tmp = 0;
         for (i = 0; i < num_battle_units; i++) {
@@ -162,15 +170,15 @@ int far FUN_B9C1D(int player, int spell, int level)
             score -= 100;
         }
         break;
-    case 35:
-        if (level > 1) {
+    case 35:    /* Call Lightning */
+        if (odds > 1) {
             score += enemies << 2;
         }
-        score += a1C[level];
+        score += damage_score[odds];
         break;
-    case 11:
+    case 11:    /* Cracks Call: not on water; more against city walls */
         if (combat_terrain != 6) {
-            score += a1C[level];
+            score += damage_score[odds];
             if (player == combat_attacker && combat_map->city_walls > 0) {
                 score += 20;
             }
@@ -178,47 +186,47 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -100;
         }
         break;
-    case 21:
-        score += (realms[0] + realms[2]) / 2;
-        if ((flags & 0) || (flags & 2)) {
+    case 21:    /* Elemental Armor */
+        score += (enemy_realm_strength[0] + enemy_realm_strength[2]) / 2;
+        if ((enemy_realms & 0) || (enemy_realms & 2)) {
             score += bonus * 2;
         }
         if (score > 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 24:
-        score += a28[level];
+    case 24:    /* Iron Skin */
+        score += defense_score[odds];
         score += 35;
         break;
-    case 30:
+    case 30:    /* Earth Elemental: not on water */
         if (combat_terrain == 6) {
             score -= 100;
         } else {
-            score += a4C[level];
+            score += summoning_score[odds];
         }
         break;
-    case 31:
-        score += a28[level];
+    case 31:    /* Regeneration */
+        score += defense_score[odds];
         break;
-    case 41:
+    case 41:    /* Resist Magic */
         count = 0;
         for (i = 0; i < 5; i++) {
-            count += realms[i];
+            count += enemy_realm_strength[i];
         }
         score += count / 4;
-        if (flags > 0) {
+        if (enemy_realms > 0) {
             score += bonus;
         }
         if (score > 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 42:
+    case 42:    /* Dispel Magic True: player's cursed units and the enemy's enchanted ones */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
@@ -237,10 +245,10 @@ int far FUN_B9C1D(int player, int spell, int level)
             score -= 100;
         }
         break;
-    case 50:
-        score += a1C[level];
+    case 50:    /* Psionic Blast */
+        score += damage_score[odds];
         break;
-    case 47:
+    case 47:    /* Word of Recall: not banished, nor wizard 0 (the human); for a costly unit when losing, else one near death */
         if (wizard_records[player].casting_spell == 0xD6) {
             score = -100;
         } else if (player == 0) {
@@ -250,7 +258,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == player
                     && battle_units[i].cost >= 200
-                    && (level < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
+                    && (odds < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
                     count++;
                 }
             }
@@ -261,28 +269,28 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         break;
-    case 45:
+    case 45:    /* Phantom Warriors: not on water */
         if (combat_terrain == 6) {
             score -= 100;
         } else {
-            score += a4C[level];
+            score += summoning_score[odds];
         }
-        if (((signed char far *)combat_map)[0x157E] > 0 && player == combat_attacker) {
+        if (combat_map->city_enchantments[0] > 0 && player == combat_attacker) {  /* the city's Wall of Fire */
             score = -100;
         }
         break;
-    case 48:
-        if (flags > 0) {
+    case 48:    /* Counter Magic: only against an enemy with spells to counter */
+        if (enemy_realms > 0) {
             score += (bonus << 2) + 30;
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score = -100;
         }
         break;
-    case 53:
-        score += a40[level];
+    case 53:    /* Vertigo */
+        score += curse_score[odds];
         break;
-    case 44:
+    case 44:    /* Guardian Wind: by the enemy's missile ranged attacks */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].ranged_attack_type / 10 == 2 && battle_units[i].status == 0
@@ -291,11 +299,11 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a28[level];
+            score += defense_score[odds];
             score += count;
         }
         break;
-    case 56:
+    case 56:    /* Flight: more when no enemy flies, else by the enemy flyers */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if ((battle_units[i].movement_flags & 8) != 0 && battle_units[i].status == 0
@@ -303,25 +311,25 @@ int far FUN_B9C1D(int player, int spell, int level)
                 count++;
             }
         }
-        score += a28[level];
+        score += defense_score[odds];
         if (count == 0) {
             score += 20;
         }
         score += count * 2;
         break;
-    case 64:
-        score += a1C[level];
+    case 64:    /* Banish */
+        score += damage_score[odds];
         break;
-    case 60:
-        score += a4C[level];
+    case 60:    /* Phantom Beast */
+        score += summoning_score[odds];
         break;
-    case 46:
-        score += a40[level];
+    case 46:    /* Confusion */
+        score += curse_score[odds];
         break;
-    case 66:
-        score += a4C[level];
+    case 66:    /* Air Elemental */
+        score += summoning_score[odds];
         break;
-    case 74:
+    case 74:    /* Mass Invisibility: by the enemies without Illusions Immunity, and their Range */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -333,34 +341,34 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a28[level];
+            score += defense_score[odds];
             score += count;
         } else {
             score -= 100;
         }
         break;
-    case 70:
-        score += a34[level];
+    case 70:    /* Haste */
+        score += offense_score[odds];
         break;
-    case 67:
-        score += a40[level];
+    case 67:    /* Mind Storm */
+        score += curse_score[odds];
         break;
-    case 69:
+    case 69:    /* Magic Immunity */
         count = 0;
         for (i = 0; i < 5; i++) {
-            count += realms[i];
+            count += enemy_realm_strength[i];
         }
         score += count / 2;
-        if (flags > 0) {
+        if (enemy_realms > 0) {
             score += bonus * 3;
         }
         if (score > 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 73:
+    case 73:    /* Creature Binding: more with several enemy fantastic units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -369,14 +377,14 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count == 1) {
-            score += a1C[level];
+            score += damage_score[odds];
         } else {
-            score += a4C[level];
-            score += a1C[level];
+            score += summoning_score[odds];
+            score += damage_score[odds];
             score += 20;
         }
         break;
-    case 62:
+    case 62:    /* Invisibility: as Mass Invisibility */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -388,16 +396,16 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a28[level] + 5;
+            score += defense_score[odds] + 5;
             score += count;
         } else {
             score = -100;
         }
         break;
-    case 83:
-        score += a1C[level];
+    case 83:    /* Fire Bolt */
+        score += damage_score[odds];
         break;
-    case 94:
+    case 94:    /* Flame Blade: more against an enemy with Invulnerability */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -410,22 +418,22 @@ int far FUN_B9C1D(int player, int spell, int level)
         if (count > 0) {
             score += 25;
         }
-        score += a34[level];
+        score += offense_score[odds];
         break;
-    case 91:
-        score += a1C[level];
+    case 91:    /* Lightning Bolt */
+        score += damage_score[odds];
         break;
-    case 82:
+    case 82:    /* Disrupt: only against city walls */
         if (player == combat_attacker && combat_map->city_walls > 0) {
             score += 20;
         } else {
             score -= 100;
         }
         break;
-    case 88:
-        score += a28[level];
+    case 88:    /* Shatter */
+        score += defense_score[odds];
         break;
-    case 96:
+    case 96:    /* Fireball: more against an enemy of many figures */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -433,12 +441,12 @@ int far FUN_B9C1D(int player, int spell, int level)
                 count = battle_units[i].figures;
             }
         }
-        score += a1C[level];
+        score += damage_score[odds];
         if (count > 3) {
             score += (count - 3) * 5;
         }
         break;
-    case 87:
+    case 87:    /* Wall of Fire: as Wall of Stone */
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
@@ -448,22 +456,22 @@ int far FUN_B9C1D(int player, int spell, int level)
                     count++;
                 }
             }
-            score += a34[level] * (count + 1) / 2;
+            score += offense_score[odds] * (count + 1) / 2;
         } else {
             score = -100;
         }
         break;
-    case 90:
+    case 90:    /* Fire Elemental: not on water */
         if (combat_terrain == 6) {
             score -= 100;
         } else {
-            score += a4C[level];
+            score += summoning_score[odds];
         }
         break;
-    case 89:
-        score += a40[level];
+    case 89:    /* Warp Creature */
+        score += curse_score[odds];
         break;
-    case 86:
+    case 86:    /* Eldritch Weapon: as Flame Blade */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -476,16 +484,16 @@ int far FUN_B9C1D(int player, int spell, int level)
         if (count > 0) {
             score += 25;
         }
-        score += a34[level];
+        score += offense_score[odds];
         break;
-    case 81:
-        score += a40[level];
+    case 81:    /* Warp Wood */
+        score += curse_score[odds];
         break;
-    case 99:
-        score += a34[level];
+    case 99:    /* Immolation */
+        score += offense_score[odds];
         score += 10;
         break;
-    case 102:
+    case 102:   /* Metal Fires: by player's normal units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
@@ -494,30 +502,30 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a34[level];
+            score += offense_score[odds];
             score += count * 5;
         } else {
             score -= 100;
         }
         break;
-    case 105:
-        score += a1C[level];
+    case 105:   /* Magic Vortex */
+        score += damage_score[odds];
         break;
-    case 101:
-        score += a1C[level];
+    case 101:   /* Warp Lightning */
+        score += damage_score[odds];
         break;
-    case 112:
-        score += a1C[level];
+    case 112:   /* Disintegrate */
+        score += damage_score[odds];
         score += 25;
         break;
-    case 104:
-        score += a1C[level];
+    case 104:   /* Doom Bolt */
+        score += damage_score[odds];
         break;
-    case 109:
-        score += a1C[level];
+    case 109:   /* Flame Strike */
+        score += damage_score[odds];
         score += enemies * 2;
         break;
-    case 108:
+    case 108:   /* Warp Reality: by player's Chaos units less the enemy's */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].race == 0x12) {
@@ -529,13 +537,13 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a1C[level];
+            score += damage_score[odds];
             score += count * 5;
         } else {
             score -= 100;
         }
         break;
-    case 124:
+    case 124:   /* Holy Weapon: as Flame Blade */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -548,29 +556,29 @@ int far FUN_B9C1D(int player, int spell, int level)
         if (count > 0) {
             score += 25;
         }
-        score += a34[level];
+        score += offense_score[odds];
         break;
-    case 121:
-        score += (realms[4] + realms[2]) / 4;
-        if ((flags & 8) || (flags & 2)) {
+    case 121:   /* Bless: against Death and Chaos */
+        score += (enemy_realm_strength[4] + enemy_realm_strength[2]) / 4;
+        if ((enemy_realms & 8) || (enemy_realms & 2)) {
             score += bonus;
         }
         if (score != 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 122:
-        score += a1C[level];
+    case 122:   /* Star Fires */
+        score += damage_score[odds];
         break;
-    case 125:
-        score += Battle_Unit_Rating(ret) / 4;
+    case 125:   /* Healing: by the rating of the unit it heals */
+        score += Battle_Unit_Rating(target) / 4;
         break;
-    case 126:
-        score += a28[level];
+    case 126:   /* Holy Armor */
+        score += defense_score[odds];
         break;
-    case 128:
+    case 128:   /* True Light: by player's Life units and the enemy's Death units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0
@@ -585,37 +593,39 @@ int far FUN_B9C1D(int player, int spell, int level)
             score += count * 3;
         }
         break;
-    case 130:
-        score += a34[level];
+    case 130:   /* Heroism */
+        score += offense_score[odds];
         break;
-    case 131:
-        score += realms[1] / 2;
-        if (flags & 1) {
+    case 131:   /* True Sight: against Sorcery */
+        score += enemy_realm_strength[1] / 2;
+        if (enemy_realms & 1) {
             score += bonus * 2;
         }
         if (score != 0) {
-            score += a28[level];
+            score += defense_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 140:
+    case 140:   /* Prayer: by player's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player) {
                 count++;
             }
         }
-        score += a34[level];
+        score += offense_score[odds];
         score += count * 2;
         break;
-    case 143:
-        score += a28[level];
+    case 143:   /* Invulnerability */
+        score += defense_score[odds];
         score += 30;
         break;
-    case 149:
+    case 149:   /* Mass Healing: by player's hurt units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
+            /* BUG: "figures > max_figures" is never true ("<" was meant), so a unit that has lost whole figures
+               but whose front figure is unhurt does not count as hurt, and Mass Healing scores lower for it. */
             if (battle_units[i].status == 0 && battle_units[i].owner == player
                 && (battle_units[i].figures > battle_units[i].max_figures || battle_units[i].front_figure_damage > 0)) {
                 count++;
@@ -627,7 +637,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -1000;
         }
         break;
-    case 137:
+    case 137:   /* Raise Dead: with a fallen normal unit of player's to raise */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && battle_units[i].owner == player
@@ -637,15 +647,15 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a4C[level];
+            score += summoning_score[odds];
         } else {
             score -= 100;
         }
         break;
-    case 134:
-        score += a1C[level];
+    case 134:   /* Dispel Evil */
+        score += damage_score[odds];
         break;
-    case 150:
+    case 150:   /* Holy Word: by the figures of enemy fantastic units likely to fail to resist */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -655,44 +665,44 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a1C[level];
+            score += damage_score[odds];
             score += count * 3;
         } else {
             score -= 100;
         }
         break;
-    case 141:
+    case 141:   /* Lionheart */
         break;
-    case 151:
+    case 151:   /* High Prayer: by player's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player) {
                 count++;
             }
         }
-        score += a34[level];
+        score += offense_score[odds];
         score += count << 2;
         break;
-    case 144:
-        score += realms[4] + realms[2];
-        if ((flags & 8) || (flags & 2)) {
+    case 144:   /* Righteousness: against Death and Chaos */
+        score += enemy_realm_strength[4] + enemy_realm_strength[2];
+        if ((enemy_realms & 8) || (enemy_realms & 2)) {
             score += bonus * 2;
         }
         if (score > 0) {
-            score += a28[level];
+            score += defense_score[odds];
         }
         break;
-    case 162:
-        score += a40[level];
+    case 162:   /* Weakness */
+        score += curse_score[odds];
         break;
-    case 164:
-        score += a28[level];
+    case 164:   /* Cloak of Fear */
+        score += defense_score[odds];
         break;
-    case 165:
-        score += a40[level];
-        score += a1C[level];
+    case 165:   /* Black Sleep */
+        score += curse_score[odds];
+        score += damage_score[odds];
         break;
-    case 169:
+    case 169:   /* Darkness: by player's Death units and the enemy's Life units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0
@@ -707,25 +717,25 @@ int far FUN_B9C1D(int player, int spell, int level)
             score += count * 3;
         }
         break;
-    case 174:
+    case 174:   /* Black Prayer: by the enemy's units */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player) {
                 count++;
             }
         }
-        score += a28[level];
+        score += defense_score[odds];
         score += count << 2;
         break;
-    case 179:
-        score += a34[level];
+    case 179:   /* Berserk */
+        score += offense_score[odds];
         score += 10;
         break;
-    case 167:
-        score += a1C[level];
+    case 167:   /* Life Drain */
+        score += damage_score[odds];
         score += 10;
         break;
-    case 170:
+    case 170:   /* Mana Leak: against enemy casters and magical ranged attacks, less each turn */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -739,11 +749,11 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -100;
         }
         break;
-    case 172:
-        score += a1C[level];
-        score += a4C[level];
+    case 172:   /* Possession */
+        score += damage_score[odds];
+        score += summoning_score[odds];
         break;
-    case 168:
+    case 168:   /* Terror: by the enemies likely to fail to resist, without Death Immunity */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -753,13 +763,13 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a40[level];
+            score += curse_score[odds];
             score += count * 3;
         } else {
             score -= 100;
         }
         break;
-    case 178:
+    case 178:   /* Wall of Darkness: by the enemy's ranged attacks */
         count = 0;
         if (player == combat_defender) {
             for (i = 0; i < num_battle_units; i++) {
@@ -768,15 +778,15 @@ int far FUN_B9C1D(int player, int spell, int level)
                     count += battle_units[i].range;
                 }
             }
-            score += a28[level] + count * 2;
+            score += defense_score[odds] + count * 2;
         } else {
             score = -100;
         }
         break;
-    case 181:
-        score += a28[level];
+    case 181:   /* Wraith Form */
+        score += defense_score[odds];
         break;
-    case 182:
+    case 182:   /* Wrack: as Terror, by figures */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -786,16 +796,16 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a1C[level];
+            score += damage_score[odds];
             score += count * 5;
         } else {
             score -= 100;
         }
         break;
-    case 192:
-        score += a1C[level];
+    case 192:   /* Word of Death */
+        score += damage_score[odds];
         break;
-    case 194:
+    case 194:   /* Death Spell: as Wrack */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner != player
@@ -805,13 +815,13 @@ int far FUN_B9C1D(int player, int spell, int level)
             }
         }
         if (count > 0) {
-            score += a1C[level];
+            score += damage_score[odds];
             score += count * 3;
         } else {
             score -= 100;
         }
         break;
-    case 195:
+    case 195:   /* Animate Dead: the fallen units it could raise */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status > 0 && battle_units[i].status != 6
@@ -821,8 +831,10 @@ int far FUN_B9C1D(int player, int spell, int level)
                 count++;
             }
         }
+        /* BUG: count is never added to the score, which stays 0 whatever the odds or the fallen, so the
+           computer weighs Animate Dead by its roll alone and seldom casts it. */
         break;
-    case 202:
+    case 202:   /* Dispel Magic: as Dispel Magic True */
         count = 0;
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 0 && battle_units[i].owner == player
@@ -841,12 +853,14 @@ int far FUN_B9C1D(int player, int spell, int level)
             score -= 100;
         }
         break;
-    case 52:
-    case 204:
+    case 52:    /* Disenchant True */
+    case 204:   /* Disenchant Area: by player's cursed units, the enemy's enchanted ones (not just Holy Arms'
+                   Holy Weapon) and the enemy's combat-wide enchantments cast in this combat */
         count = 0;
         score = 0;
         tmp = 0;
         for (i = 0; i < num_battle_units; i++) {
+            /* units of any wizard but 0 without Invisibility; 150 more when there is none */
             if (!(battle_units[i].combat_enchantments & 0x8000L) && !(battle_units[i].item_enchantments & 0x8000L)
                 && !(battle_units[i].abilities & 0x40)
                 && !(unit_list[battle_units[i].unit_idx].enchantments & 0x8000L)
@@ -887,7 +901,9 @@ int far FUN_B9C1D(int player, int spell, int level)
             score = -100;
         }
         break;
-    case 205:
+    case 205:   /* Recall Hero: as Word of Recall, for a hero */
+        /* BUG: no "else" follows, as in Word of Recall, so a banished computer wizard with a hero to recall
+           scores Recall Hero -100 + 100 = 0 plus the rest, not -100, and may still cast it. */
         if (wizard_records[player].casting_spell == 0xD6) {
             score = -100;
         }
@@ -898,7 +914,7 @@ int far FUN_B9C1D(int player, int spell, int level)
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner == player
                     && unit_list[battle_units[i].unit_idx].hero_idx > -1
-                    && (level < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
+                    && (odds < 2 || battle_units[i].front_figure_damage + 3 >= battle_units[i].hit_points)) {
                     count++;
                 }
             }

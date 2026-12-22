@@ -1675,7 +1675,7 @@
   "Draw_Raise_Undead_Frame": {"WIZARDS.EXE": "0xB97C9"},
   "FUN_B990D": {"WIZARDS.EXE": "0xB990D"},
   "AI_Choose_Combat_Spell": {"WIZARDS.EXE": "0xB9B60"},
-  "FUN_B9C1D": {"WIZARDS.EXE": "0xB9C1D"},
+  "AI_Score_Combat_Spell": {"WIZARDS.EXE": "0xB9C1D"},
   "Battle_Unit_Rating": {"WIZARDS.EXE": "0xBB9DF"},
   "Calculate_Realm_Threats": {"WIZARDS.EXE": "0xBBB4E"},
   "Calculate_Realm_Strength": {"WIZARDS.EXE": "0xBBCCC"},
