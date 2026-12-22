@@ -7,14 +7,10 @@
    computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
-   FUN_7518B unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
+   Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
-   FUN_7518B(a, b, c, player): 0 if the units List_First_9_Units_At lists at (a, b, c) are not player's or are 9, or a tower_sites entry is at (a, b);
-   else moves player's battle units (f_34 2) there with Move_Unit_If_Room (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
    (under 9); else 0.
-   FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
-   distance, Attacker_Can_Reach_Target, City_Walls_Allow_Melee and Get_Ranged_Attack_Cursor against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
    Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile
    or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3.
    FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0],
@@ -33,7 +29,6 @@
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
-   FUN_76505(): zeroes auto_combat, calls Activate_Next_Battle_Unit(human_player), then Fill_Combat_Grid().
    List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in
    attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts. */
 #include "MOM.H"
@@ -302,7 +297,7 @@ int far FUN_74727(int player_idx)
                 if (x == combat_x && y == combat_y)
                     continue;
                 if (Find_Lair_At(x, y, combat_plane) == -1 && Find_Owned_City_At(x, y, combat_plane, other) == -1)
-                    FUN_7518B(x, y, combat_plane, other);
+                    Move_Fleeing_Units_To_Square(x, y, combat_plane, other);
             }
         }
     }
@@ -328,71 +323,77 @@ int far Find_Owned_City_At(int x, int y, int plane, int owner)
     }
     return found;
 }
-int far FUN_7518B(int a, int b, int c, int player_idx)
+/* Moves player_idx's fleeing battle units (status 2) out of combat onto square (x, y) of plane, as
+   many as the group there has room for, setting their status to 0. On water without Wind Walking
+   only those that can cross water go, and the rest as far as their ships carry them. 0, moving
+   none, if another player's units or a full group stand there, it is a tower, or it is land and a
+   ship is among them; else 1. */
+int far Move_Fleeing_Units_To_Square(int x, int y, int plane, int player_idx)
 {
-    int count, placed, found, total, extra;
+    int num_units, move_all, found, capacity, num_carried;
     int units[9];
     int i, unit;
 
-    List_First_9_Units_At(a, b, c, &count, units);
-    if (count > 0) {
+    List_First_9_Units_At(x, y, plane, &num_units, units);
+    if (num_units > 0) {
         if (unit_list[units[0]].owner != player_idx)
             return 0;
-        if (count >= 9)
+        if (num_units >= 9)
             return 0;
     }
     found = 0;
     for (i = 0; i < 6 && found == 0; i++) {
-        if (tower_sites[i].x == a && tower_sites[i].y == b)
+        if (tower_sites[i].x == x && tower_sites[i].y == y)
             return 0;
     }
-    placed = 0;
-    if (Square_Is_Sailable(a, b, c) == 1) {
+    move_all = 0;
+    if (Square_Is_Sailable(x, y, plane) == 1) {
+        /* a unit with Wind Walking, fleeing or already there, carries them all */
         found = 0;
         for (i = 0; i < num_battle_units && found == 0; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
                 if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
-                    placed = 1;
+                    move_all = 1;
                     found = 1;
                 }
             }
         }
         if (found == 0) {
             found = 0;
-            for (i = 0; i < count && found == 0; i++) {
+            for (i = 0; i < num_units && found == 0; i++) {
                 unit = units[i];
                 if (unit != -1 && Unit_Has_Wind_Walking(unit) == 1) {
-                    placed = 1;
+                    move_all = 1;
                     found = 1;
                 }
             }
         }
-        if (placed == 0) {
-            total = 0;
+        if (move_all == 0) {
+            capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-                        total = total + unit_types[unit_list[unit].unit_type].transport_capacity;
+                        capacity = capacity + unit_types[unit_list[unit].unit_type].transport_capacity;
                 }
             }
             found = 0;
-            extra = 0;
+            num_carried = 0;
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                     unit = battle_units[i].unit_idx;
                     if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
                         || Items_Give_Water_Walking(unit) == 1) {
-                        if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
-                            count++;
+                        if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
+                            num_units++;
                             battle_units[i].status = 0;
                         }
                     } else {
-                        extra++;
-                        if (extra <= total) {
-                            if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
-                                count++;
+                        num_carried++;
+                        if (num_carried <= capacity) {
+                            if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
+                                num_units++;
                                 battle_units[i].status = 0;
                             }
                         }
@@ -408,14 +409,14 @@ int far FUN_7518B(int a, int b, int c, int player_idx)
                     return 0;
             }
         }
-        placed = 1;
+        move_all = 1;
     }
-    if (placed == 1) {
+    if (move_all == 1) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
                 unit = battle_units[i].unit_idx;
-                if (Move_Unit_If_Room(a, b, c, unit, count) == 1) {
-                    count++;
+                if (Move_Unit_If_Room(x, y, plane, unit, num_units) == 1) {
+                    num_units++;
                     battle_units[i].status = 0;
                 }
             }
@@ -438,10 +439,13 @@ int far Move_Unit_If_Room(int x, int y, int plane, int unit_idx, int num_units)
     unit_list[unit_idx].plane = plane;
     return 1;
 }
-void far FUN_755BB(void)
+/* While the player moves a battle unit: shows the active unit's square and the square under the
+   pointer, and sets the cursor over the whole screen for what a click there would do: 7 move,
+   5 melee attack, 4 ranged attack (also on a city wall), 3 nothing, 1 over the panel or own units. */
+void far Set_Combat_Move_Cursor(void)
 {
-    int target, tx;
-    int dist_x, dist_y, mx, my, ty, tier;
+    int target, x;
+    int dist_x, dist_y, pointer_x, pointer_y, y, ranged_kind;
 
     mouse_battle_unit = -1;
     active_tile_shown = 0;
@@ -451,56 +455,54 @@ void far FUN_755BB(void)
         active_tile_y = battle_units[active_battle_unit].y;
         if (units_immobilized == 1 && auto_combat == 0) {
             if (battle_units[active_battle_unit].owner != human_side) {
-            } else
+            } else  /* the empty branch gives the original's jumps; == does not */
                 active_tile_shown = 0;
         }
     }
     combat_mouse_region->cursor = 1;
-    mx = Get_Pointer_X() + 4;
-    my = Get_Pointer_Y() + 4;
+    pointer_x = Get_Pointer_X() + 4;
+    pointer_y = Get_Pointer_Y() + 4;
     mouse_tile_shown = 0;
-    if (my < 0xA8) {
-        tx = Screen_To_Combat_Square_X(mx, my);
-        ty = Screen_To_Combat_Square_Y(mx, my);
-        switch (combat_grid[ty][tx]) {
-        case -2:
+    if (pointer_y < 0xA8) {  /* above the combat panel */
+        x = Screen_To_Combat_Square_X(pointer_x, pointer_y);
+        y = Screen_To_Combat_Square_Y(pointer_x, pointer_y);
+        switch (combat_grid[y][x]) {
+        case -2:  /* out of reach */
             combat_mouse_region->cursor = 3;
             break;
-        case -1:
+        case -1:  /* in reach */
             mouse_tile_shown = 1;
-            mouse_tile_x = tx;
-            mouse_tile_y = ty;
+            mouse_tile_x = x;
+            mouse_tile_y = y;
             combat_mouse_region->cursor = 7;
             break;
-        case 99:
+        case 99:  /* a standing city wall */
             mouse_tile_shown = 1;
-            mouse_tile_x = tx;
-            mouse_tile_y = ty;
+            mouse_tile_x = x;
+            mouse_tile_y = y;
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-            target = combat_grid[ty][tx];
-            dist_x = abs(tx - battle_units[active_battle_unit].x);
-            dist_y = abs(ty - battle_units[active_battle_unit].y);
+            target = combat_grid[y][x];  /* not used here; the original's bytes have it */
+            dist_x = abs(x - battle_units[active_battle_unit].x);
+            dist_y = abs(y - battle_units[active_battle_unit].y);
             combat_mouse_region->cursor = 3;
             if (battle_units[active_battle_unit].moves > 0) {
                 if (dist_x <= 1 && dist_y <= 1)
                     combat_mouse_region->cursor = 5;
                 else {
-                    tier = battle_units[active_battle_unit].ranged_attack_type / 10;
-                    if (tier == 1 || tier == 2 || tier == 3)
+                    ranged_kind = battle_units[active_battle_unit].ranged_attack_type / 10;
+                    if (ranged_kind == 1 || ranged_kind == 2 || ranged_kind == 3)
                         combat_mouse_region->cursor = 4;
                 }
             }
             break;
-        default:
+        default:  /* a battle unit */
             mouse_tile_shown = 1;
-            mouse_tile_x = tx;
-            mouse_tile_y = ty;
+            mouse_tile_x = x;
+            mouse_tile_y = y;
             tile_cursor_frame = (tile_cursor_frame + 1) % 3;
-            target = combat_grid[ty][tx];
+            target = combat_grid[y][x];
             mouse_battle_unit = target;
-            if (units_immobilized == 1 && auto_combat == 0) {
-            } else if (battle_units[target].owner == human_player) {
-            } else {
+            if ((units_immobilized != 1 || auto_combat != 0) && battle_units[target].owner != human_player) {
                 dist_x = abs(battle_units[target].x - battle_units[active_battle_unit].x);
                 dist_y = abs(battle_units[target].y - battle_units[active_battle_unit].y);
                 combat_mouse_region->cursor = 3;
@@ -778,7 +780,9 @@ int far FUN_764C5(int arg)
     Undo_Space_To_Mark(world_data_space);
     return result;
 }
-void far FUN_76505(void)
+/* Gives combat back to the player when they stop Auto: turns auto_combat off, makes their next
+   battle unit that can move the active one and fills combat_grid for it. */
+void far End_Auto_Combat(void)
 {
     auto_combat = 0;
     Activate_Next_Battle_Unit(human_player);

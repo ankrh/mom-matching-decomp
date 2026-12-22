@@ -197,7 +197,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 computer_side_moved = 0;
                 g_C79C = 1;
                 FUN_74699();
-                FUN_76505();
+                End_Auto_Combat();
                 g_C79C = 1;
                 units_immobilized = 0;
             } else {
@@ -506,7 +506,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             }
             if (done == 0 && redraw == 0) {
                 FUN_767A0();
-                FUN_755BB();
+                Set_Combat_Move_Cursor();
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(1);
             }
