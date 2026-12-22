@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1908 of 2221 routines are named, 2163 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1910 of 2221 routines are named, 2164 described.
 
 ## Files
 
@@ -39,7 +39,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S16F90.ASM`](#s16f90asm): 19 routines, 19 named
 - [`S17A00.ASM`](#s17a00asm): 6 routines, 6 named
 - [`S18190.ASM`](#s18190asm): 47 routines, 47 named
-- [`S19060.C`](#s19060c): 85 routines, 83 named
+- [`S19060.C`](#s19060c): 85 routines, 85 named
 - [`S22610.ASM`](#s22610asm): 73 routines, 70 named
 - [`S23F10.C`](#s23f10c): 12 routines, 12 named
 - [`S37F90.C`](#s37f90c): 2 routines, 2 named
@@ -170,7 +170,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`I060B0.C`](#i060b0c): 34 routines, 27 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 16 named
-- [`I1DB90.C`](#i1db90c): 85 routines, 83 named
+- [`I1DB90.C`](#i1db90c): 85 routines, 85 named
 
 ## S068C0.C
 
@@ -1699,12 +1699,12 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Debug_Quit_With_Memory_Report(void)`  
   WIZARDS.EXE 0x10E66, MAGIC.EXE 0x10342, ITEMMAKE.EXE 0x15C2C  
   Calls [`Quit_With_Memory_Report`](#quit_with_memory_report).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="save_screen_dump"></a>**`Save_Screen_Dump`**: debug key: saves the shown screen and its palette as a one-frame FLI animation in the first free SCRDMP00.FLI, SCRDMP01.FLI, ...  
   `int far Save_Screen_Dump(void)`  
   WIZARDS.EXE 0x10E7B, MAGIC.EXE 0x10357, ITEMMAKE.EXE 0x15C41  
   Calls [`Find_File`](#find_file), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Read_Palette_Quarter`](#read_palette_quarter), [`Read_Screen_Row`](#read_screen_row), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="read_palette_quarter"></a>**`Read_Palette_Quarter`**: reads palette colours quarter * 64 to quarter * 64 + 63 (quarter 0-3) from the VGA DAC through the BIOS into buffer, a DS offset, as 192 bytes of red, green, blue (0-63 each).  
   `void far Read_Palette_Quarter(int quarter, int buffer)`  
   WIZARDS.EXE 0x1127E, MAGIC.EXE 0x1075A, ITEMMAKE.EXE 0x16044  
@@ -1720,7 +1720,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="is_debug_disabled"></a>**`Is_Debug_Disabled`**: returns 1 while debug mode is off (Disable_Debug), else 0.  
   `int far Is_Debug_Disabled(void)`  
   WIZARDS.EXE 0x1130D, MAGIC.EXE 0x107E9, ITEMMAKE.EXE 0x160D3  
-  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocation_Error`](#allocation_error), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Long_Number`](#draw_debug_long_number), [`Draw_Debug_Number`](#draw_debug_number), [`Draw_Debug_String`](#draw_debug_string), [`Draw_Debug_Unsigned_Number`](#draw_debug_unsigned_number), [`FUN_1906C`](#fun_1906c), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_42F20`](#fun_42f20).
+  Called by [`AI_Quit_Spell_Not_Found`](#ai_quit_spell_not_found), [`Allocation_Error`](#allocation_error), [`Draw_Debug_Far_String`](#draw_debug_far_string), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_Long_Number`](#draw_debug_long_number), [`Draw_Debug_Number`](#draw_debug_number), [`Draw_Debug_String`](#draw_debug_string), [`Draw_Debug_Unsigned_Number`](#draw_debug_unsigned_number), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_42F20`](#fun_42f20), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="copy_screen_rectangle_to_bitmap"></a>**`Copy_Screen_Rectangle_To_Bitmap`**: copies the rectangle (left, top)-(right, bottom) of the back page into a new bitmap at segment bitmap, its pixels in the paragraph after the bitmap's header.  
   `void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int bottom, unsigned bitmap)`  
   WIZARDS.EXE 0x11317, MAGIC.EXE 0x107F3, ITEMMAKE.EXE 0x160DD  
@@ -2341,7 +2341,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`Get_Hovered_Control`](#get_hovered_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Mouse_Input`](#get_mouse_input), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
 - <a id="get_cursor_shape"></a>**`Get_Cursor_Shape`**: Returns the cursor shape (cursor_shape) in AX, 0 for none.  
   `int far Get_Cursor_Shape(void)`  
   WIZARDS.EXE 0x1829A, MAGIC.EXE 0x167DC, ITEMMAKE.EXE 0x1CDC2  
@@ -2349,11 +2349,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_cursor_hotspot"></a>**`Get_Cursor_Hotspot`**: Returns the cursor's hotspot (region_hotspot, its region's hotspot) in AX.  
   `int far Get_Cursor_Hotspot(void)`  
   WIZARDS.EXE 0x182A5, MAGIC.EXE 0x167E7, ITEMMAKE.EXE 0x1CDCD  
-  Called by [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Read_Control_Key`](#read_control_key).
+  Called by [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Read_Control_Key`](#read_control_key).
 - <a id="mouse_buttons"></a>**`Mouse_Buttons`**: Reads the mouse buttons from the driver.  
   `int far Mouse_Buttons(void)`  
   WIZARDS.EXE 0x182B0, MAGIC.EXE 0x167F2, ITEMMAKE.EXE 0x1CDD8  
-  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`FUN_1906C`](#fun_1906c), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Get_Mouse_Input`](#get_mouse_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="wait_mouse_buttons_up"></a>**`Wait_Mouse_Buttons_Up`**: Waits until neither mouse button is down.  
   `int far Wait_Mouse_Buttons_Up(void)`  
   WIZARDS.EXE 0x182D6, MAGIC.EXE 0x16818, ITEMMAKE.EXE 0x1CDFE  
@@ -2376,12 +2376,12 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Mouse_Moves_Only(void)`  
   WIZARDS.EXE 0x183E2, MAGIC.EXE 0x16924, ITEMMAKE.EXE 0x1CF0A  
   Calls [`Mouse_Event_Handler`](#mouse_event_handler).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="mouse_moves_and_clicks"></a>**`Mouse_Moves_And_Clicks`**: As Mouse_Moves_Only, but the handler Mouse_Event_Handler also runs on presses of the left, right and middle buttons, so that it records clicks.  
   `void far Mouse_Moves_And_Clicks(void)`  
   WIZARDS.EXE 0x18417, MAGIC.EXE 0x16959, ITEMMAKE.EXE 0x1CF3F  
   Calls [`Mouse_Event_Handler`](#mouse_event_handler).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="mouse_event_handler"></a>**`Mouse_Event_Handler`**: The mouse event handler, which the driver far calls (MOUSE_SET_HANDLER, MOUSE_SWAP_HANDLER) with AX = the events (MOUSE_EV_*), BX = the buttons down, CX = x in half pixels (0-638) and DX = y.  
   `void far Mouse_Event_Handler(void)`  
   WIZARDS.EXE 0x1844C, MAGIC.EXE 0x1698E, ITEMMAKE.EXE 0x1CF74  
@@ -2390,11 +2390,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="hold_cursor_drawing"></a>**`Hold_Cursor_Drawing`**: Holds the mouse handler's cursor drawing off: keeps cursor_drawing_on in kept_cursor_drawing_on and clears it, until Resume_Cursor_Drawing.  
   `void far Hold_Cursor_Drawing(void)`  
   WIZARDS.EXE 0x1852C, MAGIC.EXE 0x16A6E, ITEMMAKE.EXE 0x1D054  
-  Called by [`Begin_Screen_Transition`](#begin_screen_transition), [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 4 more.
+  Called by [`Begin_Screen_Transition`](#begin_screen_transition), [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 4 more.
 - <a id="resume_cursor_drawing"></a>**`Resume_Cursor_Drawing`**: Gives the mouse handler's cursor drawing back the state Hold_Cursor_Drawing kept (kept_cursor_drawing_on to cursor_drawing_on).  
   `void far Resume_Cursor_Drawing(void)`  
   WIZARDS.EXE 0x18544, MAGIC.EXE 0x16A86, ITEMMAKE.EXE 0x1D06C  
-  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`End_Screen_Transition`](#end_screen_transition), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 4 more.
+  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Edit_Text_Entry`](#edit_text_entry), [`End_Screen_Transition`](#end_screen_transition), [`Find_File`](#find_file), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry) and 4 more.
 - <a id="mouse_present"></a>**`Mouse_Present`**: Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).  
   `int far Mouse_Present(void)`  
   WIZARDS.EXE 0x18556, MAGIC.EXE 0x16A98, ITEMMAKE.EXE 0x1D07E
@@ -2402,7 +2402,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Key_Waiting(void)`  
   WIZARDS.EXE 0x1856B, MAGIC.EXE 0x16AAD, ITEMMAKE.EXE 0x1D093  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Wait_For_Input`](#wait_for_input), [`Wait_For_Key`](#wait_for_key).
+  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Wait_For_Input`](#wait_for_input), [`Wait_For_Key`](#wait_for_key).
 - <a id="read_game_key"></a>**`Read_Game_Key`**: Waits for a keystroke (BIOS, enhanced keyboard) and returns in AX the game's code for it: 1Bh Esc; 1, 2, 3, 4 Left, Right, Up, Down (grey or keypad); 5, 6, 7, 8, 9, 0Ah grey PgUp, PgDn, Home, End, Ins, Del; 0Bh Backspace; 0Ch Enter (either); 0Dh Tab; 0Eh-17h F1-F10; 91h, 92h F11, F12; 19h, 1Ah, 1Ch, 1Dh, 1Eh keypad 9, 7, 1, 3, 5; 2Bh, 2Dh keypad + and -; 80h-83h Ctrl+Right, Left, Up, Down; 84h-87h  
   `int far Read_Game_Key(void)`  
   WIZARDS.EXE 0x1858B, MAGIC.EXE 0x16ACD, ITEMMAKE.EXE 0x1D0B3  
@@ -2410,16 +2410,16 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_M05FEA`](#fun_m05fea), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_M05FEA`](#fun_m05fea), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
   Calls [`Set_Mouse_Driver_Position`](#set_mouse_driver_position).  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Highlight_Control`](#highlight_control), [`Init_Input`](#init_input), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Init_Input`](#init_input), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
 - <a id="set_mouse_driver_position"></a>**`Set_Mouse_Driver_Position`**: Moves the mouse driver's pointer to a point of the screen.  
   `void far Set_Mouse_Driver_Position(int x, int y)`  
   WIZARDS.EXE 0x1882B, MAGIC.EXE 0x16D6D, ITEMMAKE.EXE 0x1D353  
@@ -2427,27 +2427,27 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_last_click_x"></a>**`Get_Last_Click_X`**: Game logic: returns the last click's x (last_click_x) in AX.  
   `int far Get_Last_Click_X(void)`  
   WIZARDS.EXE 0x18841, MAGIC.EXE 0x16D83, ITEMMAKE.EXE 0x1D369  
-  Called by [`FUN_1906C`](#fun_1906c).
+  Called by [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="get_last_click_y"></a>**`Get_Last_Click_Y`**: Game logic: returns the last click's y (last_click_y) in AX.  
   `int far Get_Last_Click_Y(void)`  
   WIZARDS.EXE 0x1884C, MAGIC.EXE 0x16D8E, ITEMMAKE.EXE 0x1D374  
-  Called by [`FUN_1906C`](#fun_1906c).
+  Called by [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="get_last_click_buttons"></a>**`Get_Last_Click_Buttons`**: Game logic: returns the last click's buttons (last_click_buttons: 1 left, 2 right, 3 both) in AX.  
   `int far Get_Last_Click_Buttons(void)`  
   WIZARDS.EXE 0x18857, MAGIC.EXE 0x16D99, ITEMMAKE.EXE 0x1D37F  
-  Called by [`FUN_1906C`](#fun_1906c).
+  Called by [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="take_click"></a>**`Take_Click`**: Game logic: takes the waiting click: returns click_waiting in AX (nonzero if a click waited) and clears it.  
   `int far Take_Click(void)`  
   WIZARDS.EXE 0x18862, MAGIC.EXE 0x16DA4, ITEMMAKE.EXE 0x1D38A  
-  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`FUN_1906C`](#fun_1906c), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Input_Delay`](#set_input_delay), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Edit_Text`](#edit_text), [`Edit_Text_Entry`](#edit_text_entry), [`Flush_Input`](#flush_input), [`Get_Mouse_Input`](#get_mouse_input), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Input_Delay`](#set_input_delay), [`Wait_For_Input`](#wait_for_input).
 - <a id="take_click_point"></a>**`Take_Click_Point`**: Game logic: returns click_point_waiting in AX (nonzero if a click or a point set by Set_Click_Point waited) and clears it.  
   `int far Take_Click_Point(void)`  
   WIZARDS.EXE 0x18873, MAGIC.EXE 0x16DB5, ITEMMAKE.EXE 0x1D39B  
-  Called by [`Edit_Text`](#edit_text), [`Flush_Input`](#flush_input), [`FUN_1906C`](#fun_1906c), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Input_Delay`](#set_input_delay), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Edit_Text`](#edit_text), [`Flush_Input`](#flush_input), [`Get_Mouse_Input`](#get_mouse_input), [`Pause_Until_Ticks_Or_Input`](#pause_until_ticks_or_input), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list), [`Set_Input_Delay`](#set_input_delay), [`Wait_For_Input`](#wait_for_input).
 - <a id="set_click_point"></a>**`Set_Click_Point`**: Game logic: stores (x [bp+6], y [bp+8]) as the last click's point (last_click_x, last_click_y) and flags it waiting (click_point_waiting), without a click (click_waiting).  
   `void far Set_Click_Point(int x, int y)`  
   WIZARDS.EXE 0x18884, MAGIC.EXE 0x16DC6, ITEMMAKE.EXE 0x1D3AC  
-  Called by [`FUN_1906C`](#fun_1906c).
+  Called by [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="set_click"></a>**`Set_Click`**: Game logic: stores a click at (x [bp+6], y [bp+8]) with buttons [bp+0Ah] (last_click_x, last_click_y, last_click_buttons) and flags it waiting (click_waiting, click_point_waiting).  
   `void far Set_Click(int x, int y, int buttons)`  
   WIZARDS.EXE 0x188A2, MAGIC.EXE 0x16DE4, ITEMMAKE.EXE 0x1D3CA  
@@ -2459,7 +2459,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_under_cursor"></a>**`Save_Under_Cursor`**: Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a header of the top-left byte's offset, the words per row and the rows (layout at cursor_background).  
   `void far Save_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x18906, MAGIC.EXE 0x16E48, ITEMMAKE.EXE 0x1D42E  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`FUN_M05FEA`](#fun_m05fea), [`Get_Keyboard_Input`](#get_keyboard_input), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction) and 6 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_M05FEA`](#fun_m05fea), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Interlaced_Slide_To_Back_Page`](#interlaced_slide_to_back_page), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction) and 6 more.
 - <a id="save_back_page_under_cursor"></a>**`Save_Back_Page_Under_Cursor`**: As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.  
   `void far Save_Back_Page_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x189D9, MAGIC.EXE 0x16F1B, ITEMMAKE.EXE 0x1D501  
@@ -2475,7 +2475,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="restore_under_cursor"></a>**`Restore_Under_Cursor`**: Takes no arguments, returns nothing.  
   `void far Restore_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B89, MAGIC.EXE 0x170CB, ITEMMAKE.EXE 0x1D6B1  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Edit_Text_Entry`](#edit_text_entry), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
 - <a id="restore_back_page_under_cursor"></a>**`Restore_Back_Page_Under_Cursor`**: As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page): the page that was shown when it was saved, after a page flip.  
   `void far Restore_Back_Page_Under_Cursor(void)`  
   WIZARDS.EXE 0x18C19, MAGIC.EXE 0x1715B, ITEMMAKE.EXE 0x1D741  
@@ -2487,7 +2487,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Cursor_Shown_Page(int x, int y)`  
   WIZARDS.EXE 0x18D32, MAGIC.EXE 0x17274, ITEMMAKE.EXE 0x1D85A  
   Calls [`Draw_Cursor_Shape_Shown_Page`](#draw_cursor_shape_shown_page).  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key), [`Wait_For_Input`](#wait_for_input).
 - <a id="draw_cursor_back_page"></a>**`Draw_Cursor_Back_Page`**: Draws the cursor shape (cursor_shape), if there is one, on the back page at (x, y) (Draw_Cursor_Shape_Back_Page).  
   `void far Draw_Cursor_Back_Page(int x, int y)`  
   WIZARDS.EXE 0x18D58, MAGIC.EXE 0x1729A, ITEMMAKE.EXE 0x1D880  
@@ -2532,10 +2532,10 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 
 ## S19060.C
 
-- <a id="fun_1906c"></a>**`FUN_1906C`**: (no description yet)  
-  `int far FUN_1906C(void)`  
+- <a id="get_mouse_input"></a>**`Get_Mouse_Input`**: With a mouse, Get_Input's input: handles one key, click or press on the screen's controls.  
+  `int far Get_Mouse_Input(void)`  
   WIZARDS.EXE 0x1906C, MAGIC.EXE 0x175AE, ITEMMAKE.EXE 0x1DB94; also in `I1DB90.C`  
-  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1A15E`](#fun_1a15e), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control) and 21 more.  
+  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control), [`Hold_Cursor_Drawing`](#hold_cursor_drawing) and 21 more.  
   Called by [`Get_Input`](#get_input).
 - <a id="start_recording"></a>**`Start_Recording`**: Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Init_Recorder set one up.  
   `void far Start_Recording(void)`  
@@ -2561,20 +2561,20 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Save_Recording(char *file_name)`  
   WIZARDS.EXE 0x1A0BD, MAGIC.EXE 0x185FF, ITEMMAKE.EXE 0x1EB14; also in `I1DB90.C`  
   Calls [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`DOS_Write_File`](#dos_write_file).
-- <a id="disable_cancel"></a>**`Disable_Cancel`**: Esc and a right-click no longer cancel the controls (FUN_1906C does not return -1 for them).  
+- <a id="disable_cancel"></a>**`Disable_Cancel`**: Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them).  
   `void far Disable_Cancel(void)`  
   WIZARDS.EXE 0x1A104, MAGIC.EXE 0x18646, ITEMMAKE.EXE 0x1EB5B; also in `I1DB90.C`  
   Called by [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M32FED`](#fun_m32fed), [`main`](#main).
 - <a id="enable_cancel"></a>**`Enable_Cancel`**: Esc and a right-click cancel the controls again.  
   `void far Enable_Cancel(void)`  
   WIZARDS.EXE 0x1A10F, MAGIC.EXE 0x18651, ITEMMAKE.EXE 0x1EB66; also in `I1DB90.C`
-- <a id="enable_return_on_press"></a>**`Enable_Return_On_Press`**: FUN_1906C returns a control as soon as it is pressed, without waiting for its release.  
+- <a id="enable_return_on_press"></a>**`Enable_Return_On_Press`**: Get_Mouse_Input returns a control as soon as it is pressed, without waiting for its release.  
   `void far Enable_Return_On_Press(void)`  
   WIZARDS.EXE 0x1A11A, MAGIC.EXE 0x1865C, ITEMMAKE.EXE 0x1EB71; also in `I1DB90.C`
-- <a id="disable_return_on_press"></a>**`Disable_Return_On_Press`**: FUN_1906C waits again for a pressed control's release.  
+- <a id="disable_return_on_press"></a>**`Disable_Return_On_Press`**: Get_Mouse_Input waits again for a pressed control's release.  
   `void far Disable_Return_On_Press(void)`  
   WIZARDS.EXE 0x1A125, MAGIC.EXE 0x18667, ITEMMAKE.EXE 0x1EB7C; also in `I1DB90.C`
-- <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (FUN_1A15E).  
+- <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
   Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`FUN_799B0`](#fun_799b0), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M066EE`](#fun_m066ee), [`FUN_M32550`](#fun_m32550) and 34 more.
@@ -2582,12 +2582,12 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
   Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437) and 35 more.
-- <a id="fun_1a15e"></a>**`FUN_1A15E`**: Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the point (Get_Pointer_X, Get_Pointer_Y), calls Show_Help with its id and returns 0; else returns 1.  
-  `int far FUN_1A15E(void)`  
+- <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
+  `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Show_Help`](#show_help).  
-  Called by [`FUN_1906C`](#fun_1906c).
-- <a id="get_control_width"></a>**`Get_Control_Width`**: Width in pixels of control |control| (as FUN_1906C returns it, negated for a right-click); 0 if there is no such control.  
+  Called by [`Get_Mouse_Input`](#get_mouse_input).
+- <a id="get_control_width"></a>**`Get_Control_Width`**: Width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a right-click); 0 if there is no such control.  
   `int far Get_Control_Width(int control)`  
   WIZARDS.EXE 0x1A221, MAGIC.EXE 0x18763, ITEMMAKE.EXE 0x1EC78; also in `I1DB90.C`
 - <a id="get_control_height"></a>**`Get_Control_Height`**: Height in pixels of control |control|; 0 if there is no such control.  
@@ -2606,7 +2606,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Get_Pressed_Control(void)`  
   WIZARDS.EXE 0x1A2DA, MAGIC.EXE 0x1881C, ITEMMAKE.EXE 0x1ED31; also in `I1DB90.C`  
   Called by [`Draw_Custom_Picks_Screen`](#draw_custom_picks_screen), [`Draw_Load_Save_Screen`](#draw_load_save_screen), [`Draw_Load_Screen`](#draw_load_screen), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Draw_Select_Wizard_Screen`](#draw_select_wizard_screen), [`Draw_Settings_Screen`](#draw_settings_screen).
-- <a id="get_keyboard_input"></a>**`Get_Keyboard_Input`**: Without a mouse, Get_Input's input: handles one key on the screen's controls, as FUN_1906C does for the mouse.  
+- <a id="get_keyboard_input"></a>**`Get_Keyboard_Input`**: Without a mouse, Get_Input's input: handles one key on the screen's controls, as Get_Mouse_Input does for the mouse.  
   `int far Get_Keyboard_Input(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
   Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Cursor_Shape`](#get_cursor_shape), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Highlight_Control`](#highlight_control), [`Key_Waiting`](#key_waiting), [`Lower_Slider_Value`](#lower_slider_value), [`Raise_Slider_Value`](#raise_slider_value), [`Read_Control_Key`](#read_control_key) and 5 more.  
@@ -2615,7 +2615,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Read_Control_Key(int *control)`  
   WIZARDS.EXE 0x1A959, MAGIC.EXE 0x18E9B, ITEMMAKE.EXE 0x1F3B0; also in `I1DB90.C`  
   Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Read_Game_Key`](#read_game_key), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point), [`Set_Pointer_Position`](#set_pointer_position).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="find_control_in_direction"></a>**`Find_Control_In_Direction`**: For a direction key: the selectable control (no key, no grid) nearest (x, y) along (dir_x, dir_y) or else within a cone, other than from_control; from_control if none lies that way, 0 if no control is selectable.  
   `int far Find_Control_In_Direction(int dir_x, int dir_y, int from_control, int x, int y)`  
   WIZARDS.EXE 0x1AE25, MAGIC.EXE 0x19367, ITEMMAKE.EXE 0x1F87B; also in `I1DB90.C`  
@@ -2629,7 +2629,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Find_Control_At_Pointer(void)`  
   WIZARDS.EXE 0x1BCE9, MAGIC.EXE 0x1A22B, ITEMMAKE.EXE 0x2073F; also in `I1DB90.C`  
   Calls [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Hovered_Control`](#get_hovered_control), [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="get_hovered_control"></a>**`Get_Hovered_Control`**: Returns the control under the pointer, as a screen's redraw shows it hovered: a set-value area stores its value and gives its return value, a list entry that cannot be selected gives 0, and a grid stores the cell under the pointer (unless a grid is highlighted).  
   `int far Get_Hovered_Control(void)`  
   WIZARDS.EXE 0x1BDB9, MAGIC.EXE 0x1A2FB, ITEMMAKE.EXE 0x2080F; also in `I1DB90.C`  
@@ -2674,7 +2674,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   WIZARDS.EXE 0x1D008, MAGIC.EXE 0x1B54A, ITEMMAKE.EXE 0x21A5E; also in `I1DB90.C`  
   Calls [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1), [`Get_Font_Height`](#get_font_height).  
   Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_New_Item_Controls`](#add_new_item_controls), [`Edit_Text`](#edit_text).
-- <a id="add_text_field"></a>**`Add_Text_Field`**: Adds a text field control (type 11) for `text`, typed into while picked (FUN_1906C), with no key.  
+- <a id="add_text_field"></a>**`Add_Text_Field`**: Adds a text field control (type 11) for `text`, typed into while picked (Get_Mouse_Input), with no key.  
   `int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int background, int active_picture,`  
   WIZARDS.EXE 0x1D1D7, MAGIC.EXE 0x1B719, ITEMMAKE.EXE 0x21C2D; also in `I1DB90.C`  
   Calls [`Get_Current_Font`](#get_current_font), [`Get_Font_Color_Set_0`](#get_font_color_set_0), [`Get_Font_Color_Set_1`](#get_font_color_set_1), [`Get_Font_Height`](#get_font_height).  
@@ -2738,7 +2738,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
   Called by [`Add_City_Buttons`](#add_city_buttons), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0), [`FUN_5A539`](#fun_5a539) and 15 more.
-- <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes FUN_1906C return return_value.  
+- <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
   Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas).
@@ -2763,11 +2763,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="raise_slider_value"></a>**`Raise_Slider_Value`**: The '+' key on slider control n: raises its value by 5 percent of the slider's range, not above its maximum (f_18).  
   `void far Raise_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E770, MAGIC.EXE 0x1CCB2, ITEMMAKE.EXE 0x231C6; also in `I1DB90.C`  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="lower_slider_value"></a>**`Lower_Slider_Value`**: The '-' key on slider control n: lowers the int at far f_1A:f_22 by 5 percent of the range  
   `void far Lower_Slider_Value(int n)`  
   WIZARDS.EXE 0x1E8A2, MAGIC.EXE 0x1CDE4, ITEMMAKE.EXE 0x232F8; also in `I1DB90.C`  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="clear_controls"></a>**`Clear_Controls`**: Empties the control table, keeping only entry 0, and forgets the highlighted and pressed controls and the active text field.  
   `void far Clear_Controls(void)`  
   WIZARDS.EXE 0x1E9D3, MAGIC.EXE 0x1CF15, ITEMMAKE.EXE 0x23429; also in `I1DB90.C`  
@@ -2805,10 +2805,10 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   WIZARDS.EXE 0x1FB6F, MAGIC.EXE 0x1E0B1, ITEMMAKE.EXE 0x245C5; also in `I1DB90.C`  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Assume_Mouse`](#assume_mouse), [`Clear_Controls`](#clear_controls), [`Init_Mouse`](#init_mouse), [`Save_Under_Cursor_Always`](#save_under_cursor_always), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Mouse_Regions`](#set_mouse_regions), [`Set_Pointer_Position`](#set_pointer_position).  
   Called by [`Init_Graphics_Sound_And_Input`](#init_graphics_sound_and_input), [`Init_Sound_And_Input`](#init_sound_and_input).
-- <a id="get_input"></a>**`Get_Input`**: Reads one input on the screen's controls, the mouse's (FUN_1906C) or else the keyboard's (Get_Keyboard_Input), and draws on the back page again.  
+- <a id="get_input"></a>**`Get_Input`**: Reads one input on the screen's controls, the mouse's (Get_Mouse_Input) or else the keyboard's (Get_Keyboard_Input), and draws on the back page again.  
   `int far Get_Input(void)`  
   WIZARDS.EXE 0x1FC38, MAGIC.EXE 0x1E17A, ITEMMAKE.EXE 0x2468E; also in `I1DB90.C`  
-  Calls [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_104D9`](#fun_104d9), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860) and 72 more.
 - <a id="set_input_delay"></a>**`Set_Input_Delay`**: Makes Get_Input skip input for its next `delay` calls and drops any pending click, so a click that opened a screen does not act on it too.  
   `void far Set_Input_Delay(int delay)`  
@@ -2833,12 +2833,12 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Set_Control_Highlight(int n, int highlighted)`  
   WIZARDS.EXE 0x21202, MAGIC.EXE 0x1F744, ITEMMAKE.EXE 0x25C58; also in `I1DB90.C`  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Edit_Text_Entry`](#edit_text_entry), [`Get_Font_Height`](#get_font_height), [`Get_Font_Line_Spacing`](#get_font_line_spacing), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Reset_Picture_Frame`](#reset_picture_frame), [`Select_Color_Block_0`](#select_color_block_0), [`Set_Font`](#set_font) and 2 more.  
-  Called by [`Draw_Controls`](#draw_controls), [`FUN_1906C`](#fun_1906c), [`Highlight_Control`](#highlight_control).
+  Called by [`Draw_Controls`](#draw_controls), [`Get_Mouse_Input`](#get_mouse_input), [`Highlight_Control`](#highlight_control).
 - <a id="highlight_control"></a>**`Highlight_Control`**: Makes control n, which the pointer at (x, y) is over or a hotkey picked, the highlighted one: unhighlights the old one and highlights n by Set_Control_Highlight, then redraws the pointer at (x, y).  
   `void far Highlight_Control(int n, int x, int y)`  
   WIZARDS.EXE 0x222C8, MAGIC.EXE 0x2080A, ITEMMAKE.EXE 0x26D1E; also in `I1DB90.C`  
   Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Under_Cursor`](#restore_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Under_Cursor`](#save_under_cursor), [`Set_Control_Highlight`](#set_control_highlight), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page), [`Set_Pointer_Position`](#set_pointer_position).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="set_list_title_help"></a>**`Set_List_Title_Help`**: Gives the title control of the lists (Run_List_Menu, Run_Scrolling_List) the HELP.LBX record help_entry.  
   `void far Set_List_Title_Help(int help_entry)`  
   WIZARDS.EXE 0x224A3, MAGIC.EXE 0x209E5, ITEMMAKE.EXE 0x26EF9; also in `I1DB90.C`
@@ -2867,17 +2867,17 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="call_redraw_routine"></a>**`Call_Redraw_Routine`**: Draws the current screen with the routine Set_Redraw_Routine set, if redraw_on is set.  
   `void far Call_Redraw_Routine(void)`  
   WIZARDS.EXE 0x2252B, MAGIC.EXE 0x20A6D, ITEMMAKE.EXE 0x26F81; also in `I1DB90.C`  
-  Called by [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_1906C`](#fun_1906c), [`Redraw_Screen`](#redraw_screen), [`Redraw_Screen_Quick`](#redraw_screen_quick), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
+  Called by [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`Get_Mouse_Input`](#get_mouse_input), [`Redraw_Screen`](#redraw_screen), [`Redraw_Screen_Quick`](#redraw_screen_quick), [`Run_List_Menu`](#run_list_menu), [`Run_Scrolling_List`](#run_scrolling_list).
 - <a id="redraw_screen_quick"></a>**`Redraw_Screen_Quick`**: Redraw_Screen for a frame of one timer tick: redraws the screen (its redraw routine, if on) with the controls and shows it.  
   `void far Redraw_Screen_Quick(void)`  
   WIZARDS.EXE 0x2253B, MAGIC.EXE 0x20A7D, ITEMMAKE.EXE 0x26F91; also in `I1DB90.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_1906C`](#fun_1906c), [`Get_Keyboard_Input`](#get_keyboard_input).
+  Called by [`Get_Keyboard_Input`](#get_keyboard_input), [`Get_Mouse_Input`](#get_mouse_input).
 - <a id="redraw_screen"></a>**`Redraw_Screen`**: Draws a frame of the screen: its redraw routine (if on), the palette, the controls and the pointer, shown by a page flip; with the redraw routine on, the frame lasts redraw_ticks timer ticks.  
   `void far Redraw_Screen(void)`  
   WIZARDS.EXE 0x22575, MAGIC.EXE 0x20AB7, ITEMMAKE.EXE 0x26FCB; also in `I1DB90.C`  
   Calls [`Apply_Palette`](#apply_palette), [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Mark_Time`](#mark_time), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`Flush_Input`](#flush_input), [`FUN_1906C`](#fun_1906c), [`Wait_For_Input`](#wait_for_input).
+  Called by [`Flush_Input`](#flush_input), [`Get_Mouse_Input`](#get_mouse_input), [`Wait_For_Input`](#wait_for_input).
 - <a id="reset_controls"></a>**`Reset_Controls`**: Empties the control table and drops any pending click, skipping input for one call of Get_Input.  
   `void far Reset_Controls(void)`  
   WIZARDS.EXE 0x225AF, MAGIC.EXE 0x20AF1, ITEMMAKE.EXE 0x27005; also in `I1DB90.C`  
@@ -9876,7 +9876,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Show_Help(int first_record)`  
   WIZARDS.EXE 0xEB900, MAGIC.EXE 0x493B0, ITEMMAKE.EXE 0xC175  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Draw_String`](#draw_string), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_Copy`](#far_copy), [`Get_Bitmap_Solid_Bounds`](#get_bitmap_solid_bounds) and 18 more.  
-  Called by [`FUN_1A15E`](#fun_1a15e).
+  Called by [`Show_Help_At_Pointer`](#show_help_at_pointer).
 - <a id="help_redraw_nothing"></a>**`Help_Redraw_Nothing`**: The redraw routine Show_Help sets while it waits on the help box: draws nothing, since the box was drawn once before the wait and stays on the screen.  
   `void far Help_Redraw_Nothing(void)`  
   WIZARDS.EXE 0xEBE7B, MAGIC.EXE 0x4992B, ITEMMAKE.EXE 0xC6F0  
@@ -11098,7 +11098,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 
 ## I1DB90.C
 
-- [`FUN_1906C`](#fun_1906c): compiled here too, from the same code as in `S19060.C`.
+- [`Get_Mouse_Input`](#get_mouse_input): compiled here too, from the same code as in `S19060.C`.
 - [`Start_Recording`](#start_recording): compiled here too, from the same code as in `S19060.C`.
 - [`Start_Playback`](#start_playback): compiled here too, from the same code as in `S19060.C`.
 - [`Stop_Recording_Or_Playback`](#stop_recording_or_playback): compiled here too, from the same code as in `S19060.C`.
@@ -11111,7 +11111,7 @@ The game's credits, which scroll up through a window of the main menu: their lin
 - [`Disable_Return_On_Press`](#disable_return_on_press): compiled here too, from the same code as in `S19060.C`.
 - [`Set_Help_Regions`](#set_help_regions): compiled here too, from the same code as in `S19060.C`.
 - [`Clear_Help_Regions`](#clear_help_regions): compiled here too, from the same code as in `S19060.C`.
-- [`FUN_1A15E`](#fun_1a15e): compiled here too, from the same code as in `S19060.C`.
+- [`Show_Help_At_Pointer`](#show_help_at_pointer): compiled here too, from the same code as in `S19060.C`.
 - [`Get_Control_Width`](#get_control_width): compiled here too, from the same code as in `S19060.C`.
 - [`Get_Control_Height`](#get_control_height): compiled here too, from the same code as in `S19060.C`.
 - [`Get_Click_X`](#get_click_x): compiled here too, from the same code as in `S19060.C`.

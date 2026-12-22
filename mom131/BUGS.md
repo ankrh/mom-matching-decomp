@@ -2,8 +2,11 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (74)
+## Bugs (77)
 
+- [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
+- [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
+- [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: no case for both buttons held (3): the routine then ends without a return value, and its caller takes whatever is left in AX for the control picked.
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
 - [`Select_Group_Of_Unit`](ROUTINES.md#select_group_of_unit) in `S44E70.C`: every caller (FUN_AB9F0, FUN_ABC11, FUN_AC5A0, FUN_B29D4) calls it with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's or hero's square, so unit is a stray word of the caller's stack and the group selected is that of whatever unit it indexes, not the new one.
@@ -79,10 +82,12 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (23)
+## Latent bugs (25)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
+- [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: an empty text (j 0) reads the byte before text_field_buffer, here and below; only were that byte (input_delay's high byte, always 0 here) '_' would the 0 go before it.
+- [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control highlighted yet (each press's first pass) this reads control -1's type, far past the control table's end in its segment; were that word 6, the redraw routine would only run once more.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: this selects the top entry shown, selectable or not, where Run_List_Menu selects the first selectable one; and none when that is entry 0, since picked starts at 0, not -1.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) the "|| selectable == 0" keeps this loop going for ever, hanging the list at the first line scrolled down.
 - [`Run_Scrolling_List`](ROUTINES.md#run_scrolling_list) in `S19060.C`: with no selectable flags (selectable 0) this loop never ends, hanging the list at the first line scrolled up.

@@ -674,7 +674,7 @@ struct Production_Report {
     int producing;     /* the building completed, or minus the item no longer producible */
 };
 /* A help region: a screen rectangle, in pixels and edges included, whose help (Show_Help) is
-   shown when it is clicked for help (FUN_1A15E); HLPENTRY.LBX holds lists of them. */
+   shown when it is clicked for help (Show_Help_At_Pointer); HLPENTRY.LBX holds lists of them. */
 struct Help_Region {
     int help_entry;  /* record of HELP.LBX entry 2 to show; -1 for none */
     int x1;

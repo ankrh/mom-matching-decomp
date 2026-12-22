@@ -45,39 +45,41 @@ int help_regions_on = 0;
 int help_region_count = 0;
 int key_string_control = 0;
 
-int far FUN_1906C(void)
+/* With a mouse, Get_Input's input: handles one key, click or press on the screen's controls. Returns the
+   control picked (negated for a right-click; a type 9 control's value), -1 for Esc or a cancelling right-click, 0 for none. */
+int far Get_Mouse_Input(void)
 {
     int i;
     int j;
-    int mx;
-    int my;
-    int state;
-    int flag;
+    int pointer_x;
+    int pointer_y;
+    int buttons;  /* 1 left, 2 right, 3 both */
+    int typable;
     int x1;
     int y1;
     int x2;
     int y2;
-    int unused;
-    int field;
+    int unused;  /* the original stores it all the same */
+    int control;
     char key;
 
-    field = 0;
+    control = 0;
     highlighted_control = -1;
-    state = 0;
+    buttons = 0;
     pressed_control = 0;
-    mx = Get_Pointer_X();
-    my = Get_Pointer_Y();
+    pointer_x = Get_Pointer_X();
+    pointer_y = Get_Pointer_Y();
     cursor_hotspot = Get_Cursor_Hotspot();
     if (Key_Waiting() != 0) {
-        key = Read_Control_Key(&field);
+        key = Read_Control_Key(&control);
         if (key == 0) {
             Mouse_Moves_And_Clicks();
             return 0;
         }
-        if (key == (char)0x91) {
+        if (key == (char)0x91) {  /* debug key: quit */
             Debug_Quit_With_Memory_Report();
         }
-        if (key == (char)0x92) {
+        if (key == (char)0x92) {  /* debug key: screen dump */
             Hold_Cursor_Drawing();
             Restore_Under_Cursor();
             Save_Screen_Dump();
@@ -86,10 +88,10 @@ int far FUN_1906C(void)
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
             Resume_Cursor_Drawing();
         }
-        if (key == 0x1B && cancel_disabled == 0) {
+        if (key == 0x1B && cancel_disabled == 0) {  /* Esc */
             return -1;
         }
-        if (key == '`' && Is_Debug_Disabled() == 0) {
+        if (key == '`' && Is_Debug_Disabled() == 0) {  /* debug keys: outline the controls, the help regions */
             if (show_control_outlines == 0) {
                 show_control_outlines = 1;
             } else {
@@ -103,24 +105,25 @@ int far FUN_1906C(void)
                 show_help_outlines = 0;
             }
         }
-        if (control_table[field].type == 8) {
+        if (control_table[control].type == 8) {  /* a key string typed to its end */
             Mouse_Moves_And_Clicks();
-            return field;
+            return control;
         }
-        if (field != 0 && control_table[field].hotkey == key) {
-            if (control_table[field].type == 6) {
+        if (control != 0 && control_table[control].hotkey == key) {
+            /* A hotkey: press its control at its centre. */
+            if (control_table[control].type == 6) {
                 Mouse_Moves_And_Clicks();
                 return 0;
             }
-            if (field != 0) {
-                mx = control_table[field].x1 + (control_table[field].x2 - control_table[field].x1) / 2;
-                my = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
-                Highlight_Control(field, mx, my);
+            if (control != 0) {
+                pointer_x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
+                pointer_y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
+                Highlight_Control(control, pointer_x, pointer_y);
                 Mouse_Moves_And_Clicks();
-                switch (control_table[field].type) {
+                switch (control_table[control].type) {
                 case 2:
-                    if (*(int *)control_table[field].f_1A == 0) {
-                        *(int *)control_table[field].f_1A = 1;
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
                     } else {
                         Redraw_Screen_Quick();
                         highlighted_control = -1;
@@ -129,12 +132,12 @@ int far FUN_1906C(void)
                     break;
                 case 9:
                     highlighted_control = -1;
-                    return control_table[field].f_16;
+                    return control_table[control].f_16;
                 case 1:
-                    if (*(int *)control_table[field].f_1A == 0) {
-                        *(int *)control_table[field].f_1A = 1;
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
                     } else {
-                        *(int *)control_table[field].f_1A = 0;
+                        *(int *)control_table[control].f_1A = 0;
                     }
                     break;
                 default:
@@ -143,9 +146,9 @@ int far FUN_1906C(void)
             }
             Redraw_Screen_Quick();
             highlighted_control = -1;
-            return field;
-        } else {
-            if (key == 0x0C) {
+            return control;
+        } else {  /* this else, after a return, is needed for the bytes */
+            if (key == 0x0C) {  /* Enter: ends the text field, or picks the control under the pointer */
                 if (text_field_active != 0) {
                     i = text_field_control;
                     strcpy((char *)control_table[i].f_16, text_field_buffer);
@@ -156,6 +159,9 @@ int far FUN_1906C(void)
                     return i;
                 }
                 i = Find_Control_At_Pointer();
+                /* BUG: with no control under the pointer Enter returns here, and the list code below, which
+                   only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry,
+                   as it does without one (Get_Keyboard_Input). */
                 if (i == 0) {
                     return 0;
                 }
@@ -173,8 +179,11 @@ int far FUN_1906C(void)
                             cursor_shown = 0;
                             text_field_control = i;
                         } else {
+                            /* Leaves the text field, dropping the '_' cursor from the end of its text. */
                             for (j = 0; text_field_buffer[j] != 0 && control_table[i].f_20 > j; j++) {
                             }
+                            /* LATENT BUG: an empty text (j 0) reads the byte before text_field_buffer, here and below;
+                               only were that byte (input_delay's high byte, always 0 here) '_' would the 0 go before it. */
                             if (text_field_buffer[j - 1] == '_') {
                                 j--;
                             }
@@ -184,6 +193,7 @@ int far FUN_1906C(void)
                             strcpy((char *)control_table[i].f_16, text_field_buffer);
                         }
                     } else if (text_field_active != 0 && control_table[i].type != 11) {
+                        /* Leaves the text field for another control. */
                         for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
@@ -198,7 +208,7 @@ int far FUN_1906C(void)
                 }
                 if (i != 0) {
                     if (control_table[i].type != 6 && control_table[i].type != 11) {
-                        Highlight_Control(i, mx, my);
+                        Highlight_Control(i, pointer_x, pointer_y);
                     }
                     Mouse_Moves_And_Clicks();
                     switch (control_table[i].type) {
@@ -230,6 +240,7 @@ int far FUN_1906C(void)
                     return i;
                 }
                 if (list_active != 0) {
+                    /* No control under the pointer: the list's selected entry. */
                     for (i = 1; i < control_count; i++) {
                         if (control_table[i].type == 10
                             && *(int *)control_table[i].f_1A == control_table[i].f_18
@@ -240,7 +251,7 @@ int far FUN_1906C(void)
                     }
                 }
             }
-            if (key == '+' || key == '-') {
+            if (key == '+' || key == '-') {  /* raise or lower the slider under the pointer */
                 i = Find_Control_At_Pointer();
                 if (i != 0 && control_table[i].type == 6) {
                     if (key == '+') {
@@ -256,14 +267,15 @@ int far FUN_1906C(void)
             }
             if (text_field_active > 0) {
                 if (key != 0x0B) {
-                    flag = 0;
+                    /* Typing: a letter, digit, space or one of - . / : [ \ goes on the end of the text. */
+                    typable = 0;
                     if ((key > '@' && key < ']') || (key > '-' && key < ';')
                         || key == ' ' || key == '-') {
-                        flag = 1;
+                        typable = 1;
                     } else if (key > '`' && key < '{') {
-                        flag = 1;
+                        typable = 1;
                     }
-                    if (flag == 1) {
+                    if (typable == 1) {
                         for (i = 0; text_field_buffer[i] != '_' && text_field_buffer[i] != 0
                              && control_table[text_field_control].f_20 - 1 > i; i++) {
                         }
@@ -276,7 +288,7 @@ int far FUN_1906C(void)
                         cursor_shown = 0;
                         cursor_blink_count = 0;
                     }
-                } else {
+                } else {  /* Backspace */
                     for (i = 0; text_field_buffer[i] != 0 && text_field_buffer[i] != '_'
                          && control_table[text_field_control].f_20 - 1 > i; i++) {
                     }
@@ -293,13 +305,14 @@ int far FUN_1906C(void)
     }
     Mouse_Moves_Only();
     if (Mouse_Buttons() == 0) {
+        /* No button held: a click made and released since the last call, if any. */
         if (Take_Click() == 0) {
             Mouse_Moves_And_Clicks();
             return 0;
         } else {
-            state = Get_Last_Click_Buttons();
-            if (state == 2) {
-                if (help_regions_on != 0 && FUN_1A15E() == 0) {
+            buttons = Get_Last_Click_Buttons();
+            if (buttons == 2) {
+                if (help_regions_on != 0 && Show_Help_At_Pointer() == 0) {
                     Take_Click();
                     Take_Click_Point();
                     return 0;
@@ -310,44 +323,48 @@ int far FUN_1906C(void)
                     return -1;
                 }
             }
-            mx = Get_Last_Click_X();
-            my = Get_Last_Click_Y();
-            field = 0;
+            pointer_x = Get_Last_Click_X();
+            pointer_y = Get_Last_Click_Y();
+            control = 0;
             unused = -1;
             key = 0;
-            Set_Cursor_For_Point(mx, my);
+            Set_Cursor_For_Point(pointer_x, pointer_y);
             cursor_hotspot = Get_Cursor_Hotspot();
-            for (i = 1; i < control_count; i = i + 1) {
+            for (i = 1; i < control_count; i = i + 1) {  /* not i++: that compiles otherwise */
                 x1 = control_table[i].x1;
                 y1 = control_table[i].y1;
                 x2 = control_table[i].x2;
                 y2 = control_table[i].y2;
-                if (mx + cursor_hotspot >= x1 && mx + cursor_hotspot <= x2 &&
-                    my + cursor_hotspot >= y1 && my + cursor_hotspot <= y2) {
-                    field = i;
+                if (pointer_x + cursor_hotspot >= x1 && pointer_x + cursor_hotspot <= x2 &&
+                    pointer_y + cursor_hotspot >= y1 && pointer_y + cursor_hotspot <= y2) {
+                    control = i;
                     break;
                 }
             }
-            if (field != 0 && control_table[field].type != 11) {
-                pressed_control = field;
-                Highlight_Control(field, mx, my);
+            if (control != 0 && control_table[control].type != 11) {
+                pressed_control = control;
+                Highlight_Control(control, pointer_x, pointer_y);
                 Redraw_Screen_Quick();
             }
-            if (field != 0) {
-                if (control_table[field].type == 11) {
+            if (control != 0) {
+                if (control_table[control].type == 11) {
                     if (text_field_active == 0) {
-                        strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                        strcpy(text_field_buffer, (char *)control_table[control].f_16);
                         cursor_blink_count = 0;
                         cursor_shown = 0;
                         text_field_active = 1;
-                        text_field_control = field;
-                    } else if (text_field_control != field) {
-                        strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                        text_field_control = control;
+                    } else if (text_field_control != control) {
+                        strcpy(text_field_buffer, (char *)control_table[control].f_16);
                         cursor_blink_count = 0;
                         cursor_shown = 0;
-                        text_field_control = field;
+                        text_field_control = control;
                     } else {
-                        for (j = 0; text_field_buffer[j] != 0 && control_table[field].f_20 > j; j++) {
+                        /* BUG: clicking the text field being typed in ends its typing but leaves text_field_active
+                           set with text_field_control -1, a control read from far past the control table's end: keys
+                           typed next go by its length, and Enter copies the text to where its f_16 points and returns
+                           -1, as Esc does. */
+                        for (j = 0; text_field_buffer[j] != 0 && control_table[control].f_20 > j; j++) {
                         }
                         if (text_field_buffer[j - 1] == '_') {
                             j--;
@@ -355,7 +372,7 @@ int far FUN_1906C(void)
                         text_field_buffer[j] = 0;
                         cursor_blink_count = 0;
                         text_field_control = -1;
-                        strcpy((char *)control_table[field].f_16, text_field_buffer);
+                        strcpy((char *)control_table[control].f_16, text_field_buffer);
                     }
                 } else if (text_field_active != 0) {
                     for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
@@ -370,17 +387,17 @@ int far FUN_1906C(void)
                 }
             }
             highlighted_control = -1;
-            if (field != 0) {
+            if (control != 0) {
                 Take_Click_Point();
-                click_x = mx;
-                click_y = my;
-                click_button = state;
+                click_x = pointer_x;
+                click_y = pointer_y;
+                click_button = buttons;
             }
-            if (field != 0) {
-                switch (control_table[field].type) {
+            if (control != 0) {
+                switch (control_table[control].type) {
                 case 2:
-                    if (*(int *)control_table[field].f_1A == 0) {
-                        *(int *)control_table[field].f_1A = 1;
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
                     } else {
                         Mouse_Moves_And_Clicks();
                         highlighted_control = -1;
@@ -388,28 +405,28 @@ int far FUN_1906C(void)
                     }
                     break;
                 case 9:
-                    if (state == 2) {
+                    if (buttons == 2) {
                         Mouse_Moves_And_Clicks();
                         highlighted_control = -1;
                         if (cancel_disabled != 0) {
-                            return -control_table[field].f_16;
+                            return -control_table[control].f_16;
                         } else {
                             return -1;
                         }
                     } else {
                         Mouse_Moves_And_Clicks();
                         highlighted_control = -1;
-                        return control_table[field].f_16;
+                        return control_table[control].f_16;
                     }
                 case 1:
-                    if (*(int *)control_table[field].f_1A == 0) {
-                        *(int *)control_table[field].f_1A = 1;
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
                     } else {
-                        *(int *)control_table[field].f_1A = 0;
+                        *(int *)control_table[control].f_1A = 0;
                     }
                     break;
                 case 4:
-                    Highlight_Control(field, mx, my);
+                    Highlight_Control(control, pointer_x, pointer_y);
                     break;
                 default:
                     break;
@@ -417,16 +434,17 @@ int far FUN_1906C(void)
             }
             Mouse_Moves_And_Clicks();
             pressed_control = 0;
-            if (state == 2) {
-                return -field;
+            if (buttons == 2) {
+                return -control;
             } else {
-                return field;
+                return control;
             }
         }
     } else {
-        state = Mouse_Buttons();
-        if (state == 2) {
-            if (help_regions_on != 0 && FUN_1A15E() == 0) {
+        /* A button held: follow the pointer over the controls until it is released or leaves them. */
+        buttons = Mouse_Buttons();
+        if (buttons == 2) {
+            if (help_regions_on != 0 && Show_Help_At_Pointer() == 0) {
                 Take_Click();
                 Take_Click_Point();
                 return 0;
@@ -441,14 +459,15 @@ int far FUN_1906C(void)
             }
         }
         while (Mouse_Buttons() != 0) {
-            mx = Get_Pointer_X();
-            my = Get_Pointer_Y();
+            pointer_x = Get_Pointer_X();
+            pointer_y = Get_Pointer_Y();
             cursor_hotspot = Get_Cursor_Hotspot();
-            field = 0;
+            control = 0;
             unused = -1;
             key = 0;
-            field = Find_Control_At_Pointer();
-            if (field == 0) {
+            control = Find_Control_At_Pointer();
+            if (control == 0) {
+                /* Off the controls: unhighlight the last one and stop following. */
                 if (highlighted_control != -1) {
                     if (control_table[highlighted_control].type == 6) {
                         Call_Redraw_Routine();
@@ -458,37 +477,39 @@ int far FUN_1906C(void)
                         Hold_Cursor_Drawing();
                         Restore_Under_Cursor();
                         Set_Control_Highlight(highlighted_control, 0);
-                        Save_Under_Cursor(mx, my);
-                        Draw_Cursor_Shown_Page(mx, my);
-                        Set_Pointer_Position(mx, my);
+                        Save_Under_Cursor(pointer_x, pointer_y);
+                        Draw_Cursor_Shown_Page(pointer_x, pointer_y);
+                        Set_Pointer_Position(pointer_x, pointer_y);
                         Resume_Cursor_Drawing();
                     }
                     highlighted_control = -1;
                 }
-                Set_Click_Point(mx, my);
+                Set_Click_Point(pointer_x, pointer_y);
                 break;
             }
-            if (field != highlighted_control && control_table[field].type != 4 && control_table[field].type != 11
-                && (highlighted_control == -1 || control_table[field].type != 12
+            if (control != highlighted_control && control_table[control].type != 4 && control_table[control].type != 11
+                && (highlighted_control == -1 || control_table[control].type != 12
                     || control_table[highlighted_control].type != 12)) {
+                /* LATENT BUG: with no control highlighted yet (each press's first pass) this reads control -1's type,
+                   far past the control table's end in its segment; were that word 6, the redraw routine would only run once more. */
                 if (control_table[highlighted_control].type == 6) {
                     Call_Redraw_Routine();
                 }
-                Highlight_Control(field, mx, my);
+                Highlight_Control(control, pointer_x, pointer_y);
             }
-            if (control_table[field].type == 11) {
+            if (control_table[control].type == 11) {
                 if (text_field_active == 0) {
-                    strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                    strcpy(text_field_buffer, (char *)control_table[control].f_16);
                     cursor_blink_count = 0;
                     cursor_shown = 0;
                     text_field_active = 1;
-                    text_field_control = field;
-                } else if (text_field_control != field) {
-                    strcpy(text_field_buffer, (char *)control_table[field].f_16);
+                    text_field_control = control;
+                } else if (text_field_control != control) {
+                    strcpy(text_field_buffer, (char *)control_table[control].f_16);
                     cursor_blink_count = 0;
                     cursor_shown = 0;
                     text_field_active = 1;
-                    text_field_control = field;
+                    text_field_control = control;
                 }
             } else if (text_field_active != 0) {
                 for (j = 0; text_field_buffer[j] != 0 && control_table[text_field_control].f_20 > j; j++) {
@@ -501,7 +522,7 @@ int far FUN_1906C(void)
                 text_field_active = 0;
                 text_field_control = -1;
             }
-            pressed_control = field;
+            pressed_control = control;
             if (return_on_press != 0) {
                 break;
             }
@@ -513,17 +534,18 @@ int far FUN_1906C(void)
             Call_Redraw_Routine();
         }
     }
+    /* The press is over: control is the one released on (pressed on, with return_on_press), 0 off the controls. */
     pressed_control = 0;
-    if (field != 0) {
+    if (control != 0) {
         Take_Click();
         Take_Click_Point();
-        click_x = mx;
-        click_y = my;
-        click_button = state;
-        switch (control_table[field].type) {
+        click_x = pointer_x;
+        click_y = pointer_y;
+        click_button = buttons;
+        switch (control_table[control].type) {
         case 2:
-            if (*(int *)control_table[field].f_1A == 0) {
-                *(int *)control_table[field].f_1A = 1;
+            if (*(int *)control_table[control].f_1A == 0) {
+                *(int *)control_table[control].f_1A = 1;
             } else {
                 Mouse_Moves_And_Clicks();
                 highlighted_control = -1;
@@ -531,28 +553,28 @@ int far FUN_1906C(void)
             }
             break;
         case 9:
-            if (state == 2) {
+            if (buttons == 2) {
                 Mouse_Moves_And_Clicks();
                 highlighted_control = -1;
                 if (cancel_disabled != 0) {
-                    return -control_table[field].f_16;
+                    return -control_table[control].f_16;
                 } else {
                     return -1;
                 }
             } else {
                 Mouse_Moves_And_Clicks();
                 highlighted_control = -1;
-                return control_table[field].f_16;
+                return control_table[control].f_16;
             }
         case 1:
-            if (*(int *)control_table[field].f_1A == 0) {
-                *(int *)control_table[field].f_1A = 1;
+            if (*(int *)control_table[control].f_1A == 0) {
+                *(int *)control_table[control].f_1A = 1;
             } else {
-                *(int *)control_table[field].f_1A = 0;
+                *(int *)control_table[control].f_1A = 0;
             }
             break;
         case 4:
-            Highlight_Control(field, mx, my);
+            Highlight_Control(control, pointer_x, pointer_y);
             break;
         default:
             break;
@@ -560,13 +582,15 @@ int far FUN_1906C(void)
     }
     Mouse_Moves_And_Clicks();
     highlighted_control = -1;
-    switch (state) {
+    /* BUG: no case for both buttons held (3): the routine then ends without a return value, and
+       its caller takes whatever is left in AX for the control picked. */
+    switch (buttons) {
     case 0:
         return 0;
     case 1:
-        return field;
+        return control;
     case 2:
-        return -field;
+        return -control;
     }
 }
 
@@ -630,7 +654,7 @@ void far Save_Recording(char *file_name)
         recorder_mode = 0;
     }
 }
-/* Esc and a right-click no longer cancel the controls (FUN_1906C does not return -1 for them). */
+/* Esc and a right-click no longer cancel the controls (Get_Mouse_Input does not return -1 for them). */
 void far Disable_Cancel(void)
 {
     cancel_disabled = 1;
@@ -640,17 +664,17 @@ void far Enable_Cancel(void)
 {
     cancel_disabled = 0;
 }
-/* FUN_1906C returns a control as soon as it is pressed, without waiting for its release. */
+/* Get_Mouse_Input returns a control as soon as it is pressed, without waiting for its release. */
 void far Enable_Return_On_Press(void)
 {
     return_on_press = 1;
 }
-/* FUN_1906C waits again for a pressed control's release. */
+/* Get_Mouse_Input waits again for a pressed control's release. */
 void far Disable_Return_On_Press(void)
 {
     return_on_press = 0;
 }
-/* Makes a right-click inside one of the count regions show that region's help (FUN_1A15E). */
+/* Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer). */
 void far Set_Help_Regions(struct Help_Region *regions, int count)
 {
     cur_help_regions = regions;
@@ -664,37 +688,36 @@ void far Clear_Help_Regions(void)
     help_region_count = 0;
     cur_help_regions = 0;
 }
-/*
- * Finds the first of the help_region_count records at cur_help_regions whose rectangle holds the
- * point (Get_Pointer_X, Get_Pointer_Y), calls Show_Help with its id and returns 0; else returns 1.
- */
-int far FUN_1A15E(void)
+/* Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.
+   Returns 0 if it showed one, 1 if there was none. */
+int far Show_Help_At_Pointer(void)
 {
-    int unused;
-    int x;
-    int y;
+    int unused;  /* the original stores it all the same */
+    int pointer_x;
+    int pointer_y;
     int i;
-    int j;
+    int word;
 
     unused = 0;
-    x = Get_Pointer_X();
-    y = Get_Pointer_Y();
+    pointer_x = Get_Pointer_X();
+    pointer_y = Get_Pointer_Y();
     if (help_region_count == 0) {
         return 1;
     }
     for (i = 0; i < help_region_count; i++) {
-        j = i * 5;
-        if (((int *)cur_help_regions)[j] != -1 && ((int *)cur_help_regions)[j + 1] <= x
-            && ((int *)cur_help_regions)[j + 3] >= x && ((int *)cur_help_regions)[j + 2] <= y
-            && ((int *)cur_help_regions)[j + 4] >= y) {
-            Show_Help(((int *)cur_help_regions)[j]);
-            i = help_region_count;
+        /* The regions are read as words (help_entry, x1, y1, x2, y2); field names compile otherwise. */
+        word = i * 5;
+        if (((int *)cur_help_regions)[word] != -1 && ((int *)cur_help_regions)[word + 1] <= pointer_x
+            && ((int *)cur_help_regions)[word + 3] >= pointer_x && ((int *)cur_help_regions)[word + 2] <= pointer_y
+            && ((int *)cur_help_regions)[word + 4] >= pointer_y) {
+            Show_Help(((int *)cur_help_regions)[word]);
+            i = help_region_count;  /* ends the loop, though the return does already */
             return 0;
         }
     }
     return 1;
 }
-/* Width in pixels of control |control| (as FUN_1906C returns it, negated for a right-click); 0 if there is no such control. */
+/* Width in pixels of control |control| (as Get_Mouse_Input returns it, negated for a right-click); 0 if there is no such control. */
 int far Get_Control_Width(int control)
 {
     int width;
@@ -734,7 +757,7 @@ int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
-/* Without a mouse, Get_Input's input: handles one key on the screen's controls, as FUN_1906C does
+/* Without a mouse, Get_Input's input: handles one key on the screen's controls, as Get_Mouse_Input does
    for the mouse. Returns the control picked (a type 9 control's value), -1 for Esc, 0 for none. */
 int far Get_Keyboard_Input(void)
 {
@@ -2016,7 +2039,7 @@ int far Add_Text_Entry(int x, int y, int width, char *text, int max_len, int bac
     control_count = control_count + 1;
     return control_count - 1;
 }
-/* Adds a text field control (type 11) for `text`, typed into while picked (FUN_1906C), with no key.
+/* Adds a text field control (type 11) for `text`, typed into while picked (Get_Mouse_Input), with no key.
    Returns its index. The save slots (SEBF00.C) pass no font_style, so MOM.H lists no parameters. */
 int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int background, int active_picture,
                   int help_entry, int font_style)
@@ -2303,7 +2326,7 @@ int far Add_Hotkey(char *key)
     return control_count - 1;
 }
 /* Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address
-   `variable` and makes FUN_1906C return return_value. Returns its index. */
+   `variable` and makes Get_Mouse_Input return return_value. Returns its index. */
 int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,
                   int help_entry)
 {
@@ -3117,7 +3140,7 @@ void far Init_Input(int input_mode)
     cancel_disabled = 0;
     Clear_Controls();
 }
-/* Reads one input on the screen's controls, the mouse's (FUN_1906C) or else the keyboard's (Get_Keyboard_Input),
+/* Reads one input on the screen's controls, the mouse's (Get_Mouse_Input) or else the keyboard's (Get_Keyboard_Input),
    and draws on the back page again. Returns the control picked, -1 for Esc, and 0 for none, also while
    input_delay counts down or no control is set up. */
 int far Get_Input(void)
@@ -3134,7 +3157,7 @@ int far Get_Input(void)
         return 0;
     }
     if (mouse_input != 0) {
-        result = FUN_1906C();
+        result = Get_Mouse_Input();
     } else {
         result = Get_Keyboard_Input();
     }
