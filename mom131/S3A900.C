@@ -233,7 +233,7 @@ void far FUN_3A900(void)
     FUN_4DCE7(city_map_x, city_map_y, map_plane);
     Reset_Map_Draw();
     Set_Buildings_Sellable(cur_city);
-    FUN_3FDA8();
+    Fill_City_Spell_List();
     minpop = FUN_C1A99(cur_city);
     if (city_list[cur_city].farmers < minpop)
         city_list[cur_city].farmers = minpop;
@@ -285,7 +285,7 @@ void far FUN_3A900(void)
                     Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 FUN_3CC78();
-                FUN_3FDA8();
+                Fill_City_Spell_List();
                 hovered_city_control = -1;
                 redraw = 1;
                 Clear_Controls();
@@ -414,7 +414,7 @@ void far FUN_3A900(void)
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
                     Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
-                    FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
+                    List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
                         city_spells_scroll = 1;
@@ -539,7 +539,7 @@ void far FUN_3A900(void)
                 x = city_list[cur_city].x;
                 y = city_list[cur_city].y;
                 FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
-                FUN_3FDA8();
+                Fill_City_Spell_List();
                 Reset_Map_Draw();
                 Clear_Help_Regions();
                 FUN_7B31F();

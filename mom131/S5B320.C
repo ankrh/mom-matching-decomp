@@ -93,7 +93,7 @@ void far FUN_5B593(int p1, int p2, int p3)
     num_outpost_units = 0;
     List_City_Garrison(cur_city, &num_outpost_units, outpost_units);
     FUN_5BC07();
-    FUN_3FDA8();
+    Fill_City_Spell_List();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_5B9BC, 1);
     Clear_Help_Regions();
@@ -127,7 +127,7 @@ void far FUN_5B593(int p1, int p2, int p3)
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
                     Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
-                    FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
+                    List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
                         city_spells_scroll = 1;

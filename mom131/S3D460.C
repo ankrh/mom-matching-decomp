@@ -24,8 +24,8 @@
  * FUN_3F5E1: draws the same five icon rows of city_list[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/FUN_13A01.
- * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of city_list[a] is positive, val being that byte - 1 (10 where stricmp(city_spell_names[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with Swap_Ints.
- * FUN_3FDA8: calls FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells), clears first_shown_city_spell and sets city_spells_scroll to whether num_city_spells exceeds 6.
+ * List_City_Spells: lists the city spells on a city and their casters (10 for Nightshade), sorted by caster, highest first.
+ * Fill_City_Spell_List: fills the shown city spell list for cur_city, shown from the top, scrolling when over 6.
  * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one Add_Click_Area row area per name in city_spell_controls[i].
  * FUN_3FFED: clamps city_list[a].f_15 to between v1 = FUN_C1A99(a) and f_14 - v2 (v2 = City_Rebels(a)), then draws via FUN_13913 from (x, y), indexed by f_0E: f_15 icons farmer_pictures (gap of 4 after the first v1 unless f_14 is 1), f_14 - f_15 - v2 icons worker_pictures, and after a gap of 4, v2 icons rebel_pictures at y - 2, spaced 9 (8 when f_14 > 0x13).
@@ -92,7 +92,7 @@ void far FUN_3D460(void)
         }
     }
     city_view_background_picture = FUN_08266("RELOAD", 0x1A, screen_space);
-    FUN_3FDA8();
+    Fill_City_Spell_List();
     FUN_95BA0(cur_city);
     hovered_city_control = -1;
     num_city_view_areas = 0;
@@ -151,7 +151,7 @@ void far FUN_3D460(void)
                 strcat(text_buf, "\001 spell?");
                 if (FUN_CF300(text_buf) == 1) {
                     Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
-                    FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
+                    List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6) {
                         city_spells_scroll = 1;
@@ -1030,42 +1030,46 @@ void far FUN_3FB79(int a)
     }
 }
 
-void far FUN_3FC9A(int a, int *idx, int *val, int *count)
+/* Lists the city spells on a city into spells and their casters' wizard indices into owners
+   (10 for Nightshade, which no wizard casts), sorted by owner, highest first; *count gets their number. */
+void far List_City_Spells(int city, int *spells, int *owners, int *count)
 {
-    int k;
-    int v;
-    signed char far *p;
+    int pass;
+    int city_owner; /* unused, but loaded */
+    signed char far *casters; /* read signed, as the compare's code shows */
     int i;
     int n;
 
-    v = city_list[a].owner;
-    p = (signed char far *)city_list[a].city_spells;
+    city_owner = city_list[city].owner;
+    casters = (signed char far *)city_list[city].city_spells;
     n = 0;
     for (i = 0; i < 26; i++) {
-        if (p[i] > 0) {
-            idx[n] = i;
+        if (casters[i] > 0) {
+            spells[n] = i;
             if (!stricmp(city_spell_names[i], "Nightshade")) {
-                val[n] = 10;
+                owners[n] = 10;
             } else {
-                val[n] = p[i] - 1;
+                owners[n] = casters[i] - 1;
             }
             n++;
         }
     }
     *count = n;
-    for (k = 0; k < n; k++) {
-        for (i = 0; n - 1 > i; i++) {
-            if (val[i] < val[i + 1]) {
-                Swap_Ints(&val[i], &val[i + 1]);
-                Swap_Ints(&idx[i], &idx[i + 1]);
+    for (pass = 0; pass < n; pass++) {
+        for (i = 0; i < n - 1; i++) {
+            if (owners[i] < owners[i + 1]) {
+                Swap_Ints(&owners[i], &owners[i + 1]);
+                Swap_Ints(&spells[i], &spells[i + 1]);
             }
         }
     }
 }
 
-void far FUN_3FDA8(void)
+/* Fills the shown list of city spells for cur_city (city, city view and outpost screens),
+   showing it from the top, with scroll arrows when it holds more than the 6 shown. */
+void far Fill_City_Spell_List(void)
 {
-    FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
+    List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
     first_shown_city_spell = 0;
     city_spells_scroll = 0;
     if (num_city_spells > 6) {

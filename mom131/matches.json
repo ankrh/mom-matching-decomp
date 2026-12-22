@@ -133,7 +133,7 @@
     "S3D460.C": ["FUN_3D460", "FUN_3D97D", "FUN_3DD5A", "FUN_3DDE0", "Add_City", "FUN_3E4F9",
       "FUN_3E6F2", "FUN_3E82A", "FUN_3E8CB", "Remove_City_Spell", "Get_Nth_City_Building", "Destroy_Building", "Sell_Building",
       "Can_Sell_Building", "Building_Unneeded_By_Producing", "Check_Producing_Buildings", "Stop_Producing", "Get_Building_Sell_Price", "FUN_3EF60", "FUN_3EFB1",
-      "FUN_3F007", "FUN_3F079", "FUN_3F5E1", "FUN_3FA07", "FUN_3FB79", "FUN_3FC9A", "FUN_3FDA8",
+      "FUN_3F007", "FUN_3F079", "FUN_3F5E1", "FUN_3FA07", "FUN_3FB79", "List_City_Spells", "Fill_City_Spell_List",
       "FUN_3FDDD", "FUN_3FEF6", "FUN_3FFED", "FUN_401DF", "Get_City_Unit_Box", "Clear_Sold_Buildings", "Add_Gold",
       "Add_Mana", "Get_City_Spell_Help_Entry", "Append_Possessive", "FUN_4065A", "FUN_40A89", "FUN_41577"],
     "S418B0.C": ["FUN_418B0", "FUN_41D4C", "FUN_41D9F", "FUN_41DEC", "FUN_41F9F", "FUN_41FAE",

@@ -336,7 +336,7 @@ void far FUN_4B622(void)
         Far_String_Copy(text_buf, 0, &city_list[city]);
         String_To_Upper(text_buf);
         Draw_String(0x63, 0x9E, text_buf);
-        FUN_3FC9A(city, city_spell_list, city_spell_owners, &num_city_spells);
+        List_City_Spells(city, city_spell_list, city_spell_owners, &num_city_spells);
         n = num_city_spells;
         if (n > 8)
             n = 8;
