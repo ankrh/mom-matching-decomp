@@ -149,7 +149,7 @@ void far main(void)
     case 0x38: drv = 10; dma = -1; break;
     }
     if (drv >= 9) {
-        FUN_0B977("Initializing Roland Drivers...$");
+        DOS_Print_String("Initializing Roland Drivers...$");
         Mark_Time();
         Wait_Ticks_After_Mark(2);
     }

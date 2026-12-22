@@ -50,7 +50,7 @@ int far FUN_78920(int p1)
         if (input == cancel) done = -1;
         if (!done) { FUN_1295D(); FUN_78C3C(); FUN_06DC3(); Wait_Ticks_After_Mark(1); }
     }
-    FUN_3A631(); FUN_1A147(); FUN_0B2A7(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
+    FUN_3A631(); FUN_1A147(); Reset_Window(); FUN_1E9D3(); FUN_22515(); FUN_4A5D0(); FUN_B16CC(); FUN_45064();
 }
 
 void far FUN_78C3C(void)
@@ -64,7 +64,7 @@ void far FUN_78C3C(void)
     level = unit_list[level_up_unit].level;
     FUN_1278A();
     bottom = level_up_y + ((num_abilities + 1) / 2) * 17 + 49;
-    FUN_0B250(level_up_x, level_up_y, level_up_x + 250, bottom);
+    Set_Window(level_up_x, level_up_y, level_up_x + 250, bottom);
     FUN_13A01(level_up_x, level_up_y, level_up_top_pic);
     FUN_13913(level_up_x, bottom, level_up_bottom_pic);
     FUN_13913(level_up_x + 10, level_up_y + 10, hero_portrait_pic);

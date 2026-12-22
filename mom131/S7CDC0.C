@@ -69,7 +69,7 @@ void far FUN_7CDC0(void)
     }
     FUN_24A57();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
@@ -115,7 +115,7 @@ void far FUN_7D1A1(void)
     colors[0] = 0xf0;
     base = 47;
     FUN_1278A();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1295D();
     FUN_0C54E(3, 4, 0, 0);
     FUN_0C62F(250);

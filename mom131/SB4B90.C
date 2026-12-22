@@ -157,11 +157,11 @@ void far FUN_B4D64(void)
     wizard_records[0].casting_cost = g_CA12;
     wizard_records[0].casting_cost_left = g_CA12 - (long)g_CA12 * FUN_98189(0, cur_spell) / 100;
     FUN_13BBB(g_CA40, work_picture_buf2);
-    FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
+    Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 void far FUN_B4FCD(int spell, int slot)
@@ -266,11 +266,11 @@ void far FUN_B525C(void)
         wizard_records[0].casting_cost_left = g_CA12;
     }
     FUN_13BBB(g_CA40, work_picture_buf2);
-    FUN_0B250(x + 8, 0, x + additional_power_slider + 8, 0xC7);
+    Set_Window(x + 8, 0, x + additional_power_slider + 8, 0xC7);
     FUN_1530B(x + animation_frame + 8, y + 0x17, work_picture_buf2);
     FUN_1530B(x + animation_frame - 0x28, y + 0x17, work_picture_buf2);
     FUN_13913(x + additional_power_slider + 5, y + 0x16, g_CA42);
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 int far FUN_B54BD(int spell, int slot, int unit)
@@ -358,9 +358,9 @@ void far FUN_B57C8(int arg)
     y = (5 - num_players) * 0x17;
     FUN_1278A();
     FUN_44927();
-    FUN_0B250(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
+    Set_Window(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
     FUN_13A01(x, y, g_CA30);
-    FUN_0B250(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
+    Set_Window(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
     FUN_13A01(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
     if (y > 0) {
         FUN_0BB1E(x, y - 1, x + 0xD0, y - 1, 1);
@@ -629,7 +629,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
                 FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
             }
         }
-        FUN_0B2A7();
+        Reset_Window();
         if (i < 0x24) {
             FUN_13913(x3, y2 - 1, spell_animation);
         } else {

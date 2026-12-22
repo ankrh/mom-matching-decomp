@@ -154,24 +154,24 @@ void far FUN_79C5B(void)
         top = 4;
     }
     top = combat_info_top + top;
-    FUN_0B250(0, 0, 0x13F, top);
+    Set_Window(0, 0, 0x13F, top);
     FUN_13A01(combat_info_left, combat_info_top, combat_info_top_picture);
-    FUN_0B2A7();
+    Reset_Window();
     if (num_enchantment_rows > 0) {
         bottom = num_enchantment_rows * 20 + top + 0x15;
     } else {
         bottom = num_enchantment_rows * 20 + top;
     }
-    FUN_0B250(0, 0, 0x13F, bottom);
+    Set_Window(0, 0, 0x13F, bottom);
     FUN_13A01(combat_info_left, top, combat_info_middle_picture);
     if (num_enchantment_rows > 0) {
-        FUN_0B2A7();
+        Reset_Window();
     } else {
-        FUN_0B250(0, bottom, 0x13F, 0xC7);
+        Set_Window(0, bottom, 0x13F, 0xC7);
         bottom -= 2;
     }
     FUN_13A01(combat_info_left, bottom, combat_info_bottom_picture);
-    FUN_0B2A7();
+    Reset_Window();
     str[0] = 0xFA;
     str[1] = 0xB1;
     FUN_0C62F(0xFE);

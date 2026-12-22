@@ -208,7 +208,7 @@ void far FUN_599B1(void)
     }
     FUN_1A147();
     FUN_22515();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
 }
 
@@ -353,7 +353,7 @@ void far FUN_5A0F5(void)
     }
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
 }
 
@@ -480,7 +480,7 @@ void far FUN_5A539(void)
     }
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     screen_transition = 2;
 }

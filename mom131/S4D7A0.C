@@ -99,7 +99,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     if (moved == 0)
         FUN_4DA0B(x, y, plane);
     FUN_4E66F(p1, p2, p3, p4, x, y, plane);
-    FUN_0B2A7();
+    Reset_Window();
     *px = x;
     *py = y;
 }
@@ -192,7 +192,7 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     int color;
     int x, y;
     color = 13;
-    FUN_0B2A7();
+    Reset_Window();
     FUN_152D2(p1, p2, minimap_picture);
     x = p3 / 2;
     y = p4 / 2;

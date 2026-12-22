@@ -803,7 +803,7 @@ void far FUN_0D2B8(int x, int y, char *text)
     top = clip_top;
     right = clip_right;
     bottom = clip_bottom;
-    FUN_0B250(0, 0, 0x13F, 0xC7);
+    Set_Window(0, 0, 0x13F, 0xC7);
     saved_E81A = cur_font;
     saved_E818 = font_color_set_0;
     /* the call pushes two words, MOM.H declares three */
@@ -816,7 +816,7 @@ void far FUN_0D2B8(int x, int y, char *text)
     FUN_1278A();
     FUN_0B2C4(x - 3, y - 3, x + FUN_0E26A(text) + 4, y + Far_Peek_Byte(fonts_seg, 0x10) + 5, 0);
     FUN_0D400(x + 1, y + 1, text);
-    FUN_0B250(left, top, right, bottom);
+    Set_Window(left, top, right, bottom);
     ((void (far *)(int, int))FUN_0DE88)(saved_E81A, saved_E818);
     draw_page_seg = saved_76EC;
 }

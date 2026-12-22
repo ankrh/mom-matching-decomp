@@ -35,7 +35,7 @@ void far FUN_767A0(void)
     FUN_1278A();
     FUN_774FB();
     FUN_D5A1B();
-    FUN_0B2A7();
+    Reset_Window();
     num_combat_effects = FUN_7A36B();
     FUN_77093();
     if (combat_attacker == human_player) {

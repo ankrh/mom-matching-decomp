@@ -114,7 +114,7 @@ void far FUN_4E759(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     int x, y, type, pic, screen_x, screen_y, frame;
     register int i, j;
 
-    FUN_0B250(0, 20, 239, 199);
+    Set_Window(0, 20, 239, 199);
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != p7)
             continue;
@@ -383,7 +383,7 @@ void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
         flag = 1;
     FUN_4E61C(&x, &y, p6, p7, width, height);
     FUN_D37D3(x, y, p5, minimap_picture, width, height, p6, p7, flag);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_152D2(p1, p2, minimap_picture);
 }
 

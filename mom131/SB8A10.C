@@ -341,7 +341,7 @@ void far FUN_B97C9(void)
 
     FUN_1295D();
     FUN_13913(x, y, raise_background_picture);
-    FUN_0B250(0, 0, 0x13F, y + 0x6D);
+    Set_Window(0, 0, 0x13F, y + 0x6D);
     if (animation_frame < duration) {
         FUN_13A01(x, y + 0x11 - animation_frame * 0x11 / duration, g_CA60);
         FUN_13A01(x, y + 0x28 - animation_frame * 0x28 / duration, g_CA5E);
@@ -352,7 +352,7 @@ void far FUN_B97C9(void)
         FUN_13913(x, y, g_CA5E);
         FUN_13913(x + 0x4E, y + 0x1E, raised_unit_picture);
     }
-    FUN_0B2A7();
+    Reset_Window();
     FUN_0C62F(0x10);
     FUN_0C54E(4, 4, 0, 0);
     FUN_0C701(0xBE);

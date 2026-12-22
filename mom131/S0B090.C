@@ -2,8 +2,8 @@
  * FUN_0B091 initializes resources and sound, then starts the selected music and display setup.
  * FUN_0B12E initializes resources and display settings, then starts the selected music.
  * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
- * FUN_0B250 clamps and orders the given bounds and stores them.
- * FUN_0B2A7 resets the bounds to (0, 0) through (319, 199).
+ * Set_Window sets the clip window, kept on the screen and put in order.
+ * Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199).
  * FUN_0B2C4 clips a rectangle to the stored bounds and fills it.
  * FUN_0B340 draws a pixel if its coordinates lie within the stored bounds.
  * FUN_0B37E forwards five arguments to FUN_0B3CF with four zero options.
@@ -14,6 +14,7 @@
  * FUN_0B76E draws a rectangle border from a position, size, and color using FUN_0B37E.
  * FUN_0B7E2 draws two nested rectangle borders with four colors.
  * FUN_0B89D selects a rectangle drawing operation by mode.
+ * DOS_Print_String prints a '$'-terminated message to the DOS console.
  */
 #include "MOM.H"
 int emm_required_kb;
@@ -85,23 +86,25 @@ void far FUN_0B188(char *name)
         Far_Poke_Byte(palette_flags_seg, i, 1);
 }
 
-void far FUN_0B250(int a, int b, int c, int d)
+/* Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive,
+   kept on the 320x200 screen and put in order. */
+void far Set_Window(int x1, int y1, int x2, int y2)
 {
-    register int p1, p2, p3, p4, t;
-    p1 = a; p2 = b; p3 = c; p4 = d;
-    if (p1 < 0) p1 = 0;
-    if (p2 < 0) p2 = 0;
-    if (p3 > 319) p3 = 319;
-    if (p4 > 199) p4 = 199;
-    if (p1 > p3) { t = p3; p3 = p1; p1 = t; }
-    if (p2 > p4) { t = p4; p4 = p2; p2 = t; }
-    clip_left = p1;
-    clip_right = p3;
-    clip_top = p2;
-    clip_bottom = p4;
+    int swap;
+    if (x1 < 0) x1 = 0;
+    if (y1 < 0) y1 = 0;
+    if (x2 > 319) x2 = 319;
+    if (y2 > 199) y2 = 199;
+    if (x1 > x2) { swap = x2; x2 = x1; x1 = swap; }
+    if (y1 > y2) { swap = y2; y2 = y1; y1 = swap; }
+    clip_left = x1;
+    clip_right = x2;
+    clip_top = y1;
+    clip_bottom = y2;
 }
 
-void far FUN_0B2A7(void)
+/* Resets the clip window to the whole 320x200 screen. */
+void far Reset_Window(void)
 {
     clip_left = 0;
     clip_right = 319;
@@ -299,12 +302,13 @@ void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, in
     }
 }
 
-void far FUN_0B977(char * p1)
+/* Prints a '$'-terminated message to the DOS console (INT 21h, function 9). */
+void far DOS_Print_String(char *message)
 {
     /* Assembly: a DOS call, which also loads SI (ASSEMBLY.md). */
     asm {
-        mov si, p1
-        mov dx, p1
+        mov si, message
+        mov dx, message
         mov ah, 9
         int 0x21
     }

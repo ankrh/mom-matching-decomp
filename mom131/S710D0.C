@@ -331,7 +331,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
             unit_list[unit].road_turns_left = -1;
         fixed = 1;
     }
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     if (visible == 1) {
         FUN_4D9E2();
@@ -420,7 +420,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
             qx = tx;
             qy = ty;
             FUN_50C2C(*px, *py, &qx, &qy);
-            FUN_0B250(0, 20, 239, 199);
+            Set_Window(0, 20, 239, 199);
             for (j = 0; j < steps; j++) {
                 FUN_1278A();
                 sx = sx + dx;
@@ -430,15 +430,15 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                     FUN_45B1F(cx, cy, plane, moves);
                     FUN_4A5FE();
                 }
-                FUN_0B250(0, 20, 239, 199);
+                Set_Window(0, 20, 239, 199);
                 FUN_4D7A0(0, 20, 12, 10, px, py, plane, *px, *py, player);
-                FUN_0B250(0, 20, 239, 199);
+                Set_Window(0, 20, 239, 199);
                 FUN_4E247(ox, oy, plane, *px, *py);
                 FUN_4E247(qx, qy, plane, *px, *py);
                 FUN_4E759(0, 20, 12, 10, *px, *py, plane);
-                FUN_0B250(0, 20, 239, 199);
+                Set_Window(0, 20, 239, 199);
                 FUN_498CB(sx, sy, unit, 2);
-                FUN_0B250(0, 20, 239, 199);
+                Set_Window(0, 20, 239, 199);
                 FUN_4E66F(0, 20, 12, 10, *px, *py, plane);
                 FUN_06DC3();
             }
@@ -447,7 +447,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         lx = path_x[i];
         ly = path_y[i];
     }
-    FUN_0B2A7();
+    Reset_Window();
     FUN_D24E0();
 }
 int far FUN_7216E(int a, int x, int y, int plane, int range)

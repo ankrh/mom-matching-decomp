@@ -76,7 +76,7 @@ int far FUN_M499B0(void)
     for (i = 0; i < 10; i++) fade_out[i] = 0xE9 - i;
     fade_out[0] = 0xE8;
     FUN_13176(0x118, 0x7A, credits_bitmap);
-    FUN_0B250(0, 0x28, 0x13F, 0x89);
+    Set_Window(0, 0x28, 0x13F, 0x89);
     y = credits_scroll_y;
     for (i = 0; i < 10; i++) {
         if (y < 0x63 && credits_top_line + i < 0x30) {
@@ -104,7 +104,7 @@ int far FUN_M499B0(void)
         }
     }
     FUN_1530B(0x55, 0x23, credits_bitmap);
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 void far FUN_M49B83(void)

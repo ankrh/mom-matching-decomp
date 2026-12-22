@@ -27,7 +27,7 @@
    *            generator seeded by map cell, steps city_view_frame mod 10, and frames it with four lines.
    * FUN_CA4E5: draws the small view of player's record of city_list at (x, y): a frame picture by
    *            flags f_43[], overlays by flags and FUN_ED904/ED8B7 around its map cell, and the
-   *            city_house_pictures picture of its race_types kind, between FUN_0B250 and FUN_0B2A7.
+   *            city_house_pictures picture of its race_types kind, between Set_Window and Reset_Window.
    * FUN_C9B02: for each flag byte set in player's record of city_list, draws its picture at (x, y):
    *            nine in a row via FUN_13913, two (flags 0x5A, 0x43) composited with FUN_152D2. */
 #include "MOM.H"
@@ -1345,7 +1345,7 @@ void far FUN_CA4E5(int player, int x, int y)
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
-    FUN_0B250(x, y, x + 0x47, y + 0x41);
+    Set_Window(x, y, x + 0x47, y + 0x41);
     if (city_list[player].city_spells[0x54 - 0x43] != 0) {
         FUN_13D2C(small_gaias_blessing_picture, 0);
         FUN_13A01(x - 0x41, y, small_gaias_blessing_picture);
@@ -1390,7 +1390,7 @@ void far FUN_CA4E5(int player, int x, int y)
     k = race_types[city_list[player].race].house_type;
     FUN_13D2C(city_house_pictures[k][1], 0);
     FUN_13A01(x + 0x1E, y + 0x1E, city_house_pictures[k][1]);
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 

@@ -376,22 +376,22 @@ void far FUN_54EF3(void)
     if (prev_mana_slider < 0) prev_mana_slider = 0;
     if (prev_research_slider < 0) prev_research_slider = 0;
     if (prev_skill_slider < 0) prev_skill_slider = 0;
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - mana_slider);
+    Set_Window(0, 0x4f, 0x13f, 0x98 - mana_slider);
     FUN_13A01(0x1d, 0x53, mana_staff_empty_picture);
-    FUN_0B250(0, 0x98 - mana_slider, 0x13f, 0xa6);
+    Set_Window(0, 0x98 - mana_slider, 0x13f, 0xa6);
     if (mana_locked) FUN_13913(0x1b, 0x51, mana_staff_locked_picture);
     FUN_13A01(0x20, 0x66, mana_staff_full_picture);
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - research_slider);
+    Set_Window(0, 0x4f, 0x13f, 0x98 - research_slider);
     FUN_13A01(0x4b, 0x55, research_staff_empty_picture);
-    FUN_0B250(0, 0x98 - research_slider, 0x13f, 0xa6);
+    Set_Window(0, 0x98 - research_slider, 0x13f, 0xa6);
     if (research_locked) FUN_13913(0x4a, 0x51, research_staff_locked_picture);
     FUN_13A01(0x4f, 0x66, research_staff_full_picture);
-    FUN_0B250(0, 0x4f, 0x13f, 0x98 - skill_slider);
+    Set_Window(0, 0x4f, 0x13f, 0x98 - skill_slider);
     FUN_13A01(0x7a, 0x53, skill_staff_empty_picture);
-    FUN_0B250(0, 0x98 - skill_slider, 0x13f, 0xa6);
+    Set_Window(0, 0x98 - skill_slider, 0x13f, 0xa6);
     if (skill_locked) FUN_13913(0x79, 0x51, skill_staff_locked_picture);
     FUN_13A01(0x7e, 0x66, skill_staff_full_picture);
-    FUN_0B2A7();
+    Reset_Window();
     wizard_records[0].mana_percent = mana_slider * 2;
     wizard_records[0].research_percent = research_slider * 2;
     wizard_records[0].skill_percent = skill_slider * 2;
@@ -762,10 +762,10 @@ void far FUN_56668(void)
     FUN_0C9DC(alchemy_x + 0x8e, alchemy_y + 0x1a, "PP");
     FUN_13BBB(alchemy_bar_picture, alchemy_picture_buf);
     if (alchemy_gold_to_mana == 0) FUN_173A5(alchemy_picture_buf);
-    FUN_0B250(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
+    Set_Window(alchemy_x + 0x32, 0, alchemy_x + alchemy_slider + 0x32, 199);
     FUN_1530B(alchemy_x + alchemy_frame + 0x32, alchemy_y + 0x19, alchemy_picture_buf);
     FUN_1530B(alchemy_x + alchemy_frame + 2, alchemy_y + 0x19, alchemy_picture_buf);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(alchemy_x + alchemy_slider + 0x2f, alchemy_y + 0x19, alchemy_slider_picture);
 }
 

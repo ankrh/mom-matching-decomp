@@ -55,7 +55,7 @@ void far FUN_F2840(void)
     int j;
 
     FUN_1278A();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_D858D();
     for (i = 0; i < 0x16; i++) {
         half = i / 2;

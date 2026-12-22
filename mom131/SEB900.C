@@ -84,11 +84,11 @@ void far FUN_EB900(int entry)
     top = 100 - (height + padT + padB) / 2;
     bottom = top + padT + height - 1;
     FUN_1278A();
-    FUN_0B250(0, 0, 0x13f, bottom);
+    Set_Window(0, 0, 0x13f, bottom);
     FUN_13A01(x, top, pic1);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13A01(x, top + padT + height, pic2);
-    FUN_0B2A7();
+    Reset_Window();
     y = top + padT + 2;
     e = entry;
     for (i = 0; i < count; i++) {

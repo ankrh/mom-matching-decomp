@@ -5,7 +5,7 @@
    f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
-   FUN_9D6C2: calls FUN_0B250 on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
+   FUN_9D6C2: calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
    report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for
    up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only)
@@ -482,9 +482,9 @@ int far FUN_9D535(int player)
 void far FUN_9D6C2(void)
 {
     FUN_1295D();
-    FUN_0B250(0, 0, 0x13F, report_view_height + report_scroll_y);
+    Set_Window(0, 0, 0x13F, report_view_height + report_scroll_y);
     FUN_13A01(0x36, report_scroll_y, report_scroll_pic);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(0x36, report_scroll_y + report_view_height, report_scroll_bottom_picture);
     FUN_9D9FC();
 }

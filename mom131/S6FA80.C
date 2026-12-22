@@ -90,7 +90,7 @@ void far FUN_6FA80(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
     map_plane = saved_plane;
 }
 
@@ -108,7 +108,7 @@ void far FUN_6FCAF(void)
 
 void far FUN_6FD69(void)
 {
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_13913(0, 0, main_screen_background_picture);

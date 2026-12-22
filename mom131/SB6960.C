@@ -128,10 +128,10 @@ void far FUN_B6AFF(void)
     x = 30;
     y = 42;
     FUN_1295D();
-    FUN_0B250(x + 7, y + 8, 319, 199);
+    Set_Window(x + 7, y + 8, 319, 199);
     FUN_13A01(x + 8, y + 3, casting_wizard_picture);
     FUN_13913(x + 55, y + 54, summon_back_picture);
-    FUN_0B250(0, 0, 319, y + 105);
+    Set_Window(0, 0, 319, y + 105);
     if (animation_frame < 30 && spell_animations == 1 && g_CA50 == 0) {
         FUN_13A01(x + 76, y + 110 - animation_frame * 3, summoned_picture);
     } else {

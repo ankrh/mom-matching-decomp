@@ -3058,7 +3058,7 @@ void far FUN_1FCFF(void)
     x2 = clip_right;
     y1 = clip_top;
     y2 = clip_bottom;
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     for (i = 1; i < control_count; i++) {
         if (highlighted_control == i && control_table[i].type != 4 && control_table[i].type != 12) {
@@ -3302,7 +3302,7 @@ void far FUN_1FCFF(void)
             }
         }
     }
-    FUN_0B250(x1, y1, x2, y2);
+    Set_Window(x1, y1, x2, y2);
 }
 
 void far FUN_21202(int n, int state)

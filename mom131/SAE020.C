@@ -24,7 +24,7 @@
  * FUN_AEDF4: teleports the unit to (x, y): plays a sound when sound_effects is 1, fades work_picture_buf out at its
  *   old tile and in at the new one, then moves it there and shifts its f_48/f_4A by the same amount.
  * FUN_AF07F: like FUN_AEDF4, but draws work_picture_buf sliding down at the old tile for 4 frames, then up at
- *   the new one for 5, each draw between FUN_0B250(0, 0, 319, tile y + 30) and FUN_0B2A7.
+ *   the new one for 5, each draw between Set_Window(0, 0, 319, tile y + 30) and Reset_Window.
  * FUN_AF380: plays the unit's arrival at (x, y) over 16 frames of FUN_88174(b, a), with sound 0x6B
  *   when sound_effects is 1, drawing work_picture_buf rising into the tile in frames 7-13 and unhiding it at 14.
  * FUN_AF5D2: waits 5 frames, draws a random frame of spell_animation 199 pixels above the tile (x, y) for 2
@@ -596,10 +596,10 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_13176(45, 42, work_picture_buf);
         FUN_1312F(work_picture_buf, unit_figures_picture);
         FUN_17775(work_picture_buf, i * 20);
-        FUN_0B250(0, 0, 0x13F, sy + 30);
+        Set_Window(0, 0, 0x13F, sy + 30);
         FUN_15FD4(work_picture_buf);
         FUN_1530B(sx, sy + (5 - i) * 5, work_picture_buf);
-        FUN_0B2A7();
+        Reset_Window();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
@@ -613,10 +613,10 @@ void far FUN_AF07F(int unit, int x, int y)
         FUN_13176(45, 42, work_picture_buf);
         FUN_1312F(work_picture_buf, unit_figures_picture);
         FUN_17775(work_picture_buf, i * 20);
-        FUN_0B250(0, 0, 0x13F, ty + 30);
+        Set_Window(0, 0, 0x13F, ty + 30);
         FUN_15FD4(work_picture_buf);
         FUN_1530B(tx, ty + 20 - i * 5, work_picture_buf);
-        FUN_0B2A7();
+        Reset_Window();
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
@@ -680,10 +680,10 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
         FUN_1312F(work_picture_buf, unit_figures_picture);
         if (i > 6 && i < 14) {
             FUN_17775(work_picture_buf, (i - 6) * 14);
-            FUN_0B250(0, 0, 0x13F, sy + 30);
+            Set_Window(0, 0, 0x13F, sy + 30);
             FUN_15FD4(work_picture_buf);
             FUN_1530B(sx, sy + 21 - (i - 6) * 3, work_picture_buf);
-            FUN_0B2A7();
+            Reset_Window();
         }
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);

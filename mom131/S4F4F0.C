@@ -134,7 +134,7 @@ int far FUN_4F4F0(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 void far FUN_4F897(void)
@@ -156,7 +156,7 @@ void far FUN_4F897(void)
 
 void far FUN_4F98D(void)
 {
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     FUN_D24E0();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
@@ -207,7 +207,7 @@ void far FUN_4FBBF(void)
     char colors[8];
     int count, base, xoff, yoff, skip;
     register int x, x2;
-    FUN_0B250(0, 20, 239, 199);
+    Set_Window(0, 20, 239, 199);
     if (road_turns == -1) base = 200;
     else base = 108;
     count = 4;
@@ -239,7 +239,7 @@ void far FUN_4FBBF(void)
     }
     road_path_color_phase--;
     if (road_path_color_phase < 0) road_path_color_phase = count - 1;
-    FUN_0B2A7();
+    Reset_Window();
 }
 
 int far FUN_4FD24(int x, int y)

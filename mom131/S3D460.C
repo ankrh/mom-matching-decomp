@@ -23,7 +23,7 @@
  * FUN_3F079: draws five icon rows of city_list[a] (8 apart from (x, y)) via FUN_3FA07, rows 0 and 2 in two parts (f_14 vs f_64, f_60 vs f_61), storing each part's FUN_1DCC9 area in city_resource_controls[0..6].
  * FUN_3F5E1: draws the same five icon rows of city_list[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
- * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via FUN_0B250/FUN_13A01.
+ * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/FUN_13A01.
  * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of city_list[a] is positive, val being that byte - 1 (10 where stricmp(city_spell_names[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
  * FUN_3FDA8: calls FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells), clears first_shown_city_spell and sets city_spells_scroll to whether num_city_spells exceeds 6.
  * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
@@ -195,7 +195,7 @@ void far FUN_3D460(void)
     screen_transition = 3;
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
 }
 void far FUN_3D97D(void)
@@ -228,7 +228,7 @@ void far FUN_3D97D(void)
             help_regions[i + 5].help_entry = FUN_40560(((int *)city_spell_list)[first_shown_city_spell + i]);
         }
     }
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     FUN_13913(city_view_x - 1, city_view_y, city_view_background_picture);
     FUN_0C54E(5, 5, 0, 0);
@@ -1001,9 +1001,9 @@ void far FUN_3FB79(int a)
             FUN_13913(x, y, production_empty_picture);
             if (i == full && part > 0) {
                 part = part / 2;
-                FUN_0B250(0, 0, x + part, 0xC7);
+                Set_Window(0, 0, x + part, 0xC7);
                 FUN_13A01(x, y, production_filled_picture);
-                FUN_0B2A7();
+                Reset_Window();
             }
         }
     }
@@ -1510,9 +1510,9 @@ void far FUN_40A89(void)
     y2 = y + h + 0x17;
     FUN_1278A();
     FUN_1295D();
-    FUN_0B250(0, 0, 0x13F, y2);
+    Set_Window(0, 0, 0x13F, y2);
     FUN_13A01(x, y, breakdown_top_picture);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13A01(x, y + h + 0x18, breakdown_bottom_picture);
     row = y + 0x1A;
     FUN_0C6BD(4, help_title_colors);

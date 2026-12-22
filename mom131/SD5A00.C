@@ -148,7 +148,7 @@ void far FUN_D5A1B(void)
     FUN_1295D();
     FUN_D85F5();
     FUN_1278A();
-    FUN_0B250(0, 0, 319, 163);
+    Set_Window(0, 0, 319, 163);
     for (i = 0; i < 22; i++) {
         a = i / 2;
         b = (i + 1) / 2 + 9;
@@ -314,7 +314,7 @@ void far FUN_D5A1B(void)
         defender_melee_frame = 1;
     }
     FUN_D612C();
-    FUN_0B2A7();
+    Reset_Window();
 }
 void far FUN_D612C(void)
 {

@@ -14,7 +14,7 @@
  * FUN_6EE2F(player): plays the victory scene: reloads city_list, draws the WIN background and the portrait picked by player's wizard, loads the WIN images into ending_wizard_picture/win_overlay_picture, calls FUN_15BC0("WIN", 2) and (if background_music is 1) MUSIC 0x6D, animates via FUN_6F0F9 until a key or scene_frame passes 90, then restores the screen.
  * FUN_6F208(player): plays the defeat scene: loads the LOSE image picked by player's wizard into ending_wizard_picture, a screen_space buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via FUN_9807C; a non-human player with FUN_9801A + FUN_BDED6 below 40 or f_25C below 1 returns 99; otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it via FUN_404EC, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then asks the human player whether to resign ("There are at least N turns remaining...") and returns the answer, or for another non-raider player casts the Spell Of Return (FUN_6F66A, FUN_A3D26) and returns 0.
- * FUN_6E90E: draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with FUN_0B250 set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
+ * FUN_6E90E: draws conquest_lab_picture at (0x45, 0x4B) via FUN_13913, then with Set_Window set to the full screen draws conquest_back_picture, conquest_conqueror_picture (unless conquest_conqueror is 5) and conquest_front_picture via FUN_13A01 at positions that shift with scene_frame.
  */
 #include "MOM.H"
 int crusade_picture;
@@ -255,7 +255,7 @@ int far FUN_6E3DC(int winner, int loser)
     }
     FUN_24A57();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
     FUN_06E38();
@@ -274,7 +274,7 @@ int far FUN_6E3DC(int winner, int loser)
 void far FUN_6E80F(void)
 {
     FUN_1278A();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1295D();
     if (scene_frame == 0) {
         FUN_13913(0x45, 0x4B, conquest_lab_picture);
@@ -314,7 +314,7 @@ void far FUN_6E90E(void)
     int y;
 
     FUN_13913(0x45, 0x4B, conquest_lab_picture);
-    FUN_0B250(0, 0, 0x13F, 0xC7);
+    Set_Window(0, 0, 0x13F, 0xC7);
     x = 0x42 - (scene_frame - 1) * 11;
     y = -(scene_frame + 5);
     FUN_13A01(x + 0xFC, y + 0x58, conquest_back_picture);
@@ -337,7 +337,7 @@ int far FUN_6E9EA(void)
     if (conquest_conqueror == 5) {
         return 0;
     }
-    FUN_0B250(0, 0, 0x13F, 0xC7);
+    Set_Window(0, 0, 0x13F, 0xC7);
     x = 0x42 - (scene_frame - 1) * 11;
     y = -(scene_frame + 5);
     FUN_13A01(x + 0xFC, y + 0x58, conquest_back_picture);
@@ -544,7 +544,7 @@ void far FUN_6EE2F(int player)
     }
     FUN_24A57();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
     FUN_06E38();
@@ -569,7 +569,7 @@ void far FUN_6F0F9(void)
 
     strcpy(buf, " ");
     FUN_1278A();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1295D();
     n = FUN_13DA9(ending_wizard_picture);
     FUN_13D2C(ending_wizard_picture, 0);
@@ -641,7 +641,7 @@ void far FUN_6F208(int player)
     }
     FUN_24A57();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
     FUN_06E38();
@@ -753,7 +753,7 @@ void far FUN_6F66A(int player)
         }
     }
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
 }

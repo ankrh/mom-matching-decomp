@@ -584,7 +584,7 @@ void far FUN_3A900(void)
     FUN_22515();
     FUN_1A147();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_4D9ED();
 }
 
@@ -627,17 +627,17 @@ void far FUN_3BAEF(void)
         }
     }
     help_region14_entry = -1;
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     FUN_D24E0();
     FUN_4DB8C(0x3A, 0x1E);
     FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     FUN_3D00C();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(0, 0, city_screen_background_picture);
     FUN_3BE07();
     FUN_3C62E();
-    FUN_0B2A7();
+    Reset_Window();
     if (city_screen_new_building != -1) {
     } else {
     }

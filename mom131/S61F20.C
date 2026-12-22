@@ -509,7 +509,7 @@ int far FUN_62F3C(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int 
     FUN_22515();
     FUN_1E9D3();
     FUN_0C7E6();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_0EE34();
     return result;
 }
@@ -528,9 +528,9 @@ void far FUN_63138(void)
     if (h < 70)
         h = 75;
     h += message_box_y + 6;
-    FUN_0B250(0, 0, 0x13F, h);
+    Set_Window(0, 0, 0x13F, h);
     FUN_13A01(message_box_x, message_box_y, treasure_box_top_picture);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(message_box_x + 7, message_box_y + 7, notice_picture1);
     if (treasure_box_has_buttons == 0)
         FUN_13913(message_box_x, h, treasure_box_bottom_picture);

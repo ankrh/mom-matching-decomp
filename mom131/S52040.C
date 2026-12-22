@@ -264,7 +264,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         redraw = 0;
     }
     screen_transition = 3;
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();

@@ -5,7 +5,7 @@
    FUN_A0A45: prepares and displays the month's event report in a scrollable window.
    FUN_A1129: draws the month's event report at report_text_top + report_scroll_y, section by section (random
    events from random_events, then the disbanded_units, killed_units, grown_cities, city_deaths, destroyed_buildings, unit_spells_dissipated, city_spells_dissipated and
-   global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then FUN_0B2A7.
+   global_spells_dissipated logs), or "NO EVENTS THIS MONTH" if nothing showed and the argument is 1; then Reset_Window.
  */
 #include "MOM.H"
 int scroll_down_arrow_pic;
@@ -101,10 +101,10 @@ int far FUN_A0A45(int show_empty)
     FUN_15BC0("scroll", 2);
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
         FUN_1278A(); FUN_D24E0(); FUN_44927();
-        FUN_0B250(0, 88 - i * 4, 319, i * 4 + 108);
+        Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
         FUN_13A01(62, 29, report_scroll_pic);
         FUN_A1129(show_empty);
-        FUN_0B2A7(); FUN_15C35();
+        Reset_Window(); FUN_15C35();
         if (i == 0) { FUN_0F818(); FUN_11964(); }
         else FUN_06DC3();
     }
@@ -126,12 +126,12 @@ int far FUN_A0A45(int show_empty)
                 report_scroll_y = report_scroll_y + 5;
                 if (report_scroll_y > 0) report_scroll_y = 0;
                 FUN_1278A(); FUN_D24E0(); FUN_44927();
-                FUN_0B250(0, 29, 319, report_scroll_y + 156);
+                Set_Window(0, 29, 319, report_scroll_y + 156);
                 FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
-                FUN_0B250(0, report_scroll_y + 156, 319, 177);
+                Set_Window(0, report_scroll_y + 156, 319, 177);
                 FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
-                FUN_0B250(0, 22, 319, 176);
-                FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
+                Set_Window(0, 22, 319, 176);
+                FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
@@ -146,12 +146,12 @@ int far FUN_A0A45(int show_empty)
                 if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
                 else g_C9D2 = (g_C9D2 + 1) % 7;
                 FUN_1278A(); FUN_D24E0(); FUN_44927();
-                FUN_0B250(0, 29, 319, report_scroll_y + 156);
+                Set_Window(0, 29, 319, report_scroll_y + 156);
                 FUN_13A01(62, report_scroll_y + 29, report_scroll_pic);
-                FUN_0B250(0, report_scroll_y + 156, 319, 177);
+                Set_Window(0, report_scroll_y + 156, 319, 177);
                 FUN_13A01(62, report_scroll_y + 156, report_scroll_pic);
-                FUN_0B250(0, 22, 319, 176);
-                FUN_A1129(show_empty); FUN_0B2A7(); FUN_15C35();
+                Set_Window(0, 22, 319, 176);
+                FUN_A1129(show_empty); Reset_Window(); FUN_15C35();
                 if (report_scroll_y < 0) FUN_13913(156, 13, scroll_up_arrow_pic);
                 if (-report_text_height + 127 < report_scroll_y) FUN_13913(156, 172, scroll_down_arrow_pic);
                 FUN_06DC3(); Wait_Ticks_After_Mark(2);
@@ -365,6 +365,6 @@ void far FUN_A1129(int show_empty)
         FUN_0CB97(0x9E, report_text_top + report_scroll_y + y, "NO EVENTS THIS MONTH");
         y += 11;
     }
-    FUN_0B2A7();
+    Reset_Window();
 }
 

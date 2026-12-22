@@ -175,7 +175,7 @@ void far FUN_418B0(void)
     FUN_22515();
     FUN_1A147();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     if (build_screen_caller == 1)
         cur_screen = 3;
     if (build_screen_caller == 2)

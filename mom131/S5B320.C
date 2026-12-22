@@ -204,12 +204,12 @@ void far FUN_5B9BC(void)
 
     x = 30;
     y = 50;
-    FUN_0B2A7();
+    Reset_Window();
     help_regions[0].help_entry = race_types[city_list[cur_city].race].house_type + 0x1f8;
     FUN_1278A();
     FUN_13913(x, y, outpost_background_picture);
     FUN_CA3D8(cur_city, x + 185, y + 30);
-    FUN_0B2A7();
+    Reset_Window();
     if (num_outpost_units > 0) help_regions[1].help_entry = -1;
     else help_regions[1].help_entry = 0x1f6;
     for (i = 0; i < num_outpost_units; i++) {

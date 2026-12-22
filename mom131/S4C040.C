@@ -229,7 +229,7 @@ void far FUN_4C040(void)
     FUN_0F280();
     FUN_22515();
     FUN_1A147();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
 }
 

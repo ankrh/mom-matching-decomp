@@ -315,7 +315,7 @@ void far FUN_D2877(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
  * map window: picture walled_city_picture or unwalled_city_picture (by the record's byte 0x42) at size frame (f_14 - 1) / 4,
  * at most 4, copied to scratch_picture with colours 0xD6-0xDA recoloured to the owner's banner colours
  * (from 0x33 for the neutral owner 5, else banner_city_colors by wizard_records[owner].f_16), 6 pixels up and left of
- * the square. First calls FUN_0B250 with one of two screen rectangles, by cur_screen.
+ * the square. First calls Set_Window with one of two screen rectangles, by cur_screen.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing.
  */
@@ -332,9 +332,9 @@ void far FUN_D2954(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     int j;
 
     if (cur_screen == 0)
-        FUN_0B250(0xD7, 4, 0x1C6, 0xB7);
+        Set_Window(0xD7, 4, 0x1C6, 0xB7);
     else
-        FUN_0B250(0, 0x14, 0xEF, 0xC7);
+        Set_Window(0, 0x14, 0xEF, 0xC7);
     for (i = 0; i < city_count; i++) {
         if (city_list[i].plane != plane)
             continue;

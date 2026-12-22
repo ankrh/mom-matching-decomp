@@ -47,7 +47,7 @@
    records on the same square_landmass square type (-200 if theirs is 0), at least 10 if f_18 is 3.
    FUN_9FACE: shows a yes/no box with the message (message_box_text), loading its "RESOURCE"/"compix" images,
    and loops FUN_9FCBF until a key: returns 1 for the confirm_yes_button button, 0 for the other or escape.
-   FUN_9FCBF: with FUN_0B250 limited to rows message_box_y + FUN_0ECA8(0xA6, message_box_text) + 12, draws
+   FUN_9FCBF: with Set_Window limited to rows message_box_y + FUN_0ECA8(0xA6, message_box_text) + 12, draws
    confirm_box_picture/confirm_box_bottom_picture at (message_box_x, message_box_y), then draws message_box_text three times with FUN_0E3D1 at
    offsets 9-10 from (message_box_x, message_box_y), with message_shadow_colors/message_text_colors colours.
  */
@@ -747,7 +747,7 @@ int far FUN_9FACE(char *msg)
     FUN_22515();
     FUN_1E9D3();
     FUN_0C7E6();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_D20F0();
     return result;
 }
@@ -758,9 +758,9 @@ void far FUN_9FCBF(void)
     FUN_0DE88(4, 4, 15);
     width = ((int (far *)(int, char *))FUN_0ECA8)(0xA6, message_box_text);
     FUN_1278A();
-    FUN_0B250(0, 0, 0x13F, message_box_y + width + 12);
+    Set_Window(0, 0, 0x13F, message_box_y + width + 12);
     FUN_13A01(message_box_x, message_box_y, confirm_box_picture);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
     FUN_0C6BD(4, message_shadow_colors);
     FUN_0DE88(4, 15, 15);

@@ -342,7 +342,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     FUN_1A147();
     FUN_22515();
     FUN_1E9D3();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_D24E0();
     *p2 = spell_target;
     *p3 = spell_target_y;
@@ -370,7 +370,7 @@ void far FUN_50AB2(void)
 
 void far FUN_50B84(void)
 {
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1278A();
     FUN_D24E0();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);

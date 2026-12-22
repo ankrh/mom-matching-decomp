@@ -87,7 +87,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     }
     screen_transition = 3;
     FUN_22515();
-    FUN_0B2A7();
+    Reset_Window();
     FUN_1E9D3();
     FUN_1A147();
     FUN_3A631();
@@ -116,9 +116,9 @@ void far FUN_5EF82(void)
         help_regions[i].help_entry = -1;
     FUN_1278A();
     FUN_D1503();
-    FUN_0B250(0, 0, 319, group_list_bottom);
+    Set_Window(0, 0, 319, group_list_bottom);
     FUN_13A01(group_list_left, group_list_top, group_list_top_picture);
-    FUN_0B2A7();
+    Reset_Window();
     FUN_13913(group_list_left, group_list_bottom, group_list_bottom_picture);
     if (group_list_owner == 5) {
         if (unit_types[unit_list[group_list_units[0]].unit_type].abilities & 1)
