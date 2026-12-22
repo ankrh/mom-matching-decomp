@@ -86,7 +86,7 @@ void far FUN_59350(int p1)
         Run_Astrologer_Screen();
         break;
     case 5:
-        FUN_A0A45(1);
+        Run_Chancellor_Screen(1);
         break;
     case 6:
         Run_Tax_Collector();

@@ -70,7 +70,7 @@ void far FUN_46209(void)
     Delete_Dead_Units();
     Update_Units_In_Towers();
     if (end_of_turn_summary == 1)
-        FUN_A0A45(0);
+        Run_Chancellor_Screen(0);
     if (num_production_reports > 0) {
         FUN_485E0(human_player);
         for (i = 0; i < num_production_reports; i++) {

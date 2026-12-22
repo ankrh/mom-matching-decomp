@@ -29,15 +29,18 @@ void far Load_Event_Report_Pictures(void)
     scroll_down_arrow_pic = Append_LBX_Entry_To_Space("Scroll", 1, screen_space);
 }
 
-/* Prepares and displays the month's event report in a scrollable window. */
-int far FUN_A0A45(int show_empty)
+/*
+ * The Chancellor (show_empty 1) or the end-of-turn summary (0): warns of deserted and grown outposts,
+ * then unrolls the month's event report on a scroll; the summary returns 1 at once if it has nothing to report.
+ */
+int far Run_Chancellor_Screen(int show_empty)
 {
-    int j, total, key, done, all, up, down, random;
-    char name[20];
-    int i, sections;
-    sections = 0;
-    total = 0;
-    random = 0;
+    int j, num_lines, input, done, close_area, scroll_up_area, scroll_down_area, num_random_events;
+    char city_name[20];
+    int i, num_sections;
+    num_sections = 0;
+    num_lines = 0;
+    num_random_events = 0;
     report_scroll_y = 0;
     g_C9D2 = 0;
     Load_Event_Report_Pictures();
@@ -52,11 +55,12 @@ int far FUN_A0A45(int show_empty)
     }
     for (i = 0; i < num_grown_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
-        Far_String_Copy(name, 0, &city_list[(unsigned char)grown_outposts[i]]);
-        strcat(message_buffer, name);
+        Far_String_Copy(city_name, 0, &city_list[(unsigned char)grown_outposts[i]]);
+        strcat(message_buffer, city_name);
         strcat(message_buffer, " has grown into a hamlet.");
         Show_Warning(message_buffer);
     }
+    /* a city that grew is reported only under CITY GROWTH */
     for (i = 0; i < num_grown_cities; i++) {
         for (j = 0; j < num_city_deaths; j++) {
             if (grown_cities[i] == city_deaths[j]) {
@@ -66,32 +70,32 @@ int far FUN_A0A45(int show_empty)
             }
         }
     }
-    total = num_disbanded_units + num_grown_cities + destroyed_buildings_count + num_unit_spells_dissipated + num_city_spells_dissipated + num_killed_units + global_spells_dissipated + num_city_deaths;
+    num_lines = num_disbanded_units + num_grown_cities + destroyed_buildings_count + num_unit_spells_dissipated + num_city_spells_dissipated + num_killed_units + global_spells_dissipated + num_city_deaths;
     if (show_empty == 1) {
-        if (random_events->plague_status == 2 && random_events->plague_player == 0) random++;
-        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) random++;
-        if (random_events->good_moon_status == 2) random++;
-        if (random_events->bad_moon_status == 2) random++;
-        if (random_events->red_conjunction_status == 2) random++;
-        if (random_events->green_conjunction_status == 2) random++;
-        if (random_events->blue_conjunction_status == 2) random++;
-        if (random_events->mana_short_status == 2) random++;
-        total += random;
+        if (random_events->plague_status == 2 && random_events->plague_player == 0) num_random_events++;
+        if (random_events->population_boom_status == 2 && random_events->population_boom_player == 0) num_random_events++;
+        if (random_events->good_moon_status == 2) num_random_events++;
+        if (random_events->bad_moon_status == 2) num_random_events++;
+        if (random_events->red_conjunction_status == 2) num_random_events++;
+        if (random_events->green_conjunction_status == 2) num_random_events++;
+        if (random_events->blue_conjunction_status == 2) num_random_events++;
+        if (random_events->mana_short_status == 2) num_random_events++;
+        num_lines += num_random_events;
     }
-    if (total == 0) {
-        if (show_empty == 1) sections++;
+    if (num_lines == 0) {
+        if (show_empty == 1) num_sections++;  /* for "NO EVENTS THIS MONTH" */
         else return 1;
     }
-    if (random > 0) sections++;
-    if (num_disbanded_units > 0) sections++;
-    if (num_killed_units > 0) sections++;
-    if (num_grown_cities > 0) sections++;
-    if (num_city_deaths > 0) sections++;
-    if (destroyed_buildings_count > 0) sections++;
-    if (num_unit_spells_dissipated > 0) sections++;
-    if (num_city_spells_dissipated > 0) sections++;
-    if (global_spells_dissipated > 0) sections++;
-    report_view_height = total * 7 + sections * 12;
+    if (num_random_events > 0) num_sections++;
+    if (num_disbanded_units > 0) num_sections++;
+    if (num_killed_units > 0) num_sections++;
+    if (num_grown_cities > 0) num_sections++;
+    if (num_city_deaths > 0) num_sections++;
+    if (destroyed_buildings_count > 0) num_sections++;
+    if (num_unit_spells_dissipated > 0) num_sections++;
+    if (num_city_spells_dissipated > 0) num_sections++;
+    if (global_spells_dissipated > 0) num_sections++;
+    report_view_height = num_lines * 7 + num_sections * 12;
     report_text_height = report_view_height;
     if (report_view_height > 127) report_view_height = 127;
     report_text_top = 99 - report_view_height / 2 + 2;
@@ -110,14 +114,14 @@ int far FUN_A0A45(int show_empty)
     Set_Redraw_Routine(Draw_Event_Report_Arrows, 1);
     done = 0;
     if (report_text_height > 127) {
-        up = Add_Click_Area(28, 9, 288, 25, "U", -1);
-        down = Add_Click_Area(28, 170, 288, 190, "D", -1);
-    } else { up = -1000; down = -1000; }
-    all = Add_Click_Area(0, 0, 319, 199, "\033", -1);
+        scroll_up_area = Add_Click_Area(28, 9, 288, 25, "U", -1);
+        scroll_down_area = Add_Click_Area(28, 170, 288, 190, "D", -1);
+    } else { scroll_up_area = -1000; scroll_down_area = -1000; }  /* no scrolling: matches no input */
+    close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     while (!done) {
-        key = Get_Input();
-        if (key == all) done = 1;
-        if (key == up && report_scroll_y < 0) {
+        input = Get_Input();
+        if (input == close_area) done = 1;
+        if (input == scroll_up_area && report_scroll_y < 0) {
             Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 3);
             for (i = 0; i < 5 && report_scroll_y < 0; i++) {
                 Mark_Time();
@@ -136,7 +140,7 @@ int far FUN_A0A45(int show_empty)
             }
             Copy_Shown_Page_To_Back_Page();
         }
-        if (key == down && -report_text_height + 127 < report_scroll_y) {
+        if (input == scroll_down_area && -report_text_height + 127 < report_scroll_y) {
             Play_Click_Sound_2(); Open_EMM_Animation("Scroll", 4);
             for (i = 0; i < 5 && -report_text_height + 127 < report_scroll_y; i++) {
                 Mark_Time();
@@ -159,6 +163,7 @@ int far FUN_A0A45(int show_empty)
         if (!done) { Set_Draw_To_Back_Page(); Draw_Event_Report_Arrows(); Show_Back_Page(); }
     }
     Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); Redraw_And_Show_Main_Screen(); Copy_Shown_Page_To_Back_Page();
+    /* returns no value here; both callers ignore it */
 }
 
 /* Draw_Clipped_String and Draw_Far_String_Clipped are void but leave the end x in AX, which this routine uses */

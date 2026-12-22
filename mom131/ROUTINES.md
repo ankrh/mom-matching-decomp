@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2039 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2040 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -118,7 +118,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
-- [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
+- [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 5 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
 - [`SA4010.C`](#sa4010c): 16 routines, 4 named
@@ -243,7 +243,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Hero_Items_Screen`](#run_hero_items_screen).
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
@@ -1086,7 +1086,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Far_String_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC8E7, MAGIC.EXE 0xBDC3, ITEMMAKE.EXE 0x11C11  
   Calls [`Draw_Clipped_String`](#draw_clipped_string), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`FUN_A0A45`](#fun_a0a45).
+  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
 - <a id="draw_far_string_centered_clipped"></a>**`Draw_Far_String_Centered_Clipped`**: The clipped Draw_Far_String_Centered: draws the far string text centred on x inside the clip window (Draw_Clipped_String_Centered).  
   `void far Draw_Far_String_Centered_Clipped(int x, int y, void far *text)`  
   WIZARDS.EXE 0xC913, MAGIC.EXE 0xBDEF, ITEMMAKE.EXE 0x11C3D  
@@ -1234,7 +1234,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Draw_Clipped_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xD400, MAGIC.EXE 0xC8DC, ITEMMAKE.EXE 0x1272A  
   Calls [`Draw_Clipped_Unstyled_String`](#draw_clipped_unstyled_string), [`Far_Peek_Byte`](#far_peek_byte), [`Far_Poke_Byte`](#far_poke_byte), [`Select_Color_Block`](#select_color_block).  
-  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`FUN_A0A45`](#fun_a0a45).
+  Called by [`Draw_Clipped_Long_Number`](#draw_clipped_long_number), [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Draw_Clipped_String_Right`](#draw_clipped_string_right), [`Draw_Clipped_Wrapped_Text`](#draw_clipped_wrapped_text), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Turn_Event_Report`](#draw_turn_event_report), [`Run_Chancellor_Screen`](#run_chancellor_screen).
 - <a id="draw_clipped_unstyled_string"></a>**`Draw_Clipped_Unstyled_String`**: The clipped Draw_Unstyled_String, one line only: draws text (near, DS) at (x, y) a character at a time with Draw_Clipped_Char, obeying the colour codes when use_color_codes is nonzero and stopping at the end or at any other text code.  
   `int far Draw_Clipped_Unstyled_String(int x, int y, char *text, int use_color_codes)`  
   WIZARDS.EXE 0xD5BA, MAGIC.EXE 0xCA96, ITEMMAKE.EXE 0x128E4  
@@ -1514,7 +1514,7 @@ The shadow palette (S0F190.C) lives in segment palette_seg: DAC_BYTES bytes of r
 - <a id="apply_palette"></a>**`Apply_Palette`**: Loads the shadow palette (palette_seg) into the DAC: writes each entry whose flag is set, at most PAL_RETRACE_ENTRIES of them after each start of a vertical retrace so that the change does not show as snow, then clears all 256 flags.  
   `void far Apply_Palette(void)`  
   WIZARDS.EXE 0xF818, MAGIC.EXE 0xECF4, ITEMMAKE.EXE 0x14B42  
-  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144) and 28 more.
+  Called by [`Apply_Faded_Palette`](#apply_faded_palette), [`Apply_Tinted_Palette`](#apply_tinted_palette), [`Choose_Custom_Picks`](#choose_custom_picks), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_63790`](#fun_63790), [`FUN_67690`](#fun_67690), [`FUN_6B110`](#fun_6b110), [`FUN_A2144`](#fun_a2144), [`FUN_ACA3D`](#fun_aca3d) and 28 more.
 - <a id="apply_faded_palette"></a>**`Apply_Faded_Palette`**: Fades the DAC toward black: writes each flagged entry of the shadow palette (palette_seg) as its colour times (100 - percent) / 100, 128 entries per vertical retrace, and clears all the flags.  
   `void far Apply_Faded_Palette(int percent)`  
   WIZARDS.EXE 0xF878, MAGIC.EXE 0xED54, ITEMMAKE.EXE 0x14BA2  
@@ -1602,7 +1602,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="near_delete_record"></a>**`Near_Delete_Record`**: Deletes record idx of the count records of record_size bytes in table (in DS): moves the records after it up one and clears the last.  
   `int far Near_Delete_Record(int idx, char *table, int record_size, int count)`  
   WIZARDS.EXE 0x1014C, MAGIC.EXE 0xF628, ITEMMAKE.EXE 0x15476  
-  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor).
+  Called by [`AI_Equip_Hero_Best_Items`](#ai_equip_hero_best_items), [`AI_Fill_Empty_Hero_Slots`](#ai_fill_empty_hero_slots), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_8C445`](#fun_8c445), [`FUN_A3B11`](#fun_a3b11), [`FUN_BE765`](#fun_be765), [`Make_Item_Name`](#make_item_name), [`Make_New_Item_Name`](#make_new_item_name), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_City_View_Screen`](#run_city_view_screen), [`Run_Item_Editor`](#run_item_editor).
 - <a id="far_delete_record"></a>**`Far_Delete_Record`**: Deletes record idx of the count records of record_size bytes in the far table (segment 0 means DS), moving the records after it up one; the last stays as it was.  
   `int far Far_Delete_Record(int idx, void far *table, int record_size, int count)`  
   WIZARDS.EXE 0x101C2, MAGIC.EXE 0xF69E, ITEMMAKE.EXE 0x154EC  
@@ -1762,7 +1762,7 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `void far Dissolve_To_Back_Page(void)`  
   WIZARDS.EXE 0x11964, ITEMMAKE.EXE 0x1672A  
   Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).  
-  Called by [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`Show_Back_Page`](#show_back_page).
+  Called by [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`FUN_A2144`](#fun_a2144), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Show_Back_Page`](#show_back_page).
 - <a id="dissolve_to_back_page_4_steps"></a>**`Dissolve_To_Back_Page_4_Steps`**: Dissolves the back page onto the shown page in four visible steps: Dissolve_To_Back_Page's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes.  
   `void far Dissolve_To_Back_Page_4_Steps(void)`  
   WIZARDS.EXE 0x11AEB, ITEMMAKE.EXE 0x168B1  
@@ -2120,12 +2120,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Open_EMM_Animation(char *lbx_name, int entry)`  
   WIZARDS.EXE 0x15BC0, MAGIC.EXE 0x14102, ITEMMAKE.EXE 0x1A6E8  
   Calls [`EMM_Read`](#emm_read), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B94AC`](#fun_b94ac), [`Play_Intro_Animation`](#play_intro_animation), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen), [`Show_Victory_Scene`](#show_victory_scene).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B94AC`](#fun_b94ac), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Show_Conquest_Scene`](#show_conquest_scene), [`Show_Defeat_Scene`](#show_defeat_scene), [`Show_Mastery_Started_Screen`](#show_mastery_started_screen), [`Show_Victory_Scene`](#show_victory_scene).
 - <a id="draw_emm_animation"></a>**`Draw_EMM_Animation`**: draws the next frame of the animation Open_EMM_Animation opened at (0, 0), loading its palette first if it carries one, and moves the animation on a frame.  
   `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
   Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Play_Intro_Animation`](#play_intro_animation).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Animate_Spell_Book_Page_Turn`](#animate_spell_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Chancellor_Screen`](#run_chancellor_screen).
 - <a id="load_emm_animation_data"></a>**`Load_EMM_Animation_Data`**: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened into EMS handle vga_file_handle, 16K page by page from first_page.  
   `void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)`  
   WIZARDS.EXE 0x15DA3, MAGIC.EXE 0x142E5, ITEMMAKE.EXE 0x1A8CB  
@@ -3874,7 +3874,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Redraw_Main_Screen(void)`  
   WIZARDS.EXE 0x44927  
   Calls [`Draw_Main_Screen`](#draw_main_screen), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061) and 18 more.
+  Called by [`Capture_Square_Without_Units`](#capture_square_without_units), [`Dissolve_To_Main_Screen`](#dissolve_to_main_screen), [`Draw_Global_Spell_Screen`](#draw_global_spell_screen), [`FUN_42F20`](#fun_42f20), [`FUN_600E7`](#fun_600e7), [`FUN_62084`](#fun_62084), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A6061`](#fun_a6061), [`FUN_A6E16`](#fun_a6e16) and 18 more.
 - <a id="restore_main_screen"></a>**`Restore_Main_Screen`**: Sets the overland main screen up again after an advisor, a plane change or a group's orders or move: its minimap, controls, the group's blinking, the map view, the redraw routine and the help.  
   `void far Restore_Main_Screen(void)`  
   WIZARDS.EXE 0x44956  
@@ -4037,7 +4037,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="fun_46209"></a>**`FUN_46209`**: (no description yet)  
   `void far FUN_46209(void)`  
   WIZARDS.EXE 0x46209  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_957C0`](#fun_957c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_B29D4`](#fun_b29d4), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland) and 9 more.  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_957C0`](#fun_957c0), [`FUN_B29D4`](#fun_b29d4), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Reset_Map_Draw`](#reset_map_draw) and 9 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="reset_computer_unit_turns"></a>**`Reset_Computer_Unit_Turns`**: Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts.  
   `void far Reset_Computer_Unit_Turns(void)`  
@@ -4941,7 +4941,7 @@ The magic screen: the power distribution among mana, research and skill, the oth
 - <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
   `void far FUN_59350(int p1)`  
   WIZARDS.EXE 0x59350  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_A0A45`](#fun_a0a45), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Run_Tax_Collector`](#run_tax_collector), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box), [`Toggle_Grand_Vizier`](#toggle_grand_vizier).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Chancellor_Screen`](#run_chancellor_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Run_Tax_Collector`](#run_tax_collector), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box), [`Toggle_Grand_Vizier`](#toggle_grand_vizier).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
 - <a id="run_tax_collector"></a>**`Run_Tax_Collector`**: The Tax Collector: lists the seven tax rates (0 to 3 gold a townsfolk, 0% to 75% unrest) with the player's own starred, sets the one chosen unless cancelled, and updates every city's economy.  
   `void far Run_Tax_Collector(void)`  
@@ -7435,14 +7435,14 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Draw_Event_Report_Arrows(void)`  
   WIZARDS.EXE 0xA09B0  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture).  
-  Called by [`FUN_A0A45`](#fun_a0a45).
+  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
 - <a id="load_event_report_pictures"></a>**`Load_Event_Report_Pictures`**: Loads the event report's scroll and its up and down arrows from SCROLL.LBX into the screen space.  
   `void far Load_Event_Report_Pictures(void)`  
   WIZARDS.EXE 0xA09F7  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Screen_Space`](#reset_screen_space).  
-  Called by [`FUN_A0A45`](#fun_a0a45).
-- <a id="fun_a0a45"></a>**`FUN_A0A45`**: Prepares and displays the month's event report in a scrollable window.  
-  `int far FUN_A0A45(int show_empty)`  
+  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
+- <a id="run_chancellor_screen"></a>**`Run_Chancellor_Screen`**: The Chancellor (show_empty 1) or the end-of-turn summary (0): warns of deserted and grown outposts, then unrolls the month's event report on a scroll; the summary returns 1 at once if it has nothing to report.  
+  `int far Run_Chancellor_Screen(int show_empty)`  
   WIZARDS.EXE 0xA0A45  
   Calls [`Add_Click_Area`](#add_click_area), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`Draw_Far_String_Clipped`](#draw_far_string_clipped), [`Draw_Picture`](#draw_picture) and 20 more.  
   Called by [`FUN_46209`](#fun_46209), [`FUN_59350`](#fun_59350).
@@ -7450,7 +7450,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Draw_Turn_Event_Report(int show_empty)`  
   WIZARDS.EXE 0xA1129  
   Calls [`Draw_Clipped_Number`](#draw_clipped_number), [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Clipped_String_Centered`](#draw_clipped_string_centered), [`Far_String_Copy`](#far_string_copy), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
-  Called by [`FUN_A0A45`](#fun_a0a45).
+  Called by [`Run_Chancellor_Screen`](#run_chancellor_screen).
 
 ## SA1BD0.C
 
@@ -8014,7 +8014,7 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   `void far Redraw_And_Show_Main_Screen(void)`  
   WIZARDS.EXE 0xB16B3  
   Calls [`Redraw_Main_Screen`](#redraw_main_screen), [`Reset_Map_Draw`](#reset_map_draw), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602) and 15 more.
+  Called by [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_7DAF0`](#fun_7daf0), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_A3D26`](#fun_a3d26), [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1) and 15 more.
 - <a id="dissolve_to_main_screen"></a>**`Dissolve_To_Main_Screen`**: Redraws the overland main screen on the back page and dissolves the shown page into it.  
   `void far Dissolve_To_Main_Screen(void)`  
   WIZARDS.EXE 0xB16CC  
@@ -8959,7 +8959,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A0A45`](#fun_a0a45), [`FUN_A4EEE`](#fun_a4eee) and 23 more.
+  Called by [`Add_Unit`](#add_unit), [`Advance_City_Production`](#advance_city_production), [`Change_Planes`](#change_planes), [`Choose_Custom_Picks`](#choose_custom_picks), [`Found_Outpost`](#found_outpost), [`FUN_42F20`](#fun_42f20), [`FUN_449C0`](#fun_449c0), [`FUN_46209`](#fun_46209), [`FUN_7DAF0`](#fun_7daf0), [`FUN_8C445`](#fun_8c445), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052) and 23 more.
 - <a id="show_warning_box"></a>**`Show_Warning_Box`**: Shows the message in the warning box of the style warning_alt_style sets (Draw_Warning_Box), centred on screen, with the warning sound, until a key or click; the screen's pictures are saved and restored.  
   `void far Show_Warning_Box(char *msg)`  
   WIZARDS.EXE 0xCF64A, MAGIC.EXE 0x40ADA, ITEMMAKE.EXE 0x9685; also in `M40790.C`  
