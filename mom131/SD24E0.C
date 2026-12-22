@@ -1,6 +1,6 @@
 /*
  * None of these routines programs a port, an interrupt or DOS itself, so the file needs no number
- * of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page
+ * of HARDWARE.INC. Draw_Map_Terrain and Build_Cartographer_Map read the terrain tiles' pictures out of the EMS page
  * frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical pages into it, in
  * inline assembly; the other routines are the game's own logic.
  *
@@ -112,7 +112,7 @@ void far Restore_Map_Draw_State(void)
 /*
  * FUN_D2525: game logic. Draws the map window, w x h squares of 20 x 18 pixels whose top left
  * square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain
- * (FUN_D266B), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182),
+ * (Draw_Map_Terrain), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182),
  * roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units
  * (FUN_D3724), node auras (FUN_D2E21) and the edges of unexplored land (FUN_D2877); then it
  * advances the animation counters (Advance_Map_Animation).
@@ -136,7 +136,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
     }
     last_map_x = x0;
     last_map_y = y0;
-    FUN_D266B(scr_x, scr_y, w, h, x0, y0, plane);
+    Draw_Map_Terrain(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D330B(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D3182(scr_x, scr_y, w, h, x0, y0, plane);
     FUN_D3452(scr_x, scr_y, w, h, x0, y0, plane);
@@ -150,52 +150,46 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
 }
 
 /*
- * FUN_D266B: draws the map window's terrain from the EMS page frame. For each square of a w x h
- * window (x wrapping at 60) at 20 x 18 pixel steps from (scr_x, scr_y): an explored square
- * (square_explored) draws its tile (square_terrain, + 0x2FA on plane 1) by terrain_picture_table[tile], whose first byte is the
- * first of the four EMS logical pages (handle terrain_ems_handle) that hold the tile's picture, bit 0x80
- * marking an animated tile, and whose second the picture's index in those 64K (terrain_picture_idx, + frame
- * terrain_frame if animated). It maps the four pages into the page frame (EMM_Map_Four_Pages_Multiple) and draws the
- * picture at segment emm_page_frame + index * 24 (Draw_Bitmap). Unless redraw_all_squares asks for every square, it
- * skips tiles that do not animate. An unexplored square is filled with colour 0 (VGA_Fill_Rectangle).
- * With the debug flag debug_landmasses set it also prints each square's square_landmass value and its x.
- * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
- * plane [bp+18]. Returns nothing. Its inline assembly uses AX and BX.
+ * Draws the terrain of the map window, width x height squares from (map_x, map_y) on plane at
+ * (screen_x, screen_y): each explored square's tile picture out of EMS (only animated tiles unless
+ * redraw_all_squares), each unexplored one black; debug_landmasses also prints landmass and x.
  */
-void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)
+void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)
 {
-    int flags;
+    int ems_page;
     int tile;
-    int last;
-    int wx;
-    int tseg;
+    int last_ems_page;
+    int wrapped_x;
+    int picture_seg;
     int x;
     int y;
-    int base;
-    register int sy;
-    register int sx;
+    int tile_base;
+    register int draw_y;
+    register int draw_x;
 
+    /* Myrror's tiles follow Arcanus's 0x2FA in terrain_picture_table. */
     if (plane == 0)
-        base = 0;
+        tile_base = 0;
     else
-        base = 0x2FA;
-    sy = scr_y;
-    last = -1;
-    for (y = y0; y < y0 + h; sy += 18, y++) {
-        sx = scr_x;
-        for (x = x0; x < x0 + w; sx += 20, x++) {
+        tile_base = 0x2FA;
+    draw_y = screen_y;
+    last_ems_page = -1;
+    for (y = map_y; y < map_y + height; draw_y += 18, y++) {
+        draw_x = screen_x;
+        for (x = map_x; x < map_x + width; draw_x += 20, x++) {
             if (x >= 60)
-                wx = x - 60;
+                wrapped_x = x - 60;
             else
-                wx = x;
-            if (square_explored[plane][y][wx] != 0) {
-                tile = square_terrain[plane][y][wx] + base;
-                flags = 0;
-                flags = terrain_picture_table[tile][0];
+                wrapped_x = x;
+            if (square_explored[plane][y][wrapped_x] != 0) {
+                tile = square_terrain[plane][y][wrapped_x] + tile_base;
+                ems_page = 0;       /* a dead store of the original's */
+                ems_page = terrain_picture_table[tile][0];
                 terrain_picture_idx = terrain_picture_table[tile][1];
-                if (flags & 0x80) {
+                if (ems_page & 0x80) {
+                    /* An animated tile: its frames follow one another. */
                     terrain_picture_idx += terrain_frame;
-                    flags = flags & 0x7F;
+                    ems_page = ems_page & 0x7F;
                 } else if (redraw_all_squares == 0)
                     continue;
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
@@ -212,21 +206,21 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     shl ax, 1
                     add ax, emm_page_frame
                 }
-                tseg = _AX;
-                /* Map the tile's four EMS logical pages into the page frame. last stays -1, so
-                   this maps them for every square. */
-                if (last != flags)
-                    EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
-                Draw_Bitmap(sx, sy, tseg);
+                picture_seg = _AX;
+                /* Map the tile's four EMS logical pages into the page frame. last_ems_page stays
+                   -1, so this maps them for every square. */
+                if (last_ems_page != ems_page)
+                    EMM_Map_Four_Pages_Multiple(ems_page, terrain_ems_handle);
+                Draw_Bitmap(draw_x, draw_y, picture_seg);
             } else {
-                VGA_Fill_Rectangle(sx, sy, sx + 0x13, sy + 0x11, 0);
+                VGA_Fill_Rectangle(draw_x, draw_y, draw_x + 19, draw_y + 17, 0);
             }
             if (debug_landmasses != 0) {
                 Map_AI_Tables();
                 ((void (far *)(int, int))Set_Font)(0, 0);
-                Draw_Number(sx, sy + 0xC, square_landmass[map_plane][y][wx]);
+                Draw_Number(draw_x, draw_y + 12, square_landmass[map_plane][y][wrapped_x]);
                 ((void (far *)(int, int))Set_Font)(0, 2);
-                Draw_Number(sx, sy, wx);
+                Draw_Number(draw_x, draw_y, wrapped_x);
             }
         }
     }
@@ -765,153 +759,147 @@ void far FUN_D3724(int scr_x, int scr_y, int w, int h, int x0, int y0)
 }
 
 /*
- * FUN_D37D3: game logic. Builds a minimap picture of w x h squares, one pixel each, from square
- * (x0, y0) on plane, in the picture at segment pic (Create_Filled_Bitmap sets it up filled with colour 1;
- * its pixels, column by column, start a paragraph on): each explored square in the colour
- * terrain_minimap_colors gives its tile, each city on one in its owner's colour (neutral_minimap_color for the neutral owner 5,
- * else banner_minimap_colors by wizard_records[owner].f_16), and, if mark is set, square (mark_x, mark_y) in colour 15.
- * Arguments: x0 [bp+6], y0 [bp+8], plane [bp+10], pic [bp+12], w [bp+14], h [bp+16],
- * mark_x [bp+18], mark_y [bp+20], mark [bp+22]. Returns nothing.
+ * Builds the minimap in the picture at segment picture: width x height squares from (map_x, map_y)
+ * on plane, a pixel each, explored terrain and cities in their owners' colours; show_mark marks
+ * square (mark_x, mark_y) in white.
  */
-void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x, int mark_y,
-                   int mark)
+void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,
+                   int mark_y, int show_mark)
 {
-    int j;
-    int i;
+    int col;
+    int row;
     int x;
     int tile;
     int y;
-    int k;
-    int kind;
-    int base;
-    char (far *vis)[60];
-    unsigned (far *tiles)[60];
-    char far *buf;
-    register int sx;
-    register int sy;
+    int city;
+    int owner;
+    int tile_base;
+    char (far *explored)[60];
+    unsigned (far *terrain)[60];
+    unsigned char far *pixels;
+    register int pixel_x;
+    register int pixel_y;
 
+    /* Myrror's tiles follow Arcanus's 0x2FA in terrain_minimap_colors. */
     if (plane == 0)
-        base = 0;
+        tile_base = 0;
     else
-        base = 0x2FA;
-    vis = square_explored[plane];
-    tiles = square_terrain[plane];
-    buf = (char far *)Segment_To_Far_Pointer(pic + 1);
-    Create_Filled_Bitmap(w, h, pic, 1);
-    for (i = 0; i < h; i++) {
-        for (j = 0; j < w; j++) {
-            y = i + y0;
-            x = j + x0;
+        tile_base = 0x2FA;
+    explored = square_explored[plane];
+    terrain = square_terrain[plane];
+    /* The pixels, column by column, start a paragraph on, after the picture's header. */
+    pixels = (unsigned char far *)Segment_To_Far_Pointer(picture + 1);
+    Create_Filled_Bitmap(width, height, picture, 1);
+    for (row = 0; row < height; row++) {
+        for (col = 0; col < width; col++) {
+            y = row + map_y;
+            x = col + map_x;
             if (x < 0)
                 x += 60;
             if (x >= 60)
                 x -= 60;
-            if (y >= 0 && y < 40 && vis[y][x] != 0) {
-                tile = tiles[y][x] + base;
-                buf[j * h + i] = terrain_minimap_colors[tile];
+            if (y >= 0 && y < 40 && explored[y][x] != 0) {
+                tile = terrain[y][x] + tile_base;
+                pixels[col * height + row] = terrain_minimap_colors[tile];
             }
         }
     }
-    for (k = 0; k < city_count; k++) {
-        if (city_list[k].plane != plane)
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].plane != plane)
             continue;
-        sx = city_list[k].x;
-        sy = city_list[k].y;
-        if (vis[sy][sx] == 0)
+        pixel_x = city_list[city].x;
+        pixel_y = city_list[city].y;
+        if (explored[pixel_y][pixel_x] == 0)
             continue;
-        sx = sx - x0;
-        if (sx < 0)
-            sx += 60;
-        sy = sy - y0;
-        if (sy >= 0 && sy < h && sx >= 0 && sx < w) {
-            kind = city_list[k].owner;
-            if (kind == 5)
-                buf[sx * h + sy] = neutral_minimap_color;
+        pixel_x = pixel_x - map_x;
+        if (pixel_x < 0)
+            pixel_x += 60;
+        pixel_y = pixel_y - map_y;
+        if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width) {
+            owner = city_list[city].owner;
+            if (owner == 5)     /* the neutral player */
+                pixels[pixel_x * height + pixel_y] = neutral_minimap_color;
             else
-                buf[sx * h + sy] = banner_minimap_colors[wizard_records[kind].banner];
+                pixels[pixel_x * height + pixel_y] = banner_minimap_colors[wizard_records[owner].banner];
         }
     }
-    if (mark != 0) {
-        sx = mark_x - x0;
-        sy = mark_y - y0;
-        if (sx < 0)
-            sx += 60;
-        if (sx >= 60)
-            sx -= 60;
-        if (sy < 0)
-            sy += 40;
-        if (sy >= 40)
-            sx -= 40;
-        if (sy >= 0 && sy < h && sx >= 0 && sx < w)
-            buf[sx * h + sy] = 15;
+    if (show_mark != 0) {
+        pixel_x = mark_x - map_x;
+        pixel_y = mark_y - map_y;
+        if (pixel_x < 0)
+            pixel_x += 60;
+        if (pixel_x >= 60)
+            pixel_x -= 60;
+        if (pixel_y < 0)
+            pixel_y += 40;
+        /* The original's slip: it wraps x, not y; the bounds test below catches it. */
+        if (pixel_y >= 40)
+            pixel_x -= 40;
+        if (pixel_y >= 0 && pixel_y < height && pixel_x >= 0 && pixel_x < width)
+            pixels[pixel_x * height + pixel_y] = 15;
     }
 }
 
 /*
- * FUN_D3A4A: builds a grey overview of a whole plane, 4 x 4 pixels per square, from the terrain
- * pictures in the EMS page frame. The buffer at segment pic holds a 256-byte grey map (pic:0),
- * then at pseg = pic + 0x10 a 240 x 160 picture (16-byte header, then pixels column by column,
- * 160 bytes a column). First it fills the grey map from the palette palette_seg, then samples every
- * explored square's tile picture 4 x 4 through it, and last clears to colour 0 the edges of the
- * squares that square_explored marks partly unexplored (1-14).
- * Arguments: plane [bp+6], pic [bp+8] (a segment). Returns nothing. Its inline assembly uses AX,
- * BX, ES, DS and DI, saving ES, DS and DI around each block.
+ * Builds the Cartographer's map of plane, 4 x 4 grey pixels a square, in the buffer at segment
+ * buffer: a 256-byte grey map of the palette at buffer:0, then at buffer + 0x10 the 240 x 160
+ * picture, sampled from each explored square's terrain picture, with unexplored edges black.
  */
-void far FUN_D3A4A(int plane, int pic)
+void far Build_Cartographer_Map(int plane, int buffer)
 {
-    int flags;
+    int ems_page;
     int tile;
-    int last;
-    unsigned j;
-    unsigned off;
+    int last_ems_page;
+    unsigned palette_offset;
+    unsigned pixel_offset;
     unsigned y;
-    int tseg;
+    int picture_seg;
     int grey;
-    int t;
-    int n;
-    int pseg;
-    char far *pal;
-    char far *dst;
+    int explored;
+    int color;
+    int map_seg;
+    char far *palette;          /* plain char, as the bytes need: DAC levels are 0-63 anyway */
+    unsigned char far *grey_map;
     register unsigned x;
 
-    pseg = pic + 0x10;
-    Create_Blank_Bitmap(0xF0, 0xA0, pseg);
-    pal = (char far *)Segment_To_Far_Pointer(palette_seg);
-    dst = (char far *)Segment_To_Far_Pointer(pic);
-    /* The grey map at pic:0: each of the 256 colours of palette_seg (DAC levels 0-63, red, green,
-       blue) to one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to
-       colour 0. */
-    n = 0;
-    for (j = 0; j < 0x300; n++, j += 3) {
-        if (n == 0x66)
-            dst[n] = 0;
-        else if (n == 0x67)
-            dst[n] = 0;
+    map_seg = buffer + 0x10;
+    Create_Blank_Bitmap(240, 160, map_seg);
+    palette = (char far *)Segment_To_Far_Pointer(palette_seg);
+    grey_map = (unsigned char far *)Segment_To_Far_Pointer(buffer);
+    /* The grey map: each of the 256 colours of palette_seg (DAC levels 0-63, red, green, blue) to
+       one of the 32 greys 0xE0-0xFF, by (r + g + b / 2) / 5; colours 0x66 and 0x67 to colour 0. */
+    color = 0;
+    for (palette_offset = 0; palette_offset < 0x300; color++, palette_offset += 3) {
+        if (color == 0x66)
+            grey_map[color] = 0;
+        else if (color == 0x67)
+            grey_map[color] = 0;
         else {
-            grey = pal[j] + pal[j + 1] + (pal[j + 2] >> 1);
-            dst[n] = grey / 5 + 0xE0;
+            grey = palette[palette_offset] + palette[palette_offset + 1]
+                 + (palette[palette_offset + 2] >> 1);
+            grey_map[color] = grey / 5 + 0xE0;
         }
     }
-    /* off walks pic:0x110, the overview's pixels: 4 rows (bytes) a square down, 4 columns of
-       160 bytes (0x280) a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
-    last = -1;
-    off = 0x110;
-    for (x = 0; x < 60; off += 0x1E0, x++) {
-        for (y = 0; y < 40; off += 4, y++) {
+    /* pixel_offset walks buffer:0x110, the map's pixels: 4 rows (bytes) a square down, 4 columns
+       of 160 bytes (0x280) a square across, 0x1E0 after the 0xA0 that the 40 squares down add. */
+    last_ems_page = -1;
+    pixel_offset = 0x110;
+    for (x = 0; x < 60; pixel_offset += 0x1E0, x++) {
+        for (y = 0; y < 40; pixel_offset += 4, y++) {
             /* An if, not a continue: BCC first sizes a continue's jump short, which moves the
                pad byte before the switch table below. */
             if (square_explored[plane][y][x] != 0) {
                 tile = square_terrain[plane][y][x];
-                flags = 0;
-                flags = terrain_picture_table[tile][0];
+                ems_page = 0;       /* a dead store of the original's */
+                ems_page = terrain_picture_table[tile][0];
                 terrain_picture_idx = terrain_picture_table[tile][1];
-                if (flags & 0x80) {
+                if (ems_page & 0x80) {
                     terrain_picture_idx += terrain_frame;
-                    flags = flags & 0x7F;
+                    ems_page = ems_page & 0x7F;
                 }
                 /* Assembly: register work in drawing code, 89/01 encodings (ASSEMBLY.md). */
                 /* The picture's segment in the EMS page frame, emm_page_frame + index * 24, as in
-                   FUN_D266B. */
+                   Draw_Map_Terrain. */
                 _AX = terrain_picture_idx;
                 asm {
                     mov bx, ax
@@ -922,23 +910,23 @@ void far FUN_D3A4A(int plane, int pic)
                     shl ax, 1
                     add ax, emm_page_frame
                 }
-                tseg = _AX;
-                /* Map the tile's four EMS logical pages into the page frame (every time: last
-                   stays -1). */
-                if (last != flags)
-                    EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
+                picture_seg = _AX;
+                /* Map the tile's four EMS logical pages into the page frame (every time:
+                   last_ems_page stays -1). */
+                if (last_ems_page != ems_page)
+                    EMM_Map_Four_Pages_Multiple(ems_page, terrain_ems_handle);
                 /* Assembly: DS switched, sampling the tile's picture with stosb (ASSEMBLY.md). */
                 /* Samples pixels 0, 5, 10 and 15 of columns 0, 5, 10 and 15 of the 20 x 18 tile
                    (18 bytes a column), through the grey map, into the square's 4 x 4 block. */
                 asm {
-                    /* DS:0 = the tile's pixels, a paragraph past its header; ES = pic, both the
-                       grey map (ES:BX, BH kept 0) and the overview (ES:DI) */
+                    /* DS:0 = the tile's pixels, a paragraph past its header; ES = buffer, both
+                       the grey map (ES:BX, BH kept 0) and the map's pixels (ES:DI) */
                     push es
                     push ds
                     push di
-                    mov di, off
-                    mov ax, tseg
-                    mov bx, pic
+                    mov di, pixel_offset
+                    mov ax, picture_seg
+                    mov bx, buffer
                     inc ax
                     mov ds, ax
                     mov es, bx
@@ -1006,29 +994,30 @@ void far FUN_D3A4A(int plane, int pic)
             }
         }
     }
-    /* Clear the unexplored edges. off now counts from pseg, whose pixels start at pseg:0x10,
-       so the block's pixel (column i, row j) is at pseg:off + 0x10 + i * 0xA0 + j: its top row
-       0x10, 0xB0, 0x150, 0x1F0, its bottom row 0x13, 0xB3, 0x153, 0x1F3, its left column
-       0x10-0x13 and its right column 0x1F0-0x1F3. */
-    off = 0;
-    for (x = 0; x < 60; off += 0x1E0, x++) {
-        for (y = 0; y < 40; off += 4, y++) {
-            t = (unsigned char)square_explored[plane][y][x];
-            if (t == 0)
+    /* Clear the unexplored edges. pixel_offset now counts from map_seg, whose pixels start at
+       map_seg:0x10, so the block's pixel (column i, row j) is at map_seg:pixel_offset + 0x10 +
+       i * 0xA0 + j: its top row 0x10, 0xB0, 0x150, 0x1F0, its bottom row 0x13, 0xB3, 0x153,
+       0x1F3, its left column 0x10-0x13 and its right column 0x1F0-0x1F3. */
+    pixel_offset = 0;
+    for (x = 0; x < 60; pixel_offset += 0x1E0, x++) {
+        for (y = 0; y < 40; pixel_offset += 4, y++) {
+            explored = (unsigned char)square_explored[plane][y][x];
+            /* Two tests, not one ||, which compiles shorter. */
+            if (explored == 0)
                 continue;
-            if (t == 15)
+            if (explored == 15)
                 continue;
             /* Assembly: ES saved around far writes (ASSEMBLY.md). */
-            /* Each case points ES:DI at the square's block (pseg:off) and stores colour 0 (AL)
-               in the pixels of the sides and corners that value t leaves unexplored, an inner
-               pixel rounding the corner where two sides meet. */
-            switch (t) {
+            /* Each case points ES:DI at the square's block (map_seg:pixel_offset) and stores
+               colour 0 (AL) in the pixels of the sides and corners that this explored value leaves
+               unexplored, an inner pixel rounding the corner where two sides meet. */
+            switch (explored) {
             case 1:     /* top and right sides, inner pixel (2, 1) */
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0xB0], al
@@ -1045,8 +1034,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x13], al
                 asm mov es:[di+0xB3], al
@@ -1063,8 +1052,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x1F0], al
                 asm mov es:[di+0x1F1], al
@@ -1077,8 +1066,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0x11], al
@@ -1095,8 +1084,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x13], al
                 asm mov es:[di+0x1F0], al
@@ -1107,8 +1096,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x13], al
                 asm mov es:[di+0xB3], al
@@ -1121,8 +1110,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x1F3], al
                 asm pop di
@@ -1132,8 +1121,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0x11], al
@@ -1150,8 +1139,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0xB0], al
@@ -1164,8 +1153,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0x1F3], al
@@ -1176,8 +1165,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x13], al
                 asm pop di
@@ -1187,8 +1176,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm mov es:[di+0x11], al
@@ -1201,8 +1190,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x10], al
                 asm pop di
@@ -1212,8 +1201,8 @@ void far FUN_D3A4A(int plane, int pic)
                 asm push es
                 asm push di
                 asm mov al, 0
-                asm mov di, off
-                asm mov bx, pseg
+                asm mov di, pixel_offset
+                asm mov bx, map_seg
                 asm mov es, bx
                 asm mov es:[di+0x1F0], al
                 asm pop di

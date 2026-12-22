@@ -15,7 +15,7 @@ void far FUN_4A5E7(void)
 
 /*
  * At screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin
- * for (map_view_x + 6) % 60, map_view_y + 5, and draws it with FUN_D37D3 on plane map_plane with
+ * for (map_view_x + 6) % 60, map_view_y + 5, and draws it with Build_Minimap on plane map_plane with
  * minimap_picture.
  */
 void far FUN_4A5FE(void)
@@ -29,7 +29,7 @@ void far FUN_4A5FE(void)
     y = 30;
     Set_Minimap_Size(x, y);
     Get_Minimap_Origin(&a, &b, (map_view_x + 6) % 60, map_view_y + 5, x, y);
-    FUN_D37D3(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
+    Build_Minimap(a, b, map_plane, minimap_picture, x, y, 0, 0, 0);
 }
 
 /* Draws gold, food, mana and active global effects, and sets their help regions. */

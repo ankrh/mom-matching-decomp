@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1245 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1248 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -142,7 +142,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 6 named
 - [`SCF300.C`](#scf300c): 22 routines, 5 named
-- [`SD24E0.C`](#sd24e0c): 18 routines, 5 named
+- [`SD24E0.C`](#sd24e0c): 18 routines, 8 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 5 named
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_0F129`](#fun_0f129), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_2467B`](#fun_2467b), [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef), [`FUN_3961C`](#fun_3961c) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_0F129`](#fun_0f129), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_2467B`](#fun_2467b), [`FUN_38BEE`](#fun_38bee) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -700,7 +700,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 - <a id="emm_map_four_pages_multiple"></a>**`EMM_Map_Four_Pages_Multiple`**: Maps logical pages first to first + 3 of an EMS handle into physical pages 0 to 3 in one EMS 4.0 call, through emm_page_map: four (logical, physical) word pairs whose physical pages stay 0 to 3.  
   `void far EMM_Map_Four_Pages_Multiple(int first, int handle)`  
   WIZARDS.EXE 0x9720, MAGIC.EXE 0x8BFC, ITEMMAKE.EXE 0xEA4A  
-  Called by [`Advance_Clipped_EMM_Pages`](#advance_clipped_emm_pages), [`Advance_Unclipped_EMM_Pages`](#advance_unclipped_emm_pages), [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`FUN_D266B`](#fun_d266b), [`FUN_D3A4A`](#fun_d3a4a), [`Map_AI_Tables`](#map_ai_tables), [`Map_Next_EMM_Frame_Pages`](#map_next_emm_frame_pages), [`Map_VGA_File_Pages`](#map_vga_file_pages), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space).
+  Called by [`Advance_Clipped_EMM_Pages`](#advance_clipped_emm_pages), [`Advance_Unclipped_EMM_Pages`](#advance_unclipped_emm_pages), [`Build_Cartographer_Map`](#build_cartographer_map), [`Decode_EMM_Frame_To_Bitmap`](#decode_emm_frame_to_bitmap), [`Draw_Clipped_EMM_Frame`](#draw_clipped_emm_frame), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Map_AI_Tables`](#map_ai_tables), [`Map_Next_EMM_Frame_Pages`](#map_next_emm_frame_pages), [`Map_VGA_File_Pages`](#map_vga_file_pages), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space).
 
 ## S09750.C
 
@@ -942,7 +942,7 @@ A `db 90h` after a forward `jmp short` is the nop that TASM's single pass leaves
 - <a id="vga_fill_rectangle"></a>**`VGA_Fill_Rectangle`**: Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte).  
   `void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)`  
   WIZARDS.EXE 0xB9E0, MAGIC.EXE 0xAEBC, ITEMMAKE.EXE 0x10D0A  
-  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Text_Entry`](#draw_text_entry), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_52AB9`](#fun_52ab9), [`FUN_5A213`](#fun_5a213), [`FUN_5A906`](#fun_5a906), [`FUN_64C83`](#fun_64c83) and 30 more.
+  Called by [`Blank_Screen`](#blank_screen), [`Clear_Both_Pages`](#clear_both_pages), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Draw_Text_Entry`](#draw_text_entry), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle), [`FUN_104D9`](#fun_104d9), [`FUN_1FCFF`](#fun_1fcff), [`FUN_52AB9`](#fun_52ab9), [`FUN_5A213`](#fun_5a213), [`FUN_5A906`](#fun_5a906) and 30 more.
 - <a id="vga_draw_pixel"></a>**`VGA_Draw_Pixel`**: Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low byte).  
   `void far VGA_Draw_Pixel(int x, int y, int colour)`  
   WIZARDS.EXE 0xBAE4, MAGIC.EXE 0xAFC0, ITEMMAKE.EXE 0x10E0E  
@@ -1099,7 +1099,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number(int x, int y, int value)`  
   WIZARDS.EXE 0xC96B, MAGIC.EXE 0xBE47, ITEMMAKE.EXE 0x11C95  
   Calls [`Draw_String`](#draw_string).  
-  Called by [`FUN_59AA4`](#fun_59aa4), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_D266B`](#fun_d266b), [`FUN_I0676A`](#fun_i0676a).
+  Called by [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_59AA4`](#fun_59aa4), [`FUN_8B5BD`](#fun_8b5bd), [`FUN_I0676A`](#fun_i0676a).
 - <a id="draw_long_number"></a>**`Draw_Long_Number`**: The long Draw_Number: draws a long value in decimal at (x, y); returns the end x.  
   `int far Draw_Long_Number(int x, int y, long value)`  
   WIZARDS.EXE 0xC9A2, MAGIC.EXE 0xBE7E, ITEMMAKE.EXE 0x11CCC  
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202) and 62 more.
+  Called by [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Text_Entry`](#draw_text_entry), [`Edit_Text_Entry`](#edit_text_entry), [`FUN_0F19E`](#fun_0f19e), [`FUN_104D9`](#fun_104d9), [`FUN_1EA13`](#fun_1ea13), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_1FCFF`](#fun_1fcff) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -1961,7 +1961,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Create_Blank_Bitmap(register int width, int height, unsigned bitmap)`  
   WIZARDS.EXE 0x13176, MAGIC.EXE 0x116B8, ITEMMAKE.EXE 0x17C9E  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_10731`](#fun_10731), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380), [`FUN_B6276`](#fun_b6276) and 5 more.
+  Called by [`Build_Cartographer_Map`](#build_cartographer_map), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Credits_Frame`](#draw_credits_frame), [`FUN_10731`](#fun_10731), [`FUN_61AD4`](#fun_61ad4), [`FUN_7A50E`](#fun_7a50e), [`FUN_92548`](#fun_92548), [`FUN_93B00`](#fun_93b00), [`FUN_94AA1`](#fun_94aa1), [`FUN_AEDF4`](#fun_aedf4), [`FUN_AF07F`](#fun_af07f), [`FUN_AF380`](#fun_af380) and 5 more.
 - <a id="shear_bitmap_columns"></a>**`Shear_Bitmap_Columns`**: moves each column of bitmap from x1 to x2 down by an offset stepped evenly from y1 at x1 to y2 at x2 (up where it is negative), filling what it uncovers with colour 0.  
   `void far Shear_Bitmap_Columns(int x1, int y1, int x2, int y2, unsigned bitmap)`  
   WIZARDS.EXE 0x131FA, MAGIC.EXE 0x1173C, ITEMMAKE.EXE 0x17D22  
@@ -1981,7 +1981,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Create_Filled_Bitmap(register int width, int height, unsigned bitmap, int color)`  
   WIZARDS.EXE 0x136B6, MAGIC.EXE 0x11BF8, ITEMMAKE.EXE 0x181DE  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_D37D3`](#fun_d37d3).
+  Called by [`Build_Minimap`](#build_minimap).
 - <a id="add_bitmap_rectangle_color"></a>**`Add_Bitmap_Rectangle_Color`**: adds amount to the colour of each pixel of bitmap in the rectangle from (left, top) to (right, bottom) inclusive, wrapping at 256.  
   `void far Add_Bitmap_Rectangle_Color(int left, int top, int right, int bottom, unsigned bitmap, int amount)`  
   WIZARDS.EXE 0x1373B, MAGIC.EXE 0x11C7D, ITEMMAKE.EXE 0x18263  
@@ -2068,7 +2068,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Bitmap(int x, int y, register unsigned bitmap)`  
   WIZARDS.EXE 0x152D2, MAGIC.EXE 0x13814, ITEMMAKE.EXE 0x19DFA  
   Calls [`Draw_Bitmap_Part`](#draw_bitmap_part), [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`Draw_Minimap`](#draw_minimap), [`FUN_10731`](#fun_10731), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_4F428`](#fun_4f428), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_6A454`](#fun_6a454), [`FUN_76D57`](#fun_76d57) and 22 more.
+  Called by [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Minimap`](#draw_minimap), [`FUN_10731`](#fun_10731), [`FUN_3BE07`](#fun_3be07), [`FUN_49959`](#fun_49959), [`FUN_4F428`](#fun_4f428), [`FUN_52AB9`](#fun_52ab9), [`FUN_57E31`](#fun_57e31), [`FUN_5A906`](#fun_5a906), [`FUN_6179D`](#fun_6179d), [`FUN_61A99`](#fun_61a99), [`FUN_6A454`](#fun_6a454) and 22 more.
 - <a id="draw_bitmap_clipped"></a>**`Draw_Bitmap_Clipped`**: draws bitmap with its top left at screen column x, row y of the page at draw_page_seg, clipped to the window clip_left, clip_top to clip_right, clip_bottom (Draw_Bitmap_Part).  
   `int far Draw_Bitmap_Clipped(register int x, register int y, unsigned bitmap)`  
   WIZARDS.EXE 0x1530B, MAGIC.EXE 0x1384D, ITEMMAKE.EXE 0x19E33  
@@ -4275,10 +4275,10 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   WIZARDS.EXE 0x4A5E7  
   Calls [`FUN_07D1E`](#fun_07d1e).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_46F75`](#fun_46f75).
-- <a id="fun_4a5fe"></a>**`FUN_4A5FE`**: At screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin for (map_view_x + 6) % 60, map_view_y + 5, and draws it with FUN_D37D3 on plane map_plane with minimap_picture.  
+- <a id="fun_4a5fe"></a>**`FUN_4A5FE`**: At screen position (58, 30) calls Set_Minimap_Size, gets a map position from Get_Minimap_Origin for (map_view_x + 6) % 60, map_view_y + 5, and draws it with Build_Minimap on plane map_plane with minimap_picture.  
   `void far FUN_4A5FE(void)`  
   WIZARDS.EXE 0x4A5FE  
-  Calls [`FUN_D37D3`](#fun_d37d3), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
+  Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_77CDA`](#fun_77cda).
 - <a id="fun_4a662"></a>**`FUN_4A662`**: Draws gold, food, mana and active global effects, and sets their help regions.  
   `void far FUN_4A662(void)`  
@@ -4426,7 +4426,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4d7a0"></a>**`FUN_4D7A0`**: (no description yet)  
   `void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)`  
   WIZARDS.EXE 0x4D7A0  
-  Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_4DA0B`](#fun_4da0b), [`FUN_4E66F`](#fun_4e66f), [`FUN_D2525`](#fun_d2525), [`FUN_D37D3`](#fun_d37d3), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
+  Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_4DA0B`](#fun_4da0b), [`FUN_4E66F`](#fun_4e66f), [`FUN_D2525`](#fun_d2525), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
   Called by [`FUN_3BAEF`](#fun_3baef), [`FUN_4948F`](#fun_4948f), [`FUN_4F98D`](#fun_4f98d), [`FUN_50B84`](#fun_50b84), [`FUN_6FD69`](#fun_6fd69), [`FUN_719EF`](#fun_719ef).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
@@ -4448,10 +4448,10 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
   WIZARDS.EXE 0x4D9ED  
   Calls [`Reset_Map_Draw`](#reset_map_draw).  
   Called by [`FUN_389F2`](#fun_389f2), [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_44956`](#fun_44956), [`FUN_450AA`](#fun_450aa), [`FUN_45130`](#fun_45130), [`FUN_46209`](#fun_46209), [`FUN_46890`](#fun_46890), [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43), [`FUN_48B83`](#fun_48b83), [`FUN_4F4F0`](#fun_4f4f0) and 2 more.
-- <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via FUN_D37D3.  
+- <a id="fun_4da0b"></a>**`FUN_4DA0B`**: Unless group_blink_frame is -2 or the current unit (unit_list[cur_group_units[0].f_00]) is gone or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via Build_Minimap.  
   `void far FUN_4DA0B(int p1, int p2, int plane)`  
   WIZARDS.EXE 0x4DA0B  
-  Calls [`FUN_498CB`](#fun_498cb), [`FUN_D37D3`](#fun_d37d3), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
+  Calls [`Build_Minimap`](#build_minimap), [`FUN_498CB`](#fun_498cb), [`Square_To_Map_View_Position`](#square_to_map_view_position).  
   Called by [`FUN_4D7A0`](#fun_4d7a0).
 - <a id="set_minimap_size"></a>**`Set_Minimap_Size`**: Sets the minimap's size, in map squares.  
   `void far Set_Minimap_Size(int width, int height)`  
@@ -4533,7 +4533,7 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4f428"></a>**`FUN_4F428`**: Advances an eight-step animation flag, computes a view origin, draws the view and updates the display.  
   `void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)`  
   WIZARDS.EXE 0x4F428  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`FUN_D37D3`](#fun_d37d3), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window).  
+  Calls [`Build_Minimap`](#build_minimap), [`Draw_Bitmap`](#draw_bitmap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window).  
   Called by [`FUN_4B4E3`](#fun_4b4e3), [`FUN_4D060`](#fun_4d060).
 
 ## S4F4F0.C
@@ -4984,7 +4984,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5a906"></a>**`FUN_5A906`**: Draws the Arcanus or Myrror overview map (plane 0/1): a legend of the met wizards' colors and "Neutral", then dots for the plane's magic_nodes and lair_sites sites, tower_sites entries and visible unit_list units in their owners' colors, and city squares from city_list, then closes with Save_Back_Page_To_Page_2 or Save_Back_Page_To_Page_3.  
   `void far FUN_5A906(int plane)`  
   WIZARDS.EXE 0x5A906  
-  Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_07D1E`](#fun_07d1e), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`FUN_D3A4A`](#fun_d3a4a), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font) and 9 more.  
+  Calls [`Build_Cartographer_Map`](#build_cartographer_map), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_07D1E`](#fun_07d1e), [`FUN_08266`](#fun_08266), [`FUN_08283`](#fun_08283), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font) and 9 more.  
   Called by [`FUN_5A539`](#fun_5a539).
 - <a id="fun_5b0a0"></a>**`FUN_5B0A0`**: Toggles Grand Vizier building selection, asking for confirmation before enabling it.  
   `void far FUN_5B0A0(void)`  
@@ -8853,7 +8853,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`FUN_D266B`](#fun_d266b), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1A3B`](#fun_f1a3b), [`FUN_F1EA4`](#fun_f1ea4).
+  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1A3B`](#fun_f1a3b), [`FUN_F1EA4`](#fun_f1ea4).
 - <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
   `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
@@ -9050,7 +9050,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 
 ## SD24E0.C
 
-None of these routines programs a port, an interrupt or DOS itself, so the file needs no number of HARDWARE.INC. FUN_D266B and FUN_D3A4A read the terrain tiles' pictures out of the EMS page frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical pages into it, in inline assembly; the other routines are the game's own logic.
+None of these routines programs a port, an interrupt or DOS itself, so the file needs no number of HARDWARE.INC. Draw_Map_Terrain and Build_Cartographer_Map read the terrain tiles' pictures out of the EMS page frame (segment emm_page_frame), after EMM_Map_Four_Pages_Multiple has mapped the tile's four logical pages into it, in inline assembly; the other routines are the game's own logic.
 
 The far routines take their arguments in C order on the stack: after push bp; mov bp, sp the first is at [bp+6], the next at [bp+8] and so on. Each may change AX, BX, CX, DX, ES and the flags, as Borland's convention allows, and keeps SI, DI, DS and BP.
 
@@ -9066,13 +9066,13 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   `void far Restore_Map_Draw_State(void)`  
   WIZARDS.EXE 0xD250E  
   Called by [`FUN_4E247`](#fun_4e247).
-- <a id="fun_d2525"></a>**`FUN_D2525`**: Draws the map window, w x h squares of 20 x 18 pixels whose top left square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain (FUN_D266B), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182), roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units (FUN_D3724), node auras (FUN_D2  
+- <a id="fun_d2525"></a>**`FUN_D2525`**: Draws the map window, w x h squares of 20 x 18 pixels whose top left square is (x0, y0) on plane, at screen position (scr_x, scr_y), one layer per routine: terrain (Draw_Map_Terrain), terrain specials (FUN_D330B), the square flags of square_flags and square_terrain_specials (FUN_D3182), roads (FUN_D3452), cities (FUN_D2954), fortresses (FUN_D2BC3), lairs (FUN_D2D04), units (FUN_D3724), node auras   
   `void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
   WIZARDS.EXE 0xD2525  
-  Calls [`Advance_Map_Animation`](#advance_map_animation), [`FUN_D266B`](#fun_d266b), [`FUN_D2877`](#fun_d2877), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`FUN_D2D04`](#fun_d2d04), [`FUN_D2E21`](#fun_d2e21), [`FUN_D3182`](#fun_d3182), [`FUN_D330B`](#fun_d330b), [`FUN_D3452`](#fun_d3452), [`FUN_D3724`](#fun_d3724).  
+  Calls [`Advance_Map_Animation`](#advance_map_animation), [`Draw_Map_Terrain`](#draw_map_terrain), [`FUN_D2877`](#fun_d2877), [`FUN_D2954`](#fun_d2954), [`FUN_D2BC3`](#fun_d2bc3), [`FUN_D2D04`](#fun_d2d04), [`FUN_D2E21`](#fun_d2e21), [`FUN_D3182`](#fun_d3182), [`FUN_D330B`](#fun_d330b), [`FUN_D3452`](#fun_d3452), [`FUN_D3724`](#fun_d3724).  
   Called by [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4E247`](#fun_4e247).
-- <a id="fun_d266b"></a>**`FUN_D266B`**: draws the map window's terrain from the EMS page frame.  
-  `void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane)`  
+- <a id="draw_map_terrain"></a>**`Draw_Map_Terrain`**: Draws the terrain of the map window, width x height squares from (map_x, map_y) on plane at (screen_x, screen_y): each explored square's tile picture out of EMS (only animated tiles unless redraw_all_squares), each unexplored one black; debug_landmasses also prints landmass and x.  
+  `void far Draw_Map_Terrain(int screen_x, int screen_y, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xD266B  
   Calls [`Draw_Bitmap`](#draw_bitmap), [`Draw_Number`](#draw_number), [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Map_AI_Tables`](#map_ai_tables), [`Set_Font`](#set_font), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`FUN_D2525`](#fun_d2525).
@@ -9125,13 +9125,13 @@ The far routines take their arguments in C order on the stack: after push bp; mo
   WIZARDS.EXE 0xD3724  
   Calls [`FUN_498CB`](#fun_498cb).  
   Called by [`FUN_3D00C`](#fun_3d00c), [`FUN_D2525`](#fun_d2525).
-- <a id="fun_d37d3"></a>**`FUN_D37D3`**: Builds a minimap picture of w x h squares, one pixel each, from square (x0, y0) on plane, in the picture at segment pic (Create_Filled_Bitmap sets it up filled with colour 1; its pixels, column by column, start a paragraph on): each explored square in the colour terrain_minimap_colors gives its tile, each city on one in its owner's colour (neutral_minimap_color for the neutral owner 5, else banner  
-  `void far FUN_D37D3(int x0, int y0, int plane, int pic, int w, int h, int mark_x, int mark_y,`  
+- <a id="build_minimap"></a>**`Build_Minimap`**: Builds the minimap in the picture at segment picture: width x height squares from (map_x, map_y) on plane, a pixel each, explored terrain and cities in their owners' colours; show_mark marks square (mark_x, mark_y) in white.  
+  `void far Build_Minimap(int map_x, int map_y, int plane, int picture, int width, int height, int mark_x,`  
   WIZARDS.EXE 0xD37D3  
   Calls [`Create_Filled_Bitmap`](#create_filled_bitmap), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_4A5FE`](#fun_4a5fe), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4DA0B`](#fun_4da0b), [`FUN_4F428`](#fun_4f428).
-- <a id="fun_d3a4a"></a>**`FUN_D3A4A`**: builds a grey overview of a whole plane, 4 x 4 pixels per square, from the terrain pictures in the EMS page frame.  
-  `void far FUN_D3A4A(int plane, int pic)`  
+- <a id="build_cartographer_map"></a>**`Build_Cartographer_Map`**: Builds the Cartographer's map of plane, 4 x 4 grey pixels a square, in the buffer at segment buffer: a 256-byte grey map of the palette at buffer:0, then at buffer + 0x10 the 240 x 160 picture, sampled from each explored square's terrain picture, with unexplored edges black.  
+  `void far Build_Cartographer_Map(int plane, int buffer)`  
   WIZARDS.EXE 0xD3A4A  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_5A906`](#fun_5a906).

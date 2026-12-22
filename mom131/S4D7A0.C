@@ -85,7 +85,7 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
         }
     }
     Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
-    FUN_D37D3(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
+    Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
     FUN_D2525(p1, p2, p3, p4, x, y, plane);
     if (moved == 0)
         FUN_4DA0B(x, y, plane);
@@ -145,7 +145,7 @@ void far Start_Group_Blink(void)
  * or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame
  * counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the
  * first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via
- * FUN_D37D3. Set_Minimap_Size sets the minimap's size in map squares.
+ * Build_Minimap. Set_Minimap_Size sets the minimap's size in map squares.
  * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
  * view grid as 1100 + node index, wrapping x by 60. FUN_4E247 computes a bounded map region and
  * passes it to FUN_D2525. Clear_Group_Draw_Priority gives the active group's units draw
@@ -188,7 +188,7 @@ void far FUN_4DA0B(int p1, int p2, int plane)
         FUN_498CB(x, y, u, 2);
     }
     u = cur_group_units[0].unit;
-    FUN_D37D3(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
+    Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height,
               unit_list[u].x, unit_list[u].y, 1);
 }
 

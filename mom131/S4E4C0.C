@@ -401,7 +401,7 @@ void far FUN_4F428(int p1, int p2, int p3, int p4, int p5, int p6, int p7)
     if (minimap_mark_blink_count < 4)
         flag = 1;
     Get_Minimap_Origin(&x, &y, p6, p7, width, height);
-    FUN_D37D3(x, y, p5, minimap_picture, width, height, p6, p7, flag);
+    Build_Minimap(x, y, p5, minimap_picture, width, height, p6, p7, flag);
     Reset_Window();
     Draw_Bitmap(p1, p2, minimap_picture);
 }

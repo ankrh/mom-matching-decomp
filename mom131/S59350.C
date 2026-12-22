@@ -591,7 +591,7 @@ void far FUN_5A906(int plane)
     cartographer_map_picture = FUN_07D1E(screen_space, 0x9c4);
     for (i = 0; i < 6; i++)
         pics[i] = FUN_08283("RELOAD", i + 3, screen_space);
-    FUN_D3A4A(plane, cartographer_map_picture);
+    Build_Cartographer_Map(plane, cartographer_map_picture);
     Draw_Bitmap(cartographer_map_x, cartographer_map_y, cartographer_map_picture + 0x10);
     Set_Font(1, 1, 0, 0);
     Set_Text_Background_Color(0xee);

@@ -22,7 +22,7 @@ file (`tools/matching/translate_dos.py` writes it from the executable and checks
   0x7900, which use string instructions and `int`, and ten in 0x22610) lie between such routines,
   so they are not a C object linked into the segment beside an assembly one.
 - **No inline assembler.** Borland's inline assembler encodes register-to-register instructions as
-  89/01 (FUN_D266B below), its code generator and TASM as 8B/03. No instruction in these segments
+  89/01 (Draw_Map_Terrain below), its code generator and TASM as 8B/03. No instruction in these segments
   has the 89/01 form, and TASM assembles every one to the executable's bytes.
 - **TASM's far call.** TASM assembles in one pass: a far call to a routine later in its own
   segment, for which it reserved five bytes, comes out as `push cs; call near; nop`, and one to an
@@ -81,12 +81,12 @@ Borland saves SI like that when inline assembly names it; a register variable ho
 argument goes to BX in a routine with inline assembly, and C cannot load a register it never
 reads.
 
-**String and register work in drawing code.** FUN_D266B multiplies with `mov bx, ax; shl ax, 1;
+**String and register work in drawing code.** Draw_Map_Terrain multiplies with `mov bx, ax; shl ax, 1;
 add ax, bx` in the 89 and 01 encodings, where Borland's code generator emits 8B and 03 for the same
 register-to-register instructions; Borland's inline assembler picks 89/01. None of the 1566
 routines matched as plain C (no inline assembly or pseudo-registers) has a register-to-register `add`, `or`, `adc`, `sbb`, `and`, `sub`,
 `xor`, `cmp` or `mov` with the direction bit clear, so the inventory takes one as a sign of
-assembly (`asm encodings`). FUN_D3A4A does the
+assembly (`asm encodings`). Build_Cartographer_Map does the
 same and saves ES, DS and DI on the stack around blocks that use `stosb`.
 
 **32-bit shift register.** FUN_0FFA8, the dice roll, runs nine steps of a 32-bit linear feedback
