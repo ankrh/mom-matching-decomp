@@ -145,24 +145,22 @@ void far Load_Combat_Move_Costs(int unit)
     }
 }
 
-/*
- * Moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the
- * combat_path_x/combat_path_y path from Find_Combat_Path (kinds 6/7 use Move_By_Teleporting/Move_By_Merging) and
- * deducts the cost from f_07.
- */
-int far FUN_6CC78(int unit, int x, int y)
+/* Moves the battle unit to combat square (x, y) along the cheapest path, square by square with its
+   sound and animation (by Teleporting or Merging in one go), and spends its moves; it then faces on
+   along its last step. Returns 0 if there is no path, and nothing (falls off the end) otherwise. */
+int far Move_Battle_Unit(int unit, int x, int y)
 {
     int step;
     int dx;
     int dy;
-    char owner;
-    int fromx;
-    int fromy;
-    int tox;
-    int toy;
+    char owner;     /* unused, as in the original */
+    int prev_x;
+    int prev_y;
+    int last_x;
+    int last_y;
     int kind;
-    int special;
-    int saved;
+    int teleports_or_merges;
+    int move_sound;
     int i;
 
     owner = battle_units[unit].owner;
@@ -174,35 +172,35 @@ int far FUN_6CC78(int unit, int x, int y)
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     if (combat_map->structure != 0)
-        combat_move_costs[0xED] = 0xFF;
+        combat_move_costs[11 * 21 + 6] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         Block_Moves_Through_City_Walls(unit);
-    special = 0;
+    teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(unit);
     if (kind == 6 || kind == 7) {
         combat_path_length = 0;
-        special = 1;
+        teleports_or_merges = 1;
     } else {
         Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
         if (combat_path_length == 0)
             return 0;
     }
-    fromx = battle_units[unit].x;
-    fromy = battle_units[unit].y;
+    prev_x = battle_units[unit].x;
+    prev_y = battle_units[unit].y;
     g_7082 = 0;
     battle_units[unit].moving = 1;
-    saved = Get_Battle_Unit_Move_Sound(unit);
-    if (!special) {
+    move_sound = Get_Battle_Unit_Move_Sound(unit);
+    if (!teleports_or_merges) {
         battle_units[unit].facing_x = x;
         battle_units[unit].facing_y = y;
         for (step = 0; step < combat_path_length; step++) {
             battle_units[unit].facing_x = combat_path_x[step];
             battle_units[unit].facing_y = combat_path_y[step];
             if (sound_effects == 1)
-                Play_Music_Or_Sound(saved);
+                Play_Music_Or_Sound(move_sound);
             if (movement_animations == 1) {
                 for (i = 0; i < 8; i++) {
-                    battle_units[unit].move_step = battle_units[unit].move_step + 1;
+                    battle_units[unit].move_step = battle_units[unit].move_step + 1;    /* not ++, for the bytes */
                     Draw_Combat_Screen();
                     Show_Back_Page();
                 }
@@ -214,7 +212,7 @@ int far FUN_6CC78(int unit, int x, int y)
             if (sound_effects == 1)
                 Play_Music_Or_Sound(silent_sound);
             Apply_Wall_Of_Fire_Damage(unit);
-            if (battle_units[unit].status > 0)
+            if (battle_units[unit].status > 0)      /* the Wall of Fire killed it */
                 break;
             battle_units[unit].move_step = 0;
             battle_units[unit].x = combat_path_x[step];
@@ -228,24 +226,24 @@ int far FUN_6CC78(int unit, int x, int y)
     battle_units[unit].move_step = 0;
     battle_units[unit].moving = 0;
     if (combat_path_length > 1) {
-        fromx = combat_path_x[combat_path_length - 2];
-        fromy = combat_path_y[combat_path_length - 2];
-        tox = combat_path_x[combat_path_length - 1];
-        toy = combat_path_y[combat_path_length - 1];
+        prev_x = combat_path_x[combat_path_length - 2];
+        prev_y = combat_path_y[combat_path_length - 2];
+        last_x = combat_path_x[combat_path_length - 1];
+        last_y = combat_path_y[combat_path_length - 1];
     } else {
-        tox = x;
-        toy = y;
+        last_x = x;
+        last_y = y;
     }
-    dx = tox - fromx;
-    dy = toy - fromy;
-    if (!special) {
+    dx = last_x - prev_x;
+    dy = last_y - prev_y;
+    if (!teleports_or_merges) {
         battle_units[unit].x = battle_units[unit].facing_x;
         battle_units[unit].y = battle_units[unit].facing_y;
-        battle_units[unit].facing_x = tox + dx;
-        battle_units[unit].facing_y = toy + dy;
-        battle_units[unit].moves = battle_units[unit].moves - combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
+        battle_units[unit].facing_x = last_x + dx;
+        battle_units[unit].facing_y = last_y + dy;
+        battle_units[unit].moves -= combat_path_costs[battle_units[unit].y * 21 + battle_units[unit].x];
     } else if (battle_units[unit].moves > 2) {
-        battle_units[unit].moves = battle_units[unit].moves - 2;
+        battle_units[unit].moves -= 2;
     } else {
         battle_units[unit].moves = 0;
     }
@@ -262,7 +260,7 @@ void far Set_Active_Battle_Unit(int unit)
 
 /*
  * Acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live enemy unit)
- * if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
+ * if adjacent or the unit's f_02 / 10 is 1-3, else moves there via Move_Battle_Unit if empty.
  */
 void far FUN_6D1AB(int unit, int x, int y)
 {
@@ -313,7 +311,7 @@ void far FUN_6D1AB(int unit, int x, int y)
             }
         }
     } else if (other == -1 && battle_units[unit].moves > 0) {
-        FUN_6CC78(unit, x, y);
+        Move_Battle_Unit(unit, x, y);
     }
 }
 /* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility, -1 the

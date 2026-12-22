@@ -1146,7 +1146,7 @@
   "Load_Battle_Unit_Figures": {"WIZARDS.EXE": "0x6C580"},
   "FUN_6C5C7": {"WIZARDS.EXE": "0x6C5C7"},
   "Load_Combat_Move_Costs": {"WIZARDS.EXE": "0x6CB64"},
-  "FUN_6CC78": {"WIZARDS.EXE": "0x6CC78"},
+  "Move_Battle_Unit": {"WIZARDS.EXE": "0x6CC78"},
   "Set_Active_Battle_Unit": {"WIZARDS.EXE": "0x6D18C"},
   "FUN_6D1AB": {"WIZARDS.EXE": "0x6D1AB"},
   "Fill_Combat_Grid": {"WIZARDS.EXE": "0x6D3EE"},

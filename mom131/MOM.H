@@ -1612,7 +1612,7 @@ int far Run_List_Menu(int, int, int, char *, char *, int, int *, int *, int, int
 void far Load_Battle_Unit_Figures(int);
 void far FUN_6C5C7(void);
 void far Load_Combat_Move_Costs(int);
-int far FUN_6CC78(int, int, int);
+int far Move_Battle_Unit(int, int, int);
 void far Set_Active_Battle_Unit(int);
 void far FUN_6D1AB(int, int, int);
 void far Fill_Combat_Grid(void);

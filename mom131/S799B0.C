@@ -681,7 +681,7 @@ void far Show_Combat_Cast_Warning(int reason)
 
 /*
  * Tries up to 600 random squares for one whose combat_grid entry is -1 and moves the unit there
- * with FUN_6CC78, then sets its f_54 to 4 and its f_07 to 0.
+ * with Move_Battle_Unit, then sets its f_54 to 4 and its f_07 to 0.
  */
 void far FUN_7AAD8(int unitArg)
 {
@@ -705,7 +705,7 @@ void far FUN_7AAD8(int unitArg)
         }
     }
     if (found == 1) {
-        FUN_6CC78(unit, foundX, foundY);
+        Move_Battle_Unit(unit, foundX, foundY);
     }
     battle_units[unit].action = 4;
     battle_units[unit].moves = 0;
