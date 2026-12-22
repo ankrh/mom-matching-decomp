@@ -35,8 +35,8 @@ _DATA   ENDS
 
 S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S117D0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_11964, _FUN_11AEB, _FUN_11C93, _FUN_11D42, _FUN_11DD5
-        PUBLIC  _FUN_11E87, _FUN_11F3A, _FUN_12010, _FUN_120EA, _FUN_12291
+        PUBLIC  _FUN_11964, _FUN_11AEB, _FUN_11C93, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
+        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _FUN_12010, _VGA_Copy_Back_Page_Line, _FUN_12291
         PUBLIC  _FUN_1229E, _FUN_122DD, _FUN_1238D, _FUN_12446
 
 ; The dissolve's plane table (FUN_11964, FUN_11AEB): 256 plane numbers, 0 to 3. A spot's entries
@@ -681,17 +681,17 @@ L11D12:
         ret
 _FUN_11C93 ENDP
 
-; void far FUN_11D42(void)
+; void far VGA_Interlaced_Slide_Shift(void)
 ;
 ; One step of the interlaced slide (FUN_12658): on the shown page, moves the odd rows 8 pixels
 ; (2 bytes per plane) left and the even rows 8 pixels right, in place. The two bytes each row
-; leaves at its trailing edge stay as they were, for FUN_11DD5 to fill. Does not hold off the
+; leaves at its trailing edge stay as they were, for VGA_Interlaced_Slide_Fill to fill. Does not hold off the
 ; mouse handler's cursor redraw.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, CX and DX;
 ; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and
 ; [bp-4] are reserved but never used.
-_FUN_11D42 PROC FAR
+_VGA_Interlaced_Slide_Shift PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -772,14 +772,14 @@ L11DA7:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11D42 ENDP
+_VGA_Interlaced_Slide_Shift ENDP
 
-; Stack slots of FUN_11DD5 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of VGA_Interlaced_Slide_Fill (far call: [bp+2] return offset, [bp+4] return segment)
 ie_step         EQU     <word ptr [bp+6]>       ; step of the slide, 0 to 39; doubled in place
 
-; void far FUN_11DD5(int step)
+; void far VGA_Interlaced_Slide_Fill(int step)
 ;
-; Fills the edges FUN_11D42 left behind at step ([bp+6]) of the interlaced slide, so that the
+; Fills the edges VGA_Interlaced_Slide_Shift left behind at step ([bp+6]) of the interlaced slide, so that the
 ; back page slides onto the shown page: the even rows' left 2 bytes (per plane) from the back
 ; page's bytes 78 - 2*step and on, the odd rows' right 2 bytes from its bytes 2*step and on, of
 ; the same row. After steps 0 to 39 the shown page holds the whole back page. Does not hold
@@ -788,7 +788,7 @@ ie_step         EQU     <word ptr [bp+6]>       ; step of the slide, 0 to 39; do
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS,
 ; SI and DI. Leaves the map mask and read map at plane 3. The words at [bp-2] and [bp-4] are
 ; reserved but never used.
-_FUN_11DD5 PROC FAR
+_VGA_Interlaced_Slide_Fill PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -876,23 +876,23 @@ L11E62:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11DD5 ENDP
+_VGA_Interlaced_Slide_Fill ENDP
 
-; Stack slots of FUN_11E87 (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of VGA_Banded_Slide_Shift (far call: [bp+2] return offset, [bp+4] return segment)
 ib_start        EQU     <word ptr [bp+6]>       ; offset of the band's first (even) row
 ib_pairs        EQU     <word ptr [bp+8]>       ; row pairs in the band
 
-; void far FUN_11E87(int start, int pairs)
+; void far VGA_Banded_Slide_Shift(int start, int pairs)
 ;
-; FUN_11D42 for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8
+; VGA_Interlaced_Slide_Shift for a band of the shown page: moves the odd rows 8 pixels left and the even rows 8
 ; pixels right, in place, for pairs ([bp+8]) row pairs from the even row at offset start
 ; ([bp+6], a multiple of 2 * VGA_ROW_BYTES). One step of the banded slide (FUN_1268D), with
-; FUN_11F3A. Does not hold off the mouse handler's cursor redraw.
+; VGA_Banded_Slide_Fill. Does not hold off the mouse handler's cursor redraw.
 ;
 ; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, CX and
 ; DX; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words from
 ; [bp-2] to [bp-8] are reserved but never used.
-_FUN_11E87 PROC FAR
+_VGA_Banded_Slide_Shift PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 8
@@ -980,16 +980,16 @@ L11F0C:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11E87 ENDP
+_VGA_Banded_Slide_Shift ENDP
 
-; Stack slots of FUN_11F3A (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of VGA_Banded_Slide_Fill (far call: [bp+2] return offset, [bp+4] return segment)
 be_step         EQU     <word ptr [bp+6]>       ; step of the band's first row pair; doubled in place
 be_start        EQU     <word ptr [bp+8]>       ; offset of the band's first (even) row
 be_pairs        EQU     <word ptr [bp+0Ah]>     ; row pairs in the band
 
-; void far FUN_11F3A(int step, int start, int pairs)
+; void far VGA_Banded_Slide_Fill(int step, int start, int pairs)
 ;
-; FUN_11DD5 for FUN_11E87's band of pairs ([bp+0Ah]) row pairs from offset start ([bp+8]):
+; VGA_Interlaced_Slide_Fill for VGA_Banded_Slide_Shift's band of pairs ([bp+0Ah]) row pairs from offset start ([bp+8]):
 ; fills the edges from the back page, with the band's first row pair at step ([bp+6]) and each
 ; later pair one step behind the one above it, so the slide's front is slanted. Row pair k's
 ; even row takes its left 2 bytes from the back page's bytes 78 - 2*(step - k), its odd row
@@ -999,7 +999,7 @@ be_pairs        EQU     <word ptr [bp+0Ah]>     ; row pairs in the band
 ; Returns nothing. Assumes the direction flag clear and pairs at least 1. Changes AX, BX, CX
 ; and DX; saves ES, DS, SI and DI. Leaves the map mask and read map at plane 3. The words at
 ; [bp-2] and [bp-4] are reserved but never used.
-_FUN_11F3A PROC FAR
+_VGA_Banded_Slide_Fill PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -1096,7 +1096,7 @@ L11FE8:
         mov     sp, bp
         pop     bp
         ret
-_FUN_11F3A ENDP
+_VGA_Banded_Slide_Fill ENDP
 
 ; void far FUN_12010(void)
 ;
@@ -1228,14 +1228,14 @@ L120DD:
         ret
 _FUN_12010 ENDP
 
-; Stack slots of FUN_120EA (far call: [bp+2] return offset, [bp+4] return segment)
+; Stack slots of VGA_Copy_Back_Page_Line (far call: [bp+2] return offset, [bp+4] return segment)
 ln_x1           EQU     <word ptr [bp+6]>       ; one end: x
 ln_y1           EQU     <word ptr [bp+8]>       ; one end: y
 ln_x2           EQU     <word ptr [bp+0Ah]>     ; the other end: x
 ln_y2           EQU     <word ptr [bp+0Ch]>     ; the other end: y
 ln_dense        EQU     <word ptr [bp+0Eh]>     ; nonzero: half steps, twice the pixels
 
-; void far FUN_120EA(int x1, int y1, int x2, int y2, int dense)
+; void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)
 ;
 ; Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back
 ; page to the shown page; the wipes of FUN_1252B and FUN_1257E are made of such lines. Swaps
@@ -1247,7 +1247,7 @@ ln_dense        EQU     <word ptr [bp+0Eh]>     ; nonzero: half steps, twice the
 ;
 ; Returns nothing. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the map mask and
 ; read map at the last pixel's plane. The word at [bp-2] is reserved but never used.
-_FUN_120EA PROC FAR
+_VGA_Copy_Back_Page_Line PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1459,7 +1459,7 @@ L12289:
         mov     sp, bp
         pop     bp
         ret
-_FUN_120EA ENDP
+_VGA_Copy_Back_Page_Line ENDP
 
 ; void far FUN_12291(void)
 ;

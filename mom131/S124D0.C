@@ -1,6 +1,6 @@
 /*
    FUN_124D9: calls FUN_12446(a, b), then VGA_Fill_Rectangle to fill the screen right of column a-1 and below row b-1 when they are nonzero.
-   FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
+   FUN_1252B: calls VGA_Copy_Back_Page_Line for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
    FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
    FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
@@ -32,7 +32,7 @@ void far FUN_1252B(void)
 
     for (i = 0x13; i >= 0; i--) {
         for (y = 0; y < 200; y = y + 20) {
-            FUN_120EA(0, y + i, 0x13F, y + i, 0);
+            VGA_Copy_Back_Page_Line(0, y + i, 0x13F, y + i, 0);
         }
     }
     FUN_18906(FUN_187EA(), FUN_187F5());
@@ -66,10 +66,10 @@ void far FUN_125D6(int p1, int p2, int inset)
     y += inset;
     right -= inset;
     bottom -= inset;
-    FUN_120EA(x, y, right, y, 0);
-    FUN_120EA(x, y, x, bottom, 0);
-    FUN_120EA(x, bottom, right, bottom, 0);
-    FUN_120EA(right, y, right, bottom, 0);
+    VGA_Copy_Back_Page_Line(x, y, right, y, 0);
+    VGA_Copy_Back_Page_Line(x, y, x, bottom, 0);
+    VGA_Copy_Back_Page_Line(x, bottom, right, bottom, 0);
+    VGA_Copy_Back_Page_Line(right, y, right, bottom, 0);
 }
 
 void far FUN_12658(void)
@@ -77,8 +77,8 @@ void far FUN_12658(void)
     register int i;
 
     for (i = 0; i < 40; i++) {
-        FUN_11D42();
-        FUN_11DD5(i);
+        VGA_Interlaced_Slide_Shift();
+        VGA_Interlaced_Slide_Fill(i);
     }
     FUN_127AF();
     FUN_18906(FUN_187EA(), FUN_187F5());
@@ -102,8 +102,8 @@ void far FUN_1268D(void)
             else
                 a = 100 - j;
         }
-        FUN_11E87(j * 160, a);
-        FUN_11F3A(b, j * 160, a);
+        VGA_Banded_Slide_Shift(j * 160, a);
+        VGA_Banded_Slide_Fill(b, j * 160, a);
     }
     FUN_127AF();
     FUN_18906(FUN_187EA(), FUN_187F5());
