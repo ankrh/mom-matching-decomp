@@ -23,7 +23,6 @@
  * Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
  * FUN_C5229 selects a random city name, retrying names already in use.
  * FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
- * FUN_M3EE54 builds two block grids for a map plane.
  */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
@@ -103,11 +102,11 @@ void far FUN_M364B0(void)
     FUN_M3A1F7();
     FUN_M3FA23(85);
     FUN_M3B751();
-    FUN_M3F6CC(0);
-    FUN_M3F6CC(1);
+    Set_Square_Movement_Costs(0);
+    Set_Square_Movement_Costs(1);
     FUN_M3FA23(90);
-    FUN_M3EE54(0);
-    FUN_M3EE54(1);
+    Build_Plane_Block_Exits(0);
+    Build_Plane_Block_Exits(1);
     FUN_M3FA23(95);
     Explore_Starting_Area();
     FUN_M3FD65();
@@ -1019,7 +1018,7 @@ void far Set_Square_Landmass(int plane, int x, int y)
  * Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400
  * by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101. FUN_M4000F
  * returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or
- * 0x1D9-0x258; no routine calls it. FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of
+ * 0x1D9-0x258; no routine calls it. Set_Square_Movement_Costs(plane): fills the 6 square_movement_costs layers of
  * the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where
  * square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
  * FUN_M40070 returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8,
@@ -2582,9 +2581,11 @@ void far Build_Neutral_City_Roads(int plane)
     }
 }
 
-void far FUN_M3EE54(int plane)
+/* Builds the plane's two 12 x 8 block-exit maps for route finding: g_9CD8 from the walking costs
+   (square_movement_costs layer 1), g_9CD4 from the sailing costs (layer 5), 96 bytes a plane. */
+void far Build_Plane_Block_Exits(int plane)
 {
-    Map_EMM_Data();
+    Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
     Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
     Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
 }
@@ -2797,13 +2798,15 @@ void far Set_Square_Explored(int plane, int x, int y, int explored)
         square_explored[plane][y][x] = explored;
 }
 
-void far FUN_M3F6CC(int plane)
+/* Fills the plane's 6 square_movement_costs layers from each square's terrain_move_costs (TERRSTAT)
+   record; a road square costs 1 to move on Arcanus, 0 on Myrror (enchanted), and cannot be sailed (-1). */
+void far Set_Square_Movement_Costs(int plane)
 {
     int y;
     int tile;
     register int x;
 
-    Map_EMM_Data();
+    Map_EMM_Data();     /* square_movement_costs lies in expanded memory */
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
             tile = square_terrain[plane][y][x];
@@ -2813,7 +2816,7 @@ void far FUN_M3F6CC(int plane)
             square_movement_costs[plane][3][y][x] = terrain_move_costs[tile].mountaineer_cost;
             square_movement_costs[plane][4][y][x] = terrain_move_costs[tile].swimming_cost;
             square_movement_costs[plane][5][y][x] = terrain_move_costs[tile].sailing_cost;
-            if (square_flags[plane][y][x] & 8) {
+            if (square_flags[plane][y][x] & 8) {  /* road */
                 if (plane == 0) {
                     square_movement_costs[plane][1][y][x] = 1;
                     square_movement_costs[plane][0][y][x] = 1;

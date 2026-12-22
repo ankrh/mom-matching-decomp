@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1122 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1124 of 2221 routines are named, 1995 described.
 
 ## Files
 
@@ -160,7 +160,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M05A00.C`](#m05a00c): 9 routines, 1 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
 - [`M303A0.C`](#m303a0c): 38 routines, 3 named
-- [`M364B0.C`](#m364b0c): 54 routines, 21 named
+- [`M364B0.C`](#m364b0c): 54 routines, 23 named
 - [`M40720.C`](#m40720c): 1 routines, 0 named
 - [`M40790.C`](#m40790c): 22 routines, 1 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7), [`FUN_C1257`](#fun_c1257) and 26 more.
+  Called by [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -10531,12 +10531,12 @@ FUN_M304CF runs shutdown updates and invokes WIZARDS.EXE with JENNY arguments.
 
 ## M364B0.C
 
-FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts. Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display. FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. FUN_C5229 selects a random city name, retrying names already in use. FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229. FUN_M3EE54 builds two block grids for a map plane.
+FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts. FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials. FUN_M40465 is empty and called from nowhere. Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest. Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares. Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number. Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1). FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts. Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3). Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node. Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress. FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display. FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument. FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument. Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start. Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1. FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables. FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges. Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura. FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7. Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it. FUN_C5229 selects a random city name, retrying names already in use. FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
 
 - <a id="fun_m364b0"></a>**`FUN_M364B0`**: (no description yet)  
   `void far FUN_M364B0(void)`  
   MAGIC.EXE 0x364B0  
-  Calls [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Clear_Controls`](#clear_controls), [`Clear_Landmasses`](#clear_landmasses), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String`](#draw_string), [`Explore_Starting_Area`](#explore_starting_area), [`FUN_082A0`](#fun_082a0), [`FUN_13913`](#fun_13913), [`FUN_225C1`](#fun_225c1), [`FUN_M367F4`](#fun_m367f4), [`FUN_M36BC5`](#fun_m36bc5) and 24 more.  
+  Calls [`Build_Neutral_City_Roads`](#build_neutral_city_roads), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Clear_Controls`](#clear_controls), [`Clear_Landmasses`](#clear_landmasses), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_String`](#draw_string), [`Explore_Starting_Area`](#explore_starting_area), [`FUN_082A0`](#fun_082a0), [`FUN_13913`](#fun_13913), [`FUN_225C1`](#fun_225c1), [`FUN_M367F4`](#fun_m367f4) and 24 more.  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="set_lair_starting_guard_counts"></a>**`Set_Lair_Starting_Guard_Counts`**: Copies each lair's two guard counts (low 4 bits, the guards left) into their high 4 bits, the counts at the start.  
   `void far Set_Lair_Starting_Guard_Counts(void)`  
@@ -10654,8 +10654,8 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   MAGIC.EXE 0x3E983  
   Calls [`Approximate_Distance`](#approximate_distance), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m3ee54"></a>**`FUN_M3EE54`**: (no description yet)  
-  `void far FUN_M3EE54(int plane)`  
+- <a id="build_plane_block_exits"></a>**`Build_Plane_Block_Exits`**: Builds the plane's two 12 x 8 block-exit maps for route finding: g_9CD8 from the walking costs (square_movement_costs layer 1), g_9CD4 from the sailing costs (layer 5), 96 bytes a plane.  
+  `void far Build_Plane_Block_Exits(int plane)`  
   MAGIC.EXE 0x3EE54  
   Calls [`Build_Block_Exits`](#build_block_exits), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_M364B0`](#fun_m364b0).
@@ -10688,8 +10688,8 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Set_Square_Explored(int plane, int x, int y, int explored)`  
   MAGIC.EXE 0x3F68E  
   Called by [`Explore_Starting_Area`](#explore_starting_area).
-- <a id="fun_m3f6cc"></a>**`FUN_M3F6CC`**: (no description yet)  
-  `void far FUN_M3F6CC(int plane)`  
+- <a id="set_square_movement_costs"></a>**`Set_Square_Movement_Costs`**: Fills the plane's 6 square_movement_costs layers from each square's terrain_move_costs (TERRSTAT) record; a road square costs 1 to move on Arcanus, 0 on Myrror (enchanted), and cannot be sailed (-1).  
+  `void far Set_Square_Movement_Costs(int plane)`  
   MAGIC.EXE 0x3F6CC  
   Calls [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_M364B0`](#fun_m364b0).
@@ -10806,7 +10806,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *block_exits)`  
   MAGIC.EXE 0x44E70  
   Calls [`Find_Cheapest_Grid_Path`](#find_cheapest_grid_path).  
-  Called by [`FUN_M3EE54`](#fun_m3ee54).
+  Called by [`Build_Plane_Block_Exits`](#build_plane_block_exits).
 
 ## M45880.C
 
