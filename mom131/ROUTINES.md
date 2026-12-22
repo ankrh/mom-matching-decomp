@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1387 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1390 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 2 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 11 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 14 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 17 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
@@ -5561,7 +5561,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `int far List_Wind_Walking_Passengers(int unit, int *passenger_count, int *passengers)`  
   WIZARDS.EXE 0x6AEA4  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`Items_Give_Wind_Walking`](#items_give_wind_walking), [`Square_Is_Sailable`](#square_is_sailable), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_BD06D`](#fun_bd06d), [`FUN_BD217`](#fun_bd217), [`FUN_BD4A9`](#fun_bd4a9).
+  Called by [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units).
 
 ## S6B110.C
 
@@ -7027,7 +7027,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
-  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_Strength_Rating`](#army_strength_rating), [`FUN_538A9`](#fun_538a9), [`FUN_BD217`](#fun_bd217), [`Load_Battle_Unit`](#load_battle_unit), [`Make_Room_In_Group`](#make_room_in_group).
+  Called by [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_Strength_Rating`](#army_strength_rating), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`FUN_538A9`](#fun_538a9), [`Load_Battle_Unit`](#load_battle_unit), [`Make_Room_In_Group`](#make_room_in_group).
 - <a id="army_gold_upkeep"></a>**`Army_Gold_Upkeep`**: A wizard's gold upkeep for its units, less its fame (Wizard_Fame), at least 0.  
   `int far Army_Gold_Upkeep(int player)`  
   WIZARDS.EXE 0x9632E  
@@ -7054,7 +7054,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="unit_mana_upkeep"></a>**`Unit_Mana_Upkeep`**: A unit's mana upkeep per turn: its unit type's for a fantastic unit (half again if undead) or the Chosen (0x22), cut to 3/4 (rounded up) by Conjurer, plus each of its enchantments'.  
   `int far Unit_Mana_Upkeep(int unit)`  
   WIZARDS.EXE 0x96718  
-  Called by [`Army_Strength_Rating`](#army_strength_rating), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_538A9`](#fun_538a9), [`FUN_BD4A9`](#fun_bd4a9), [`Make_Room_In_Group`](#make_room_in_group), [`Total_Mana_Upkeep`](#total_mana_upkeep).
+  Called by [`Army_Strength_Rating`](#army_strength_rating), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_538A9`](#fun_538a9), [`Make_Room_In_Group`](#make_room_in_group), [`Total_Mana_Upkeep`](#total_mana_upkeep).
 - <a id="city_spells_upkeep"></a>**`City_Spells_Upkeep`**: The mana upkeep of the city spells that player cast on city.  
   `int far City_Spells_Upkeep(int city, int player)`  
   WIZARDS.EXE 0x9687A  
@@ -7070,7 +7070,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144) and 15 more.
+  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups), [`AI_Trim_Neutral_Garrisons`](#ai_trim_neutral_garrisons), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -8322,28 +8322,28 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBCD27  
   Calls [`Mana_Research_Skill_Income`](#mana_research_skill_income).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bce47"></a>**`FUN_BCE47`**: For each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0), first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.  
+- <a id="fun_bce47"></a>**`FUN_BCE47`**: For each player, runs Disband_Units_For_Food if its city_list records' f_64 - f_14 fall short of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0), first cutting them by Disband_Units_For_Gold and FUN_BD3C4 when short, all for player 0 only.  
   `void far FUN_BCE47(void)`  
   WIZARDS.EXE 0xBCE47  
-  Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`FUN_BD06D`](#fun_bd06d), [`FUN_BD217`](#fun_bd217), [`FUN_BD3C4`](#fun_bd3c4), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
+  Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`FUN_BD3C4`](#fun_bd3c4), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bd06d"></a>**`FUN_BD06D`**: From the last unit_list record down, while count > limit, calls Remove_Unit on each of the player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its List_Wind_Walking_Passengers list, counting them off and logging them in disbanded_units for player 0.  
-  `void far FUN_BD06D(int player, int limit, int count)`  
+- <a id="disband_units_for_food"></a>**`Disband_Units_For_Food`**: Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it.  
+  `void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)`  
   WIZARDS.EXE 0xBD06D  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd217"></a>**`FUN_BD217`**: From the last unit_list record down, while the player's wizard_records f_356 < count, calls Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Gold_Upkeep from count, which it returns.  
-  `int far FUN_BD217(int player, int count)`  
+- <a id="disband_units_for_gold"></a>**`Disband_Units_For_Gold`**: Disbands a wizard's units that cost gold (not fantastic units or ships), newest first, while its gold falls short of gold_upkeep; returns the gold upkeep still owed.  
+  `int far Disband_Units_For_Gold(int player, int gold_upkeep)`  
   WIZARDS.EXE 0xBD217  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
   Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd3c4"></a>**`FUN_BD3C4`**: Up to four times while the player's wizard_records f_25C < count, picks at random one of Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and runs it on count.  
+- <a id="fun_bd3c4"></a>**`FUN_BD3C4`**: Up to four times while the player's wizard_records f_25C < count, picks at random one of Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, Dissipate_Fantastic_Units not yet run and runs it on count.  
   `int far FUN_BD3C4(int player, int count)`  
   WIZARDS.EXE 0xBD3C4  
-  Calls [`Dissipate_City_Spells`](#dissipate_city_spells), [`Dissipate_Enchantments`](#dissipate_enchantments), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`FUN_BD4A9`](#fun_bd4a9), [`Roll_Die`](#roll_die).  
+  Calls [`Dissipate_City_Spells`](#dissipate_city_spells), [`Dissipate_Enchantments`](#dissipate_enchantments), [`Dissipate_Fantastic_Units`](#dissipate_fantastic_units), [`Dissipate_Unit_Spells`](#dissipate_unit_spells), [`Roll_Die`](#roll_die).  
   Called by [`FUN_BCE47`](#fun_bce47).
-- <a id="fun_bd4a9"></a>**`FUN_BD4A9`**: From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each of its records with f_1E bit 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.  
-  `int far FUN_BD4A9(int player, int count)`  
+- <a id="dissipate_fantastic_units"></a>**`Dissipate_Fantastic_Units`**: Dissipates a wizard's fantastic units, newest first, while its mana falls short of mana_upkeep (their upkeep halved for Channeler); returns the mana upkeep still owed.  
+  `int far Dissipate_Fantastic_Units(int player, int mana_upkeep)`  
   WIZARDS.EXE 0xBD4A9  
   Calls [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Remove_Unit`](#remove_unit), [`Unit_Mana_Upkeep`](#unit_mana_upkeep).  
   Called by [`FUN_BD3C4`](#fun_bd3c4).

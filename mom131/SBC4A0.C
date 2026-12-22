@@ -197,9 +197,9 @@ void far Collect_Mana_Research_Skill(void)
 }
 
 /*
- * For each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short of
+ * For each player, runs Disband_Units_For_Food if its city_list records' f_64 - f_14 fall short of
  * Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
- * first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
+ * first cutting them by Disband_Units_For_Gold and FUN_BD3C4 when short, all for player 0 only.
  */
 void far FUN_BCE47(void)
 {
@@ -220,11 +220,11 @@ void far FUN_BCE47(void)
     for (i = 0; i < num_players; i++) {
         limit = Army_Food_Upkeep(i);
         if (surplus[i] < limit && i == 0) {
-            FUN_BD06D(i, surplus[i], limit);
+            Disband_Units_For_Food(i, surplus[i], limit);
         }
         gold[i] = Army_Gold_Upkeep(i);
         if (gold[i] > wizard_records[i].gold && i == 0) {
-            gold[i] = FUN_BD217(i, gold[i]);
+            gold[i] = Disband_Units_For_Gold(i, gold[i]);
         }
         wizard_records[i].gold = wizard_records[i].gold - gold[i];
         if (wizard_records[i].gold < 0) {
@@ -240,44 +240,42 @@ void far FUN_BCE47(void)
         }
     }
 }
-/*
- * From the last unit_list record down, while count > limit, calls Remove_Unit on each of the
- * player's records of unit_types type above 0x22 without f_1E bit 0 or f_14, and on its List_Wind_Walking_Passengers
- * list, counting them off and logging them in disbanded_units for player 0.
- */
-void far FUN_BD06D(int player, int limit, int count)
+/* Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its
+   cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it. */
+void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)
 {
-    int list[9];
-    int n;
-    int k;
+    int passengers[9];
+    int passenger_count;
+    int j;
     int i;
 
-    for (i = unit_count - 1; i > -1 && count > limit; i--) {
+    for (i = unit_count - 1; i > -1 && food_upkeep > food_surplus; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {
+        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* bit 0: fantastic */
             continue;
         }
-        if (unit_list[i].unit_type <= 0x22) {
+        if (unit_list[i].unit_type <= 0x22) {  /* a hero */
             continue;
         }
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
             continue;
         }
-        count--;
-        List_Wind_Walking_Passengers(i, &n, list);
-        if (n > 0) {
-            for (k = 0; k < n; k++) {
+        food_upkeep--;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                /* the original tests and logs the disbanded unit i here, not the passenger */
                 if (!(unit_types[unit_list[i].unit_type].abilities & 1) && unit_list[i].unit_type > 0x22) {
-                    count--;
+                    food_upkeep--;
                 }
                 if (num_disbanded_units < 20 && player == 0) {
                     disbanded_units[num_disbanded_units].unit_type = unit_list[i].unit_type;
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                Remove_Unit(list[k], 0);
+                Remove_Unit(passengers[j], 0);
             }
         }
         if (num_disbanded_units < 20 && player == 0) {
@@ -289,44 +287,41 @@ void far FUN_BD06D(int player, int limit, int count)
     }
 }
 
-/*
- * From the last unit_list record down, while the player's wizard_records f_356 < count, calls
- * Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and on
- * its List_Wind_Walking_Passengers list, subtracting their Unit_Gold_Upkeep from count, which it returns.
- */
-int far FUN_BD217(int player, int count)
+/* Disbands a wizard's units that cost gold (not fantastic units or ships), newest first, while
+   its gold falls short of gold_upkeep; returns the gold upkeep still owed. */
+int far Disband_Units_For_Gold(int player, int gold_upkeep)
 {
-    int list[9];
-    int value;
-    int n;
-    int k;
+    int passengers[9];
+    int unit_upkeep;
+    int passenger_count;
+    int j;
     int i;
 
-    for (i = unit_count - 1; i > -1 && wizard_records[player].gold < count; i--) {
+    for (i = unit_count - 1; i > -1 && wizard_records[player].gold < gold_upkeep; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {
+        if (unit_types[unit_list[i].unit_type].abilities & 1) {  /* bit 0: fantastic */
             continue;
         }
         if (unit_types[unit_list[i].unit_type].transport_capacity != 0) {
             continue;
         }
-        value = Unit_Gold_Upkeep(i);
-        if (value <= 0) {
+        unit_upkeep = Unit_Gold_Upkeep(i);
+        if (unit_upkeep <= 0) {
             continue;
         }
-        count -= value;
-        List_Wind_Walking_Passengers(i, &n, list);
-        if (n > 0) {
-            for (k = 0; k < n; k++) {
-                count -= Unit_Gold_Upkeep(list[k]);
+        gold_upkeep -= unit_upkeep;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                gold_upkeep -= Unit_Gold_Upkeep(passengers[j]);
                 if (num_disbanded_units < 20 && player == 0) {
-                    disbanded_units[num_disbanded_units].unit_type = unit_list[list[k]].unit_type;
+                    disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                Remove_Unit(list[k], 0);
+                Remove_Unit(passengers[j], 0);
             }
         }
         if (num_disbanded_units < 20 && unit_list[i].owner == 0) {
@@ -336,12 +331,12 @@ int far FUN_BD217(int player, int count)
         }
         Remove_Unit(i, 1);
     }
-    return count;
+    return gold_upkeep;
 }
 
 /*
  * Up to four times while the player's wizard_records f_25C < count, picks at random one of
- * Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and
+ * Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, Dissipate_Fantastic_Units not yet run and
  * runs it on count.
  */
 int far FUN_BD3C4(int player, int count)
@@ -373,7 +368,7 @@ int far FUN_BD3C4(int player, int count)
             done[2] = 1;
             break;
         case 3:
-            count = FUN_BD4A9(player, count);
+            count = Dissipate_Fantastic_Units(player, count);
             done[3] = 1;
             break;
         }
@@ -381,42 +376,40 @@ int far FUN_BD3C4(int player, int count)
     return count;
 }
 
-/*
- * From unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on each
- * of its records with f_1E bit 0 and on its List_Wind_Walking_Passengers list, subtracting their Unit_Mana_Upkeep
- * (halved if f_6C > 0) from count, which it returns.
- */
-int far FUN_BD4A9(int player, int count)
+/* Dissipates a wizard's fantastic units, newest first, while its mana falls short of mana_upkeep
+   (their upkeep halved for Channeler); returns the mana upkeep still owed. */
+int far Dissipate_Fantastic_Units(int player, int mana_upkeep)
 {
-    int list[9];
-    int n;
-    int k;
-    int div;
+    int passengers[9];
+    int passenger_count;
+    int j;
+    int divisor;
     int i;
 
     if (wizard_records[player].channeler > 0) {
-        div = 2;
+        divisor = 2;
     } else {
-        div = 1;
+        divisor = 1;
     }
-    for (i = unit_count; i > -1 && wizard_records[player].mana < count; i--) {
+    /* the original starts at unit_count, one past the last unit */
+    for (i = unit_count; i > -1 && wizard_records[player].mana < mana_upkeep; i--) {
         if (unit_list[i].owner != player) {
             continue;
         }
-        if (!(unit_types[unit_list[i].unit_type].abilities & 1)) {
+        if (!(unit_types[unit_list[i].unit_type].abilities & 1)) {  /* bit 0: fantastic */
             continue;
         }
-        count -= Unit_Mana_Upkeep(i) / div;
-        List_Wind_Walking_Passengers(i, &n, list);
-        if (n > 0) {
-            for (k = 0; k < n; k++) {
-                count -= Unit_Mana_Upkeep(list[k]) / div;
+        mana_upkeep -= Unit_Mana_Upkeep(i) / divisor;
+        List_Wind_Walking_Passengers(i, &passenger_count, passengers);
+        if (passenger_count > 0) {
+            for (j = 0; j < passenger_count; j++) {
+                mana_upkeep -= Unit_Mana_Upkeep(passengers[j]) / divisor;
                 if (num_disbanded_units < 20 && player == 0) {
-                    disbanded_units[num_disbanded_units].unit_type = unit_list[list[k]].unit_type;
+                    disbanded_units[num_disbanded_units].unit_type = unit_list[passengers[j]].unit_type;
                     disbanded_units[num_disbanded_units].reason = 4;
                     num_disbanded_units++;
                 }
-                Remove_Unit(list[k], 0);
+                Remove_Unit(passengers[j], 0);
             }
         }
         if (num_disbanded_units < 20 && player == 0) {
@@ -426,7 +419,7 @@ int far FUN_BD4A9(int player, int count)
         }
         Remove_Unit(i, 1);
     }
-    return count;
+    return mana_upkeep;
 }
 /* While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging
    the cities for the End of Turn Summary; returns the mana upkeep still owed. */
