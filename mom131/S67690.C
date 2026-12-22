@@ -120,7 +120,7 @@ int far FUN_67690(void)
             if (input == -1)
                 done = 1;
             if (input == field) {
-                FUN_63B23();
+                Run_Diplomacy_Menu();
                 done = 1;
             }
             break;

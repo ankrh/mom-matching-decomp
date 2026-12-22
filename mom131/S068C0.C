@@ -274,7 +274,7 @@ void far FUN_06CCF(void)
             Run_Advisor(-1);
             break;
         case 15:
-            FUN_63790();
+            Run_Diplomacy_Screen();
             break;
         }
     }
