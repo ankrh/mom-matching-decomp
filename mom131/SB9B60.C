@@ -2,8 +2,8 @@
  * FUN_B9B60: picks the best spell for a caster (unit, or wizard 20+): lists what it can afford with FUN_BC1C9 and returns the slot FUN_B9C1D scores highest (0 if none scores above 0).
  * FUN_B9C1D: scores casting spell for player at a level index (an AI choice), by a switch over the spell on the battle_units units, the realm totals and per-level tables, plus Spell_Cost_Reduction / 2 and FUN_0FFA8(20).
  * FUN_BB9DF: sums Melee_Attack_Rating and Defense_Rating over fields of the battle_units record of a unit, plus Ranged_Attack_Rating when Battle_Unit_Has_Ranged_Attack holds for it.
- * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with FUN_BBCCC.
- * FUN_BBCCC: fills five shares (percent of a strength total) from the player's active battle_units units, by figure strength and by ability/enchantment flags.
+ * FUN_BBB4E: for both wizards (combat_attacker, combat_defender) sets attacker_spell_realms / defender_spell_realms bits (by spell_data f_17) for affordable spells of certain f_15 kinds or slots 0x49/0x5D, then fills attacker_realm_strength / defender_realm_strength with Calculate_Realm_Strength.
+ * Calculate_Realm_Strength: fills a player's realm strengths: per realm, the percent of its combat units' strength that the realm's breaths, gazes, touches and spells give.
  * FUN_BC1C9: lists in g_C926 entries the spell_data slots a caster (unit, or wizard 20+) can afford within a cost limit, from its realm row, the wizard_records f_264 known-spell table or the unit type's hero_stats entries.
  */
 #include "MOM.H"
@@ -959,71 +959,84 @@ void far FUN_BBB4E(void)
             defender_spell_realms = defender_spell_realms | (1 << spell_data[list[i]].realm);
         }
     }
-    FUN_BBCCC(combat_attacker, attacker_realm_strength);
-    FUN_BBCCC(combat_defender, defender_realm_strength);
+    Calculate_Realm_Strength(combat_attacker, attacker_realm_strength);
+    Calculate_Realm_Strength(combat_defender, defender_realm_strength);
 }
-void far FUN_BBCCC(int player, int *shares)
+/* Fills realm_strength[realm] (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death) with the percent of the
+   player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give. */
+void far Calculate_Realm_Strength(int player, int *realm_strength)
 {
     int i;
     int total;
-    long flags;
+    long enchantments;
 
     total = 0;
     for (i = 0; i < 5; i++) {
-        shares[i] = 0;
+        realm_strength[i] = 0;
     }
     for (i = 0; i < num_battle_units; i++) {
+        /* two tests, not one ||: the bytes need them apart */
         if (battle_units[i].owner != player) {
             continue;
         }
         if (battle_units[i].status != 0) {
             continue;
         }
-        flags = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
+        enchantments = battle_units[i].combat_enchantments | battle_units[i].item_enchantments | unit_list[battle_units[i].unit_idx].enchantments;
         total += battle_units[i].melee * battle_units[i].figures;
         total += battle_units[i].range * battle_units[i].figures;
-        if (battle_units[i].ranged_attack_type == 0x65 || battle_units[i].ranged_attack_type == 0x66) {
-            shares[2] += battle_units[i].range * battle_units[i].figures;
+        /* Fire Breath or Lightning Breath: Chaos */
+        if (battle_units[i].ranged_attack_type == 101 || battle_units[i].ranged_attack_type == 102) {
+            realm_strength[2] += battle_units[i].range * battle_units[i].figures;
         }
-        if (battle_units[i].ranged_attack_type == 0x67) {
-            shares[0] += battle_units[i].range * battle_units[i].figures;
+        /* Stoning Gaze: Nature */
+        if (battle_units[i].ranged_attack_type == 103) {
+            realm_strength[0] += battle_units[i].range * battle_units[i].figures;
         }
+        /* Fire Ball Spell or Doombolt Spell: Chaos */
         if ((battle_units[i].spell_abilities & 2) || (battle_units[i].spell_abilities & 4)) {
             total += 10;
-            shares[2] += 10;
+            realm_strength[2] += 10;
         }
-        if ((battle_units[i].spell_abilities & 8) || (flags & 1)) {
+        /* Immolation, the ability or the enchantment: Chaos */
+        if ((battle_units[i].spell_abilities & 8) || (enchantments & 1)) {
             total += 20;
-            shares[2] += 20;
+            realm_strength[2] += 20;
         }
+        /* Life Steal: Death */
         if ((battle_units[i].attack_flags & 8) || (battle_units[i].melee_attack_flags & 8) || (battle_units[i].ranged_attack_flags & 8)) {
             total += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
-            shares[4] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
+            realm_strength[4] += (battle_units[i].ability_strength + 3) * battle_units[i].figures;
         }
+        /* Destruction: Chaos */
         if ((battle_units[i].attack_flags & 0x20) || (battle_units[i].melee_attack_flags & 0x20) || (battle_units[i].ranged_attack_flags & 0x20)) {
             total += battle_units[i].figures * 5;
-            shares[2] += battle_units[i].figures * 5;
+            realm_strength[2] += battle_units[i].figures * 5;
         }
+        /* Stoning Touch: Nature */
         if ((battle_units[i].attack_flags & 0x80) || (battle_units[i].melee_attack_flags & 0x80) || (battle_units[i].ranged_attack_flags & 0x80)) {
             total += battle_units[i].figures * 5;
-            shares[0] += battle_units[i].figures * 5;
+            realm_strength[0] += battle_units[i].figures * 5;
         }
-        if ((battle_units[i].spell_abilities & 0x20) || (flags & 8)) {
+        /* Cause Fear Spell or Cloak of Fear: Death */
+        if ((battle_units[i].spell_abilities & 0x20) || (enchantments & 8)) {
             total += battle_units[i].figures;
-            shares[4] += battle_units[i].figures;
+            realm_strength[4] += battle_units[i].figures;
         }
+        /* Death Touch: Death */
         if ((battle_units[i].attack_flags & 0x200) || (battle_units[i].melee_attack_flags & 0x200) || (battle_units[i].ranged_attack_flags & 0x200)) {
             total += battle_units[i].figures * 5;
-            shares[4] += battle_units[i].figures * 5;
+            realm_strength[4] += battle_units[i].figures * 5;
         }
+        /* Dispel Evil: Life */
         if ((battle_units[i].attack_flags & 0x800) || (battle_units[i].melee_attack_flags & 0x800) || (battle_units[i].ranged_attack_flags & 0x800)) {
             total += battle_units[i].figures * 5;
-            shares[3] += battle_units[i].figures * 5;
+            realm_strength[3] += battle_units[i].figures * 5;
         }
     }
     if (total != 0) {
         for (i = 0; i < 5; i++) {
-            shares[i] = (long)shares[i] * 100 / total;
+            realm_strength[i] = (long)realm_strength[i] * 100 / total;
         }
     }
 }

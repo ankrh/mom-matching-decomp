@@ -2123,7 +2123,7 @@ int far FUN_B9B60(int);
 int far FUN_B9C1D(int, int, int);
 int far FUN_BB9DF(int);
 void far FUN_BBB4E(void);
-void far FUN_BBCCC(int, int *);
+void far Calculate_Realm_Strength(int, int *);
 void far FUN_BC1C9(int, int *, int);
 int far Far_Peek_Word(unsigned, unsigned);
 void far Far_Zero_Bytes(unsigned, unsigned, unsigned);
