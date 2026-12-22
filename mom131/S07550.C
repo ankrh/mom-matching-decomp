@@ -5,8 +5,7 @@
    FUN_076FA: cleans up, attempts to run a game program, and reports a missing file on failure.
    FUN_07795: updates the lowest recorded free memory value.
    FUN_077AD: reads text records from a file and displays them with their attributes.
-   FUN_078A9: writes a string and its attribute to text-mode video memory.
- */
+   Text_Mode_Print: prints text in a colour straight into text-mode screen memory. */
 #include "MOM.H"
 
 #include "HARDWARE.H"
@@ -144,7 +143,7 @@ void far FUN_07795(void)
 
 /*
  * FUN_077AD: game logic. Leaves the game, as FUN_07689 does, with a text screen read from file
- * name: shows the file's 82-byte records on the 80x25 text screen through FUN_078A9, then moves
+ * name: shows the file's 82-byte records on the 80x25 text screen through Text_Mode_Print, then moves
  * the DOS cursor below them with 20 line breaks (Exit_With_Message, which also writes its CR LF CR LF '$'
  * past the end of that string literal) and ends the program. Each record is a word, the column,
  * and 80 bytes of text: a first byte below 16 sets the foreground colour to it and the background
@@ -185,7 +184,7 @@ void far FUN_077AD(char *name)
         }
         if (text[0] == 17)
             goto next;
-        FUN_078A9(x, line, color, background, text, 0);
+        Text_Mode_Print(x, line, color, background, text, 0);
     next:
         line++;
     }
@@ -194,28 +193,24 @@ void far FUN_077AD(char *name)
 }
 
 /*
- * FUN_078A9: video. Writes NUL-terminated text straight into the colour text screen's memory
- * (TEXT_SEGMENT), from cell (column, row) rightwards, every character with the attribute
- * background * 16 + color. Does not move the cursor or wrap: text past column 79 runs on into
- * the next row.
- * Arguments on the stack: column at [bp+6] (0-79), row at [bp+8] (0-24), color at [bp+10]
- * (foreground, 0-15), background at [bp+12] (0-7, or 8-15 for blinking text), text at [bp+14] (an
- * offset), text_seg at [bp+16] (text's segment, 0 for DS). Local: attr at [bp-2], the attribute
- * byte. Returns nothing. Changes AX, BX, DI, SI, ES and the flags (the prologue saves SI and DI);
- * DS is saved around the loop. Uses ES:DI and DS:SI with the direction flag clear.
+ * Text_Mode_Print: Prints text at (column 0-79, row 0-24) straight into text-mode screen memory
+ * (TEXT_SEGMENT) in foreground color 0-15 on background 0-7 (8-15 blinks); text_seg is the
+ * text's segment, 0 for DS. Neither moves the cursor nor wraps: past column 79 it runs on into
+ * the next row. row is volatile for the bytes: the code reads it from the stack each time.
  */
-void far FUN_078A9(int column, volatile int row, int color, int background, char *text, unsigned text_seg)
+void far Text_Mode_Print(int column, volatile int row, int color, int background, char *text, unsigned text_seg)
 {
-    int attr;
+    int attribute;
     if (!text_seg) {
         /* Assembly: DS copy (ASSEMBLY.md). A text_seg of 0 means the text is in DS. */
         asm mov ax, ds
         asm mov text_seg, ax
     }
-    /* The attribute: background colour in the high nibble, foreground in the low. */
-    attr = ((((background << 1) << 1) << 1) << 1) + color;
+    /* The attribute: background colour in the high nibble, foreground in the low. The shifts
+       are written one at a time for the bytes (background * 16 compiles differently). */
+    attribute = ((((background << 1) << 1) << 1) << 1) + color;
     /* Segment of the row's first cell: TEXT_SEGMENT + row * 10, as a row of 80 two-byte cells
-       is 10 paragraphs. */
+       is 10 paragraphs; spelled out as shifts and an add, as the bytes have it. */
     _AX = (((row << 1 << 1) + row) << 1) + TEXT_SEGMENT;
     /* Assembly: ES saved around a far access; DS switched for a string loop (ASSEMBLY.md). */
     /* Destination ES:DI = the cell at column (2 bytes a cell); source DS:SI = text_seg:text;
@@ -225,7 +220,7 @@ void far FUN_078A9(int column, volatile int row, int color, int background, char
     asm shl di, 1
     asm push ds
     asm mov si, text
-    asm mov bx, attr
+    asm mov bx, attribute
     asm mov ax, text_seg
     asm mov ds, ax
     /* Copy each character up to the NUL into its cell, followed by the attribute. */

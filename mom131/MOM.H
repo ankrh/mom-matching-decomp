@@ -2471,7 +2471,7 @@ long far Far_Peek_Dword(unsigned, unsigned);
 int far LBX_Read_Buffer(void *, unsigned, int);
 void far FUN_07795(void);
 void far FUN_077AD(char *);
-void far FUN_078A9(int, int, int, int, char *, unsigned);
+void far Text_Mode_Print(int, int, int, int, char *, unsigned);
 int far FUN_08777(char *, int, int, int, unsigned, unsigned, int);
 
 void far FUN_1373B(int, int, int, int, int, int);
