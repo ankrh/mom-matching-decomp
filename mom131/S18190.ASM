@@ -68,7 +68,7 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
         PUBLIC  _Restore_Cursor_Background_Page_2, _Draw_Cursor_Shown_Page, _Draw_Cursor_Back_Page, _Draw_Cursor_Shape_Shown_Page, _Draw_Cursor_Shape_Back_Page
         PUBLIC  _Clear_Recorder_Buffer, _Rewind_Playback, _Start_Recorder, _Stop_Recorder, _Find_Recording_End
-        PUBLIC  _Record_Pointer_Entry, _FUN_18FF3
+        PUBLIC  _Record_Pointer_Entry, _Play_Back_Mouse_Entry
 
 ; Read_Game_Key's table of Alt+letter keystrokes, read through CS: each entry the BIOS keystroke word
 ; (scan code, ASCII 0) and the game's key code for it, A0h to B9h for Alt+A to Alt+Z
@@ -2717,15 +2717,14 @@ L18FC9:
         ret
 _Record_Pointer_Entry ENDP
 
-; void far FUN_18FF3(void)
-;
+; void far Play_Back_Mouse_Entry(void)
 ;
 ; Game logic: plays back the entry at playback_offset and advances it: records its click (Set_Click, the
 ; click dropped again with no buttons, Take_Click), moves the pointer there (Set_Pointer_Position) and
 ; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, Draw_Cursor_Shown_Page). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
 ; (Stop_Recorder). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
-_FUN_18FF3 PROC FAR
+_Play_Back_Mouse_Entry PROC FAR
         push    ds
         push    es
         push    si
@@ -2757,9 +2756,9 @@ L19010:
         xor     cx, cx
         add     di, word ptr _recorder_max_entries
         mov     cl, byte ptr es:[di]
-        push    cx
-        push    bx
-        push    ax
+        push    cx                      ; buttons
+        push    bx                      ; y
+        push    ax                      ; x
         call    _Set_Click
         cmp     cl, 0
         jne     L19042
@@ -2783,7 +2782,7 @@ L19052:
         pop     es
         pop     ds
         ret
-_FUN_18FF3 ENDP
+_Play_Back_Mouse_Entry ENDP
 
 S18190_TEXT ENDS
         END
