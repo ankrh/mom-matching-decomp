@@ -155,7 +155,7 @@ void far FUN_42F20(void)
     Reset_Map_Draw();
     FUN_4A5FE();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_44F1A();
+    Set_Standard_Cursor();
     FUN_473EA();
     if (g_C064 != 1) {
         g_C064 = 0;
@@ -284,7 +284,7 @@ void far FUN_42F20(void)
             map_plane = unit_list[unit].plane;
             FUN_4E4C0(&map_view_x, &map_view_y, unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             FUN_4A5FE();
-            FUN_44F1A();
+            Set_Standard_Cursor();
             Reset_Map_Draw();
         }
         if (input == k_2E26 || input == k_2E28) {
@@ -417,7 +417,7 @@ void far FUN_42F20(void)
             FUN_4A5FE();
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_44927, 1);
-            FUN_44F1A();
+            Set_Standard_Cursor();
         }
         for (i = 0; i < num_cur_group_units; i++) {
             if (group_unit_controls[i] == input) {
@@ -439,7 +439,7 @@ void far FUN_42F20(void)
                 FUN_49323(cur_group_units[i].unit, x, y, x + 18, y + 18);
                 Set_Redraw_Routine(FUN_44927, 1);
                 FUN_4A5E7();
-                FUN_44F1A();
+                Set_Standard_Cursor();
                 FUN_4D9ED();
                 FUN_4E310();
                 Clear_Group_Draw_Priority();
@@ -532,7 +532,7 @@ void far FUN_42F20(void)
                     FUN_48B83(human_player, &map_view_x, &map_view_y, &map_plane, 0, (map_view_x + map_grid_col) % 60,
                         (map_view_y + map_grid_row) % 40);
                 }
-                FUN_44F1A();
+                Set_Standard_Cursor();
                 Reset_Map_Draw();
                 g_C088 = 1;
             }
@@ -608,7 +608,7 @@ void far FUN_42F20(void)
                         FUN_4E310();
                         Clear_Group_Draw_Priority();
                         FUN_4DCE7(map_view_x, map_view_y, map_plane);
-                        FUN_44F1A();
+                        Set_Standard_Cursor();
                         Reset_Map_Draw();
                     } else {
                         x = map_grid_col * 20;
@@ -617,7 +617,7 @@ void far FUN_42F20(void)
                         FUN_5EC80(val, 0, x, y);
                         Set_Redraw_Routine(FUN_44927, 1);
                         FUN_4A5E7();
-                        FUN_44F1A();
+                        Set_Standard_Cursor();
                         Reset_Map_Draw();
                         FUN_4A5FE();
                         Clear_Help_Regions();
@@ -639,7 +639,7 @@ void far FUN_42F20(void)
                             FUN_5B593(0, x, y);
                             Set_Redraw_Routine(FUN_44927, 1);
                             FUN_4A5E7();
-                            FUN_44F1A();
+                            Set_Standard_Cursor();
                             Reset_Map_Draw();
                             FUN_4A5FE();
                             redraw = 1;
@@ -659,7 +659,7 @@ void far FUN_42F20(void)
                         FUN_3D460();
                         Set_Redraw_Routine(FUN_44927, 1);
                         FUN_4A5E7();
-                        FUN_44F1A();
+                        Set_Standard_Cursor();
                         Reset_Map_Draw();
                         FUN_4A5FE();
                         redraw = 1;
@@ -684,7 +684,7 @@ void far FUN_42F20(void)
             map_view_y = map_view_target_y;
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
-            FUN_44F1A();
+            Set_Standard_Cursor();
             Reset_Map_Draw();
             redraw = 1;
         }
@@ -904,7 +904,7 @@ void far FUN_44956(void)
     FUN_4E310();
     Clear_Group_Draw_Priority();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
-    FUN_44F1A();
+    Set_Standard_Cursor();
     FUN_4A5FE();
     Set_Redraw_Routine(FUN_44927, 1);
     Reset_Map_Draw();

@@ -933,7 +933,7 @@ extern char next_turn_hotkey[];
 extern char no_label[];
 extern char plane_hotkey[];
 int far FUN_44E70();
-void far FUN_44F1A(void);
+void far Set_Standard_Cursor(void);
 void far FUN_44F2E(void);
 void far FUN_44F33(void);
 void far FUN_44F3E(void);

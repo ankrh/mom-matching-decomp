@@ -73,7 +73,7 @@ void far FUN_6FA80(void)
             map_view_y = map_view_target_y;
             FUN_4E4C0(&map_view_x, &map_view_y, map_view_target_x, map_view_target_y, map_plane);
             FUN_4A5FE();
-            FUN_44F1A();
+            Set_Standard_Cursor();
             Reset_Map_Draw();
         }
         if (-map_grid_control == ctl) {

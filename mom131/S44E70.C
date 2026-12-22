@@ -1,6 +1,6 @@
 /*
  * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
- * FUN_44F1A: resets input by calling Set_Mouse_Regions(1, &standard_mouse_regions[0]).
+ * Set_Standard_Cursor: sets the standard mouse cursor (standard_mouse_regions[0]: shape 1) over the whole screen.
  * FUN_44F2E: does nothing (called by FUN_46AAC while g_C044 is 0).
  * FUN_44F33: clears g_C044; nothing calls it.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
@@ -31,7 +31,9 @@ int far FUN_44E70(void)
         weapon_icon_frame = 0;
 }
 
-void far FUN_44F1A(void)
+/* Sets the standard mouse cursor, shape 1, over the whole screen; FUN_42F20 calls it to restore
+   the cursor after it redraws the map or returns from another screen. */
+void far Set_Standard_Cursor(void)
 {
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
