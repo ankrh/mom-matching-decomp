@@ -162,7 +162,7 @@ void far FUN_4F98D(void)
     FUN_447D4();
     Draw_Gold_And_Mana();
     FUN_4FA0E();
-    FUN_4FBBF();
+    Draw_Road_Path();
 }
 
 /* Draws road construction controls and displays the time remaining or a blocked message. */
@@ -199,45 +199,54 @@ void far FUN_4FA0E(void)
     Draw_Wrapped_Text(250, 106, 60, text_buf, 0);
 }
 
-/* Draws the road path with cycling colors, skipping a segment at the map edge. */
-void far FUN_4FBBF(void)
+/* Draws the planned road on the map, square centre to square centre, in 4 colors that cycle each frame
+   (another 4 if road_turns is -1, blocked by water); a step to view column 29 is left undrawn. */
+void far Draw_Road_Path(void)
 {
-    int i, y2, x1, y1, dy, dx, dy0;
+    int i, to_y, from_x, from_y, row, start_col, start_row;
     char colors[8];
-    int count, base, xoff, yoff, skip;
-    register int x, x2;
+    int num_colors, first_color, center_x, center_y, skip;
+    register int col, to_x;
     Set_Window(0, 20, 239, 199);
-    if (road_turns == -1) base = 200;
-    else base = 108;
-    count = 4;
-    for (i = 0; i < count; i++) colors[i] = base + i;
-    xoff = 10;
-    yoff = 9;
-    dx = road_start_x - map_view_x;
-    if (dx < -30) dx = dx + 60;
-    dy0 = road_start_y - map_view_y;
-    x1 = dx * 20;
-    y1 = dy0 * 18 + 20;
-    x1 += xoff;
-    y1 += yoff;
+    if (road_turns == -1)
+        first_color = 200;
+    else
+        first_color = 108;
+    num_colors = 4;
+    for (i = 0; i < num_colors; i++)
+        colors[i] = first_color + i;
+    center_x = 10; /* half a 20 x 18 map square */
+    center_y = 9;
+    start_col = road_start_x - map_view_x;
+    if (start_col < -30) /* wrap around the world; "+= 60" compiles shorter, here and below */
+        start_col = start_col + 60;
+    start_row = road_start_y - map_view_y;
+    from_x = start_col * 20; /* the screen point of the start square's centre */
+    from_y = start_row * 18 + 20;
+    from_x += center_x;
+    from_y += center_y;
     for (i = 0; i < road_path_length; i++) {
-        x = path_x[i];
-        dy = path_y[i];
-        x -= map_view_x;
-        if (x < -30) x = x + 60;
+        col = path_x[i];
+        row = path_y[i];
+        col -= map_view_x;
+        if (col < -30)
+            col = col + 60;
         skip = 0;
-        if (x == 29) skip = 1;
-        dy -= map_view_y;
-        x2 = x * 20;
-        y2 = dy * 18 + 20;
-        x2 += xoff;
-        y2 += yoff;
-        if (skip == 0) Draw_Clipped_Pattern_Line(x1, y1, x2, y2, (int)colors, count, road_path_color_phase);
-        x1 = x2;
-        y1 = y2;
+        if (col == 29)
+            skip = 1;
+        row -= map_view_y;
+        to_x = col * 20;
+        to_y = row * 18 + 20;
+        to_x += center_x;
+        to_y += center_y;
+        if (skip == 0)
+            Draw_Clipped_Pattern_Line(from_x, from_y, to_x, to_y, (int)colors, num_colors, road_path_color_phase);
+        from_x = to_x;
+        from_y = to_y;
     }
     road_path_color_phase--;
-    if (road_path_color_phase < 0) road_path_color_phase = count - 1;
+    if (road_path_color_phase < 0)
+        road_path_color_phase = num_colors - 1;
     Reset_Window();
 }
 

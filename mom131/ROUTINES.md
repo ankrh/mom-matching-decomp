@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1193 of 2221 routines are named, 2003 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1194 of 2221 routines are named, 2003 described.
 
 ## Files
 
@@ -61,7 +61,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4C040.C`](#s4c040c): 12 routines, 7 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 11 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 4 named
-- [`S4F4F0.C`](#s4f4f0c): 9 routines, 4 named
+- [`S4F4F0.C`](#s4f4f0c): 9 routines, 5 named
 - [`S50200.C`](#s50200c): 15 routines, 9 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 6 named
@@ -866,11 +866,11 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0xB250, MAGIC.EXE 0xA72C, ITEMMAKE.EXE 0x1057A  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_4FBBF`](#fun_4fbbf), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Road_Path`](#draw_road_path), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_4E759`](#fun_4e759), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_5EF82`](#fun_5ef82), [`FUN_63138`](#fun_63138), [`FUN_6E90E`](#fun_6e90e) and 23 more.
 - <a id="reset_window"></a>**`Reset_Window`**: Resets the clip window to the whole 320x200 screen.  
   `void far Reset_Window(void)`  
   WIZARDS.EXE 0xB2A7, MAGIC.EXE 0xA783, ITEMMAKE.EXE 0x105D1  
-  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Minimap`](#draw_minimap), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20), [`FUN_44927`](#fun_44927) and 60 more.
+  Called by [`Draw_Credits_Frame`](#draw_credits_frame), [`Draw_Minimap`](#draw_minimap), [`Draw_Road_Path`](#draw_road_path), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3A900`](#fun_3a900), [`FUN_3BAEF`](#fun_3baef), [`FUN_3D460`](#fun_3d460), [`FUN_3D97D`](#fun_3d97d), [`FUN_3FB79`](#fun_3fb79), [`FUN_40A89`](#fun_40a89), [`FUN_418B0`](#fun_418b0), [`FUN_42F20`](#fun_42f20) and 60 more.
 - <a id="fill_clipped_rectangle"></a>**`Fill_Clipped_Rectangle`**: Fills the rectangle from (x1, y1) to (x2, y2), inclusive, in color, clipped to the clip window.  
   `int far Fill_Clipped_Rectangle(register int x1, register int y1, int x2, int y2, int color)`  
   WIZARDS.EXE 0xB2C4, MAGIC.EXE 0xA7A0, ITEMMAKE.EXE 0x105EE  
@@ -889,7 +889,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
   `void far Draw_Clipped_Pattern_Line(int x1, int y1, int x2, int y2, int pattern, int len, int phase)`  
   WIZARDS.EXE 0xB3A6, MAGIC.EXE 0xA882, ITEMMAKE.EXE 0x106D0  
   Calls [`Clip_And_Draw_Line`](#clip_and_draw_line).  
-  Called by [`FUN_4FBBF`](#fun_4fbbf).
+  Called by [`Draw_Road_Path`](#draw_road_path).
 - <a id="clip_and_draw_line"></a>**`Clip_And_Draw_Line`**: Clips the line from (x1, y1) to (x2, y2) to the clip window and draws what is left: mode 0 in color, mode 1 in the len colours at pattern from colour phase on, moved on past the pixels clipped off its start.  
   `void far Clip_And_Draw_Line(int x1, int y1, int x2, int y2, int mode, int color, char *pattern, int len, int phase)`  
   WIZARDS.EXE 0xB3CF, MAGIC.EXE 0xA8AB, ITEMMAKE.EXE 0x106F9  
@@ -4551,15 +4551,15 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 - <a id="fun_4f98d"></a>**`FUN_4F98D`**: Prepares and draws the road construction screen and its controls.  
   `void far FUN_4F98D(void)`  
   WIZARDS.EXE 0x4F98D  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4FA0E`](#fun_4fa0e), [`FUN_4FBBF`](#fun_4fbbf), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Road_Path`](#draw_road_path), [`FUN_447D4`](#fun_447d4), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_4FA0E`](#fun_4fa0e), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4F4F0`](#fun_4f4f0).
 - <a id="fun_4fa0e"></a>**`FUN_4FA0E`**: Draws road construction controls and displays the time remaining or a blocked message.  
   `void far FUN_4FA0E(void)`  
   WIZARDS.EXE 0x4FA0E  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4F98D`](#fun_4f98d).
-- <a id="fun_4fbbf"></a>**`FUN_4FBBF`**: Draws the road path with cycling colors, skipping a segment at the map edge.  
-  `void far FUN_4FBBF(void)`  
+- <a id="draw_road_path"></a>**`Draw_Road_Path`**: Draws the planned road on the map, square centre to square centre, in 4 colors that cycle each frame (another 4 if road_turns is -1, blocked by water); a step to view column 29 is left undrawn.  
+  `void far Draw_Road_Path(void)`  
   WIZARDS.EXE 0x4FBBF  
   Calls [`Draw_Clipped_Pattern_Line`](#draw_clipped_pattern_line), [`Reset_Window`](#reset_window), [`Set_Window`](#set_window).  
   Called by [`FUN_4F98D`](#fun_4f98d).

@@ -2349,7 +2349,7 @@ int far FUN_4F4F0(void);
 void far FUN_4F897(void);
 void far FUN_4F98D(void);
 void far FUN_4FA0E(void);
-void far FUN_4FBBF(void);
+void far Draw_Road_Path(void);
 int far Plot_Road_Path(int, int);
 int far Lowest_Group_Movement(void);
 void far List_Group_Road_Builders(int *, int *);
