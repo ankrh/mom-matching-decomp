@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2025 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2027 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -68,7 +68,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S54860.C`](#s54860c): 8 routines, 8 named
 - [`S56D20.C`](#s56d20c): 3 routines, 3 named
 - [`S578B0.C`](#s578b0c): 12 routines, 9 named
-- [`S59350.C`](#s59350c): 11 routines, 8 named
+- [`S59350.C`](#s59350c): 11 routines, 10 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 3 named
@@ -2581,7 +2581,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
-  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_59350`](#fun_59350), [`FUN_596A8`](#fun_596a8), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110) and 35 more.
+  Called by [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_59350`](#fun_59350), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_78920`](#fun_78920) and 35 more.
 - <a id="show_help_at_pointer"></a>**`Show_Help_At_Pointer`**: Shows the help of the first help region (Set_Help_Regions) under the pointer that has help.  
   `int far Show_Help_At_Pointer(void)`  
   WIZARDS.EXE 0x1A15E, MAGIC.EXE 0x186A0, ITEMMAKE.EXE 0x1EBB5; also in `I1DB90.C`  
@@ -4941,10 +4941,10 @@ The magic screen: the power distribution among mana, research and skill, the oth
 - <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in Show_List_Box titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
   `void far FUN_59350(int p1)`  
   WIZARDS.EXE 0x59350  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_596A8`](#fun_596a8), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_A0A45`](#fun_a0a45), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_A0A45`](#fun_a0a45), [`Run_Apprentice_Screen`](#run_apprentice_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Run_Historian_Screen`](#run_historian_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Run_Surveyor_Screen`](#run_surveyor_screen), [`Run_Tax_Collector`](#run_tax_collector), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help), [`Show_List_Box`](#show_list_box), [`Toggle_Grand_Vizier`](#toggle_grand_vizier).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
-- <a id="fun_596a8"></a>**`FUN_596A8`**: Builds the seven tax-rate rows ("0 gold, 0% unrest" ..  
-  `void far FUN_596A8(void)`  
+- <a id="run_tax_collector"></a>**`Run_Tax_Collector`**: The Tax Collector: lists the seven tax rates (0 to 3 gold a townsfolk, 0% to 75% unrest) with the player's own starred, sets the one chosen unless cancelled, and updates every city's economy.  
+  `void far Run_Tax_Collector(void)`  
   WIZARDS.EXE 0x596A8  
   Calls [`Clear_Help_Regions`](#clear_help_regions), [`Set_Tax_Collector_Help`](#set_tax_collector_help), [`Show_List_Box`](#show_list_box), [`Update_All_City_Economies`](#update_all_city_economies).  
   Called by [`FUN_59350`](#fun_59350).
@@ -4988,8 +4988,8 @@ The magic screen: the power distribution among mana, research and skill, the oth
   WIZARDS.EXE 0x5A906  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Build_Cartographer_Map`](#build_cartographer_map), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Save_Back_Page_To_Page_3`](#save_back_page_to_page_3), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font) and 9 more.  
   Called by [`Run_Cartographer_Screen`](#run_cartographer_screen).
-- <a id="fun_5b0a0"></a>**`FUN_5B0A0`**: Toggles Grand Vizier building selection, asking for confirmation before enabling it.  
-  `void far FUN_5B0A0(void)`  
+- <a id="toggle_grand_vizier"></a>**`Toggle_Grand_Vizier`**: The Grand Vizier: turns the computer's choice of the player's cities' buildings off, or on once the player confirms.  
+  `void far Toggle_Grand_Vizier(void)`  
   WIZARDS.EXE 0x5B0A0  
   Calls [`Show_Confirm_Box`](#show_confirm_box).  
   Called by [`FUN_59350`](#fun_59350).
@@ -6327,7 +6327,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Tax_Collector_Help(void)`  
   WIZARDS.EXE 0x7B64A  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_596A8`](#fun_596a8).
+  Called by [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="set_advisor_menu_help"></a>**`Set_Advisor_Menu_Help`**: Sets the advisor menu's help ("Select An Advisor"): its one region from HLPENTRY.LBX entry 39.  
   `void far Set_Advisor_Menu_Help(void)`  
   WIZARDS.EXE 0x7B67D  
@@ -8304,7 +8304,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_All_City_Economies(void)`  
   WIZARDS.EXE 0xBC4A0  
   Calls [`Update_City_Economy`](#update_city_economy).  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_596A8`](#fun_596a8), [`FUN_957C0`](#fun_957c0).
+  Called by [`FUN_38820`](#fun_38820), [`FUN_957C0`](#fun_957c0), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
@@ -8944,7 +8944,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_Confirm_Box(char *question)`  
   WIZARDS.EXE 0xCF300, MAGIC.EXE 0x40790, ITEMMAKE.EXE 0x933B; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Confirm_Box`](#draw_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_5B593`](#fun_5b593), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_8C445`](#fun_8c445), [`FUN_B0748`](#fun_b0748) and 4 more.
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_5219F`](#fun_5219f), [`FUN_585CC`](#fun_585cc), [`FUN_58724`](#fun_58724), [`FUN_5B593`](#fun_5b593), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6B110`](#fun_6b110), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_8C445`](#fun_8c445), [`FUN_B0748`](#fun_b0748), [`FUN_B1427`](#fun_b1427) and 4 more.
 - <a id="draw_confirm_box"></a>**`Draw_Confirm_Box`**: Draws Show_Confirm_Box's Yes/No confirmation box on the back page: its frame cut to the height of message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.  
   `void far Draw_Confirm_Box(void)`  
   WIZARDS.EXE 0xCF4F1, MAGIC.EXE 0x40981, ITEMMAKE.EXE 0x952C; also in `M40790.C`  
@@ -8974,7 +8974,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Show_List_Box(int rows, char **items, int scrolling, char *title)`  
   WIZARDS.EXE 0xCF89D, MAGIC.EXE 0x40D2D, ITEMMAKE.EXE 0x98D8; also in `M40790.C`  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Center_List_Box`](#center_list_box), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_List_Box`](#draw_list_box), [`Get_Bitmap_Height`](#get_bitmap_height), [`Get_Bitmap_Width`](#get_bitmap_width), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 8 more.  
-  Called by [`FUN_59350`](#fun_59350), [`FUN_596A8`](#fun_596a8), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B4B90`](#fun_b4b90).
+  Called by [`FUN_59350`](#fun_59350), [`FUN_7AFEE`](#fun_7afee), [`FUN_A889C`](#fun_a889c), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B4B90`](#fun_b4b90), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="draw_list_box"></a>**`Draw_List_Box`**: Draws Show_List_Box's list box over the saved screen: its frame, list_box_rows rows (with a scroll bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.  
   `void far Draw_List_Box(void)`  
   WIZARDS.EXE 0xCFD81, MAGIC.EXE 0x41211, ITEMMAKE.EXE 0x9DBC; also in `M40790.C`  

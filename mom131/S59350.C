@@ -89,10 +89,10 @@ void far FUN_59350(int p1)
         FUN_A0A45(1);
         break;
     case 6:
-        FUN_596A8();
+        Run_Tax_Collector();
         break;
     case 7:
-        FUN_5B0A0();
+        Toggle_Grand_Vizier();
         break;
     case 8:
         Run_Mirror_Screen(0, 150, 60, 180, 90);
@@ -102,68 +102,65 @@ void far FUN_59350(int p1)
     cur_screen = 5;
 }
 
-/*
- * Builds the seven tax-rate rows ("0 gold, 0% unrest" .. "3 gold, 75% unrest"), marks the player
- * human_player's current rate wizard_records f_58 (capped at 6) with "*", shows them with
- * Show_List_Box titled " Tax Per Population " and stores the choice in f_58 unless it is -1.
- */
-void far FUN_596A8(void)
+/* The Tax Collector: lists the seven tax rates (0 to 3 gold a townsfolk, 0% to 75% unrest) with the
+   player's own starred, sets the one chosen unless cancelled, and updates every city's economy. */
+void far Run_Tax_Collector(void)
 {
     int choice;
     char gold[10];
     char unrest[10];
     char *labels[13];
-    char buf[13][30];
+    char rows[13][30];
     register int i;
     register int rate;
 
     strcpy(gold, " gold,");
     strcpy(unrest, "% unrest");
     rate = wizard_records[human_player].tax_rate;
-    strcpy(buf[0], "0");
-    strcat(buf[0], gold);
-    strcat(buf[0], "\x1d;");
-    strcat(buf[0], "0");
-    strcat(buf[0], unrest);
-    strcpy(buf[1], ".5");
-    strcat(buf[1], gold);
-    strcat(buf[1], "\x1d" "6");
-    strcat(buf[1], "10");
-    strcat(buf[1], unrest);
-    strcpy(buf[2], "1");
-    strcat(buf[2], gold);
-    strcat(buf[2], "\x1d" "4");
-    strcat(buf[2], "20");
-    strcat(buf[2], unrest);
-    strcpy(buf[3], "1.5");
-    strcat(buf[3], gold);
-    strcat(buf[3], "\x1d" "4");
-    strcat(buf[3], "30");
-    strcat(buf[3], unrest);
-    strcpy(buf[4], "2");
-    strcat(buf[4], gold);
-    strcat(buf[4], "\x1d" "4");
-    strcat(buf[4], "45");
-    strcat(buf[4], unrest);
-    strcpy(buf[5], "2.5");
-    strcat(buf[5], gold);
-    strcat(buf[5], "\x1d" "4");
-    strcat(buf[5], "60");
-    strcat(buf[5], unrest);
-    strcpy(buf[6], "3");
-    strcat(buf[6], gold);
-    strcat(buf[6], "\x1d" "4");
-    strcat(buf[6], "75");
-    strcat(buf[6], unrest);
+    strcpy(rows[0], "0");
+    strcat(rows[0], gold);
+    strcat(rows[0], "\x1d;");
+    strcat(rows[0], "0");
+    strcat(rows[0], unrest);
+    strcpy(rows[1], ".5");
+    strcat(rows[1], gold);
+    strcat(rows[1], "\x1d" "6");
+    strcat(rows[1], "10");
+    strcat(rows[1], unrest);
+    strcpy(rows[2], "1");
+    strcat(rows[2], gold);
+    strcat(rows[2], "\x1d" "4");
+    strcat(rows[2], "20");
+    strcat(rows[2], unrest);
+    strcpy(rows[3], "1.5");
+    strcat(rows[3], gold);
+    strcat(rows[3], "\x1d" "4");
+    strcat(rows[3], "30");
+    strcat(rows[3], unrest);
+    strcpy(rows[4], "2");
+    strcat(rows[4], gold);
+    strcat(rows[4], "\x1d" "4");
+    strcat(rows[4], "45");
+    strcat(rows[4], unrest);
+    strcpy(rows[5], "2.5");
+    strcat(rows[5], gold);
+    strcat(rows[5], "\x1d" "4");
+    strcat(rows[5], "60");
+    strcat(rows[5], unrest);
+    strcpy(rows[6], "3");
+    strcat(rows[6], gold);
+    strcat(rows[6], "\x1d" "4");
+    strcat(rows[6], "75");
+    strcat(rows[6], unrest);
     if (rate > 6)
         rate = 6;
     for (i = 0; i < 7; i++) {
         if (i == rate)
-            strcat(buf[i], "*");
-        labels[i] = buf[i];
+            strcat(rows[i], "*");
+        labels[i] = rows[i];
     }
-    strcpy(buf[7], "");
-    labels[7] = buf[7];
+    strcpy(rows[7], "");
+    labels[7] = rows[7];
     Set_Tax_Collector_Help();
     choice = Show_List_Box(7, labels, 0, " Tax Per Population ");
     Clear_Help_Regions();
@@ -720,8 +717,9 @@ void far Draw_Cartographer_Map(int plane)
     }
 }
 
-/* Toggles Grand Vizier building selection, asking for confirmation before enabling it. */
-void far FUN_5B0A0(void)
+/* The Grand Vizier: turns the computer's choice of the player's cities' buildings off, or on once
+   the player confirms. */
+void far Toggle_Grand_Vizier(void)
 {
     if (grand_vizier == 0) {
         if (Show_Confirm_Box("Do you wish to allow the Grand Vizier to select what buildings your cities create?") == 1)
