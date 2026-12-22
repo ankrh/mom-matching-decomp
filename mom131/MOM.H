@@ -518,7 +518,7 @@ void far FUN_F3877(void);
 void far FUN_F3E70(void);
 int far FUN_F3F51(int);
 int far FUN_F419C(int);
-void far FUN_F4477(int);
+void far Find_Neutral_Groups(int);
 void far FUN_616D0(int, int, int);
 void far FUN_6179D(void);
 void far FUN_617FC(int, int, int);

@@ -6,7 +6,6 @@
  * FUN_F3E70: allocates buffers and initializes the ai_landmass_surplus pointers from ai_landmass_enemy_strength.
  * FUN_F3F51: counts down wizard_records f_4AC of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), and sets wizard_records f_49A of p to a mode: 3 if p is weaker than player 0 by Army_Gold_Upkeep + 2 * Total_Mana_Upkeep, 2 if Calculate_Wizard_Skill(p) is below 20 or 1.5 times player 0's, 1 if Count_Known_Spells(p) is below 20, 4 if any f_49E of p is 3 or more, and 5 if p has spell 0x3A, 0xAB or 0xBF (Wizard_Knows_Spell) and player 0 researches spell 0xD5 or p's f_49E[0] is 2 or more and its wizard_records f_52 spell's spell_data f_1A is at least spell 0xBF's.
  * FUN_F419C: from turn 100 (game_turn), counts down wizard_records f_4AA of player p (returns 0 while above 0), resets it to 15 plus FUN_0FFA8(10), sets f_49E[5] to 3 and recomputes p's f_49E stance toward each other contacted player (f_128 == 1): 3 (sometimes 4 by p's f_18) if f_158 is 3 or p's f_52 is 0x5A, else, unless f_158 is 1 or 2 or f_4B0 is set without the player researching 0xD5, 2 or 3 by FUN_0FFA8(100) rolls against a chance from f_152, f_1A0, the personality_relation_bonus entry for f_18 and that 0xD5 research.
- * FUN_F4477: rebuilds the ai_own_groups list (up to 80) from unit_list entries with f_03 == 5 at places not already listed and not at a city_list record, setting f_03 to 8 if Unit_Is_Flying or Unit_Can_Cross_Water holds for the entry, else 0 (an already listed place gets f_03 = 0 when neither holds); the parameter is unused.
  */
 #include "MOM.H"
 void far FUN_F2EF0(void)
@@ -159,7 +158,7 @@ void far FUN_F3877(void)
     register int j;
 
     Map_EMM_Data();
-    FUN_F4477(5);
+    Find_Neutral_Groups(5);
     for (i = 0; i < ai_num_own_groups; i++) {
         x = ai_own_groups[i].x;
         y = ai_own_groups[i].y;
@@ -339,35 +338,37 @@ int far FUN_F419C(int p)
     }
 }
 
-void far FUN_F4477(int p1)
+/* Rebuilds ai_own_groups (at most 80) as the neutral player's groups outside cities, each with its
+   first unit's order and flag 8 only while all its units fly or cross water; player is unused. */
+void far Find_Neutral_Groups(int player)
 {
-    int found1, found2, x, y, plane;
-    int i, j;
+    int listed, in_city, x, y, plane;
+    int unit, j;
 
     ai_num_own_groups = 0;
-    for (i = 0; i < unit_count && ai_num_own_groups < 80; i++) {
-        if (unit_list[i].owner != 5) continue;
-        x = unit_list[i].x;
-        y = unit_list[i].y;
-        plane = unit_list[i].plane;
-        found1 = 0;
+    for (unit = 0; unit < unit_count && ai_num_own_groups < 80; unit++) {
+        if (unit_list[unit].owner != 5) continue;
+        x = unit_list[unit].x;
+        y = unit_list[unit].y;
+        plane = unit_list[unit].plane;
+        listed = 0;
         for (j = 0; j < ai_num_own_groups; j++) {
             if (ai_own_groups[j].x == x && ai_own_groups[j].y == y && ai_own_groups[j].plane == plane) {
-                found1 = 1;
-                if (Unit_Is_Flying(i) == 0 && Unit_Can_Cross_Water(i) == 0) ai_own_groups[j].flags = 0;
+                listed = 1;
+                if (!Unit_Is_Flying(unit) && !Unit_Can_Cross_Water(unit)) ai_own_groups[j].flags = 0;
             }
         }
-        if (found1) continue;
-        found2 = 0;
+        if (listed) continue;
+        in_city = 0;
         for (j = 0; j < city_count; j++) {
-            if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) found2 = 1;
+            if (city_list[j].x == x && city_list[j].y == y && city_list[j].plane == plane) in_city = 1;
         }
-        if (found2) continue;
+        if (in_city) continue;
         ai_own_groups[ai_num_own_groups].x = x;
         ai_own_groups[ai_num_own_groups].y = y;
         ai_own_groups[ai_num_own_groups].plane = plane;
-        ai_own_groups[ai_num_own_groups].group_order = unit_list[i].order;
-        if (Unit_Is_Flying(i) != 0 || Unit_Can_Cross_Water(i) != 0) ai_own_groups[ai_num_own_groups].flags = 8;
+        ai_own_groups[ai_num_own_groups].group_order = unit_list[unit].order;
+        if (Unit_Is_Flying(unit) || Unit_Can_Cross_Water(unit)) ai_own_groups[ai_num_own_groups].flags = 8;
         else ai_own_groups[ai_num_own_groups].flags = 0;
         ai_num_own_groups++;
     }
