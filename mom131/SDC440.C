@@ -1894,7 +1894,7 @@ int far FUN_E0B51(int owner, int *out)
 /*
  * For each unit type player p has (f_236 == 2), calls Far_String_Copy(near_buffer, 0, its
  * spell_data record) and Draw_Debug_String(0x14, n, near_buffer), n counting 0, 1, ...; then calls
- * Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine and FUN_1BF7E.
+ * Copy_Shown_Page_To_Back_Page, Disable_Redraw_Routine and Wait_For_Input.
  */
 void far FUN_E0C05(int p)
 {
@@ -1913,7 +1913,7 @@ void far FUN_E0C05(int p)
     }
     Copy_Shown_Page_To_Back_Page();
     Disable_Redraw_Routine();
-    FUN_1BF7E();
+    Wait_For_Input();
 }
 
 /*

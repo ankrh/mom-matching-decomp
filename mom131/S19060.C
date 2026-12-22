@@ -570,7 +570,7 @@ int far FUN_1906C(void)
     }
 }
 
-/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if FUN_1A038 set one up. */
+/* Starts recording the pointer and mouse buttons into an emptied recorder buffer, if Init_Recorder set one up. */
 void far Start_Recording(void)
 {
     if (recorder_ready != 0) {
@@ -579,7 +579,7 @@ void far Start_Recording(void)
         recorder_mode = 1;
     }
 }
-/* Starts playing back the recording from its start, if FUN_1A038 set up a recorder buffer. */
+/* Starts playing back the recording from its start, if Init_Recorder set up a recorder buffer. */
 void far Start_Playback(void)
 {
     if (recorder_ready != 0) {
@@ -594,16 +594,14 @@ void far Stop_Recording_Or_Playback(void)
     recorder_mode = 0;
     Stop_Recorder();
 }
-/*
- * Calls Allocate_Far_Space with a*4/16+1, stores the result in recorder_buffer_seg, sets recorder_ready to
- * 1, g_8292 to b and recorder_max_entries to a.
- */
-void far FUN_1A038(int a, int b)
+/* Sets up the recorder with a buffer of max_entries entries (4 bytes each), so that recordings can be
+   made and played back; setting is kept in g_8292, which nothing reads. Nothing calls it. */
+void far Init_Recorder(int max_entries, int setting)
 {
-    recorder_buffer_seg = Allocate_Far_Space(a * 4 / 16 + 1);
+    recorder_buffer_seg = Allocate_Far_Space(max_entries * 4 / 16 + 1);
     recorder_ready = 1;
-    g_8292 = b;
-    recorder_max_entries = a;
+    g_8292 = setting;
+    recorder_max_entries = max_entries;
 }
 /* Loads a recording from file_name into the recorder buffer (4 bytes an entry), finds its end, and
    leaves the recorder idle. */
@@ -736,130 +734,206 @@ int far Get_Pressed_Control(void)
 {
     return pressed_control;
 }
-/* Handles control keys and text entry, returning the selected control or its value. */
-int far FUN_1A2E4(void)
+/* Without a mouse, FUN_1FC38's input: handles one key on the screen's controls, as FUN_1906C does
+   for the mouse. Returns the control picked (a type 9 control's value), -1 for Esc, 0 for none. */
+int far Get_Keyboard_Input(void)
 {
-    int i, j;
-    int oldfield, x, y, field, flag;
+    int i;
+    int j;
+    int hovered;  /* unused; the original stores it all the same */
+    int old_x;
+    int old_y;
+    int control;
+    int typable;
     char key;
 
-    x = keyboard_pointer_x;
-    y = keyboard_pointer_y;
+    old_x = keyboard_pointer_x;
+    old_y = keyboard_pointer_y;
     Restore_Under_Cursor();
     Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
     Draw_Cursor_Shown_Page(keyboard_pointer_x, keyboard_pointer_y);
-    Get_Cursor_Shape(x, y);
+    Get_Cursor_Shape(old_x, old_y);
     cursor_hotspot = Get_Cursor_Hotspot();
-    oldfield = 0;
-    oldfield = Find_Control_At_Pointer();
-    field = 0;
+    hovered = 0;
+    hovered = Find_Control_At_Pointer();
+    control = 0;
     key = 0;
     if (Key_Waiting()) {
-        key = Read_Control_Key(&field);
-        if (key == (char)0x91) Debug_Quit_With_Memory_Report();
-        if (key == (char)0x92) {
+        key = Read_Control_Key(&control);
+        if (key == (char)0x91) {  /* debug key: quit */
+            Debug_Quit_With_Memory_Report();
+        }
+        if (key == (char)0x92) {  /* debug key: screen dump */
             Restore_Under_Cursor();
             Save_Screen_Dump();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
             Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
         }
-        if (key == 0x1b) return -1;
-        if (control_table[field].hotkey == key) {
-            if (key == 0) return 0;
-            if (field != 0) {
-                x = keyboard_pointer_x; y = keyboard_pointer_y;
-                keyboard_pointer_x = control_table[field].x1 + (control_table[field].x2 - control_table[field].x1) / 2;
-                keyboard_pointer_y = control_table[field].y1 + (control_table[field].y2 - control_table[field].y1) / 2;
-                if (keyboard_pointer_x < 0 || keyboard_pointer_x > 319) keyboard_pointer_x = x;
-                if (keyboard_pointer_y < 0 || keyboard_pointer_y > 199) keyboard_pointer_y = y;
-                Highlight_Control(field, keyboard_pointer_x, keyboard_pointer_y);
-                switch (control_table[field].type) {
+        if (key == 0x1B) {  /* Esc */
+            return -1;
+        }
+        if (control_table[control].hotkey == key) {
+            /* A hotkey: move the keyboard pointer to its control's centre, if on the screen. */
+            if (key == 0) {
+                return 0;
+            }
+            if (control != 0) {
+                old_x = keyboard_pointer_x;
+                old_y = keyboard_pointer_y;
+                keyboard_pointer_x = control_table[control].x1 + (control_table[control].x2 - control_table[control].x1) / 2;
+                keyboard_pointer_y = control_table[control].y1 + (control_table[control].y2 - control_table[control].y1) / 2;
+                if (keyboard_pointer_x < 0 || keyboard_pointer_x > 319) {
+                    keyboard_pointer_x = old_x;
+                }
+                if (keyboard_pointer_y < 0 || keyboard_pointer_y > 199) {
+                    keyboard_pointer_y = old_y;
+                }
+                Highlight_Control(control, keyboard_pointer_x, keyboard_pointer_y);
+                switch (control_table[control].type) {
                 case 2:
-                    if (*(int *)control_table[field].f_1A == 0) *(int *)control_table[field].f_1A = 1;
-                    else { highlighted_control = -1; return 0; }
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
+                    } else {
+                        highlighted_control = -1;
+                        return 0;
+                    }
                     break;
-                case 9: return control_table[field].f_16;
+                case 9:
+                    return control_table[control].f_16;
                 case 1:
-                    if (*(int *)control_table[field].f_1A == 0) *(int *)control_table[field].f_1A = 1;
-                    else *(int *)control_table[field].f_1A = 0;
+                    if (*(int *)control_table[control].f_1A == 0) {
+                        *(int *)control_table[control].f_1A = 1;
+                    } else {
+                        *(int *)control_table[control].f_1A = 0;
+                    }
                     break;
-                default: break;
+                default:
+                    break;
                 }
             }
             highlighted_control = -1;
-            return field;
-        } else {
-            if (key == 0x0c) {
-                x = keyboard_pointer_x; y = keyboard_pointer_y;
+            return control;
+        } else {  /* this else, after a return, is needed for the bytes */
+            if (key == 0x0C) {  /* Enter: picks the control under the pointer */
+                old_x = keyboard_pointer_x;
+                old_y = keyboard_pointer_y;
                 i = Find_Control_At_Pointer();
                 if (i > 0) {
                     if (control_table[i].type == 11) {
                         if (text_field_active == 0) {
                             strcpy(text_field_buffer, (char *)control_table[i].f_16);
-                            cursor_blink_count = 0; cursor_shown = 0; text_field_active = 1; text_field_control = i;
+                            cursor_blink_count = 0;
+                            cursor_shown = 0;
+                            text_field_active = 1;
+                            text_field_control = i;
                         } else if (text_field_control != i) {
                             strcpy(text_field_buffer, (char *)control_table[i].f_16);
-                            cursor_blink_count = 0; cursor_shown = 0; text_field_control = i;
+                            cursor_blink_count = 0;
+                            cursor_shown = 0;
+                            text_field_control = i;
                         }
                     } else if (text_field_active != 0 && control_table[i].type != 11) {
-                        for (j = 0; text_field_buffer[j] != 0 && control_table[j].f_20 > j; j++) {}
-                        if (text_field_buffer[j - 1] == '_') j--;
+                        /* Leaves the text field. The original reads control j's length, not the text field's. */
+                        for (j = 0; text_field_buffer[j] != 0 && control_table[j].f_20 > j; j++) {
+                        }
+                        if (text_field_buffer[j - 1] == '_') {
+                            j--;
+                        }
                         text_field_buffer[j] = 0;
                         strcpy((char *)control_table[text_field_control].f_16, text_field_buffer);
-                        cursor_blink_count = 0; text_field_active = 0; text_field_control = -1;
+                        cursor_blink_count = 0;
+                        text_field_active = 0;
+                        text_field_control = -1;
                     }
                 }
                 if (i != 0) {
-                    if (control_table[i].type != 6 && control_table[i].type != 11) Highlight_Control(i, keyboard_pointer_x, keyboard_pointer_y);
+                    if (control_table[i].type != 6 && control_table[i].type != 11) {
+                        Highlight_Control(i, keyboard_pointer_x, keyboard_pointer_y);
+                    }
                     switch (control_table[i].type) {
                     case 2:
-                        if (*(int *)control_table[i].f_1A == 0) *(int *)control_table[i].f_1A = 1;
-                        else { highlighted_control = -1; return 0; }
+                        if (*(int *)control_table[i].f_1A == 0) {
+                            *(int *)control_table[i].f_1A = 1;
+                        } else {
+                            highlighted_control = -1;
+                            return 0;
+                        }
                         break;
-                    case 9: return control_table[i].f_16;
+                    case 9:
+                        return control_table[i].f_16;
                     case 1:
-                        if (*(int *)control_table[field].f_1A == 0) *(int *)control_table[i].f_1A = 1;
-                        else *(int *)control_table[i].f_1A = 0;
+                        /* The original tests the hotkey's control, not control i. */
+                        if (*(int *)control_table[control].f_1A == 0) {
+                            *(int *)control_table[i].f_1A = 1;
+                        } else {
+                            *(int *)control_table[i].f_1A = 0;
+                        }
                         break;
-                    default: break;
+                    default:
+                        break;
                     }
-                    if (return_on_press == 0) Redraw_Screen_Quick();
+                    if (return_on_press == 0) {
+                        Redraw_Screen_Quick();
+                    }
                     return i;
                 }
                 if (list_active != 0) {
+                    /* No control under the pointer: the list's selected entry. */
                     for (i = 1; i < control_count; i++) {
-                        if (control_table[i].type == 10 && *(int *)control_table[i].f_1A == control_table[i].f_18 && control_table[i].enabled != 0) {
-                            highlighted_control = -1; return i;
+                        if (control_table[i].type == 10 && *(int *)control_table[i].f_1A == control_table[i].f_18
+                            && control_table[i].enabled != 0) {
+                            highlighted_control = -1;
+                            return i;
                         }
                     }
                 }
             }
-            if (key == '+' || key == '-') {
+            if (key == '+' || key == '-') {  /* raise or lower the slider under the pointer */
                 i = Find_Control_At_Pointer();
                 if (i != 0) {
                     if (control_table[i].type == 6) {
-                        if (key == '+') Raise_Slider_Value(i);
-                        if (key == '-') Lower_Slider_Value(i);
+                        if (key == '+') {
+                            Raise_Slider_Value(i);
+                        }
+                        if (key == '-') {
+                            Lower_Slider_Value(i);
+                        }
                         return i;
                     }
                     return 0;
                 }
             }
             if (text_field_active > 0) {
-                if (key != 0x0b) {
-                    flag = 0;
-                    if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' || key == '-') flag = 1;
-                    else if (key > '`' && key < '{') flag = 1;
-                    if (flag == 1) {
-                        for (i = 0; text_field_buffer[i] != '_' && text_field_buffer[i] != 0 && control_table[text_field_control].f_20 - 1 > i; i++) {}
-                        if (control_table[text_field_control].f_20 - 1 > i) { text_field_buffer[i] = key; text_field_buffer[i + 1] = 0; }
-                        else text_field_buffer[i] = 0;
-                        cursor_shown = 0; cursor_blink_count = 0;
+                if (key != 0x0B) {
+                    /* Typing: a letter, digit, space or one of - . / : [ \ goes on the end of the text. */
+                    typable = 0;
+                    if ((key > '@' && key < ']') || (key > '-' && key < ';') || key == ' ' || key == '-') {
+                        typable = 1;
+                    } else if (key > '`' && key < '{') {
+                        typable = 1;
                     }
-                } else {
-                    for (i = 0; text_field_buffer[i] != 0 && text_field_buffer[i] != '_' && control_table[text_field_control].f_20 - 1 > i; i++) {}
-                    if (i > 0) { text_field_buffer[i - 1] = 0; cursor_blink_count = 0; }
+                    if (typable == 1) {
+                        for (i = 0; text_field_buffer[i] != '_' && text_field_buffer[i] != 0
+                             && control_table[text_field_control].f_20 - 1 > i; i++) {
+                        }
+                        if (control_table[text_field_control].f_20 - 1 > i) {
+                            text_field_buffer[i] = key;
+                            text_field_buffer[i + 1] = 0;
+                        } else {
+                            text_field_buffer[i] = 0;
+                        }
+                        cursor_shown = 0;
+                        cursor_blink_count = 0;
+                    }
+                } else {  /* Backspace */
+                    for (i = 0; text_field_buffer[i] != 0 && text_field_buffer[i] != '_'
+                         && control_table[text_field_control].f_20 - 1 > i; i++) {
+                    }
+                    if (i > 0) {
+                        text_field_buffer[i - 1] = 0;
+                        cursor_blink_count = 0;
+                    }
                 }
             }
         }
@@ -1337,32 +1411,33 @@ void far Flush_Input(void)
     }
 }
 
-/* Waits for input while handling special keys, restores the control count and returns -1. */
-int far FUN_1BF7E(void)
+/* Waits for a key or, with a mouse, a click, redrawing the screen meanwhile with its controls set aside
+   (the debug keys still act), as after a message box, help page or spell's animation. Returns -1. */
+int far Wait_For_Input(void)
 {
     char key;
     register int done;
-    register int release;
+    register int clicked;  /* then wait for the buttons' release */
 
     Flush_Input();
     done = 0;
-    release = 0;
+    clicked = 0;
     saved_control_count = control_count;
-    control_count = 1;
+    control_count = 1;  /* no controls while it waits */
     while (!done) {
         if (mouse_input != 0) {
             Mouse_Moves_Only();
             if (Mouse_Buttons() || Take_Click()) {
-                release = 1;
+                clicked = 1;
                 done = 1;
             }
             if (Key_Waiting()) {
                 key = Read_Game_Key();
                 switch (key) {
-                case (char)0x91:
+                case (char)0x91:  /* debug key: quit */
                     Debug_Quit_With_Memory_Report();
                     break;
-                case (char)0x92:
+                case (char)0x92:  /* debug key: screen dump */
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
                     Save_Screen_Dump();
@@ -1380,10 +1455,10 @@ int far FUN_1BF7E(void)
             if (Key_Waiting()) {
                 key = Read_Game_Key();
                 switch (key) {
-                case (char)0x91:
+                case (char)0x91:  /* debug key: quit */
                     Debug_Quit_With_Memory_Report();
                     break;
-                case (char)0x92:
+                case (char)0x92:  /* debug key: screen dump */
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
                     Save_Screen_Dump();
@@ -1400,7 +1475,7 @@ int far FUN_1BF7E(void)
         Mouse_Moves_And_Clicks();
         Redraw_Screen();
     }
-    if (release) {
+    if (clicked) {
         Mouse_Moves_Only();
         while (Mouse_Buttons()) {
             Redraw_Screen();
@@ -2969,17 +3044,15 @@ int far Get_Control_Count(void)
 {
     return control_count;
 }
-/*
- * Allocates the control table control_table, sets mouse_input by mode (0/2: 0 and pointer to
- * 158,100; 1: Set_Mouse_Regions(1, mouse_setup_region) then Init_Mouse's result as a flag), then
- * resets the table.
- */
-void far FUN_1FB6F(int mode)
+/* At start-up, sets up the screens' controls: allocates the control table and takes input from the
+   mouse (input_mode 1, if a mouse driver is found) or from the keyboard alone (0 or 2). */
+void far Init_Input(int input_mode)
 {
+    /* 0x165 paragraphs: room for 150 controls */
     control_table = (struct Control far *)Segment_To_Far_Pointer(Allocate_Far_Space(0x165));
-    switch (mode) {
+    switch (input_mode) {
     case 0:
-    reset:
+    keyboard:
         Assume_Mouse();
         mouse_input = 0;
         keyboard_pointer_x = 158;
@@ -2990,6 +3063,7 @@ void far FUN_1FB6F(int mode)
         Set_Mouse_Regions(1, &mouse_setup_region);
         mouse_input = Init_Mouse();
         if (mouse_input == 0) {
+            /* no mouse driver: the keyboard */
             Assume_Mouse();
             keyboard_pointer_x = 158;
             keyboard_pointer_y = 100;
@@ -2999,7 +3073,7 @@ void far FUN_1FB6F(int mode)
         }
         break;
     case 2:
-        goto reset;
+        goto keyboard;  /* not a shared case label: the bytes need the jump */
     default:
         break;
     }
@@ -3026,7 +3100,7 @@ int far FUN_1FC38(void)
     if (mouse_input != 0) {
         result = FUN_1906C();
     } else {
-        result = FUN_1A2E4();
+        result = Get_Keyboard_Input();
     }
     Set_Draw_To_Back_Page();
     return result;

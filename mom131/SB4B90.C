@@ -671,7 +671,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     if (flag == 1) {
         g_CA52 = 1;
     }
-    FUN_1BF7E();
+    Wait_For_Input();
 }
 
 /*
@@ -732,6 +732,6 @@ void far FUN_B6576(int pos, int player, int other, int row)
         Wait_Ticks_After_Mark(2);
     }
     g_CA52 = 1;
-    FUN_1BF7E();
+    Wait_For_Input();
 }
 

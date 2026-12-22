@@ -118,7 +118,7 @@ void far FUN_EB900(int entry)
     Copy_Shown_Page_To_Back_Page();
     Save_Redraw_Routine();
     Set_Redraw_Routine(Help_Redraw_Nothing, 1);
-    FUN_1BF7E();
+    Wait_For_Input();
     Restore_Redraw_Routine();
     Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
     Near_Allocate_Undo();

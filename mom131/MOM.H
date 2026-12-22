@@ -1454,7 +1454,7 @@ void far Assume_Mouse(void);
 int far Init_Mouse(void);
 void far Save_Under_Cursor_Always(int, int);
 extern struct Mouse_Region mouse_setup_region;
-void far FUN_1FB6F(int);
+void far Init_Input(int);
 int far Take_Click(void);
 int far Take_Click_Point(void);
 void far Mouse_Moves_And_Clicks(void);
@@ -1553,7 +1553,7 @@ int far Get_Control_Count(void);
 void far Set_Redraw_Routine(void (far *)(void), int);
 void far Save_Redraw_Routine(void);
 void far Restore_Redraw_Routine(void);
-int far FUN_1BF7E(void);
+int far Wait_For_Input(void);
 void far Disable_Redraw_Routine(void);
 int far Play_Music_Or_Sound(int);
 int far Fade_Music_And_Stop_Sound(void);
@@ -2385,8 +2385,8 @@ void far Clear_Both_Pages(void);
 void far getch(void);
 int far Get_Click_Y(void);
 extern int recorder_mode;
-int far FUN_1A2E4(void);
-/* FUN_1A2E4 passes two words although Get_Cursor_Shape reads no parameters. */
+int far Get_Keyboard_Input(void);
+/* Get_Keyboard_Input passes two words although Get_Cursor_Shape reads no parameters. */
 int far Get_Cursor_Shape();
 extern int recorder_ready;
 void far Clear_Recorder_Buffer(void);

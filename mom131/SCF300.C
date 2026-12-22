@@ -204,7 +204,7 @@ void far FUN_CF64A(char *msg)
     Set_Redraw_Routine(Draw_Warning_Box, 1);
     done = 0;
     Play_Warning_Sound();
-    FUN_1BF7E();
+    Wait_For_Input();
     Restore_Text_Background_Colors();
     Reset_Window();
     Restore_Redraw_Routine();
@@ -507,7 +507,7 @@ void far FUN_D05B4(int style, unsigned need)
 }
 /*
  * Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade
- * honoured, then shows it with Draw_Notice_Box (or FUN_1BF7E) and tears down.
+ * honoured, then shows it with Draw_Notice_Box (or Wait_For_Input) and tears down.
  */
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -579,7 +579,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
         Set_Draw_To_Back_Page();
         Draw_Notice_Box();
     } else
-        FUN_1BF7E();
+        Wait_For_Input();
     Flag_Palette_Range(0, 0xDF);
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();
@@ -660,7 +660,7 @@ void far Draw_Notice_Box(void)
 /*
  * Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records
  * f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and
- * shows it at the given y with Draw_Notice_Box (or FUN_1BF7E), then tears down via Restore_Screen_Space_From_EMM.
+ * shows it at the given y with Draw_Notice_Box (or Wait_For_Input), then tears down via Restore_Screen_Space_From_EMM.
  */
 void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -736,7 +736,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
         Set_Draw_To_Back_Page();
         Draw_Notice_Box();
     } else
-        FUN_1BF7E();
+        Wait_For_Input();
     Flag_Palette_Range(0, 0xDF);
     Unflag_Palette_Range(0xC6, 0xC6);
     Build_Shade_Remap_Table();

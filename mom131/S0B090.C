@@ -40,11 +40,11 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");
         ((int (far *)())FUN_23FD3)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
-        FUN_1FB6F(1);
+        Init_Input(1);
     } else {
         FUN_0B188(p3);
         FUN_23FD3(p4, p2, p5, p6, p7, p8, p9, p10, p11);
-        FUN_1FB6F(p1);
+        Init_Input(p1);
     }
     Seed_Random_From_Timer();
     Set_Draw_To_Back_Page();
@@ -57,11 +57,11 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
     if (p1 == -1) {
         FUN_0B188("FONTS.LBX");
         ((int (far *)(int, int))FUN_23FD3)(2, 2);
-        FUN_1FB6F(1);
+        Init_Input(1);
     } else {
         FUN_0B188(p4);
         ((int (far *)(int, int))FUN_23FD3)(p2, p3);
-        FUN_1FB6F(p1);
+        Init_Input(p1);
     }
     Seed_Random_From_Timer();
 }
