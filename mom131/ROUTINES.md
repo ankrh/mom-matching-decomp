@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1750 of 2221 routines are named, 2118 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1753 of 2221 routines are named, 2119 described.
 
 ## Files
 
@@ -79,7 +79,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S63790.C`](#s63790c): 19 routines, 7 named
 - [`S65490.C`](#s65490c): 18 routines, 14 named
 - [`S67690.C`](#s67690c): 5 routines, 2 named
-- [`S687F0.C`](#s687f0c): 9 routines, 4 named
+- [`S687F0.C`](#s687f0c): 9 routines, 7 named
 - [`S695A0.C`](#s695a0c): 6 routines, 3 named
 - [`S6A210.C`](#s6a210c): 10 routines, 8 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
@@ -5318,7 +5318,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fortress_landmass_unit_costs"></a>**`Fortress_Landmass_Unit_Costs`**: Sums the production cost of wizard's and fortress_wizard's units on the landmass of fortress_wizard's fortress into *wizard_cost and *fortress_wizard_cost; returns 0 if either is the neutral player (5).  
   `int far Fortress_Landmass_Unit_Costs(int wizard, int fortress_wizard, long * wizard_cost, long * fortress_wizard_cost)`  
   WIZARDS.EXE 0x650B2  
-  Called by [`FUN_646A2`](#fun_646a2), [`FUN_68A41`](#fun_68a41), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
+  Called by [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`FUN_646A2`](#fun_646a2), [`Roll_Proposal_Acceptance`](#roll_proposal_acceptance).
 
 ## S65490.C
 
@@ -5378,17 +5378,17 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `int far Change_Relations(int change, int wizard, int other_wizard, int message, int city, int subject)`  
   WIZARDS.EXE 0x65F71  
   Calls [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A34FB`](#fun_a34fb), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4) and 1 more.
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_67051`](#fun_67051), [`FUN_67A20`](#fun_67a20), [`FUN_6E000`](#fun_6e000), [`FUN_6F48A`](#fun_6f48a), [`FUN_72D60`](#fun_72d60), [`FUN_9BCE0`](#fun_9bce0), [`FUN_A34FB`](#fun_a34fb), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_B29D4`](#fun_b29d4), [`React_To_Units_Near_Cities`](#react_to_units_near_cities) and 1 more.
 - <a id="declare_war"></a>**`Declare_War`**: wizard declares war on enemy, breaking any treaty first: relations fall to -76..-100 and all interest in talks ends; returns 0 when they are already at war.  
   `int far Declare_War(int wizard, int enemy)`  
   WIZARDS.EXE 0x6652C  
   Calls [`Break_Treaty`](#break_treaty), [`Roll_Die`](#roll_die).  
-  Called by [`Change_Relations`](#change_relations), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_68A41`](#fun_68a41), [`FUN_68EE4`](#fun_68ee4), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
+  Called by [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_67690`](#fun_67690), [`FUN_67A20`](#fun_67a20), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
 - <a id="break_treaty"></a>**`Break_Treaty`**: wizard breaks its wizard pact or alliance with other_wizard: the treaty ends both ways, is remembered as broken, and relations sour; returns 0 when the two are already at war.  
   `int far Break_Treaty(int wizard, int other_wizard)`  
   WIZARDS.EXE 0x66736  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_68EE4`](#fun_68ee4), [`FUN_6911D`](#fun_6911d), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60).
+  Called by [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`FUN_63CC5`](#fun_63cc5), [`FUN_646A2`](#fun_646a2), [`FUN_6593A`](#fun_6593a), [`FUN_67690`](#fun_67690), [`FUN_69AFD`](#fun_69afd), [`FUN_72D60`](#fun_72d60), [`React_To_Units_Near_Cities`](#react_to_units_near_cities).
 - <a id="list_exchange_spells_and_costs"></a>**`List_Exchange_Spells_And_Costs`**: Lists in tradable_spells up to ten spells giver knows and receiver lacks, costing receiver at least min_cost to research, with each one's cost to receiver; returns 0 if none, else nothing.  
   `int far List_Exchange_Spells_And_Costs(int giver, int receiver, int min_cost)`  
   WIZARDS.EXE 0x66A49  
@@ -5419,7 +5419,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_67a20"></a>**`FUN_67A20`**: Unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest x3, Break_  
   `int far FUN_67A20(void)`  
   WIZARDS.EXE 0x67A20  
-  Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
+  Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Declare_War`](#declare_war), [`FUN_65CBF`](#fun_65cbf), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_67db6"></a>**`FUN_67DB6`**: Shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.  
   `int far FUN_67DB6(void)`  
@@ -5443,21 +5443,21 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD, FUN_695A0 or Choose_War_Request_Target), then calls FUN_68A41(0, i) and FUN_6911D(i, 0) while it stays 0.  
+- <a id="fun_6885b"></a>**`FUN_6885B`**: Unless the current player's f_52 is 214, updates player 0's f_16A mood toward each other active player (from f_158, f_188, f_248, relation score and Roll_Die rolls, calling FUN_69AFD, FUN_695A0 or Choose_War_Request_Target), then calls Consider_Treaty_Break_Or_War(0, i) and React_To_Units_Near_Cities(i, 0) while it stays 0.  
   `int far FUN_6885B(void)`  
   WIZARDS.EXE 0x6885B  
-  Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`FUN_68A41`](#fun_68a41), [`FUN_6911D`](#fun_6911d), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Roll_Die`](#roll_die).  
+  Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`FUN_695A0`](#fun_695a0), [`FUN_69AFD`](#fun_69afd), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_68a41"></a>**`FUN_68A41`**: Evaluates relations between two players and may trigger diplomatic actions based on their status, relative strength and random rolls.  
-  `int far FUN_68A41(int a, int b)`  
+- <a id="consider_treaty_break_or_war"></a>**`Consider_Treaty_Break_Or_War`**: wizard weighs turning on target (met, not at war, the human not before turn 100): a Chaotic wizard may declare war outright, else its army against target's on its fortress's landmass may decide; then an ally at war with the human or a low mood may also make it break its treaty or declare war (Break_Treaty_Or_Declare_War).  
+  `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
   WIZARDS.EXE 0x68A41  
-  Calls [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_68EE4`](#fun_68ee4), [`Roll_Die`](#roll_die).  
+  Calls [`Break_Treaty_Or_Declare_War`](#break_treaty_or_declare_war), [`Declare_War`](#declare_war), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`Roll_Die`](#roll_die).  
   Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).
-- <a id="fun_68ee4"></a>**`FUN_68EE4`**: When wizard_records[a].f_158[b] is 1 or 2 (returns 0 if game_difficulty < 2), on a Roll_Die roll (or b's f_1A of 4) calls Change_Relations(-10000, a, b, 30, 0, 0) and Break_Treaty(b, a) and caps f_152 both ways at 30; otherwise, if f_4B0[b] < 1, calls Change_Relations with 39 (f_152[b] < 0) or 41, then Declare_War(b, a).  
-  `int far FUN_68EE4(int a, int b)`  
+- <a id="break_treaty_or_declare_war"></a>**`Break_Treaty_Or_Declare_War`**: wizard turns on target: from Normal difficulty up it may break a wizard pact (1 in 2) or alliance (1 in 4), surely or more often if an Expansionist; with no treaty it declares war unless in peace treaty turns.  
+  `int far Break_Treaty_Or_Declare_War(int target, int wizard)`  
   WIZARDS.EXE 0x68EE4  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Declare_War`](#declare_war), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_68A41`](#fun_68a41).
+  Called by [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war).
 - <a id="choose_war_request_target"></a>**`Choose_War_Request_Target`**: If allied with the human, on a 1 in 10 roll the wizard picks the last wizard at war with it that the human has met and is not at war with (-1 none) as its war request; then clears its diplomacy message.  
   `void far Choose_War_Request_Target(register int wizard)`  
   WIZARDS.EXE 0x6903C  
@@ -5468,8 +5468,8 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x690DF  
   Calls [`FUN_67690`](#fun_67690).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_6911d"></a>**`FUN_6911D`**: (no description yet)  
-  `int far FUN_6911D(int a, int b)`  
+- <a id="react_to_units_near_cities"></a>**`React_To_Units_Near_Cities`**: wizard reacts to intruder's units, other than settlers and engineers, within 2 squares of one of its cities, unless at war: under a treaty it warns (DIPLOMSG 73), and the third time running breaks the treaty (message 5); with none its mood falls a little 1 time in 20.  
+  `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
   WIZARDS.EXE 0x6911D  
   Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_67A20`](#fun_67a20), [`FUN_6885B`](#fun_6885b).

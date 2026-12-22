@@ -2,12 +2,13 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (38)
+## Bugs (39)
 
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
+- [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: tests the human's wars (wizard_records[0]), not target's: a computer wizard turns on another computer wizard because the human is at war with its ally
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
 - [`Draw_Zoom_Beam`](ROUTINES.md#draw_zoom_beam) in `SCF300.C`: the third line draws the left side again where the top side belongs, so the beam has no top edge
@@ -43,9 +44,11 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
 - [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
-## Latent bugs (6)
+## Latent bugs (8)
 
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if FUN_3D460 set city_view_y other than 0.
+- [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else
+- [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: as above, wizard_cost is never zeroed here
 - [`Lay_Combat_River`](ROUTINES.md#lay_combat_river) in `SD89F0.C`: starts on row 20, the bottom edge, so the walk south ends at its first step south: the river is a few squares, most off the battlefield's diamond, not one across it. Only a river flag, which FUN_D89F0 never sets, would set it off.
 - [`Set_Combat_Map_Tiles`](ROUTINES.md#set_combat_map_tiles) in `SD89F0.C`: a river square with river on one side only, such as the first one Lay_Combat_River lays, gets no tile and shows whatever the last battle left there.
 - [`AI_Pick_Enemy_Flat_Land_Square`](ROUTINES.md#ai_pick_enemy_flat_land_square) in `SDC440.C`: plane, not best_plane, as in AI_Pick_Enemy_Land_Square; a caller would get the plane of the last city tried, not of the square found.

@@ -154,7 +154,7 @@ int far FUN_67690(void)
  * (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores
  * f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via Set_Treaty or
  * trades via List_Exchange_Spells/FUN_65CBF, may call Change_Relations and Make_Peace_Treaty, then Lower_Diplomacy_Interest
- * x3, Break_Conflicting_Alliances, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls Declare_War(j, k) for each
+ * x3, Break_Conflicting_Alliances, Consider_Treaty_Break_Or_War and React_To_Units_Near_Cities; then for pairs at f_158 2 calls Declare_War(j, k) for each
  * third k at f_158 3 with i but not with j.
  */
 int far FUN_67A20(void)
@@ -207,9 +207,9 @@ int far FUN_67A20(void)
             Lower_Diplomacy_Interest(i, j);
             Lower_Diplomacy_Interest(i, j);
             Break_Conflicting_Alliances();
-            FUN_68A41(i, j);
+            Consider_Treaty_Break_Or_War(i, j);
             if (wizard_records[i].diplomacy_message[j] == 0)
-                FUN_6911D(j, i);
+                React_To_Units_Near_Cities(j, i);
         }
     }
     for (i = 1; i < num_players; i++) {
