@@ -3,8 +3,8 @@
    units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city,
    removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors'
    f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.
-   FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
-   the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
+   Find_Undead_Creator: returns the unit type of a player's highest-upkeep Life Steal or Create Undead unit,
+   shown with the raised undead; 10 by default or for a hero's Vampiric item.
    FUN_9D6C2: calls Set_Window on the box (0, 0)-(0x13F, report_view_height + report_scroll_y), puts report_scroll_pic and then
    report_scroll_bottom_picture at x 0x36 (FUN_13A01, FUN_13913), and draws the FUN_9D9FC text panel.
    FUN_9D71C: loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for
@@ -440,43 +440,46 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             } else {
                 strcat(message_buffer, " its creator.");
             }
-            FUN_B990D(FUN_9D535(player));
+            FUN_B990D(Find_Undead_Creator(player));
         }
     }
     if (combat_attacker != 0) {
         Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     }
 }
-int far FUN_9D535(int player)
+/* Returns the unit type whose picture shows with "units rise from the dead": player's
+   highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a
+   hero's Vampiric item). */
+int far Find_Undead_Creator(int player)
 {
     int i;
-    int j;
-    int result;
-    int best;
+    int slot;
+    int creator_type;
+    int best_value;
     int value;
-    int unit;
+    int item;
 
-    best = -1;
-    result = 10;
+    best_value = -1;
+    creator_type = 10;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player &&
-            ((battle_units[i].attack_flags & 8) || (battle_units[i].abilities & 0x80))) {
+            ((battle_units[i].attack_flags & 8) || (battle_units[i].abilities & 0x80))) { /* Life Steal, Create Undead */
             value = battle_units[i].upkeep + 100;
-            if (value > best && unit_list[battle_units[i].unit_idx].unit_type > 0x22) {
-                best = value;
-                result = unit_list[battle_units[i].unit_idx].unit_type;
+            if (value > best_value && unit_list[battle_units[i].unit_idx].unit_type > 0x22) {
+                best_value = value;
+                creator_type = unit_list[battle_units[i].unit_idx].unit_type;
             }
-        } else if (best < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
-            for (j = 0; j < 3; j++) {
-                unit = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
-                if (unit > -1 && (item_list[unit].powers & 1)) {
-                    best = 10;
-                    result = 10;
+        } else if (best_value < 10 && player < 6 && unit_list[battle_units[i].unit_idx].hero_idx > -1) {
+            for (slot = 0; slot < 3; slot++) {
+                item = wizard_records[player].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[slot];
+                if (item > -1 && (item_list[item].powers & 1)) { /* Vampiric */
+                    best_value = 10;
+                    creator_type = 10;
                 }
             }
         }
     }
-    return result;
+    return creator_type;
 }
 
 void far FUN_9D6C2(void)

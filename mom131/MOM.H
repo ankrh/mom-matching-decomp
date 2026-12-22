@@ -1930,7 +1930,7 @@ int far FUN_9B590(int, int, int);
 int far FUN_9BB03(int);
 int far FUN_9BB3E(int, int);
 void far FUN_9BCE0(int, int, int, int);
-int far FUN_9D535(int);
+int far Find_Undead_Creator(int);
 void far FUN_9D6C2(void);
 void far FUN_9D71C(void);
 int far FUN_9D9FC(void);
