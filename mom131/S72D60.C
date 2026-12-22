@@ -134,7 +134,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         found_items_x = combat_x;
         found_items_y = combat_y;
         found_items_plane = combat_plane;
-        FUN_7DAF0(attacker, l8, buf);
+        Give_Slain_Hero_Items(attacker, l8, buf);
         found_items_at_square = 0;
         if (combat_target_type == 1 && city_list[combat_target_idx].owner != attacker) {
             if (city_list[combat_target_idx].size != 0) {
@@ -157,7 +157,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             }
         }
     } else {
-        FUN_7DAF0(defender, l8, buf);
+        Give_Slain_Hero_Items(defender, l8, buf);
         found_items_at_square = 0;
         if (combat_target_type == 1) {
             if (city_list[combat_target_idx].owner != defender) {

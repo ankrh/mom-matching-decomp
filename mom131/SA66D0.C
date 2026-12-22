@@ -26,7 +26,7 @@ void far Set_Hero_Item_Slots(int unit_type, int *item_slots)
 /*
  * For each city (unit_list) not covered by player's 0xC7 checks and not the player's own, clears
  * the three f_10 items of the owner's wizard_records f_76 slot f_06 and reports the cleared ones
- * via FUN_7DAF0.
+ * via Give_Slain_Hero_Items.
  */
 int far FUN_A6741(int player)
 {
@@ -76,14 +76,14 @@ int far FUN_A6741(int player)
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
         Remove_Unit(i, 0);
-        FUN_7DAF0(owner, n, found);
+        Give_Slain_Hero_Items(owner, n, found);
     }
 }
 
 /*
  * For each city (unit_list) not covered by player's 0x4B checks, with f_1C bit 1 set and no 0x4000
  * f_18 flag, clears the three f_10 items of the owner's wizard_records f_76 slot f_06, reports any
- * cleared via FUN_7DAF0 and calls Remove_Unit.
+ * cleared via Give_Slain_Hero_Items and calls Remove_Unit.
  */
 int far FUN_A697D(int player)
 {
@@ -132,7 +132,7 @@ int far FUN_A697D(int player)
                 found_items_x = unit_list[i].x;
                 found_items_y = unit_list[i].y;
                 found_items_plane = unit_list[i].plane;
-                FUN_7DAF0(owner, n, found);
+                Give_Slain_Hero_Items(owner, n, found);
             }
         }
         Remove_Unit(i, 0);

@@ -35,7 +35,7 @@ int far Apply_Cruel_Unminding(int player)
 /*
  * Stores unit's unit_list f_00..f_02 in found_items_x/found_items_y/found_items_plane
  * (found_items_at_square = 1), runs Strike_Unit_With_Spell with e on every unit of unit_list at that same spot,
- * then calls FUN_7DAF0 on the list.
+ * then calls Give_Slain_Hero_Items on the list.
  */
 void far FUN_A40CE(int unit, int e)
 {
@@ -61,7 +61,7 @@ void far FUN_A40CE(int unit, int e)
             Strike_Unit_With_Spell(i, e, &count, list, 0);
         }
     }
-    FUN_7DAF0(owner, count, list);
+    Give_Slain_Hero_Items(owner, count, list);
 }
 /*
  * Strikes an overland unit with a damage spell, as Call the Void, Chaos Rift or Meteor Storm do, at
@@ -113,7 +113,7 @@ void far Strike_Unit_With_Spell(int unit, int spell, int *num_items, int *items,
 /*
  * For each unit of unit_list at (x, y, plane), adds f_10 to f_11 per Roll_Resist hit on its figures
  * (flag -1 when e is 0xBB); if its f_34 > 0, moves its slot's f_10 items into a list and calls
- * Remove_Unit; then calls FUN_7DAF0 on the list.
+ * Remove_Unit; then calls Give_Slain_Hero_Items on the list.
  */
 void far FUN_A44A0(int x, int y, int plane, int e)
 {
@@ -162,7 +162,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     found_items_x = x;
     found_items_y = y;
     found_items_plane = plane;
-    FUN_7DAF0(owner, count, list);
+    Give_Slain_Hero_Items(owner, count, list);
 }
 
 /*
@@ -606,7 +606,7 @@ int far FUN_A57CE(int p)
 
 /*
  * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
- * between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
+ * between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then Give_Slain_Hero_Items.
  */
 int far FUN_A5B60(int p)
 {
@@ -650,7 +650,7 @@ int far FUN_A5B60(int p)
         found_items_x = city_list[c].x;
         found_items_y = city_list[c].y;
         found_items_plane = city_list[c].plane;
-        FUN_7DAF0(city_list[c].owner, count, list);
+        Give_Slain_Hero_Items(city_list[c].owner, count, list);
     }
     return r;
 }
@@ -800,7 +800,7 @@ void far FUN_A6061(int p)
         found_items_x = city_list[i].x;
         found_items_y = city_list[i].y;
         found_items_plane = city_list[i].plane;
-        FUN_7DAF0(p, n, list);
+        Give_Slain_Hero_Items(p, n, list);
     }
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();

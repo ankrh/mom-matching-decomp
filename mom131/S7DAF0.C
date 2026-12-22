@@ -1,22 +1,22 @@
 #include "MOM.H"
 char message_buffer[154];
-/* Displays a message and processes a list for player zero, or delegates for another player. */
-void far FUN_7DAF0(int p1, int p2, int * p3)
+/* Gives a player the items (item_list indices) of heroes slain in combat, by a spell or by an
+   earthquake: the human player is told so and places them on the hero item screen, a computer
+   wizard hands them out. */
+void far Give_Slain_Hero_Items(register int player, register int num_items, int *items)
 {
-    register int a = p1;
-    register int b = p2;
-    if (b > 0) {
-        if (a == 0) {
+    if (num_items > 0) {
+        if (player == 0) {
             Reset_Screen_Space();
             Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x43, 1, 150);
             Show_Warning(message_buffer);
             Dissolve_To_Main_Screen();
-            Hero_Items_Place_New_Items(b, p3);
+            Hero_Items_Place_New_Items(num_items, items);
             cur_screen = 5;
             Dissolve_To_Main_Screen();
         } else {
-            AI_Distribute_Hero_Items(a, b, p3);
+            AI_Distribute_Hero_Items(player, num_items, items);
         }
     }
 }

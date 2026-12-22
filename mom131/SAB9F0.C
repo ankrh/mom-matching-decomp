@@ -115,7 +115,7 @@ int far FUN_ABC11(register int a)
 
 /*
  * Runs Strike_Unit_With_Spell on up to 5 random records of city_list[arg]'s List_City_Garrison list, passes the
- * result to FUN_7DAF0, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
+ * result to Give_Slain_Hero_Items, and for f_12 == 0 appends the lost records to killed_units (f_03 = 110) and
  * Damage_City's positive counts to destroyed_buildings.
  */
 void far FUN_ABD91(int arg)
@@ -147,7 +147,7 @@ void far FUN_ABD91(int arg)
     found_items_x = city_list[arg].x;
     found_items_y = city_list[arg].y;
     found_items_plane = city_list[arg].plane;
-    FUN_7DAF0(city_list[arg].owner, cnt, buf);
+    Give_Slain_Hero_Items(city_list[arg].owner, cnt, buf);
     if (n != old_n && city_list[arg].owner == 0) {
         j = 0;
         for (i = 0; i < old_n; i++) {
@@ -179,7 +179,7 @@ void far FUN_ABD91(int arg)
 }
 /*
  * Appends Damage_City's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12
- * == 0 to destroyed_buildings, then the unit_list records no entry lists that FUN_7DAF0 leaves at
+ * == 0 to destroyed_buildings, then the unit_list records no entry lists that Give_Slain_Hero_Items leaves at
  * 0 and have f_03 == -1 to killed_units.
  */
 void far FUN_ABFDD(int arg)
@@ -228,7 +228,7 @@ void far FUN_ABFDD(int arg)
         found_items_y = unit_list[i].y;
         found_items_plane = unit_list[i].plane;
         Strike_Unit_With_Spell(i, 0x73, &b, c, 0);
-        FUN_7DAF0(a, b, c);
+        Give_Slain_Hero_Items(a, b, c);
         if (a == 0 && unit_list[i].owner == -1 && num_killed_units < 20) {
             killed_units[num_killed_units].unit_type = unit_list[i].unit_type;
             killed_units[num_killed_units].city = -1;

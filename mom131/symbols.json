@@ -1312,7 +1312,7 @@
   "FUN_7DAD0": {"WIZARDS.EXE": "0x7DAD0"},
   "FUN_7DAD5": {"WIZARDS.EXE": "0x7DAD5"},
   "FUN_7DADA": {"WIZARDS.EXE": "0x7DADA"},
-  "FUN_7DAF0": {"WIZARDS.EXE": "0x7DAF0"},
+  "Give_Slain_Hero_Items": {"WIZARDS.EXE": "0x7DAF0"},
   "Destroy_Item": {"WIZARDS.EXE": "0x7DB64"},
   "AI_Distribute_Hero_Items": {"WIZARDS.EXE": "0x7DB7D"},
   "AI_Equip_Hero_Best_Items": {"WIZARDS.EXE": "0x7DDD5"},

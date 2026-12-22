@@ -535,7 +535,7 @@ int far FUN_B29D4(int p)
                     Hero_Items_Place_New_Items(1, &x);
                 } else {
                     x = Add_New_Item(0x88 - p);
-                    FUN_7DAF0(p, 1, &x);
+                    Give_Slain_Hero_Items(p, 1, &x);
                 }
                 cur_screen = 5;
                 ok = 1;

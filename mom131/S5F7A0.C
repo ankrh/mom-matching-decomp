@@ -342,7 +342,7 @@ void far FUN_600E7(void)
         if (event_units_lost == 0 && event_population_lost == 0 && event_buildings_destroyed == 0) {
         } else {
             Show_Random_Event();
-            FUN_7DAF0(city_list[event_city].owner, amount, other);
+            Give_Slain_Hero_Items(city_list[event_city].owner, amount, other);
         }
     }
     if (random_events->pirates_status == 1 || random_events->pirates_status == 2) {
