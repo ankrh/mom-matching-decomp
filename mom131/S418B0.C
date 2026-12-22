@@ -5,12 +5,12 @@
    FUN_41DEC creates selection regions, populates entries, and sets up the Cancel and Ok controls.
    FUN_41F9F calls Set_Draw_To_Back_Page followed by FUN_41FAE.
    FUN_41FAE sets help_regions entries 28-42 for a summoned or normal selected entry, calls FUN_52AB9, and draws each build_choices entry's row with its colors and name.
-   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city cur_city: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else FUN_42CB8), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
+   FUN_422A0 lists into `list` (count in *count) what building `need_of` enables for city cur_city: buildings requiring it that its race allows and whose other requirement is met (via FUN_42A30 for those over 100, else Race_May_Build), then unit_types units (index + 100) of its race or race 14 requiring it whose required buildings are not both absent.
    FUN_424B4 counts city `city`'s city_list f_1F buildings into f_1E, lists into `list` up to 12 unit_types units (index + 100) of its race or race 14 whose two required buildings it has (dropping Spearmen and Swordsmen when 12 qualify), then buildings it lacks that its race allows and whose requirements are met (via FUN_42A30 for those over 100), and stores the counts in *count, *units and *total.
    FUN_42A30 checks whether a city has a matching terrain type nearby, with a special check for type 110.
    FUN_42BB1 temporarily changes a record's f_1C, computes a nonnegative difference, and restores the field.
    FUN_42C28 divides a value by a record's f_5D, rounding up, or returns 1 or 999 when it is zero.
-   FUN_42CB8 returns building p2 if city cur_city's race may build it (not in its race_types forbidden list, nor needing one through the building_data f_14/f_16 requirements over 50 passes), or -1, also -1 when the city already has both of its requirements at 1.
+   Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
  */
 #include "MOM.H"
 char *building_description;  /* the BUILDESC record of the chosen building, 200 bytes */
@@ -375,7 +375,7 @@ void far FUN_422A0(int need_of, register int *count, int *list)
                         *count = *count + 1;
                     }
                 } else {
-                    r = FUN_42CB8(need_of, i);
+                    r = Race_May_Build(need_of, i);
                     if (r != -1) {
                         list[*count] = r;
                         *count = *count + 1;
@@ -555,12 +555,14 @@ int far FUN_42C28(int p1, int p2)
     return result;
 }
 
-int far FUN_42CB8(int p1, int p2)
+/* Returns `building` if the race of city cur_city may build it: neither it nor any building it
+   needs, however indirectly, is forbidden to that race. Else -1, also when the city has already
+   built both buildings it needs. `need_of` is not used. */
+int far Race_May_Build(int need_of, register int building)
 {
-    int result, race, allowed[36];
-    register int i, building, j;
+    int result, race, allowed[36];  /* allowed: per building, 1 while the race may build it */
+    register int i, j;
 
-    building = p2;
     for (i = 0; i < 36; i++)
         allowed[i] = 1;
     race = city_list[cur_city].race;
@@ -569,6 +571,7 @@ int far FUN_42CB8(int p1, int p2)
         || city_list[cur_city].buildings[building_data[building].building_2] != 1) {
         for (j = 0; j < race_types[race].num_forbidden_buildings; j++)
             allowed[race_types[race].forbidden_buildings[j]] = 0;
+        /* 50 passes carry a forbidden building on to every building that needs it */
         for (i = 0; i < 50; i++) {
             for (j = 0; j < 36; j++) {
                 if (building_data[j].building_1_or_terrain > 100) {

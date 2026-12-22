@@ -719,7 +719,7 @@ void far FUN_424B4(int, int *, int *, int *, int *);
 int far FUN_42A30(int, int);
 int far FUN_42BB1(int, int);
 int far FUN_42C28(int, int);
-int far FUN_42CB8(int, int);
+int far Race_May_Build(int, int);
 extern struct Unit_Ability ability_table[];
 extern struct Unit_Ability immunity_table[];
 extern struct Unit_Ability spell_ability_table[];
