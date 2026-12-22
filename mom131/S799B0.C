@@ -80,8 +80,8 @@ void far FUN_799B0(void)
     for (i = 0; i < 14; i++) {
         combat_effects[i] = FUN_07B09(0x1E);
     }
-    FUN_07CC2(world_data_space);
-    FUN_07CC2(screen_space);
+    Mark_Space(world_data_space);
+    Mark_Space(screen_space);
     FUN_07E1C(screen_space, 0x3DE);
     combat_info_bottom_picture = FUN_08283(compix_lbx, 0x38, world_data_space);
     combat_info_middle_picture = FUN_08283(compix_lbx, 0x39, world_data_space);
@@ -130,8 +130,8 @@ void far FUN_799B0(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_07CF0(screen_space);
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(screen_space);
+    Undo_Space_To_Mark(world_data_space);
     Clear_Controls();
     Disable_Redraw_Routine();
     screen_transition = 3;
@@ -763,11 +763,11 @@ void far FUN_7AB77(void)
         combat_stat_icons[i] = FUN_08283(compix_lbx, i + 0x3D, screen_space);
     }
     damage_bar_picture = FUN_08283(compix_lbx, 0x12, screen_space);
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     for (i = 0; i < 18; i++) {
         figure_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x37);
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_7AF70();
 }
 void far FUN_7AF70(void)

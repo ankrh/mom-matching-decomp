@@ -744,9 +744,9 @@ void far FUN_3BE07(void)
     } else {
         x = 0xD7;
         y = 0x93;
-        FUN_07CC2(screen_space);
+        Mark_Space(screen_space);
         image = FUN_07E1C(screen_space, 500);
-        FUN_07CF0(screen_space);
+        Undo_Space_To_Mark(screen_space);
         FUN_3CCCF(cur_city, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);

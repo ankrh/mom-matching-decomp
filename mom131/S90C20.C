@@ -263,7 +263,7 @@ int far FUN_9122D(int p)
     int val;
 
     Near_Allocate_Mark();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     spell_list = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 0xD));
     num_city_spell_or_death = 0;
     num_special_or_chaos = 0;
@@ -358,7 +358,7 @@ int far FUN_9122D(int p)
             spell_book_pages[i].spells[j] = 0;
     }
     Build_Spell_Book_Pages(6);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     if (combat_spell_book_page > num_spell_book_pages)
         combat_spell_book_page = num_spell_book_pages - 2;
     return result;
@@ -558,7 +558,7 @@ void far FUN_921A7(int px, int y)
     int color;
 
     x = px;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x41A);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
@@ -587,7 +587,7 @@ void far FUN_921A7(int px, int y)
         marks[i] = 0x2E;
     FUN_0C6BD(4, marks);
     FUN_0CA11(x + 0xD0, y + 6, spell_book_pages[cur_spell_book_page + 1].title);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_923B5(int px, int y, int p)
@@ -641,7 +641,7 @@ void far FUN_92548(int dir, int mode, int p)
     FUN_15BC0("book", 0);
     if (mode == 0)
         FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     color = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x410);
     color2 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x578);
     for (k = 0; k < 6; k++) {
@@ -748,7 +748,7 @@ void far FUN_92548(int dir, int mode, int p)
         }
         FUN_06DC3();
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     if (mode == 0)
         Set_Redraw_Routine(FUN_B072F, 2);
     else

@@ -563,7 +563,7 @@ int far FUN_B29D4(int p)
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         ai_refresh_needed = 1;
                         FUN_4A5D0();
-                        FUN_07CC2(screen_space);
+                        Mark_Space(screen_space);
                         FUN_B7148(v1, id, p);
                     }
                     fp = city_list[v1].city_spells;
@@ -710,7 +710,7 @@ int far FUN_B29D4(int p)
                     flag = 0;
                     ok = 1;
                     FUN_4A5D0();
-                    FUN_07CC2(screen_space);
+                    Mark_Space(screen_space);
                     while (flag == 0 && ok == 1) {
                         ok = FUN_50200(4, &v1, &v2, &v3, &v5, &v4, buf);
                         if (ok == 1) {
@@ -736,7 +736,7 @@ int far FUN_B29D4(int p)
                                     ai_refresh_needed = 1;
                                     flag = 1;
                                     FUN_4A5D0();
-                                    FUN_07CC2(screen_space);
+                                    Mark_Space(screen_space);
                                 }
                             }
                         }
@@ -749,7 +749,7 @@ int far FUN_B29D4(int p)
                                 flag = 1;
                                 ai_refresh_needed = 1;
                                 FUN_4A5D0();
-                                FUN_07CC2(screen_space);
+                                Mark_Space(screen_space);
                             }
                         }
                     }
@@ -759,7 +759,7 @@ int far FUN_B29D4(int p)
                         FUN_B1A03(id);
                         FUN_B1D9F(v1, v2, v3);
                         FUN_B16B3();
-                        FUN_07CF0(screen_space);
+                        Undo_Space_To_Mark(screen_space);
                     }
                     if (wizard_records[p].runemaster > 0)
                         wizard_records[p].casting_cost *= 2;

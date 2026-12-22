@@ -36,7 +36,7 @@ void far FUN_932C0(register int mode)
     delays[3] = 0x5A;
     Disable_Redraw_Routine();
     FUN_15BC0("book", 1);
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     color = FUN_07E1C(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
     realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
@@ -128,7 +128,7 @@ void far FUN_932C0(register int mode)
         FUN_06DC3();
     }
     Set_Redraw_Routine(FUN_93854, 2);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_93854(void)
@@ -137,7 +137,7 @@ void far FUN_93854(void)
 
     anim_frame = (anim_frame + 1) % 8;
     Cycle_Palette_Color(0xC6, 0x1D, 0x29, 0x3F, 0x2C, 0x38, 0x3F, 2);
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     color = FUN_07E1C(screen_space, 0x708);
     realm_bar_segment_pictures[9] = FUN_08283("scroll", 7, screen_space);
     realm_bar_segment_pictures[8] = FUN_08283("scroll", 8, screen_space);
@@ -157,7 +157,7 @@ void far FUN_93854(void)
         Set_Text_Shadow_Color(1);
         FUN_0CC63(0x2B, 0xB7, "Choose a new spell to research");
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_939B3(void)
@@ -288,11 +288,11 @@ int far FUN_93B00(int spell, int mode)
                 }
             }
         }
-        FUN_07DE7(screen_space);
+        Reset_Space(screen_space);
         for (i = 0; i < 16; i++)
             spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 12));
         FUN_944E5(cur_spell_book_page);
-        FUN_07CC2(screen_space);
+        Mark_Space(screen_space);
         work_picture_buf2 = FUN_07E1C(screen_space, 0x708);
         work_picture_buf1 = FUN_07E1C(screen_space, 0x145);
         spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
@@ -326,7 +326,7 @@ int far FUN_93B00(int spell, int mode)
             if (anim_frame == 0)
                 screen_transition = 0;
         }
-        FUN_07CF0(screen_space);
+        Undo_Space_To_Mark(screen_space);
         Disable_Redraw_Routine();
         if (mode == 1) {
             count = 0;
@@ -369,7 +369,7 @@ int far FUN_93B00(int spell, int mode)
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         FUN_06DC3();
     } else {
-        FUN_07DE7(screen_space);
+        Reset_Space(screen_space);
         FUN_4A5D0();
         pic = FUN_08283("Spellscr", 0x3C, screen_space);
         Set_Redraw_Routine(FUN_93A17, 2);
@@ -481,7 +481,7 @@ void far FUN_946DC(void)
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     FUN_08C3F("hlpentry", 0x18, (char *)help_regions, 0, 10, 10);
-    FUN_07DE7(screen_space);
+    Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     FUN_944E5(cur_spell_book_page);
@@ -688,7 +688,7 @@ int far FUN_95103(void)
     FUN_90E8B(2, 4);
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     spell_book_mode = 0;
-    FUN_07DE7(screen_space);
+    Reset_Space(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
     cur_spell_book_page = research_spell_book_page;

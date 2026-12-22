@@ -48,7 +48,7 @@ int unit_view_x;
 void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
 {
     FUN_3A64E();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_6A2A4();
     if (unit_list[unit].unit_type > 0x22)
         FUN_6A2D5(unit, 0);
@@ -56,7 +56,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
         hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
     FUN_5219F(x, y, a, b, c, d, mode, unit);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_3A681();
 }
 
@@ -66,7 +66,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     register int i = unit;
     FUN_3A64E();
     result = FUN_07D1E(screen_space, 1);
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_6A2A4();
     unit_view_no_zoom = 0;
     if (unit_list[i].unit_type > 0x22)
@@ -74,7 +74,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     else
         hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
     FUN_5219F(x, y, a, b, c, d, mode, i);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_3A631();
 }
 
@@ -167,8 +167,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     Set_Redraw_Routine(FUN_529D6, 1);
                     FUN_1FC82(2);
                     redraw = 1;
-                    FUN_07CF0(screen_space);
-                    FUN_07CC2(screen_space);
+                    Undo_Space_To_Mark(screen_space);
+                    Mark_Space(screen_space);
                     FUN_6A2A4();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
@@ -201,8 +201,8 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     Disable_Redraw_Routine();
                     Set_Redraw_Routine(FUN_529D6, 1);
                     redraw = 1;
-                    FUN_07CF0(screen_space);
-                    FUN_07CC2(screen_space);
+                    Undo_Space_To_Mark(screen_space);
+                    Mark_Space(screen_space);
                     FUN_6A2A4();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
                         FUN_6A2D5(unit_view_unit, 0);
@@ -471,9 +471,9 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     case 0:
         px = unit_view_x + 6;
         py = unit_view_y + 4;
-        FUN_07CC2(screen_space);
+        Mark_Space(screen_space);
         pic = FUN_07E1C(screen_space, 500);
-        FUN_07CF0(screen_space);
+        Undo_Space_To_Mark(screen_space);
         FUN_3CCCF(cur_city, u2, &t, &off, &pw, &ph, pic);
         px = px + ((0x2c - pw) / 2 - t);
         py = py + ((0x24 - ph) / 2 - off);

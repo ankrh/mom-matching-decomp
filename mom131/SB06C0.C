@@ -427,7 +427,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_127E3();
     ai_refresh_needed = 1;
     FUN_24A57();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     pic = FUN_08283("Specfx", 0x32, screen_space);
     spell_music = FUN_08283("MUSIC", 0x11, screen_space);
     if (background_music == 1)
@@ -466,7 +466,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_06DC3();
     FUN_24A57();
     FUN_45064();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_B1904(int spell, int base)

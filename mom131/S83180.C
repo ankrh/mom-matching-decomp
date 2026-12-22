@@ -308,7 +308,7 @@ int far FUN_83F12(int unit, int *slot)
 
     FUN_138DC(spell_book_picture);
     Reset_Color_Cycle();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
         realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
@@ -352,11 +352,11 @@ int far FUN_83F12(int unit, int *slot)
                 help_regions[i + 9].help_entry = -1;
         }
         if (input == next && num_spell_book_pages - 2 > cur_spell_book_page) {
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
             FUN_0722B();
             FUN_92548(1, 1, unit);
             cur_spell_book_page += 2;
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
@@ -364,11 +364,11 @@ int far FUN_83F12(int unit, int *slot)
             }
         }
         if (input == prev && cur_spell_book_page > 1) {
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
             FUN_0722B();
             FUN_92548(0, 1, unit);
             cur_spell_book_page -= 2;
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             work_picture_buf1 = ((int (far *)(int, int))FUN_07E1C)(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
                 realm_bar_pictures[i] = ((int (far *)(int, int))FUN_07E1C)(screen_space, 4);
@@ -430,7 +430,7 @@ int far FUN_83F12(int unit, int *slot)
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     Near_Allocate_Undo();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     Clear_Controls();
     *slot = idx;
     FUN_F2840();

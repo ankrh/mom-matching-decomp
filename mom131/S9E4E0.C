@@ -14,7 +14,7 @@
    FUN_9ECB2: returns FUN_08283 of the unit_types f_22 & 0xF of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 8, else "cmbtsnd" entry of that value).
    FUN_9ED16: if sound_effects is 1, sets spell_sound to FUN_08283 of "SOUNDFX" (spell_data field 0x1E >= 0)
-   or "NEWSOUND" (abs of it) between FUN_07CC2/FUN_07CF0; else sets spell_sound to -1.
+   or "NEWSOUND" (abs of it) between Mark_Space/Undo_Space_To_Mark; else sets spell_sound to -1.
    FUN_9EDAA: if combat_map field 0x1578 > 0, the unit's field 0x16 bits 8/0x10/0x80 are clear,
    Battle_Unit_Within_City_Walls is false and fields 0x48/0x4A are 5-8/10-13, calls FUN_87036(0x60) and FUN_87389.
    FUN_9EE85: sets a battle_units record's field 0x58 to (value + f_0D / 2) / (f_0D * 2) (3 if f_0D
@@ -324,13 +324,13 @@ void far FUN_9ED16(int wizard)
 {
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
-        FUN_07CC2(world_data_space);
+        Mark_Space(world_data_space);
         if (spell_data[wizard].sound > -1) {
             spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, world_data_space);
         } else {
             spell_sound = FUN_08283("NEWSOUND", abs(spell_data[wizard].sound), world_data_space);
         }
-        FUN_07CF0(world_data_space);
+        Undo_Space_To_Mark(world_data_space);
     } else {
         spell_sound = -1;
     }

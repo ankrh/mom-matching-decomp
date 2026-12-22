@@ -94,7 +94,7 @@ void far FUN_A1D62(void)
             FUN_06DC3();
         }
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     Clear_Controls();
     Disable_Redraw_Routine();
 }
@@ -103,7 +103,7 @@ void far FUN_A1EB4(int n)
 {
     register int i = n;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_07DE7(screen_space);
+    Reset_Space(screen_space);
     Near_Allocate_Reset();
     FUN_6A2A4();
     minimap_picture = FUN_07E1C(screen_space, 0x12F);
@@ -358,7 +358,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_3A631();
     FUN_B16B3();
     Disable_Redraw_Routine();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);
     Start_Shortage_Flash();
     Clear_Help_Regions();

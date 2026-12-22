@@ -118,7 +118,7 @@ void far FUN_F2A2D(int kind)
     int i;
 
     wall_rise_kind = kind;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     for (i = 0; i < 0x12; i++)
         figure_pictures[i] = FUN_07E1C(screen_space, 0x37);
     switch (kind) {
@@ -135,7 +135,7 @@ void far FUN_F2A2D(int kind)
             wall_rise_pictures[i] = FUN_08283("WALLRISE", i + 0x32, screen_space);
         break;
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_F2B08(void)

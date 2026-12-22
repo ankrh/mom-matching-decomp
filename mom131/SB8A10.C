@@ -289,8 +289,8 @@ void far FUN_B94AC(int p1)
             FUN_13D92(mastery_transition_animation);
         }
         if (end - 6 == animation_frame) {
-            FUN_07CF0(screen_space);
-            FUN_07CC2(screen_space);
+            Undo_Space_To_Mark(screen_space);
+            Mark_Space(screen_space);
             g_C96C = FUN_08266("splmastr", 0x1F, screen_space);
         }
         if (animation_frame == 7)
@@ -320,7 +320,7 @@ void far FUN_B94AC(int p1)
 void far FUN_B970E(int p1)
 {
     register int i = p1;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     raise_background_picture = FUN_08283("cmbtfx", 0x1B, screen_space);
     g_CA62 = FUN_08283("cmbtfx", 0x1D, screen_space);
     g_CA60 = FUN_08283("cmbtfx", 0x1E, screen_space);
@@ -383,6 +383,6 @@ void far FUN_B990D(int p1)
         }
         Wait_Ticks_After_Mark(2);
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 

@@ -391,7 +391,7 @@ int far FUN_09FCB(int a, int b, int c, int d, int e)
         case 2:
             if (Check_Space_Signature(s == 0 ? 1 : 0) != 0)
                 return 0;
-            if (FUN_07EED(s) < paras)
+            if (Space_Free_Blocks(s) < paras)
                 return 0;
             result = s + Far_Peek_Word(s, 10);
             Far_Poke_Word(s, 10, paras + Far_Peek_Word(s, 10));
@@ -449,7 +449,7 @@ int far FUN_0A269(int h, int a, int b, int c, int d, int e)
     case 2:
         if (Check_Space_Signature(s == 0 ? 1 : 0) != 0)
             FUN_0919A(a, 4, b);
-        if (FUN_07EED(s) < paras)
+        if (Space_Free_Blocks(s) < paras)
             FUN_0919A(a, 5, b, 1);
         result = s + Far_Peek_Word(s, 10);
         Far_Poke_Word(s, 10, paras + Far_Peek_Word(s, 10));
@@ -517,7 +517,7 @@ fail:
             case 2:
                 if (Check_Space_Signature(c == 0) != 0)
                     goto fail;
-                if (FUN_07EED(c) < paras)
+                if (Space_Free_Blocks(c) < paras)
                     goto fail;
                 result = c + Far_Peek_Word(c, 10);
                 Far_Poke_Word(c, 10, paras + Far_Peek_Word(c, 10));

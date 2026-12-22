@@ -89,7 +89,7 @@ void far FUN_B6960(int a, int b)
         pic = unit_types[a].race;
     }
     pic = pic + 46;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     summon_background_picture = FUN_08283(spellscr_capitalized_lbx, 9, screen_space);
     handle = FUN_08283(spellscr_capitalized_lbx, pic, screen_space);
     FUN_138DC(handle);
@@ -97,8 +97,8 @@ void far FUN_B6960(int a, int b)
     FUN_44927();
     FUN_13913(30, 42, summon_background_picture);
     Save_Back_Page_To_Page_2();
-    FUN_07CF0(screen_space);
-    FUN_07CC2(screen_space);
+    Undo_Space_To_Mark(screen_space);
+    Mark_Space(screen_space);
     summon_back_picture = FUN_08283(spellscr_capitalized_lbx, 10, screen_space);
     summon_front_picture = FUN_08283(spellscr_capitalized_lbx, 11, screen_space);
     if (a > 0) {
@@ -196,7 +196,7 @@ void far FUN_B6C92(int a, int b, int c)
     Disable_Redraw_Routine();
     FUN_B16CC();
     FUN_24A57();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_45064();
     Set_Mouse_Regions(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
@@ -309,7 +309,7 @@ int far FUN_B7148(int a, int b, int c)
         break;
     }
     FUN_B6DD9(b, c);
-    FUN_07DE7(screen_space);
+    Reset_Space(screen_space);
     Set_Redraw_Routine(FUN_B6F75, 2);
     showing_prompt = 0;
     Set_Draw_To_Back_Page();
@@ -371,7 +371,7 @@ void far FUN_B73AF(int a, int b, int c)
 
     g_CA50 = a;
     if (b != 0x1a) {
-        FUN_07DE7(screen_space);
+        Reset_Space(screen_space);
         FUN_B1D29(b);
     }
     g_CA52 = 0;
@@ -403,7 +403,7 @@ void far FUN_B73AF(int a, int b, int c)
         Wait_Ticks_After_Mark(2);
     }
     Near_Allocate_Undo();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     Clear_Controls();
     FUN_24A57();
     FUN_45064();
@@ -537,9 +537,9 @@ void far FUN_B79D0(int a, int b)
     g_CA12 = 0;
     g_CA50 = a;
     cur_spell = b;
-    FUN_07DE7(screen_space);
+    Reset_Space(screen_space);
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_B753F(b, a);
     Clear_Controls();
     done_key = Add_Click_Area(0, 0, 319, 199, no_hotkey, -1);
@@ -554,16 +554,16 @@ void far FUN_B79D0(int a, int b)
             continue;
         }
         if (g_CA12 == 10) {
-            FUN_07CF0(screen_space);
-            FUN_07CC2(screen_space);
+            Undo_Space_To_Mark(screen_space);
+            Mark_Space(screen_space);
             FUN_B753F(b, a);
         } else if (g_CA12 == 20) {
-            FUN_07CF0(screen_space);
-            FUN_07CC2(screen_space);
+            Undo_Space_To_Mark(screen_space);
+            Mark_Space(screen_space);
             FUN_B753F(b, a);
         } else if (g_CA12 == 30) {
-            FUN_07CF0(screen_space);
-            FUN_07CC2(screen_space);
+            Undo_Space_To_Mark(screen_space);
+            Mark_Space(screen_space);
             FUN_B753F(b, a);
         }
         if (g_CA12 == 34) {
@@ -573,7 +573,7 @@ void far FUN_B79D0(int a, int b)
         FUN_B76DE();
         FUN_06DC3();
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_24A57();
     FUN_45064();
     FUN_B16CC();
@@ -812,7 +812,7 @@ int far FUN_B8101(int a)
         g_CA50 = target;
         px = x + (target - 1) % 2 * 0x4d + 0xa;
         py = y + (target - 1) / 2 * 0x3d + 0x15;
-        FUN_07DE7(screen_space);
+        Reset_Space(screen_space);
         FUN_B1A03(a);
         FUN_B1D29(a);
         if (spell_sound != -1) {
@@ -862,7 +862,7 @@ int far FUN_B8101(int a)
         }
     }
     FUN_B16CC();
-    ((void (far *)(void))FUN_07CF0)();
+    ((void (far *)(void))Undo_Space_To_Mark)();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
     return target;

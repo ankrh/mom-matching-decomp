@@ -78,7 +78,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     if (extra < 3) extra = 0;
     if (extra > 0x22 && extra < 0x64) extra = 0;
     seed = Get_Random_Seed();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     city_view_buf = FUN_07E1C(screen_space, 0x4E2);
     city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xB0));
     city_view_grid = (int (far *)[23])Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0x2C));
@@ -113,7 +113,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     VGA_Draw_Line(x, y, x, y + 0x5F, 0);
     VGA_Draw_Line(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
     if (new_building_percent < 100) new_building_percent += 10;
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 void far FUN_C6462(int x0, int y0)
 {

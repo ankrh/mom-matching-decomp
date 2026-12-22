@@ -166,8 +166,8 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
-            if (FUN_07EED(seg) < paras) {
-                FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
+            if (Space_Free_Blocks(seg) < paras) {
+                FUN_0919A(name, 5, entry, paras - Space_Free_Blocks(seg));
             }
             result = seg + Far_Peek_Word(seg, 10);
             Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));
@@ -288,8 +288,8 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             if (!Check_Space_Signature(seg)) {
                 FUN_0919A(name, 2, entry);
             }
-            if (FUN_07EED(seg) < paras) {
-                FUN_0919A(name, 5, entry, paras - FUN_07EED(seg));
+            if (Space_Free_Blocks(seg) < paras) {
+                FUN_0919A(name, 5, entry, paras - Space_Free_Blocks(seg));
             }
             result = seg + Far_Peek_Word(seg, 10);
             Far_Poke_Word(seg, 10, paras + Far_Peek_Word(seg, 10));

@@ -101,7 +101,7 @@ void far FUN_AE126(int player)
     for (i = 0; i < 0x24; i++) {
         counts[i] = 0;
     }
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     big = FUN_B1A03(0xB6);
     for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
@@ -146,7 +146,7 @@ void far FUN_AE126(int player)
         }
         FUN_06DC3();
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 
 void far FUN_AE3E9(int player)
@@ -160,7 +160,7 @@ void far FUN_AE3E9(int player)
     for (unit = 0; unit < 3; unit++) {
         out[unit] = 0;
     }
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_B1A03(0x23);
     FUN_9ED16(0x5B);
     count = FUN_0FFA8(3) + 2;
@@ -185,8 +185,8 @@ void far FUN_AE3E9(int player)
     }
     Mark_Time();
     Wait_Ticks_After_Mark(12);
-    FUN_07CF0(screen_space);
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(screen_space);
+    Undo_Space_To_Mark(world_data_space);
 }
 void far FUN_AE597(int unit, int *out, int player, int value)
 {
@@ -432,7 +432,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     FUN_767A0();
     FUN_88174(arg, spell);
     Save_Back_Page_To_Page_2();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_B1A03(spell);
     if (spell_sound != -1) {
         FUN_2467B(spell_sound);
@@ -462,7 +462,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_F2840();
 }
 
@@ -521,7 +521,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     }
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
-    FUN_07CC2(world_data_space);
+    Mark_Space(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
         sound = FUN_08283("soundfx", 11, world_data_space);
@@ -529,7 +529,7 @@ void far FUN_AEDF4(int unit, int x, int y)
     }
     FUN_7A50E(unit);
     battle_units[unit].status = 4;
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(world_data_space);
     for (i = 150; i > 0; i -= step) {
         Mark_Time();
         Set_Draw_To_Back_Page();
@@ -580,14 +580,14 @@ void far FUN_AF07F(int unit, int x, int y)
     ty -= 27;
     old_x = battle_units[unit].x;
     old_y = battle_units[unit].y;
-    FUN_07CC2(world_data_space);
+    Mark_Space(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
         sound = FUN_08283("soundfx", 12, world_data_space);
         FUN_2467B(sound);
     }
     FUN_7A50E(unit);
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(world_data_space);
     battle_units[unit].status = 4;
     for (i = 4; i > 0; i--) {
         Mark_Time();
@@ -645,11 +645,11 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     unused_y = sy - 25;
     sx -= 13;
     sy -= 27;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     FUN_B1A03(0x5A);
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
-    FUN_07CC2(world_data_space);
+    Mark_Space(world_data_space);
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
         spell_sound = FUN_08283("SOUNDFX", 0x6B, world_data_space);
@@ -692,8 +692,8 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_767A0();
     FUN_06DC3();
     tile_spell_animating = 0;
-    FUN_07CF0(screen_space);
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(screen_space);
+    Undo_Space_To_Mark(world_data_space);
 }
 
 void far FUN_AF5D2(int x, int y, int arg)
@@ -841,9 +841,9 @@ void far FUN_AFA31(void)
 
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
-        FUN_07CC2(world_data_space);
+        Mark_Space(world_data_space);
         spell_sound = FUN_08283("soundfx", 7, world_data_space);
-        FUN_07CF0(world_data_space);
+        Undo_Space_To_Mark(world_data_space);
     }
     for (i = 0; i < num_vortexes; i++) {
         for (j = 0; j < 3; j++) {

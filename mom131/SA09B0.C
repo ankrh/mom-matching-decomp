@@ -160,7 +160,7 @@ int far FUN_A0A45(int show_empty)
         }
         if (!done) { Set_Draw_To_Back_Page(); FUN_A09B0(); FUN_06DC3(); }
     }
-    Disable_Redraw_Routine(); FUN_07CF0(screen_space); FUN_B16B3(); FUN_127E3();
+    Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); FUN_127E3();
 }
 
 /* FUN_0D400 and FUN_0C8E7 are void but leave the end x in AX, which this routine uses */

@@ -106,9 +106,9 @@ void far FUN_85B59(void)
     int width;
 
     FUN_767A0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     width = FUN_08283("cmbtfx",0x1C, screen_space);
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_13913(0xEE, 0xA4, width);
     Set_Text_Shadow_Color(0xF0);
     FUN_0C701(0xE3);
@@ -434,7 +434,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
         step = 0x21;
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
-        FUN_07CC2(world_data_space);
+        Mark_Space(world_data_space);
     }
     switch (battle_units[unit].ranged_attack_type) {
     case 10:
@@ -532,7 +532,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     if (target != 99)
         Clear_Figures_Hit(target);
     if (sound_effects == 1)
-        FUN_07CF0(world_data_space);
+        Undo_Space_To_Mark(world_data_space);
 }
 
 void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
@@ -560,7 +560,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     battle_units[unit].melee_animation = 1;
     if (sound_effects == 1) {
         FUN_2467B(silent_sound);
-        FUN_07CC2(world_data_space);
+        Mark_Space(world_data_space);
         width = FUN_9ECB2(unit);
         FUN_2467B(width);
     }
@@ -578,7 +578,7 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     }
     battle_units[unit].melee_animation = 0;
     if (sound_effects == 1)
-        FUN_07CF0(world_data_space);
+        Undo_Space_To_Mark(world_data_space);
 }
 
 int far FUN_87036(int spell, int unit, int *out, int strength)

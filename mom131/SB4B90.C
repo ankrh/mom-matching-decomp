@@ -2,7 +2,7 @@
    FUN_B4B90: builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
    the_text and the unit_types name), with blank_text after them; shows it with FUN_CF89D (at most 6 rows,
    with a flag set when count is over 6), redraws the screen and returns the list entry picked.
-   FUN_B4CDD: calls FUN_4A5D0 and FUN_07CC2(screen_space), sets work_picture_buf2 from FUN_07E1C, loads entries
+   FUN_B4CDD: calls FUN_4A5D0 and Mark_Space(screen_space), sets work_picture_buf2 from FUN_07E1C, loads entries
    5, 3, 4 and 0x2A of file spellscr_lbx into background_picture, g_CA42, g_CA40 and g_CA30, then calls Reset_Color_Cycle.
    FUN_B4D64: draws a panel placed by g_CA50, advances animation_frame mod 8, sets g_CA12 from additional_power_slider and
    spell_data[cur_spell].f_1A, prints it twice with additional_power_text, then sets wizard_records[0].f_50 and wizard_records[0].f_4E from it and
@@ -113,7 +113,7 @@ int far FUN_B4B90(int count, int *list)
 void far FUN_B4CDD(void)
 {
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
     g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
@@ -207,14 +207,14 @@ void far FUN_B4FCD(int spell, int slot)
     }
     Clear_Controls();
     Disable_Redraw_Routine();
-    ((void (far *)(void))FUN_07CF0)();
+    ((void (far *)(void))Undo_Space_To_Mark)();
 }
 
 void far FUN_B518E(void)
 {
     int i;
 
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     work_picture_buf2 = FUN_07E1C(screen_space, 0x28);
     background_picture = FUN_08283(spellscr_lbx, 5, screen_space);
     g_CA42 = FUN_08283(spellscr_lbx, 3, screen_space);
@@ -335,7 +335,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     }
     Clear_Controls();
     Disable_Redraw_Routine();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     FUN_F2840();
     return g_CA12;
 }
@@ -352,7 +352,7 @@ void far FUN_B57C8(int arg)
     Near_Allocate_Mark();
     active_enchantment_spells = FUN_07B09(0x120);
     active_enchantment_owners = FUN_07B09(0x90);
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     g_CA30 = FUN_08283(spellscr_lbx, 1, screen_space);
     x = 0x32;
     y = (5 - num_players) * 0x17;
@@ -369,8 +369,8 @@ void far FUN_B57C8(int arg)
     }
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
-    FUN_07CF0(screen_space);
-    FUN_07CC2(screen_space);
+    Undo_Space_To_Mark(screen_space);
+    Mark_Space(screen_space);
     selection_highlight = FUN_08283(spellscr_lbx, 7, screen_space);
     FUN_B1A03(arg);
     for (i = 1; i < num_players; i++) {
@@ -569,7 +569,7 @@ int far FUN_B5DC0(int spell, int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
 }
 void far FUN_B6276(int pos, int player, int other, int row)

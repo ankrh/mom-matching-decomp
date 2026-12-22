@@ -574,7 +574,7 @@ void far FUN_9D71C(void)
         }
     }
     Disable_Redraw_Routine();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
 }
 int far FUN_9D9FC(void)
 {

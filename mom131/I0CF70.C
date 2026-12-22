@@ -7,12 +7,12 @@
    FUN_07B8F: allocates paragraphs, initializes their header and returns the usable segment.
    FUN_07C2E: allocates paragraphs plus one, records the pointer and returns its segment plus one.
    FUN_07C78: allocates paragraphs plus one, records the pointer and returns its segment plus one.
-   FUN_07CC2: copies the value at index 10 to index 14 for the given argument.
-   FUN_07CF0: copies the value at index 14 to index 10 for the given argument.
+   Mark_Space: marks how many blocks of a space are used.
+   Undo_Space_To_Mark: frees the blocks allocated from a space since the mark.
    FUN_07D1E: checks space and initializes a new block header after the given segment.
-   FUN_07DE7: reads index 8 and sets index 10 to 1 for the given argument.
+   Reset_Space: frees every block allocated from a space.
    FUN_07E1C: checks space and initializes a new block header at the current position.
-   FUN_07EED: returns the value at index 8 minus the value at index 10 for the given argument.
+   Space_Free_Blocks: returns how many blocks of a space are free.
    Segment_To_Far_Pointer: returns a far pointer to the start of a segment.
    Make_Far_Address: returns the far address segment:offset as a long.
    Release_Space: frees a space given by its segment.
@@ -116,20 +116,21 @@ int far FUN_07C78(unsigned p1)
     return result;
 }
 
-void far FUN_07CC2(int p1)
+/* Marks how many blocks of the space (its header word 10) are used, in its header word 14,
+   for Undo_Space_To_Mark to return to. */
+void far Mark_Space(register unsigned space)
 {
-    register int value = p1;
-    int result;
-    result = Far_Peek_Word(value, 10);
-    Far_Poke_Word(value, 14, result);
+    int used;  /* the code passes the word through a local */
+    used = Far_Peek_Word(space, 10);
+    Far_Poke_Word(space, 14, used);
 }
 
-void far FUN_07CF0(int p1)
+/* Frees the blocks allocated from the space since Mark_Space marked it. */
+void far Undo_Space_To_Mark(register unsigned space)
 {
-    register int value = p1;
-    int result;
-    result = Far_Peek_Word(value, 14);
-    Far_Poke_Word(value, 10, result);
+    int mark;  /* the code passes the word through a local */
+    mark = Far_Peek_Word(space, 14);
+    Far_Poke_Word(space, 10, mark);
 }
 
 int far FUN_07D1E(int p1, int p2)
@@ -153,13 +154,13 @@ int far FUN_07D1E(int p1, int p2)
     return next + 1;
 }
 
-void far FUN_07DE7(int p1)
+/* Frees every block allocated from the space: only its header block stays used. The mark stays. */
+void far Reset_Space(register unsigned space)
 {
-    register int value = p1;
-    int result, next;
-    next = value + 1;
-    result = Far_Peek_Word(value, 8);
-    Far_Poke_Word(value, 10, 1);
+    unsigned size, first_block;  /* computed and never used: the original's code does both */
+    first_block = space + 1;
+    size = Far_Peek_Word(space, 8);
+    Far_Poke_Word(space, 10, 1);
 }
 
 int far FUN_07E1C(int p1, int p2)
@@ -170,8 +171,8 @@ int far FUN_07E1C(int p1, int p2)
     size = size + 1;
     if (!Check_Space_Signature(value))
         FUN_07F93(3, size);
-    if (FUN_07EED(value) < size)
-        FUN_07F93(2, size - FUN_07EED(value));
+    if (Space_Free_Blocks(value) < size)
+        FUN_07F93(2, size - Space_Free_Blocks(value));
     next = Far_Peek_Word(value, 10) + value;
     Far_Poke_Word(value, 10, Far_Peek_Word(value, 10) + size);
     Far_Poke_Word(next, 4, 0x12fa);
@@ -181,12 +182,12 @@ int far FUN_07E1C(int p1, int p2)
     return next + 1;
 }
 
-unsigned far FUN_07EED(int p1)
+/* Returns how many blocks (paragraphs) of the space are still free: its size less those used. */
+unsigned far Space_Free_Blocks(register unsigned space)
 {
-    register int value = p1;
-    unsigned result;
-    result = Far_Peek_Word(value, 8) - Far_Peek_Word(value, 10);
-    return result;
+    unsigned free_blocks;  /* the result goes through a local in the code */
+    free_blocks = Far_Peek_Word(space, 8) - Far_Peek_Word(space, 10);
+    return free_blocks;
 }
 
 /* Returns a far pointer to the start of a space or block given by its segment. */

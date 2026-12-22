@@ -12,7 +12,7 @@
    FUN_A8690: spell 0x37: picks a tile (player 0 via FUN_50200(4), else FUN_E25A2); if ok, plays 22 frames of the 0x6A picture effect centered there when visible (player 0, or enemy_spells 1 and square_explored set), then calls FUN_BFCC7 on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped); restores map_plane/map_view_x/map_view_y; returns ok.
    FUN_A889C: spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else FUN_E37BE); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.
    FUN_A8CC9: clears city_list record n's f_43 bytes 1, 3, 4, 7 and 5, calls Remove_Corruption on each tile of the 5x5 square around it (x wrapping at 60, rows outside 0-40 skipped) that Square_Has_Corruption accepts, and sets screen_transition to 3.
-   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then FUN_07CF0(screen_space).
+   FUN_A8ECE: for player 0, calls FUN_4A5D0, FUN_45A86 and FUN_46755, then Undo_Space_To_Mark(screen_space).
    Set_Hero_Item_Slots: sets a hero's three item slots from its unit type's slot kind.
    Remove_Holy_Weapon_Enchantments: Holy Arms: removes the Holy Weapon enchantment from every unit of the player.
    Apply_Subversion: Subversion: every other computer wizard that has met the target lowers its Relations with it by 25 (to -100 at worst), both ways, and their peace treaty ends. */
@@ -176,12 +176,12 @@ int far FUN_A6BD1(int player)
         if (player == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, p) != 0) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             FUN_B1D29(0xBB);
             FUN_B1A03(0xBB);
             FUN_B1D9F(x, y, p);
             FUN_B16B3();
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         FUN_A44A0(x, y, p, 0xBB);
         FUN_65F71(-3, player, unit_list[x].owner, 8, 0, x);
@@ -222,7 +222,7 @@ int far FUN_A6E16(int player)
     ok = 0;
     if (player == 0) {
         FUN_4A5D0();
-        FUN_07CC2(screen_space);
+        Mark_Space(screen_space);
         ok = FUN_50200(4, &v1, &v2, &v3, &v4, &v5, "Earth Lore");
     }
     pic = FUN_08283("soundfx", 0x6A, screen_space);
@@ -258,7 +258,7 @@ int far FUN_A6E16(int player)
     }
     FUN_2467B(pic);
     FUN_B16CC();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
@@ -334,7 +334,7 @@ int far FUN_A70B8(int player)
         if ((player == 0 || square_explored[p][y][x] != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             FUN_B1D29(0xF);
             FUN_B1A03(0xF);
             for (i = 0; i < 2; i++) {
@@ -380,7 +380,7 @@ int far FUN_A70B8(int player)
                 Wait_Ticks_After_Mark(2);
             }
             FUN_B16B3();
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         } else {
             if (Square_Is_Grasslands(x, y, p)) {
                 FUN_C4786(x, y, p);
@@ -509,7 +509,7 @@ int far FUN_A7607(int player)
         }
     }
     FUN_B16B3();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
@@ -526,7 +526,7 @@ int far FUN_A7AA2(int player)
 
     changed = 0;
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     ok = 1;
     if (player == 0) {
         done = 0;
@@ -584,7 +584,7 @@ int far FUN_A7AA2(int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
@@ -610,7 +610,7 @@ int far FUN_A8017(int player)
 
     stop = 0;
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     saveP = map_plane;
     saveX = map_view_x;
     saveY = map_view_y;
@@ -701,7 +701,7 @@ int far FUN_A8017(int player)
     map_view_x = saveX;
     map_view_y = saveY;
     map_plane = saveP;
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
@@ -715,7 +715,7 @@ int far FUN_A8518(int player)
     int ok;
 
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     if (player == 0) {
         ok = FUN_50200(0, &city, &v2, &v3, &v4, &v5, "Word of Recall");
     } else {
@@ -733,7 +733,7 @@ int far FUN_A8518(int player)
         FUN_979A2(city);
     }
     FUN_B16B3();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     return ok;
 }
 
@@ -758,7 +758,7 @@ int far FUN_A8690(int player)
     saveX = map_view_x;
     saveY = map_view_y;
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     pic = FUN_08283("soundfx", 0x6A, screen_space);
     if (player == 0) {
         ok = FUN_50200(4, &x, &y, &p, &v4, &v5, "Enchant Road");
@@ -801,7 +801,7 @@ int far FUN_A8690(int player)
         }
     }
     FUN_B16CC();
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     map_plane = saveP;
     map_view_x = saveX;
     map_view_y = saveY;
@@ -831,7 +831,7 @@ int far FUN_A889C(int player)
     names[3] = "Life Ward";
     names[4] = "Death Ward";
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     if (player == 0) {
         done = 0;
         ok = 1;
@@ -972,6 +972,6 @@ void far FUN_A8ECE(int player)
         FUN_4A5D0();
         FUN_45A86();
         FUN_46755();
-        FUN_07CF0(screen_space);
+        Undo_Space_To_Mark(screen_space);
     }
 }

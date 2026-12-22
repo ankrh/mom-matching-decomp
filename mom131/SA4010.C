@@ -141,7 +141,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
     int j;
 
     ai_refresh_needed = 1;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 8));
     count = 0;
     flag = 0;
@@ -171,7 +171,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         }
         FUN_96984(i, 0);
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     found_items_at_square = 1;
     found_items_x = x;
     found_items_y = y;
@@ -190,7 +190,7 @@ int far FUN_A471B(int p)
 
     ai_refresh_needed = 1;
     FUN_4A5D0();
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
     else r = FUN_E0F89(6, &c, 0x77, p);
     if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
@@ -202,7 +202,7 @@ int far FUN_A471B(int p)
             FUN_B1A03(0x77);
             FUN_B1D9F(city_list[c].x, city_list[c].y, city_list[c].plane);
         }
-        FUN_07CF0(screen_space);
+        Undo_Space_To_Mark(screen_space);
         FUN_A48A2(c);
         FUN_B16B3();
         City_Attack_Spell_Relations(p, 0x77, c);
@@ -347,13 +347,13 @@ int far FUN_A4EEE(int p)
     if (r == 1) {
         if (p == 0) {
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             ai_refresh_needed = 1;
             FUN_B1D29(0x5D);
             FUN_B1A03(0x5D);
             FUN_B1D9F(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             FUN_B16B3();
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         FUN_A4DEF(unit);
     }
@@ -372,7 +372,7 @@ int far FUN_A5052(int p)
 
     if (p == 0) {
         FUN_4A5D0();
-        FUN_07CC2(screen_space);
+        Mark_Space(screen_space);
         done = 0;
         r = 1;
         while (done == 0 && r == 1) {
@@ -402,11 +402,11 @@ int far FUN_A5052(int p)
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             FUN_B1D29(0xBA);
             FUN_B1A03(0xBA);
             FUN_B1D9F(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;
         FUN_B16B3();
@@ -463,7 +463,7 @@ int far FUN_A52C7(int p)
         if (r == 1) {
             FUN_4A5D0();
             ai_refresh_needed = 1;
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
             for (i = 0; i < unit_count; i++) {
                 if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane) {
@@ -473,7 +473,7 @@ int far FUN_A52C7(int p)
                     unit_list[i].finished = 1;
                 }
             }
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         if (p == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, plane) == 0) {
             FUN_B1D29(0x44);
@@ -504,12 +504,12 @@ int far FUN_A5602(int p)
         if (p == 0 || FUN_6D9A2(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             FUN_B1D29(0x13);
             FUN_B1A03(0x13);
             FUN_B1D9F(x, y, plane);
             FUN_B16B3();
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         for (i = 0; i < unit_count; i++) {
             if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane &&
@@ -571,7 +571,7 @@ int far FUN_A57CE(int p)
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1C, p);
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
     }
     return r;
@@ -599,7 +599,7 @@ int far FUN_A5B60(int p)
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
-            FUN_07CC2(screen_space);
+            Mark_Space(screen_space);
             FUN_B7148(c, 0x1A, p);
         }
         pop = city_list[c].population;
@@ -612,7 +612,7 @@ int far FUN_A5B60(int p)
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             FUN_B73AF(c, 0x1A, p);
-            FUN_07CF0(screen_space);
+            Undo_Space_To_Mark(screen_space);
         }
         city_list[c].population = left;
         found_items_at_square = 1;
@@ -634,7 +634,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     int j;
 
     ai_refresh_needed = 1;
-    FUN_07CC2(screen_space);
+    Mark_Space(screen_space);
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 8));
     List_City_Garrison(c, &n, units);
     *count = 0;
@@ -655,7 +655,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
             FUN_96984(units[i], 0);
         }
     }
-    FUN_07CF0(screen_space);
+    Undo_Space_To_Mark(screen_space);
     for (i = 0; i < 36; i++) a[i] = 0;
     FUN_3E6F2(c, 0, 15, a);
     k = 0;

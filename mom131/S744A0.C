@@ -32,7 +32,7 @@
    and neither Web nor Black Sleep holds it.
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
-   FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
+   Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
    FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by Add_List_Separator, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
@@ -776,9 +776,9 @@ int far FUN_764C5(int arg)
 
     if (sound_effects == 1)
         FUN_2467B(silent_sound);
-    FUN_07CC2(world_data_space);
+    Mark_Space(world_data_space);
     result = FUN_9EC30(arg);
-    FUN_07CF0(world_data_space);
+    Undo_Space_To_Mark(world_data_space);
     return result;
 }
 void far FUN_76505(void)

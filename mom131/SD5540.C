@@ -24,7 +24,7 @@ void far FUN_D5540(int size)
     square_explored = (char (far *)[40][60])Segment_To_Far_Pointer(FUN_07E1C(seg, 0x12E));
     square_visible_arcanus = (char far *)Segment_To_Far_Pointer(FUN_07E1C(seg, 0x13));
     square_visible_myrror = (char far *)Segment_To_Far_Pointer(FUN_07E1C(seg, 0x13));
-    world_data_rest_block = FUN_07E1C(seg, FUN_07EED(seg) - 1);
+    world_data_rest_block = FUN_07E1C(seg, Space_Free_Blocks(seg) - 1);
     path_map = (struct Path_Map far *)Segment_To_Far_Pointer(FUN_0AD74(0x278));
     square_movement_costs = (char (far *)[6][40][60])Segment_To_Far_Pointer(FUN_0AE1E(0x70A));
     shared_city_area_squares = (char far *)Segment_To_Far_Pointer(FUN_0AE1E(0x12D));
