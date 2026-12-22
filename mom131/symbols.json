@@ -1002,7 +1002,7 @@
   "Draw_Magic_Screen": {"WIZARDS.EXE": "0x54EF3"},
   "Add_Magic_Screen_Controls": {"WIZARDS.EXE": "0x55E9C"},
   "List_Active_Enchantments": {"WIZARDS.EXE": "0x56155"},
-  "FUN_561EE": {"WIZARDS.EXE": "0x561EE"},
+  "Load_Magic_Screen": {"WIZARDS.EXE": "0x561EE"},
   "FUN_56437": {"WIZARDS.EXE": "0x56437"},
   "Draw_Alchemy_Panel": {"WIZARDS.EXE": "0x56668"},
   "Add_Alchemy_Panel_Controls": {"WIZARDS.EXE": "0x569CB"},

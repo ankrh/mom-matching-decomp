@@ -2,7 +2,7 @@
  * FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input
  *   (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact.
  * List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen.
- * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
+ * Load_Magic_Screen allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
  * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
  *   loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
  */
@@ -81,7 +81,7 @@ void far FUN_54860(void)
         }
         num_opponent_wizards++;
     }
-    FUN_561EE();
+    Load_Magic_Screen();
     skill_slider = wizard_records[0].skill_percent / 2;
     research_slider = wizard_records[0].research_percent / 2;
     mana_slider = 50 - skill_slider - research_slider;
@@ -171,7 +171,7 @@ void far FUN_54860(void)
             Play_Click_Sound();
             FUN_56437(0x50, 0x3c);
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
-            FUN_561EE();
+            Load_Magic_Screen();
             List_Active_Enchantments();
             redraw = 1;
             if (mana_income + wizard_records[0].mana > wizard_records[0].skill)
@@ -197,7 +197,7 @@ void far FUN_54860(void)
                 x2 = x1 + 0x1e;
                 y2 = y1 + 0x1e;
                 FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
-                FUN_561EE();
+                Load_Magic_Screen();
                 List_Active_Enchantments();
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
@@ -605,17 +605,21 @@ void far List_Active_Enchantments(void)
     }
 }
 
-void far FUN_561EE(void)
+/* Sets up the magic screen: allocates its text, enchantment list and control buffers, and loads its
+   MAGIC.LBX pictures (background, buttons, gems, staves, locks, treaties) and each known wizard's LILWIZ portrait. */
+void far Load_Magic_Screen(void)
 {
     register int i;
 
     text_buf = Near_Allocate_First(100);
-    text_part_buf = Near_Allocate_Next(0x1e);
-    active_enchantment_spells = Near_Allocate_Next(0xc0);
-    active_enchantment_owners = Near_Allocate_Next(0x60);
-    enchantment_controls = Near_Allocate_Next(0x28);
-    opponent_controls = Near_Allocate_Next(0xc);
-    for (i = 0; i < 0x60; i++) {
+    text_part_buf = Near_Allocate_Next(30);
+    /* BUG: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96,
+       List_Active_Enchantments writes the spells over the owners and the owners over the controls. */
+    active_enchantment_spells = Near_Allocate_Next(96 * sizeof(int));
+    active_enchantment_owners = Near_Allocate_Next(96);
+    enchantment_controls = Near_Allocate_Next(20 * sizeof(int));
+    opponent_controls = Near_Allocate_Next(6 * sizeof(int));
+    for (i = 0; i < 96; i++) {
         active_enchantment_spells[i] = 0;
         active_enchantment_owners[i] = -1;
     }

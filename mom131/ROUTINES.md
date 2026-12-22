@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1833 of 2221 routines are named, 2149 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1834 of 2221 routines are named, 2150 described.
 
 ## Files
 
@@ -65,7 +65,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S50200.C`](#s50200c): 15 routines, 14 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 16 named
-- [`S54860.C`](#s54860c): 8 routines, 5 named
+- [`S54860.C`](#s54860c): 8 routines, 6 named
 - [`S56D20.C`](#s56d20c): 3 routines, 2 named
 - [`S578B0.C`](#s578b0c): 12 routines, 8 named
 - [`S59350.C`](#s59350c): 11 routines, 4 named
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_561EE`](#fun_561ee), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_623EE`](#fun_623ee) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83), [`FUN_64E3C`](#fun_64e3c) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_5A906`](#fun_5a906), [`FUN_623EE`](#fun_623ee), [`FUN_64C83`](#fun_64c83), [`FUN_64E3C`](#fun_64e3c), [`FUN_65006`](#fun_65006) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -4815,7 +4815,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 
 ## S54860.C
 
-FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact. List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen. FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits. FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1, loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
+FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact. List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen. Load_Magic_Screen allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits. FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1, loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
 
 - <a id="fun_54860"></a>**`FUN_54860`**: int alchemy_gold_to_mana = 1; 1 gold to mana, 0 mana to gold  
   `void far FUN_54860(void)`  
@@ -4836,8 +4836,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `void far List_Active_Enchantments(void)`  
   WIZARDS.EXE 0x56155  
   Called by [`FUN_54860`](#fun_54860), [`FUN_B57C8`](#fun_b57c8).
-- <a id="fun_561ee"></a>**`FUN_561EE`**: (no description yet)  
-  `void far FUN_561EE(void)`  
+- <a id="load_magic_screen"></a>**`Load_Magic_Screen`**: Sets up the magic screen: allocates its text, enchantment list and control buffers, and loads its MAGIC.LBX pictures (background, buttons, gems, staves, locks, treaties) and each known wizard's LILWIZ portrait.  
+  `void far Load_Magic_Screen(void)`  
   WIZARDS.EXE 0x561EE  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_54860`](#fun_54860).

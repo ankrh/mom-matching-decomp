@@ -688,7 +688,7 @@ void far FUN_54860(void);
 void far Draw_Magic_Screen(void);
 void far Add_Magic_Screen_Controls(void);
 void far List_Active_Enchantments(void);
-void far FUN_561EE(void);
+void far Load_Magic_Screen(void);
 void far FUN_56437(int, int);
 void far Draw_Alchemy_Panel(void);
 void far Add_Alchemy_Panel_Controls(void);
