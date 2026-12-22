@@ -1,6 +1,5 @@
 /* FUN_EB900: shows the chain of help entries from "HELP"/"help" starting at entry: saves the screen, sizes each entry's picture and text, draws them in a framed box and waits, then restores the screen.
    Help_Redraw_Nothing: the help box's redraw routine; draws nothing, as the box is already on the screen.
-   FUN_EBE80: calls EMM_Map_Four_Pages_Multiple with 1 and vga_file_handle, then returns emm_page_frame.
  */
 #include "MOM.H"
 struct Help_Record *help_record;
@@ -18,7 +17,7 @@ void far FUN_EB900(int entry)
 
     Copy_Shown_Page_To_Back_Page();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    seg = FUN_EBE80();
+    seg = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
@@ -122,7 +121,7 @@ void far FUN_EB900(int entry)
     Restore_Redraw_Routine();
     Far_Copy((void _seg *)0 + (void near *)near_buffer, (void _seg *)save + (void near *)0, 0xfa0);
     Near_Allocate_Undo();
-    seg = FUN_EBE80();
+    seg = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
@@ -137,7 +136,9 @@ void far Help_Redraw_Nothing(void)
 {
 }
 
-int far FUN_EBE80(void)
+/* Maps pages 1 to 4 of the VGAFILEH EMS handle into the page frame and returns the frame's segment:
+   the 64K where FUN_EB900, FUN_D20A6 and FUN_D20F0 save and restore screen_space. */
+int far Map_VGA_File_Pages(void)
 {
     EMM_Map_Four_Pages_Multiple(1, vga_file_handle);
     return emm_page_frame;

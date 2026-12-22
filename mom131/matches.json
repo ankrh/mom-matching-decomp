@@ -369,7 +369,7 @@
       "FUN_E90C2", "AI_Send_Melders", "FUN_E9831", "AI_Send_Purifiers", "AI_Send_Engineers", "AI_Order_Go_To", "AI_Order_Settle",
       "AI_Order_Build_Road", "AI_Order_Wait", "AI_Order_Meld", "AI_Order_Purify", "Other_Unit_Nearby", "Other_Unit_Nearby_On_Landmass", "AI_Find_Crossing_Tower",
       "FUN_EA86D", "AI_Add_Pickup_Point", "AI_Tower_Worth_Crossing", "FUN_EAD51"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"],
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"],
     "SEBF00.C": ["FUN_EBF00", "FUN_EC474", "FUN_EC64B", "FUN_EC67E"],
     "SEC810.C": ["Remove_Corruption", "Square_Is_Node", "FUN_EC8B1", "FUN_EC9EA", "Square_Gold_Bonus", "FUN_ECB6F",
       "Square_Is_River", "FUN_ECD1F", "FUN_ECDAC", "FUN_ECE30", "FUN_ECEB4", "FUN_ECF38", "FUN_ECFCD",
@@ -531,7 +531,7 @@
     "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "FUN_A06B7", "Reset_Settings_And_Hall_Of_Fame", "FUN_A08C3"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["FUN_D5540"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
   },
   "ITEMMAKE.EXE": {
     "I060B0.C": ["main", "FUN_I06559", "FUN_I06594", "FUN_I0676A", "Make_Item_Name", "Calculate_Item_Cost",
@@ -655,6 +655,6 @@
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["Load_Timbre", "FUN_23FD3", "FUN_2467B", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "FUN_24D5D"],
-    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "FUN_EBE80"]
+    "SEB900.C": ["FUN_EB900", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]
   }
 }

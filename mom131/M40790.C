@@ -37,8 +37,8 @@
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            picture_grow_step-of-steps growth from that point, scaling the picture to match.
  * Reset_Picture_Grow: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
- * FUN_D20A6: runs Far_Copy on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
- * FUN_D20F0: the reverse of FUN_D20A6, running Far_Copy from screen_space to the FUN_EBE80 segment.
+ * FUN_D20A6: runs Far_Copy on 64K between the segment Map_VGA_File_Pages returns and screen_space, in two 0x8000-byte halves.
+ * FUN_D20F0: the reverse of FUN_D20A6, running Far_Copy from screen_space to the Map_VGA_File_Pages segment.
  */
 #include "MOM.H"
 int zoom_hatch; /* nonzero: hatch the frame between zoom_start_left..zoom_start_bottom and each zoom step */
@@ -1065,7 +1065,7 @@ void far FUN_D20A6(void)
 {
     register int seg;
 
-    seg = FUN_EBE80();
+    seg = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(
@@ -1077,7 +1077,7 @@ void far FUN_D20F0(void)
 {
     register int seg;
 
-    seg = FUN_EBE80();
+    seg = Map_VGA_File_Pages();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
     ((void (far *)(void far *, void far *, long))Far_Copy)(

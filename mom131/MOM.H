@@ -1085,7 +1085,7 @@ extern int city_view_area_boxes[][3][4];
 extern unsigned near_buffer_used;
 void far FUN_EB900(int);
 void far Help_Redraw_Nothing(void);
-int far FUN_EBE80(void);
+int far Map_VGA_File_Pages(void);
 void far FUN_07B45(int);
 extern int direction_dx[];
 extern int direction_dy[];
