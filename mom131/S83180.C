@@ -265,7 +265,7 @@ int far FUN_831CB(int unit)
             ve = 0;
         }
         if (va != 999) {
-            FUN_81DBE(spell, va, unit, vc, ve, amt, 1);
+            Apply_Combat_Spell(spell, va, unit, vc, ve, amt, 1);
             ret = 2;
             if (unit > 19) {
                 vc = Combat_Cost_Multiplier(unit - 20);

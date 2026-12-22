@@ -1692,7 +1692,7 @@ int far Pick_Warp_Creature_Target(int);
 int far Pick_Disintegrate_Target(int);
 int far Pick_Dispel_Magic_Target(int);
 int far Pick_Holy_Word_Target(int);
-void far FUN_81DBE(int, int, int, int, int, int, int);
+void far Apply_Combat_Spell(int, int, int, int, int, int, int);
 int far Spell_Resistance_Modifier(int);
 int far Combat_Cost_Multiplier(int);
 int far Pick_Earth_To_Mud_Target(int, int *, int *);

@@ -192,13 +192,13 @@ void far FUN_889E4(int unit, int x, int y)
         break;
     case 0x68:
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 4;
-        FUN_81DBE(0x68, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(0x68, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
     case 0x69:
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 2;
-        FUN_81DBE(0x60, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(0x60, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;
@@ -208,7 +208,7 @@ void far FUN_889E4(int unit, int x, int y)
         break;
     case 0x6E:
         battle_units[unit].spell_abilities = battle_units[unit].spell_abilities ^ 0x10;
-        FUN_81DBE(5, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
+        Apply_Combat_Spell(5, battle_units[unit].target_idx, unit, battle_units[battle_units[unit].target_idx].x,
                   battle_units[battle_units[unit].target_idx].y, 0, 1);
         battle_units[unit].moves = 0;
         break;

@@ -1330,7 +1330,7 @@
   "Pick_Warp_Creature_Target": {"WIZARDS.EXE": "0x8162B"},
   "Pick_Disintegrate_Target": {"WIZARDS.EXE": "0x81810"},
   "Pick_Dispel_Magic_Target": {"WIZARDS.EXE": "0x81987"},
-  "FUN_81DBE": {"WIZARDS.EXE": "0x81DBE"},
+  "Apply_Combat_Spell": {"WIZARDS.EXE": "0x81DBE"},
   "Pick_Holy_Word_Target": {"WIZARDS.EXE": "0x82FA1"},
   "Save_Combat_Spell_Book_Screen": {"WIZARDS.EXE": "0x83180"},
   "Draw_Combat_Spell_Book_Screen": {"WIZARDS.EXE": "0x831AD"},

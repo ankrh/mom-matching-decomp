@@ -511,25 +511,32 @@ int far Pick_Dispel_Magic_Target(int player)
 }
 
 /*
- * Applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted curses,
- * unit enchantments, combat-wide effects or summons, then refreshes the affected units.
+ * Animates a combat spell and puts its effect on battle unit unit or square x, y by the spell's kind:
+ * damage, curses resisted figure by figure or whole, unit enchantments, combat enchantments, Dispel
+ * Magic and Disenchant Area, walls, other special spells and summonings. caster is a battle unit or
+ * 20 + the wizard; unit is 99 for a spell with no target; strength is the mana spent, 0 for a unit's
+ * own spell ability; animate 0 shows no animation.
  */
-void far FUN_81DBE(register int spell, register int unit, int caster, int x, int y,
-                   int strength, int arg_12)
+void far Apply_Combat_Spell(register int spell, register int unit, int caster, int x, int y,
+                   int strength, int animate)
 {
-    int resisted;
+    int resisted;   /* also a combat enchantment's index */
     int i;
-    int owner;
-    int count;
-    int modifier;
-    long flags;
+    int owner;      /* the casting wizard */
+    int count;      /* figures; also what Add_Unit returns */
+    int modifier;   /* to the target's Resist roll; also Dispel Magic's count of notices */
+    long enchantments;
     int damage[3];
-    int value;
-    int same;
+    int value;      /* a damage spell's strength, or the target's moves */
+    int full_moves;
 
     owner = caster >= 20 ? caster - 20 : battle_units[caster].owner;
-    flags = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
+    /* BUG: the combat and item enchantments are read from battle unit i, which is not yet set, not
+       from unit, so Spell Lock or Righteousness cast on the target in combat, or from its items, need
+       not stop Banish, Dispel Evil or a Chaos or Death curse, while another unit's may */
+    enchantments = unit_list[battle_units[unit].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
     modifier = Spell_Resistance_Modifier(spell);
+    /* a casting hero's items' Spell Save. The original tests caster < 19 here and elsewhere, not < 20 */
     if (caster < 19 && unit_list[battle_units[caster].unit_idx].hero_idx > -1) {
         for (i = 0; i < 3; i++) {
             if (wizard_records[owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[i] > -1) {
@@ -541,8 +548,8 @@ void far FUN_81DBE(register int spell, register int unit, int caster, int x, int
         damage[i] = 0;
     }
     switch (spell_data[spell].type) {
-    case 4:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+    case 4:     /* a damage spell */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         Roll_Spell_Damage(spell, unit, damage, 0);
 apply:
         Apply_Battle_Unit_Damage(unit, damage);
@@ -551,10 +558,12 @@ apply:
         Show_Back_Page();
         break;
     case 22:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
-        if (spell == 0xA7) {
+        /* damage spells whose strength grows with the mana spent */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
+        if (spell == 0xA7) {    /* Life Drain */
             Apply_Life_Drain(unit, damage, caster, strength);
         }
+        /* Fire Bolt, Ice Bolt, Lightning Bolt: 1 more per extra mana */
         if (spell == 0x53 || spell == 0x0D || spell == 0x5B) {
             value = spell_data[spell].f_20.b;
             if (strength > 0) {
@@ -562,38 +571,44 @@ apply:
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
-        if (spell == 0x32) {
+        if (spell == 0x32) {    /* Psionic Blast: 1 more per 2 extra mana */
             value = spell_data[spell].f_20.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 2;
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
-        if (spell == 0x60) {
+        if (spell == 0x60) {    /* Fireball: 1 more per 3 extra mana */
             value = spell_data[spell].f_20.b;
             if (strength > 0) {
                 value += (strength - spell_data[spell].cost) / 3;
             }
             Roll_Spell_Damage(spell, unit, damage, value);
         }
-        goto apply;
+        goto apply;     /* shares case 4's ending, which the original's code holds once */
     case 12:
     case 23:
-        if ((spell == 0x40 || spell == 0x86) && (flags & 0x4000L)) {
+        /* a curse that destroys figures. Spell Lock wards off Banish and Dispel Evil; the empty
+           branch is the original's, which a negated test does not compile to */
+        if ((spell == 0x40 || spell == 0x86) && (enchantments & 0x4000L)) {
         } else {
-            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
-            if (spell == 0x70) {
+            Animate_Combat_Spell(x, y, spell, owner, animate, caster);
+            if (spell == 0x70) {    /* Disintegrate: destroys a unit of Chaos resistance below 10 */
                 if (Battle_Unit_Resistance(battle_units[unit], 2) + modifier < 10) {
                     damage[2] = 200;
                     Apply_Battle_Unit_Damage(unit, damage);
                 }
             } else {
+                /* Dispel Evil is 5 harder for undead to resist */
                 if (spell == 0x86 && (unit_list[battle_units[unit].unit_idx].mutations & 0x20)) {
                     modifier -= 5;
                 }
+                /* Banish: 1 harder for each 15 mana spent above its cost */
                 if (spell == 0x40) {
                     modifier -= (strength - spell_data[0x40].cost) / 15;
                 }
+                /* Petrify cannot touch Stoning Immunity; empty branch as above. Else each figure
+                   that fails to resist dies */
                 if (spell == 0x16 && (battle_units[unit].immunities & 2)) {
                 } else {
                     count = battle_units[unit].figures;
@@ -613,11 +628,12 @@ apply:
         break;
     case 13:
     case 16:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+        /* a curse the unit may resist */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
         if (resisted > 0) {
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
-            if (spell == 0xAC || spell == 0x49) {
+            if (spell == 0xAC || spell == 0x49) {   /* Possession, Creature Binding: it changes sides */
                 if (battle_units[unit].owner == combat_attacker) {
                     battle_units[unit].owner = combat_defender;
                 } else {
@@ -627,7 +643,7 @@ apply:
                     battle_units[unit].action = 0;
                 }
             }
-            if (spell == 0xA5) {
+            if (spell == 0xA5) {    /* Black Sleep */
                 battle_units[unit].action = 4;
                 battle_units[unit].moves = 0;
             }
@@ -635,15 +651,15 @@ apply:
             Draw_Combat_Screen();
             Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
-            same = 0;
+            full_moves = 0;
             if (battle_units[unit].moves == value) {
-                same = 1;
+                full_moves = 1;
             } else {
                 value = battle_units[unit].moves;
             }
             Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
-            if (same == 1) {
+            if (full_moves == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
             } else {
                 battle_units[unit].moves = value;
@@ -655,12 +671,14 @@ apply:
         }
         break;
     case 14:
+        /* a curse with no Resist roll, which Magic Immunity (but not against Web), Righteousness against
+           Chaos or Death, and Illusions Immunity against Sorcery ward off */
         if ((!(battle_units[unit].immunities & 0x20) || spell == 5)
-            && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(flags & 0x40000000L))
+            && ((spell_data[spell].realm != 2 && spell_data[spell].realm != 4) || !(enchantments & 0x40000000L))
             && (spell_data[spell].realm != 1 || !(battle_units[unit].immunities & 8))) {
-            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+            Animate_Combat_Spell(x, y, spell, owner, animate, caster);
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | spell_data[spell].f_20.w;
-            if (spell == 5) {
+            if (spell == 5) {   /* Web */
                 battle_units[unit].web_hit_points = 12;
                 battle_units[unit].action = 4;
                 battle_units[unit].moves = 0;
@@ -669,15 +687,15 @@ apply:
             Draw_Combat_Screen();
             Show_Back_Page();
             value = Calculate_Battle_Unit_Movement(unit);
-            same = 0;
+            full_moves = 0;
             if (battle_units[unit].moves == value) {
-                same = 1;
+                full_moves = 1;
             } else {
                 value = battle_units[unit].moves;
             }
             Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
-            if (same == 1) {
+            if (full_moves == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
             } else {
                 battle_units[unit].moves = value;
@@ -690,8 +708,9 @@ apply:
         break;
     case 1:
     case 15:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
-        if (spell == 0x46) {
+        /* a unit enchantment */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
+        if (spell == 0x46) {    /* Haste */
             battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x800;
         } else {
             battle_units[unit].combat_enchantments = battle_units[unit].combat_enchantments | spell_data[spell].f_20.l;
@@ -700,16 +719,18 @@ apply:
         Draw_Combat_Screen();
         Show_Back_Page();
         value = Calculate_Battle_Unit_Movement(unit);
-        same = 0;
+        full_moves = 0;
         if (battle_units[unit].moves == value) {
-            same = 1;
+            full_moves = 1;
         } else {
             value = battle_units[unit].moves;
         }
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
-        same = 0;
-        if (same == 1) {
+        /* cleared again, so a unit enchantment such as Haste never changes the moves the unit has
+           left this turn, as the original has it */
+        full_moves = 0;
+        if (full_moves == 1) {
             battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
         } else {
             battle_units[unit].moves = value;
@@ -717,29 +738,31 @@ apply:
         break;
     case 10:
     case 21:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+        /* a combat enchantment, the defender's in the entry after the attacker's. Flame Strike, Holy
+           Word, Death Spell, Call Chaos and Mass Healing take effect in their animation */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         if (spell != 0x6D && spell != 0x96 && spell != 0xC2 && spell != 0x73 && spell != 0x95) {
             resisted = spell_data[spell].f_20.w;
             if (owner != combat_attacker) {
                 resisted++;
             }
-            if (spell == 0x30) {
+            if (spell == 0x30) {    /* Counter Magic: the entry holds its strength */
                 combat_wide_enchantments[resisted] = strength;
             } else {
                 combat_wide_enchantments[resisted] = 1;
             }
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status != 0) continue;
-                same = 0;
+                full_moves = 0;
                 value = Calculate_Battle_Unit_Movement(i);
                 if (battle_units[i].moves == value) {
-                    same = 1;
+                    full_moves = 1;
                 } else {
                     value = battle_units[i].moves;
                 }
                 Calculate_Battle_Unit_Stats(&battle_units[i]);
                 Apply_Combat_Effects(&battle_units[i]);
-                if (same == 1) {
+                if (full_moves == 1) {
                     battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
                 } else {
                     battle_units[i].moves = value;
@@ -748,7 +771,8 @@ apply:
         }
         break;
     case 19:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+        /* Disenchant Area or Disenchant True, doubled by Runemaster, tripled if True */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -762,17 +786,17 @@ apply:
         }
         Apply_Disenchant_Area(caster, strength);
         for (i = 0; i < num_battle_units; i++) {
-            same = 0;
+            full_moves = 0;
             if (battle_units[i].status != 0) continue;
             value = Calculate_Battle_Unit_Movement(i);
             if (battle_units[i].moves == value) {
-                same = 1;
+                full_moves = 1;
             } else {
                 value = battle_units[i].moves;
             }
             Calculate_Battle_Unit_Stats(&battle_units[i]);
             Apply_Combat_Effects(&battle_units[i]);
-            if (same == 1) {
+            if (full_moves == 1) {
                 battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
             } else {
                 battle_units[i].moves = value;
@@ -780,7 +804,8 @@ apply:
         }
         break;
     case 18:
-        Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+        /* Dispel Magic or Dispel Magic True on the square, doubled by Runemaster, tripled if True */
+        Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         screen_transition = 3;
         Set_Draw_To_Back_Page();
         Draw_Combat_Screen();
@@ -792,55 +817,55 @@ apply:
         if (spell == 0x2A) {
             strength *= 3;
         }
-        modifier = 0;
+        modifier = 0;   /* here the count of spells announced */
         Apply_Dispel_Magic(x, y, caster, strength, &modifier);
         value = Calculate_Battle_Unit_Movement(unit);
-        same = 0;
+        full_moves = 0;
         if (battle_units[unit].moves == value) {
-            same = 1;
+            full_moves = 1;
         } else {
             value = battle_units[unit].moves;
         }
         Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
-        if (same == 1) {
+        if (full_moves == 1) {
             battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
         } else {
             battle_units[unit].moves = value;
         }
         break;
-    case 2:
+    case 2:     /* a wall */
         Cast_Wall_Spell(spell, caster);
         break;
-    case 5:
+    case 5:     /* a special spell */
         if (spell != 3 && spell != 0x89 && spell != 0xC3) {
-            Animate_Combat_Spell(x, y, spell, owner, arg_12, caster);
+            Animate_Combat_Spell(x, y, spell, owner, animate, caster);
         }
-        if (spell == 3) {
+        if (spell == 3) {   /* Wall of Stone */
             Cast_Wall_Spell(3, caster);
         }
-        if (spell == 0x51) {
+        if (spell == 0x51) {    /* Warp Wood */
             battle_units[unit].ammo = 0;
             battle_units[unit].ranged_attack_type = -1;
             value = Calculate_Battle_Unit_Movement(unit);
-            same = 0;
+            full_moves = 0;
             if (battle_units[unit].moves == value) {
-                same = 1;
+                full_moves = 1;
             } else {
                 value = battle_units[unit].moves;
             }
             Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
-            if (same == 1) {
+            if (full_moves == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
             } else {
                 battle_units[unit].moves = value;
             }
         }
-        if (spell == 0x7D) {
+        if (spell == 0x7D) {    /* Healing */
             Heal_Battle_Unit(unit, 5, 0);
         }
-        if (spell == 0x49) {
+        if (spell == 0x49) {    /* Creature Binding */
             resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
                 battle_units[unit].combat_spells = battle_units[unit].combat_spells | 0x2000;
@@ -851,51 +876,50 @@ apply:
                 }
             }
         }
-        if (spell == 0x59) {
+        if (spell == 0x59) {    /* Warp Creature */
             resisted = Roll_Resist(battle_units[unit], modifier, spell_data[spell].realm);
             if (resisted > 0) {
                 Apply_Warp_Creature(unit);
             }
             value = Calculate_Battle_Unit_Movement(unit);
-            same = 0;
+            full_moves = 0;
             if (battle_units[unit].moves == value) {
-                same = 1;
+                full_moves = 1;
             } else {
                 value = battle_units[unit].moves;
             }
             Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
-            if (same == 1) {
+            if (full_moves == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
             } else {
                 battle_units[unit].moves = value;
             }
         }
-        if (spell == 0xCD || spell == 0x2F) {
+        if (spell == 0xCD || spell == 0x2F) {   /* Recall Hero, Word of Recall: the unit leaves combat */
             battle_units[unit].status = 1;
         }
-        if (spell == 0x69) {
+        if (spell == 0x69) {    /* Magic Vortex */
             Add_Vortex(owner, x, y);
         }
-        if (spell == 1) {
+        if (spell == 1) {       /* Earth to Mud */
             Apply_Earth_To_Mud(x, y);
         }
-        if (spell == 0x0B) {
+        if (spell == 0x0B) {    /* Cracks Call */
             Apply_Cracks_Call(x, y);
         }
-        if (spell == 0x52) {
+        if (spell == 0x52) {    /* Disrupt: breaks the wall section */
             combat_map->wall_sections[y - 10][x - 5] = 2;
         }
-        if (spell == 0x89) {
+        if (spell == 0x89) {    /* Raise Dead */
             Apply_Raise_Dead(owner, caster, x, y);
         }
-        if (spell == 0xC3) {
+        if (spell == 0xC3) {    /* Animate Dead */
             Apply_Animate_Dead(owner, caster);
         }
         break;
-    case 0:
-        count = ((int (far *)(int, int, int, int, int, int))Add_Unit)(
-            spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
+    case 0:     /* a summoning: the unit joins the battle if Add_Unit returns 1 */
+        count = Add_Unit(spell_data[spell].f_20.w, owner, 0, 0, 9, 2000);
         if (count == 1) {
             Add_Summoned_Battle_Unit(owner, unit_count - 1, x, y);
             Animate_Unit_Appearing(num_battle_units - 1, x, y, spell, caster);
