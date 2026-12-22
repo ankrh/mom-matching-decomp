@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1988 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1989 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -117,7 +117,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S98F60.C`](#s98f60c): 15 routines, 14 named
 - [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
-- [`S9FE90.C`](#s9fe90c): 5 routines, 4 named
+- [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 3 named
 - [`SA1BD0.C`](#sa1bd0c): 9 routines, 4 named
 - [`SA2C70.C`](#sa2c70c): 11 routines, 7 named
@@ -312,7 +312,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Find_File(char *pattern, char *found)`  
   WIZARDS.EXE 0x74B0, MAGIC.EXE 0x698C, ITEMMAKE.EXE 0xC978  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Resume_Cursor_Drawing`](#resume_cursor_drawing).  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_9FE90`](#fun_9fe90), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_EBF00`](#fun_ebf00), [`FUN_M05E3F`](#fun_m05e3f), [`FUN_M30516`](#fun_m30516), [`Load_Game_Settings`](#load_game_settings), [`Load_Settings_File`](#load_settings_file), [`main`](#main), [`Run_Main_Menu`](#run_main_menu), [`Run_Settings_Screen`](#run_settings_screen), [`Save_Screen_Dump`](#save_screen_dump), [`Unload_LBX_From_EMM`](#unload_lbx_from_emm).
 - <a id="get_free_disk_space"></a>**`Get_Free_Disk_Space`**: Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if DOS reports the drive invalid.  
   `long far Get_Free_Disk_Space(void)`  
   WIZARDS.EXE 0x7530, MAGIC.EXE 0x6A0C, ITEMMAKE.EXE 0xC9F8
@@ -2737,7 +2737,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_hotkey"></a>**`Add_Hotkey`**: Adds a click area off screen, so that only the key *key picks it.  
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_9D71C`](#fun_9d71c), [`FUN_9FE90`](#fun_9fe90) and 15 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_9D71C`](#fun_9d71c), [`FUN_EBF00`](#fun_ebf00) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
@@ -2886,7 +2886,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Controls_And_Flip(void)`  
   WIZARDS.EXE 0x225C1, MAGIC.EXE 0x20B03, ITEMMAKE.EXE 0x27017; also in `I1DB90.C`  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Controls`](#draw_controls), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
-  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_9FE90`](#fun_9fe90), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac) and 25 more.
+  Called by [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Text_Entry`](#draw_text_entry), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8F98`](#fun_b8f98), [`FUN_B9123`](#fun_b9123), [`FUN_B94AC`](#fun_b94ac), [`FUN_EBF00`](#fun_ebf00) and 25 more.
 
 ## S22610.ASM
 
@@ -7404,8 +7404,8 @@ The end of a turn, and recomputing the cities' economy and farmers.
 
 ## S9FE90.C
 
-- <a id="fun_9fe90"></a>**`FUN_9FE90`**: int settings_screen_state = -1; -1 none, 2 settings opened from the load screen, 3 back from settings  
-  `void far FUN_9FE90(void)`  
+- <a id="run_settings_screen"></a>**`Run_Settings_Screen`**: Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect.  
+  `void far Run_Settings_Screen(void)`  
   WIZARDS.EXE 0x9FE90, MAGIC.EXE 0x2F880  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Settings_Screen`](#draw_settings_screen), [`Find_File`](#find_file), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 6 more.  
   Called by [`FUN_EBF00`](#fun_ebf00), [`FUN_M30516`](#fun_m30516).
@@ -7413,7 +7413,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Draw_Settings_Screen(void)`  
   WIZARDS.EXE 0xA0248, MAGIC.EXE 0x2FC38  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_9FE90`](#fun_9fe90).
+  Called by [`Run_Settings_Screen`](#run_settings_screen).
 - <a id="load_settings_file"></a>**`Load_Settings_File`**: Loads the settings and Hall of Fame from MAGIC.SET, writing the defaults if it is missing or the wrong size; turns a bad Movement Animations or Raze City on, and clears an empty Hall of Fame.  
   `void far Load_Settings_File(void)`  
   WIZARDS.EXE 0xA06B7, MAGIC.EXE 0x300A7  
@@ -7422,12 +7422,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="reset_settings_and_hall_of_fame"></a>**`Reset_Settings_And_Hall_Of_Fame`**: Sets MAGIC.SET's settings to their defaults (options on but Strategic Combat Only; Intro, 4 opponents, medium land, normal magic), marks every save slot empty and clears the Hall of Fame.  
   `void far Reset_Settings_And_Hall_Of_Fame(void)`  
   WIZARDS.EXE 0xA07DE, MAGIC.EXE 0x301CE  
-  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`FUN_9FE90`](#fun_9fe90), [`Load_Settings_File`](#load_settings_file).
+  Called by [`Choose_New_Game_Options`](#choose_new_game_options), [`Load_Settings_File`](#load_settings_file), [`Run_Settings_Screen`](#run_settings_screen).
 - <a id="set_settings_screen_help"></a>**`Set_Settings_Screen_Help`**: Sets the settings screen's help: its 21 regions from HLPENTRY.LBX entry 34.  
   `void far Set_Settings_Screen_Help(void)`  
   WIZARDS.EXE 0xA08C3, MAGIC.EXE 0x302B3  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_9FE90`](#fun_9fe90).
+  Called by [`Run_Settings_Screen`](#run_settings_screen).
 
 ## SA09B0.C
 

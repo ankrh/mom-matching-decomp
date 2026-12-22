@@ -100,7 +100,7 @@ void far FUN_EBF00(void)
         }
         if (input == settings_control) {
             settings_screen_state = 2;
-            FUN_9FE90();
+            Run_Settings_Screen();
             done = 1;
         }
         if (done == 0) {

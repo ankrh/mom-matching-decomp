@@ -246,7 +246,7 @@ void far FUN_M30516(void)
         }
         if (input == load_screen_settings_control) {
             Clear_Help_Regions();
-            FUN_9FE90();
+            Run_Settings_Screen();
             pending_menu_choice = 1;
             done = 1;
         }

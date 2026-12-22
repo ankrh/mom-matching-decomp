@@ -502,7 +502,7 @@ extern int settings_screen_state;
 void far Save_Game(int);
 void far Load_Game(int);
 void far Draw_Settings_Screen(void);
-void far FUN_9FE90(void);
+void far Run_Settings_Screen(void);
 void far Reset_Settings_And_Hall_Of_Fame(void);
 void far Set_Settings_Screen_Help(void);
 void far Load_Settings_File(void);

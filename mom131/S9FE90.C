@@ -25,19 +25,22 @@ int quit_game_button;
 int load_screen_background; /* LOAD.LBX 0, or 11 on the settings screen */
 struct Mouse_Region load_screen_mouse_region = {1, 0, 0, 0, 0x13F, 199};
 int settings_screen_state = -1; /* -1 none, 2 settings opened from the load screen, 3 back from settings */
-void far FUN_9FE90(void)
+/* Runs the settings screen: loads MAGIC.SET (or the defaults), lets the player toggle each option, and
+   writes MAGIC.SET back on OK; Esc leaves without writing, though the toggles stay in effect. */
+void far Run_Settings_Screen(void)
 {
     int done;
-    int key;
-    int esc;
-    int drawn;
-    int fh;
-    int ok;
-    int fields[18];
-    int ys[13] = { 0x35, 0x40, 0x4B, 0x66, 0x71, 0x7C, 0x87, 0x99, 0x92, 0x9D, 0xA7, 0xA3, 0xAE };
-    char buf[30];
+    int input;
+    int escape_hotkey;
+    int page_copied;
+    int settings_file;
+    int movement_animations_control;
+    int option_controls[18]; /* one per settings_options entry, in its order */
+    /* the top of each option row; rows 7 and 10 are not used */
+    int row_tops[13] = { 0x35, 0x40, 0x4B, 0x66, 0x71, 0x7C, 0x87, 0x99, 0x92, 0x9D, 0xA7, 0xA3, 0xAE };
+    char found_name[30];
     int i;
-    int j;
+    int row;
 
     load_screen_background = Load_LBX_Entry_Into_Space("LOAD.LBX", 11, screen_space);
     ok_button = Append_LBX_Entry_To_Space("LOAD.LBX", 4, screen_space);
@@ -47,72 +50,77 @@ void far FUN_9FE90(void)
         option_off_marks[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 16, screen_space);
     for (i = 0; i < 2; i++)
         g_C986[i] = Append_LBX_Entry_To_Space("LOAD.LBX", i + 19, screen_space);
-    if (Find_File("MAGIC.SET", buf) == 0) {
+    if (Find_File("MAGIC.SET", found_name) == 0) {
         Reset_Settings_And_Hall_Of_Fame();
     } else {
-        fh = fopen("MAGIC.SET", "rb");
-        fread(&sound_effects, 0x1D2, 1, fh);
-        fclose(fh);
+        settings_file = fopen("MAGIC.SET", "rb");
+        fread(&sound_effects, 0x1D2, 1, settings_file);
+        fclose(settings_file);
     }
     settings_options = &sound_effects;
     Set_Mouse_Regions(1, &load_screen_mouse_region);
     Clear_Controls();
-    esc = Add_Hotkey("\033");
+    escape_hotkey = Add_Hotkey("\033");
     ok_control = Add_Click_Area(0x109, 0xAF, 0x132, 0xBD, "O", -1);
+    /* Sound and Music, then Messages through Raze City */
     for (i = 0; i < 8; i++) {
-        j = i;
-        if (j == 7)
-            j = 8;
-        fields[i] = Add_Click_Area(0x1F, ys[j], 0xAF, ys[j] + 9, "", -1);
+        row = i;
+        if (row == 7)
+            row = 8;
+        option_controls[i] = Add_Click_Area(0x1F, row_tops[row], 0xAF, row_tops[row] + 9, "", -1);
     }
-    fields[8] = Add_Click_Area(0x1F, ys[11], 0xAF, ys[11] + 9, "", -1);
-    fields[9] = Add_Click_Area(0x1F, ys[12], 0xAF, ys[12] + 9, "", -1);
+    /* Random Events and End of Turn Wait */
+    option_controls[8] = Add_Click_Area(0x1F, row_tops[11], 0xAF, row_tops[11] + 9, "", -1);
+    option_controls[9] = Add_Click_Area(0x1F, row_tops[12], 0xAF, row_tops[12] + 9, "", -1);
+    /* Strategic Combat Only and Auto Unit Information, then Display */
     for (i = 0; i < 8; i++) {
-        j = i;
+        row = i;
         if (i > 5)
-            j++;
+            row++;
         if (i > 1)
-            j++;
-        fields[i + 10] = Add_Click_Area(0xC0, ys[j], 0x136, ys[j] + 9, "", -1);
+            row++;
+        option_controls[i + 10] = Add_Click_Area(0xC0, row_tops[row], 0x136, row_tops[row] + 9, "", -1);
     }
-    ok = Add_Click_Area(0xC0, 0x4A, 0x136, 0x53, "", -1);
+    movement_animations_control = Add_Click_Area(0xC0, 0x4A, 0x136, 0x53, "", -1);
     done = 0;
-    drawn = 0;
+    page_copied = 0;
     load_screen_fade_in = 0;
     Set_Redraw_Routine(Draw_Settings_Screen, 1);
     Set_Settings_Screen_Help();
     while (done == 0) {
-        key = Get_Input();
+        input = Get_Input();
         Mark_Time();
-        if (key == esc)
+        if (input == escape_hotkey)
             done = 1;
-        if (key == ok_control) {
-            fh = fopen("MAGIC.SET", "wb");
-            fwrite(&sound_effects, 0x1D2, 1, fh);
-            fclose(fh);
+        if (input == ok_control) {
+            settings_file = fopen("MAGIC.SET", "wb");
+            fwrite(&sound_effects, 0x1D2, 1, settings_file);
+            fclose(settings_file);
             done = 1;
         }
         for (i = 0; i < 18; i++) {
-            if (fields[i] == key) {
+            if (option_controls[i] == input) {
                 if (settings_options[i] == 0)
                     settings_options[i] = 1;
                 else
                     settings_options[i] = 0;
             }
-            if (key == fields[14]) {
+            /* toggling Spell Book Ordering turns every spell book back to its first page
+               (the original repeats this test for each option; outside the loop the bytes differ) */
+            if (input == option_controls[14]) {
                 combat_spell_book_page = 0;
                 casting_spell_book_page = 0;
                 research_spell_book_page = 0;
             }
         }
-        if (key == ok)
+        if (input == movement_animations_control)
             movement_animations = 1 - movement_animations;
         if (done == 0) {
             Draw_Settings_Screen();
             Draw_Controls_And_Flip();
-            if (drawn == 0) {
+            if (page_copied == 0) {
                 Copy_Shown_Page_To_Back_Page();
-                drawn = 1;
+                page_copied = 1;
             }
             Wait_Ticks_After_Mark(1);
         }

@@ -280,7 +280,7 @@
       "Load_Battle_Unit_Move_Sound", "Load_Battle_Unit_Attack_Sound", "Load_Combat_Spell_Sound", "Apply_Wall_Of_Fire_Damage", "Start_Battle_Unit_Hit_Animation", "Clear_Figures_Hit", "Battle_Unit_Within_City_Walls",
       "Square_Has_Standing_City_Wall", "Battle_Unit_Is_Combat_Summon", "Calculate_Battle_Unit_Movement", "FUN_9F3E7", "Computer_Should_Flee_Combat", "Computer_Should_Raze_City", "Ask_Raze_City",
       "Draw_Combat_Confirm_Box"],
-    "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
+    "S9FE90.C": ["Run_Settings_Screen", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SA09B0.C": ["Draw_Event_Report_Arrows", "Load_Event_Report_Pictures", "FUN_A0A45", "Draw_Turn_Event_Report"],
     "SA1BD0.C": ["FUN_A1BD0", "Draw_Merchant_Offer", "FUN_A1D62", "Load_Hire_Screen", "Draw_Hero_Offer", "FUN_A2144",
       "Draw_Mercenary_Offer", "FUN_A27A1", "FUN_A2A35"],
@@ -528,7 +528,7 @@
     "S23F10.C": ["Load_Timbre", "Init_Sound_Drivers", "Play_Music_Or_Sound", "Set_Music_Volume", "Get_Music_Volume", "Fade_Music_And_Stop_Sound",
       "Get_Music_Status", "Stop_Music", "Shutdown_Sound_Drivers", "Set_Playback_Mode", "Read_Blaster_Settings", "Quit_With_Sound_Error"],
     "S7C8F0.C": ["Run_Hall_Of_Fame_Screen", "Draw_Hall_Of_Fame"],
-    "S9FE90.C": ["FUN_9FE90", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
+    "S9FE90.C": ["Run_Settings_Screen", "Draw_Settings_Screen", "Load_Settings_File", "Reset_Settings_And_Hall_Of_Fame", "Set_Settings_Screen_Help"],
     "SD4040.C": ["Find_Cheapest_Grid_Path", "Find_Map_Path", "Find_Local_Map_Path", "Find_Block_Route", "Get_Block_Edge_Squares"],
     "SD5540.C": ["Allocate_Game_Data"],
     "SEB900.C": ["Show_Help", "Help_Redraw_Nothing", "Map_VGA_File_Pages"]

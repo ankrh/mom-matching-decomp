@@ -1508,7 +1508,7 @@
   "Computer_Should_Raze_City": {"WIZARDS.EXE": "0x9F89B"},
   "Ask_Raze_City": {"WIZARDS.EXE": "0x9FACE"},
   "Draw_Combat_Confirm_Box": {"WIZARDS.EXE": "0x9FCBF"},
-  "FUN_9FE90": {"WIZARDS.EXE": "0x9FE90", "MAGIC.EXE": "0x2F880"},
+  "Run_Settings_Screen": {"WIZARDS.EXE": "0x9FE90", "MAGIC.EXE": "0x2F880"},
   "Draw_Settings_Screen": {"WIZARDS.EXE": "0xA0248", "MAGIC.EXE": "0x2FC38"},
   "Load_Settings_File": {"WIZARDS.EXE": "0xA06B7", "MAGIC.EXE": "0x300A7"},
   "Reset_Settings_And_Hall_Of_Fame": {"WIZARDS.EXE": "0xA07DE", "MAGIC.EXE": "0x301CE"},
