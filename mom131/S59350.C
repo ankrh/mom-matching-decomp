@@ -188,7 +188,7 @@ void far FUN_599B1(void)
     Load_Picture_Base_Palette(historian_background);
     Flag_Palette_Range(0, 255);
     Build_Shade_Remap_Table();
-    Set_Redraw_Routine(FUN_59AA4, 1);
+    Set_Redraw_Routine(Draw_Historian_Screen, 1);
     Clear_Help_Regions();
     FUN_7B3B8();
     done = 0;
@@ -202,7 +202,7 @@ void far FUN_599B1(void)
             done = 1;
         }
         if (!done) {
-            FUN_59AA4();
+            Draw_Historian_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -213,13 +213,14 @@ void far FUN_599B1(void)
     Clear_Controls();
 }
 
-/* Draws the wizards' power history graph, date, and color-coded player names. */
-void far FUN_59AA4(void)
+/* The Historian's redraw: the "History Of Wizards Power" graph of the last 24 years, the current
+   month and year, a line per met wizard whose fortress stands, and the names in banner colours. */
+void far Draw_Historian_Screen(void)
 {
-    char palette[6], colors[6];
-    int month, year, i, limit, x, y, start;
+    char font_colors[6], banner_colors[6];
+    int month, year, i, num_turns, x, y, first_turn;
     char space[4], months[12][12];
-    register int first, turn;
+    register int first_year, turn;
 
     strcpy(space, " ");
     strcpy(months[0], "January");
@@ -234,53 +235,87 @@ void far FUN_59AA4(void)
     strcpy(months[9], "October");
     strcpy(months[10], "November");
     strcpy(months[11], "December");
-    colors[0]=0xac; colors[1]=0xd8; colors[2]=0x7c; colors[3]=0xc9; colors[4]=0xd3;
+    banner_colors[0] = 0xac;
+    banner_colors[1] = 0xd8;
+    banner_colors[2] = 0x7c;
+    banner_colors[3] = 0xc9;
+    banner_colors[4] = 0xd3;
     Set_Draw_To_Back_Page();
     Draw_Picture(0, 0, historian_background);
-    for (i=1;i<6;i++) palette[i]=i+0xb1;
-    Set_Font_Colors(4,palette);
-    Set_Font_Style_Shadow_Down(4,15,0,0);
-    Set_Text_Background_Color(0xf6); Set_Text_Shadow_Color(0xfe);
-    Draw_String_Centered(160,10,"History Of Wizards Power");
-    year=game_turn/12; month=game_turn%12;
-    strcpy(text_buf,months[month]);
-    itoa(year+1400,text_part_buf,10);
-    strcat(text_buf,space); strcat(text_buf,text_part_buf);
-    Set_Font_Style_Shadow_Down(2,15,0,0); Set_Text_Shadow_Color(0xfe);
-    Draw_String_Right(309,11,text_buf);
-    VGA_Draw_Line(16,183,303,183,180);
-    Draw_Rectangle_Effect(16,184,303,184,3);
-    first=0; start=0;
-    if(year>23) { first=year-23; start=11-month; }
-    if((first+1)%5==0) { first++; start=23-month; }
-    Set_Font_Style_Shadow_Down(1,0,0,0); Set_Text_Shadow_Color(0xfe);
-    Draw_Number(10,186,first+1400);
-    turn=1;
-    if(game_turn<288) limit=game_turn; else limit=287;
-    for(i=0;i<limit;i++) {
-        if(turn%12==0) {
-            x=(turn/12)*12+16; y=182;
-            VGA_Draw_Line(x,y,x,y+2,180);
-            if((first+turn/12)%5==0)
-                Draw_Number((turn/12)*12+10,186,first+turn/12+1400);
+    for (i = 1; i < 6; i++)
+        font_colors[i] = i + 0xb1;
+    Set_Font_Colors(4, font_colors);
+    Set_Font_Style_Shadow_Down(4, 15, 0, 0);
+    Set_Text_Background_Color(0xf6);
+    Set_Text_Shadow_Color(0xfe);
+    Draw_String_Centered(160, 10, "History Of Wizards Power");
+    year = game_turn / 12;
+    month = game_turn % 12;
+    strcpy(text_buf, months[month]);
+    itoa(year + 1400, text_part_buf, 10);
+    strcat(text_buf, space);
+    strcat(text_buf, text_part_buf);
+    Set_Font_Style_Shadow_Down(2, 15, 0, 0);
+    Set_Text_Shadow_Color(0xfe);
+    Draw_String_Right(309, 11, text_buf);
+    /* the time axis: a tick each year, labelled every fifth year */
+    VGA_Draw_Line(16, 183, 303, 183, 180);
+    Draw_Rectangle_Effect(16, 184, 303, 184, 3);
+    first_year = 0;
+    first_turn = 0;
+    if (year > 23) {
+        first_year = year - 23;
+        first_turn = 11 - month;
+    }
+    if ((first_year + 1) % 5 == 0) {
+        first_year++;
+        first_turn = 23 - month;
+    }
+    Set_Font_Style_Shadow_Down(1, 0, 0, 0);
+    Set_Text_Shadow_Color(0xfe);
+    Draw_Number(10, 186, first_year + 1400);
+    turn = 1;
+    if (game_turn < 288)
+        num_turns = game_turn;
+    else
+        num_turns = 287;
+    for (i = 0; i < num_turns; i++) {
+        if (turn % 12 == 0) {
+            x = (turn / 12) * 12 + 16;
+            y = 182;
+            VGA_Draw_Line(x, y, x, y + 2, 180);
+            if ((first_year + turn / 12) % 5 == 0)
+                Draw_Number((turn / 12) * 12 + 10, 186, first_year + turn / 12 + 1400);
         }
         turn++;
     }
-    for(i=1;i<num_players;i++)
-        if(wizard_fortresses[i].active==1 && wizard_records[human_player].contacted[i]==1)
-            Draw_Historian_Graph_Line(i,limit,start);
-    Draw_Historian_Graph_Line(human_player,limit,start);
-    palette[0]=colors[wizard_records[0].banner]; palette[1]=colors[wizard_records[0].banner];
-    palette[2]=colors[wizard_records[0].banner]; palette[3]=colors[wizard_records[0].banner];
-    palette[4]=colors[wizard_records[0].banner]; palette[5]=colors[wizard_records[0].banner];
-    Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
-    Draw_String(10,23,wizard_records[0].name);
-    for(i=1;i<num_players;i++) if(wizard_records[human_player].contacted[i]==1) {
-        palette[0]=colors[wizard_records[i].banner]; palette[1]=colors[wizard_records[i].banner];
-        palette[2]=colors[wizard_records[i].banner]; palette[3]=colors[wizard_records[i].banner];
-        palette[4]=colors[wizard_records[i].banner]; palette[5]=colors[wizard_records[i].banner];
-        Set_Font_Colors(3,palette); Set_Font_Style_Shadow_Down(3,15,0,0); Set_Text_Shadow_Color(0xfe);
-        Draw_String(10,i*9+23,wizard_records[i].name);
+    for (i = 1; i < num_players; i++)
+        if (wizard_fortresses[i].active == 1 && wizard_records[human_player].contacted[i] == 1)
+            Draw_Historian_Graph_Line(i, num_turns, first_turn);
+    Draw_Historian_Graph_Line(human_player, num_turns, first_turn);
+    font_colors[0] = banner_colors[wizard_records[0].banner];
+    font_colors[1] = banner_colors[wizard_records[0].banner];
+    font_colors[2] = banner_colors[wizard_records[0].banner];
+    font_colors[3] = banner_colors[wizard_records[0].banner];
+    font_colors[4] = banner_colors[wizard_records[0].banner];
+    font_colors[5] = banner_colors[wizard_records[0].banner];
+    Set_Font_Colors(3, font_colors);
+    Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+    Set_Text_Shadow_Color(0xfe);
+    Draw_String(10, 23, wizard_records[0].name);
+    for (i = 1; i < num_players; i++) {
+        if (wizard_records[human_player].contacted[i] == 1) {
+            font_colors[0] = banner_colors[wizard_records[i].banner];
+            font_colors[1] = banner_colors[wizard_records[i].banner];
+            font_colors[2] = banner_colors[wizard_records[i].banner];
+            font_colors[3] = banner_colors[wizard_records[i].banner];
+            font_colors[4] = banner_colors[wizard_records[i].banner];
+            font_colors[5] = banner_colors[wizard_records[i].banner];
+            Set_Font_Colors(3, font_colors);
+            Set_Font_Style_Shadow_Down(3, 15, 0, 0);
+            Set_Text_Shadow_Color(0xfe);
+            Draw_String(10, i * 9 + 23, wizard_records[i].name);
+        }
     }
 }
 
@@ -336,7 +371,7 @@ void far FUN_5A0F5(void)
     Flag_Palette_Range(0, 255);
     Build_Shade_Remap_Table();
     Restore_Back_Page_From_Page_2();
-    Set_Redraw_Routine(FUN_5A213, 1);
+    Set_Redraw_Routine(Draw_Astrologer_Screen, 1);
     Clear_Help_Regions();
     FUN_7B3EB();
     astrologer_screen_x = 20;
@@ -352,7 +387,7 @@ void far FUN_5A0F5(void)
             done = 1;
         }
         if (!done) {
-            FUN_5A213();
+            Draw_Astrologer_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(1);
         }
@@ -363,71 +398,69 @@ void far FUN_5A0F5(void)
     Clear_Controls();
 }
 
-/*
- * Draws the "Current Status Of Wizards" screen: for each wizard the player human_player has met
- * (f_128), bars of Army Strength, Magic Power and Spell Research (f_35E, f_35A, f_35C, capped at
- * 200) in the wizard's color.
- */
-void far FUN_5A213(void)
+/* The Astrologer's redraw: the "Current Status Of Wizards" window, with a bar in the wizard's
+   banner colour for each met wizard's Army Strength, Magic Power and Spell Research (capped at 200). */
+void far Draw_Astrologer_Screen(void)
 {
-    char palette[6];
-    int x;
+    char font_colors[6];
+    int section_top;
     int i;
-    int vals[3];
+    int values[3];
     int row;
-    unsigned char colors[5];
+    unsigned char banner_colors[5];
     char space[4];
-    register int j, y;
+    register int section, y;
 
     strcpy(space, " ");
-    colors[0] = 0xac;
-    colors[1] = 0xd8;
-    colors[2] = 0x7c;
-    colors[3] = 0xc9;
-    colors[4] = 0xd3;
+    banner_colors[0] = 0xac;
+    banner_colors[1] = 0xd8;
+    banner_colors[2] = 0x7c;
+    banner_colors[3] = 0xc9;
+    banner_colors[4] = 0xd3;
     Set_Draw_To_Back_Page();
     Draw_Picture(astrologer_screen_x, astrologer_screen_y, astrologer_background);
     for (i = 1; i < 6; i++)
-        palette[i] = i + 0xb1;
-    Set_Font_Colors(4, palette);
+        font_colors[i] = i + 0xb1;
+    Set_Font_Colors(4, font_colors);
     Set_Font_Style_Shadow_Down(4, 15, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
-    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 10, "Current Status Of Wizards");
+    Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 10, "Current Status Of Wizards");
     Set_Font_Style_Shadow_Down(2, 3, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     strcpy(text_buf, "Army");
     strcat(text_buf, space);
     strcat(text_buf, "Strength");
-    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x17, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 23, text_buf);
     strcpy(text_buf, "Magic");
     strcat(text_buf, space);
     strcat(text_buf, "Power");
-    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x48, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 72, text_buf);
     strcpy(text_buf, "Spell");
     strcat(text_buf, space);
     strcat(text_buf, "Research");
-    Draw_String_Centered(astrologer_screen_x + 0x8a, astrologer_screen_y + 0x79, text_buf);
+    Draw_String_Centered(astrologer_screen_x + 138, astrologer_screen_y + 121, text_buf);
     Set_Font_Style_Shadow_Down(0, 15, 0, 0);
     Set_Text_Background_Color(0xf6);
     Set_Text_Shadow_Color(0xfe);
     row = 0;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[human_player].contacted[i] == 1) {
-            x = 0x23;
-            vals[0] = wizard_records[i].astrologer_army_strength;
-            vals[1] = wizard_records[i].astrologer_magic_power;
-            vals[2] = wizard_records[i].astrologer_spell_research;
-            for (j = 0; j < 3; j++) {
-                if (vals[j] > 200)
-                    vals[j] = 200;
-                y = astrologer_screen_y + x + row * 7;
-                Draw_String(astrologer_screen_x + 0xe, y, wizard_records[i].name);
-                Draw_Rectangle_Effect(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
-                VGA_Fill_Rectangle(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
-                          colors[wizard_records[i].banner]);
-                x += 0x31;
+            /* one row per met wizard in each of the three sections, 49 pixels apart */
+            section_top = 35;
+            values[0] = wizard_records[i].astrologer_army_strength;
+            values[1] = wizard_records[i].astrologer_magic_power;
+            values[2] = wizard_records[i].astrologer_spell_research;
+            for (section = 0; section < 3; section++) {
+                if (values[section] > 200)
+                    values[section] = 200;
+                y = astrologer_screen_y + section_top + row * 7;
+                Draw_String(astrologer_screen_x + 14, y, wizard_records[i].name);
+                Draw_Rectangle_Effect(astrologer_screen_x + 64, y + 2, astrologer_screen_x + values[section] + 65, y + 3, 3);
+                VGA_Fill_Rectangle(astrologer_screen_x + 64, y + 1, astrologer_screen_x + values[section] + 64, y + 2,
+                                   banner_colors[wizard_records[i].banner]);
+                section_top += 49;
             }
             row++;
         }
