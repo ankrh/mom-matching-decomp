@@ -351,7 +351,7 @@
       "Reset_Combat_Tile_EMM_Space", "FUN_D85F0", "FUN_D85F5", "FUN_D887C"],
     "SD89F0.C": ["FUN_D89F0", "FUN_D8FC8", "FUN_D994E", "FUN_D9D83", "FUN_DA0AE", "FUN_DA7F3",
       "Fill_Combat_Terrain_Gaps", "Trim_Combat_Rough_Ground", "FUN_DAC50", "Set_Combat_Move_Costs", "FUN_DB7D5", "Combat_Square_To_Screen", "Apply_Earth_To_Mud",
-      "Screen_To_Combat_Square_X", "Screen_To_Combat_Square_Y", "Screen_To_Combat_X_And_Offset", "Screen_To_Combat_Y_And_Offset", "FUN_DBAA0", "FUN_DBB1E"],
+      "Screen_To_Combat_Square_X", "Screen_To_Combat_Square_Y", "Screen_To_Combat_X_And_Offset", "Screen_To_Combat_Y_And_Offset", "Load_World_Data_Space", "Save_World_Data_Space"],
     "SDBC80.C": ["Find_Combat_Path", "Mark_Combat_Reach"],
     "SDC440.C": ["FUN_DC440", "FUN_DCD26", "FUN_DCE25", "AI_List_Known_Spells", "FUN_DDDD5", "FUN_DE6E2",
       "FUN_DECC8", "FUN_DEE53", "FUN_DF35C", "FUN_DF758", "AI_Life_Spells_Opposed", "AI_Chaos_Spells_Opposed", "AI_Death_Spells_Opposed",

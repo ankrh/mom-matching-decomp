@@ -32,10 +32,8 @@
  * Screen_To_Combat_Square_Y: gives the y of the combat square at a screen position.
  * Screen_To_Combat_X_And_Offset: gives the x of the combat square at a screen position and the offset into it.
  * Screen_To_Combat_Y_And_Offset: gives the y of the combat square at a screen position and the offset into it.
- * FUN_DBAA0: opens a file and writes world_data_space_size paragraphs from segment world_data_space to it, in two parts
- *            (at most 0x7FF paragraphs, then the rest), then closes it.
- * FUN_DBB1E: opens the same file for reading and reads world_data_space_size paragraphs back into segment world_data_space,
- *            in the same two parts, then closes it.
+ * Load_World_Data_Space: loads the world data space back from COMBAT.TMP.
+ * Save_World_Data_Space: saves the world data space to COMBAT.TMP.
  */
 #include "MOM.H"
 int defender_floating_island; /* 1 if the defender has a Floating Island in the combat */
@@ -1366,40 +1364,46 @@ void far Screen_To_Combat_Y_And_Offset(int screen_x, int screen_y, int *y, int *
     *sub_y = sixteenths % 16;
 }
 
-void far FUN_DBAA0(void)
+/* Loads the world data space (cities, map squares) back from COMBAT.TMP, where Save_World_Data_Space
+   saved it before a screen that loaded its pictures there. */
+void far Load_World_Data_Space(void)
 {
-    int rest;
-    register int n;
-    register int fp;
+    int rest_paragraphs;
+    register int first_paragraphs;
+    register int handle;
 
-    n = world_data_space_size;
-    if (n > 0x800) {
-        n = 0x7FF;
-        rest = world_data_space_size - 0x7FF;
+    /* In two parts, as a byte count must fit a signed int: at most 0x7FF paragraphs, then the rest */
+    first_paragraphs = world_data_space_size;
+    if (first_paragraphs > 0x800) {
+        first_paragraphs = 0x7FF;
+        rest_paragraphs = world_data_space_size - 0x7FF;
     } else
-        rest = 0;
-    fp = DOS_Open_File("COMBAT.TMP", "rb");
-    DOS_Read_File(0, world_data_space, n << 4, 1, fp);
-    DOS_Read_File(n << 4, world_data_space, rest << 4, 1, fp);
-    DOS_Close_File(fp);
+        rest_paragraphs = 0;
+    handle = DOS_Open_File("COMBAT.TMP", "rb");
+    DOS_Read_File(0, world_data_space, first_paragraphs << 4, 1, handle);
+    DOS_Read_File(first_paragraphs << 4, world_data_space, rest_paragraphs << 4, 1, handle);
+    DOS_Close_File(handle);
 }
 
-void far FUN_DBB1E(void)
+/* Saves the world data space (cities, map squares) to COMBAT.TMP, so that diplomacy, combat
+   or the victory scene can load pictures there; Load_World_Data_Space loads it back. */
+void far Save_World_Data_Space(void)
 {
-    int rest;
-    register int n;
-    register int fp;
+    int rest_paragraphs;
+    register int first_paragraphs;
+    register int handle;
 
-    n = world_data_space_size;
-    if (n > 0x800) {
-        n = 0x7FF;
-        rest = world_data_space_size - 0x7FF;
+    /* In two parts, as a byte count must fit a signed int: at most 0x7FF paragraphs, then the rest */
+    first_paragraphs = world_data_space_size;
+    if (first_paragraphs > 0x800) {
+        first_paragraphs = 0x7FF;
+        rest_paragraphs = world_data_space_size - 0x7FF;
     } else
-        rest = 0;
-    fp = DOS_Open_File("COMBAT.TMP", "wb");
-    DOS_Write_File(0, world_data_space, n << 4, 1, fp);
-    DOS_Write_File(n << 4, world_data_space, rest << 4, 1, fp);
-    DOS_Close_File(fp);
+        rest_paragraphs = 0;
+    handle = DOS_Open_File("COMBAT.TMP", "wb");
+    DOS_Write_File(0, world_data_space, first_paragraphs << 4, 1, handle);
+    DOS_Write_File(first_paragraphs << 4, world_data_space, rest_paragraphs << 4, 1, handle);
+    DOS_Close_File(handle);
 }
 
 

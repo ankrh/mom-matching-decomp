@@ -146,7 +146,7 @@ int far FUN_67690(void)
     Disable_Redraw_Routine();
     Clear_Controls();
     cur_screen = 6;
-    FUN_DBAA0();
+    Load_World_Data_Space();
     FUN_3A631();
     FUN_45064();
 }

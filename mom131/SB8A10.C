@@ -131,7 +131,7 @@ void far FUN_B8F98(void)
         FUN_06DC3();
         Wait_Ticks_After_Mark(2);
     }
-    FUN_DBAA0();
+    Load_World_Data_Space();
     FUN_6F208(0);
     FUN_7CDC0();
     FUN_07241();
@@ -253,7 +253,7 @@ void far FUN_B94AC(int p1)
     int end;
 
     spell_of_mastery_winner = p1;
-    FUN_DBB1E();
+    Save_World_Data_Space();
     Disable_Redraw_Routine();
     if (p1 != 0)
         FUN_B8F98();
@@ -310,7 +310,7 @@ void far FUN_B94AC(int p1)
     FUN_225C1();
     Copy_Shown_Page_To_Back_Page();
     FUN_06E70();
-    FUN_DBAA0();
+    Load_World_Data_Space();
     FUN_6EE2F(0);
     FUN_7CDC0();
     FUN_07241();

@@ -106,7 +106,7 @@ int far FUN_63790(void)
     cur_screen = 6;
     FUN_06E38();
     screen_transition = 2;
-    FUN_DBAA0();
+    Load_World_Data_Space();
     FUN_9545B(1);
     FUN_3A631();
     FUN_45064();
@@ -620,7 +620,7 @@ void far FUN_64C83(void)
     register int i;
     Fade_Music_And_Stop_Sound();
     FUN_3A674();
-    FUN_DBB1E();
+    Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     wizard_music_1 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 41, world_data_space);
     wizard_music_2 = FUN_08283("MUSIC", wizard_records[diplomacy_wizard].portrait * 2 + 42, world_data_space);

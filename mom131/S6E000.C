@@ -475,7 +475,7 @@ void far FUN_6EE2F(int player)
     register int n;
     register int pic;
 
-    FUN_DBB1E();
+    Save_World_Data_Space();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     Fade_Music_And_Stop_Sound();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
@@ -560,7 +560,7 @@ void far FUN_6EE2F(int player)
     FUN_225C1();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
-    FUN_DBAA0();
+    Load_World_Data_Space();
 }
 
 void far FUN_6F0F9(void)

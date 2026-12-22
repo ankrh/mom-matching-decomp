@@ -126,7 +126,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     wizard_can_cast = 1;
     num_combat_effects = Count_Combat_Effects();
     Calc_Combat_Bonuses(combat_terrain);
-    FUN_DBB1E();
+    Save_World_Data_Space();
     silent_sound = FUN_08266("SOUNDFX", 0x6A, world_data_space);
     if (combat_opponent != 5) {
         combat_music = FUN_08283("MUSIC", wizard_records[combat_opponent].portrait * 2 + FUN_0FFA8(2) + 70, world_data_space);
@@ -537,7 +537,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Restore_Back_Page_From_Page_3();
     Save_Back_Page_To_Page_2();
     Fade_Music_And_Stop_Sound();
-    FUN_DBAA0();
+    Load_World_Data_Space();
     FUN_3A631();
     Mark_Time();
     Wait_Ticks_After_Mark(1);
