@@ -405,7 +405,7 @@ int far FUN_M05FEA(void)
     quit = FUN_1DF57("Q", -1);
     esc = FUN_1DF57("\x1b", -1);
     Set_Mouse_Regions(1, main_menu_mouse_region);
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
     FUN_1BBD1(new_game_control);
     FUN_13D92(main_menu_animation);
     menu_selection = -1;

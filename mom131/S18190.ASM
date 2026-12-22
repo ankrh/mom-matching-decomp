@@ -49,7 +49,7 @@ _cur_mouse_regions dw      0               ; near pointer to the cursor regions 
 _cursor_background dw      600 dup (0)     ; background under the cursor on the shown page: offset of its
                                 ; top-left byte, words per row, rows; then for each plane 0-3, for
                                 ; each word column, its rows' words
-_back_page_cursor_background dw      600 dup (0)     ; the same for the back page (FUN_189D9)
+_back_page_cursor_background dw      600 dup (0)     ; the same for the back page (Save_Back_Page_Under_Cursor)
 _record_offset dw      0               ; recorder: byte offset of the next entry to record (2 x entries)
 _playback_offset dw      0               ; recorder: byte offset of the next entry to play back
 _recorder_running dw      0               ; nonzero: recording or playing back
@@ -64,8 +64,8 @@ S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Mouse_Present
         PUBLIC  _Key_Waiting, _FUN_1858B, _FUN_187EA, _FUN_187F5, _FUN_18800
         PUBLIC  _FUN_1882B, _FUN_18841, _FUN_1884C, _FUN_18857, _FUN_18862
-        PUBLIC  _FUN_18873, _FUN_18884, _FUN_188A2, _FUN_188CC, _FUN_18906
-        PUBLIC  _FUN_189D9, _FUN_18AB7, _FUN_18B6E, _FUN_18B89, _FUN_18C19
+        PUBLIC  _FUN_18873, _FUN_18884, _FUN_188A2, _FUN_188CC, _Save_Under_Cursor
+        PUBLIC  _Save_Back_Page_Under_Cursor, _Save_Under_Cursor_Always, _Copy_Back_Page_Under_Cursor, _Restore_Under_Cursor, _Restore_Back_Page_Under_Cursor
         PUBLIC  _FUN_18CAD, _FUN_18D32, _FUN_18D58, _FUN_18D7E, _FUN_18E4F
         PUBLIC  _FUN_18F24, _FUN_18F42, _FUN_18F49, _FUN_18F50, _FUN_18F6E
         PUBLIC  _FUN_18FA5, _FUN_18FF3
@@ -531,8 +531,8 @@ mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 ; Stores the pointer's position (pointer_x, pointer_y). Unless it is already running (mouse_handler_busy), it
 ; records the buttons as a click if any is down (FUN_188CC) and, while cursor_drawing_on allows, moves the
 ; cursor on the shown page: picks the shape for the new point if there are several regions
-; (Set_Cursor_For_Point), puts back the background under the old cursor (FUN_18B89), saves the background
-; under the new one (FUN_18906) and draws it (FUN_18D32). Around the drawing it saves the VGA
+; (Set_Cursor_For_Point), puts back the background under the old cursor (Restore_Under_Cursor), saves the background
+; under the new one (Save_Under_Cursor) and draws it (FUN_18D32). Around the drawing it saves the VGA
 ; registers that these change, sets the bit mask so that CPU writes go through whole, and
 ; restores them; it leaves the sequencer's index at SC_MAP_MASK.
 ;
@@ -621,8 +621,8 @@ L18494:
         jb      L184D5
         call    _Set_Cursor_For_Point
 L184D5:
-        call    far ptr _FUN_18B89
-        call    far ptr _FUN_18906
+        call    far ptr _Restore_Under_Cursor
+        call    far ptr _Save_Under_Cursor
         call    far ptr _FUN_18D32
         add     sp, 4
 
@@ -1424,14 +1424,14 @@ L188E5:
         ret
 _FUN_188CC ENDP
 
-; Stack slots of FUN_18906, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Save_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
 savs_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
 savs_y          EQU     <word ptr [bp+8]>       ; y of its top row
 savs_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 savs_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 savs_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_18906(int x, int y)
+; void far Save_Under_Cursor(int x, int y)
 ;
 ; Saves the background of the shown page under a cursor at (x, y) into cursor_background: CURSOR_SAVE_WORDS
 ; words of each plane in each of CURSOR_SIZE rows, fewer at the right and bottom edges, after a
@@ -1443,7 +1443,7 @@ savs_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
 ; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
-_FUN_18906 PROC FAR
+_Save_Under_Cursor PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -1566,25 +1566,25 @@ L189A7:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18906 ENDP
+_Save_Under_Cursor ENDP
 
-; Stack slots of FUN_189D9, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Save_Back_Page_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
 savb_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
 savb_y          EQU     <word ptr [bp+8]>       ; y of its top row
 savb_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 savb_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 savb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_189D9(int x, int y)
+; void far Save_Back_Page_Under_Cursor(int x, int y)
 ;
-; As FUN_18906, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it
+; As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it
 ; saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.
 ;
 ; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
 ; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
-_FUN_189D9 PROC FAR
+_Save_Back_Page_Under_Cursor PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -1710,25 +1710,25 @@ L18A85:
         mov     sp, bp
         pop     bp
         ret
-_FUN_189D9 ENDP
+_Save_Back_Page_Under_Cursor ENDP
 
-; Stack slots of FUN_18AB7, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Save_Under_Cursor_Always, after its push bp; mov bp, sp; sub sp, 6
 sava_x          EQU     <word ptr [bp+6]>       ; x of the cursor's left edge
 sava_y          EQU     <word ptr [bp+8]>       ; y of its top row
 sava_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 sava_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 sava_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_18AB7(int x, int y)
+; void far Save_Under_Cursor_Always(int x, int y)
 ;
-; As FUN_18906, saving the shown page under a cursor at (x, y) into cursor_background, but always, whatever
+; As Save_Under_Cursor, saving the shown page under a cursor at (x, y) into cursor_background, but always, whatever
 ; the cursor shape: the first save, before the handler draws anything.
 ;
 ; x, at [bp+6], and y, at [bp+8]: the cursor's top-left pixel; y must be below 200.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the graphics controller's
 ; index at GC_READ_MAP and the read map at plane 3; saves SI, DI, ES and DS.
-_FUN_18AB7 PROC FAR
+_Save_Under_Cursor_Always PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -1835,14 +1835,13 @@ L18B3C:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18AB7 ENDP
+_Save_Under_Cursor_Always ENDP
 
-; void far FUN_18B6E(void)
+; void far Copy_Back_Page_Under_Cursor(void)
 ;
-; Game logic: copies the back page's saved background (back_page_cursor_background) over the shown page's (cursor_background),
-; after a page flip has made the back page the shown one. Changes AX, CX and the flags; saves SI,
-; DI, ES and DS.
-_FUN_18B6E PROC FAR
+; Copies the back page's saved background (back_page_cursor_background, from Save_Back_Page_Under_Cursor) over the shown
+; page's (cursor_background), after a page flip has made the back page the shown one.
+_Copy_Back_Page_Under_Cursor PROC FAR
         push    si
         push    di
         push    es
@@ -1852,29 +1851,30 @@ _FUN_18B6E PROC FAR
         mov     es, ax
         mov     di, offset DGROUP:_cursor_background
         mov     si, offset DGROUP:_back_page_cursor_background
-        mov     cx, 258h
+        mov     cx, 258h                                ; 600 words: the whole save, header and all
         rep movsw
         pop     ds
         pop     es
         pop     di
         pop     si
         ret
-_FUN_18B6E ENDP
+_Copy_Back_Page_Under_Cursor ENDP
 
-; Stack slots of FUN_18B89, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Restore_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
 rsts_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 rsts_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 rsts_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_18B89(void)
+; void far Restore_Under_Cursor(void)
 ;
+; Takes no arguments, returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS.
 ; Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it,
 ; if there was a cursor shape before the last Set_Cursor_For_Point (prev_cursor_shape). The graphics controller's bit
 ; mask must let CPU writes through (GC_BM_CPU).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
-_FUN_18B89 PROC FAR
+_Restore_Under_Cursor PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -1962,21 +1962,21 @@ L18BE8:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18B89 ENDP
+_Restore_Under_Cursor ENDP
 
-; Stack slots of FUN_18C19, after its push bp; mov bp, sp; sub sp, 6
+; Stack slots of Restore_Back_Page_Under_Cursor, after its push bp; mov bp, sp; sub sp, 6
 rstb_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
 rstb_rows       EQU     <word ptr [bp-4]>       ; local: rows saved
 rstb_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
-; void far FUN_18C19(void)
+; void far Restore_Back_Page_Under_Cursor(void)
 ;
-; As FUN_18B89, but puts the background saved in cursor_background back on the back page (1 - shown_page): the
+; As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page): the
 ; page that was shown when it was saved, after a page flip.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
 ; sequencer's index at SC_MAP_MASK and the map mask at plane 3; saves SI, DI, ES and DS.
-_FUN_18C19 PROC FAR
+_Restore_Back_Page_Under_Cursor PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 6
@@ -2065,7 +2065,7 @@ L18C7C:
         mov     sp, bp
         pop     bp
         ret
-_FUN_18C19 ENDP
+_Restore_Back_Page_Under_Cursor ENDP
 
 ; Stack slots of FUN_18CAD, after its push bp; mov bp, sp; sub sp, 6
 rst2_origin     EQU     <word ptr [bp-2]>       ; local: offset of the top-left byte in each plane
@@ -2074,7 +2074,7 @@ rst2_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 
 ; void far FUN_18CAD(void)
 ;
-; As FUN_18B89, but puts the background saved in cursor_background back on page 2 (segment A800h), the
+; As Restore_Under_Cursor, but puts the background saved in cursor_background back on page 2 (segment A800h), the
 ; off-screen store, where a copy of the shown page has taken the cursor with it.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
@@ -2717,9 +2717,10 @@ _FUN_18FA5 ENDP
 
 ; void far FUN_18FF3(void)
 ;
+;
 ; Game logic: plays back the entry at playback_offset and advances it: records its click (FUN_188A2, the
 ; click dropped again with no buttons, FUN_18862), moves the pointer there (FUN_18800) and
-; redraws the cursor on the shown page (Set_Cursor_For_Point, FUN_18B89, FUN_18906, FUN_18D32). At the end
+; redraws the cursor on the shown page (Set_Cursor_For_Point, Restore_Under_Cursor, Save_Under_Cursor, FUN_18D32). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
 ; (FUN_18F50). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
 _FUN_18FF3 PROC FAR
@@ -2768,8 +2769,8 @@ L19042:
         jb      L19052
         call    _Set_Cursor_For_Point
 L19052:
-        call    _FUN_18B89
-        call    _FUN_18906
+        call    _Restore_Under_Cursor
+        call    _Save_Under_Cursor
         call    _FUN_18D32
         add     sp, 6
         inc     si

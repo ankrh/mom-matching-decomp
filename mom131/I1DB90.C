@@ -43,7 +43,7 @@
    skipping cur, and returns its index (cur if none, 0 if no entry is enabled).
    FUN_1BBD1: unless mouse_input is set, takes the centre of entry n of control_table and, if it is on the
    320x200 screen, stores it in keyboard_pointer_x/keyboard_pointer_y, offsets it by Get_Cursor_Hotspot's result (cursor_hotspot) and
-   passes it to Set_Cursor_For_Point, FUN_18800, FUN_18B89, FUN_18906 and FUN_18D32.
+   passes it to Set_Cursor_For_Point, FUN_18800, Restore_Under_Cursor, Save_Under_Cursor and FUN_18D32.
    * FUN_1BCE9: reads the point (FUN_187EA, FUN_187F5), passes it to Set_Cursor_For_Point, stores Get_Cursor_Hotspot's
    offset in cursor_hotspot and returns the first entry of control_table (from 1) whose rectangle holds the
    offset point, or 0.
@@ -211,9 +211,9 @@ int far FUN_1906C(void)
         }
         if (key == (char)0x92) {
             Hold_Cursor_Drawing();
-            FUN_18B89();
+            Restore_Under_Cursor();
             FUN_10E7B();
-            FUN_18906(FUN_187EA(), FUN_187F5());
+            Save_Under_Cursor(FUN_187EA(), FUN_187F5());
             FUN_18D32(FUN_187EA(), FUN_187F5());
             FUN_18800(FUN_187EA(), FUN_187F5());
             Resume_Cursor_Drawing();
@@ -553,9 +553,9 @@ int far FUN_1906C(void)
                     if (control_table[highlighted_control].type != 3 && control_table[highlighted_control].type != 10
                         && control_table[highlighted_control].type != 11) {
                         Hold_Cursor_Drawing();
-                        FUN_18B89();
+                        Restore_Under_Cursor();
                         FUN_21202(highlighted_control, 0);
-                        FUN_18906(mx, my);
+                        Save_Under_Cursor(mx, my);
                         FUN_18D32(mx, my);
                         FUN_18800(mx, my);
                         Resume_Cursor_Drawing();
@@ -815,8 +815,8 @@ int far FUN_1A2E4(void)
 
     x = keyboard_pointer_x;
     y = keyboard_pointer_y;
-    FUN_18B89();
-    FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+    Restore_Under_Cursor();
+    Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
     FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
     Get_Cursor_Shape(x, y);
     cursor_hotspot = Get_Cursor_Hotspot();
@@ -828,9 +828,9 @@ int far FUN_1A2E4(void)
         key = FUN_1A959(&field);
         if (key == (char)0x91) FUN_10E66();
         if (key == (char)0x92) {
-            FUN_18B89();
+            Restore_Under_Cursor();
             FUN_10E7B();
-            FUN_18906(FUN_187EA(), FUN_187F5());
+            Save_Under_Cursor(FUN_187EA(), FUN_187F5());
             FUN_18D32(FUN_187EA(), FUN_187F5());
             FUN_18800(FUN_187EA(), FUN_187F5());
         }
@@ -1019,8 +1019,8 @@ int far FUN_1A959(int *field)
                 keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
                 keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
                 FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
-                FUN_18B89();
-                FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+                Restore_Under_Cursor();
+                Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
             }
             Resume_Cursor_Drawing();
@@ -1305,8 +1305,8 @@ void far FUN_1BBD1(int n)
             keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
             keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
             FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
-            FUN_18B89();
-            FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+            Restore_Under_Cursor();
+            Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
         }
     }
@@ -1414,9 +1414,9 @@ int far FUN_1BF7E(void)
                     break;
                 case (char)0x92:
                     Hold_Cursor_Drawing();
-                    FUN_18B89();
+                    Restore_Under_Cursor();
                     FUN_10E7B();
-                    FUN_18906(FUN_187EA(), FUN_187F5());
+                    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
                     FUN_18D32(FUN_187EA(), FUN_187F5());
                     FUN_18800(FUN_187EA(), FUN_187F5());
                     Resume_Cursor_Drawing();
@@ -1435,9 +1435,9 @@ int far FUN_1BF7E(void)
                     break;
                 case (char)0x92:
                     Hold_Cursor_Drawing();
-                    FUN_18B89();
+                    Restore_Under_Cursor();
                     FUN_10E7B();
-                    FUN_18906(FUN_187EA(), FUN_187F5());
+                    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
                     FUN_18D32(FUN_187EA(), FUN_187F5());
                     FUN_18800(FUN_187EA(), FUN_187F5());
                     Resume_Cursor_Drawing();
@@ -1548,8 +1548,8 @@ int far FUN_1C109(char key)
                 cursor_hotspot = Get_Cursor_Hotspot();
                 keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
                 keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
-                FUN_18B89();
-                FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+                Restore_Under_Cursor();
+                Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
                 FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
             } else {
@@ -1707,7 +1707,7 @@ void far FUN_1C3FF(int n)
     if (done != 0 && mouse_input != 0) {
         while (Mouse_Buttons() != 0) ;
     }
-    FUN_18B89();
+    Restore_Under_Cursor();
     Resume_Cursor_Drawing();
     highlighted_control = -1;
     text_entry_cursor = 0;
@@ -2913,8 +2913,8 @@ int far FUN_1F72E(int dir)
             cursor_hotspot = Get_Cursor_Hotspot();
             keyboard_pointer_x = keyboard_pointer_x - cursor_hotspot;
             keyboard_pointer_y = keyboard_pointer_y - cursor_hotspot;
-            FUN_18B89();
-            FUN_18906(keyboard_pointer_x, keyboard_pointer_y);
+            Restore_Under_Cursor();
+            Save_Under_Cursor(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18D32(keyboard_pointer_x, keyboard_pointer_y);
             FUN_18800(keyboard_pointer_x, keyboard_pointer_y);
             *(int *)control_table[i].f_1A = control_table[i].f_18;
@@ -2961,7 +2961,7 @@ void far FUN_1FB6F(int mode)
     default:
         break;
     }
-    FUN_18AB7(158, 100);
+    Save_Under_Cursor_Always(158, 100);
     input_delay = 0;
     highlighted_control = -1;
     cancel_disabled = 0;
@@ -3453,18 +3453,18 @@ void far FUN_222C8(int n, int x, int y)
             Hold_Cursor_Drawing();
             if (n != highlighted_control) {
                 if (highlighted_control == -1) {
-                    FUN_18B89();
+                    Restore_Under_Cursor();
                     highlighted_control = n;
                     FUN_21202(n, 1);
                     if (control_table[n].type == 4) {
                         x = FUN_187EA();
                         y = FUN_187F5();
                     }
-                    FUN_18906(x, y);
+                    Save_Under_Cursor(x, y);
                     FUN_18D32(x, y);
                     FUN_18800(x, y);
                 } else if (highlighted_control != n) {
-                    FUN_18B89();
+                    Restore_Under_Cursor();
                     if (control_table[highlighted_control].type != 3 || control_table[n].type == 3) {
                         if (control_table[highlighted_control].type == 10) {
                             if (control_table[n].type == 10 && control_table[n].enabled != 0) {
@@ -3480,20 +3480,20 @@ void far FUN_222C8(int n, int x, int y)
                         x = FUN_187EA();
                         y = FUN_187F5();
                     }
-                    FUN_18906(x, y);
+                    Save_Under_Cursor(x, y);
                     FUN_18D32(x, y);
                     FUN_18800(x, y);
                 }
             }
             Resume_Cursor_Drawing();
         } else {
-            FUN_18B89();
+            Restore_Under_Cursor();
             Set_Draw_To_Shown_Page();
             highlighted_control = n;
             FUN_21202(n, 1);
             highlighted_control = -1;
             Set_Draw_To_Back_Page();
-            FUN_18906(x, y);
+            Save_Under_Cursor(x, y);
             FUN_18D32(x, y);
             FUN_18800(x, y);
         }
@@ -3590,11 +3590,11 @@ void far FUN_225C1(void)
     y = FUN_187F5();
     FUN_1FCFF();
     Set_Cursor_For_Point(x, y);
-    FUN_189D9(x, y);
+    Save_Back_Page_Under_Cursor(x, y);
     FUN_18D58(x, y);
     FUN_127AF();
-    FUN_18C19();
-    FUN_18B6E();
+    Restore_Back_Page_Under_Cursor();
+    Copy_Back_Page_Under_Cursor();
     Resume_Cursor_Drawing();
 }
 

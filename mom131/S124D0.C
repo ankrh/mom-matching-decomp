@@ -1,12 +1,12 @@
 /*
    FUN_124D9: calls Copy_Stored_Screen_Shifted(a, b), then VGA_Fill_Rectangle to fill the screen right of column a-1 and below row b-1 when they are nonzero.
-   FUN_1252B: calls VGA_Copy_Back_Page_Line for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
-   FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
+   FUN_1252B: calls VGA_Copy_Back_Page_Line for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then Save_Under_Cursor at the point FUN_187EA, FUN_187F5 return.
+   FUN_1257E: draws increasingly inset squares across the screen, then calls Save_Under_Cursor at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
    FUN_12658: shifts the display inward and fills its edges over 40 steps, then swaps the display page and restores the current point.
    FUN_1268D: draws changing spans over 139 steps, then swaps the display page and restores the current point.
-   FUN_12718: calls Scroll_Screen_Left_Step for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
-   FUN_12748: calls Scroll_Screen_Right_Step for columns 0 through 39, swaps the display page, and calls FUN_18906 at the current point.
+   FUN_12718: calls Scroll_Screen_Left_Step for columns 0 through 39, swaps the display page, and calls Save_Under_Cursor at the current point.
+   FUN_12748: calls Scroll_Screen_Right_Step for columns 0 through 39, swaps the display page, and calls Save_Under_Cursor at the current point.
  */
 #include "MOM.H"
 void far FUN_124D9(int p1, int p2)
@@ -35,7 +35,7 @@ void far FUN_1252B(void)
             VGA_Copy_Back_Page_Line(0, y + i, 0x13F, y + i, 0);
         }
     }
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_1257E(void)
@@ -50,7 +50,7 @@ void far FUN_1257E(void)
             }
         }
     }
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_125D6(int p1, int p2, int inset)
@@ -81,7 +81,7 @@ void far FUN_12658(void)
         VGA_Interlaced_Slide_Fill(i);
     }
     FUN_127AF();
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_1268D(void)
@@ -106,7 +106,7 @@ void far FUN_1268D(void)
         VGA_Banded_Slide_Fill(b, j * 160, a);
     }
     FUN_127AF();
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_12718(void)
@@ -117,7 +117,7 @@ void far FUN_12718(void)
         Scroll_Screen_Left_Step(i);
     }
     FUN_127AF();
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }
 
 void far FUN_12748(void)
@@ -128,5 +128,5 @@ void far FUN_12748(void)
         Scroll_Screen_Right_Step(i);
     }
     FUN_127AF();
-    FUN_18906(FUN_187EA(), FUN_187F5());
+    Save_Under_Cursor(FUN_187EA(), FUN_187F5());
 }

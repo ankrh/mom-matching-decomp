@@ -20,9 +20,9 @@
         EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
         EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
         EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
-        EXTRN   _FUN_189D9:FAR                  ; mouse: save the back page under the cursor at (x, y)
-        EXTRN   _FUN_18B6E:FAR                  ; mouse: make the back page's saved background the shown page's
-        EXTRN   _FUN_18C19:FAR                  ; mouse: put the saved background on the back page
+        EXTRN   _Save_Back_Page_Under_Cursor:FAR                  ; mouse: save the back page under the cursor at (x, y)
+        EXTRN   _Copy_Back_Page_Under_Cursor:FAR                  ; mouse: make the back page's saved background the shown page's
+        EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
         EXTRN   _FUN_18D58:FAR                  ; mouse: draw the cursor on the back page at (x, y)
 
 DGROUP  GROUP   _DATA
@@ -1501,16 +1501,16 @@ _FUN_1229E PROC FAR
         call    _FUN_187EA
         push    ax                              ; x
         call    _Set_Cursor_For_Point
-        call    _FUN_189D9
+        call    _Save_Back_Page_Under_Cursor
         call    _FUN_18D58
         add     sp, 4
 
         ; Show the back page; rub the old cursor off the page now at the back
         call    _FUN_127AF
-        call    _FUN_18C19
+        call    _Restore_Back_Page_Under_Cursor
 
         ; The new cursor's saved background now belongs to the shown page
-        call    _FUN_18B6E
+        call    _Copy_Back_Page_Under_Cursor
         call    _Resume_Cursor_Drawing
         pop     ds
         ret

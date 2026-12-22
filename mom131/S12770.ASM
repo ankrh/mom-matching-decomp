@@ -16,9 +16,9 @@
         EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
         EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
         EXTRN   _FUN_18800:FAR                  ; mouse: set the pointer's position (x, y)
-        EXTRN   _FUN_18906:FAR                  ; mouse: save the shown page under the cursor at (x, y)
-        EXTRN   _FUN_18B89:FAR                  ; mouse: put the saved background back on the shown page
-        EXTRN   _FUN_18C19:FAR                  ; mouse: put the saved background on the back page
+        EXTRN   _Save_Under_Cursor:FAR                  ; mouse: save the shown page under the cursor at (x, y)
+        EXTRN   _Restore_Under_Cursor:FAR                  ; mouse: put the saved background back on the shown page
+        EXTRN   _Restore_Back_Page_Under_Cursor:FAR                  ; mouse: put the saved background on the back page
         EXTRN   _FUN_18D32:FAR                  ; mouse: draw the cursor on the shown page at (x, y)
 
 DGROUP  GROUP   _DATA
@@ -171,7 +171,7 @@ cc_dgroup       EQU     <word ptr [bp-0Ah]>     ; DGROUP, for the mouse routines
 ;
 ; Copies the shown page to the back page through the latches, in four slices of 50 rows, while
 ; a mouse cursor is shown. The copy carries the cursor drawn on the shown page along, so after
-; each slice the background saved under it is put back on the back page (FUN_18C19). Between
+; each slice the background saved under it is put back on the back page (Restore_Back_Page_Under_Cursor). Between
 ; slices, if the pointer has left where it was when the copy began, the cursor is redrawn on
 ; the shown page at its new place. That start position is never updated, so once the pointer
 ; has moved the cursor is redrawn after every slice. The mouse handler's own cursor redraw is
@@ -244,7 +244,7 @@ L1284B:
         ; Rub out the cursor the slice brought along to the back page
         mov     ax, cc_dgroup
         mov     ds, ax
-        call    _FUN_18C19
+        call    _Restore_Back_Page_Under_Cursor
 
         ; Pointer still where it was when the copy began: nothing to redraw
         call    _FUN_187F5
@@ -262,8 +262,8 @@ L1284B:
 L12889:
         push    ax                              ; x
         call    _Set_Cursor_For_Point
-        call    _FUN_18B89
-        call    _FUN_18906
+        call    _Restore_Under_Cursor
+        call    _Save_Under_Cursor
         call    _Set_Cursor_For_Point
         call    _FUN_18D32
         call    _FUN_18800
@@ -278,7 +278,7 @@ L128AB:
         ; Rub out the cursor on the back page once more; restore the handler's redraw
         mov     ax, cc_dgroup
         mov     ds, ax
-        call    _FUN_18C19
+        call    _Restore_Back_Page_Under_Cursor
         call    _Resume_Cursor_Drawing
 
         pop     di
