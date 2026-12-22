@@ -4,8 +4,8 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_182B0:FAR                  ; mouse: buttons held, 0 if none
-        EXTRN   _FUN_1856B:FAR                  ; keyboard: nonzero if a key is waiting
+        EXTRN   _Mouse_Buttons:FAR                  ; mouse: buttons held, 0 if none
+        EXTRN   _Key_Waiting:FAR                  ; keyboard: nonzero if a key is waiting
         EXTRN   _FUN_18873:FAR                  ; mouse: pending click flag, cleared; leaves BX 0
 
 DGROUP  GROUP   _DATA
@@ -151,7 +151,7 @@ L072AD:
 
         ; A key waiting ends the pause
 L072B0:
-        call    _FUN_1856B
+        call    _Key_Waiting
         cmp     ax, 0
         je      L072BD
         pop     es
@@ -160,7 +160,7 @@ L072B0:
 
         ; So does a mouse button held, or a click since the last check
 L072BD:
-        call    _FUN_182B0
+        call    _Mouse_Buttons
         cmp     ax, 0
         jne     L072D1
         call    _FUN_18873

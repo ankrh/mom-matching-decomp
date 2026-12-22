@@ -11,7 +11,7 @@ void far FUN_957C0(void)
     int i;
     int flag;
     Set_Random_Seed(turn_random_seed);
-    FUN_181FC(1, &standard_mouse_regions[2]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     FUN_BC4A0();
     FUN_BF643();
     FUN_CAB1F();
@@ -48,16 +48,16 @@ void far FUN_957C0(void)
             }
         }
         FUN_BE267();
-        FUN_181FC(1, &standard_mouse_regions[2]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_EDB58();
         FUN_6551B();
         FUN_687F0();
-        FUN_181FC(1, &standard_mouse_regions[2]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_67A20();
-        FUN_181FC(1, &standard_mouse_regions[2]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_6885B();
         FUN_690DF();
-        FUN_181FC(1, &standard_mouse_regions[2]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[2]);
         FUN_6948F();
         FUN_69CE8();
         FUN_BF5BF();
@@ -92,7 +92,7 @@ void far FUN_957C0(void)
     FUN_BFB20();
     FUN_BC4A0();
     turn_random_seed = Get_Random_Seed();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_95A5C(void)

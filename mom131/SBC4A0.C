@@ -811,9 +811,9 @@ void far FUN_BE267(void)
                     if (wizard_records[0].charismatic > 0) {
                         price /= 2;
                     }
-                    FUN_181FC(1, &standard_mouse_regions[0]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                     FUN_A1D62();
-                    FUN_181FC(1, &standard_mouse_regions[2]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
                     FUN_7DB64(merchant_item);
                 }
@@ -841,9 +841,9 @@ void far FUN_BE267(void)
             if (count > 0 && unit_count + count < 1000 && wizard_records[i].gold >= cost) {
                 ok = 1;
                 if (i == 0) {
-                    FUN_181FC(1, &standard_mouse_regions[0]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                     ok = FUN_A27A1(a, count, type, cost);
-                    FUN_181FC(1, &standard_mouse_regions[2]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 }
                 if (ok == 1) {
                     wizard_records[i].gold -= cost;
@@ -880,9 +880,9 @@ void far FUN_BE267(void)
             a = FUN_98369(i, 0, 0);
             if (b > -1 && a > -1) {
                 if (i == 0) {
-                    FUN_181FC(1, &standard_mouse_regions[0]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                     FUN_A2144(b, a, 0);
-                    FUN_181FC(1, &standard_mouse_regions[2]);
+                    Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
                     FUN_A2A35(i, b, a);
                 }
@@ -904,9 +904,9 @@ void far FUN_BE657(void)
         }
         if (wizard_records[i].researching_spell < 0 || (wizard_records[i].researching_spell == 0 && game_turn < 2)) {
             if (i == 0) {
-                FUN_181FC(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 FUN_95103();
-                FUN_181FC(1, &standard_mouse_regions[2]);
+                Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 if (cast == 1) {
                     FUN_24A57();
                     FUN_45064();

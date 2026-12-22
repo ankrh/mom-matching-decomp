@@ -172,7 +172,7 @@ int far FUN_623EE(int p1)
     int anim;
     int result;
 
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     kind = lair_sites[idx].type;
     treasure_text = FUN_07AD2(500);
     buf = FUN_07B09(100);

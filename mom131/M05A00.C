@@ -404,7 +404,7 @@ int far FUN_M05FEA(void)
     hof = FUN_1DF57("H", -1);
     quit = FUN_1DF57("Q", -1);
     esc = FUN_1DF57("\x1b", -1);
-    FUN_181FC(1, main_menu_mouse_region);
+    Set_Mouse_Regions(1, main_menu_mouse_region);
     FUN_18906(FUN_187EA(), FUN_187F5());
     FUN_1BBD1(new_game_control);
     FUN_13D92(main_menu_animation);

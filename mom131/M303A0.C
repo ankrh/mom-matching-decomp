@@ -237,7 +237,7 @@ void far FUN_M30516(void)
     }
     x = 0x2B;
     y = 0xAB;
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\x1b");
     quit_control = FUN_1DCC9(x, y, x + 0x27, y + 13, "\x1b", -1);
@@ -398,7 +398,7 @@ int far FUN_M30B4E(void)
         setup_land_size = 0;
     if (setup_magic < 0 || setup_magic > 2)
         setup_magic = 0;
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -578,7 +578,7 @@ int far FUN_M31510(void)
         new_game_panel = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -729,7 +729,7 @@ int far FUN_M31D36(void)
     for (i = 0; i < 15; i++)
         (&new_game_pictures)[i] = FUN_08283("NEWGAME.LBX", i + 9, screen_space);
     new_game_panel = FUN_08283("NEWGAME.LBX", 0x27, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -778,7 +778,7 @@ int far FUN_M31F20(void)
 
     screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     new_game_panel = FUN_08283("NEWGAME.LBX", 0x28, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_224B9(FUN_M3202F, 1);
     FUN_M3202F();
@@ -835,7 +835,7 @@ int far FUN_M32148(void)
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
     building_worlds_picture = FUN_08283("NEWGAME.LBX", 0x35, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -953,7 +953,7 @@ int far FUN_M32550(void)
     warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     done = 0;
     faded = 0;
@@ -1227,7 +1227,7 @@ int far FUN_M32FED(void)
     warning_box_picture = FUN_08283("NEWGAME.LBX", 0x2C, screen_space);
     warning_bottom_picture = FUN_08283("NEWGAME.LBX", 0x2D, screen_space);
     selection_mark = FUN_08283("NEWGAME.LBX", 0x34, screen_space);
-    FUN_181FC(1, new_game_mouse_region);
+    Set_Mouse_Regions(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_1A104();
     abilities = &wizard_records[0].alchemy;

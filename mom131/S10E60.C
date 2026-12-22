@@ -48,7 +48,7 @@ int far FUN_10E7B(void)
     if (debug_disabled == 1) return 0;
     /* Read the page on screen (draw_page_seg) and keep the mouse handler from redrawing the cursor. */
     Set_Draw_To_Shown_Page();
-    FUN_1852C();
+    Hold_Cursor_Drawing();
     /* Find the first SCRDMPnn.FLI that does not exist yet (FUN_074B0: DOS find first). */
     number = 0;
     strcpy(name, "SCRDMP00.FLI");
@@ -111,7 +111,7 @@ int far FUN_10E7B(void)
     fwrite(&length, 4, 1, file);
     fclose(file);
     /* Let the mouse handler redraw again, and draw to the back page again. */
-    FUN_18544();
+    Resume_Cursor_Drawing();
     Set_Draw_To_Back_Page();
 }
 

@@ -72,7 +72,7 @@ void far FUN_3D460(void)
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     FUN_06DC3();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_22515();
     FUN_224B9(FUN_3D97D, 1);
     city_view_x = 0x3C;

@@ -1,6 +1,6 @@
 /*
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until cur_screen is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
+   FUN_06CCF: loops until cur_screen is 4, each pass resetting input (FUN_1E9D3, Set_Mouse_Regions(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by screen_transition, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling Apply_Faded_Palette with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling Apply_Faded_Palette with 75, 50, 25 and 0.
@@ -235,7 +235,7 @@ void far FUN_06CCF(void)
     done = 0;
     while (done == 0) {
         FUN_1E9D3();
-        FUN_181FC(1, &standard_mouse_regions[0]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         switch (cur_screen) {
         case 0:
             FUN_3A900();

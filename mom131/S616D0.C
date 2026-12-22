@@ -112,7 +112,7 @@ void far FUN_619C5(void)
     item_popup_picture = FUN_07D1E(screen_space, 0x4B0);
     hero_items_picture_buf = FUN_07E1C(screen_space, 0x3C);
     FUN_224B9(FUN_61A99, 1);
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     done = 0;
     while (!done) {
         Mark_Time();
@@ -127,7 +127,7 @@ void far FUN_619C5(void)
             Wait_Ticks_After_Mark(1);
         }
     }
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
 }
 
 void far FUN_61A99(void)

@@ -102,7 +102,7 @@ void far FUN_A1D62(void)
 void far FUN_A1EB4(int n)
 {
     register int i = n;
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_07DE7(screen_space);
     Near_Allocate_Reset();
     FUN_6A2A4();

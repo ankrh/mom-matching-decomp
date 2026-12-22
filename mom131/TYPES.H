@@ -58,7 +58,7 @@ struct Preset_Wizard {
     int spell_books[5];  /* by realm: Life, Sorcery, Nature, Death, Chaos */
     int retort;          /* RETORT_ number; -1 none */
 };
-/* A mouse region: the cursor shown while the pointer is in a screen rectangle (FUN_181FC). */
+/* A mouse region: the cursor shown while the pointer is in a screen rectangle (Set_Mouse_Regions). */
 struct Mouse_Region {
     int cursor;          /* shape number, from 1; 0 for none */
     int hotspot;         /* pixels from the shape's top-left to the point it marks, in x and in y */

@@ -17,7 +17,7 @@ void far FUN_EB900(int entry)
     register int e;
 
     FUN_127E3();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     seg = FUN_EBE80();
     ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);

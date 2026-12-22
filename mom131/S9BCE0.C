@@ -444,7 +444,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
         }
     }
     if (combat_attacker != 0) {
-        FUN_181FC(1, &standard_mouse_regions[2]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[2]);
     }
 }
 int far FUN_9D535(int player)

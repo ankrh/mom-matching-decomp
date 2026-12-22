@@ -51,14 +51,14 @@ void far FUN_07552(void)
 /*
  * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
  * room after its NUL for Exit_With_Message): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
- * driver down (FUN_1839A), releases the EMS handles (FUN_0A92A), puts the screen back in text
+ * driver down (Shutdown_Mouse), releases the EMS handles (FUN_0A92A), puts the screen back in text
  * mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message). Does not
  * return.
  */
 void far FUN_07689(char * p1)
 {
     FUN_24AEF();
-    FUN_1839A();
+    Shutdown_Mouse();
     FUN_24B6C();
     FUN_0A92A();
     Shutdown_Hook();
@@ -76,7 +76,7 @@ void far FUN_076B5(int value)
 
     itoa(value, num, 10);
     FUN_24AEF();
-    FUN_1839A();
+    Shutdown_Mouse();
     FUN_24B6C();
     FUN_0A92A();
     Shutdown_Hook();
@@ -106,7 +106,7 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
         FUN_127E3();
         FUN_225C1();
     }
-    FUN_1839A();
+    Shutdown_Mouse();
     FUN_24B6C();
     /* Close every file: the C library's streams, then any DOS handle above the five standard
        ones (0-4: input, output, error, auxiliary, printer) left open, since the program run
@@ -158,7 +158,7 @@ void far FUN_077AD(char *name)
     register int line, i;
 
     FUN_24AEF();
-    FUN_1839A();
+    Shutdown_Mouse();
     FUN_24B6C();
     FUN_0A92A();
     Shutdown_Hook();

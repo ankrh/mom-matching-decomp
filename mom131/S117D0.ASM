@@ -15,9 +15,9 @@
         EXTRN   _Mark_Time:FAR                  ; timer: take the mark from the BIOS tick count
         EXTRN   _Wait_Ticks_After_Mark:FAR                  ; timer: wait until N ticks after the mark
         EXTRN   _FUN_127AF:FAR                  ; flip the screen pages, draw to the new back page
-        EXTRN   _FUN_18240:FAR                  ; mouse: pick the cursor shape for (x, y)
-        EXTRN   _FUN_1852C:FAR                  ; mouse: hold off the handler's cursor redraw
-        EXTRN   _FUN_18544:FAR                  ; mouse: restore the handler's cursor redraw
+        EXTRN   _Set_Cursor_For_Point:FAR                  ; mouse: pick the cursor shape for (x, y)
+        EXTRN   _Hold_Cursor_Drawing:FAR                  ; mouse: hold off the handler's cursor redraw
+        EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
         EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
         EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
         EXTRN   _FUN_189D9:FAR                  ; mouse: save the back page under the cursor at (x, y)
@@ -1464,7 +1464,7 @@ _VGA_Copy_Back_Page_Line ENDP
 ; void far FUN_12291(void)
 ;
 ; Begins a transition: saves DS (DGROUP) in transition_dgroup for FUN_1229E, which may be called with DS
-; elsewhere, and holds off the mouse handler's cursor redraw (FUN_1852C), which would change the
+; elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the
 ; VGA's registers in mid-copy.
 ;
 ; Takes no arguments, returns nothing. Must be called with DS = DGROUP. Changes AX; saves DS.
@@ -1472,7 +1472,7 @@ _FUN_12291 PROC FAR
         push    ds
         mov     ax, ds
         mov     word ptr _transition_dgroup, ax
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
         pop     ds
         ret
 _FUN_12291 ENDP
@@ -1500,7 +1500,7 @@ _FUN_1229E PROC FAR
         push    ax                              ; y
         call    _FUN_187EA
         push    ax                              ; x
-        call    _FUN_18240
+        call    _Set_Cursor_For_Point
         call    _FUN_189D9
         call    _FUN_18D58
         add     sp, 4
@@ -1511,7 +1511,7 @@ _FUN_1229E PROC FAR
 
         ; The new cursor's saved background now belongs to the shown page
         call    _FUN_18B6E
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     ds
         ret
 _FUN_1229E ENDP

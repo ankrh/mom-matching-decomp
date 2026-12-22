@@ -112,7 +112,7 @@ void far FUN_B8F98(void)
     if (background_music == 1)
         FUN_2467B(spell_music);
     FUN_06E38();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
@@ -167,7 +167,7 @@ void far FUN_B9123(int p1)
     spell_music = FUN_08266("music", 0xC, music_buf);
     FUN_15BC0("spellscr", 0x43);
     g_CA2C = 0x43;
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_06E38();
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -202,7 +202,7 @@ void far FUN_B9123(int p1)
     FUN_0F19E(0, -1);
     FUN_4A5D0();
     FUN_224B9(FUN_44927, 2);
-    FUN_181FC(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
     FUN_44927();
     FUN_225C1();
@@ -261,7 +261,7 @@ void far FUN_B94AC(int p1)
     spell_of_mastery_wizard = p1;
     FUN_24A57();
     spell_music = FUN_08266("music", 0xC, music_buf);
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_06E38();
     FUN_B931A();
     Set_Draw_To_Back_Page();

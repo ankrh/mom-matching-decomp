@@ -28,7 +28,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     Save_Back_Page_To_Page_2();
     result = -1;
     group_list_unit = p1;
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     group_list_units = FUN_07B09(18);

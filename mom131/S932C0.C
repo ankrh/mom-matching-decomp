@@ -216,7 +216,7 @@ int far FUN_93B00(int spell, int mode)
             FUN_2467B(spell_music);
         }
         FUN_06E38();
-        FUN_181FC(1, &standard_mouse_regions[1]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[1]);
         FUN_93A35();
         Set_Draw_To_Back_Page();
         FUN_939B3();
@@ -366,7 +366,7 @@ int far FUN_93B00(int spell, int mode)
         spell_book_mode = 1;
         Set_Draw_To_Back_Page();
         FUN_93854();
-        FUN_181FC(1, &standard_mouse_regions[0]);
+        Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         FUN_06DC3();
     } else {
         FUN_07DE7(screen_space);
@@ -686,7 +686,7 @@ int far FUN_95103(void)
     FUN_13913(0, 0, spell_book_screen_picture);
     Save_Back_Page_To_Page_2();
     FUN_90E8B(2, 4);
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     spell_book_mode = 0;
     FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)

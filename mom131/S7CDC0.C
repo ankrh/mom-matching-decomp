@@ -18,7 +18,7 @@ void far FUN_7CDC0(void)
 
     final_score = 0;
     FUN_24A57();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_22515();
     FUN_1E9D3();
     FUN_06E38();
@@ -34,7 +34,7 @@ void far FUN_7CDC0(void)
     FUN_0F29D();
     Save_Back_Page_To_Page_2();
     Save_Back_Page_To_Page_3();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
     score_year_picture = FUN_08266("HALOFAM", 0x1D, screen_space);
@@ -100,7 +100,7 @@ void far FUN_7CDC0(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     Apply_Palette();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_7D1A1(void)

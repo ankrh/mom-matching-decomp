@@ -6,7 +6,7 @@
 ; positions and clicks in a buffer and plays them back.
 ;
 ; The driver does not draw the cursor (none is shown in a mode it knows nothing of); the handler
-; FUN_1844C draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while cursor_drawing_on allows.
+; Mouse_Event_Handler draws it, a 16x16 shape from cursor_shapes_seg, on the shown page shown_page, while cursor_drawing_on allows.
 
         INCLUDE HARDWARE.INC
 
@@ -27,10 +27,10 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         PUBLIC  _region_hotspot, _kept_cursor_drawing_on, _cur_mouse_regions, _cursor_background, _back_page_cursor_background
         PUBLIC  _record_offset, _playback_offset, _recorder_running, _recorder_buffer_seg, _recorder_max_entries
 _cursor_shape dw      0               ; cursor shape: its number in cursor_shapes_seg from 1, 0 for none
-_prev_cursor_shape dw      0               ; the shape before the last FUN_18240: nonzero if a background is saved
+_prev_cursor_shape dw      0               ; the shape before the last Set_Cursor_For_Point: nonzero if a background is saved
 _cursor_drawing_on dw      0               ; nonzero: the mouse handler moves the cursor
-_mouse_installed dw      0               ; nonzero: a mouse driver is installed and set up (FUN_182F6)
-_mouse_assumed dw      0               ; nonzero: FUN_18556 reports a mouse although there is none
+_mouse_installed dw      0               ; nonzero: a mouse driver is installed and set up (Init_Mouse)
+_mouse_assumed dw      0               ; nonzero: Mouse_Present reports a mouse although there is none
 _pointer_x dw      9Eh             ; pointer x, 0-319 (158 at the start)
 _pointer_y dw      64h             ; pointer y, 0-199 (100 at the start)
 _mouse_region_count dw      1               ; number of cursor regions at cur_mouse_regions
@@ -42,9 +42,9 @@ _last_click_buttons dw      0               ; buttons of the last click (MOUSE_B
 _click_point_waiting dw      0               ; nonzero: a click or a set point waits (FUN_18873 takes it)
 _mouse_handler_busy dw      0               ; nonzero: the mouse handler is running, so does not run again
 _background_saved_once dw      0               ; nonzero: a background was saved once with no cursor shape
-_kept_pointer_x dw      9Eh             ; pointer x kept while the driver is shut down (FUN_1839A)
+_kept_pointer_x dw      9Eh             ; pointer x kept while the driver is shut down (Shutdown_Mouse)
 _kept_pointer_y dw      64h             ; pointer y kept likewise
-_kept_cursor_drawing_on dw      0               ; cursor_drawing_on kept while FUN_1852C holds the handler's drawing off
+_kept_cursor_drawing_on dw      0               ; cursor_drawing_on kept while Hold_Cursor_Drawing holds the handler's drawing off
 _cur_mouse_regions dw      0               ; near pointer to the cursor regions (Mouse_Region, 12 bytes each)
 _cursor_background dw      600 dup (0)     ; background under the cursor on the shown page: offset of its
                                 ; top-left byte, words per row, rows; then for each plane 0-3, for
@@ -59,10 +59,10 @@ _DATA   ENDS
 
 S18190_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S18190_TEXT, DS:DGROUP
-        PUBLIC  _FUN_181FC, _FUN_18240, _FUN_1829A, _FUN_182A5, _FUN_182B0
-        PUBLIC  _FUN_182D6, _FUN_182F6, _FUN_1838C, _FUN_1839A, _FUN_183E2
-        PUBLIC  _FUN_18417, _FUN_1844C, _FUN_1852C, _FUN_18544, _FUN_18556
-        PUBLIC  _FUN_1856B, _FUN_1858B, _FUN_187EA, _FUN_187F5, _FUN_18800
+        PUBLIC  _Set_Mouse_Regions, _Set_Cursor_For_Point, _Get_Cursor_Shape, _Get_Cursor_Hotspot, _Mouse_Buttons
+        PUBLIC  _Wait_Mouse_Buttons_Up, _Init_Mouse, _Assume_Mouse, _Shutdown_Mouse, _Mouse_Moves_Only
+        PUBLIC  _Mouse_Moves_And_Clicks, _Mouse_Event_Handler, _Hold_Cursor_Drawing, _Resume_Cursor_Drawing, _Mouse_Present
+        PUBLIC  _Key_Waiting, _FUN_1858B, _FUN_187EA, _FUN_187F5, _FUN_18800
         PUBLIC  _FUN_1882B, _FUN_18841, _FUN_1884C, _FUN_18857, _FUN_18862
         PUBLIC  _FUN_18873, _FUN_18884, _FUN_188A2, _FUN_188CC, _FUN_18906
         PUBLIC  _FUN_189D9, _FUN_18AB7, _FUN_18B6E, _FUN_18B89, _FUN_18C19
@@ -89,22 +89,26 @@ L18194 LABEL BYTE
 L181F8 LABEL BYTE                                       ; the last entry
         db      0, 2Ch, 0B9h, 0                         ; Alt+Z
 
-; void far FUN_181FC(int count, struct Mouse_Region *regions)
+; Parameters of Set_Mouse_Regions, after its push bp; mov bp, sp
+smr_count       EQU     <word ptr [bp+6]>       ; number of regions
+smr_regions     EQU     <word ptr [bp+8]>       ; near pointer to the first
+
+; void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)
 ;
-; Game logic: takes the cursor regions, count [bp+6] records at the near pointer regions [bp+8]
-; (mouse_region_count, cur_mouse_regions), each a shape, an offset and a rectangle; region 0 is the default. Starts with
-; the shape and offset (cursor_shape, region_hotspot) of the last region whose rectangle begins at 0,0, or of
+; Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions),
+; each a shape, a hotspot and a rectangle; region 0 is the default. Starts with the shape and
+; hotspot (cursor_shape, region_hotspot) of the last region whose rectangle begins at 0,0, or of
 ; region 0. Returns the shape in AX. Changes BX, CX, DX and the flags; saves DS.
-_FUN_181FC PROC FAR
+_Set_Mouse_Regions PROC FAR
         push    bp
         mov     bp, sp
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
-        mov     cx, word ptr [bp+6]
+        mov     cx, smr_count
         mov     word ptr _mouse_region_count, cx
         sub     ax, ax
-        mov     bx, word ptr [bp+8]
+        mov     bx, smr_regions
         mov     word ptr _cur_mouse_regions, bx
         dec     cx
         je      L18232
@@ -114,9 +118,9 @@ _FUN_181FC PROC FAR
         add     bx, ax
 L18221:
         sub     ax, ax
-        cmp     ax, word ptr [bx+4]
+        cmp     ax, word ptr [bx+4]                     ; x1
         jne     L1822D
-        cmp     ax, word ptr [bx+6]
+        cmp     ax, word ptr [bx+6]                     ; y1
         je      L18232
 L1822D:
         sub     bx, 0Ch
@@ -129,15 +133,19 @@ L18232:
         pop     ds
         pop     bp
         ret
-_FUN_181FC ENDP
+_Set_Mouse_Regions ENDP
 
-; void far FUN_18240(int x, int y)
+; Parameters of Set_Cursor_For_Point, after its push bp; mov bp, sp
+scp_x           EQU     <word ptr [bp+6]>       ; the point, in screen pixels
+scp_y           EQU     <word ptr [bp+8]>
+
+; void far Set_Cursor_For_Point(unsigned x, unsigned y)
 ;
-; Game logic: picks the cursor for the point (x [bp+6], y [bp+8]): keeps the old shape in prev_cursor_shape,
-; then takes the shape and offset (cursor_shape, region_hotspot) of the last region from the end whose
-; rectangle holds the point (unsigned, edges included), or of region 0. Returns the shape in AX.
+; Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the
+; shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the
+; point (compared unsigned, edges included), or of region 0. Returns the shape in AX.
 ; Changes BX, CX, DX and the flags; saves DS and ES.
-_FUN_18240 PROC FAR
+_Set_Cursor_For_Point PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -156,17 +164,17 @@ _FUN_18240 PROC FAR
         mul     dx
         add     bx, ax
 L18266:
-        mov     ax, word ptr [bx+4]
-        cmp     word ptr [bp+6], ax
+        mov     ax, word ptr [bx+4]                     ; x1
+        cmp     scp_x, ax
         jb      L18286
-        mov     ax, word ptr [bx+6]
-        cmp     word ptr [bp+8], ax
+        mov     ax, word ptr [bx+6]                     ; y1
+        cmp     scp_y, ax
         jb      L18286
-        mov     ax, word ptr [bx+8]
-        cmp     ax, word ptr [bp+6]
+        mov     ax, word ptr [bx+8]                     ; x2
+        cmp     ax, scp_x
         jb      L18286
-        mov     ax, word ptr [bx+0Ah]
-        cmp     ax, word ptr [bp+8]
+        mov     ax, word ptr [bx+0Ah]                   ; y2
+        cmp     ax, scp_y
         jae     L1828B
 L18286:
         sub     bx, 0Ch
@@ -180,33 +188,33 @@ L1828B:
         pop     ds
         pop     bp
         ret
-_FUN_18240 ENDP
+_Set_Cursor_For_Point ENDP
 
-; int far FUN_1829A(void)
+; int far Get_Cursor_Shape(void)
 ;
-; Game logic: returns the cursor shape (cursor_shape) in AX, 0 for none. Changes AX; saves DS.
-_FUN_1829A PROC FAR
+; Returns the cursor shape (cursor_shape) in AX, 0 for none. Changes AX; saves DS.
+_Get_Cursor_Shape PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _cursor_shape
         pop     ds
         ret
-_FUN_1829A ENDP
+_Get_Cursor_Shape ENDP
 
-; int far FUN_182A5(void)
+; int far Get_Cursor_Hotspot(void)
 ;
-; Game logic: returns the cursor's offset (region_hotspot, its region's f_02) in AX. Changes AX; saves DS.
-_FUN_182A5 PROC FAR
+; Returns the cursor's hotspot (region_hotspot, its region's hotspot) in AX. Changes AX; saves DS.
+_Get_Cursor_Hotspot PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _region_hotspot
         pop     ds
         ret
-_FUN_182A5 ENDP
+_Get_Cursor_Hotspot ENDP
 
-; int far FUN_182B0(void)
+; int far Mouse_Buttons(void)
 ;
 ; Reads the mouse buttons from the driver.
 ;
@@ -214,7 +222,7 @@ _FUN_182A5 ENDP
 ; (0 for none, 3 for both). Without a driver (mouse_installed clear) it returns DGROUP's segment, left in
 ; AX, which is not 0. Changes BX, CX and DX (the pointer's x and y in the driver's units) and the
 ; flags, and leaves interrupts enabled; saves ES and DS.
-_FUN_182B0 PROC FAR
+_Mouse_Buttons PROC FAR
         push    es
         push    ds
         mov     ax, DGROUP
@@ -240,15 +248,15 @@ L182D3:
         pop     ds
         pop     es
         ret
-_FUN_182B0 ENDP
+_Mouse_Buttons ENDP
 
-; int far FUN_182D6(void)
+; int far Wait_Mouse_Buttons_Up(void)
 ;
 ; Waits until neither mouse button is down. A driver must be installed.
 ;
 ; Takes no arguments. Returns AX = 0. Changes BX (0), CX and DX (the pointer's x and y in the
 ; driver's units) and the flags, and leaves interrupts enabled; saves SI, DI, ES and DS.
-_FUN_182D6 PROC FAR
+_Wait_Mouse_Buttons_Up PROC FAR
         push    si
         push    di
         push    es
@@ -272,21 +280,21 @@ L182DA:
         pop     di
         pop     si
         ret
-_FUN_182D6 ENDP
+_Wait_Mouse_Buttons_Up ENDP
 
-; Stack slot of FUN_182F6, after its push bp; mov bp, sp; sub sp, 2: [bp-2], never used
+; Stack slot of Init_Mouse, after its push bp; mov bp, sp; sub sp, 2: [bp-2], never used
 
-; int far FUN_182F6(void)
+; int far Init_Mouse(void)
 ;
 ; Sets up the mouse: resets the driver and, if there is one, marks it present (mouse_installed), takes the
-; pointer's position from where FUN_1839A kept it (kept_pointer_x, kept_pointer_y; the game's copy only, the
+; pointer's position from where Shutdown_Mouse kept it (kept_pointer_x, kept_pointer_y; the game's copy only, the
 ; driver's pointer is not moved), keeps the pointer on the 320x200 screen, waits
-; for the buttons to be released and installs FUN_1844C as the handler of pointer moves, with
+; for the buttons to be released and installs Mouse_Event_Handler as the handler of pointer moves, with
 ; the cursor drawing off (cursor_drawing_on) and no click waiting. Expects DS = DGROUP.
 ;
 ; Takes no arguments. Returns AX = -1 (FFFFh) if a mouse driver is installed, 0 if not. Changes
 ; BX, CX, DX and the flags, and leaves interrupts enabled; saves SI, DI, ES and DS.
-_FUN_182F6 PROC FAR
+_Init_Mouse PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -340,13 +348,13 @@ L1831D:
         mov     dx, VGA_SCREEN_ROWS - 1
         int     INT_MOUSE
 
-        ; Wait for the buttons to be up, then have the driver call FUN_1844C on each move
-        call    _FUN_182D6
-        mov     ax, seg _FUN_1844C
+        ; Wait for the buttons to be up, then have the driver call Mouse_Event_Handler on each move
+        call    _Wait_Mouse_Buttons_Up
+        mov     ax, seg _Mouse_Event_Handler
         mov     es, ax
         mov     ax, MOUSE_SET_HANDLER
         mov     cx, MOUSE_EV_MOVE
-        mov     dx, offset _FUN_1844C
+        mov     dx, offset _Mouse_Event_Handler
         int     INT_MOUSE
 
         ; The handler does not draw the cursor yet; no click waits
@@ -364,31 +372,31 @@ L1831D:
         mov     sp, bp
         pop     bp
         ret
-_FUN_182F6 ENDP
+_Init_Mouse ENDP
 
-; void far FUN_1838C(void)
+; void far Assume_Mouse(void)
 ;
-; Game logic: sets mouse_assumed, so that FUN_18556 reports a mouse although none is installed. Changes
+; Sets mouse_assumed, so that Mouse_Present reports a mouse although none is installed. Changes
 ; AX; saves DS.
-_FUN_1838C PROC FAR
+_Assume_Mouse PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
         mov     word ptr _mouse_assumed, 1
         pop     ds
         ret
-_FUN_1838C ENDP
+_Assume_Mouse ENDP
 
-; void far FUN_1839A(void)
+; void far Shutdown_Mouse(void)
 ;
-; Shuts the mouse driver down, if FUN_182F6 set it up: waits for the buttons to be released,
-; drops any waiting click, keeps the pointer's position for the next FUN_182F6 (kept_pointer_x, kept_pointer_y)
-; and resets the driver's software state, which removes the handler FUN_1844C. Then marks the
+; Shuts the mouse driver down, if Init_Mouse set it up: waits for the buttons to be released,
+; drops any waiting click, keeps the pointer's position for the next Init_Mouse (kept_pointer_x, kept_pointer_y)
+; and resets the driver's software state, which removes the handler Mouse_Event_Handler. Then marks the
 ; mouse absent (mouse_installed).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves interrupts
 ; enabled; saves SI, DI, ES and DS.
-_FUN_1839A PROC FAR
+_Shutdown_Mouse PROC FAR
         push    si
         push    di
         push    es
@@ -399,7 +407,7 @@ _FUN_1839A PROC FAR
         je      L183D7
 
         ; Buttons up; the handler stops drawing and no click waits
-        call    _FUN_182D6
+        call    _Wait_Mouse_Buttons_Up
         mov     word ptr _cursor_drawing_on, 0
         mov     word ptr _click_waiting, 0
         mov     word ptr _click_point_waiting, 0
@@ -422,16 +430,16 @@ L183D7:
         pop     di
         pop     si
         ret
-_FUN_1839A ENDP
+_Shutdown_Mouse ENDP
 
-; void far FUN_183E2(void)
+; void far Mouse_Moves_Only(void)
 ;
-; With a mouse, installs FUN_1844C as the handler of pointer moves only, so that the cursor
+; With a mouse, installs Mouse_Event_Handler as the handler of pointer moves only, so that the cursor
 ; follows the pointer but the handler records no presses, and lets it draw the cursor (cursor_drawing_on).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves interrupts
 ; enabled; saves SI, DI, ES and DS.
-_FUN_183E2 PROC FAR
+_Mouse_Moves_Only PROC FAR
         push    si
         push    di
         push    es
@@ -441,13 +449,13 @@ _FUN_183E2 PROC FAR
         cmp     word ptr _mouse_installed, 0
         je      L18412
 
-        ; Exchange the handler for FUN_1844C on moves; the old one, returned, is dropped
+        ; Exchange the handler for Mouse_Event_Handler on moves; the old one, returned, is dropped
         cli
-        mov     ax, seg _FUN_1844C
+        mov     ax, seg _Mouse_Event_Handler
         mov     es, ax
         mov     ax, MOUSE_SWAP_HANDLER
         mov     cx, MOUSE_EV_MOVE
-        mov     dx, offset _FUN_1844C
+        mov     dx, offset _Mouse_Event_Handler
         int     INT_MOUSE
 
         ; The handler draws the cursor from now on
@@ -464,16 +472,16 @@ L18412:
         pop     di
         pop     si
         ret
-_FUN_183E2 ENDP
+_Mouse_Moves_Only ENDP
 
-; void far FUN_18417(void)
+; void far Mouse_Moves_And_Clicks(void)
 ;
-; As FUN_183E2, but the handler FUN_1844C also runs on presses of the left, right and middle
+; As Mouse_Moves_Only, but the handler Mouse_Event_Handler also runs on presses of the left, right and middle
 ; buttons, so that it records clicks.
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves interrupts
 ; enabled; saves SI, DI, ES and DS.
-_FUN_18417 PROC FAR
+_Mouse_Moves_And_Clicks PROC FAR
         push    si
         push    di
         push    es
@@ -483,13 +491,13 @@ _FUN_18417 PROC FAR
         cmp     word ptr _mouse_installed, 0
         je      L18447
 
-        ; Exchange the handler for FUN_1844C on moves and presses
+        ; Exchange the handler for Mouse_Event_Handler on moves and presses
         cli
-        mov     ax, seg _FUN_1844C
+        mov     ax, seg _Mouse_Event_Handler
         mov     es, ax
         mov     ax, MOUSE_SWAP_HANDLER
         mov     cx, MOUSE_EV_MOVE OR MOUSE_EV_LEFT_DOWN OR MOUSE_EV_RIGHT_DOWN OR MOUSE_EV_MIDDLE_DOWN
-        mov     dx, offset _FUN_1844C
+        mov     dx, offset _Mouse_Event_Handler
         int     INT_MOUSE
 
         ; The handler draws the cursor from now on
@@ -506,16 +514,16 @@ L18447:
         pop     di
         pop     si
         ret
-_FUN_18417 ENDP
+_Mouse_Moves_And_Clicks ENDP
 
-; Stack slots of FUN_1844C, after its push bp; mov bp, sp; sub sp, 0Ah ([bp-2] unused): the VGA
+; Stack slots of Mouse_Event_Handler, after its push bp; mov bp, sp; sub sp, 0Ah ([bp-2] unused): the VGA
 ; registers of the code the handler broke into, each in the low byte
 mh_map_mask     EQU     <word ptr [bp-4]>       ; sequencer map mask
 mh_read_map     EQU     <word ptr [bp-6]>       ; graphics controller read map
 mh_bit_mask     EQU     <word ptr [bp-8]>       ; graphics controller bit mask
 mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 
-; void far FUN_1844C(void)
+; void far Mouse_Event_Handler(void)
 ;
 ; The mouse event handler, which the driver far calls (MOUSE_SET_HANDLER, MOUSE_SWAP_HANDLER) with
 ; AX = the events (MOUSE_EV_*), BX = the buttons down, CX = x in half pixels (0-638) and DX = y.
@@ -523,13 +531,13 @@ mh_gc_index     EQU     <word ptr [bp-0Ah]>     ; graphics controller index
 ; Stores the pointer's position (pointer_x, pointer_y). Unless it is already running (mouse_handler_busy), it
 ; records the buttons as a click if any is down (FUN_188CC) and, while cursor_drawing_on allows, moves the
 ; cursor on the shown page: picks the shape for the new point if there are several regions
-; (FUN_18240), puts back the background under the old cursor (FUN_18B89), saves the background
+; (Set_Cursor_For_Point), puts back the background under the old cursor (FUN_18B89), saves the background
 ; under the new one (FUN_18906) and draws it (FUN_18D32). Around the drawing it saves the VGA
 ; registers that these change, sets the bit mask so that CPU writes go through whole, and
 ; restores them; it leaves the sequencer's index at SC_MAP_MASK.
 ;
 ; Returns nothing. Runs with interrupts off and returns with them enabled; saves every register.
-_FUN_1844C PROC FAR
+_Mouse_Event_Handler PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 0Ah
@@ -611,7 +619,7 @@ L18494:
         mov     ax, word ptr _mouse_region_count
         cmp     ax, 2
         jb      L184D5
-        call    _FUN_18240
+        call    _Set_Cursor_For_Point
 L184D5:
         call    far ptr _FUN_18B89
         call    far ptr _FUN_18906
@@ -659,13 +667,13 @@ L18524:
         mov     sp, bp
         pop     bp
         ret
-_FUN_1844C ENDP
+_Mouse_Event_Handler ENDP
 
-; void far FUN_1852C(void)
+; void far Hold_Cursor_Drawing(void)
 ;
-; Game logic: holds the mouse handler's cursor drawing off: keeps cursor_drawing_on in kept_cursor_drawing_on and clears it,
-; until FUN_18544. Changes only the flags; saves BX and DS.
-_FUN_1852C PROC FAR
+; Holds the mouse handler's cursor drawing off: keeps cursor_drawing_on in kept_cursor_drawing_on and clears it,
+; until Resume_Cursor_Drawing. Changes only the flags; saves BX and DS.
+_Hold_Cursor_Drawing PROC FAR
         push    ds
         push    bx
         mov     bx, DGROUP
@@ -677,13 +685,13 @@ _FUN_1852C PROC FAR
         pop     bx
         pop     ds
         ret
-_FUN_1852C ENDP
+_Hold_Cursor_Drawing ENDP
 
-; void far FUN_18544(void)
+; void far Resume_Cursor_Drawing(void)
 ;
-; Game logic: gives the mouse handler's cursor drawing back the state FUN_1852C kept (kept_cursor_drawing_on to
+; Gives the mouse handler's cursor drawing back the state Hold_Cursor_Drawing kept (kept_cursor_drawing_on to
 ; cursor_drawing_on). Changes only the flags; saves BX and DS.
-_FUN_18544 PROC FAR
+_Resume_Cursor_Drawing PROC FAR
         push    ds
         push    bx
         mov     bx, DGROUP
@@ -693,13 +701,13 @@ _FUN_18544 PROC FAR
         pop     bx
         pop     ds
         ret
-_FUN_18544 ENDP
+_Resume_Cursor_Drawing ENDP
 
-; int far FUN_18556(void)
+; int far Mouse_Present(void)
 ;
-; Game logic: returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (FUN_1838C).
+; Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).
 ; Changes AX and the flags; saves DS.
-_FUN_18556 PROC FAR
+_Mouse_Present PROC FAR
         push    ds
         mov     ax, DGROUP
         mov     ds, ax
@@ -712,19 +720,19 @@ L18566:
         mov     ax, word ptr _mouse_assumed
         pop     ds
         ret
-_FUN_18556 ENDP
+_Mouse_Present ENDP
 
-; int far FUN_1856B(void)
+; int far Key_Waiting(void)
 ;
 ; Asks the BIOS whether a keystroke is waiting, leaving it in the buffer. The mouse handler's
-; cursor drawing is held off meanwhile (FUN_1852C, FUN_18544).
+; cursor drawing is held off meanwhile (Hold_Cursor_Drawing, Resume_Cursor_Drawing).
 ;
 ; Takes no arguments. Returns AX = 1 if a keystroke waits, 0 if not. Changes the flags; saves ES
 ; and DS.
-_FUN_1856B PROC FAR
+_Key_Waiting PROC FAR
         push    ds
         push    es
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
 
         ; BIOS: ZF set if no keystroke waits
         mov     ah, KEYBOARD_PEEK_EXT
@@ -733,7 +741,7 @@ _FUN_1856B PROC FAR
 
         ; One waits: return 1
         mov     ax, 1
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     es
         pop     ds
         ret
@@ -741,11 +749,11 @@ _FUN_1856B PROC FAR
         ; None: return 0
 L18581:
         mov     ax, 0
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     es
         pop     ds
         ret
-_FUN_1856B ENDP
+_Key_Waiting ENDP
 
 ; int far FUN_1858B(void)
 ;
@@ -1861,7 +1869,7 @@ rsts_cols       EQU     <byte ptr [bp-6]>       ; local: words saved per row
 ; void far FUN_18B89(void)
 ;
 ; Puts the background saved in cursor_background back on the shown page, removing the cursor drawn over it,
-; if there was a cursor shape before the last FUN_18240 (prev_cursor_shape). The graphics controller's bit
+; if there was a cursor shape before the last Set_Cursor_For_Point (prev_cursor_shape). The graphics controller's bit
 ; mask must let CPU writes through (GC_BM_CPU).
 ;
 ; Takes no arguments, returns nothing. Changes AX, BX, CX, DX and the flags, and leaves the
@@ -2711,7 +2719,7 @@ _FUN_18FA5 ENDP
 ;
 ; Game logic: plays back the entry at playback_offset and advances it: records its click (FUN_188A2, the
 ; click dropped again with no buttons, FUN_18862), moves the pointer there (FUN_18800) and
-; redraws the cursor on the shown page (FUN_18240, FUN_18B89, FUN_18906, FUN_18D32). At the end
+; redraws the cursor on the shown page (Set_Cursor_For_Point, FUN_18B89, FUN_18906, FUN_18D32). At the end
 ; of the recording (playback_offset reaching record_offset, or an x of FFFFh) it stops the recorder instead
 ; (FUN_18F50). Changes AX, BX, CX, DX and the flags; saves DS, ES, SI and DI.
 _FUN_18FF3 PROC FAR
@@ -2758,7 +2766,7 @@ L19042:
         mov     ax, word ptr _mouse_region_count
         cmp     ax, 2
         jb      L19052
-        call    _FUN_18240
+        call    _Set_Cursor_For_Point
 L19052:
         call    _FUN_18B89
         call    _FUN_18906

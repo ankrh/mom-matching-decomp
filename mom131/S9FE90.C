@@ -62,7 +62,7 @@ void far FUN_9FE90(void)
         fclose(fh);
     }
     settings_options = &sound_effects;
-    FUN_181FC(1, &load_screen_mouse_region);
+    Set_Mouse_Regions(1, &load_screen_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
     ok_control = FUN_1DCC9(0x109, 0xAF, 0x132, 0xBD, "O", -1);

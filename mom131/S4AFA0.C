@@ -52,7 +52,7 @@ void far FUN_4AFA0(void)
     FUN_224B9(FUN_4B622, 1);
     FUN_1FC82(1);
     FUN_4B4E3();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_4BEE6();
     cities_screen_cur_row = 0;
     FUN_7B2B9();

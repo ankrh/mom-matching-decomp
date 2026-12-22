@@ -1,6 +1,6 @@
 /*
  * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
- * FUN_44F1A: resets input by calling FUN_181FC(1, &standard_mouse_regions[0]).
+ * FUN_44F1A: resets input by calling Set_Mouse_Regions(1, &standard_mouse_regions[0]).
  * FUN_44F2E: returns without doing anything.
  * FUN_44F33: resets g_C044 to zero.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
@@ -33,7 +33,7 @@ int far FUN_44E70(void)
 
 void far FUN_44F1A(void)
 {
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_44F2E(void)

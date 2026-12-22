@@ -8,8 +8,8 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_1852C:FAR
-        EXTRN   _FUN_18544:FAR
+        EXTRN   _Hold_Cursor_Drawing:FAR
+        EXTRN   _Resume_Cursor_Drawing:FAR
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -172,7 +172,7 @@ size_dta_seg    EQU     <word ptr [bp-2]>       ; ... and segment
 ; Returns DX:AX = the size, or 0 if no plain file matches (a hidden, system or directory entry
 ; is not found). Changes BX, CX and the flags; saves ES, DS, SI and DI. Uses DOS's current
 ; disk transfer area, so it ends any search of FUN_074B0's in progress. The mouse handler's
-; cursor redraw is held off around the DOS calls (FUN_1852C/FUN_18544) and restored to what it was.
+; cursor redraw is held off around the DOS calls (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 _FUN_07396 PROC FAR
         push    bp
         mov     bp, sp
@@ -184,7 +184,7 @@ _FUN_07396 PROC FAR
         push    ds                              ; DGROUP, popped before the return
 
         ; Keep the mouse handler from redrawing the cursor while DOS works
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
 
         ; Note where DOS will leave the found file's size: in the current DTA
         mov     ah, DOS_GET_DTA
@@ -215,7 +215,7 @@ _FUN_07396 PROC FAR
         pop     ds
         push    ax
         push    dx
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     dx
         pop     ax
         pop     si
@@ -233,7 +233,7 @@ L073E6:
         pop     ds
         push    ax
         push    dx
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     dx
         pop     ax
         pop     si
@@ -261,7 +261,7 @@ stamp_dta_seg   EQU     <word ptr [bp-2]>       ; ... and segment
 ; found: if none matches, it returns what the DTA held before. Changes BX, CX and the flags;
 ; saves ES, DS, SI and DI. Uses DOS's current disk transfer area, so it ends any search of
 ; FUN_074B0's in progress. The mouse handler's cursor redraw is held off around the DOS calls
-; (FUN_1852C/FUN_18544) and restored to what it was.
+; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 _FUN_073FE PROC FAR
         push    bp
         mov     bp, sp
@@ -273,7 +273,7 @@ _FUN_073FE PROC FAR
         push    ds                              ; DGROUP, popped before the return
 
         ; Keep the mouse handler from redrawing the cursor while DOS works
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
 
         ; Note where DOS will leave the found file's time stamp: in the current DTA
         mov     ah, DOS_GET_DTA
@@ -303,7 +303,7 @@ _FUN_073FE PROC FAR
         pop     ds
         push    ax
         push    dx
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     dx
         pop     ax
         pop     si

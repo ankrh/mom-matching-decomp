@@ -2,7 +2,7 @@
    FUN_74621(): combat_attacker if its leadership_bonus entry is greater than combat_defender's, else combat_defender.
    FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
    FUN_7B750() is -1, calls FUN_744A0 and FUN_8972C(idx).
-   FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls FUN_181FC(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
+   FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if FUN_7B750() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
    FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
    settles the other side's (FUN_0FFA8 rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
@@ -12,7 +12,7 @@
    else moves player's battle units (f_34 2) there with FUN_7555E (filtered by FUN_51xxx checks and unit_types f_14 counts), returns 1.
    FUN_7555E(a, b, c, idx, n): 0 if 9 - n < 1; else sets unit_list[idx]'s f_00, f_01, f_02 to a, b, c and returns 1.
    FUN_755BB(): sets the combat mouse cursor combat_mouse_region->f_00 for the tile under the pointer (combat_grid grid: 3, 7, or by
-   distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls FUN_181FC(1, combat_mouse_region).
+   distance, FUN_7645F, FUN_87D2D and FUN_7592D against the unit there), records the tile, calls Set_Mouse_Regions(1, combat_mouse_region).
    FUN_7592D(a, d): 3 unless a's f_02 / 10 is 1-3; then 4 if a's f_3A | f_2C | type f_18 has 0x400000, else if d's has
    0x8000 or d's f_1C has 0x40, 4 if attacker_sees_invisible is 1 else 3; otherwise 4.
    FUN_75A81(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores FUN_1D6C7(x + i * 17, 0xB3, pair[0],
@@ -107,7 +107,7 @@ void far FUN_74699(void)
     mouse_battle_unit = -1;
     active_tile_shown = 0;
     mouse_tile_shown = 0;
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     combat_turn_started = 0;
     if (computer_side_moved == 0) {
         active_tile_shown = 0;
@@ -518,7 +518,7 @@ void far FUN_755BB(void)
     combat_mouse_region->y1 = 0;
     combat_mouse_region->x2 = 0x13F;
     combat_mouse_region->y2 = 0xC7;
-    FUN_181FC(1, combat_mouse_region);
+    Set_Mouse_Regions(1, combat_mouse_region);
 }
 int far FUN_7592D(int attacker_idx, int defender_idx)
 {

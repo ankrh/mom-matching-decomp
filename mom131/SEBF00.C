@@ -50,7 +50,7 @@ void far FUN_EBF00(void)
     drawn = 0;
     x = 0x2b;
     y = 0xab;
-    FUN_181FC(1, &load_screen_mouse_region);
+    Set_Mouse_Regions(1, &load_screen_mouse_region);
     FUN_1E9D3();
     esc = FUN_1DF57("\033");
     quit_game_control = FUN_1DCC9(x, y, x + 0x27, y + 0xd, "", -1);

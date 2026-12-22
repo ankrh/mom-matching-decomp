@@ -164,7 +164,7 @@ int far FUN_6E3DC(int winner, int loser)
     conquest_defeated = winner;
     conquest_conqueror = loser;
     FUN_24A57();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     Set_Draw_To_Back_Page();
@@ -267,7 +267,7 @@ int far FUN_6E3DC(int winner, int loser)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
 }
 
@@ -476,7 +476,7 @@ void far FUN_6EE2F(int player)
     FUN_DBB1E();
     city_list = (struct City_Data far *)Segment_To_Far_Pointer(FUN_07D1E(world_data_space, 0x2CA));
     FUN_24A57();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     Set_Draw_To_Back_Page();
@@ -556,7 +556,7 @@ void far FUN_6EE2F(int player)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
     FUN_DBAA0();
 }
@@ -601,7 +601,7 @@ void far FUN_6F208(int player)
     register int done;
 
     FUN_24A57();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     Set_Draw_To_Back_Page();
@@ -653,7 +653,7 @@ void far FUN_6F208(int player)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
 }
 

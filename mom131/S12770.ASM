@@ -9,10 +9,10 @@
         INCLUDE HARDWARE.INC
 
         EXTRN   _Wait_For_Vertical_Retrace:FAR                  ; wait for the start of vertical retrace
-        EXTRN   _FUN_18240:FAR                  ; mouse: pick the cursor shape for (x, y)
-        EXTRN   _FUN_1829A:FAR                  ; mouse: cursor shape, 0 if none is shown
-        EXTRN   _FUN_1852C:FAR                  ; mouse: hold off the handler's cursor redraw
-        EXTRN   _FUN_18544:FAR                  ; mouse: restore the handler's cursor redraw
+        EXTRN   _Set_Cursor_For_Point:FAR                  ; mouse: pick the cursor shape for (x, y)
+        EXTRN   _Get_Cursor_Shape:FAR                  ; mouse: cursor shape, 0 if none is shown
+        EXTRN   _Hold_Cursor_Drawing:FAR                  ; mouse: hold off the handler's cursor redraw
+        EXTRN   _Resume_Cursor_Drawing:FAR                  ; mouse: restore the handler's cursor redraw
         EXTRN   _FUN_187EA:FAR                  ; mouse: pointer x
         EXTRN   _FUN_187F5:FAR                  ; mouse: pointer y
         EXTRN   _FUN_18800:FAR                  ; mouse: set the pointer's position (x, y)
@@ -143,7 +143,7 @@ _FUN_127E3 PROC FAR
         push    es
         push    si
         push    di
-        call    _FUN_1829A
+        call    _Get_Cursor_Shape
         cmp     ax, 0
         je      L127FB
         call    far ptr _FUN_12805
@@ -192,7 +192,7 @@ _FUN_12805 PROC FAR
         mov     cc_dgroup, ax
 
         ; Hold off the handler's cursor redraw; note where the pointer is
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
         call    _FUN_187EA
         mov     cc_start_x, ax
         call    _FUN_187F5
@@ -261,10 +261,10 @@ L1284B:
         ; new place, draw the cursor there and record the position
 L12889:
         push    ax                              ; x
-        call    _FUN_18240
+        call    _Set_Cursor_For_Point
         call    _FUN_18B89
         call    _FUN_18906
-        call    _FUN_18240
+        call    _Set_Cursor_For_Point
         call    _FUN_18D32
         call    _FUN_18800
         add     sp, 4
@@ -279,7 +279,7 @@ L128AB:
         mov     ax, cc_dgroup
         mov     ds, ax
         call    _FUN_18C19
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
 
         pop     di
         pop     si
@@ -304,7 +304,7 @@ _FUN_128CB PROC FAR
         push    es
         push    si
         push    di
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
 
         ; DS = shown page, the source
         mov     ax, word ptr _shown_page
@@ -345,7 +345,7 @@ _FUN_128CB PROC FAR
         mov     al, GC_BM_CPU
         out     dx, al
 
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     di
         pop     si
         pop     es

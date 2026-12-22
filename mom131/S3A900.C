@@ -378,7 +378,7 @@ void far FUN_3A900(void)
             cost = wizard_records[human_player].gold;
             if (production_turns_left > 1 && FUN_3F007(cur_city) <= cost) {
                 FUN_1A147();
-                FUN_181FC(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 strcpy(text_buf, "Do you wish to spend \002");
                 itoa(FUN_3F007(cur_city), text_part_buf, 10);
                 strcat(text_buf, text_part_buf);

@@ -72,7 +72,7 @@ void far FUN_799B0(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_224B9(FUN_79C5B, 1);
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_127E3();
     Save_Back_Page_To_Page_2();
     text_buf = FUN_07AD2(0x50);

@@ -358,7 +358,7 @@ int far FUN_49009(int p1, int p2, int p3)
 void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
 {
     register int unit = p1;
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_8EAB9(unit, battle_unit);
     FUN_520E4(31, 6, p2, p3, p4, p5, 1, unit);
 }

@@ -98,7 +98,7 @@ void far FUN_858B0(void)
     combat_mouse_region->y1 = 0;
     combat_mouse_region->x2 = 319;
     combat_mouse_region->y2 = 199;
-    FUN_181FC(1, combat_mouse_region);
+    Set_Mouse_Regions(1, combat_mouse_region);
 }
 
 void far FUN_85B59(void)

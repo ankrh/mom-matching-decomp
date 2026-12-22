@@ -31,7 +31,7 @@
  *   frames, with sound spell_sound when sound_effects is 1, then waits 5 more, each over FUN_88174(arg, 0x5B) if arg > -1.
  * FUN_AF6CA: appends a record (x, y, x, y, 0, a) to vortexes at index num_vortexes and increments num_vortexes.
  * FUN_AF74B: sets combat_mouse_region->f_00 to 3, or to 7 with mouse_tile_shown = 1 and the mouse tile in mouse_tile_x/mouse_tile_y when
- *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls FUN_181FC.
+ *   it is next to vortexes[index]'s and not 0xFF in combat_map->f_906, fills the rest of combat_mouse_region and calls Set_Mouse_Regions.
  * FUN_AF8BF: unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via FUN_AF74B
  *   each frame until a click on a valid tile next to vortexes[index]'s moves it there with FUN_AFBDC.
  * FUN_AFA31: loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with
@@ -784,7 +784,7 @@ void far FUN_AF74B(int index)
     combat_mouse_region->y1 = 0;
     combat_mouse_region->x2 = 0x13F;
     combat_mouse_region->y2 = 0xC7;
-    FUN_181FC(1, combat_mouse_region);
+    Set_Mouse_Regions(1, combat_mouse_region);
 }
 
 void far FUN_AF8BF(int index)

@@ -232,7 +232,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             key = FUN_1FC38();
             if (key == h1A) {
                 FUN_071FF();
-                FUN_181FC(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 active_tile_shown = 0;
                 mouse_tile_shown = 0;
                 auto_combat = 1 - auto_combat;
@@ -303,7 +303,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (key == h1C) {
                 units_immobilized = 0;
                 FUN_071FF();
-                FUN_181FC(1, &standard_mouse_regions[0]);
+                Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 if (FUN_CF300("Do you wish to flee?") == 1) {
                     for (i = 0; i < num_battle_units; i++) {
                         if (battle_units[i].owner == human_side) {
@@ -343,7 +343,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         if (active_battle_unit == unit) {
                             FUN_071FF();
                             FUN_1A147();
-                            FUN_181FC(1, &standard_mouse_regions[0]);
+                            Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                             saved = battle_units[unit].moves;
                             battle_units[unit].moves = FUN_9F12D(unit);
                             savedL = unit_list[battle_units[unit].unit_idx].enchantments;
@@ -369,7 +369,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     } else {
                         FUN_071FF();
                         FUN_1A147();
-                        FUN_181FC(1, &standard_mouse_regions[0]);
+                        Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                         saved = battle_units[unit].moves;
                         battle_units[unit].moves = FUN_9F12D(unit);
                         savedL = unit_list[battle_units[unit].unit_idx].enchantments;
@@ -520,7 +520,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Reset_Color_Cycle();
     FUN_1E9D3();
     FUN_22515();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_127E3();
     Save_Back_Page_To_Page_3();
     if (opponent_fled == 1) {

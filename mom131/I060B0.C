@@ -243,7 +243,7 @@ void far main(void)
     FUN_0F29D();
     for (j = 0; j < 0x74; j++)
         itemmake_item_pictures[j] = ((int (far *)(char *, int))FUN_0824A)("ITEMS.LBX", j);
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     item_data = (struct Item_Data far *)Segment_To_Far_Pointer(FUN_07B8F(0x36d));
     FUN_I06594();
     handle = DOS_Open_File("ITEMDATA.LBX", item_picture_ranges + 0x72);

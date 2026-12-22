@@ -67,7 +67,7 @@ void far FUN_M364B0(void)
 {
     int pass, tries;
     magic_exe_building_data = (struct Building_Type far *)Segment_To_Far_Pointer(FUN_082A0("BUILDDAT", 0, 0, 36, 52));
-    FUN_181FC(1, &building_worlds_mouse_region);
+    Set_Mouse_Regions(1, &building_worlds_mouse_region);
     FUN_127E3();
     Set_Draw_To_Back_Page();
     FUN_13913(75, 67, building_worlds_picture);

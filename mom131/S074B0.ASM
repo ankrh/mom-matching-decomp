@@ -3,8 +3,8 @@
 
         INCLUDE HARDWARE.INC
 
-        EXTRN   _FUN_1852C:FAR
-        EXTRN   _FUN_18544:FAR
+        EXTRN   _Hold_Cursor_Drawing:FAR
+        EXTRN   _Resume_Cursor_Drawing:FAR
 
 DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC 'DATA'
@@ -25,7 +25,7 @@ S074B0_TEXT SEGMENT WORD PUBLIC 'CODE'
 ; Arguments on the stack (near pointers into DGROUP): pattern at [bp+6], found at [bp+8].
 ; Returns AX = -1 (0FFFFh) if a file was found, 0 if not. Changes BX, CX, DX and flags; saves
 ; SI, DI, DS and ES. The mouse handler's cursor redraw is held off around the DOS calls
-; (FUN_1852C/FUN_18544) and restored to what it was.
+; (Hold_Cursor_Drawing/Resume_Cursor_Drawing) and restored to what it was.
 
 ff_pattern      EQU     word ptr [bp+6]         ; char *: pattern, or "" for the next match
 ff_found        EQU     word ptr [bp+8]         ; char *: receives the found name
@@ -43,7 +43,7 @@ _FUN_074B0 PROC FAR
         push    ds                              ; DGROUP, for after the copy loop
 
         ; Keep the mouse handler from redrawing the cursor while DOS works
-        call    _FUN_1852C
+        call    _Hold_Cursor_Drawing
 
         ; Note where DOS will leave the found name: in the current DTA
         mov     ah, DOS_GET_DTA
@@ -93,7 +93,7 @@ L074FD:
         mov     ax, 0FFFFh
         pop     ds
         push    ax
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     ax
         pop     si
         pop     ds
@@ -111,7 +111,7 @@ L07516:
         mov     ax, 0
         pop     ds
         push    ax
-        call    _FUN_18544
+        call    _Resume_Cursor_Drawing
         pop     ax
         pop     si
         pop     ds

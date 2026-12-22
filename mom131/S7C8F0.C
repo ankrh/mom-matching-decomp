@@ -12,7 +12,7 @@ void far FUN_7C8F0(void)
     int done;
 
     FUN_22515();
-    FUN_181FC(1, &standard_mouse_regions[1]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     FUN_1E9D3();
     FUN_06E38();
     Set_Draw_To_Back_Page();
@@ -57,7 +57,7 @@ void far FUN_7C8F0(void)
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     Apply_Palette();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
 void far FUN_7CA92(void)

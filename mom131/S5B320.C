@@ -81,7 +81,7 @@ void far FUN_5B593(int p1, int p2, int p3)
 
     redraw = 0;
     screen_transition = 0;
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_1E9D3();
     Set_Draw_To_Back_Page();
     FUN_127E3();
@@ -294,7 +294,7 @@ void far FUN_5BCC9(int idx)
     Set_Draw_To_Back_Page();
     FUN_127E3();
     FUN_06DC3();
-    FUN_181FC(1, &standard_mouse_regions[0]);
+    Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_C5229(city_list[idx].race, &city_list[idx]);
     Far_String_Copy(name, 0, &city_list[idx]);
     strcpy(old, name);
