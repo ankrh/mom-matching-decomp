@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1200 of 2221 routines are named, 2006 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1202 of 2221 routines are named, 2008 described.
 
 ## Files
 
@@ -89,7 +89,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6FA80.C`](#s6fa80c): 11 routines, 6 named
 - [`S710D0.C`](#s710d0c): 6 routines, 2 named
 - [`S72D60.C`](#s72d60c): 6 routines, 1 named
-- [`S73940.C`](#s73940c): 8 routines, 5 named
+- [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 11 named
 - [`S767A0.C`](#s767a0c): 7 routines, 1 named
 - [`S77930.C`](#s77930c): 13 routines, 4 named
@@ -1108,7 +1108,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_59AA4`](#fun_59aa4), [`FUN_6FE21`](#fun_6fe21), [`FUN_743C3`](#fun_743c3), [`FUN_7724C`](#fun_7724c) and 5 more.
+  Called by [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff), [`FUN_3BE07`](#fun_3be07), [`FUN_54EF3`](#fun_54ef3), [`FUN_56668`](#fun_56668), [`FUN_59AA4`](#fun_59aa4), [`FUN_6FE21`](#fun_6fe21), [`FUN_7724C`](#fun_7724c) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
@@ -1164,7 +1164,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String(int x, int y, char *text)`  
   WIZARDS.EXE 0xCC63, MAGIC.EXE 0xC13F, ITEMMAKE.EXE 0x11F8D  
   Calls [`Draw_Styled_String`](#draw_styled_string).  
-  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff), [`FUN_21202`](#fun_21202) and 47 more.
+  Called by [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_City_Spell_List`](#draw_city_spell_list), [`Draw_Far_String`](#draw_far_string), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Long_Number`](#draw_long_number), [`Draw_Number`](#draw_number), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Text_Entry`](#draw_text_entry), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_1FCFF`](#fun_1fcff) and 47 more.
 - <a id="draw_styled_string"></a>**`Draw_Styled_String`**: Draws text (near, DS) at (x, y) in the current font with its style, justified to width pixels unless width is 0: first, if the font has a style, the style's copies with every current colour set to text_shadow_color and colour index 0 transparent (text_background_transparent = 1), after which it restores the colour block in use; then the text itself, opaque, its colour codes obeyed.  
   `void far Draw_Styled_String(int x, int y, char *text, int width)`  
   WIZARDS.EXE 0xCC7C, MAGIC.EXE 0xC158, ITEMMAKE.EXE 0x11FA6  
@@ -3945,11 +3945,11 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="list_owner_units_at"></a>**`List_Owner_Units_At`**: Lists in units[] the unit_list indices of owner's units on square (x, y) of plane, or in a tower on that square, and stores their number in *count.  
   `void far List_Owner_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x453FB  
-  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_710D0`](#fun_710d0), [`FUN_723F5`](#fun_723f5) and 6 more.
+  Called by [`Advance_Purify_Orders`](#advance_purify_orders), [`Attack_Lair`](#attack_lair), [`Check_Planar_Travel`](#check_planar_travel), [`Count_Down_AI_Wait`](#count_down_ai_wait), [`Cut_Group_Path`](#cut_group_path), [`FUN_3D460`](#fun_3d460), [`FUN_49009`](#fun_49009), [`FUN_58E29`](#fun_58e29), [`FUN_62BF2`](#fun_62bf2), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_710D0`](#fun_710d0) and 6 more.
 - <a id="list_enemy_units_at"></a>**`List_Enemy_Units_At`**: Lists in units[] the unit_list indices of the units of any owner but owner on square (x, y) of plane, or in a tower there, skipping removed units (owner -1); *count gets their number.  
   `void far List_Enemy_Units_At(int x, int y, int plane, int owner, register int *count, int *units)`  
   WIZARDS.EXE 0x4548C  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path).
 - <a id="list_first_9_units_at"></a>**`List_First_9_Units_At`**: Lists in units[] the unit_list indices of the first 9 units on square (x, y) of plane, or in a tower there, skipping removed units (owner -1), and stores their number in *count.  
   `void far List_First_9_Units_At(int x, int y, int plane, register int *count, int *units)`  
   WIZARDS.EXE 0x45534  
@@ -4227,7 +4227,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="fun_49e47"></a>**`FUN_49E47`**: (no description yet)  
   `void far FUN_49E47(void)`  
   WIZARDS.EXE 0x49E47  
-  Calls [`Draw_String`](#draw_string), [`FUN_49F6C`](#fun_49f6c), [`FUN_743C3`](#fun_743c3), [`Selected_Units_Moves`](#selected_units_moves), [`Set_Font`](#set_font), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Draw_Half_Moves`](#draw_half_moves), [`Draw_String`](#draw_string), [`FUN_49F6C`](#fun_49f6c), [`Selected_Units_Moves`](#selected_units_moves), [`Set_Font`](#set_font), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_4948F`](#fun_4948f).
 - <a id="fun_49f6c"></a>**`FUN_49F6C`**: (no description yet)  
   `int far FUN_49F6C(int x, int y, int unit)`  
@@ -4668,11 +4668,11 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Send_Settlers_To_New_Landmass`](#ai_send_settlers_to_new_landmass), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Cut_Group_Path`](#cut_group_path), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 7 more.
+  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
@@ -4684,7 +4684,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_can_swim"></a>**`Unit_Can_Swim`**: 1 if the unit swims: its type swims (movement flag 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Swim(register int unit)`  
   WIZARDS.EXE 0x51D4D  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_723F5`](#fun_723f5), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_785E8`](#fun_785e8).
+  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_723F5`](#fun_723f5), [`FUN_74727`](#fun_74727), [`FUN_785E8`](#fun_785e8).
 - <a id="items_give_wind_walking"></a>**`Items_Give_Wind_Walking`**: Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking.  
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
@@ -4693,12 +4693,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
+  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers).
 - <a id="items_give_flight"></a>**`Items_Give_Flight`**: 1 if the unit is a hero whose items give it Flight or Wind Walking (0x20000, 0x10000); else 0.  
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 2 more.
+  Called by [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_785E8`](#fun_785e8) and 2 more.
 - <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
@@ -5162,7 +5162,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="find_lair_at"></a>**`Find_Lair_At`**: Returns the index of the standing lair on map square x, y of plane, or -1 if there is none.  
   `int far Find_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x61F20  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Find_Land_Square_Near`](#find_land_square_near), [`FUN_62050`](#fun_62050), [`FUN_73940`](#fun_73940), [`FUN_74727`](#fun_74727), [`FUN_77F8D`](#fun_77f8d), [`FUN_785E8`](#fun_785e8).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`Find_Land_Square_Near`](#find_land_square_near), [`FUN_62050`](#fun_62050), [`FUN_74727`](#fun_74727), [`FUN_77F8D`](#fun_77f8d), [`FUN_785E8`](#fun_785e8).
 - <a id="clear_lair"></a>**`Clear_Lair`**: Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same square of the other plane.  
   `void far Clear_Lair(int lair)`  
   WIZARDS.EXE 0x61F97  
@@ -5809,7 +5809,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_73940`](#fun_73940), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path) and 10 more.  
+  Calls [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path) and 10 more.  
   Called by [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43).
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
@@ -5870,10 +5870,10 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 
 ## S73940.C
 
-FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, encounters or full stacks. Find_Enemy_City_At finds the city at a square that a given player does not own. Find_City_On_Square finds the city at a square. Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left. Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so. Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does. FUN_7433F displays the reasons troops cannot enter the city. FUN_743C3 formats a half-unit value and draws it at the given coordinates.
+Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships. Find_Enemy_City_At finds the city at a square that a given player does not own. Find_City_On_Square finds the city at a square. Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left. Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so. Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does. FUN_7433F displays the reasons troops cannot enter the city. Draw_Half_Moves draws a Moves value given in half moves.
 
-- <a id="fun_73940"></a>**`FUN_73940`**: (no description yet)  
-  `void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)`  
+- <a id="cut_group_path"></a>**`Cut_Group_Path`**: Walks player's group of units along its path of *num_steps squares and cuts the path where the group must stop: its moves run out, a Spell Ward, a lair, an enemy city or enemy units (the last three giving combat), a square where it would make more than 9 units, or boarding a ship.  
+  `void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, int plane,`  
   WIZARDS.EXE 0x73940  
   Calls [`Find_City_On_Square`](#find_city_on_square), [`Find_Lair_At`](#find_lair_at), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Enemy_Units_At`](#list_enemy_units_at), [`List_Owner_Units_At`](#list_owner_units_at), [`Spell_Ward_Bars_Group`](#spell_ward_bars_group), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_710D0`](#fun_710d0).
@@ -5883,7 +5883,7 @@ FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, e
 - <a id="find_city_on_square"></a>**`Find_City_On_Square`**: Returns the index in city_list of the city at x, y on plane, or -1 if there is none (the movement code's own copy of Find_City_At).  
   `int far Find_City_On_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x73F83  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856).
 - <a id="listed_units_moves"></a>**`Listed_Units_Moves`**: Sets group_moves to, and returns, the Moves (in half moves) the num_units units have left, as Selected_Units_Moves does: the lowest of theirs, or the first transport ship's or Wind Walking unit's; 0 if none.  
   `int far Listed_Units_Moves(int *units, int num_units)`  
   WIZARDS.EXE 0x73FE8  
@@ -5893,7 +5893,7 @@ FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, e
   `int far Spell_Ward_Bars_Group(int city, int *num_units, int *units)`  
   WIZARDS.EXE 0x74096  
   Calls [`Find_Barring_Spell_Wards`](#find_barring_spell_wards).  
-  Called by [`Check_Planar_Travel`](#check_planar_travel), [`FUN_73940`](#fun_73940).
+  Called by [`Check_Planar_Travel`](#check_planar_travel), [`Cut_Group_Path`](#cut_group_path).
 - <a id="find_barring_spell_wards"></a>**`Find_Barring_Spell_Wards`**: Marks, in path_x[0xB4..0xB8] (which FUN_7433F lists), each of city's Nature, Sorcery, Chaos, Life and Death Wards that bars one of units: a fantastic unit of its realm, and for the Chaos and Death Wards also a Chaos Channels or undead unit, those two setting the realm's fantastic units to -1 in units.  
   `int far Find_Barring_Spell_Wards(int city, int *num_units, register int *units, int *unused, int *unused_list)`  
   WIZARDS.EXE 0x740F9  
@@ -5903,8 +5903,8 @@ FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, e
   WIZARDS.EXE 0x7433F  
   Calls [`Add_List_Separator`](#add_list_separator), [`FUN_CF636`](#fun_cf636).  
   Called by [`FUN_710D0`](#fun_710d0).
-- <a id="fun_743c3"></a>**`FUN_743C3`**: (no description yet)  
-  `void far FUN_743C3(int p1, int p2, int p3, int p4)`  
+- <a id="draw_half_moves"></a>**`Draw_Half_Moves`**: Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x.  
+  `void far Draw_Half_Moves(int x, int y, int half_moves, int align)`  
   WIZARDS.EXE 0x743C3  
   Calls [`Draw_String`](#draw_string), [`Draw_String_Right`](#draw_string_right).  
   Called by [`FUN_49E47`](#fun_49e47), [`FUN_77379`](#fun_77379), [`FUN_7C326`](#fun_7c326).
@@ -6039,7 +6039,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_77379"></a>**`FUN_77379`**: Prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons icon picked by Get_Move_Kind's state.  
   `void far FUN_77379(void)`  
   WIZARDS.EXE 0x77379  
-  Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`FUN_743C3`](#fun_743c3), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
+  Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_76D57`](#fun_76d57).
 - <a id="fun_774fb"></a>**`FUN_774FB`**: For each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/ Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to FUN_D79CA f_0D times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.  
   `void far FUN_774FB(void)`  
@@ -6397,7 +6397,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7c326"></a>**`FUN_7C326`**: Unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, Draw_Damage_Bar's bar, the f_05 and f_06 bytes,   
   `void far FUN_7C326(void)`  
   WIZARDS.EXE 0x7C326  
-  Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`FUN_743C3`](#fun_743c3), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down) and 3 more.  
+  Calls [`Battle_Unit_Melee_Icon`](#battle_unit_melee_icon), [`Battle_Unit_Range_Icon`](#battle_unit_range_icon), [`Draw_Damage_Bar`](#draw_damage_bar), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Move_Kind`](#get_move_kind), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down) and 3 more.  
   Called by [`FUN_767A0`](#fun_767a0).
 
 ## S7C8F0.C

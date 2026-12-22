@@ -1,141 +1,157 @@
-/* FUN_73940 walks a stack's move path, stopping at movement cost, lairs, cities, encounters or full stacks.
+/* Cut_Group_Path walks a group's move path, stopping where its moves run out, at lairs, cities, enemies, full squares or ships.
    Find_Enemy_City_At finds the city at a square that a given player does not own.
    Find_City_On_Square finds the city at a square.
    Listed_Units_Moves sets and returns group_moves, the Moves a list of units has left.
    Spell_Ward_Bars_Group returns whether a city's Spell Ward bars a group, setting spell_ward_blocked if so.
    Find_Barring_Spell_Wards marks each of a city's five Spell Wards that bars one of the listed units and returns whether any does.
    FUN_7433F displays the reasons troops cannot enter the city.
-   FUN_743C3 formats a half-unit value and draws it at the given coordinates.
+   Draw_Half_Moves draws a Moves value given in half moves.
  */
 #include "MOM.H"
-void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed char * p5, int p6, int * p7, int * p8, int * p9, int * p10, int * p11, int p12)
+/* Walks player's group of units along its path of *num_steps squares and cuts the path where the
+   group must stop: its moves run out, a Spell Ward, a lair, an enemy city or enemy units (the last
+   three giving combat), a square where it would make more than 9 units, or boarding a ship.
+   Sets *defender (an enemy unit, the city's owner, 5 for a lair, else -1), *combat, *num_steps
+   and *keep_going (1 when the moves ran out, so a go-to order carries on next turn). */
+void far Cut_Group_Path(int player, signed char *step_x, signed char *step_y, int plane,
+                   signed char *step_costs, int moves, int *defender, int *combat, int *num_steps,
+                   int *keep_going, int *units, int num_units)
 {
-    int r2, r4, r6, r8, unit, count, city, r10, r12, r14, r16, cost, r1A, r1C, r1E,
-        r20, r22, r24, r26, units[9];
+    int target, fights, steps, stopped, unit, num_found, city, at_units, at_city, at_lair, lair,
+        cost, keep, attack_cancelled, path_len, ward_bars, capacity, found_passengers,
+        passengers, found_units[9];
     register int j, i;
-    r2 = -1;
-    r4 = *p8;
-    r6 = *p9;
-    r1A = *p10;
-    r1E = *p9;
-    r2 = -1;
-    r4 = *p8;
-    r1A = *p10;
-    r6 = r1E;
+    /* the original sets these twice, and repeats stores below (and keeps unused flags); the
+       compiler emits every store, so they stay */
+    target = -1;
+    fights = *combat;
+    steps = *num_steps;
+    keep = *keep_going;
+    path_len = *num_steps;
+    target = -1;
+    fights = *combat;
+    keep = *keep_going;
+    steps = path_len;
     cost = 0;
-    r8 = 0;
-    for (i = 0; i < r6 && r8 == 0; i++) {
-        cost += p5[i];
-        if (cost >= p6) {
-            r6 = i + 1;
-            r1A = 1;
-            r4 = 0;
-            r8 = 1;
+    stopped = 0;
+    for (i = 0; i < steps && stopped == 0; i++) {
+        cost += step_costs[i];
+        if (cost >= moves) {
+            steps = i + 1;
+            keep = 1;
+            fights = 0;
+            stopped = 1;
         }
-        r16 = Find_Lair_At(p2[i], p3[i], p4);
-        if (r16 != -1) {
-            r8 = 1;
-            r14 = 1;
-            r1A = 0;
-            r6 = i;
-            r6 = i + 1;
-            r4 = 1;
-            combat_target_type = 5;
-            combat_target_idx = r16;
-            r2 = 5;
-            r1A = 0;
+        lair = Find_Lair_At(step_x[i], step_y[i], plane);
+        if (lair != -1) {
+            stopped = 1;
+            at_lair = 1;
+            keep = 0;
+            steps = i;
+            steps = i + 1;
+            fights = 1;
+            combat_target_type = 5;     /* a lair */
+            combat_target_idx = lair;
+            target = 5;
+            keep = 0;
         } else {
-            city = Find_City_On_Square(p2[i], p3[i], p4);
+            city = Find_City_On_Square(step_x[i], step_y[i], plane);
             if (city != -1) {
-                r20 = Spell_Ward_Bars_Group(city, &p12, p11);
-                if (r20 == 1) {
-                    r8 = 1;
-                    r6 = i;
-                    r12 = 1;
-                    r1A = 0;
-                } else if (city_list[city].owner != p1) {
-                    r8 = 1;
-                    r6 = i;
-                    r12 = 1;
-                    r1A = 0;
-                    r6 = i + 1;
-                    r4 = 1;
-                    r2 = city_list[city].owner;
+                ward_bars = Spell_Ward_Bars_Group(city, &num_units, units);
+                if (ward_bars == 1) {
+                    stopped = 1;
+                    steps = i;
+                    at_city = 1;
+                    keep = 0;
+                } else if (city_list[city].owner != player) {
+                    stopped = 1;
+                    steps = i;
+                    at_city = 1;
+                    keep = 0;
+                    steps = i + 1;
+                    fights = 1;
+                    target = city_list[city].owner;
                     combat_target_idx = city;
-                    combat_target_type = 1;
-                    r1A = 0;
+                    combat_target_type = 1;     /* a city */
+                    keep = 0;
                 } else {
-                    List_Owner_Units_At(p2[i], p3[i], p4, p1, &count, units);
-                    if (p12 + count > 9) {
-                        r8 = 1;
-                        r6 = i;
-                        r1A = 0;
+                    List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
+                                        found_units);
+                    if (num_units + num_found > 9) {
+                        stopped = 1;
+                        steps = i;
+                        keep = 0;
                     }
                 }
             } else {
-                List_Enemy_Units_At(p2[i], p3[i], p4, p1, &count, units);
-                if (count > 0) {
-                    r8 = 1;
-                    r10 = 1;
-                    r1A = 0;
-                    r6 = i;
-                    r6 = i + 1;
-                    r1A = 0;
-                    r4 = 1;
-                    r2 = units[0];
-                    combat_target_type = 0;
+                List_Enemy_Units_At(step_x[i], step_y[i], plane, player, &num_found, found_units);
+                if (num_found > 0) {
+                    stopped = 1;
+                    at_units = 1;
+                    keep = 0;
+                    steps = i;
+                    steps = i + 1;
+                    keep = 0;
+                    fights = 1;
+                    target = found_units[0];
+                    combat_target_type = 0;     /* units in the open */
                 } else {
-                    List_Owner_Units_At(p2[i], p3[i], p4, p1, &count, units);
-                    if (p12 + count > 9) {
-                        r8 = 1;
-                        r6 = i;
-                        r1A = 0;
-                    } else if (count > 0) {
-                        r22 = 0;
-                        for (j = 0; j < count; j++) {
+                    List_Owner_Units_At(step_x[i], step_y[i], plane, player, &num_found,
+                                        found_units);
+                    if (num_units + num_found > 9) {
+                        stopped = 1;
+                        steps = i;
+                        keep = 0;
+                    } else if (num_found > 0) {
+                        /* a ship among the units met or the group's own: board and stop there */
+                        capacity = 0;
+                        for (j = 0; j < num_found; j++) {
+                            if (unit_types[unit_list[found_units[j]].unit_type].transport_capacity > 0) {
+                                capacity += unit_types[unit_list[found_units[j]].unit_type].transport_capacity;
+                                stopped = 1;
+                                steps = i + 1;
+                                keep = 0;
+                            }
+                        }
+                        for (j = 0; j < num_units; j++) {
                             if (unit_types[unit_list[units[j]].unit_type].transport_capacity > 0) {
-                                r22 += unit_types[unit_list[units[j]].unit_type].transport_capacity;
-                                r8 = 1;
-                                r6 = i + 1;
-                                r1A = 0;
+                                capacity += unit_types[unit_list[units[j]].unit_type].transport_capacity;
+                                stopped = 1;
+                                steps = i + 1;
+                                keep = 0;
                             }
                         }
-                        for (j = 0; j < p12; j++) {
-                            if (unit_types[unit_list[p11[j]].unit_type].transport_capacity > 0) {
-                                r22 += unit_types[unit_list[p11[j]].unit_type].transport_capacity;
-                                r8 = 1;
-                                r6 = i + 1;
-                                r1A = 0;
+                        if (stopped == 1 && capacity > 0) {
+                            /* units that must be carried: not heroes (unit types up to 0x22),
+                               fliers, swimmers or water walkers */
+                            found_passengers = num_found;
+                            for (j = 0; j < num_found; j++) {
+                                if (unit_list[found_units[j]].unit_type <= 0x22 ||
+                                    Items_Give_Flight(found_units[j]) == 1 ||
+                                    Items_Give_Water_Walking(found_units[j]) == 1 ||
+                                    Unit_Can_Swim(found_units[j]) == 1 ||
+                                    Unit_Has_Wind_Walking(found_units[j]) == 1 ||
+                                    Unit_Is_Flying(found_units[j]) == 1)
+                                    found_passengers--;
                             }
-                        }
-                        if (r8 == 1 && r22 > 0) {
-                            r24 = count;
-                            for (j = 0; j < count; j++) {
+                            passengers = num_units;
+                            for (j = 0; j < num_units; j++) {
                                 if (unit_list[units[j]].unit_type <= 0x22 ||
                                     Items_Give_Flight(units[j]) == 1 ||
                                     Items_Give_Water_Walking(units[j]) == 1 ||
                                     Unit_Can_Swim(units[j]) == 1 ||
                                     Unit_Has_Wind_Walking(units[j]) == 1 ||
                                     Unit_Is_Flying(units[j]) == 1)
-                                    r24--;
+                                    passengers--;
                             }
-                            r26 = p12;
-                            for (j = 0; j < p12; j++) {
-                                if (unit_list[p11[j]].unit_type <= 0x22 ||
-                                    Items_Give_Flight(p11[j]) == 1 ||
-                                    Items_Give_Water_Walking(p11[j]) == 1 ||
-                                    Unit_Can_Swim(p11[j]) == 1 ||
-                                    Unit_Has_Wind_Walking(p11[j]) == 1 ||
-                                    Unit_Is_Flying(p11[j]) == 1)
-                                    r26--;
-                            }
-                            if (r24 + r26 - 1 <= r22) {
-                                for (j = 0; j < p12; j++) {
-                                    if (unit_types[unit_list[p11[j]].unit_type].transport_capacity < 1) {
+                            if (found_passengers + passengers - 1 <= capacity) {
+                                /* an empty loop of the original, kept for the bytes */
+                                for (j = 0; j < num_units; j++) {
+                                    if (unit_types[unit_list[units[j]].unit_type].transport_capacity < 1) {
                                     }
                                 }
                             } else {
-                                r6 = i;
+                                steps = i;      /* too few places aboard: stop short */
                             }
                         }
                     }
@@ -143,27 +159,28 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
             }
         }
     }
-    if (r1A == 0 && r8 == 1) {
-        r1C = 0;
-        for (j = 0; j < p12; j++) {
-            unit = p11[j];
-            if (unit_list[unit].order == 3 && p1 == human_player) {
-                if (r4 == 1) {
-                    r4 = 0;
-                    r1C = 1;
+    /* a human player's go-to order ends where the path is cut; one that would attack stops a square short */
+    if (keep == 0 && stopped == 1) {
+        attack_cancelled = 0;
+        for (j = 0; j < num_units; j++) {
+            unit = units[j];
+            if (unit_list[unit].order == 3 && player == human_player) {     /* go to */
+                if (fights == 1) {
+                    fights = 0;
+                    attack_cancelled = 1;
                 }
                 unit_list[unit].order = 0;
                 unit_list[unit].dest_x = 0;
                 unit_list[unit].dest_y = 0;
             }
         }
-        if (r1C == 1)
-            r6--;
+        if (attack_cancelled == 1)
+            steps--;
     }
-    *p7 = r2;
-    *p8 = r4;
-    *p9 = r6;
-    *p10 = r1A;
+    *defender = target;
+    *combat = fights;
+    *num_steps = steps;
+    *keep_going = keep;
 }
 
 /* Returns the index in city_list of the city at x, y on plane that player does not own, or -1. */
@@ -330,12 +347,13 @@ void far FUN_7433F(void)
     FUN_CF636(message_buffer);
 }
 
-void far FUN_743C3(int p1, int p2, int p3, int p4)
+/* Draws Moves given in half moves at x, y as "3", "3.5" or ".5"; align 0 draws from x, 1 ends at x. */
+void far Draw_Half_Moves(int x, int y, int half_moves, int align)
 {
     char text[8], number[8];
-    register int value = p3, whole;
-    if (value >= 0)
-        whole = value / 2;
+    register int moves = half_moves, whole;
+    if (moves >= 0)
+        whole = moves / 2;
     else
         whole = 0;
     strcpy(text, "");
@@ -343,11 +361,11 @@ void far FUN_743C3(int p1, int p2, int p3, int p4)
         itoa(whole, number, 10);
         strcat(text, number);
     }
-    if (value % 2)
+    if (moves % 2)
         strcat(text, ".5");
-    switch (p4) {
-    case 0: Draw_String(p1, p2, text); break;
-    case 1: Draw_String_Right(p1, p2, text); break;
+    switch (align) {
+    case 0: Draw_String(x, y, text); break;
+    case 1: Draw_String_Right(x, y, text); break;
     }
 }
 

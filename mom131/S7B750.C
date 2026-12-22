@@ -485,7 +485,7 @@ void far FUN_7C326(void)
         Draw_Picture(x1 + 11, y1 + 15, combat_stat_icons[n]);
     }
     if (battle_units[mouse_battle_unit].moves != 0) {
-        FUN_743C3(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves, 1);
+        Draw_Half_Moves(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves, 1);
     } else {
         Draw_Number_Right(x1 + 9, y1 + 24, battle_units[mouse_battle_unit].moves);
     }

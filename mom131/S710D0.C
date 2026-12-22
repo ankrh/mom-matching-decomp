@@ -130,7 +130,7 @@ fail:
     keep = 0;
     flag = 0;
     spell_ward_blocked = 0;
-    FUN_73940(player, path_x, path_y, plane, path_move_costs, cnt, &found, &flag, &n, &keep, units,
+    Cut_Group_Path(player, path_x, path_y, plane, path_move_costs, cnt, &found, &flag, &n, &keep, units,
               count);
     cost = 0;
     for (i = 0; i < n; i++)

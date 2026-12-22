@@ -360,7 +360,7 @@ void far FUN_77379(void)
         Draw_Picture(0x80, 0xB3, active_unit_attack_icons[kind]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
-        FUN_743C3(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
+        Draw_Half_Moves(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
     } else {
         Draw_Number_Right(0x7E, 0xBC, battle_units[active_battle_unit].moves);
     }
