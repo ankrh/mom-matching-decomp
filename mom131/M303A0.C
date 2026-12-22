@@ -118,7 +118,7 @@ int far Run_New_Game_Screens(void)
             screen = Choose_Custom_Picks();
             break;
         case 5:
-            screen = FUN_M343CF();
+            screen = Select_Starting_Spells();
             break;
         case 6:
             screen = Select_Race();
@@ -1711,22 +1711,25 @@ void far Draw_Custom_Picks_Screen(void)
     Draw_Retort_List();
 }
 
-int far FUN_M343CF(void)
+/* Runs the custom wizard's Select <realm> Spells screens, in turn Life, Death, Chaos, Nature, Sorcery, for each
+   realm of 2 or more books: picks start as the default spells and are toggled by clicking; returns 4 if
+   cancelled (back to the picks screen), else 6 (on to Select Race). */
+int far Select_Starting_Spells(void)
 {
     int faded;
     int done;
     int input;
     int j;
-    int r;
+    int realm_index;
     int block;
-    int n;
-    int idx;
+    int picks_index;
+    int before_index;
     int realm;
     int spell;
-    int *list;
+    int *picked_spells; /* player 0's picks in the realm, in starting_spells[0]: 10 common, 2 uncommon, 1 rare; 0 for none */
     int found;
-    int *src;
-    int order[5] = { 3, 4, 2, 0, 1 };
+    int *default_spells; /* the realm's default picks in default_starting_spells, laid out the same */
+    int realm_order[5] = { 3, 4, 2, 0, 1 }; /* Life, Death, Chaos, Nature, Sorcery */
     char text[150];
     register int i, k;
 
@@ -1746,6 +1749,7 @@ int far FUN_M343CF(void)
     picks_left = 0;
     pick_error = 0;
     Set_Redraw_Routine(Draw_Select_Spells_Screen, 1);
+    /* 13: each realm's 10 commons run on into its uncommon_rare_spells */
     for (i = 0; i < 13; i++) {
         starting_spells[0].chaos_common_spells[i] = 0;
         starting_spells[0].nature_common_spells[i] = 0;
@@ -1754,9 +1758,9 @@ int far FUN_M343CF(void)
         starting_spells[0].death_common_spells[i] = 0;
     }
     Load_LBX_Records_To_Buffer("hlpentry.lbx", 36, (char *)help_regions, 0, 30, 10);
-    for (r = 0; r < 5; r++) {
-        done = 1;
-        spell_pick_realm = order[r];
+    for (realm_index = 0; realm_index < 5; realm_index++) {
+        done = 1; /* a realm with 0 or 1 books has no picks and no screen */
+        spell_pick_realm = realm_order[realm_index];
         all_picks_made = 0;
         Clear_Controls();
         quit_control = Add_Hotkey("\x1b");
@@ -1767,39 +1771,42 @@ int far FUN_M343CF(void)
             Add_Spell_Pick_Controls();
             done = 0;
             faded = 0;
+            /* not realm = spell_pick_realm: the bytes need each realm set on its own */
             if (spell_pick_realm == 2) {
-                list = starting_spells[0].chaos_common_spells;
-                src = default_starting_spells.chaos_common_spells;
+                picked_spells = starting_spells[0].chaos_common_spells;
+                default_spells = default_starting_spells.chaos_common_spells;
                 realm = 2;
             }
             if (spell_pick_realm == 1) {
-                list = starting_spells[0].sorcery_common_spells;
-                src = default_starting_spells.sorcery_common_spells;
+                picked_spells = starting_spells[0].sorcery_common_spells;
+                default_spells = default_starting_spells.sorcery_common_spells;
                 realm = 1;
             }
             if (spell_pick_realm == 0) {
-                list = starting_spells[0].nature_common_spells;
-                src = default_starting_spells.nature_common_spells;
+                picked_spells = starting_spells[0].nature_common_spells;
+                default_spells = default_starting_spells.nature_common_spells;
                 realm = 0;
             }
             if (spell_pick_realm == 3) {
-                list = starting_spells[0].life_common_spells;
-                src = default_starting_spells.life_common_spells;
+                picked_spells = starting_spells[0].life_common_spells;
+                default_spells = default_starting_spells.life_common_spells;
                 realm = 3;
             }
             if (spell_pick_realm == 4) {
-                list = starting_spells[0].death_common_spells;
-                src = default_starting_spells.death_common_spells;
+                picked_spells = starting_spells[0].death_common_spells;
+                default_spells = default_starting_spells.death_common_spells;
                 realm = 4;
             }
-            n = wizard_records[0].spell_books[spell_pick_realm] - 1;
-            idx = n - 1;
-            for (i = 0; i < common_spell_picks[idx + 1]; i++)
-                list[i] = src[i];
-            for (i = 0; i < uncommon_spell_picks[idx + 1]; i++)
-                list[i + 10] = src[i + 10];
-            for (i = 0; i < rare_spell_picks[idx + 1]; i++)
-                list[i + 12] = src[i + 12];
+            picks_index = wizard_records[0].spell_books[spell_pick_realm] - 1;
+            /* the tables are read at before_index + 1, not picks_index, as the bytes need */
+            before_index = picks_index - 1;
+            /* each rarity's picks start as its first default spells */
+            for (i = 0; i < common_spell_picks[before_index + 1]; i++)
+                picked_spells[i] = default_spells[i];
+            for (i = 0; i < uncommon_spell_picks[before_index + 1]; i++)
+                picked_spells[i + 10] = default_spells[i + 10];
+            for (i = 0; i < rare_spell_picks[before_index + 1]; i++)
+                picked_spells[i + 12] = default_spells[i + 12];
         }
         while (done == 0) {
             Mark_Time();
@@ -1808,25 +1815,27 @@ int far FUN_M343CF(void)
                 return 4;
             if (input == new_game_ok_control && all_picks_made != 0)
                 done = 1;
-            if (n > 0 && faded != 0 && input != 0) {
-                block = 0;
-                idx = n - 1;
-                if (common_spell_picks[idx + 1] > 0 && common_spell_picks[idx + 1] < 10) {
+            /* a click on a spell: unpick it if picked, else pick it into a free slot of its rarity
+               (with a single pick, in place of the one made), else warn that none are left */
+            if (picks_index > 0 && faded != 0 && input != 0) {
+                block = 0; /* the rarity's 10 controls in new_game_controls, as Add_Spell_Pick_Controls adds them */
+                before_index = picks_index - 1;
+                if (common_spell_picks[before_index + 1] > 0 && common_spell_picks[before_index + 1] < 10) {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 5; j++) {
                             spell = realm * 40 + j + i * 5 + 1;
                             if (new_game_controls[j + i * 5] == input) {
                                 found = 0;
-                                for (k = 0; k < common_spell_picks[idx + 1]; k++) {
-                                    if (list[k] == spell && found == 0) {
-                                        list[k] = 0;
+                                for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
+                                    if (picked_spells[k] == spell && found == 0) {
+                                        picked_spells[k] = 0;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
-                                    for (k = 0; k < common_spell_picks[idx + 1]; k++) {
-                                        if ((list[k] == 0 && found == 0) || common_spell_picks[idx + 1] == 1) {
-                                            list[k] = spell;
+                                    for (k = 0; k < common_spell_picks[before_index + 1]; k++) {
+                                        if ((picked_spells[k] == 0 && found == 0) || common_spell_picks[before_index + 1] == 1) {
+                                            picked_spells[k] = spell;
                                             found = 1;
                                         }
                                     }
@@ -1838,22 +1847,22 @@ int far FUN_M343CF(void)
                     }
                     block++;
                 }
-                if (uncommon_spell_picks[idx + 1] > 0) {
+                if (uncommon_spell_picks[before_index + 1] > 0) {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 5; j++) {
                             spell = realm * 40 + j + i * 5 + 11;
                             if (new_game_controls[j + i * 5 + block * 10] == input) {
                                 found = 0;
-                                for (k = 0; k < uncommon_spell_picks[idx + 1]; k++) {
-                                    if (list[k + 10] == spell && found == 0) {
-                                        list[k + 10] = 0;
+                                for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
+                                    if (picked_spells[k + 10] == spell && found == 0) {
+                                        picked_spells[k + 10] = 0;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
-                                    for (k = 0; k < uncommon_spell_picks[idx + 1]; k++) {
-                                        if ((list[k + 10] == 0 && found == 0) || uncommon_spell_picks[idx + 1] == 1) {
-                                            list[k + 10] = spell;
+                                    for (k = 0; k < uncommon_spell_picks[before_index + 1]; k++) {
+                                        if ((picked_spells[k + 10] == 0 && found == 0) || uncommon_spell_picks[before_index + 1] == 1) {
+                                            picked_spells[k + 10] = spell;
                                             found = 1;
                                         }
                                     }
@@ -1865,22 +1874,22 @@ int far FUN_M343CF(void)
                     }
                     block++;
                 }
-                if (rare_spell_picks[idx + 1] > 0) {
+                if (rare_spell_picks[before_index + 1] > 0) {
                     for (i = 0; i < 2; i++) {
                         for (j = 0; j < 5; j++) {
                             spell = realm * 40 + j + i * 5 + 21;
                             if (new_game_controls[j + i * 5 + block * 10] == input) {
                                 found = 0;
-                                for (k = 0; k < rare_spell_picks[idx + 1]; k++) {
-                                    if (list[k + 12] == spell && found == 0) {
-                                        list[k + 12] = 0;
+                                for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
+                                    if (picked_spells[k + 12] == spell && found == 0) {
+                                        picked_spells[k + 12] = 0;
                                         found = 1;
                                     }
                                 }
                                 if (found == 0) {
-                                    for (k = 0; k < rare_spell_picks[idx + 1]; k++) {
-                                        if ((list[k + 12] == 0 && found == 0) || rare_spell_picks[idx + 1] == 1) {
-                                            list[k + 12] = spell;
+                                    for (k = 0; k < rare_spell_picks[before_index + 1]; k++) {
+                                        if ((picked_spells[k + 12] == 0 && found == 0) || rare_spell_picks[before_index + 1] == 1) {
+                                            picked_spells[k + 12] = spell;
                                             found = 1;
                                         }
                                     }
@@ -1991,7 +2000,7 @@ void far Add_Spell_Pick_Controls(void)
 }
 
 /*
- * Draws the Select <realm> Spells screen (FUN_M343CF's redraw routine): player 0's name, spell
+ * Draws the Select <realm> Spells screen (Select_Starting_Spells's redraw routine): player 0's name, spell
  * books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).
  */
 void far Draw_Select_Spells_Screen(void)
@@ -2004,7 +2013,7 @@ void far Draw_Select_Spells_Screen(void)
     menu_selection = Get_Pressed_Control();
     Draw_Picture(0, 0, screen_background);
     Draw_Picture(0xB5, 0x12, new_game_panel);
-    Draw_Picture(0xC4, 0xB4, magic_setting_button); /* NEWGAME.LBX 0x33, loaded by FUN_M343CF */
+    Draw_Picture(0xC4, 0xB4, magic_setting_button); /* NEWGAME.LBX 0x33, loaded by Select_Starting_Spells */
     VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     Set_Font(4, 15);
     Set_Font_Colors(4, shadow_colors);
@@ -2149,7 +2158,7 @@ void far Draw_Spell_Pick_Lists(void)
             Set_Font_Colors(3, realm_colors);
             Set_Font_Style_Shadow_Down(3, 15);
             Draw_String(0xA7, heading_tops[block], text);
-            /* NEWGAME.LBX 0x30 to 0x32, which FUN_M343CF loads into new_game_pictures and the two globals after it */
+            /* NEWGAME.LBX 0x30 to 0x32, which Select_Starting_Spells loads into new_game_pictures and the two globals after it */
             Draw_Picture(0xA7, heading_picture_tops[block], (&new_game_pictures)[block]);
             num_marked = 0;
             for (i = 0; i < 2; i++) {

@@ -461,7 +461,7 @@ int far Select_Wizard(void);
 int far Select_Custom_Portrait(void);
 int far Enter_Wizards_Name(void);
 int far Choose_Custom_Picks(void);
-int far FUN_M343CF(void);
+int far Select_Starting_Spells(void);
 int far Select_Race(void);
 int far Select_Banner(void);
 void far Start_Game_From_Save(int);

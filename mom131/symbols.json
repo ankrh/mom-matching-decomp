@@ -3999,7 +3999,7 @@
   "Draw_Preset_Spell_Books": {"MAGIC.EXE": "0x32EF4"},
   "Choose_Custom_Picks": {"MAGIC.EXE": "0x32FED"},
   "Draw_Custom_Picks_Screen": {"MAGIC.EXE": "0x33830"},
-  "FUN_M343CF": {"MAGIC.EXE": "0x343CF"},
+  "Select_Starting_Spells": {"MAGIC.EXE": "0x343CF"},
   "Add_Spell_Pick_Controls": {"MAGIC.EXE": "0x34B4A"},
   "Draw_Select_Spells_Screen": {"MAGIC.EXE": "0x34E2B"},
   "Draw_Spell_Pick_Lists": {"MAGIC.EXE": "0x350DF"},

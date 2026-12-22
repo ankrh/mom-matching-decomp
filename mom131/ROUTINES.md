@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1956 of 2221 routines are named, 2182 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1957 of 2221 routines are named, 2183 described.
 
 ## Files
 
@@ -159,7 +159,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 7 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
-- [`M303A0.C`](#m303a0c): 38 routines, 34 named
+- [`M303A0.C`](#m303a0c): 38 routines, 35 named
 - [`M364B0.C`](#m364b0c): 54 routines, 50 named
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 20 named
@@ -10370,7 +10370,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="run_new_game_screens"></a>**`Run_New_Game_Screens`**: Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom picks and spells, race, banner), then builds the worlds and starts the game; returns 0 if cancelled.  
   `int far Run_New_Game_Screens(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_M343CF`](#fun_m343cf), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events), [`Save_Game`](#save_game), [`Select_Banner`](#select_banner), [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Race`](#select_race) and 2 more.  
+  Calls [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Clear_Help_Regions`](#clear_help_regions), [`Enter_Wizards_Name`](#enter_wizards_name), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events), [`Save_Game`](#save_game), [`Select_Banner`](#select_banner), [`Select_Custom_Portrait`](#select_custom_portrait), [`Select_Race`](#select_race), [`Select_Starting_Spells`](#select_starting_spells) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
   `void far Start_Game_From_Save(register int slot)`  
@@ -10467,8 +10467,8 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   MAGIC.EXE 0x33830  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
   Called by [`Choose_Custom_Picks`](#choose_custom_picks).
-- <a id="fun_m343cf"></a>**`FUN_M343CF`**: (no description yet)  
-  `int far FUN_M343CF(void)`  
+- <a id="select_starting_spells"></a>**`Select_Starting_Spells`**: Runs the custom wizard's Select <realm> Spells screens, in turn Life, Death, Chaos, Nature, Sorcery, for each realm of 2 or more books: picks start as the default spells and are toggled by clicking; returns 4 if cancelled (back to the picks screen), else 6 (on to Select Race).  
+  `int far Select_Starting_Spells(void)`  
   MAGIC.EXE 0x343CF  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Hotkey`](#add_hotkey), [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Apply_Palette`](#apply_palette), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Select_Spells_Screen`](#draw_select_spells_screen), [`Get_Input`](#get_input), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space) and 5 more.  
   Called by [`Run_New_Game_Screens`](#run_new_game_screens).
@@ -10476,12 +10476,12 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
   `void far Add_Spell_Pick_Controls(void)`  
   MAGIC.EXE 0x34B4A  
   Calls [`Add_Click_Area`](#add_click_area), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_M343CF`](#fun_m343cf).
-- <a id="draw_select_spells_screen"></a>**`Draw_Select_Spells_Screen`**: Draws the Select <realm> Spells screen (FUN_M343CF's redraw routine): player 0's name, spell books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).  
+  Called by [`Select_Starting_Spells`](#select_starting_spells).
+- <a id="draw_select_spells_screen"></a>**`Draw_Select_Spells_Screen`**: Draws the Select <realm> Spells screen (Select_Starting_Spells's redraw routine): player 0's name, spell books and retorts, the OK button and picks left, and the realm's spell lists (Draw_Spell_Pick_Lists).  
   `void far Draw_Select_Spells_Screen(void)`  
   MAGIC.EXE 0x34E2B  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Spell_Pick_Lists`](#draw_spell_pick_lists), [`Draw_String_Centered`](#draw_string_centered), [`Get_Pressed_Control`](#get_pressed_control), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M343CF`](#fun_m343cf).
+  Called by [`Select_Starting_Spells`](#select_starting_spells).
 - <a id="draw_spell_pick_lists"></a>**`Draw_Spell_Pick_Lists`**: Draws the Select <realm> Spells screen's lists for spell_pick_realm: its title in the realm's colour, the portrait, and for each rarity player 0's books give picks in, a heading with the number of picks and the 10 spells, those picked marked; sets picks_left to the picks unmade.  
   `void far Draw_Spell_Pick_Lists(void)`  
   MAGIC.EXE 0x350DF  
