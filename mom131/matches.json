@@ -196,7 +196,7 @@
       "Award_Lair_Gold_And_Mana", "Add_List_Separator", "Indefinite_Article", "FUN_62BF2", "FUN_62F3C", "Draw_Treasure_Box", "FUN_6334B",
       "Lair_Spell_Book_Realm"],
     "S63790.C": ["FUN_63790", "FUN_6395A", "Append_Incentive_Text", "Draw_Diplomacy_Menu_Screen", "FUN_63B23", "FUN_63CC5",
-      "FUN_64104", "FUN_6423A", "FUN_643DB", "Draw_Diplomacy_Reply_Screen", "FUN_646A2", "FUN_64A7C", "Draw_Diplomacy_Portrait",
+      "FUN_64104", "FUN_6423A", "FUN_643DB", "Draw_Diplomacy_Reply_Screen", "FUN_646A2", "Play_Diplomacy_Music", "Draw_Diplomacy_Portrait",
       "FUN_64C83", "FUN_64E3C", "Draw_Relations_Images", "FUN_65006", "FUN_650AD", "Fortress_Landmass_Unit_Costs"],
     "S65490.C": ["Choose_Diplomacy_Opening", "FUN_6551B", "FUN_6593A", "FUN_65A1E", "Lowest_Diplomacy_Interest", "Clamp_Treaty_Interest",
       "FUN_65CBF", "FUN_65CE3", "Set_Treaty", "FUN_65DE2", "Lower_Diplomacy_Interest", "FUN_65F71", "FUN_6652C",

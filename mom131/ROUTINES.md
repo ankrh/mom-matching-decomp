@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1552 of 2221 routines are named, 2094 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1553 of 2221 routines are named, 2094 described.
 
 ## Files
 
@@ -76,7 +76,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S61010.C`](#s61010c): 4 routines, 3 named
 - [`S616D0.C`](#s616d0c): 7 routines, 5 named
 - [`S61F20.C`](#s61f20c): 14 routines, 7 named
-- [`S63790.C`](#s63790c): 19 routines, 6 named
+- [`S63790.C`](#s63790c): 19 routines, 7 named
 - [`S65490.C`](#s65490c): 18 routines, 6 named
 - [`S67690.C`](#s67690c): 5 routines, 0 named
 - [`S687F0.C`](#s687f0c): 9 routines, 3 named
@@ -3251,7 +3251,7 @@ The data lives in the code segment. Routines that change it disable interrupts w
   `int far Play_Music_Or_Sound(int entry_seg)`  
   WIZARDS.EXE 0x2467B, MAGIC.EXE 0x22BBD, ITEMMAKE.EXE 0x290D1  
   Calls [`AIL_Format_VOC_File`](#ail_format_voc_file), [`AIL_Install_Timbre`](#ail_install_timbre), [`AIL_Play_VOC_File`](#ail_play_voc_file), [`AIL_Register_Sequence`](#ail_register_sequence), [`AIL_Shutdown`](#ail_shutdown), [`AIL_Start_Digital_Playback`](#ail_start_digital_playback), [`AIL_Start_Sequence`](#ail_start_sequence), [`AIL_Stop_Digital_Playback`](#ail_stop_digital_playback), [`AIL_Timbre_Request`](#ail_timbre_request), [`DOS_Close_File`](#dos_close_file), [`DOS_Open_File`](#dos_open_file), [`Far_Peek_Word`](#far_peek_word) and 5 more.  
-  Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45064`](#fun_45064), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_64A7C`](#fun_64a7c), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6E80F`](#fun_6e80f), [`FUN_6EE2F`](#fun_6ee2f) and 41 more.
+  Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_45064`](#fun_45064), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010), [`FUN_62084`](#fun_62084), [`FUN_6B110`](#fun_6b110), [`FUN_6CC78`](#fun_6cc78), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6E80F`](#fun_6e80f), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_6F208`](#fun_6f208) and 41 more.
 - <a id="set_music_volume"></a>**`Set_Music_Volume`**: Sets the loaded music's volume, percent (clamped to 0..100), at once; returns 0 if the sound is not started (the original returns no value otherwise).  
   `int far Set_Music_Volume(int percent)`  
   WIZARDS.EXE 0x249D8, MAGIC.EXE 0x22F1A, ITEMMAKE.EXE 0x2942E  
@@ -5282,8 +5282,8 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
   WIZARDS.EXE 0x646A2  
   Calls [`Add_Gold`](#add_gold), [`Fortress_Landmass_Unit_Costs`](#fortress_landmass_unit_costs), [`FUN_1F4B7`](#fun_1f4b7), [`FUN_6423A`](#fun_6423a), [`FUN_65CBF`](#fun_65cbf), [`FUN_6652C`](#fun_6652c), [`FUN_66736`](#fun_66736), [`FUN_66A49`](#fun_66a49), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Roll_Die`](#roll_die), [`Set_Font`](#set_font), [`Set_Text_Background_Color`](#set_text_background_color).  
   Called by [`FUN_63B23`](#fun_63b23).
-- <a id="fun_64a7c"></a>**`FUN_64A7C`**: Returns 0 if mode is already cur_music_mode; else, when background_music is 1, plays sound wizard_music_1 (mode 0 or 1) or wizard_music_2 (mode 2), and stores mode in cur_music_mode.  
-  `int far FUN_64A7C(int mode)`  
+- <a id="play_diplomacy_music"></a>**`Play_Diplomacy_Music`**: Plays the diplomacy wizard's Music for a diplomacy message's music_mode (DIPLOMSG): 0 or 1 its first MUSIC piece, 2 its second, if Background Music is on; does nothing if that mode already plays.  
+  `int far Play_Diplomacy_Music(int music_mode)`  
   WIZARDS.EXE 0x64A7C  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
   Called by [`FUN_682D9`](#fun_682d9).
@@ -5434,7 +5434,7 @@ FUN_62617 builds in treasure_text the "Inside you find ..." list of a lair_sites
 - <a id="fun_682d9"></a>**`FUN_682D9`**: Loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.  
   `void far FUN_682D9(int message, int player)`  
   WIZARDS.EXE 0x682D9  
-  Calls [`Far_String_Copy`](#far_string_copy), [`FUN_64A7C`](#fun_64a7c), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Roll_Die`](#roll_die).  
+  Calls [`Far_String_Copy`](#far_string_copy), [`Indefinite_Article`](#indefinite_article), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Play_Diplomacy_Music`](#play_diplomacy_music), [`Roll_Die`](#roll_die).  
   Called by [`FUN_6395A`](#fun_6395a), [`FUN_6423A`](#fun_6423a), [`FUN_67DB6`](#fun_67db6).
 
 ## S687F0.C

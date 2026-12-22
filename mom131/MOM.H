@@ -424,7 +424,7 @@ void far FUN_6423A(int, int);
 int far FUN_643DB(int);
 void far Draw_Diplomacy_Reply_Screen(void);
 void far FUN_646A2(void);
-int far FUN_64A7C(int);
+int far Play_Diplomacy_Music(int);
 void far Draw_Diplomacy_Portrait(void);
 void far FUN_64C83(void);
 void far FUN_64E3C(void);

@@ -412,7 +412,7 @@ void far FUN_682D9(int message, int player)
         }
         message_text[pos] = 0;
         strcpy(message_cache, message_text);
-        FUN_64A7C(message_music);
+        Play_Diplomacy_Music(message_music);
         portrait_mood = message_mood;
     } else strcpy(message_text, message_cache);
 }

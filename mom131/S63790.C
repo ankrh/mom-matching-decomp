@@ -541,15 +541,15 @@ void far FUN_646A2(void)
 }
 
 /*
- * Returns 0 if mode is already cur_music_mode; else, when background_music is 1, plays sound
- * wizard_music_1 (mode 0 or 1) or wizard_music_2 (mode 2), and stores mode in cur_music_mode.
+ * Plays the diplomacy wizard's Music for a diplomacy message's music_mode (DIPLOMSG): 0 or 1 its
+ * first MUSIC piece, 2 its second, if Background Music is on; does nothing if that mode already plays.
  */
-int far FUN_64A7C(int mode)
+int far Play_Diplomacy_Music(int music_mode)
 {
-    if (mode == cur_music_mode) return 0;
+    if (music_mode == cur_music_mode) return 0;
     if (background_music == 1) {
-        switch (mode) {
-        case 0:
+        switch (music_mode) {
+        case 0:  /* 0 and 1 apart, each with its own call: the bytes need it */
             Play_Music_Or_Sound(wizard_music_1);
             break;
         case 1:
@@ -560,7 +560,7 @@ int far FUN_64A7C(int mode)
             break;
         }
     }
-    cur_music_mode = mode;
+    cur_music_mode = music_mode;
 }
 
 /*
