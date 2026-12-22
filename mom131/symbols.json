@@ -4086,7 +4086,7 @@
   "Fade_In_3_Steps": {"MAGIC.EXE": "0x492B7"},
   "Fade_In_51_Steps": {"MAGIC.EXE": "0x492EE"},
   "Draw_Credits_Frame": {"MAGIC.EXE": "0x499B0"},
-  "FUN_M49B83": {"MAGIC.EXE": "0x49B83"},
+  "Init_Credits": {"MAGIC.EXE": "0x49B83"},
   "magic_exe_banner_colors": {"MAGIC.EXE": "ds:0xAA"},
   "magic_exe_city_size_names": {"MAGIC.EXE": "ds:0xF0"},
   "g_M0108": {"MAGIC.EXE": "ds:0x108"},

@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1482 of 2221 routines are named, 2081 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1483 of 2221 routines are named, 2082 described.
 
 ## Files
 
@@ -166,7 +166,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
 - [`M45880.C`](#m45880c): 17 routines, 11 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
-- [`M499B0.C`](#m499b0c): 2 routines, 1 named
+- [`M499B0.C`](#m499b0c): 2 routines, 2 named
 - [`I060B0.C`](#i060b0c): 34 routines, 22 named
 - [`I0CF70.C`](#i0cf70c): 19 routines, 19 named
 - [`I0D6B0.C`](#i0d6b0c): 16 routines, 5 named
@@ -10327,7 +10327,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
 - <a id="fun_m05e3f"></a>**`FUN_M05E3F`**: (no description yet)  
   `void far FUN_M05E3F(void)`  
   MAGIC.EXE 0x5E3F  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516), [`FUN_M49B83`](#fun_m49b83), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Cancel`](#disable_cancel), [`Find_File`](#find_file), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_M05FEA`](#fun_m05fea), [`FUN_M303A0`](#fun_m303a0), [`FUN_M30516`](#fun_m30516), [`Init_Credits`](#init_credits), [`Quit_With_Message`](#quit_with_message), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Start_Game_From_Save`](#start_game_from_save), [`Stop_Music`](#stop_music).
 - <a id="fun_m05f2a"></a>**`FUN_M05F2A`**: (no description yet)  
   `void far FUN_M05F2A(void)`  
   MAGIC.EXE 0x5F2A  
@@ -10921,8 +10921,8 @@ The game's credits, which scroll up through a window of the main menu: their lin
   MAGIC.EXE 0x499B0  
   Calls [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Get_String_Width`](#get_string_width), [`Reset_Window`](#reset_window), [`Set_Font_Colors`](#set_font_colors), [`Set_Window`](#set_window).  
   Called by [`Draw_Main_Menu`](#draw_main_menu).
-- <a id="fun_m49b83"></a>**`FUN_M49B83`**: (no description yet)  
-  `void far FUN_M49B83(void)`  
+- <a id="init_credits"></a>**`Init_Credits`**: Starts the main menu's credits over from their first line and allocates their 280 by 122 bitmap at the start of the screen space; redone after a screen that reused that space.  
+  `void far Init_Credits(void)`  
   MAGIC.EXE 0x49B83  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap).  
   Called by [`FUN_M05E3F`](#fun_m05e3f).

@@ -111,10 +111,12 @@ int far Draw_Credits_Frame(void)
     Reset_Window();
 }
 
-void far FUN_M49B83(void)
+/* Starts the main menu's credits over from their first line and allocates their 280 by 122
+   bitmap at the start of the screen space; redone after a screen that reused that space. */
+void far Init_Credits(void)
 {
     credits_top_line = 0;
     credits_scroll_y = 95;
-    credits_bitmap = Allocate_First_Space_Block(screen_space, 0xC35);
-    Create_Blank_Bitmap(0x118, 0x7A, credits_bitmap);
+    credits_bitmap = Allocate_First_Space_Block(screen_space, 0xC35); /* paragraphs */
+    Create_Blank_Bitmap(280, 122, credits_bitmap);
 }

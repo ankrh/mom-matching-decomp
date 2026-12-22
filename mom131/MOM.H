@@ -11,7 +11,7 @@ extern char wizards_exe_name[];
 extern char *magic_exe_retort_names[];
 /* M499B0.C: its routines, in the order of its stub's thunks */
 int far Draw_Credits_Frame(void);
-void far FUN_M49B83(void);
+void far Init_Credits(void);
 extern int personality_weights[][6];
 extern int objective_weights[][5];
 extern struct Hero_Template hero_templates[];

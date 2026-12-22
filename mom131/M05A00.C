@@ -214,7 +214,7 @@ void far main(int argc, char **argv)
     FUN_M05F2A();
     FUN_M06694();
     FUN_395EF();
-    FUN_M49B83();
+    Init_Credits();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -261,7 +261,7 @@ void far FUN_M05E3F(void)
         case 1: FUN_M30516(); break;
         case 2: FUN_M303A0(); settings_screen_state = -1; break;
         case 3: done = 1; settings_screen_state = -1; break;
-        case 4: FUN_7C8F0(); FUN_M49B83(); break;
+        case 4: FUN_7C8F0(); Init_Credits(); break;
         }
     }
     Quit_With_Message("Thank you for playing Master of Magic!");
