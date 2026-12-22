@@ -277,7 +277,7 @@ void far Load_Unit_Figure_Picture(int, int);
 void far Get_Unit_Enchantment_Names(int, char **, int *);
 void far Draw_Unit_Figures(int, int, int, int);
 void far Get_Figure_Position(int, int, int *, int *);
-int far FUN_6A7C0(int, long, char *);
+int far Ask_Turn_Off_Unit_Enchantment(int, long, char *);
 void far Toggle_Unit_Enchantment(int, long);
 void far Disband_Stranded_Unit(int);
 int far List_Wind_Walking_Passengers(int, int *, int *);

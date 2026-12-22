@@ -206,7 +206,7 @@
       "React_To_Units_Near_Cities", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
     "S695A0.C": ["Propose_Treaty_Or_Exchange", "Consider_War_Or_Propose_Peace", "Recover_Interests_Clear_Messages", "FUN_69FAF", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],
     "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "Allocate_Unit_View_Buffers", "Load_Unit_Figure_Picture", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
-      "FUN_6A7C0", "Toggle_Unit_Enchantment", "Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
+      "Ask_Turn_Off_Unit_Enchantment", "Toggle_Unit_Enchantment", "Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
     "S6B110.C": ["FUN_6B110"],
     "S6C580.C": ["Load_Battle_Unit_Figures", "FUN_6C5C7", "Load_Combat_Move_Costs", "Move_Battle_Unit", "Set_Active_Battle_Unit", "FUN_6D1AB",
       "Fill_Combat_Grid", "Battle_Unit_Is_Visible", "Add_Collateral_Damage", "Get_Teleporting_Or_Merging"],

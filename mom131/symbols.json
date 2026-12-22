@@ -1138,7 +1138,7 @@
   "Get_Unit_Enchantment_Names": {"WIZARDS.EXE": "0x6A390"},
   "Draw_Unit_Figures": {"WIZARDS.EXE": "0x6A454"},
   "Get_Figure_Position": {"WIZARDS.EXE": "0x6A5E2"},
-  "FUN_6A7C0": {"WIZARDS.EXE": "0x6A7C0"},
+  "Ask_Turn_Off_Unit_Enchantment": {"WIZARDS.EXE": "0x6A7C0"},
   "Toggle_Unit_Enchantment": {"WIZARDS.EXE": "0x6AB74"},
   "Disband_Stranded_Unit": {"WIZARDS.EXE": "0x6ABAE"},
   "List_Wind_Walking_Passengers": {"WIZARDS.EXE": "0x6AEA4"},

@@ -184,89 +184,89 @@ void far Get_Figure_Position(int figures, int figure, int *x_out, int *y_out)
     *y_out = y;
 }
 
-/*
- * Asks whether to turn off a unit's spell flag, warning if units would die, and on yes clears it
- * and kills those units; returns 1 if the unit's f_03 is -1.
- */
-int far FUN_6A7C0(int unit, long flag, char *msg)
+/* Asks, from the unit view, whether to turn off one of a unit's enchantments, warning when
+   losing Flight, Water Walking or Wind Walking at sea would kill it or its group, and on Yes
+   turns it off and disbands those units; returns 1 if the unit is gone. */
+int far Ask_Turn_Off_Unit_Enchantment(int unit, long enchantment, char *message)
 {
-    int found;
-    int warn;
-    int count;
-    int ok;
-    int other;
-    int self;
-    int others;
-    int list[9];
+    int spell_idx;
+    int units_die;
+    int group_count;
+    int at_sea;
+    int other_wind_walker;
+    int self_wind_walker;
+    int group_dies;
+    int group[9];
     register int i;
-    found = -1;
+    spell_idx = -1;
     for (i = 0; i < 32; i++) {
-        if (unit_enchantment_table[i].flag == flag) {
-            found = i;
+        if (unit_enchantment_table[i].flag == enchantment) {
+            spell_idx = i;
             break;
         }
     }
-    if (found == -1)
+    if (spell_idx == -1)
         return 0;
-    strcpy(msg, "Do you wish to turn off the \002");
-    strcat(msg, unit_enchantment_table[found].name);
-    strcat(msg, "\001 spell?");
-    warn = 0;
-    others = 0;
-    if ((flag & 0x20000L) || (flag & 0x100L) || (flag & 0x10000L)) {
-        ok = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    strcpy(message, "Do you wish to turn off the \002");
+    strcat(message, unit_enchantment_table[spell_idx].name);
+    strcat(message, "\001 spell?");
+    units_die = 0;
+    group_dies = 0;
+    /* Flight, Water Walking, Wind Walking */
+    if ((enchantment & 0x20000L) || (enchantment & 0x100L) || (enchantment & 0x10000L)) {
+        /* at sea, and neither a ship itself nor in a group with one */
+        at_sea = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
         if (unit_types[unit_list[unit].unit_type].transport_capacity > 0)
-            ok = 0;
-        if (ok == 1) {
-            List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &count, list);
-            for (i = 0; i < count; i++) {
-                if (list[i] != unit) {
-                    if (unit_types[unit_list[list[i]].unit_type].transport_capacity > 0)
-                        ok = 0;
-                }
+            at_sea = 0;
+        if (at_sea == 1) {
+            List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner, &group_count, group);
+            for (i = 0; i < group_count; i++) {
+                if (group[i] != unit && unit_types[unit_list[group[i]].unit_type].transport_capacity > 0)
+                    at_sea = 0;
             }
         }
-        if (ok == 1) {
-            self = 0;
+        if (at_sea == 1) {
+            self_wind_walker = 0;
             if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
-                self = 1;
-            other = 0;
-            for (i = 0; i < count; i++) {
-                if (list[i] != unit) {
-                    if (Unit_Has_Wind_Walking(list[i]) == 1 || Items_Give_Wind_Walking(list[i]) == 1)
-                        other = 1;
-                }
+                self_wind_walker = 1;
+            other_wind_walker = 0;
+            for (i = 0; i < group_count; i++) {
+                if (group[i] != unit && (Unit_Has_Wind_Walking(group[i]) == 1 || Items_Give_Wind_Walking(group[i]) == 1))
+                    other_wind_walker = 1;
             }
-            if (other == 0) {
-                warn = 1;
-                if (flag & 0x20000L) {
-                    if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self == 1)
-                        warn = 0;
+            if (other_wind_walker == 0) {
+                units_die = 1;
+                /* Unit_Is_Flying counts Flight and Unit_Can_Cross_Water counts Water Walking,
+                   the spell being turned off, so each case asks only about the other way */
+                if (enchantment & 0x20000L) {
+                    if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self_wind_walker == 1)
+                        units_die = 0;
                 }
-                if (flag & 0x100L) {
-                    if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self == 1)
-                        warn = 0;
+                if (enchantment & 0x100L) {
+                    if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self_wind_walker == 1)
+                        units_die = 0;
                 }
-                if (flag & 0x10000L)
-                    others = 1;
+                if (enchantment & 0x10000L)
+                    group_dies = 1;
             }
         }
     }
-    if (warn == 1) {
-        if (others == 0)
-            strcat(msg, "  This unit will die if the spell is removed!");
+    if (units_die == 1) {
+        if (group_dies == 0)
+            strcat(message, "  This unit will die if the spell is removed!");
         else
-            strcat(msg, "  This unit and other units will die if the spell is removed!");
+            strcat(message, "  This unit and other units will die if the spell is removed!");
     }
-    if (Show_Confirm_Box(msg) == 1) {
-        Toggle_Unit_Enchantment(unit, flag);
-        if (warn == 1) {
-            if (others == 0) {
+    if (Show_Confirm_Box(message) == 1) {
+        Toggle_Unit_Enchantment(unit, enchantment);
+        if (units_die == 1) {
+            if (group_dies == 0) {
                 Disband_Unit(unit);
             } else {
-                for (i = 0; i < count; i++) {
-                    if (Unit_Is_Flying(list[i]) != 1 && Items_Give_Flight(list[i]) != 1 && Unit_Can_Cross_Water(list[i]) != 1 && Items_Give_Water_Walking(list[i]) != 1)
-                        Disband_Unit(list[i]);
+                /* the group's units, this one too, that can neither fly nor cross water */
+                for (i = 0; i < group_count; i++) {
+                    if (Unit_Is_Flying(group[i]) != 1 && Items_Give_Flight(group[i]) != 1 && Unit_Can_Cross_Water(group[i]) != 1 && Items_Give_Water_Walking(group[i]) != 1)
+                        Disband_Unit(group[i]);
                 }
             }
             Select_Summoning_Circle_Group();

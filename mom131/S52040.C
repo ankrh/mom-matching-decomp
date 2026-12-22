@@ -176,7 +176,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 if (shown_ability_enchantments[i] != -1L && shown_ability_enchantments[i] != -99L) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
-                result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
+                result = Ask_Turn_Off_Unit_Enchantment(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
                     done = -1;
                     Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
