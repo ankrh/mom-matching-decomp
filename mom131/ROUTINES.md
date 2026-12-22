@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2040 of 2221 routines are named, 2193 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2041 of 2221 routines are named, 2193 described.
 
 ## Files
 
@@ -115,7 +115,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
 - [`S98F60.C`](#s98f60c): 15 routines, 15 named
-- [`S9BCE0.C`](#s9bce0c): 7 routines, 4 named
+- [`S9BCE0.C`](#s9bce0c): 7 routines, 5 named
 - [`S9E4E0.C`](#s9e4e0c): 21 routines, 20 named
 - [`S9FE90.C`](#s9fe90c): 5 routines, 5 named
 - [`SA09B0.C`](#sa09b0c): 4 routines, 4 named
@@ -2737,7 +2737,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_hotkey"></a>**`Add_Hotkey`**: Adds a click area off screen, so that only the key *key picks it.  
   `int far Add_Hotkey(char *key)`  
   WIZARDS.EXE 0x1DF57, MAGIC.EXE 0x1C499, ITEMMAKE.EXE 0x229AD; also in `I1DB90.C`  
-  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_9D71C`](#fun_9d71c), [`FUN_EBF00`](#fun_ebf00), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen) and 15 more.
+  Called by [`Add_City_Buttons`](#add_city_buttons), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_6B110`](#fun_6b110), [`FUN_EBF00`](#fun_ebf00), [`Play_Intro_Animation`](#play_intro_animation), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Build_Screen`](#run_build_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen) and 15 more.
 - <a id="add_set_value_area"></a>**`Add_Set_Value_Area`**: Adds a click area over (x1, y1)-(x2, y2) that, when picked, stores value in the int at address `variable` and makes Get_Mouse_Input return return_value.  
   `int far Add_Set_Value_Area(int return_value, int variable, int value, int x1, int y1, int x2, int y2, char *key,`  
   WIZARDS.EXE 0x1E04D, MAGIC.EXE 0x1C58F, ITEMMAKE.EXE 0x22AA3; also in `I1DB90.C`  
@@ -3740,7 +3740,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
-  Called by [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67690`](#fun_67690), [`FUN_6E000`](#fun_6e000), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Sell_Building`](#sell_building).
+  Called by [`Award_Lair_Gold_And_Mana`](#award_lair_gold_and_mana), [`FUN_643DB`](#fun_643db), [`FUN_646A2`](#fun_646a2), [`FUN_66AB0`](#fun_66ab0), [`FUN_67690`](#fun_67690), [`FUN_6E000`](#fun_6e000), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Run_Alchemy_Panel`](#run_alchemy_panel), [`Sell_Building`](#sell_building), [`Show_Combat_Report`](#show_combat_report).
 - <a id="add_mana"></a>**`Add_Mana`**: Adds amount (or takes away, when negative) to the player's mana, up to 30000.  
   `void far Add_Mana(int player, int amount)`  
   WIZARDS.EXE 0x404EC  
@@ -7265,22 +7265,22 @@ The end of a turn, and recomputing the cities' economy and farmers.
 
 ## S9BCE0.C
 
-- <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.  
+- <a id="fun_9bce0"></a>**`FUN_9BCE0`**: Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows Show_Combat_Report and the message_buffer report texts.  
   `void far FUN_9BCE0(int player, int count, int list, int heading)`  
   WIZARDS.EXE 0x9BCE0  
-  Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Make_Room_In_Group`](#make_room_in_group) and 5 more.  
+  Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Make_Room_In_Group`](#make_room_in_group), [`Remove_Unit`](#remove_unit) and 5 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7E9E9`](#fun_7e9e9).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
   WIZARDS.EXE 0x9D535  
   Called by [`FUN_9BCE0`](#fun_9bce0).
-- <a id="draw_combat_report"></a>**`Draw_Combat_Report`**: Draws the combat report scroll, cut to report_view_height and closed by its bottom picture, and its Draw_Combat_Report_Text text: FUN_9D71C's redraw routine.  
+- <a id="draw_combat_report"></a>**`Draw_Combat_Report`**: Draws the combat report scroll, cut to report_view_height and closed by its bottom picture, and its Draw_Combat_Report_Text text: Show_Combat_Report's redraw routine.  
   `void far Draw_Combat_Report(void)`  
   WIZARDS.EXE 0x9D6C2  
   Calls [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Draw_Picture`](#draw_picture), [`Reset_Window`](#reset_window), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Window`](#set_window).  
-  Called by [`FUN_9D71C`](#fun_9d71c).
-- <a id="fun_9d71c"></a>**`FUN_9D71C`**: Loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and combat_attacker, shows the panel for up to 400 input polls or until clicked, and on a confirmed "r"/"R" key (picture 9 only) pays city_list[combat_target_idx].f_13 + 1 from wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.  
-  `void far FUN_9D71C(void)`  
+  Called by [`Show_Combat_Report`](#show_combat_report).
+- <a id="show_combat_report"></a>**`Show_Combat_Report`**: Shows the human player the combat report scroll until clicked or for 400 input polls; after the human conquers a city, the R key offers to raze it then, for its buildings' gold at a cost in fame.  
+  `void far Show_Combat_Report(void)`  
   WIZARDS.EXE 0x9D71C  
   Calls [`Add_Click_Area`](#add_click_area), [`Add_Gold`](#add_gold), [`Add_Hotkey`](#add_hotkey), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Ask_Raze_City`](#ask_raze_city), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Report`](#draw_combat_report), [`Draw_Combat_Report_Text`](#draw_combat_report_text), [`Get_Input`](#get_input), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 3 more.  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7).
@@ -7288,7 +7288,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Draw_Combat_Report_Text(void)`  
   WIZARDS.EXE 0x9D9FC  
   Calls [`Draw_Far_String`](#draw_far_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width).  
-  Called by [`Draw_Combat_Report`](#draw_combat_report), [`FUN_9D71C`](#fun_9d71c).
+  Called by [`Draw_Combat_Report`](#draw_combat_report), [`Show_Combat_Report`](#show_combat_report).
 - <a id="get_city_loot_gold"></a>**`Get_City_Loot_Gold`**: Returns the gold looted from conquering city: 1d10 per population of a neutral city, else its owner's gold times the city's share of all the owner's population.  
   `int far Get_City_Loot_Gold(int city)`  
   WIZARDS.EXE 0x9DF98  
@@ -7379,7 +7379,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="fun_9f3e7"></a>**`FUN_9F3E7`**: Settles city combat_target_idx's capture by the units' owner: the old owner loses the city's f_13 from wizard_records f_24 and Get_City_Loot_Gold from f_356; unless city_razed (city f_14 0, "Do you wish to completely destroy this city?" refused or Computer_Should_Raze_City) the new owner gains f_13 - 2, else loses f_13 and gains the buildings' f_2C / 10 via Add_Gold; loads battle_units with owner   
   `void far FUN_9F3E7(int count, int *units)`  
   WIZARDS.EXE 0x9F3E7  
-  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_9D71C`](#fun_9d71c), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 1 more.  
+  Calls [`Add_Gold`](#add_gold), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Ask_Raze_City`](#ask_raze_city), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`FUN_9E087`](#fun_9e087), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Redraw_Main_Screen`](#redraw_main_screen), [`Remove_Unit`](#remove_unit), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
   Called by [`FUN_72D60`](#fun_72d60).
 - <a id="computer_should_flee_combat"></a>**`Computer_Should_Flee_Combat`**: Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0) and it has a hero there, or all its units there (aboard ship too) are Settlers or Engineers; else 0.  
   `int far Computer_Should_Flee_Combat(int player)`  
@@ -7395,7 +7395,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Ask_Raze_City(char *question)`  
   WIZARDS.EXE 0x9FACE  
   Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Confirm_Box`](#draw_combat_confirm_box), [`Get_Input`](#get_input), [`Get_Wrapped_Text_Height`](#get_wrapped_text_height), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Reset_Window`](#reset_window), [`Restore_Screen_Space_From_EMM`](#restore_screen_space_from_emm) and 7 more.  
-  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9D71C`](#fun_9d71c), [`FUN_9F3E7`](#fun_9f3e7).
+  Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`Show_Combat_Report`](#show_combat_report).
 - <a id="draw_combat_confirm_box"></a>**`Draw_Combat_Confirm_Box`**: Draws Ask_Raze_City's combat confirmation box on the back page: its frame cut to the message's height, its bottom edge, and message_box_text in shadow and face colours.  
   `void far Draw_Combat_Confirm_Box(void)`  
   WIZARDS.EXE 0x9FCBF  

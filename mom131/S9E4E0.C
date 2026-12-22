@@ -589,7 +589,7 @@ void far FUN_9F3E7(int count, int *units)
     population_killed = 0;
     num_destroyed_buildings = 0;
     if (attacker == 0 || defender == 0) {
-        FUN_9D71C();
+        Show_Combat_Report();
     }
 }
 /* Returns 1 if the computer player should flee the combat: its side is far the weaker (Rate_Combat_Odds 0)

@@ -1483,7 +1483,7 @@
   "FUN_9BCE0": {"WIZARDS.EXE": "0x9BCE0"},
   "Find_Undead_Creator": {"WIZARDS.EXE": "0x9D535"},
   "Draw_Combat_Report": {"WIZARDS.EXE": "0x9D6C2"},
-  "FUN_9D71C": {"WIZARDS.EXE": "0x9D71C"},
+  "Show_Combat_Report": {"WIZARDS.EXE": "0x9D71C"},
   "Draw_Combat_Report_Text": {"WIZARDS.EXE": "0x9D9FC"},
   "Get_City_Loot_Gold": {"WIZARDS.EXE": "0x9DF98"},
   "FUN_9E087": {"WIZARDS.EXE": "0x9E087"},

@@ -1931,7 +1931,7 @@ int far Count_Feared_Figures(int, int);
 void far FUN_9BCE0(int, int, int, int);
 int far Find_Undead_Creator(int);
 void far Draw_Combat_Report(void);
-void far FUN_9D71C(void);
+void far Show_Combat_Report(void);
 int far Draw_Combat_Report_Text(void);
 int far Get_City_Loot_Gold(int);
 int far FUN_9E087(void);

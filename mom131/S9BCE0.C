@@ -11,7 +11,7 @@ int combat_report_heading; /* which heading the combat report shows: 1-7, 12 cit
  * Settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5 units
  * and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a
  * combat_target_type 1 city, removes the dead (their heroes go to the count/list arrays or
- * Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows FUN_9D71C and the
+ * Destroy_Item), recomputes survivors' f_11, adds experience to f_0E, then shows Show_Combat_Report and the
  * message_buffer report texts.
  */
 void far FUN_9BCE0(int player, int count, int list, int heading)
@@ -398,7 +398,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
     }
     wizard_records[player].fame += fame;
     if (combat_attacker == 0 || combat_defender == 0) {
-        FUN_9D71C();
+        Show_Combat_Report();
     }
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0 && battle_units[i].owner == player &&
@@ -471,7 +471,7 @@ int far Find_Undead_Creator(int player)
 }
 
 /* Draws the combat report scroll, cut to report_view_height and closed by its bottom
-   picture, and its Draw_Combat_Report_Text text: FUN_9D71C's redraw routine. */
+   picture, and its Draw_Combat_Report_Text text: Show_Combat_Report's redraw routine. */
 void far Draw_Combat_Report(void)
 {
     Restore_Back_Page_From_Page_2();
@@ -482,31 +482,27 @@ void far Draw_Combat_Report(void)
     Draw_Combat_Report_Text();
 }
 
-/*
- * Loads the report_scroll_pic picture chosen by combat_report_heading, combat_target_type and
- * combat_attacker, shows the panel for up to 400 input polls or until clicked, and on a confirmed
- * "r"/"R" key (picture 9 only) pays city_list[combat_target_idx].f_13 + 1 from
- * wizard_records[0].f_24 and g_C926, adding building_data f_2C / 10 to gold_looted.
- */
-void far FUN_9D71C(void)
+/* Shows the human player the combat report scroll until clicked or for 400 input polls; after
+   the human conquers a city, the R key offers to raze it then, for its buildings' gold at a cost in fame. */
+void far Show_Combat_Report(void)
 {
-    int result;
+    int answer;
     int done;
-    int skip;
-    int key1;
-    int key2;
-    int flag;
+    int close_area;
+    int lower_r_hotkey;
+    int upper_r_hotkey;
+    int can_raze;
     register int i;
     register int input;
 
-    flag = 0;
+    can_raze = 0;
     if (combat_report_heading == 4) {
         report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 11, screen_space);
     } else if (combat_target_type == 1) {
         if (combat_report_heading == 1 || combat_report_heading == 5 || combat_report_heading == 6) {
             if (combat_attacker == 0) {
                 report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 9, screen_space);
-                flag = 1;
+                can_raze = 1;
             } else {
                 report_scroll_pic = Append_LBX_Entry_To_Space("scroll", 10, screen_space);
             }
@@ -527,7 +523,7 @@ void far FUN_9D71C(void)
     report_scroll_bottom_picture = Append_LBX_Entry_To_Space("help", 1, screen_space);
     Set_Draw_To_Back_Page();
     report_view_height = Draw_Combat_Report_Text();
-    report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
+    report_scroll_y = (199 - (report_view_height + 22)) / 2;
     Clear_Controls();
     Set_Draw_To_Back_Page();
     Draw_Combat_Report();
@@ -537,31 +533,37 @@ void far FUN_9D71C(void)
     Copy_Shown_Page_To_Back_Page();
     Set_Redraw_Routine(Draw_Combat_Report, 1);
     done = 0;
-    key1 = Add_Hotkey("r");
-    key2 = Add_Hotkey("R");
-    skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    lower_r_hotkey = Add_Hotkey("r");
+    upper_r_hotkey = Add_Hotkey("R");
+    close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
     for (i = 0; i < 400 && done == 0; i++) {
         input = Get_Input();
-        if (input == skip) {
+        if (input == close_area) {
             done = 1;
         }
-        if ((input == key1 || input == key2) && city_razed == 0 && flag == 1) {
-            result = Ask_Raze_City("Do you wish to completely destroy this city?");
-            if (result == 0) {
+        if ((input == lower_r_hotkey || input == upper_r_hotkey) && city_razed == 0 && can_raze == 1) {
+            answer = Ask_Raze_City("Do you wish to completely destroy this city?");
+            if (answer == 0) {
                 city_razed = 1;
+                /* BUG: unlike razing at FUN_9BCE0's prompt, fame is not kept from going below 0,
+                   so a human with almost no fame is left with negative fame */
                 wizard_records[0].fame -= city_list[combat_target_idx].size + 1;
                 g_C926 -= city_list[combat_target_idx].size + 1;
+                /* BUG: reuses the poll counter i, so after razing the report's wait restarts
+                   at poll 37 of 400, whatever it had counted */
                 for (i = 3; i < 0x24; i++) {
                     if (city_list[combat_target_idx].buildings[i] > -1) {
                         gold_looted += building_data[i].cost / 10;
                     }
                 }
+                /* BUG: gold_looted still holds the city's loot that FUN_9BCE0 already paid,
+                   so razing here pays the human that loot a second time */
                 Add_Gold(0, gold_looted);
                 report_view_height = Draw_Combat_Report_Text();
-                report_scroll_y = (0xC7 - (report_view_height + 0x16)) / 2;
+                report_scroll_y = (199 - (report_view_height + 22)) / 2;
             }
             Clear_Controls();
-            skip = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+            close_area = Add_Click_Area(0, 0, 319, 199, "\033", -1);
         }
         if (done == 0) {
             Set_Draw_To_Back_Page();
