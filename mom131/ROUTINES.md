@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1566 of 2221 routines are named, 2097 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1568 of 2221 routines are named, 2099 described.
 
 ## Files
 
@@ -86,7 +86,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 5 named
-- [`S6FA80.C`](#s6fa80c): 11 routines, 7 named
+- [`S6FA80.C`](#s6fa80c): 11 routines, 9 named
 - [`S710D0.C`](#s710d0c): 6 routines, 4 named
 - [`S72D60.C`](#s72d60c): 6 routines, 1 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
@@ -1108,7 +1108,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_String_Right(int x, int y, char *text)`  
   WIZARDS.EXE 0xC9DC, MAGIC.EXE 0xBEB8, ITEMMAKE.EXE 0x11D06  
   Calls [`Draw_String`](#draw_string), [`Get_String_Width`](#get_string_width).  
-  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Number_Right`](#draw_number_right), [`Draw_Wrapped_Text`](#draw_wrapped_text) and 5 more.
+  Called by [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Controls`](#draw_controls), [`Draw_Far_String_Right`](#draw_far_string_right), [`Draw_Half_Moves`](#draw_half_moves), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Historian_Screen`](#draw_historian_screen), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Long_Number_Right`](#draw_long_number_right), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Number_Right`](#draw_number_right), [`Draw_Surveyor_Panel`](#draw_surveyor_panel) and 5 more.
 - <a id="draw_string_centered"></a>**`Draw_String_Centered`**: Draws text (near, DS) centred on x, starting it at x - width / 2; Returns the end x.  
   `int far Draw_String_Centered(int x, int y, char *text)`  
   WIZARDS.EXE 0xCA11, MAGIC.EXE 0xBEED, ITEMMAKE.EXE 0x11D3B  
@@ -1118,7 +1118,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `int far Draw_Number_Right(int x, int y, int value)`  
   WIZARDS.EXE 0xCA4C, MAGIC.EXE 0xBF28, ITEMMAKE.EXE 0x11D76  
   Calls [`Draw_String_Right`](#draw_string_right).  
-  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4B622`](#fun_4b622), [`FUN_56E4C`](#fun_56e4c) and 3 more.
+  Called by [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Hall_Of_Fame`](#draw_hall_of_fame), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`FUN_3BE07`](#fun_3be07), [`FUN_4B622`](#fun_4b622) and 3 more.
 - <a id="draw_number_centered"></a>**`Draw_Number_Centered`**: the end x.  
   `int far Draw_Number_Centered(int x, int y, int value)`  
   WIZARDS.EXE 0xCA82, MAGIC.EXE 0xBF5E, ITEMMAKE.EXE 0x11DAC  
@@ -2410,11 +2410,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_6FE21`](#fun_6fe21), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_6FE21`](#fun_6fe21), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
+  Called by [`Banded_Slide_To_Back_Page`](#banded_slide_to_back_page), [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_M05FEA`](#fun_m05fea) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
@@ -2745,7 +2745,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_6FCAF`](#fun_6fcaf), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
 - <a id="add_slider_control"></a>**`Add_Slider_Control`**: Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).  
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
@@ -3857,7 +3857,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Add_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x446DA  
   Calls [`Add_Button`](#add_button).  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`FUN_6FCAF`](#fun_6fcaf).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls).
 - <a id="draw_menu_bar_buttons"></a>**`Draw_Menu_Bar_Buttons`**: Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info and Plane.  
   `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
@@ -5032,7 +5032,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `int far City_Site_Problem(int x, int y, int plane)`  
   WIZARDS.EXE 0x5BEBE  
   Calls [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`FUN_5B320`](#fun_5b320), [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
+  Called by [`Check_Create_Outpost_Action`](#check_create_outpost_action), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_5B320`](#fun_5b320), [`FUN_E9831`](#fun_e9831).
 - <a id="awareness_reveal_cities"></a>**`Awareness_Reveal_Cities`**: Casting Awareness: reveals every city to the wizard, exploring each city's square for the human player and marking each city known to a computer wizard.  
   `void far Awareness_Reveal_Cities(int wizard)`  
   WIZARDS.EXE 0x5C048  
@@ -5747,62 +5747,62 @@ The human player's sight on the overland map: which squares of each plane its un
 
 ## S6FA80.C
 
-FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. FUN_6FCAF resets two controls, conditionally creates them, and creates a text control. FUN_6FD69 sets up and draws the surveyor screen. FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
+FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel. FUN_6FD69 sets up and draws the surveyor screen. Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
 
 - <a id="fun_6fa80"></a>**`FUN_6FA80`**: char *surveyor_site_name; lair or node name, e.g.  
   `void far FUN_6FA80(void)`  
   WIZARDS.EXE 0x6FA80  
-  Calls [`Add_Hotkey`](#add_hotkey), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_1FC38`](#fun_1fc38), [`FUN_45BD4`](#fun_45bd4), [`FUN_6FCAF`](#fun_6fcaf) and 18 more.  
+  Calls [`Add_Hotkey`](#add_hotkey), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_1FC38`](#fun_1fc38), [`FUN_45BD4`](#fun_45bd4) and 18 more.  
   Called by [`FUN_59350`](#fun_59350).
-- <a id="fun_6fcaf"></a>**`FUN_6FCAF`**: (no description yet)  
-  `void far FUN_6FCAF(void)`  
+- <a id="add_surveyor_controls"></a>**`Add_Surveyor_Controls`**: Adds the surveyor screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button.  
+  `void far Add_Surveyor_Controls(void)`  
   WIZARDS.EXE 0x6FCAF  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_6FA80`](#fun_6fa80).
 - <a id="fun_6fd69"></a>**`FUN_6FD69`**: (no description yet)  
   `void far FUN_6FD69(void)`  
   WIZARDS.EXE 0x6FD69  
-  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`FUN_4D7A0`](#fun_4d7a0), [`FUN_6FE21`](#fun_6fe21), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
+  Calls [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Picture`](#draw_picture), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_4D7A0`](#fun_4d7a0), [`Reset_Map_Draw`](#reset_map_draw), [`Reset_Window`](#reset_window), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6FA80`](#fun_6fa80).
-- <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
-  `void far FUN_6FE21(void)`  
+- <a id="draw_surveyor_panel"></a>**`Draw_Surveyor_Panel`**: Draws the Surveyor panel for the map square under the mouse: the city resources a city there would have, or why a city cannot be built there, then the square's terrain and its special, site or city. special codes the latter for Draw_Surveyor_Square: 32 corruption, the terrain special's bits, a lair's type + 100, a node's index + 200, a city's index + 300 (+ 1032 if corrupted).  
+  `void far Draw_Surveyor_Panel(void)`  
   WIZARDS.EXE 0x6FE21  
   Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font), [`Set_Surveyor_Title_Font`](#set_surveyor_title_font) and 17 more.  
   Called by [`FUN_6FD69`](#fun_6fd69).
-- <a id="draw_surveyor_square"></a>**`Draw_Surveyor_Square`**: Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the city (special >= 300), the terrain special, lair or node (terrain and special as FUN_6FE21 codes them).  
+- <a id="draw_surveyor_square"></a>**`Draw_Surveyor_Square`**: Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the city (special >= 300), the terrain special, lair or node (terrain and special as Draw_Surveyor_Panel codes them).  
   `void far Draw_Surveyor_Square(int terrain, int special)`  
   WIZARDS.EXE 0x703E4  
   Calls [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font), [`Set_Surveyor_Title_Font`](#set_surveyor_title_font).  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="surveyor_lair_at"></a>**`Surveyor_Lair_At`**: Finds the standing tower or lair (not a node) at x, y on plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.  
   `int far Surveyor_Lair_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x7090B  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="surveyor_node_at"></a>**`Surveyor_Node_At`**: Finds the node at x, y on plane, puts its name and, if owned, "Warped" or its spirit, else its lair's scouted guards' names (or "Unexplored"), in the surveyor's texts; returns its index + 200, or 0.  
   `int far Surveyor_Node_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x70B11  
   Calls [`Far_Test_Bit`](#far_test_bit).  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="surveyor_city_at"></a>**`Surveyor_City_At`**: Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city), or 0 if there is none.  
   `int far Surveyor_City_At(int x, int y, int plane)`  
   WIZARDS.EXE 0x70DAA  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="set_surveyor_title_font"></a>**`Set_Surveyor_Title_Font`**: Sets the surveyor panel's title font: font 1 in colours 8 and A1h (colour set 15) with a shadow down-right.  
   `void far Set_Surveyor_Title_Font(void)`  
   WIZARDS.EXE 0x70E12  
   Calls [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Surveyor_Square`](#draw_surveyor_square), [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Surveyor_Square`](#draw_surveyor_square).
 - <a id="set_surveyor_detail_font"></a>**`Set_Surveyor_Detail_Font`**: Sets the surveyor panel's detail font: font 1 in colour set 0 with a shadow down-right.  
   `void far Set_Surveyor_Detail_Font(void)`  
   WIZARDS.EXE 0x70E6B  
   Calls [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`Draw_Surveyor_Square`](#draw_surveyor_square), [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Surveyor_Square`](#draw_surveyor_square).
 - <a id="square_next_to_ocean_or_shore"></a>**`Square_Next_To_Ocean_Or_Shore`**: Returns 1 if a square north, south, east or west of x, y (wrapping east-west) is ocean or shore, else 0: the surveyor's test for a river mouth.  
   `int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)`  
   WIZARDS.EXE 0x70EA3  
   Calls [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 
 ## S710D0.C
 
@@ -8574,7 +8574,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Survey_City_Site(int x, int y, int plane, int *max_population, int *production_bonus, int *gold_bonus,`  
   WIZARDS.EXE 0xC2746  
   Calls [`City_Maximum_Population`](#city_maximum_population), [`Far_Test_Bit`](#far_test_bit), [`Map_EMM_Data`](#map_emm_data), [`Road_Gold_Bonus`](#road_gold_bonus), [`Square_Food_In_Quarters`](#square_food_in_quarters), [`Square_Gold_Bonus`](#square_gold_bonus), [`Square_Has_Adamantium_Ore`](#square_has_adamantium_ore), [`Square_Has_Mithril_Ore`](#square_has_mithril_ore), [`Square_Is_Sailable`](#square_is_sailable), [`Square_Production_Bonus`](#square_production_bonus), [`Square_Terrain_Special_Gold`](#square_terrain_special_gold), [`Square_Terrain_Special_Power`](#square_terrain_special_power) and 1 more.  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_E9831`](#fun_e9831).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_E9831`](#fun_e9831).
 - <a id="update_city_areas"></a>**`Update_City_Areas`**: Remakes the bit maps of the squares in some city's area (5 by 5 without the corners, not wrapping east-west) and of those in more than one city's area, which Square_Is_Shared reads.  
   `void far Update_City_Areas(void)`  
   WIZARDS.EXE 0xC2D99  
@@ -9939,7 +9939,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_river"></a>**`Square_Is_River`**: Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0; x wraps, and a square off the top or bottom of the map is not.  
   `int far Square_Is_River(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xECC94  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`FUN_6FE21`](#fun_6fe21), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A7607`](#fun_a7607), [`FUN_AD395`](#fun_ad395), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`Square_Gold_Bonus`](#square_gold_bonus).
 - <a id="square_terrain_special_gold"></a>**`Square_Terrain_Special_Gold`**: The gold a square's terrain special gives a city each turn: doubled if the city is Dwarven, half more with a Miners Guild, halved if two cities share the square.  
   `int far Square_Terrain_Special_Gold(int x, int y, int plane, int miners_guild, int dwarven)`  
   WIZARDS.EXE 0xECD1F  
@@ -10017,15 +10017,15 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
   `int far Square_Is_Forest(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED62B  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0).
 - <a id="square_is_sailable"></a>**`Square_Is_Sailable`**: Returns 1 if the square is ocean or shore, water that units cross only by ship or by air, else 0; it takes the same tiles as Square_Is_Ocean_Or_Shore.  
   `int far Square_Is_Sailable(int x, int y, int plane)`  
   WIZARDS.EXE 0xED6A5  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Draw_Unit_View`](#draw_unit_view), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6FE21`](#fun_6fe21) and 17 more.
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`Check_Build_Road_Action`](#check_build_road_action), [`Check_Planar_Travel`](#check_planar_travel), [`Check_Plane_Shift`](#check_plane_shift), [`City_Site_Problem`](#city_site_problem), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`Draw_Unit_View`](#draw_unit_view), [`Find_Fortress_Unit_Square`](#find_fortress_unit_square), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0) and 17 more.
 - <a id="square_is_ocean"></a>**`Square_Is_Ocean`**: Returns 1 if the square is open Ocean (tile 0 or 0x259), not shore, else 0.  
   `int far Square_Is_Ocean(int x, int y, int plane)`  
   WIZARDS.EXE 0xED71B  
-  Called by [`FUN_6FE21`](#fun_6fe21).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel).
 - <a id="fun_ed75e"></a>**`FUN_ED75E`**: Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square to pick units up by ship.  
   `int far FUN_ED75E(int x, int y, int plane)`  
   WIZARDS.EXE 0xED75E  
@@ -10037,31 +10037,31 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_hills"></a>**`Square_Is_Hills`**: Returns 1 if the square is Hills (0xAB, 0x113-0x123), else 0.  
   `int far Square_Is_Hills(int x, int y, int plane)`  
   WIZARDS.EXE 0xED8B7  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
 - <a id="square_is_mountain"></a>**`Square_Is_Mountain`**: Returns 1 if the square is Mountain (0xA4, 0x103-0x112), a Chaos node (0xAA) or a Volcano (0xB3), else 0.  
   `int far Square_Is_Mountain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED904  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_Outpost_View_Scene`](#draw_outpost_view_scene), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_C8765`](#fun_c8765), [`FUN_D89F0`](#fun_d89f0), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
 - <a id="square_is_desert"></a>**`Square_Is_Desert`**: Returns 1 if the square is Desert (0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0.  
   `int far Square_Is_Desert(int x, int y, int plane)`  
   WIZARDS.EXE 0xED95D  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_D89F0`](#fun_d89f0).
 - <a id="square_is_tundra"></a>**`Square_Is_Tundra`**: Returns 1 if the square is Tundra (0xA7, 0xB5, 0xB6, 0x25B-0x2F9), else 0; the first Tundra tile of the 0x25A-0x2F9 run, 0x25A, is missed, as written.  
   `int far Square_Is_Tundra(int x, int y, int plane)`  
   WIZARDS.EXE 0xED9BC  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_D89F0`](#fun_d89f0).
 - <a id="square_is_swamp"></a>**`Square_Is_Swamp`**: Returns 1 if the square is Swamp (0xA6, 0xB1, 0xB2), else 0.  
   `int far Square_Is_Swamp(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA0F  
-  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`AI_Find_Change_Terrain_Square`](#ai_find_change_terrain_square), [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
 - <a id="square_is_grasslands"></a>**`Square_Is_Grasslands`**: Returns 1 if the square is Grasslands (0xA2, 0xAC, 0xAD, 0xB4) or a Sorcery node (0xA8), else 0.  
   `int far Square_Is_Grasslands(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDA5A  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_D89F0`](#fun_d89f0).
 - <a id="square_is_volcano"></a>**`Square_Is_Volcano`**: Returns 1 if square (x, y) of a plane shows a volcano: a Volcano (tile 0xB3) or a Chaos Node (0xAA), which the Surveyor also calls "Volcano".  
   `int far Square_Is_Volcano(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAB1  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_AD395`](#fun_ad395), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Draw_Surveyor_Panel`](#draw_surveyor_panel), [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240), [`FUN_AD395`](#fun_ad395), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  

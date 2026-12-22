@@ -1,8 +1,8 @@
 /*
  * FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane.
- * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
+ * Add_Surveyor_Controls adds the surveyor screen's controls: menu bar buttons, map and minimap grids, Cancel.
  * FUN_6FD69 sets up and draws the surveyor screen.
- * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
+ * Draw_Surveyor_Panel draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
  * Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
  * Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0.
@@ -47,7 +47,7 @@ void far FUN_6FA80(void)
     while (done == 0) {
         Mark_Time();
         Clear_Controls();
-        FUN_6FCAF();
+        Add_Surveyor_Controls();
         cancel = Add_Hotkey("\033");
         ctl = FUN_1FC38();
         ctl2 = Get_Hovered_Control();
@@ -94,11 +94,14 @@ void far FUN_6FA80(void)
     map_plane = saved_plane;
 }
 
-void far FUN_6FCAF(void)
+/* Adds the surveyor screen's controls: the menu bar buttons, the map and minimap click grids while
+   the view is not scrolling, and the Cancel (C) button. */
+void far Add_Surveyor_Controls(void)
 {
     map_grid_control = -1000;
     minimap_control = -1000;
     Add_Menu_Bar_Buttons();
+    /* the same view test twice: one if around both calls compiles differently */
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
@@ -118,21 +121,27 @@ void far FUN_6FD69(void)
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);
     Draw_Picture(240, 76, surveyor_panel_picture);
     Draw_Picture(240, 173, cancel_panel_picture);
-    FUN_6FE21();
+    Draw_Surveyor_Panel();
     Reset_Map_Draw();
 }
 
-void far FUN_6FE21(void)
+/* Draws the Surveyor panel for the map square under the mouse: the city resources a city there would
+   have, or why a city cannot be built there, then the square's terrain and its special, site or city.
+   special codes the latter for Draw_Surveyor_Square: 32 corruption, the terrain special's bits,
+   a lair's type + 100, a node's index + 200, a city's index + 300 (+ 1032 if corrupted). */
+void far Draw_Surveyor_Panel(void)
 {
     int y;
-    int kind;
-    int pop;
-    int prod;
-    int gold;
-    int v4, v5, v6, v7, v8, v9, v10, v11;
+    int site_problem;
+    int max_population;
+    int production_bonus;
+    int gold_bonus;
+    int unit_cost_reduction, terrain_special_gold, terrain_special_power, nightshade;
+    int mithril_ore, adamantium_ore, sailable_nearby, unexplored;
     register int x;
     register int special;
 
+    /* x, y: the mouse's screen position, then the map square under it */
     x = Get_Pointer_X();
     y = Get_Pointer_Y();
     Set_Font_Style_Shadow_Down(4, 0, 0, 0);
@@ -141,33 +150,35 @@ void far FUN_6FE21(void)
     if (x < 240 && y > 20) {
         x = (x / 20 + map_view_x) % 60;
         y = y / 18 + map_view_y - 1;
-        pop = 0;
-        prod = 0;
-        gold = 0;
+        max_population = 0;
+        production_bonus = 0;
+        gold_bonus = 0;
         if (square_explored[map_plane][y][x] != 0) {
             Set_Surveyor_Title_Font();
-            kind = City_Site_Problem(x, y, map_plane);
-            if (kind == 5) {
+            site_problem = City_Site_Problem(x, y, map_plane);
+            if (site_problem == 5) {    /* too near a city: fine if it is that city's own square */
                 special = Surveyor_City_At(x, y, map_plane);
                 if (special > 0)
-                    kind = 0;
+                    site_problem = 0;
             }
-            switch (kind) {
+            switch (site_problem) {
             case 0:
-                Survey_City_Site(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
+                Survey_City_Site(x, y, map_plane, &max_population, &production_bonus, &gold_bonus,
+                    &unit_cost_reduction, &terrain_special_gold, &terrain_special_power, &nightshade,
+                    &mithril_ore, &adamantium_ore, &sailable_nearby, &unexplored);
                 Set_Surveyor_Title_Font();
                 Draw_String_Centered(280, 143, "City Resources");
                 Set_Surveyor_Detail_Font();
                 Draw_String(245, 151, "Maximum Pop");
-                Draw_Number_Right(306, 151, pop);
+                Draw_Number_Right(306, 151, max_population);
                 Draw_String(245, 158, "Prod Bonus");
-                itoa(prod, text_buf, 10);
+                itoa(production_bonus, text_buf, 10);
                 strcpy(text_part_buf, "+");
                 strcat(text_part_buf, text_buf);
                 strcat(text_part_buf, "%");
                 Draw_String_Right(312, 158, text_part_buf);
                 Draw_String(245, 165, "Gold Bonus");
-                itoa(gold, text_buf, 10);
+                itoa(gold_bonus, text_buf, 10);
                 strcpy(text_part_buf, "+");
                 strcat(text_part_buf, text_buf);
                 strcat(text_part_buf, "%");
@@ -189,13 +200,14 @@ void far FUN_6FE21(void)
                 strcpy(text_buf, "less than 3 squares from any other city.");
                 break;
             }
-            if (kind > 0) {
+            if (site_problem > 0) {
                 strcpy(text_part_buf, "Cities cannot be built ");
                 strcat(text_part_buf, text_buf);
                 Draw_Wrapped_Text(246, 143, 67, text_part_buf, 0);
             }
         }
         if (square_explored[map_plane][y][x] != 0) {
+            /* the first of: city, corruption (flag 0x20), mineral, wild game, nightshade, lair, node */
             special = Surveyor_City_At(x, y, map_plane);
             if (special == 0)
                 special = (unsigned char)square_flags[map_plane][y][x] & 0x20;
@@ -244,7 +256,7 @@ void far FUN_6FE21(void)
 }
 
 /* Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the
-   city (special >= 300), the terrain special, lair or node (terrain and special as FUN_6FE21 codes them). */
+   city (special >= 300), the terrain special, lair or node (terrain and special as Draw_Surveyor_Panel codes them). */
 void far Draw_Surveyor_Square(int terrain, int special)
 {
     Set_Surveyor_Title_Font();
