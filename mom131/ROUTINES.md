@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1359 of 2221 routines are named, 2054 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1360 of 2221 routines are named, 2055 described.
 
 ## Files
 
@@ -86,7 +86,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 5 named
-- [`S6FA80.C`](#s6fa80c): 11 routines, 6 named
+- [`S6FA80.C`](#s6fa80c): 11 routines, 7 named
 - [`S710D0.C`](#s710d0c): 6 routines, 4 named
 - [`S72D60.C`](#s72d60c): 6 routines, 1 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
@@ -1376,7 +1376,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Draw_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE3D1, MAGIC.EXE 0xD8AD, ITEMMAKE.EXE 0x136FB  
   Calls [`Draw_Justified_String`](#draw_justified_string), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
-  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9), [`FUN_6395A`](#fun_6395a) and 17 more.
+  Called by [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Diplomacy_Menu_Screen`](#draw_diplomacy_menu_screen), [`Draw_Diplomacy_Reply_Screen`](#draw_diplomacy_reply_screen), [`Draw_Hyphenated_Text`](#draw_hyphenated_text), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Road_Building_Panel`](#draw_road_building_panel), [`Draw_Spell_Of_Return_Frame`](#draw_spell_of_return_frame), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Treasure_Box`](#draw_treasure_box), [`FUN_3BAEF`](#fun_3baef), [`FUN_3BE07`](#fun_3be07), [`FUN_52AB9`](#fun_52ab9) and 17 more.
 - <a id="draw_clipped_wrapped_text"></a>**`Draw_Clipped_Wrapped_Text`**: Draws text wrapped as Draw_Wrapped_Text does, clipped to the clip window, its lines aligned left (0), right (1) or centred (2); it has no justified alignment.  
   `void far Draw_Clipped_Wrapped_Text(int x, int y, int width, char *text, int align)`  
   WIZARDS.EXE 0xE565, MAGIC.EXE 0xDA41, ITEMMAKE.EXE 0x1388F  
@@ -5747,7 +5747,7 @@ The human player's sight on the overland map: which squares of each plane its un
 
 ## S6FA80.C
 
-FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. FUN_6FCAF resets two controls, conditionally creates them, and creates a text control. FUN_6FD69 sets up and draws the surveyor screen. FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
+FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (exit/Esc, plane switch, minimap click, map scroll) redrawing until done, and restores the plane. FUN_6FCAF resets two controls, conditionally creates them, and creates a text control. FUN_6FD69 sets up and draws the surveyor screen. FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special. Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus. Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0. Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0. Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0. Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources"). Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards). Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
 
 - <a id="fun_6fa80"></a>**`FUN_6FA80`**: char *surveyor_site_name; lair or node name, e.g.  
   `void far FUN_6FA80(void)`  
@@ -5767,10 +5767,10 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_6fe21"></a>**`FUN_6FE21`**: (no description yet)  
   `void far FUN_6FE21(void)`  
   WIZARDS.EXE 0x6FE21  
-  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_703E4`](#fun_703e4), [`FUN_C2746`](#fun_c2746), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font) and 17 more.  
+  Calls [`City_Site_Problem`](#city_site_problem), [`Draw_Number_Right`](#draw_number_right), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Draw_Surveyor_Square`](#draw_surveyor_square), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`FUN_C2746`](#fun_c2746), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font) and 17 more.  
   Called by [`FUN_6FD69`](#fun_6fd69).
-- <a id="fun_703e4"></a>**`FUN_703E4`**: (no description yet)  
-  `void far FUN_703E4(int terrain, int special)`  
+- <a id="draw_surveyor_square"></a>**`Draw_Surveyor_Square`**: Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the city (special >= 300), the terrain special, lair or node (terrain and special as FUN_6FE21 codes them).  
+  `void far Draw_Surveyor_Square(int terrain, int special)`  
   WIZARDS.EXE 0x703E4  
   Calls [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Set_Surveyor_Detail_Font`](#set_surveyor_detail_font), [`Set_Surveyor_Title_Font`](#set_surveyor_title_font).  
   Called by [`FUN_6FE21`](#fun_6fe21).
@@ -5792,12 +5792,12 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `void far Set_Surveyor_Title_Font(void)`  
   WIZARDS.EXE 0x70E12  
   Calls [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_703E4`](#fun_703e4).
+  Called by [`Draw_Surveyor_Square`](#draw_surveyor_square), [`FUN_6FE21`](#fun_6fe21).
 - <a id="set_surveyor_detail_font"></a>**`Set_Surveyor_Detail_Font`**: Sets the surveyor panel's detail font: font 1 in colour set 0 with a shadow down-right.  
   `void far Set_Surveyor_Detail_Font(void)`  
   WIZARDS.EXE 0x70E6B  
   Calls [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_6FE21`](#fun_6fe21), [`FUN_703E4`](#fun_703e4).
+  Called by [`Draw_Surveyor_Square`](#draw_surveyor_square), [`FUN_6FE21`](#fun_6fe21).
 - <a id="square_next_to_ocean_or_shore"></a>**`Square_Next_To_Ocean_Or_Shore`**: Returns 1 if a square north, south, east or west of x, y (wrapping east-west) is ocean or shore, else 0: the surveyor's test for a river mouth.  
   `int far Square_Next_To_Ocean_Or_Shore(int x, int y, int plane)`  
   WIZARDS.EXE 0x70EA3  

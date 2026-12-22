@@ -46,7 +46,7 @@ void far FUN_6FA80(void);
 void far FUN_6FCAF(void);
 void far FUN_6FD69(void);
 void far FUN_6FE21(void);
-void far FUN_703E4(int, int);
+void far Draw_Surveyor_Square(int, int);
 int far Surveyor_Lair_At(int, int, int);
 int far Surveyor_Node_At(int, int, int);
 int far Surveyor_City_At(int, int, int);

@@ -3,7 +3,7 @@
  * FUN_6FCAF resets two controls, conditionally creates them, and creates a text control.
  * FUN_6FD69 sets up and draws the surveyor screen.
  * FUN_6FE21 draws the surveyor panel for the map square under the mouse: city resources or why a city cannot be built there, then its terrain and special.
- * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
+ * Draw_Surveyor_Square draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
  * Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0.
  * Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0.
@@ -212,38 +212,40 @@ void far FUN_6FE21(void)
             if (special == 0)
                 special = Surveyor_Node_At(x, y, map_plane);
             if (Square_Is_Forest(x, y, map_plane) == 1)
-                FUN_703E4(2, special);
+                Draw_Surveyor_Square(2, special);
             else if (Square_Is_Volcano(x, y, map_plane) == 1)
-                FUN_703E4(13, special);
+                Draw_Surveyor_Square(13, special);
             else if (Square_Is_Mountain(x, y, map_plane) == 1)
-                FUN_703E4(3, special);
+                Draw_Surveyor_Square(3, special);
             else if (Square_Is_Hills(x, y, map_plane) == 1)
-                FUN_703E4(10, special);
+                Draw_Surveyor_Square(10, special);
             else if (Square_Is_Desert(x, y, map_plane) == 1)
-                FUN_703E4(4, special);
+                Draw_Surveyor_Square(4, special);
             else if (Square_Is_Swamp(x, y, map_plane) == 1)
-                FUN_703E4(5, special);
+                Draw_Surveyor_Square(5, special);
             else if (Square_Is_Grasslands(x, y, map_plane) == 1)
-                FUN_703E4(1, special);
+                Draw_Surveyor_Square(1, special);
             else if (Square_Is_Tundra(x, y, map_plane) == 1)
-                FUN_703E4(6, special);
+                Draw_Surveyor_Square(6, special);
             else if (Square_Is_River(x, y, map_plane) == 1) {
                 if (Square_Next_To_Ocean_Or_Shore(x, y, map_plane) == 1)
-                    FUN_703E4(8, special);
+                    Draw_Surveyor_Square(8, special);
                 else
-                    FUN_703E4(12, special);
+                    Draw_Surveyor_Square(12, special);
             } else if (Square_Is_Sailable(x, y, map_plane) == 1) {
                 if (Square_Is_Ocean(x, y, map_plane) == 1)
-                    FUN_703E4(0, special);
+                    Draw_Surveyor_Square(0, special);
                 else
-                    FUN_703E4(7, special);
+                    Draw_Surveyor_Square(7, special);
             } else if (special == 201)
-                FUN_703E4(2, special);
+                Draw_Surveyor_Square(2, special);
         }
     }
 }
 
-void far FUN_703E4(int terrain, int special)
+/* Draws the surveyor panel's terrain name and its food/gold/production bonuses, then Corruption, the
+   city (special >= 300), the terrain special, lair or node (terrain and special as FUN_6FE21 codes them). */
+void far Draw_Surveyor_Square(int terrain, int special)
 {
     Set_Surveyor_Title_Font();
     strcpy(text_buf, "");
@@ -312,8 +314,8 @@ void far FUN_703E4(int terrain, int special)
     if (special == 32 || special > 1000) {
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
-        if (special > 1000)
-            special = special - 1032;
+        if (special > 1000)     /* a city on corrupted land: city code + 32 + 1000 */
+            special = special - 1032;   /* not -=, which compiles differently */
     }
     Draw_String_Centered(280, 98, text_buf);
     Draw_String_Centered(280, 105, text_part_buf);
