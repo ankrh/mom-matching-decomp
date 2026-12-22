@@ -2074,7 +2074,7 @@ void far FUN_B518E(void);
 void far FUN_B525C(void);
 int far FUN_B54BD(int, int, int);
 void far FUN_B57C8(int);
-void far FUN_B5AE5(void);
+void far Draw_Disjunction_Screen(void);
 int far FUN_B5DC0(int, int);
 void far FUN_B6276(int, int, int, int);
 void far FUN_B6576(int, int, int, int);

@@ -412,70 +412,71 @@ void far FUN_B57C8(int arg)
 }
 
 /*
- * Draws the FUN_B57C8 screen: the selection_highlight marker at row g_CA2C, a
- * wizard_portrait_pictures/wizard_gem_picture/ defeated_wizard_gem_picture picture per row
- * 1..num_players-1, up to 3 spell_data names per row from (&wizard1_enchantments)[i-1] past
- * enchantment_list_scroll[i-1], then a message_buffer caption picked by showing_prompt, g_CA50 and
- * cur_spell == 0x4C.
+ * Draws the Disjunction or Spell Binding screen: each rival wizard's portrait or gem with up to
+ * three of their global enchantments, the highlight on the one pointed at, and the prompt or result.
  */
-void far FUN_B5AE5(void)
+void far Draw_Disjunction_Screen(void)
 {
-    int x;
-    int y;
-    int j;
-    int x2;
-    int y2;
+    int left;
+    int top;
+    int line;
+    int row_x;
+    int row_y;
     char colors[6];
     char name[20];
-    int i;
+    int wizard;
 
-    x = 0x32;
-    y = (5 - num_players) * 0x17;
+    left = 0x32;
+    top = (5 - num_players) * 0x17;
     colors[0] = 0xF6;
-    for (j = 1; j < 6; j++) {
-        colors[j] = j + 0xB1;
+    for (line = 1; line < 6; line++) {
+        colors[line] = line + 0xB1;
     }
     Restore_Back_Page_From_Page_2();
+    /* g_CA2C: the enchantment line pointed at, 3 * (wizard - 1) + line + 1; 0 for none */
     if (g_CA2C > 0 && (num_players - 1) * 3 >= g_CA2C) {
-        Draw_Picture(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+        Draw_Picture(left + 0x49, top + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
     }
-    for (i = 1; i < num_players; i++) {
-        x2 = x + 8;
-        y2 = y + (i - 1) * 0x2E + 0xE;
-        if ((wizard_records[0].contacted[i] == 1 && wizard_fortresses[i].active == 1) || num_wizard_enchantments[i] > 0) {
-            Draw_Picture(x2, y2, wizard_portrait_pictures[i]);
-        } else if (wizard_fortresses[i].active == 1) {
-            Draw_Picture(x2, y2, wizard_gem_picture);
+    for (wizard = 1; wizard < num_players; wizard++) {
+        row_x = left + 8;
+        row_y = top + (wizard - 1) * 0x2E + 0xE;
+        if ((wizard_records[0].contacted[wizard] == 1 && wizard_fortresses[wizard].active == 1)
+            || num_wizard_enchantments[wizard] > 0) {
+            Draw_Picture(row_x, row_y, wizard_portrait_pictures[wizard]);
+        } else if (wizard_fortresses[wizard].active == 1) {
+            Draw_Picture(row_x, row_y, wizard_gem_picture);
         } else {
-            Draw_Picture(x2 - 1, y2 - 1, defeated_wizard_gem_picture);
+            Draw_Picture(row_x - 1, row_y - 1, defeated_wizard_gem_picture);
         }
-        if (num_wizard_enchantments[i] != 0) {
-            x2 = x + 0x4C;
-            y2 = y + (i - 1) * 0x2E + 0x12;
-            for (j = 0; j < 3; j++) {
-                if (num_wizard_enchantments[i] <= j + enchantment_list_scroll[i - 1]) {
+        if (num_wizard_enchantments[wizard] != 0) {
+            row_x = left + 0x4C;
+            row_y = top + (wizard - 1) * 0x2E + 0x12;
+            for (line = 0; line < 3; line++) {
+                if (num_wizard_enchantments[wizard] <= line + enchantment_list_scroll[wizard - 1]) {
                     break;
                 }
-                ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
+                Set_Font(2, 1, 0, 0);
                 Set_Text_Background_Color(0xBA);
-                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
-                Draw_String(x2, y2 + j * 0xD, name);
+                /* wizard1_enchantments..wizard4_enchantments, indexed as one array */
+                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[wizard - 1][line + enchantment_list_scroll[wizard - 1]]]);
+                Draw_String(row_x, row_y + line * 0xD, name);
             }
         }
     }
     Set_Font_Colors(4, colors);
+    /* spell 0x4C is Spell Binding, any other Disjunction; g_CA50 is 1 when the spell took */
     if (showing_prompt == 1) {
         strcpy(message_buffer, select_spell_to_text);
         strcat(message_buffer, cur_spell != 0x4C ? disjunct_text : bind_text);
     } else if (g_CA50 == 1) {
         strcpy(message_buffer, cur_spell != 0x4C ? spell_dispelled_text : spell_bound_text);
         if (g_CA52 == 1) {
-            Draw_Picture(x + 0x49, y + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
+            Draw_Picture(left + 0x49, top + (g_CA2C - 1) * 0xD + (g_CA2C - 1) / 3 * 7 + 0x10, selection_highlight);
         }
     } else {
         strcpy(message_buffer, cur_spell != 0x4C ? disjunction_failed_text : spell_binding_failed_text);
     }
-    Draw_String_Centered(x + 0x69, y + 3, message_buffer);
+    Draw_String_Centered(left + 0x69, top + 3, message_buffer);
 }
 
 /*
@@ -512,7 +513,7 @@ int far FUN_B5DC0(int spell, int player)
         picked = -1;
         row = -1;
     } else {
-        Set_Redraw_Routine(FUN_B5AE5, 2);
+        Set_Redraw_Routine(Draw_Disjunction_Screen, 2);
         Clear_Controls();
         for (i = 0; i < (num_players - 1) * 3; i++) {
             x2 = x + 0x4A;
@@ -577,7 +578,7 @@ int far FUN_B5DC0(int spell, int player)
             }
             if (leave_screen == 0) {
                 Set_Draw_To_Back_Page();
-                FUN_B5AE5();
+                Draw_Disjunction_Screen();
                 FUN_06DC3();
             }
         }
@@ -598,7 +599,7 @@ int far FUN_B5DC0(int spell, int player)
 /*
  * Multiplies wizard_records[player].f_50 by 20, rolls it against the spell_data cost of the entry
  * at pos of row (via Cost_Against_Dispel); on success moves that entry's wizard_records f_482 mark
- * from row to player; sets g_CA50 to the result, then animates the FUN_B5AE5 screen for up to 0x36
+ * from row to player; sets g_CA50 to the result, then animates the Draw_Disjunction_Screen screen for up to 0x36
  * frames.
  */
 void far FUN_B6276(int pos, int player, int other, int row)
@@ -644,7 +645,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
         key = FUN_1FC38();
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B5AE5();
+        Draw_Disjunction_Screen();
         if (i > 0x17) {
             showing_prompt = 0;
         }
@@ -675,7 +676,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
 
 /*
  * Like FUN_B6276 (f_50 tripled when other is 0x3D), but on success only clears row's f_482 mark;
- * then animates the FUN_B5AE5 screen for up to 0x18 frames, drawing selection_highlight through
+ * then animates the Draw_Disjunction_Screen screen for up to 0x18 frames, drawing selection_highlight through
  * work_picture_buf1 (Dissolve_Bitmap by (i - 11) * 10 while under 100) after frame 10, and sets
  * g_CA52.
  */
@@ -715,7 +716,7 @@ void far FUN_B6576(int pos, int player, int other, int row)
         key = FUN_1FC38();
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B5AE5();
+        Draw_Disjunction_Screen();
         if (i > 10) {
             showing_prompt = 0;
         }
