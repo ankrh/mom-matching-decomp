@@ -1,8 +1,8 @@
 /* FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
    FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to Replace_Bitmap_Color for entries 0xD6-0xDA of work_picture_buf.
    FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to Replace_Bitmap_Color for entry 1 of work_picture_buf.
-   FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
-   FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(work_picture_buf, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
+   FUN_7B90E: calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
+   FUN_7BD5E: unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
    FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is combat_defender with attacker_sees_invisible set, combat_attacker with defender_sees_invisible set, or human_side, or when Battle_Unit_Distance gives under 2 for some enemy unit still in play; otherwise to 5.
    FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to Battle_Unit_Has_Flying_Movement(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
    FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, FUN_77729's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
@@ -82,7 +82,7 @@ void far FUN_7B8ED(int side)
 
 void far FUN_7B90E(int mode)
 {
-    FUN_15FD4(work_picture_buf);
+    Set_Bitmap_Remap_Flag(work_picture_buf);
     switch (mode) {
     case 1:
         FUN_15708(work_picture_buf, 0xE8, 0xE8);
@@ -196,8 +196,8 @@ void far Set_Enchantment_Outline(int unit)
 void far FUN_7BD5E(int row)
 {
     if (row != -1) {
-        FUN_160C6(work_picture_buf, 0xFF);
-        FUN_161A8(work_picture_buf, 0xFF, realm_glow_colors[row][glow_step]);
+        Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF);
+        Replace_Bitmap_Color_Scattered(work_picture_buf, 0xFF, realm_glow_colors[row][glow_step]);
     }
 }
 

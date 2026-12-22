@@ -942,13 +942,13 @@ _Replace_Bitmap_Color ENDP
 ; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
 ; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
 ; entry in the shadow palette (palette_seg), 0 to 157; FFh for colours it does not use, and for
-; colour 0 always. FUN_159CF calls it.
+; colour 0 always. Recolor_Bitmap_Brightness_Steps calls it.
 ;
 ; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
 ; writes the new size to its header: each new column and row takes the old one at its place,
 ; stepping through the old in 1/256ths (25600 / percent), the row step kept at [bp-2]. The step
 ; between old columns multiplies only the old height's low byte (mul ch), a quirk of the
-; original. FUN_15AE7 calls it.
+; original. Scale_Bitmap calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear and DS = DGROUP.
 _Get_Bitmap_Color_Brightness PROC FAR
@@ -1079,7 +1079,7 @@ _Mask_Bitmap_Columns ENDP
 ; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
 ; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the
 ; first, so that no old pixel is overwritten before it is read. The bitmap's segment must have
-; room for the new size. FUN_15AE7 calls it.
+; room for the new size. Scale_Bitmap calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
 ; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.

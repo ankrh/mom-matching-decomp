@@ -62,7 +62,7 @@ void far FUN_932C0(register int mode)
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
             FUN_13913(0x121, 9, realm_bar_segment_pictures[8]);
         if (mode == 0)
-            FUN_15F2C(3 - i);
+            Set_EMM_Animation_Frame(3 - i);
         FUN_15C35();
         if (i < 2) {
             if (mode >= 1) {
@@ -83,7 +83,7 @@ void far FUN_932C0(register int mode)
             flag = 0;
         }
         FUN_94AA1(page, color, flag);
-        FUN_15AE7(color, delays[i], 100);
+        Scale_Bitmap(color, delays[i], 100);
         if ((mode >= 1 && i == 0) || (mode == 0 && i == 3)) {
             FUN_131FA(0, 0, 4, -6, color);
             FUN_131FA(5, -7, 0xC, -0xC, color);

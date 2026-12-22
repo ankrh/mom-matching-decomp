@@ -852,7 +852,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         h = cy2 - cy1 + 1;
         pctX = w * 100 / fullW;
         pctY = h * 100 / fullH;
-        FUN_15AE7(pic, pctX, pctY);
+        Scale_Bitmap(pic, pctX, pctY);
         Set_Draw_To_Back_Page();
         cx1 = (ex1 - sx1) * i / 5 + sx1;
         cy1 = (ey1 - sy1) * i / 5 + sy1;
@@ -1049,7 +1049,7 @@ void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
         *outX = (long)picture_grow_step * (left - x) / steps + x;
         *outY = (long)picture_grow_step * (top - y) / steps + y;
         pct = picture_grow_step * 100 / steps;
-        FUN_15AE7(pic, pct, pct);
+        Scale_Bitmap(pic, pct, pct);
     }
     picture_grow_step++;
 }

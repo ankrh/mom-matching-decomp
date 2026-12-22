@@ -683,7 +683,7 @@ void far FUN_92548(int dir, int mode, int p)
         if (spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
             Draw_String_Centered(x + 0xD0, y + 6, spell_book_pages[n].title);
         if (dir == 0)
-            FUN_15F2C(3 - k);
+            Set_EMM_Animation_Frame(3 - k);
         FUN_15C35();
         if (k < 2) {
             if (dir == 1)
@@ -706,7 +706,7 @@ void far FUN_92548(int dir, int mode, int p)
         if (abs(n - cur_spell_book_page) == 2 ||
             spell_data[spell_book_pages[n - 1].spells[0]].section != spell_data[spell_book_pages[n].spells[0]].section)
             FUN_0DD03(0x3E, 0x1E, spell_book_pages[n].title, color2);
-        FUN_15AE7(color2, pos[k], 100);
+        Scale_Bitmap(color2, pos[k], 100);
         if ((dir == 1 && k == 0) || (dir == 0 && k == 3)) {
             FUN_131FA(0, 0, 3, -4, color2);
             FUN_131FA(4, -5, 9, -10, color2);

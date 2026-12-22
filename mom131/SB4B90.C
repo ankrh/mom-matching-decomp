@@ -625,7 +625,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
                 g_CA52 = 1;
                 ((void (far *)(int, int, int, int))Set_Font)(2, 1, 0, 0);
                 FUN_0D8F9(3, 2, name, work_picture_buf2);
-                FUN_15AE7(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
+                Scale_Bitmap(work_picture_buf2, 100 - (i - 0x17) * 8, 100);
                 FUN_152D2(x2 + (i - 0x17) * n * 8 / 100, y2, work_picture_buf2);
             }
         }

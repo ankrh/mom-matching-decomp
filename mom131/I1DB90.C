@@ -59,7 +59,7 @@
    -10000 without adding an entry if the picture lies wholly outside it.
    FUN_1D9EF: fills entry control_count of control_table (without appending it) with a picture rectangle x, y
    to x+FUN_13DD3(pic)-1, y+FUN_13DE7(pic)-1, f_16, f_0C/f_0E from Get_Current_Font/Get_Font_Color_Set_0, f_0A,
-   pic, f_1C from FUN_15F44(pic) and the upper-cased key char.
+   pic, f_1C from Get_Picture_Full_Frames_Flag(pic) and the upper-cased key char.
    FUN_1DB79: fills entry control_count of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
    and returns its index.
    FUN_1DBB8: like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument.
@@ -2143,7 +2143,7 @@ void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].help_entry = a6;
     control_table[control_count].f_20 = pic;
-    control_table[control_count].f_1C = (int *)FUN_15F44(pic);
+    control_table[control_count].f_1C = (int *)Get_Picture_Full_Frames_Flag(pic);
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;

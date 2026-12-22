@@ -31,23 +31,24 @@
    FUN_15708: clears picture pixels whose values fall within the supplied inclusive range.
    FUN_1576E: clears picture pixels outside a clipped rectangle, or clears the entire picture if it lies outside.
    FUN_15896: clears picture pixels inside a clipped rectangle, or clears the entire picture if it lies outside.
-   FUN_1597C: calls FUN_159CF with a range from zero through p3 - 1.
-   FUN_1599C: clamps the range to zero through p3 - 1 and calls FUN_159CF.
-   FUN_159CF: gets the picture's 256-entry color values from Get_Bitmap_Color_Brightness, scales each used one into p3 steps between their least and greatest, maps steps p4-p5 through the byte table p2 (others to 0xFF) and remaps the colors with Replace_Bitmap_Color.
-   FUN_15AE7: scales a picture by horizontal and vertical percentages, or clears it if too small.
+   Recolor_Bitmap_By_Brightness: recolours a bitmap by brightness into all num_steps colours of a table (Recolor_Bitmap_Brightness_Steps).
+   Recolor_Bitmap_Brightness_Range: as Recolor_Bitmap_By_Brightness, but only the brightness steps first_step to last_step, clamped to the table.
+   Recolor_Bitmap_Brightness_Steps: divides the brightness of the colours a bitmap uses (Get_Bitmap_Color_Brightness) into num_steps steps
+     and recolours (Replace_Bitmap_Color) those in steps first_step to last_step with the table's colour for their step.
+   Scale_Bitmap: scales a bitmap in place to percentages of its width and height, or blanks it if too small.
    FUN_15BC0: stores a name and parameter, initializes data, and updates picture header words.
    FUN_15C35: advances emm_animation_seg's frame (wrapping to its loop frame), reads the frame's start and end offsets from EMM handle vga_file_handle, loads that chunk of emm_animation_lbx_name entry emm_animation_entry into page 1 (error 16 if over 64K) and draws it with Draw_EMM_Animation_Frame.
    FUN_15DA3: loads entry emm_animation_entry of LBX file emm_animation_lbx_name, skipping skip bytes and at most max_size, into
    EMM handle vga_file_handle in 16K pages from first_page, reporting errors through FUN_0919A.
-   FUN_15F16: reads the word at offset 4 in the picture referenced by emm_animation_seg.
-   FUN_15F2C: writes the word at offset 4 in the picture referenced by emm_animation_seg.
-   FUN_15F44: reads a word from a picture header or from its associated file.
-   FUN_15FD4: calls Far_Poke_Byte with offset 8 and value 1.
-   FUN_15FEC: outlines a picture in colour p2: each transparent (0) pixel next to a solid one along its column, then along its row, is set to p2.
-   FUN_160C6: like FUN_15FEC, outlines a picture in colour p2, but treats pixels above 0xDF as transparent too.
-   FUN_161A8: replaces every pixel of colour p2 in a picture with a colour from the 8-byte table p3, stepping through the table in a triangular-number pattern.
-   FUN_16217: draws the outline of a p4 x p5 rectangle at (p2, p3) in colour p6 into a picture, skipping pixels outside it (rows indexed by p5, not the picture's height).
-   FUN_16368: finds the bounding rectangle of nonzero picture pixels.
+   Get_EMM_Animation_Frame: returns the next frame of the EMS animation (emm_animation_seg's word 4).
+   Set_EMM_Animation_Frame: sets the next frame of the EMS animation (emm_animation_seg's word 4).
+   Get_Picture_Full_Frames_Flag: returns a picture's byte 10h, nonzero if each frame is drawn whole, from its header or from EMS.
+   Set_Bitmap_Remap_Flag: sets a bitmap's remap flag (byte 8), so that colours E8h and up draw as remaps.
+   Outline_Bitmap: outlines a bitmap in a colour: each transparent (0) pixel next to a solid one along its column, then along its row.
+   Outline_Bitmap_Skip_Remaps: as Outline_Bitmap, but pixels above DFh (repeat codes and remap colours) count as transparent too.
+   Replace_Bitmap_Color_Scattered: replaces every pixel of one colour in a bitmap with a colour from an 8-byte table, stepping through the table in a triangular-number pattern.
+   Draw_Rectangle_To_Bitmap: draws the outline of a rectangle into a bitmap, skipping pixels outside it (columns indexed by the rectangle's height, not the bitmap's).
+   Get_Bitmap_Solid_Bounds: finds the smallest rectangle holding a bitmap's solid (nonzero) pixels.
 
    Pictures and bitmaps. Both are held at the start of a paragraph and named by their segment.
    A bitmap (S16F90.ASM) is a 16-byte header (word 0 width, word 2 height, byte 8 nonzero if
@@ -1499,97 +1500,94 @@ clear_rectangle:
 }
 
 /*
- * FUN_1597C: game logic. Recolours bitmap p1 ([bp+6]) by brightness into all p3 ([bp+0Ah], kept
- * in SI) colours of the near table p2 ([bp+8]): FUN_159CF with steps 0 to p3 - 1. Returns
- * nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Recolor_Bitmap_By_Brightness: recolours bitmap by brightness into all num_steps colours of the table colors,
+ * darkest to brightest (Recolor_Bitmap_Brightness_Steps with every step).
  */
-void far FUN_1597C(int p1, int p2, register int p3)
+void far Recolor_Bitmap_By_Brightness(unsigned bitmap, unsigned char *colors, register int num_steps)
 {
-    FUN_159CF(p1, p2, p3, 0, p3 - 1);
+    Recolor_Bitmap_Brightness_Steps(bitmap, colors, num_steps, 0, num_steps - 1);
 }
 
 /*
- * FUN_1599C: game logic. FUN_159CF with its arguments p1 to p5 ([bp+6] to [bp+0Eh]; p3 kept in
- * SI, p4 in DI), first steps p4 to p5 clamped to 0 to p3 - 1. Returns nothing. Changes AX, BX,
- * CX, DX, ES (C convention).
+ * Recolor_Bitmap_Brightness_Range: as Recolor_Bitmap_By_Brightness, but recolours only the colours in brightness steps first_step to
+ * last_step, clamped to 0 to num_steps - 1.
  */
-void far FUN_1599C(int p1, int p2, register int p3, register int p4, int p5)
+void far Recolor_Bitmap_Brightness_Range(unsigned bitmap, unsigned char *colors, register int num_steps,
+                   register int first_step, int last_step)
 {
-    if (p4 < 0) p4 = 0;
-    if (p5 >= p3) p5 = p3 - 1;
-    FUN_159CF(p1, p2, p3, p4, p5);
+    if (first_step < 0) first_step = 0;
+    if (last_step >= num_steps) last_step = num_steps - 1;
+    Recolor_Bitmap_Brightness_Steps(bitmap, colors, num_steps, first_step, last_step);
 }
 
 /*
- * FUN_159CF: game logic. Recolours bitmap p1 ([bp+6]) by brightness: takes the brightness of
- * each colour it uses (Get_Bitmap_Color_Brightness), divides the range between the least and the greatest into p3
- * ([bp+0Ah]) steps, and recolours (Replace_Bitmap_Color) each colour whose step v lies in p4 ([bp+0Ch]) to
- * p5 ([bp+0Eh]) to byte v of the near table p2 ([bp+8]); colours in other steps are
- * left. Returns 0 if p3 is 0; otherwise returns nothing useful. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Recolor_Bitmap_Brightness_Steps: divides the brightness of the colours bitmap uses (Get_Bitmap_Color_Brightness),
+ * from the least to the greatest, into num_steps steps and recolours (Replace_Bitmap_Color) each
+ * colour in steps first_step to last_step to colors[its step]; all to colors[0] if they are equally
+ * bright. Returns 0 if num_steps is 0, otherwise nothing (the int is for that return's bytes).
  */
-int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
+int far Recolor_Bitmap_Brightness_Steps(unsigned bitmap, unsigned char *colors, int num_steps, int first_step, int last_step)
 {
-    register int i;
-    register unsigned char *tbl = (unsigned char *)p2;
-    unsigned char lo, hi;
+    register int color;
+    register unsigned char *table = colors;  /* the register copy the bytes need */
+    unsigned char darkest, brightest;
     int range;
-    int v;
-    unsigned char buf[256];
+    int step;
+    unsigned char brightness[256];
 
-    if (p3 == 0) return 0;
-    Get_Bitmap_Color_Brightness(p1, buf);
-    hi = 0;
-    lo = 0xFF;
-    for (i = 0; i < 0x100; i++) {
-        if (buf[i] != 0xFF) {
-            if (buf[i] < lo) lo = buf[i];
-            if (buf[i] > hi) hi = buf[i];
+    if (num_steps == 0) return 0;
+    Get_Bitmap_Color_Brightness(bitmap, brightness);
+    brightest = 0;
+    darkest = 0xFF;
+    for (color = 0; color < 256; color++) {
+        if (brightness[color] != 0xFF) {  /* FFh: a colour the bitmap does not use */
+            if (brightness[color] < darkest) darkest = brightness[color];
+            if (brightness[color] > brightest) brightest = brightness[color];
         }
     }
-    range = hi - lo;
+    range = brightest - darkest;
     if (range != 0) {
-        for (i = 0; i < 0x100; i++) {
-            if (buf[i] != 0xFF) {
-                v = (buf[i] + range / p3 / 2 - lo) * (p3 - 1) / range;
-                if (v >= p4 && v <= p5)
-                    buf[i] = tbl[v];
+        for (color = 0; color < 256; color++) {
+            if (brightness[color] != 0xFF) {
+                step = (brightness[color] + range / num_steps / 2 - darkest) * (num_steps - 1) / range;
+                if (step >= first_step && step <= last_step)
+                    brightness[color] = table[step];
                 else
-                    buf[i] = 0xFF;
+                    brightness[color] = 0xFF;
             }
         }
     } else {
-        for (i = 0; i < 0x100; i++) {
-            if (buf[i] != 0xFF) buf[i] = tbl[0];
+        for (color = 0; color < 256; color++) {
+            if (brightness[color] != 0xFF) brightness[color] = table[0];
         }
     }
-    for (i = 0; i < 0x100; i++) {
-        if (buf[i] != 0xFF) Replace_Bitmap_Color(p1, i, buf[i]);
+    /* brightness[] now holds each colour's new colour, FFh to leave it. */
+    for (color = 0; color < 256; color++) {
+        if (brightness[color] != 0xFF) Replace_Bitmap_Color(bitmap, color, brightness[color]);
     }
 }
 
 /*
- * FUN_15AE7: game logic. Scales bitmap p1 ([bp+6]) in place to p2 ([bp+8], kept in SI) percent
- * of its width and p3 ([bp+0Ah], kept in DI) percent of its height: enlarges with Enlarge_Bitmap,
- * then shrinks with Shrink_Bitmap. Blanks it instead (FUN_13176) if either would come to less than
- * one pixel. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Scale_Bitmap: scales bitmap in place to x_percent of its width and y_percent of its height,
+ * enlarging (Enlarge_Bitmap) and then shrinking (Shrink_Bitmap) as each needs; blanks it instead
+ * (FUN_13176) if either would come to less than one pixel.
  */
-void far FUN_15AE7(int p1, register int p2, register int p3)
+void far Scale_Bitmap(unsigned bitmap, register int x_percent, register int y_percent)
 {
-    int a, b, width, height;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
-    if (p2 <= 0 || p3 <= 0 || width * p2 / 100 < 1 || height * p3 / 100 < 1) {
-        FUN_13176(width, height, p1);
+    int shrink_x, shrink_y, width, height;
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
+    if (x_percent <= 0 || y_percent <= 0 || width * x_percent / 100 < 1 || height * y_percent / 100 < 1) {
+        FUN_13176(width, height, bitmap);
     } else {
-        a = p2;
-        b = p3;
-        if (p2 < 100 && p3 > 100) p2 = 100;
-        if (p2 > 100 && p3 < 100) p3 = 100;
-        if (p2 > 100 || p3 > 100) Enlarge_Bitmap(p1, p2, p3);
-        if (a > 100) a = 100;
-        if (b > 100) b = 100;
-        if (a < 100 || b < 100) Shrink_Bitmap(p1, a, b);
+        shrink_x = x_percent;
+        shrink_y = y_percent;
+        if (x_percent < 100 && y_percent > 100) x_percent = 100;
+        if (x_percent > 100 && y_percent < 100) y_percent = 100;
+        if (x_percent > 100 || y_percent > 100) Enlarge_Bitmap(bitmap, x_percent, y_percent);
+        if (shrink_x > 100) shrink_x = 100;
+        if (shrink_y > 100) shrink_y = 100;
+        if (shrink_x < 100 || shrink_y < 100) Shrink_Bitmap(bitmap, shrink_x, shrink_y);
     }
 }
 
@@ -1704,81 +1702,77 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
 }
 
 /*
- * FUN_15F16: game logic. Returns in AX the next frame (word 4) of the animation at emm_animation_seg. No
- * arguments. Changes AX, BX, CX, DX, ES (C convention).
+ * Get_EMM_Animation_Frame: returns the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of
+ * its header at emm_animation_seg).
  */
-int far FUN_15F16(void)
+int far Get_EMM_Animation_Frame(void)
 {
     return Far_Peek_Word(emm_animation_seg, 4);
 }
 
 /*
- * FUN_15F2C: game logic. Sets the next frame (word 4) of the animation at emm_animation_seg to p1
- * ([bp+6]). Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Set_EMM_Animation_Frame: sets the frame the EMS animation that FUN_15BC0 opened draws next (word 4 of its
+ * header at emm_animation_seg).
  */
-void far FUN_15F2C(int p1)
+void far Set_EMM_Animation_Frame(int frame)
 {
-    Far_Poke_Word(emm_animation_seg, 4, p1);
+    Far_Poke_Word(emm_animation_seg, 4, frame);
 }
 
 /*
- * FUN_15F44: game logic. Returns in AX picture p1's ([bp+6]) byte 10h, 0 if each frame only
- * draws its changes over the one before: from its header in conventional memory, or, if byte
- * 0Ah names an EMS handle, from its data in EMS (EMM_Read), 10h bytes past the start that
- * byte 0Bh (16K page) and word 0Ch (offset) give. Changes AX, BX, CX, DX, ES (C convention).
+ * Get_Picture_Full_Frames_Flag: returns picture's byte 10h: nonzero if each frame is drawn whole, 0 if it only
+ * draws its changes over the one before. Reads it from the header, or, if byte 0Ah names an
+ * EMS handle, from the picture's data in EMS (EMM_Read), at byte 0Bh's 16K page, word 0Ch's offset.
  */
-int far FUN_15F44(int p1)
+int far Get_Picture_Full_Frames_Flag(unsigned picture)
 {
-    int result;
-    unsigned long position;
-    int count;
+    int full_frames;
+    unsigned long emm_offset;
+    int emm_handle;
 
-    count = Far_Peek_Byte(p1, 10);
-    result = 0;
-    if (!count)
-        result = Far_Peek_Byte(p1, 16);
+    emm_handle = Far_Peek_Byte(picture, 10);
+    full_frames = 0;
+    if (!emm_handle)
+        full_frames = Far_Peek_Byte(picture, 16);
     else {
-        position = ((unsigned long)(unsigned)Far_Peek_Byte(p1, 11) << 14) + (unsigned)Far_Peek_Word(p1, 12);
-        EMM_Read(&result, 0, position + 16, 1, count);
+        emm_offset = ((unsigned long)(unsigned)Far_Peek_Byte(picture, 11) << 14) + (unsigned)Far_Peek_Word(picture, 12);
+        EMM_Read(&full_frames, 0, emm_offset + 16, 1, emm_handle);
     }
-    return result;
+    return full_frames;
 }
 
 /*
- * FUN_15FD4: game logic. Sets bitmap p1's ([bp+6]) remap flag (byte 8), so that its colours E8h
- * and up draw as remaps of the pixels beneath. Returns nothing. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Set_Bitmap_Remap_Flag: sets bitmap's remap flag (byte 8), so that its colours E8h and up draw as remaps
+ * of the pixels beneath.
  */
-void far FUN_15FD4(int p1)
+void far Set_Bitmap_Remap_Flag(unsigned bitmap)
 {
-    Far_Poke_Byte(p1, 8, 1);
+    Far_Poke_Byte(bitmap, 8, 1);
 }
 
 /*
- * FUN_15FEC: game logic. Outlines bitmap p1 ([bp+6]) in colour p2 ([bp+8]): every transparent
- * (0) pixel next to a solid one, above or below it in its column and then left or right of it
- * in its row, becomes p2. Pixels already p2 count as transparent, so the outline does not
- * grow. Returns nothing. Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI and
- * DI.
+ * Outline_Bitmap: outlines bitmap in color: every transparent (0) pixel next to a solid one, above or
+ * below it in its column and then left or right of it in its row, becomes color. Pixels already
+ * color count as transparent, so the outline does not grow.
  */
-void far FUN_15FEC(int p1, int p2)
+void far Outline_Bitmap(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
     asm push di
     /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
-       first pixel, at segment p1 + 1; DI = the row in the column; BL = 1 after a solid
+       first pixel, at segment bitmap + 1; DI = the row in the column; BL = 1 after a solid
        pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
     asm mov dx, height
-    asm mov ax, p2
+    asm mov ax, color
     asm mov ah, al
-    asm mov bx, p1
+    asm mov bx, bitmap
     asm inc bx
     asm mov ds, bx
     asm mov bx, 0
@@ -1827,9 +1821,9 @@ outline_col_loop:
     asm mov cx, count
     asm mov di, cx
     asm mov dx, height
-    asm mov ax, p2
+    asm mov ax, color
     asm mov ah, al
-    asm mov bx, p1
+    asm mov bx, bitmap
     asm inc bx
     asm mov ds, bx
     asm mov bx, 0
@@ -1875,29 +1869,28 @@ outline_row_loop:
 }
 
 /*
- * FUN_160C6: game logic. As FUN_15FEC, outlines bitmap p1 ([bp+6]) in colour p2 ([bp+8]), but
- * pixels above DFh (repeat codes and remap colours) also count as transparent: they neither
- * get an outline nor make one, and one next to a solid pixel becomes p2. Returns nothing.
- * Changes AX, BX, CX, DX (C convention); the assembly saves DS, SI and DI.
+ * Outline_Bitmap_Skip_Remaps: as Outline_Bitmap, outlines bitmap in color, but pixels above DFh (repeat codes and
+ * remap colours) also count as transparent: they make no outline, and one next to a solid
+ * pixel becomes color. The realm glow of enchanted units starts with it.
  */
-void far FUN_160C6(int p1, int p2)
+void far Outline_Bitmap_Skip_Remaps(unsigned bitmap, int color)
 {
     int height, width, count;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     count = width * height;
     /* Assembly: DS switched, and string moves (ASSEMBLY.md). */
     asm push ds
     asm push si
     asm push di
     /* Down the columns. CX = count pixels, DX = height, AH = the outline colour; DS:SI = the
-       first pixel, at segment p1 + 1; DI = the row in the column; BL = 1 after a solid
+       first pixel, at segment bitmap + 1; DI = the row in the column; BL = 1 after a solid
        pixel, BH = 1 after a transparent one (both 0 at a column's top). */
     asm mov cx, count
     asm mov dx, height
-    asm mov ax, p2
+    asm mov ax, color
     asm mov ah, al
-    asm mov bx, p1
+    asm mov bx, bitmap
     asm inc bx
     asm mov ds, bx
     asm mov bx, 0
@@ -1948,9 +1941,9 @@ edge_col_loop:
     asm mov cx, count
     asm mov di, cx
     asm mov dx, height
-    asm mov ax, p2
+    asm mov ax, color
     asm mov ah, al
-    asm mov bx, p1
+    asm mov bx, bitmap
     asm inc bx
     asm mov ds, bx
     asm mov bx, 0
@@ -1998,28 +1991,27 @@ edge_row_loop:
 }
 
 /*
- * FUN_161A8: game logic. Recolours every pixel of colour p2 ([bp+8]) in bitmap p1 ([bp+6]) with
- * a byte of the 8-byte near table p3 ([bp+0Ah]), the index moving on by 0, 1, 2, ... 7, 0, ...
- * (mod 8) at each pixel, so that the colours scatter. Returns nothing. Changes AX, BX, CX, DX
- * (C convention); the assembly saves ES, SI and DI.
+ * Replace_Bitmap_Color_Scattered: recolours every pixel of color in bitmap with a colour of the 8-byte table colors,
+ * the index moving on by 0, 1, 2, ... 7, 0, ... (mod 8) at each pixel, so that the colours
+ * scatter: the shimmer of the realm glow on an outline Outline_Bitmap_Skip_Remaps or Outline_Bitmap drew.
  */
-void far FUN_161A8(int p1, int p2, unsigned char * p3)
+void far Replace_Bitmap_Color_Scattered(unsigned bitmap, int color, unsigned char *colors)
 {
     int width, count, height;
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     count = width * height;
     /* Assembly: ES saved around a far access, and string moves (ASSEMBLY.md). */
     asm push es
     asm push si
     asm push di
     /* CX = count pixels, AH = the colour to replace, DS:SI = the table; ES:DI = the first
-       pixel, at segment p1 + 1; BX = the table index, DX = its step. */
+       pixel, at segment bitmap + 1; BX = the table index, DX = its step. */
     asm mov cx, count
-    asm mov ax, p2
+    asm mov ax, color
     asm mov ah, al
-    asm mov si, p3
-    asm mov bx, p1
+    asm mov si, colors
+    asm mov bx, bitmap
     asm inc bx
     asm mov es, bx
     asm xor bx, bx
@@ -2046,80 +2038,77 @@ remap_next:
 }
 
 /*
- * FUN_16217: game logic. Draws the outline of a p4 ([bp+0Ch]) by p5 ([bp+0Eh]) rectangle with
- * its top left at column p2 ([bp+8]), row p3 ([bp+0Ah]) in colour p6 ([bp+10h]) into bitmap p1
- * ([bp+6]), skipping pixels outside it and on its row 0 and column 0. It indexes the pixels
- * from the header's start, by p5 rather than the bitmap's height per column. Returns nothing.
- * Changes AX, BX, CX, DX, ES (C convention).
+ * Draw_Rectangle_To_Bitmap: draws the outline of a box_width by box_height rectangle with its top left at
+ * (left, top) in color into bitmap, skipping pixels outside it and on its row 0 and column 0.
+ * A quirk of the original: it indexes the pixels from the header's start, and steps a column
+ * by box_height rather than the bitmap's height.
  */
-void far FUN_16217(int p1, int p2, int p3, int p4, int p5, int p6)
+void far Draw_Rectangle_To_Bitmap(unsigned bitmap, int left, int top, int box_width, int box_height, int color)
 {
-    int height, width, size;
+    int height, width, size;  /* size is never used */
     char far *pixels;
     int x, y;
 
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     size = height * width;
-    pixels = (char far *)Segment_To_Far_Pointer(p1);
-    if (p2 < width && p2 > 0) {
-        for (y = p3; y < p3 + p5; y++) {
+    pixels = (char far *)Segment_To_Far_Pointer(bitmap);
+    if (left < width && left > 0) {
+        for (y = top; y < top + box_height; y++) {
             if (y < height && y > 0)
-                pixels[p2 * p5 + y] = p6;
+                pixels[left * box_height + y] = color;
         }
     }
-    if (p2 + p4 - 1 < width && p2 + p4 - 1 > 0) {
-        for (y = p3; y < p3 + p5; y++) {
+    if (left + box_width - 1 < width && left + box_width - 1 > 0) {
+        for (y = top; y < top + box_height; y++) {
             if (y < height && y > 0)
-                pixels[(p2 + p4 - 1) * p5 + y] = p6;
+                pixels[(left + box_width - 1) * box_height + y] = color;
         }
     }
-    if (p3 < height && p3 > 0) {
-        for (x = p2; x < p2 + p4; x++) {
+    if (top < height && top > 0) {
+        for (x = left; x < left + box_width; x++) {
             if (x < width && x > 0)
-                pixels[x * p5 + p3] = p6;
+                pixels[x * box_height + top] = color;
         }
     }
-    if (p3 + p5 - 1 < height && p3 + p5 - 1 > 0) {
-        for (x = p2; x < p2 + p4; x++) {
+    if (top + box_height - 1 < height && top + box_height - 1 > 0) {
+        for (x = left; x < left + box_width; x++) {
             if (x < width && x > 0)
-                pixels[x * p5 + (p3 + p5 - 1)] = p6;
+                pixels[x * box_height + (top + box_height - 1)] = color;
         }
     }
 }
 
 /*
- * FUN_16368: game logic. Finds the smallest rectangle holding every solid (nonzero) pixel of
- * bitmap p1 ([bp+6]) and stores its left column, top row, width and height through the near
- * pointers p2 to p5 ([bp+8] to [bp+0Eh]). Returns nothing. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Get_Bitmap_Solid_Bounds: finds the smallest rectangle holding every solid (nonzero) pixel of bitmap, its
+ * left column, top row, width and height; callers centre the figure, building or portrait by it.
  */
-void far FUN_16368(int p1, int * p2, int * p3, int * p4, int * p5)
+void far Get_Bitmap_Solid_Bounds(unsigned bitmap, int *left, int *top, int *box_width, int *box_height)
 {
-    int height, width, max_y, max_x, size, x, y, pos;
+    int height, width, max_y, max_x, size, x, y, pos;  /* size is never used */
     char far *pixels;
 
-    width = Far_Peek_Word(p1, 0);
-    height = Far_Peek_Word(p1, 2);
+    width = Far_Peek_Word(bitmap, 0);
+    height = Far_Peek_Word(bitmap, 2);
     size = height * width;
-    pixels = (char far *)Segment_To_Far_Pointer(p1);
-    *p2 = 1000;
-    *p3 = 1000;
+    pixels = (char far *)Segment_To_Far_Pointer(bitmap);
+    *left = 1000;
+    *top = 1000;
     max_x = 0;
     max_y = 0;
-    pos = 16;
+    pos = 16;  /* the first pixel, past the header */
     for (x = 0; x < width; x++) {
         for (y = 0; y < height; y++) {
             if (pixels[pos] != 0) {
-                if (*p2 > x) *p2 = x;
-                if (*p3 > y) *p3 = y;
+                if (*left > x) *left = x;
+                if (*top > y) *top = y;
                 if (max_x < x) max_x = x;
                 if (max_y < y) max_y = y;
             }
             pos++;
         }
     }
-    *p5 = max_y - *p3 + 1;
-    *p4 = max_x - *p2 + 1;
+    *box_height = max_y - *top + 1;
+    *box_width = max_x - *left + 1;
 }
 

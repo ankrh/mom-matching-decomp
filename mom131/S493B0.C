@@ -140,8 +140,8 @@ void far FUN_49568(int type)
         }
     }
     if (result != -1) {
-        FUN_160C6(unit_picture_buf, 0xFF);
-        FUN_161A8(unit_picture_buf, 0xFF, realm_glow_colors[result][glow_step]);
+        Outline_Bitmap_Skip_Remaps(unit_picture_buf, 0xFF);
+        Replace_Bitmap_Color_Scattered(unit_picture_buf, 0xFF, realm_glow_colors[result][glow_step]);
         return;
     }
 }
@@ -218,14 +218,14 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
         if (FUN_51E69(p3) == 1) {
             FUN_1387D(unit_picture_buf, 0xe9);
-            FUN_15FEC(unit_picture_buf, 1);
+            Outline_Bitmap(unit_picture_buf, 1);
         }
         if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == human_player)
             Greyscale_Bitmap(unit_picture_buf, 1);
         FUN_49568(p3);
     } else {
     }
-    FUN_15FD4(unit_picture_buf);
+    Set_Bitmap_Remap_Flag(unit_picture_buf);
     FUN_152D2(p1 + 1, p2 + 1, unit_picture_buf);
     if (player == human_player && (p4 == 1 || p4 == 0)) {
         colors[0] = 10;

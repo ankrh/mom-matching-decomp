@@ -477,7 +477,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_3CCCF(cur_city, u2, &t, &off, &pw, &ph, pic);
         px = px + ((0x2c - pw) / 2 - t);
         py = py + ((0x24 - ph) / 2 - off);
-        FUN_15FD4(pic);
+        Set_Bitmap_Remap_Flag(pic);
         FUN_152D2(px, py, pic);
         colors[0] = 0xc5;
         colors[1] = 0x0e;

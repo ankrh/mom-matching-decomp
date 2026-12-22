@@ -44,7 +44,7 @@ void far FUN_EB900(int entry)
             pics[count] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             FUN_13D92(pics[count]);
             FUN_13BBB(pics[count], pic);
-            FUN_16368(pic, &ox, &picDy, &w, &h);
+            Get_Bitmap_Solid_Bounds(pic, &ox, &picDy, &w, &h);
             if (w > maxW) maxW = w;
             if (h > maxH) maxH = h;
         } else {
@@ -101,8 +101,8 @@ void far FUN_EB900(int entry)
             pics[i] = FUN_08283(help_record->picture_lbx, help_record->picture_entry, screen_space);
             FUN_13D92(pics[i]);
             FUN_13BBB(pics[i], pic);
-            FUN_16368(pic, &ox, &oy, &w, &h);
-            if (cur < 0xfa) FUN_15FD4(pic);
+            Get_Bitmap_Solid_Bounds(pic, &ox, &oy, &w, &h);
+            if (cur < 0xfa) Set_Bitmap_Remap_Flag(pic);
             FUN_152D2(x + (maxW - w - 6) / 2 + 20 - ox, y + picDy - oy, pic);
         }
         Set_Font_Colors(4, help_title_colors);

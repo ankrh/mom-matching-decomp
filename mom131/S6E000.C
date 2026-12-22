@@ -670,7 +670,7 @@ void far FUN_6F3F4(void)
         x = defeat_frames[defeat_frame_idx].x;
         y = defeat_frames[defeat_frame_idx].y;
         FUN_13BBB(ending_wizard_picture, defeat_scaled_picture);
-        FUN_15AE7(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale, defeat_frames[defeat_frame_idx].scale);
+        Scale_Bitmap(defeat_scaled_picture, defeat_frames[defeat_frame_idx].scale, defeat_frames[defeat_frame_idx].scale);
         FUN_13DFC(x, y, defeat_frames[defeat_frame_idx].angle, defeat_scaled_picture);
     }
     scene_frame++;

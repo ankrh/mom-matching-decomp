@@ -203,16 +203,16 @@ void far FUN_76D57(void)
         FUN_D7E43(battle_units[active_battle_unit].figure_pictures_idx, 2, battle_units[active_battle_unit].owner, battle_units[active_battle_unit].enchantment_outline, 0);
         FUN_7B90E(battle_units[active_battle_unit].picture_effect);
         if (unit_types[unit_list[battle_units[active_battle_unit].unit_idx].unit_type].abilities & 0x40) {
-            FUN_15FEC(work_picture_buf, 1);
+            Outline_Bitmap(work_picture_buf, 1);
         }
         type = battle_units[active_battle_unit].unit_idx;
         kind = unit_list[type].unit_type;
         x = 0x54;
         y = 0xAD;
-        FUN_16368(work_picture_buf, &left, &top, &width, &height);
+        Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
-        FUN_15FD4(work_picture_buf);
+        Set_Bitmap_Remap_Flag(work_picture_buf);
         FUN_152D2(x, y, work_picture_buf);
         FUN_77379();
         colors[0] = 0xE3;
@@ -237,7 +237,7 @@ void far FUN_76D57(void)
         FUN_13D2C(vortex_picture, vortex_frame);
         x = 0x52;
         y = 0xAA;
-        FUN_16368(work_picture_buf, &left, &top, &width, &height);
+        Get_Bitmap_Solid_Bounds(work_picture_buf, &left, &top, &width, &height);
         x = x + ((0x20 - width) / 2 - left);
         y = y + ((0x19 - height) / 2 - top);
         FUN_1530B(x, y, work_picture_buf);

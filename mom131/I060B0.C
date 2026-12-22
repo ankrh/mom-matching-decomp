@@ -1121,8 +1121,8 @@ void far FUN_I08EAD(int p1)
     else if (flags & 0x100UL) category = 3;
     }
     if (category != -1) {
-        FUN_15FEC(p1, 255);
-        FUN_161A8(p1, 255, itemmake_realm_glow_colors[category][itemmake_item_glow_step]);
+        Outline_Bitmap(p1, 255);
+        Replace_Bitmap_Color_Scattered(p1, 255, itemmake_realm_glow_colors[category][itemmake_item_glow_step]);
     }
 }
 

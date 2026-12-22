@@ -822,7 +822,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
  * page into a 320x200 picture (header FUN_13176 at segment page + 1, pixels by Copy_Screen_To_Bitmap from
  * page + 2), puts the shown page back on the back page (Copy_Shown_Page_To_Back_Page) and saves the picture in two
  * 32000-byte halves through vga_file_handle (EMM_Write). Then for each of steps frames it restores the
- * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (FUN_15AE7), draws it on the
+ * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (Scale_Bitmap), draws it on the
  * back page with its top left moved from (x, y) toward (0, 0) and kept on the screen, shows the
  * frame (FUN_225C1) and paces it to one timer tick (Mark_Time, Wait_Ticks_After_Mark).
  * Arguments on the stack: x at [bp+6], y at [bp+8], steps at [bp+0Ah], page at [bp+0Ch] (the
@@ -854,7 +854,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         d = scale * 2 + b;
         if (c > 320) a = 320 - scale * 32 / 10;
         if (d > 200) b = 200 - scale * 2;
-        FUN_15AE7(seg, scale, scale);
+        Scale_Bitmap(seg, scale, scale);
         Replace_Bitmap_Color(seg, 0, 1);
         Set_Draw_To_Back_Page();
         FUN_152D2(a, b, seg);

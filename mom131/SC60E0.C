@@ -790,20 +790,20 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 if (city_list[player].buildings[v] == 2) {
                     pic = sold_building_pictures[building_data[v].shape];
                     FUN_13D2C(pic, city_view_frame);
-                    FUN_15FD4(work_picture_buf);
+                    Set_Bitmap_Remap_Flag(work_picture_buf);
                     FUN_13BBB(pic, work_picture_buf);
                 } else {
                     FUN_13D2C(building_pictures[v], city_view_frame);
                     FUN_13BBB(building_pictures[v], work_picture_buf);
                     if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                    FUN_15FD4(work_picture_buf);
+                    Set_Bitmap_Remap_Flag(work_picture_buf);
                 }
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 if (v >= 0x16 && v <= 0x18 && city_list[player].city_spells[0x46 - 0x43] != 0) {
                     FUN_13D2C(evil_presence_picture, city_view_frame);
                     FUN_13BBB(evil_presence_picture, work_picture_buf);
                     if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                    FUN_15FD4(work_picture_buf);
+                    Set_Bitmap_Remap_Flag(work_picture_buf);
                     FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 }
             }
@@ -811,7 +811,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(dark_rituals_picture, city_view_frame);
                 FUN_13BBB(dark_rituals_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x69, 1);
             }
@@ -819,7 +819,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(city_rock_pictures[0], city_view_frame);
                 FUN_13BBB(city_rock_pictures[0], work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x64, 1);
             }
@@ -827,7 +827,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(earth_gate_picture, city_view_frame);
                 FUN_13BBB(earth_gate_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x65, 0);
             }
@@ -835,8 +835,8 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(stream_of_life_picture, city_view_frame);
                 FUN_13BBB(stream_of_life_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x66, 0);
             }
@@ -844,7 +844,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(astral_gate_picture, city_view_frame);
                 FUN_13BBB(astral_gate_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x67, 0);
             }
@@ -852,7 +852,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(fortress_picture, city_view_frame);
                 FUN_13BBB(fortress_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x2F, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x68, 4);
             }
@@ -860,7 +860,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
                 FUN_13D2C(altar_of_battle_picture, city_view_frame);
                 FUN_13BBB(altar_of_battle_picture, work_picture_buf);
                 if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-                FUN_15FD4(work_picture_buf);
+                Set_Bitmap_Remap_Flag(work_picture_buf);
                 FUN_152D2(sx, sy - 0x20, work_picture_buf);
                 Add_City_View_Areas(sx, sy, 0x6A, 1);
             }
@@ -870,7 +870,7 @@ void far FUN_C8021(int player, int x, int y, int extra)
         FUN_13D2C(city_walls_picture, 0);
         FUN_13BBB(city_walls_picture, work_picture_buf);
         if (v == new_building) FUN_17775(work_picture_buf, new_building_percent);
-        FUN_15FD4(work_picture_buf);
+        Set_Bitmap_Remap_Flag(work_picture_buf);
         FUN_152D2(x, y + 0x52, work_picture_buf);
         city_view_areas[num_city_view_areas].building = 0x23;
         city_view_areas[num_city_view_areas].x1 = x;

@@ -109,7 +109,7 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
             FUN_49568(unit);
         } else if (unit_types[type].abilities & 0x40)
             FUN_1387D(unit_picture_buf, 0xE9);
-        FUN_15FD4(unit_picture_buf);
+        Set_Bitmap_Remap_Flag(unit_picture_buf);
         Get_Figure_Position(count, n, &x, &y);
         FUN_152D2(p1 + x, p2 + y, unit_picture_buf);
     }

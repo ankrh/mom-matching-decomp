@@ -3,7 +3,7 @@
    draws the first, puts the casting wizard spell_of_mastery_winner's name + " has cast the" into message_buffer and sets work_picture_buf1 = FUN_07E1C(screen_space, 900).
    FUN_B8AF2: draws one frame of the Spell of Mastery cast animation by frame counter animation_frame: titles, then g_CA5A, a growing wave over work_picture_buf1 and losing_wizard_animation, then losing_wizard_animation alone, and familiar_picture.
    FUN_B8F98: plays the Spell of Mastery animation, runs the final score screen and starts MAGIC.EXE.
-   FUN_B90A3: calls FUN_15F2C(0) and Set_Draw_To_Back_Page, runs FUN_15C35 FUN_15F16() + 1 times, then draws message_buffer
+   FUN_B90A3: calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs FUN_15C35 Get_EMM_Animation_Frame() + 1 times, then draws message_buffer
    (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
    FUN_B9123: shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.
    FUN_B931A: draws a wizlab image and loads splmastr images for the selected wizard.
@@ -57,7 +57,7 @@ void far FUN_B8AF2(void)
     Restore_Back_Page_From_Page_2();
     FUN_13D92(wizard_picture);
     FUN_13BBB(wizard_picture, work_picture_buf1);
-    FUN_16368(work_picture_buf1, &x, &y, &w, &h);
+    Get_Bitmap_Solid_Bounds(work_picture_buf1, &x, &y, &w, &h);
     text_x = x + w / 2 + 0x23;
     FUN_13D92(wizard_picture);
     Set_Font_Colors(5, colors);
@@ -90,7 +90,7 @@ void far FUN_B8AF2(void)
             FUN_131FA(x + w / 2 + 1, ny, x + w * 3 / 4, ny / 2, work_picture_buf1);
             FUN_131FA(x + w * 3 / 4 + 1, ny / 2, x + w, 0, work_picture_buf1);
         }
-        FUN_15AE7(work_picture_buf1, 100 - (animation_frame - 0xC) * 6, 100);
+        Scale_Bitmap(work_picture_buf1, 100 - (animation_frame - 0xC) * 6, 100);
         bar_x = (animation_frame - 0xC) * 0x2CA / 200 + 0x3D;
         FUN_152D2(bar_x, 0x44, work_picture_buf1);
         FUN_13D92(losing_wizard_animation);
@@ -143,9 +143,9 @@ void far FUN_B90A3(void)
     int i;
     int n;
 
-    n = FUN_15F16();
+    n = Get_EMM_Animation_Frame();
     n = n + 1;
-    FUN_15F2C(0);
+    Set_EMM_Animation_Frame(0);
     Set_Draw_To_Back_Page();
     for (i = 0; i < n; i++)
         FUN_15C35();

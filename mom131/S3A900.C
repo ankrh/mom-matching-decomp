@@ -750,7 +750,7 @@ void far FUN_3BE07(void)
         FUN_3CCCF(cur_city, type, &x1, &y1, &x2, &y2, image);
         x = x + ((0x2C - x2) / 2 - x1);
         y = y + ((0x1F - y2) / 2 - y1);
-        FUN_15FD4(image);
+        Set_Bitmap_Remap_Flag(image);
         FUN_152D2(x, y, image);
     }
     Set_Font_Style_Shadow_Up(1, 0, 0, 0);
@@ -891,7 +891,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
         FUN_13BBB(city_walls_build_picture, image);
     else
         FUN_13BBB(building_pictures[p4], image);
-    FUN_16368(image, &x1, &y1, &x2, &y2);
+    Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
     x = x + ((41 - x2) / 2 - x1);
     y = y + ((43 - y2) / 2 - y1);
     Copy_Shown_Page_To_Back_Page();
@@ -1046,7 +1046,7 @@ void far FUN_3CCCF(int p1, int p2, int * p3, int * p4, int * p5, int * p6, int p
             FUN_13BBB(building_pictures[type], image);
             break;
         }
-        FUN_16368(image, &x1, &y1, &x2, &y2);
+        Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
         if (x2 > best || y2 > best) {
             bx1 = x1;
             by1 = y1;
