@@ -50,9 +50,9 @@ void far FUN_389F2(void)
     for (i = 0; i < city_count; i++)
         FUN_95BA0(i);
     FUN_95E3B();
-    g_944A = 0;
-    g_944C = 0;
-    g_9448 = 0;
+    casting_spell_book_page = 0;
+    combat_spell_book_page = 0;
+    research_spell_book_page = 0;
     for (j = 0; j < num_players; j++)
         FUN_A2C70(j);
 }

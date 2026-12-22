@@ -102,7 +102,7 @@ void far FUN_46209(void)
                     FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
                     FUN_3C6F1(5, 0x65, cur_city, completed_building);
                 }
-                g_9990 = 0;
+                cur_screen = 0;
                 FUN_3A900();
                 FUN_4D9D7();
                 map_plane = saved;
@@ -110,7 +110,7 @@ void far FUN_46209(void)
             }
         }
     }
-    g_9990 = 5;
+    cur_screen = 5;
     num_production_reports = 0;
     FUN_4663C();
     FUN_485E0(human_player);

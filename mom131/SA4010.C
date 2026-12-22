@@ -687,7 +687,7 @@ void far FUN_A6061(int p)
 
     ai_refresh_needed = 1;
     FUN_24A57();
-    spell_music = FUN_08266("music", 0x1B, g_9390);
+    spell_music = FUN_08266("music", 0x1B, music_buf);
     if (background_music == 1) FUN_2467B(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);

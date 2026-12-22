@@ -224,7 +224,7 @@ void far FUN_54860(void)
                 } else {
                     FUN_071FF();
                     diplomacy_wizard = opponent_wizards[i];
-                    g_9990 = 15;
+                    cur_screen = 15;
                     quit = 2;
                 }
                 break;
@@ -246,8 +246,8 @@ void far FUN_54860(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    g_9990 = 5;
-    if (quit == 2) g_9990 = 15;
+    cur_screen = 5;
+    if (quit == 2) cur_screen = 15;
 }
 
 void far FUN_54EF3(void)

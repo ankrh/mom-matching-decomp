@@ -98,18 +98,18 @@ void far FUN_6A454(int p1, int p2, int p3, int p4)
     unused = count - 1;
     for (n = 0; n < count; n++) {
         FUN_13D2C(unit_figure_picture, 2);
-        FUN_13BBB(unit_figure_picture, g_9648);
+        FUN_13BBB(unit_figure_picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            FUN_173E7(g_9648, i + 0xD6, banner_colors[color][i]);
+            FUN_173E7(unit_picture_buf, i + 0xD6, banner_colors[color][i]);
         if (p4 != 0) {
             if (FUN_51E69(unit) == 1)
-                FUN_1387D(g_9648, 0xE9);
+                FUN_1387D(unit_picture_buf, 0xE9);
             FUN_49568(unit);
         } else if (unit_types[type].abilities & 0x40)
-            FUN_1387D(g_9648, 0xE9);
-        FUN_15FD4(g_9648);
+            FUN_1387D(unit_picture_buf, 0xE9);
+        FUN_15FD4(unit_picture_buf);
         FUN_6A5E2(count, n, &x, &y);
-        FUN_152D2(p1 + x, p2 + y, g_9648);
+        FUN_152D2(p1 + x, p2 + y, unit_picture_buf);
     }
     FUN_49897();
 }

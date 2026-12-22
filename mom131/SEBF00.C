@@ -118,8 +118,8 @@ void far FUN_EBF00(void)
     FUN_1E9D3();
     FUN_22515();
     FUN_1A147();
-    if (settings_screen_state == -1) g_9990 = 5;
-    if (g_9990 == 5) {
+    if (settings_screen_state == -1) cur_screen = 5;
+    if (cur_screen == 5) {
         screen_transition = 2;
         FUN_06E38();
         FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
@@ -199,7 +199,7 @@ void far FUN_EC67E(void)
     path_cache_idx = -1;
     FUN_CD798();
     FUN_CD965();
-    for (i = 0; i < num_players; i++) g_8FAA[i] = 0;
+    for (i = 0; i < num_players; i++) ai_landmass_plan_countdown[i] = 0;
     time_stop_player = 0;
     for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[6] > 0) time_stop_player = i + 1;

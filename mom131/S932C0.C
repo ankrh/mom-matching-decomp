@@ -1,5 +1,5 @@
 /*
- * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on g_9448) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
+ * FUN_932C0: plays the book page-turn animation: loads the "scroll" arrows, then over 4 frames redraws the spell pages (FUN_94AA1) on either side, forwards (mode >= 1, mode 0x29A ending on research_spell_book_page) or backwards (mode 0), with the frame's curl lines via FUN_131FA.
  * FUN_93854: draws both spell book pages, navigation arrows when applicable, and the research prompt when spell_book_mode is zero.
  * FUN_939B3: calls FUN_1295D, then draws g_C96E at (0x95, 0x85), wizard_picture at (0x45, 0x4B) after FUN_13D92 on it, familiar_picture at (0xBE, 0xA0) via FUN_13913, and g_C96C at (0x84, -3) via FUN_13A01.
  * FUN_93A17: fills the 320x200 screen with color 0.
@@ -7,9 +7,9 @@
  * FUN_93B00: announces a newly learned spell: with spell_animations set, plays the Wizlab animation, finds the spell's page in the book (marking it known in f_264 if absent), shows its name, cost and description with the "SPECFX" sparkle and, when mode is 1 and any f_34 is positive, turns the pages on to the research pages (returning 0 if none is); otherwise shows the "Spellscr" "You have mastered the spell of" message.
  * FUN_94275: draws one frame of the new-spell sparkle: redraws both spell pages (FUN_94AA1) on the side spell_book_mode picks, the highlight lines for row g_C926 (a growing shape for frames 22-27 of anim_frame), the page edge, and SPECFX frame anim_frame - 16 for frames 16-28.
  * FUN_944E5: clears and fills sixteen description buffers for two pairs of spell rows.
- * FUN_946DC: runs the spell book browser: opens at page g_9448 with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in g_9448.
- * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < g_9448) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
- * FUN_95103: asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from g_9448 with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
+ * FUN_946DC: runs the spell book browser: opens at page research_spell_book_page with left/right page-turn and Esc click areas, keeps the "hlpentry" help spells of both pages current in help_regions, turns pages two at a time with FUN_932C0 until Esc, then stores the page back in research_spell_book_page.
+ * FUN_94AA1: draws spell page n's spells: each name (highlighted if it is the one being researched), its casting cost and turns (n < research_spell_book_page) or research cost and turns, and its spell_descriptions description, then the page title centred at 0x42 (mode 1) or 0x3A.
+ * FUN_95103: asks for a new spell to research: returns 0 if no f_34 research choice is positive, else draws the scroll and the research pages from research_spell_book_page with a click area per choice, keeps the "hlpentry" help spells current, and sets f_262 to the clicked choice.
  * FUN_9545B: updates the selected spell's cost and optionally refreshes the display when its status is 2.
  */
 #include "MOM.H"
@@ -56,7 +56,7 @@ void far FUN_932C0(register int mode)
         else if (mode == 0)
             page = cur_spell_book_page + 1;
         else
-            page = g_9448 + 1;
+            page = research_spell_book_page + 1;
         FUN_94AA1(page, color, 0);
         FUN_1530B(0xAD, -20, color);
         if (num_spell_book_pages - 2 > page && spell_book_mode > 1)
@@ -76,7 +76,7 @@ void far FUN_932C0(register int mode)
             page = cur_spell_book_page + 2;
             flag = 1;
         } else if (mode == 0x29A) {
-            page = g_9448;
+            page = research_spell_book_page;
             flag = 1;
         } else {
             page = cur_spell_book_page - 1;
@@ -212,7 +212,7 @@ int far FUN_93B00(int spell, int mode)
     if (spell_animations == 1) {
         if (background_music == 1) {
             FUN_24A57();
-            spell_music = FUN_08266("music", 0x28, g_9390);
+            spell_music = FUN_08266("music", 0x28, music_buf);
             FUN_2467B(spell_music);
         }
         FUN_06E38();
@@ -338,7 +338,7 @@ int far FUN_93B00(int spell, int mode)
                 FUN_45064();
                 return 0;
             }
-            if (cur_spell_book_page < g_9448) {
+            if (cur_spell_book_page < research_spell_book_page) {
                 FUN_944E5(cur_spell_book_page + 2);
                 FUN_932C0(1);
                 cur_spell_book_page += 2;
@@ -349,10 +349,10 @@ int far FUN_93B00(int spell, int mode)
                 FUN_93854();
                 FUN_06DC3();
             }
-            if (cur_spell_book_page < g_9448) {
-                FUN_944E5(g_9448);
+            if (cur_spell_book_page < research_spell_book_page) {
+                FUN_944E5(research_spell_book_page);
                 FUN_932C0(0x29A);
-                cur_spell_book_page = g_9448;
+                cur_spell_book_page = research_spell_book_page;
                 for (i = 0; i < 8; i++)
                     FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
                 spell_book_mode = 1;
@@ -473,7 +473,7 @@ void far FUN_946DC(void)
 
     Reset_Color_Cycle();
     FUN_90E8B(2, 4);
-    cur_spell_book_page = g_9448;
+    cur_spell_book_page = research_spell_book_page;
     spell_book_mode = 2;
     spell_book_screen_picture = FUN_08266("Scroll", 6, screen_space);
     FUN_1278A();
@@ -540,7 +540,7 @@ void far FUN_946DC(void)
             FUN_06DC3();
         }
     }
-    g_9448 = cur_spell_book_page;
+    research_spell_book_page = cur_spell_book_page;
     FUN_1A147();
     FUN_22515();
 }
@@ -593,7 +593,7 @@ void far FUN_94AA1(int n, int color, int mode)
             else
                 FUN_0C6BD(0, colors);
         }
-        if (n < g_9448) {
+        if (n < research_spell_book_page) {
             cost = FUN_9807C(0, abs(spell_book_pages[n].spells[i]), 0);
             if (casting_limit == 0)
                 turns = 999;
@@ -637,7 +637,7 @@ void far FUN_94AA1(int n, int color, int mode)
             FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
         }
     }
-    if (spell_book_pages[n].num_spells > 0 || n >= g_9448) {
+    if (spell_book_pages[n].num_spells > 0 || n >= research_spell_book_page) {
         colors[0] = 0xB8;
         colors[8] = 0x2E;
         colors[1] = 0x37;
@@ -657,7 +657,7 @@ void far FUN_94AA1(int n, int color, int mode)
         FUN_0C6BD(5, colors);
         if (abs(cur_spell_book_page - n) == 2 || n == cur_spell_book_page
             || spell_data[abs(spell_book_pages[n].spells[0])].section != spell_data[abs(spell_book_pages[n - 1].spells[0])].section
-            || n >= g_9448) {
+            || n >= research_spell_book_page) {
             if (mode == 1)
                 FUN_0DD03(0x42, 0x1E, spell_book_pages[n].title, color);
             else
@@ -691,7 +691,7 @@ int far FUN_95103(void)
     FUN_07DE7(screen_space);
     for (i = 0; i < 16; i++)
         spell_descriptions[i] = (char far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 9));
-    cur_spell_book_page = g_9448;
+    cur_spell_book_page = research_spell_book_page;
     FUN_944E5(cur_spell_book_page);
     FUN_224B9(FUN_93854, 2);
     FUN_1E9D3();

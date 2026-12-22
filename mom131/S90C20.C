@@ -206,7 +206,7 @@ void far FUN_90E8B(int mode, int per)
     }
     FUN_92F8D(n);
     if (n == 4) {
-        g_9448 = num_spell_book_pages;
+        research_spell_book_page = num_spell_book_pages;
         j = 0;
         for (i = 0; i < 4; i++) {
             if (wizard_records[0].research_spells[i] > 0)
@@ -355,8 +355,8 @@ int far FUN_9122D(int p)
     }
     FUN_92F8D(6);
     FUN_07CF0(screen_space);
-    if (g_944C > num_spell_book_pages)
-        g_944C = num_spell_book_pages - 2;
+    if (combat_spell_book_page > num_spell_book_pages)
+        combat_spell_book_page = num_spell_book_pages - 2;
     return result;
 }
 void far FUN_917E0(struct Spell_Book_Page rec, int color)

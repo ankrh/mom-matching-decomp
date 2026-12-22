@@ -103,7 +103,7 @@ int far FUN_63790(void)
     FUN_24A57();
     FUN_22515();
     FUN_1E9D3();
-    g_9990 = 6;
+    cur_screen = 6;
     FUN_06E38();
     screen_transition = 2;
     FUN_DBAA0();

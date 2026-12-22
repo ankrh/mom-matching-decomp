@@ -43,44 +43,44 @@ int *g_8FA2;
 int *g_8FA4;
 int *g_8FA6;
 int *g_8FA8;
-int *g_8FAA;
-int *g_8FAC;
-int *g_8FAE;
-int *g_8FB0;
-int *g_8FB2;
+int *ai_landmass_plan_countdown; /* per player, turns until the landmass plans are rebuilt; 0 when a target is threatened */
+int *ai_new_landmass_arcanus; /* per player, square_landmass index of the free landmass to settle; 0 none */
+int *ai_new_landmass_myrror; /* per player, square_landmass index of the free landmass to settle; 0 none */
+int *ai_target_landmass_arcanus; /* per player, square_landmass index of the landmass to attack; 0 none */
+int *ai_target_landmass_myrror; /* per player, square_landmass index of the landmass to attack; 0 none */
 char g_M5A36[374];
 struct Terrain_Move_Cost far *terrain_move_costs;
-int g_9390;
-char far *g_9392;
-char far *g_9396;
-char g_M5BBA[110];
+int music_buf;
+char far *square_visible_myrror; /* one bit per square, y * 60 + x: in sight of the human player */
+char far *square_visible_arcanus; /* one bit per square, y * 60 + x: in sight of the human player */
+char magic_exe_combat_tile_pictures[110]; /* unused here: the space of WIZARDS.EXE's combat_tile_pictures */
 int notice_realm_pictures[32];
-int g_9448;
-int g_944A;
-int g_944C;
+int research_spell_book_page; /* the four-per-page book's first research page; its browser leaves its last page here */
+int casting_spell_book_page; /* page the overland spell book opens at when the spell being cast is on no page; the page it was left at */
+int combat_spell_book_page;
 char g_M5C6E[66];
-int g_M5CB0;
+int new_game_ok_button;
 char g_M5CB2[438];
-int g_9648;
+int unit_picture_buf; /* a unit's picture copied and recoloured to its owner's banner */
 char g_M5E6A[834];
 int work_picture_buf;
 int screen_space;
-int g_9990;
-char g_M61B2[6];
+int cur_screen; /* 0 city, 1 settings, 2 armies, 3 cities, 4 quit, 5 overland map, 6 magic, 8 production, 9 hero items, 10 turn reports, 12 cast, 14 advisors, 15 diplomacy */
+char magic_exe_transition_zoom[6]; /* unused here: the space of WIZARDS.EXE's transition_zoom_steps, transition_zoom_y and transition_zoom_x */
 struct Random_Events far *random_events;
-char g_M61BC[38];
-char g_M61E2;
-char g_M61E3[280];
-char g_M62FB;
-char g_M62FC[102];
-char g_M6362;
-char g_M6363[81];
-char g_M63B4;
-char g_M63B5[81];
-char g_M6406;
-char g_M6407[81];
-char g_M6458;
-char g_M6459[20];
+char magic_exe_cur_group_units[38]; /* unused here: the space of WIZARDS.EXE's num_cur_group_units and cur_group_units */
+char magic_exe_num_deserted_outposts; /* the MAGIC.EXE copies of the end of turn summary's lists follow; only their counts are used */
+char magic_exe_deserted_outpost_names[280];
+char magic_exe_num_grown_outposts;
+char magic_exe_grown_outposts[102]; /* grown_outposts' 20 bytes, then the space of num_production_reports, a pad byte and production_reports */
+char magic_destroyed_buildings_count;
+char magic_exe_destroyed_buildings[81]; /* a pad byte, then destroyed_buildings' 80 */
+char magic_exe_num_disbanded_units;
+char magic_exe_disbanded_units[81]; /* a pad byte, then disbanded_units' 80 */
+char magic_exe_num_killed_units;
+char magic_exe_killed_units[81]; /* a pad byte, then killed_units' 80 */
+char magic_exe_num_grown_cities;
+char magic_exe_grown_cities[20];
 char magic_exe_num_city_deaths;
 char magic_exe_city_deaths[20];
 char magic_num_unit_spells_dissipated;

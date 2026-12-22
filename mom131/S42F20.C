@@ -299,28 +299,28 @@ void far FUN_42F20(void)
         }
         if (input == info_control) {
             FUN_071FF();
-            g_9990 = 0xE;
+            cur_screen = 0xE;
             done = 1;
         }
         if (input == game_control) {
             FUN_071FF();
             done = 1;
-            g_9990 = 1;
+            cur_screen = 1;
         }
         if (input == cities_control) {
             FUN_071FF();
             done = 1;
-            g_9990 = 3;
+            cur_screen = 3;
         }
         if (input == magic_control) {
             FUN_071FF();
             done = 1;
-            g_9990 = 6;
+            cur_screen = 6;
         }
         if (input == armies_control) {
             FUN_071FF();
             done = 1;
-            g_9990 = 2;
+            cur_screen = 2;
         }
         if (input == spells_control) {
             FUN_071FF();
@@ -337,7 +337,7 @@ void far FUN_42F20(void)
                 FUN_4E310();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 done = 1;
-                g_9990 = 0xC;
+                cur_screen = 0xC;
             }
         }
         if (input == patrol_control) {
@@ -372,7 +372,7 @@ void far FUN_42F20(void)
                 break;
             case 0:
                 done = -1;
-                g_9990 = 7;
+                cur_screen = 7;
                 break;
             case 1:
                 if (FUN_77BA1() == 1) {
@@ -467,11 +467,11 @@ void far FUN_42F20(void)
                     }
                     if (confirm == 1) {
                         done = -1;
-                        g_9990 = -1;
+                        cur_screen = -1;
                         FUN_44927();
                         FUN_1E9D3();
                         FUN_06DC3();
-                        g_9990 = 0xA;
+                        cur_screen = 0xA;
                         asked = 0;
                     } else {
                         asked = 1;
@@ -480,11 +480,11 @@ void far FUN_42F20(void)
                     asked = 1;
                 }
             } else {
-                g_9990 = -1;
+                cur_screen = -1;
                 FUN_44927();
                 FUN_1E9D3();
                 FUN_06DC3();
-                g_9990 = 0xA;
+                cur_screen = 0xA;
                 asked = 0;
                 done = -1;
             }
@@ -652,7 +652,7 @@ void far FUN_42F20(void)
                             transition_zoom_x = map_grid_col * 20;
                             transition_zoom_y = map_grid_row * 18 + 20;
                             transition_zoom_steps = 8;
-                            g_9990 = 0;
+                            cur_screen = 0;
                             done = 1;
                         }
                     } else {
@@ -692,7 +692,7 @@ void far FUN_42F20(void)
         if (debug_auto_end_turn == 1 && input == 0) {
             if (idle > 5) {
                 done = -1;
-                g_9990 = 0xA;
+                cur_screen = 0xA;
                 idle = -1;
                 input = 0;
             } else {

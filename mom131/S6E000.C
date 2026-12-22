@@ -221,7 +221,7 @@ int far FUN_6E3DC(int winner, int loser)
         if (winner == human_player) {
             i = 0x6E;
         }
-        h = FUN_08266("MUSIC", i, g_9390);
+        h = FUN_08266("MUSIC", i, music_buf);
         FUN_2467B(h);
     }
     FUN_224B9(FUN_6E80F, 6);
@@ -518,7 +518,7 @@ void far FUN_6EE2F(int player)
     FUN_15BC0("WIN", 2);
     if (background_music == 1) {
         pic = 0x6D;
-        h = FUN_08266("MUSIC", pic, g_9390);
+        h = FUN_08266("MUSIC", pic, music_buf);
         FUN_2467B(h);
     }
     FUN_224B9(FUN_6F0F9, 4);
@@ -615,7 +615,7 @@ void far FUN_6F208(int player)
     defeat_scaled_picture = FUN_07E1C(screen_space, 0x190);
     FUN_15BC0("LOSE", 0);
     if (background_music == 1) {
-        h = FUN_08266("MUSIC", 0x6E, g_9390);
+        h = FUN_08266("MUSIC", 0x6E, music_buf);
         FUN_2467B(h);
     }
     FUN_224B9(FUN_6F3F4, 4);

@@ -19,7 +19,7 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
             FUN_CF636(message_buffer);
             FUN_B16CC();
             FUN_58D6D(b, p3);
-            g_9990 = 5;
+            cur_screen = 5;
             FUN_B16CC();
         } else {
             FUN_7DB7D(a, b, p3);

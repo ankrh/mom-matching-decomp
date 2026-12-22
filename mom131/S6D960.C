@@ -15,10 +15,10 @@ void far FUN_6D960(int p1)
     size = size / 8;
     if (p1 == 0) {
         for (i = 0; i < size; i++)
-            g_9396[i] = 0;
+            square_visible_arcanus[i] = 0;
     } else {
         for (i = 0; i < size; i++)
-            g_9392[i] = 0;
+            square_visible_myrror[i] = 0;
     }
 }
 
@@ -27,9 +27,9 @@ int far FUN_6D9A2(register int p1, register int p2, int p3)
     int a, b, index;
     index = p2 * 60 + p1;
     if (p3 == 0)
-        a = FUN_103A4(index, g_9396);
+        a = FUN_103A4(index, square_visible_arcanus);
     else
-        a = FUN_103A4(index, g_9392);
+        a = FUN_103A4(index, square_visible_myrror);
     b = FUN_6DFB1(p1, p2, p3);
     if (a != 0 && b == 1)
         return 1;
@@ -41,18 +41,18 @@ void far FUN_6DA0F(int p1, int p2, int p3)
 {
     register int index = p2 * 60 + p1;
     if (p3 == 0)
-        FUN_103D1(index, g_9396);
+        FUN_103D1(index, square_visible_arcanus);
     else
-        FUN_103D1(index, g_9392);
+        FUN_103D1(index, square_visible_myrror);
 }
 
 void far FUN_6DA44(int p1, int p2, int p3)
 {
     register int index = p2 * 60 + p1;
     if (p3 == 0)
-        FUN_103FE(index, g_9396);
+        FUN_103FE(index, square_visible_arcanus);
     else
-        FUN_103FE(index, g_9392);
+        FUN_103FE(index, square_visible_myrror);
 }
 
 void far FUN_6DA79(void)

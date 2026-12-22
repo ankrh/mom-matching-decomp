@@ -97,7 +97,7 @@ void far FUN_4AFA0(void)
         if (input == -1 || input == ok || input == esc) {
             FUN_071FF();
             done = 1;
-            g_9990 = 5;
+            cur_screen = 5;
         }
         if (input == up_l || input == up_r || input == up_key) {
             FUN_071FF();
@@ -129,12 +129,12 @@ void far FUN_4AFA0(void)
                     map_plane = city_list[cur_city].plane;
                     FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
-                    g_9990 = 5;
+                    cur_screen = 5;
                 } else {
                     map_plane = city_list[cur_city].plane;
                     FUN_4E4C0(&map_view_x, &map_view_y, city_list[cur_city].x,
                               city_list[cur_city].y, city_list[cur_city].plane);
-                    g_9990 = 0;
+                    cur_screen = 0;
                 }
                 done = 1;
                 break;
@@ -155,7 +155,7 @@ void far FUN_4AFA0(void)
                     FUN_4B4E3();
                     redraw = 1;
                 } else {
-                    g_9990 = 8;
+                    cur_screen = 8;
                     build_screen_caller = 1;
                     done = 1;
                 }

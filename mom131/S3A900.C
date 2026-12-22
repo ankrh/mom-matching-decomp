@@ -20,7 +20,7 @@
 #include "MOM.H"
 int work_picture_buf;
 int screen_space;
-int g_9990;
+int cur_screen;
 int transition_zoom_steps;    /* frames of the zoom transition */
 int transition_zoom_y;    /* screen y the zoom transition starts from */
 int transition_zoom_x;    /* screen x the zoom transition starts from */
@@ -371,7 +371,7 @@ void far FUN_3A900(void)
             } else {
             }
             done = 1;
-            g_9990 = 5;
+            cur_screen = 5;
         }
         if (input == city_buy_control) {
             FUN_071FF();
@@ -515,7 +515,7 @@ void far FUN_3A900(void)
                 map_view_target_x = map_view_x;
                 map_view_target_y = map_view_y;
                 done = 1;
-                g_9990 = 5;
+                cur_screen = 5;
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 break;
@@ -882,7 +882,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, ".");
     if (event_music == 1) {
-        music = FUN_08266("MUSIC", 108, g_9390);
+        music = FUN_08266("MUSIC", 108, music_buf);
         FUN_2467B(music);
     }
     x = 0;

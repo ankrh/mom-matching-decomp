@@ -113,9 +113,9 @@ int myrror_city_mountain_picture;
 int myrror_city_hills_picture;
 int myrror_city_backdrop_picture; /* frame city_ground_frame */
 struct Building_Type far *building_data;
-int g_9390;
-char far *g_9392;
-char far *g_9396;
+int music_buf;
+char far *square_visible_myrror;
+char far *square_visible_arcanus;
 int combat_tile_pictures[55]; /* by combat_map tile, 0 .. 0x2F loaded */
 int notice_realm_pictures[6];
 int button_click_sound;
@@ -130,9 +130,9 @@ int sold_building_pictures[4]; /* by building_data shape */
 int group_blink_frame; /* 0 .. 7, the active group drawn at 4 .. 7; -1 drawn steadily, -2 not drawn */
 int all_units_moved; /* 1 when the player has no unit left to move */
 int group_newly_selected; /* 1 until a click on a unit of the newly selected group deselects the others */
-int g_9448;
-int g_944A;
-int g_944C;
+int research_spell_book_page;
+int casting_spell_book_page;
+int combat_spell_book_page;
 char g_944E[4];
 int spell_book_page_picture;
 int realm_bar_segment_pictures[6]; /* by realm; [8] .. [11], past its end, the page arrows */
@@ -225,7 +225,7 @@ int path_marker_picture;
 int hero_portrait_pictures[40]; /* by the wizard's hero slot */
 int cur_city; /* city_list index */
 char g_9646[2];
-int g_9648;
+int unit_picture_buf;
 char g_964A[2];
 int map_view_squares[10][12]; /* [y][x] of the map view: unit_list index, 1000 + city_list index, 1100 + magic_nodes index, -1 none */
 int combat_panel_picture;

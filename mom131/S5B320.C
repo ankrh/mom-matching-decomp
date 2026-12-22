@@ -34,7 +34,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             if (owner == human_player) {
                 FUN_24A57();
                 if (event_music == 1) {
-                    music = FUN_08266("MUSIC", 0x6b, g_9390);
+                    music = FUN_08266("MUSIC", 0x6b, music_buf);
                     FUN_2467B(music);
                 }
                 FUN_5B593(1, -1, -1);

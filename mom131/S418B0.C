@@ -120,7 +120,7 @@ void far FUN_418B0(void)
         if (input == build_cancel_control || input == escape) {
             FUN_071FF();
             done = 1;
-            g_9990 = 0;
+            cur_screen = 0;
         }
         for (i = 0; i < num_build_choices; i++) {
             if (((int *)build_choice_controls)[i] == input) {
@@ -135,7 +135,7 @@ void far FUN_418B0(void)
                     } else if (build_choice_idx == i) {
                         city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
                         done = 1;
-                        g_9990 = 0;
+                        cur_screen = 0;
                         FUN_95BA0(cur_city);
                     } else {
                         build_choice_idx = i;
@@ -159,7 +159,7 @@ void far FUN_418B0(void)
             FUN_071FF();
             city_list[cur_city].producing = ((int *)build_choices)[build_choice_idx];
             done = 1;
-            g_9990 = 0;
+            cur_screen = 0;
             FUN_95BA0(cur_city);
         }
         FUN_543D4(input, &help);
@@ -177,9 +177,9 @@ void far FUN_418B0(void)
     FUN_1E9D3();
     FUN_0B2A7();
     if (build_screen_caller == 1)
-        g_9990 = 3;
+        cur_screen = 3;
     if (build_screen_caller == 2)
-        g_9990 = 0;
+        cur_screen = 0;
     screen_transition = 3;
     FUN_0F3DE(0, 0xff);
     FUN_0F3BB(0, 0xdf);

@@ -2588,9 +2588,9 @@ extern struct Starting_Spells starting_spells[];
 /* M364B0.C */
 extern int landmass_races[];
 /* M05A00.C */
-extern char magic_global_spells_dissipated, magic_exe_city_spells_dissipated[], magic_num_city_spells_dissipated, magic_exe_unit_spells_dissipated[], magic_num_unit_spells_dissipated, magic_exe_city_deaths[], magic_exe_num_city_deaths, g_M6459[], g_M6458;
-extern char g_M6407[], g_M6406, g_M63B5[], g_M63B4, g_M6363[], g_M6362, g_M62FC[], g_M62FB;
-extern char g_M61E3[], g_M61E2;
+extern char magic_global_spells_dissipated, magic_exe_city_spells_dissipated[], magic_num_city_spells_dissipated, magic_exe_unit_spells_dissipated[], magic_num_unit_spells_dissipated, magic_exe_city_deaths[], magic_exe_num_city_deaths, magic_exe_grown_cities[], magic_exe_num_grown_cities;
+extern char magic_exe_killed_units[], magic_exe_num_killed_units, magic_exe_disbanded_units[], magic_exe_num_disbanded_units, magic_exe_destroyed_buildings[], magic_destroyed_buildings_count, magic_exe_grown_outposts[], magic_exe_num_grown_outposts;
+extern char magic_exe_deserted_outpost_names[], magic_exe_num_deserted_outposts;
 /* I060B0.C */
 extern char g_I4918[], itemmake_save_game_names[][20];
 extern int itemmake_save_slot_used[], itemmake_setup_magic, itemmake_setup_land_size, itemmake_setup_opponents, itemmake_setup_difficulty, itemmake_input_mode, itemmake_sound_mode;
@@ -2724,14 +2724,14 @@ extern char grown_outposts[], num_grown_outposts, deserted_outpost_names[][20], 
 extern struct Group_Unit cur_group_units[];
 extern int num_cur_group_units;
 /* M05A00.C */
-extern char g_M61BC[];
+extern char magic_exe_cur_group_units[];
 /* S3A900.C */
 extern struct Random_Events far *random_events;
 extern int transition_zoom_x, transition_zoom_y, transition_zoom_steps;
 /* M05A00.C */
-extern char g_M61B2[];
+extern char magic_exe_transition_zoom[];
 /* S3A900.C */
-extern int g_9990;
+extern int cur_screen;
 /* I060B0.C */
 extern char g_I23DA[];
 /* S3A900.C */
@@ -2739,10 +2739,10 @@ extern int screen_space, work_picture_buf;
 /* M05A00.C */
 extern char g_M5E6A[];
 /* S38AB0.C */
-extern int g_9648;
+extern int unit_picture_buf;
 /* M05A00.C */
 extern char g_M5CB2[];
-extern int g_M5CB0;
+extern int new_game_ok_button;
 /* S38AB0.C */
 extern char g_9646[];
 extern int cur_city, hero_portrait_pictures[], path_marker_picture, shared_square_picture;
@@ -2770,7 +2770,7 @@ extern char g_944E[];
 /* M05A00.C */
 extern char g_M5C6E[];
 /* S38AB0.C */
-extern int g_944C, g_944A, g_9448, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], g_942C;
+extern int combat_spell_book_page, casting_spell_book_page, research_spell_book_page, group_newly_selected, all_units_moved, group_blink_frame, sold_building_pictures[], g_942E[], g_942C;
 extern char g_9426[], g_9421[], g_941C[];
 extern int g_941A;
 extern char g_9416[];
@@ -2807,15 +2807,15 @@ extern char shown_item_name[];
 /* S38AB0.C */
 extern int combat_tile_pictures[];
 /* M05A00.C */
-extern char g_M5BBA[];
+extern char magic_exe_combat_tile_pictures[];
 /* S38AB0.C */
-extern char far *g_9396, far *g_9392;
-extern int g_9390;
+extern char far *square_visible_arcanus, far *square_visible_myrror;
+extern int music_buf;
 /* M05A00.C */
 extern struct Terrain_Move_Cost far *terrain_move_costs;
 extern char g_M5A36[];
 /* S068C0.C */
-extern int *g_8FB2, *g_8FB0, *g_8FAE, *g_8FAC, *g_8FAA, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *ai_new_landmass_x_myrror;
+extern int *ai_target_landmass_myrror, *ai_target_landmass_arcanus, *ai_new_landmass_myrror, *ai_new_landmass_arcanus, *ai_landmass_plan_countdown, *g_8FA8, *g_8FA6, *g_8FA4, *g_8FA2, *ai_new_landmass_x_myrror;
 extern int *ai_new_landmass_x_arcanus, *ai_new_landmass_y_myrror, *ai_new_landmass_y_arcanus, *summoning_circle_countdown;
 /* M05A00.C */
 extern int save_slots[], num_saved_games, pending_menu_choice;

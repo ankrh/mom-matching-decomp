@@ -178,7 +178,7 @@ void far FUN_578B0(void)
     FUN_1E9D3();
     FUN_1A147();
     FUN_22515();
-    g_9990 = 2;
+    cur_screen = 2;
     screen_transition = 3;
 }
 

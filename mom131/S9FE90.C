@@ -107,9 +107,9 @@ void far FUN_9FE90(void)
                     settings_options[i] = 0;
             }
             if (key == fields[14]) {
-                g_944C = 0;
-                g_944A = 0;
-                g_9448 = 0;
+                combat_spell_book_page = 0;
+                casting_spell_book_page = 0;
+                research_spell_book_page = 0;
             }
         }
         if (key == ok)
@@ -127,7 +127,7 @@ void far FUN_9FE90(void)
     FUN_22515();
     FUN_1A147();
     if (settings_screen_state == 2)
-        g_9990 = 1;
+        cur_screen = 1;
     settings_screen_state = 3;
 }
 

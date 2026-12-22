@@ -88,7 +88,7 @@ void far FUN_B0748(void)
         }
     }
     if (found == 0)
-        cur_spell_book_page = g_944A;
+        cur_spell_book_page = casting_spell_book_page;
     FUN_224B9(FUN_B072F, 2);
     FUN_0C62F(0);
     FUN_0C54E(0, 3, 0, 0);
@@ -236,8 +236,8 @@ void far FUN_B0748(void)
         }
     }
     FUN_22515();
-    g_9990 = 5;
-    g_944A = cur_spell_book_page;
+    cur_screen = 5;
+    casting_spell_book_page = cur_spell_book_page;
     FUN_1E9D3();
     FUN_4AB94();
     FUN_1A147();
@@ -472,17 +472,17 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 void far FUN_B1904(int spell, int base)
 {
     if (spell_data[spell].realm == 3)
-        spell_music = FUN_08266("MUSIC", base + 3, g_9390);
+        spell_music = FUN_08266("MUSIC", base + 3, music_buf);
     else if (spell_data[spell].realm == 2)
-        spell_music = FUN_08266("MUSIC", base + 1, g_9390);
+        spell_music = FUN_08266("MUSIC", base + 1, music_buf);
     else if (spell_data[spell].realm == 1)
-        spell_music = FUN_08266("MUSIC", base + 5, g_9390);
+        spell_music = FUN_08266("MUSIC", base + 5, music_buf);
     else if (spell_data[spell].realm == 4)
-        spell_music = FUN_08266("MUSIC", base + 2, g_9390);
+        spell_music = FUN_08266("MUSIC", base + 2, music_buf);
     else if (spell_data[spell].realm == 0)
-        spell_music = FUN_08266("MUSIC", base + 4, g_9390);
+        spell_music = FUN_08266("MUSIC", base + 4, music_buf);
     else
-        spell_music = FUN_08266("MUSIC", base, g_9390);
+        spell_music = FUN_08266("MUSIC", base, music_buf);
 }
 
 int far FUN_B1A03(int spell)

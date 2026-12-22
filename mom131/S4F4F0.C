@@ -83,7 +83,7 @@ int far FUN_4F4F0(void)
         scroll = FUN_1BDB9();
         if (input == map_cancel_control) {
             FUN_071FF();
-            g_9990 = 5;
+            cur_screen = 5;
             done = -1;
         }
         if (input == road_ok_control) {
@@ -98,7 +98,7 @@ int far FUN_4F4F0(void)
                     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }
-            g_9990 = 5;
+            cur_screen = 5;
             done = -1;
         }
         if (input == map_grid_control) {

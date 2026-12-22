@@ -23,7 +23,7 @@ int far FUN_78920(int p1)
     level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
     level_up_bottom_pic = FUN_08283("RELOAD", 24, screen_space);
     hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, screen_space);
-    if (event_music == 1) { music = FUN_08266("MUSIC", 115, g_9390); FUN_2467B(music); }
+    if (event_music == 1) { music = FUN_08266("MUSIC", 115, music_buf); FUN_2467B(music); }
     text_buf = FUN_07AD2(100);
     unit_abilities = FUN_07B09(0x5f0);
     num_abilities = 0;

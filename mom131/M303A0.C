@@ -377,7 +377,7 @@ int far FUN_M30B4E(void)
     FUN_0F19E(0, -1);
     screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
     new_game_panel = FUN_08283("NEWGAME.LBX", 1, screen_space);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 2, screen_space);
+    new_game_ok_button = FUN_08283("NEWGAME.LBX", 2, screen_space);
     back_button = FUN_08283("NEWGAME.LBX", 3, screen_space);
     new_game_pictures = FUN_08283("NEWGAME.LBX", 4, screen_space);
     opponents_setting_button = FUN_08283("NEWGAME.LBX", 5, screen_space);
@@ -404,7 +404,7 @@ int far FUN_M30B4E(void)
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
-    new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, g_M5CB0, wizards_exe_name + 11, -1);
+    new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
     quit_control = FUN_1DB79(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
     difficulty_setting_control = FUN_1DCC9(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
     opponents_setting_control = FUN_1DCC9(0xFA, 0x41, 0x13B, 0x51, wizards_exe_name + 11, -1);
@@ -1220,7 +1220,7 @@ int far FUN_M32FED(void)
     register int i, j;
 
     screen_background = FUN_08266("NEWGAME.LBX", 0x29, screen_space);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
+    new_game_ok_button = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
     ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
@@ -1536,9 +1536,9 @@ void far FUN_M33830(void)
     }
     if (all_picks_made != 0) {
         if (sel == new_game_ok_control)
-            FUN_13913(0xFD, 0xB7, g_M5CB0);
+            FUN_13913(0xFD, 0xB7, new_game_ok_button);
         else
-            FUN_13913(0xFC, 0xB6, g_M5CB0);
+            FUN_13913(0xFC, 0xB6, new_game_ok_button);
     } else {
         FUN_13913(0xFC, 0xB6, ok_button_disabled);
         if (sel == new_game_ok_control)
@@ -1696,7 +1696,7 @@ int far FUN_M343CF(void)
     opponents_setting_button = FUN_08283("NEWGAME.LBX", 0x31, screen_space);
     land_size_setting_button = FUN_08283("NEWGAME.LBX", 0x32, screen_space);
     magic_setting_button = FUN_08283("NEWGAME.LBX", 0x33, screen_space);
-    g_M5CB0 = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
+    new_game_ok_button = FUN_08283("NEWGAME.LBX", 0x2A, screen_space);
     ok_button_disabled = FUN_08283("NEWGAME.LBX", 0x2B, screen_space);
     for (i = 0; i < 15; i++)
         new_game_book_pictures[i] = FUN_08283("NEWGAME.LBX", i + 0x18, screen_space);
@@ -1982,9 +1982,9 @@ void far FUN_M34E2B(void)
     }
     if (all_picks_made != 0) {
         if (menu_selection == new_game_ok_control)
-            FUN_13913(0xFD, 0xB7, g_M5CB0);
+            FUN_13913(0xFD, 0xB7, new_game_ok_button);
         else
-            FUN_13913(0xFC, 0xB6, g_M5CB0);
+            FUN_13913(0xFC, 0xB6, new_game_ok_button);
     } else {
         FUN_13913(0xFC, 0xB6, ok_button_disabled);
         if (menu_selection == new_game_ok_control)

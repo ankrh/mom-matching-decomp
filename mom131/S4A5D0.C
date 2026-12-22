@@ -110,7 +110,7 @@ void far FUN_4AB36(void)
         help_regions[11].help_entry = 0xe5;
         FUN_13913(0xf0, 0xad, next_turn_panel_picture);
         FUN_4D9E2();
-        if (g_9990 == -1)
+        if (cur_screen == -1)
             FUN_13913(0xf6, 0xb2, next_turn_pressed_picture);
         else
             FUN_49897();

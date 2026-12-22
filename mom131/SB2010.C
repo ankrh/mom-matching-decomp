@@ -523,7 +523,7 @@ int far FUN_B29D4(int p)
                     x = FUN_8D70B(0x88 - p);
                     FUN_7DAF0(p, 1, &x);
                 }
-                g_9990 = 5;
+                cur_screen = 5;
                 ok = 1;
                 break;
             case 3:

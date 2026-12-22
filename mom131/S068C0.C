@@ -1,6 +1,6 @@
 /*
    main: the game's start-up: reads CONFIG.MOM (sound and music driver settings), drops save slots whose SAVEn.GAM is gone from MAGIC.SET, initializes fonts, sound and EMS (OVERXYZ), then runs the main loop FUN_06CCF.
-   FUN_06CCF: loops until g_9990 is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine g_9990 selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
+   FUN_06CCF: loops until cur_screen is 4, each pass resetting input (FUN_1E9D3, FUN_181FC(1, &standard_mouse_regions[0])) and calling the screen routine cur_screen selects; for 1, after FUN_EBF00 it resets spell_of_mastery_winner and city_razed and, if background_music changed, calls FUN_45064 (now 1) or FUN_24AEF.
    FUN_06DC3: calls routines selected by screen_transition, then resets it to zero.
    FUN_06E38: repeats four timed updates, calling FUN_0F878 with 25, 50, 75 and 100.
    FUN_06E70: repeats four timed updates, calling FUN_0F878 with 75, 50, 25 and 0.
@@ -31,11 +31,11 @@ int *g_8FA2;
 int *g_8FA4;
 int *g_8FA6;
 int *g_8FA8;
-int *g_8FAA;
-int *g_8FAC;
-int *g_8FAE;
-int *g_8FB0;
-int *g_8FB2;
+int *ai_landmass_plan_countdown;
+int *ai_new_landmass_arcanus;
+int *ai_new_landmass_myrror;
+int *ai_target_landmass_arcanus;
+int *ai_target_landmass_myrror;
 char g_8FB4[2][8];
 int g_8FC4;
 int g_8FC6;
@@ -217,7 +217,7 @@ void far main(void)
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     FUN_0F818();
     FUN_06E70();
-    g_9990 = 5;
+    cur_screen = 5;
     neutral_banner = 5;
     FUN_1E9D3();
     FUN_06EA7();
@@ -236,7 +236,7 @@ void far FUN_06CCF(void)
     while (done == 0) {
         FUN_1E9D3();
         FUN_181FC(1, &standard_mouse_regions[0]);
-        switch (g_9990) {
+        switch (cur_screen) {
         case 0:
             FUN_3A900();
             break;
@@ -371,7 +371,7 @@ void far FUN_06EA7(void)
     FUN_CD798();
     FUN_CD965();
     for (i = 0; i < num_players; i++)
-        g_8FAA[i] = 0;
+        ai_landmass_plan_countdown[i] = 0;
     time_stop_player = 0;
     for (i = 0; i < num_players; i++)
         if (wizard_records[i].enchantments[6] > 0)

@@ -53,7 +53,7 @@ void far FUN_6FA80(void)
         ctl2 = FUN_1BDB9();
         if (ctl == map_cancel_control || ctl == cancel) {
             FUN_071FF();
-            g_9990 = 5;
+            cur_screen = 5;
             done = -1;
         }
         if (ctl == plane_control) {

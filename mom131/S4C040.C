@@ -107,7 +107,7 @@ void far FUN_4C040(void)
         if (input == ok || input == esc) {
             FUN_071FF();
             done = 1;
-            g_9990 = 5;
+            cur_screen = 5;
             FUN_485E0(human_player);
             if (first == 1)
                 num_cur_group_units = 0;
@@ -118,7 +118,7 @@ void far FUN_4C040(void)
             FUN_071FF();
             done = 1;
             pending_item = -1;
-            g_9990 = 9;
+            cur_screen = 9;
         }
         if (input == upR || input == upL || input == upKey) {
             FUN_071FF();
@@ -147,7 +147,7 @@ void far FUN_4C040(void)
                 map_focus_x = unit_list[cur_unit].x;
                 map_focus_y = unit_list[cur_unit].y;
                 done = 1;
-                g_9990 = 5;
+                cur_screen = 5;
                 break;
             }
         }
@@ -193,7 +193,7 @@ void far FUN_4C040(void)
                 if (all_units_moved == 1)
                     all_units_moved = 0;
                 done = 1;
-                g_9990 = 5;
+                cur_screen = 5;
                 break;
             }
         }

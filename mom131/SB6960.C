@@ -161,7 +161,7 @@ void far FUN_B6C92(int a, int b, int c)
     int limit;
 
     FUN_24A57();
-    spell_music = FUN_08266(music_lbx,b + 13, g_9390);
+    spell_music = FUN_08266(music_lbx,b + 13, music_buf);
     if (background_music == 1) {
         FUN_2467B(spell_music);
     }
@@ -527,9 +527,9 @@ void far FUN_B79D0(int a, int b)
         pic = spell_data[b].f_20.w;
     }
     if (pic > 21) {
-        spell_music = FUN_08266(music_lbx, 40, g_9390);
+        spell_music = FUN_08266(music_lbx, 40, music_buf);
     } else {
-        spell_music = FUN_08266(music_lbx, pic + 19, g_9390);
+        spell_music = FUN_08266(music_lbx, pic + 19, music_buf);
     }
     if (background_music == 1) {
         FUN_2467B(spell_music);

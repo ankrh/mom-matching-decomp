@@ -315,7 +315,7 @@ int far FUN_83F12(int unit, int *slot)
         FUN_13BBB(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
-    cur_spell_book_page = g_944C;
+    cur_spell_book_page = combat_spell_book_page;
     FUN_224B9(FUN_831AD, 2);
     FUN_08C3F("hlpentry", 0, (char *)help_regions, 0, 15, 10);
     FUN_1A130(help_regions, 15);
@@ -426,7 +426,7 @@ int far FUN_83F12(int unit, int *slot)
             FUN_06DC3();
         }
     }
-    g_944C = cur_spell_book_page;
+    combat_spell_book_page = cur_spell_book_page;
     FUN_22515();
     FUN_1A147();
     Near_Allocate_Undo();

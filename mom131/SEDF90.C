@@ -33,9 +33,9 @@
    FUN_F05E0: finds the first FUN_EDD57-valid tile around (p1, p2) on plane p3 that is not the centre and not within one tile of a unit_list unit, an f_03 == 1 lair_sites site or a city_list city there, storing it in *p4, *p5 and returning 1, else returning 0.
    FUN_F086F: selects up to nine random records matching a type within a budget, returning their indices and count.
    FUN_F0909: returns 1 if no city_list city is at x, y, p; else returns 0 if fewer than 1-3 (by game_difficulty) units there lack type flag 0x20 and f_16/f_14, or the last unit's wizard_fortresses home is that city and game_turn > 120, else 1.
-   FUN_F0AB2: counts down player n's g_8FAA timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
+   FUN_F0AB2: counts down player n's ai_landmass_plan_countdown timer and, when it runs out, rebuilds n's ai_landmass_plans per-region status and target x, y on both planes from city_list and unit_list strengths, then picks free target tiles from the landmass_square_heads and coastal_square_heads tile lists.
    FUN_F1A3B: rebuilds the ai_square_threats tile maps of both planes for player p: adds FUN_98918(i) / 10 for each unit_list unit not p's (0x4000 if its owner is flagged as weak by f_158, f_4B0 or f_49E) and the FUN_987FF / 10 guard strength of each lair_sites site, sets 0x8000 on every city_list, occupied lair_sites and magic_nodes tile, adding 1 for city_list records not p's.
-   FUN_F1EA4: for each plane, checks player n's g_8FB0 target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.
+   FUN_F1EA4: for each plane, checks player n's ai_target_landmass_arcanus target region against its ai_landmass_plans status and a hostile player, and if it must be replaced, weights every region by enemy city_list presence and FUN_10A48 distance from n's centre (else by free landmass_square_heads tiles) and picks a new one with FUN_06F96.
    FUN_F2632: clears f_0B for units belonging to the given nonzero owner whose type has f_16 zero.
  */
 #include "MOM.H"
@@ -973,11 +973,11 @@ int far FUN_F0AB2(int n)
         }
     }
     if (found == 1)
-        g_8FAA[n] = 0;
-    g_8FAA[n]--;
-    if (g_8FAA[n] > 0)
+        ai_landmass_plan_countdown[n] = 0;
+    ai_landmass_plan_countdown[n]--;
+    if (ai_landmass_plan_countdown[n] > 0)
         return 0;
-    g_8FAA[n] = FUN_0FFA8(10) + FUN_0FFA8(10) + 25;
+    ai_landmass_plan_countdown[n] = FUN_0FFA8(10) + FUN_0FFA8(10) + 25;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == n && unit_types[unit_list[i].unit_type].construction == 0 &&
             ai_square_threats[p][unit_list[i].dest_y * 60 + unit_list[i].dest_x] == 0)
@@ -1075,11 +1075,11 @@ int far FUN_F0AB2(int n)
             }
         }
         if (best < 1000) {
-            (&g_8FAC)[p][n] = bj;
+            (&ai_new_landmass_arcanus)[p][n] = bj;
             (&ai_new_landmass_x_arcanus)[p][n] = bx;
             (&ai_new_landmass_y_arcanus)[p][n] = by;
         } else {
-            (&g_8FAC)[p][n] = 0;
+            (&ai_new_landmass_arcanus)[p][n] = 0;
         }
     }
     for (p = 0; p < 2; p++) {
@@ -1147,14 +1147,14 @@ int far FUN_F0AB2(int n)
         }
     }
     for (p = 0; p < 2; p++) {
-        if ((&g_8FB0)[p][n] == 0)
+        if ((&ai_target_landmass_arcanus)[p][n] == 0)
             continue;
         for (j = 1; j < 60; j++) {
             if (ai_landmass_plans[p].status[n * 180 + j] == 1) {
                 cx = 0;
                 cy = 0;
                 idx = 0;
-                for (k = coastal_square_heads[p][(&g_8FB0)[p][n]]; k != -1; k = coastal_square_next[p][k]) {
+                for (k = coastal_square_heads[p][(&ai_target_landmass_arcanus)[p][n]]; k != -1; k = coastal_square_next[p][k]) {
                     cx += coastal_square_x[p][k];
                     cy += coastal_square_y[p][k];
                     idx++;
@@ -1273,7 +1273,7 @@ void far FUN_F1EA4(int n)
     }
     for (p = 0; p < 2; p++) {
         flag = 0;
-        region = (&g_8FB0)[p][n];
+        region = (&ai_target_landmass_arcanus)[p][n];
         if (region == 0) {
             flag = 1;
         } else {
@@ -1397,9 +1397,9 @@ void far FUN_F1EA4(int n)
             for (i = 0; i < 60; i++)
                 k += w[i];
             if (k == 0)
-                (&g_8FB0)[p][n] = 0;
+                (&ai_target_landmass_arcanus)[p][n] = 0;
             else
-                (&g_8FB0)[p][n] = FUN_06F96(w, 60);
+                (&ai_target_landmass_arcanus)[p][n] = FUN_06F96(w, 60);
         }
     }
 }

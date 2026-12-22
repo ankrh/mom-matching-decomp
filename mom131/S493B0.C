@@ -140,8 +140,8 @@ void far FUN_49568(int type)
         }
     }
     if (result != -1) {
-        FUN_160C6(g_9648, 0xFF);
-        FUN_161A8(g_9648, 0xFF, realm_glow_colors[result][glow_step]);
+        FUN_160C6(unit_picture_buf, 0xFF);
+        FUN_161A8(unit_picture_buf, 0xFF, realm_glow_colors[result][glow_step]);
         return;
     }
 }
@@ -192,14 +192,14 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
     switch (p4) {
     case 0:
         FUN_13D2C(unit_types[utype].picture, 1);
-        FUN_13BBB(unit_types[utype].picture, g_9648);
+        FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
         player = unit_list[p3].owner;
         if (player == 5)
             color = 5;
         else
             color = wizard_records[player].banner;
         for (i = 0; i < 5; i++)
-            FUN_173E7(g_9648, i + 0xd6, banner_colors[color][i]);
+            FUN_173E7(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
         break;
     case 1:
     default:
@@ -209,23 +209,23 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             color = 5;
         else
             color = wizard_records[player].banner;
-        FUN_13BBB(unit_types[utype].picture, g_9648);
+        FUN_13BBB(unit_types[utype].picture, unit_picture_buf);
         for (i = 0; i < 5; i++)
-            FUN_173E7(g_9648, i + 0xd6, banner_colors[color][i]);
+            FUN_173E7(unit_picture_buf, i + 0xd6, banner_colors[color][i]);
         break;
     }
     if (p4 == 1 || p4 == 0 || p4 == 2 || p4 == 3) {
         if (FUN_51E69(p3) == 1) {
-            FUN_1387D(g_9648, 0xe9);
-            FUN_15FEC(g_9648, 1);
+            FUN_1387D(unit_picture_buf, 0xe9);
+            FUN_15FEC(unit_picture_buf, 1);
         }
         if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == human_player)
-            FUN_177E5(g_9648, 1);
+            FUN_177E5(unit_picture_buf, 1);
         FUN_49568(p3);
     } else {
     }
-    FUN_15FD4(g_9648);
-    FUN_152D2(p1 + 1, p2 + 1, g_9648);
+    FUN_15FD4(unit_picture_buf);
+    FUN_152D2(p1 + 1, p2 + 1, unit_picture_buf);
     if (player == human_player && (p4 == 1 || p4 == 0)) {
         colors[0] = 10;
         colors[1] = 15;

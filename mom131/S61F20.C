@@ -83,7 +83,7 @@ int far FUN_62084(int p1, int p2)
     result = 1;
     if (player == human_player) {
         if (event_music == 1) {
-            h = FUN_08266("MUSIC", 0x69, g_9390);
+            h = FUN_08266("MUSIC", 0x69, music_buf);
             FUN_2467B(h);
         }
         result = FUN_623EE(idx);
@@ -132,7 +132,7 @@ int far FUN_62084(int p1, int p2)
             FUN_4D9ED();
         }
         if (lair_sites[idx].num_items > 0 && player == human_player) {
-            save = g_9990;
+            save = cur_screen;
             FUN_1E9D3();
             FUN_4A5D0();
             FUN_0F3DE(0, 0xFF);
@@ -148,7 +148,7 @@ int far FUN_62084(int p1, int p2)
             found_items_plane = lair_sites[idx].plane;
             FUN_58D6D(lair_sites[idx].num_items, items);
             found_items_at_square = 0;
-            g_9990 = save;
+            cur_screen = save;
         }
         if (spell > -1)
             FUN_BE765(player, spell, 1);
