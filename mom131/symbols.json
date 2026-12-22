@@ -1020,7 +1020,7 @@
   "Hero_Items_Add_Controls": {"WIZARDS.EXE": "0x58B3D"},
   "Hero_Items_Place_New_Items": {"WIZARDS.EXE": "0x58D6D"},
   "Hero_Items_Hero_Rect": {"WIZARDS.EXE": "0x58DD2"},
-  "FUN_58E29": {"WIZARDS.EXE": "0x58E29"},
+  "Can_Remove_Item_Without_Drowning": {"WIZARDS.EXE": "0x58E29"},
   "FUN_59350": {"WIZARDS.EXE": "0x59350"},
   "FUN_596A8": {"WIZARDS.EXE": "0x596A8"},
   "FUN_599B1": {"WIZARDS.EXE": "0x599B1"},

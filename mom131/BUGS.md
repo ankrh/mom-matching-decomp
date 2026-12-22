@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (72)
+## Bugs (74)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
@@ -12,6 +12,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96, List_Active_Enchantments writes the spells over the owners and the owners over the controls.
 - [`Draw_Mirror_Page`](ROUTINES.md#draw_mirror_page) in `S56D20.C`: the page has help areas 8-13 for six retorts; a wizard with a 7th to 10th retort (found in treasure) has their help take over the Relations, Treaties, Personality and Objective lines' areas, and an 11th or later writes past the page's 18 help areas
+- [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one being removed still among them, so an item with both Flight and Water Walking may be taken from a hero on water without a warning, leaving it there with neither.
+- [`Can_Remove_Item_Without_Drowning`](ROUTINES.md#can_remove_item_without_drowning) in `S578B0.C`: Wraith Form, by spell or by another item, is not looked for, though it carries a hero over water: such a hero on water may give up none of its other items, "This unit will drown".
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1, where FUN_62BF2 counts gold > 0: ruins holding just 1 gold of a city's loot leave it out of the list, which then reads "Inside you find ." (the gold is still given)
 - [`List_Exchange_Spells_And_Costs`](ROUTINES.md#list_exchange_spells_and_costs) in `S65490.C`: research costs run past 255, but the table holds bytes, so a cost is kept only modulo 256 and the costs the wizards weigh in exchanging spells are mostly wrong
 - [`Choose_Diplomacy_Messages`](ROUTINES.md#choose_diplomacy_messages) in `S687F0.C`: counts the relations twice and is the wrong way round (Choose_Diplomacy_Opening refuses to talk at mood less relations <= -100): the wizard opens a talk only when its mood and interest have sunk below -100, so a friendly wizard all but never proposes a treaty or asks for help in its wars, and one that would refuse to talk does

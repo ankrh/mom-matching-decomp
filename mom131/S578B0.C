@@ -361,7 +361,7 @@ void far FUN_58724(int slot, int idx)
         if (p[idx] > -1) {
             ok = 1;
             if (slot != 6)
-                if (FUN_58E29(slot, p[idx]) == 0) ok = 0;
+                if (Can_Remove_Item_Without_Drowning(slot, p[idx]) == 0) ok = 0;
             if (ok == 1) {
                 held_item_source = slot;
                 held_item = p[idx];
@@ -395,7 +395,7 @@ void far FUN_58724(int slot, int idx)
         if (flag != 1) return;
         ok = 1;
         if (slot != 6 && p[idx] > -1) {
-            if (FUN_58E29(slot, p[idx]) == 0) {
+            if (Can_Remove_Item_Without_Drowning(slot, p[idx]) == 0) {
                 ok = 0;
                 flag = 0;
             }
@@ -499,69 +499,77 @@ void far Hero_Items_Hero_Rect(int hero, int *x1, int *y1, int *x2, int *y2)
     *y2 = *y1 + 32;
 }
 
-/*
- * Checks whether removing item from hero slot's unit would leave it on water with nothing to keep
- * it afloat; if so warns "This unit will drown..." and returns 0, else 1.
- */
-int far FUN_58E29(int slot, int item)
+/* Returns 1 if the item (an item_list index) may be taken from the human player's hero (a hero slot);
+   0, after warning "This unit will drown...", if that would leave the hero on water with nothing to carry it. */
+int far Can_Remove_Item_Without_Drowning(int hero, int item)
 {
-    int ok, count, flag, any, self, unused;
-    unsigned long flags;
-    int other;
+    int drowns, num_units, stranded, group_wind_walks, wind_walks, unused;
+    unsigned long powers;
+    int other_item;
     int units[9];
     int unit, i;
-    unit = wizard_records[human_player].heroes[slot].unit_idx;
+    unit = wizard_records[human_player].heroes[hero].unit_idx;
     if (unit == -1) return 1;
-    ok = 0;
+    drowns = 0;
     unused = 0;
-    flag = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-    if (flag == 1) {
+    stranded = Square_Is_Sailable(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+    /* not if another unit of the group can carry it */
+    if (stranded == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
-                  &count, units);
-        for (i = 0; i < count; i++)
+                  &num_units, units);
+        for (i = 0; i < num_units; i++)
             if (units[i] != unit && unit_types[unit_list[units[i]].unit_type].transport_capacity > 0)
-                flag = 0;
+                stranded = 0;
     }
-    if (flag == 1) {
+    /* nor if another of its items gives Water Walking (0x100) or Flight (0x20000) */
+    if (stranded == 1) {
         for (i = 0; i < 3; i++) {
-            other = wizard_records[human_player].heroes[slot].items[i];
-            if (other > -1 && other != item) {
-                flags = item_list[other].powers;
-                if ((flags & 0x100) || (flags & 0x20000L))
-                    flag = 0;
+            other_item = wizard_records[human_player].heroes[hero].items[i];
+            if (other_item > -1 && other_item != item) {
+                powers = item_list[other_item].powers;
+                if ((powers & 0x100) || (powers & 0x20000L))
+                    stranded = 0;
             }
         }
     }
-    if (flag == 1 && held_item > -1) {
-        flags = item_list[held_item].powers;
-        if ((flags & 0x100) || (flags & 0x20000L))
-            flag = 0;
+    /* nor if the held item, which takes the removed item's place, gives one */
+    if (stranded == 1 && held_item > -1) {
+        powers = item_list[held_item].powers;
+        if ((powers & 0x100) || (powers & 0x20000L))
+            stranded = 0;
     }
-    if (flag == 1) {
+    if (stranded == 1) {
         List_Owner_Units_At(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane, unit_list[unit].owner,
-                  &count, units);
-        self = 0;
+                  &num_units, units);
+        wind_walks = 0;
         if (Unit_Has_Wind_Walking(unit) == 1 || Items_Give_Wind_Walking(unit) == 1)
-            self = 1;
-        any = 0;
-        for (i = 0; i < count; i++)
+            wind_walks = 1;
+        group_wind_walks = 0;
+        for (i = 0; i < num_units; i++)
             if (units[i] != unit)
                 if (Unit_Has_Wind_Walking(units[i]) == 1 || Items_Give_Wind_Walking(units[i]) == 1)
-                    any = 1;
-        if (any == 0 && self == 0) {
-            flags = item_list[item].powers;
-            ok = 1;
-            if (flags & 0x20000L)
-                if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || self == 1)
-                    ok = 0;
-            if (flags & 0x100)
-                if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || self == 1)
-                    ok = 0;
+                    group_wind_walks = 1;
+        if (group_wind_walks == 0 && wind_walks == 0) {
+            /* losing Flight is safe if it crosses water otherwise, losing Water Walking if it flies;
+               wind_walks is 0 here, so its tests below are never true */
+            powers = item_list[item].powers;
+            drowns = 1;
+            /* BUG: Items_Give_Water_Walking and Items_Give_Flight count the hero's items with the one
+               being removed still among them, so an item with both Flight and Water Walking may be
+               taken from a hero on water without a warning, leaving it there with neither. */
+            if (powers & 0x20000L)
+                if (Unit_Can_Cross_Water(unit) == 1 || Items_Give_Water_Walking(unit) == 1 || wind_walks == 1)
+                    drowns = 0;
+            if (powers & 0x100)
+                if (Unit_Is_Flying(unit) == 1 || Items_Give_Flight(unit) == 1 || wind_walks == 1)
+                    drowns = 0;
+            /* BUG: Wraith Form, by spell or by another item, is not looked for, though it carries a hero
+               over water: such a hero on water may give up none of its other items, "This unit will drown". */
             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1)
-                ok = 0;
+                drowns = 0;
         }
     }
-    if (ok == 1) {
+    if (drowns == 1) {
         Show_Alt_Warning("This unit will drown if the item is removed.");
         return 0;
     }

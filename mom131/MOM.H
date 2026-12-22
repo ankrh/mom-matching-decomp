@@ -367,7 +367,7 @@ void far FUN_58724(int, int);
 void far Hero_Items_Add_Controls(void);
 void far Hero_Items_Place_New_Items(int, int *);
 void far Hero_Items_Hero_Rect(int, int *, int *, int *, int *);
-int far FUN_58E29(int, int);
+int far Can_Remove_Item_Without_Drowning(int, int);
 int far Propose_Treaty_Or_Exchange(int, int);
 int far Consider_War_Or_Propose_Peace(int);
 void far Recover_Interests_Clear_Messages(void);
