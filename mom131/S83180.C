@@ -738,7 +738,7 @@ int far FUN_8528D(int pl, int *px, int *py)
         if (battle_units[i].owner != pl && battle_units[i].status == 0 &&
             (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 0x80) == 0 &&
             (battle_units[i].abilities & 0x800) == 0) {
-            if (FUN_6D74C(i) == 0)
+            if (Battle_Unit_Is_Visible(i) == 0)
                 continue;
             score = FUN_BB9DF(i);
             if (combat_defender != pl && combat_map->city_walls == 1 &&

@@ -278,7 +278,7 @@ int far FUN_89505(int unit, int *x, int *y)
         *y = battle_units[unit].y;
         return 0;
     }
-    FUN_6CB64(unit);
+    Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[unit].target_idx == i)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 2;
@@ -367,7 +367,7 @@ void far FUN_8972C(int player)
         if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
             && !(battle_units[i].combat_spells & 0x40)) {
             Set_Active_Battle_Unit(i);
-            FUN_6D3EE();
+            Fill_Combat_Grid();
             FUN_89AED(i, 0);
             if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && Battle_Unit_Within_City_Walls(i) == 0)
                 FUN_889E4(i, 0, 0);
@@ -383,7 +383,7 @@ void far FUN_8972C(int player)
         if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
             && unit_list[battle_units[i].unit_idx].hero_idx > -1 && !(battle_units[i].combat_spells & 0x40)) {
             Set_Active_Battle_Unit(i);
-            FUN_6D3EE();
+            Fill_Combat_Grid();
             FUN_89AED(i, 0);
             FUN_889E4(i, x, y);
         }
@@ -546,7 +546,7 @@ int far FUN_89ED6(int unit, int *order, int mode)
             if (mode == 1 && ((signed char far *)combat_map)[0x1595] > 0 && !(battle_units[unit].immunities & 8)
                 && Battle_Unit_Within_City_Walls(unit) == 0 && Battle_Unit_Within_City_Walls(i) == 1)
                 continue;
-            if (FUN_6D74C(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
+            if (Battle_Unit_Is_Visible(i) == 0 && !(battle_units[i].x == 8 && battle_units[i].y == 12))
                 continue;
             if (unit_list[battle_units[unit].unit_idx].hero_idx > -1 && mode == 0 && ai_heroes_attack_all != 1) {
                 if (battle_units[unit].melee < battle_units[i].defense
@@ -604,7 +604,7 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
     int best_y;
     int i;
 
-    FUN_6CB64(unit);
+    Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (i != target && battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
@@ -662,7 +662,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         step = 2;
     else
         step = 1;
-    FUN_6CB64(unit);
+    Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (i != target && battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;

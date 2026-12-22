@@ -33,7 +33,7 @@
    Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack.
    FUN_764C5(arg): calls FUN_2467B(silent_sound) if sound_effects is 1, then returns FUN_9EC30(arg) bracketed by
    Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space).
-   FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then FUN_6D3EE().
+   FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then Fill_Combat_Grid().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
    name>", separators by Add_List_Separator, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
@@ -785,7 +785,7 @@ void far FUN_76505(void)
 {
     auto_combat = 0;
     FUN_7A80A(human_player);
-    FUN_6D3EE();
+    Fill_Combat_Grid();
 }
 void far FUN_7651F(int count, int *ids)
 {

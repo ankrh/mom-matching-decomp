@@ -6,17 +6,17 @@
  * Pick_Healing_Target: Healing for the computer: the wizard's most wounded unit that is no Death creature,
  *   weighted by its melee and ranged strength, else -1.
  * FUN_814CD: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
- *   no 0x40000000 in its combined flags, and FUN_6D74C true that scores highest
+ *   no 0x40000000 in its combined flags, and Battle_Unit_Is_Visible true that scores highest
  *   (f_01 * f_03 * f_0D if f_02 / 10 is 2, else -10), else -1.
  * FUN_8162B: returns the index of the battle_units record with f_35 != arg, f_34 zero, f_0B below 0x0F,
- *   no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, FUN_6D74C true and
+ *   no 0x20 in f_18, no 0x40000000 in its combined flags, no 0x380 in f_22, Battle_Unit_Is_Visible true and
  *   Battle_Unit_Resistance below 10 that scores highest (((f_00 + f_01) * f_0D * (10 - that) + 9) / 10), else -1.
  * FUN_81810: returns the index of the battle_units record with f_35 != arg, f_34 zero, no 0x20 in f_18,
- *   no 0x40000000 in its combined flags, FUN_6D74C true and Battle_Unit_Resistance at most 10 that scores
+ *   no 0x40000000 in its combined flags, Battle_Unit_Is_Visible true and Battle_Unit_Resistance at most 10 that scores
  *   highest ((f_00 + f_01) * f_0D), else -1.
  * FUN_81987: returns the index of the battle_units record with f_34 zero that scores highest above 0,
  *   else -1: FUN_BB9DF plus bonuses for f_22 bits if f_35 == arg, or, if f_35 != arg and
- *   FUN_6D74C is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
+ *   Battle_Unit_Is_Visible is true, for its combined flags and f_22 bits (some weighted by attacker_spell_realms).
  * FUN_81DBE: applies a combat spell to a unit by the spell's kind (spell_data f_15): damage, resisted
  *   curses, unit enchantments, combat-wide effects or summons, then refreshes the affected units.
  * Pick_Holy_Word_Target: Holy Word for the computer: looks for an enemy fantastic unit without the 0x4000
@@ -53,7 +53,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
             if (battle_units[i].owner == arg) continue;
             if (battle_units[i].status != 0) continue;
-            if (!FUN_6D74C(i)) continue;
+            if (!Battle_Unit_Is_Visible(i)) continue;
             if (spell == 0xA7) {
                 damage[1] = 13 - Battle_Unit_Resistance(battle_units[i], 4);
                 if (damage[1] < 0) {
@@ -84,7 +84,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
-            if (FUN_6D74C(i)) {
+            if (Battle_Unit_Is_Visible(i)) {
                 modifier = Spell_Resistance_Modifier(spell);
                 n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 n += modifier;
@@ -147,7 +147,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
             if (spell == 0x49 && battle_units[i].race < 0x0F) continue;
             if (spell == 0x58 && battle_units[i].melee <= 1 && battle_units[i].range <= 1) continue;
-            if (!FUN_6D74C(i)) continue;
+            if (!Battle_Unit_Is_Visible(i)) continue;
             modifier = Spell_Resistance_Modifier(spell);
             n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
             n += modifier;
@@ -170,7 +170,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             if (battle_units[i].owner == arg) continue;
             if (battle_units[i].status != 0) continue;
             if (battle_units[i].race < 0x0F) {
-                if (!FUN_6D74C(i)) continue;
+                if (!Battle_Unit_Is_Visible(i)) continue;
                 n = Battle_Unit_Resistance(battle_units[i], spell_data[spell].realm);
                 if (n >= 10) continue;
                 score = (FUN_BB9DF(i) * (10 - n) + 9) / 10;
@@ -196,7 +196,7 @@ int far FUN_80330(int spell, int arg, int *x, int *y)
             flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
             if ((flags & 0x40000000L) != 0
                 && (spell_data[spell].realm == 2 || spell_data[spell].realm == 4)) continue;
-            if (!FUN_6D74C(i)) continue;
+            if (!Battle_Unit_Is_Visible(i)) continue;
             score = FUN_BB9DF(i);
             if (spell == 5 && (battle_units[i].movement_flags & 8)) {
                 score += 2000;
@@ -360,7 +360,7 @@ int far FUN_814CD(int arg)
         if ((flags & 0x40000000L) != 0) continue;
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status == 0) {
-            if (!FUN_6D74C(i)) continue;
+            if (!Battle_Unit_Is_Visible(i)) continue;
             if (battle_units[i].ranged_attack_type / 10 == 2) {
                 score = battle_units[i].range * battle_units[i].ammo * battle_units[i].figures;
             } else {
@@ -394,7 +394,7 @@ int far FUN_8162B(int arg)
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status != 0) continue;
         if (battle_units[i].race >= 0x0F) continue;
-        if (!FUN_6D74C(i)) continue;
+        if (!Battle_Unit_Is_Visible(i)) continue;
         penalty = Battle_Unit_Resistance(battle_units[i], spell_data[89].realm);
         if (penalty >= 10) continue;
         score = ((battle_units[i].melee + battle_units[i].range) * battle_units[i].figures * (10 - penalty) + 9) / 10;
@@ -423,7 +423,7 @@ int far FUN_81810(int arg)
         if ((flags & 0x40000000L) != 0) continue;
         if (battle_units[i].owner == arg) continue;
         if (battle_units[i].status != 0) continue;
-        if (!FUN_6D74C(i)) continue;
+        if (!Battle_Unit_Is_Visible(i)) continue;
         penalty = Battle_Unit_Resistance(battle_units[i], spell_data[112].realm);
         if (penalty > 10) continue;
         score = (battle_units[i].melee + battle_units[i].range) * battle_units[i].figures;
@@ -481,7 +481,7 @@ int far FUN_81987(int arg)
         if (battle_units[i].status == 0 && battle_units[i].owner != arg) {
             if (flags > 0 || (battle_units[i].combat_spells & 0x6800)
                 || ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion == 2)) {
-                if (!FUN_6D74C(i)) continue;
+                if (!Battle_Unit_Is_Visible(i)) continue;
                 score = FUN_BB9DF(i);
                 if (flags & 0x1L) score += 20;
                 if ((battle_units[i].combat_spells & 0x2) && battle_units[i].confusion != 2) score += 30;

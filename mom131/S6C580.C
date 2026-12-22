@@ -2,21 +2,21 @@
    FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
    each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
-   FUN_6CB64: picks a kind from Get_Move_Kind(unit), or Get_Teleporting_Or_Merging(unit) if positive, and fills
-   combat_move_costs with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
+   Load_Combat_Move_Costs: fills combat_move_costs with the combat map's costs for how the battle unit moves
+   (walking, flying, sailing, or swimming's cheaper of walking and sailing).
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
    path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
-   FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
-   owner is not combat_defender/combat_attacker with attacker_sees_invisible/defender_sees_invisible set, and no other-owner unit with f_34 zero
-   has Battle_Unit_Distance(unit, other) below 2; else 1.
-   FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to collateral_damage one for each combat_attacker-owned unit
-   with f_34 zero for which Battle_Unit_Within_City_Walls returns 1 (falls off the end, no return value).
+   Battle_Unit_Is_Visible: returns 1 if the other side sees the battle unit: not invisible, seen through
+   Illusions Immunity, or next to a live enemy unit; else 0.
+   Add_Collateral_Damage: in a city combat, adds to collateral_damage one for each live attacking unit within
+   the city walls (falls off the end, no return value); else returns 0.
    Get_Teleporting_Or_Merging: returns the unit's move kind if it moves by Teleporting (6) or Merging (7), else 0.
    Set_Active_Battle_Unit: makes a unit the active battle unit, clearing the old one's moving flag.
    FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
-   FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where Square_Has_Standing_City_Wall says so, unit
-   indices, -1 where Mark_Combat_Reach's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
+   Fill_Combat_Grid: fills combat_grid for the active battle unit: the live battle units not hidden by
+   Invisibility, -1 the squares it can move to, 99 the standing city walls a Wall Crusher
+   attacker can attack, -2 the rest. */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -49,7 +49,7 @@ void far FUN_6C5C7(void)
     FUN_AFA31();
     active_battle_unit = saved;
     Calc_Combat_Bonuses(combat_terrain);
-    FUN_6D85B();
+    Add_Collateral_Damage();
     for (i = 0; i < num_battle_units; i++) {
         battle_units[i].times_attacked = 0;
         if (battle_units[i].status != 0)
@@ -116,41 +116,43 @@ void far FUN_6C5C7(void)
         }
     }
 }
-void far FUN_6CB64(int unit)
+/* Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking,
+   flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing. */
+void far Load_Combat_Move_Costs(int unit)
 {
     int kind;
-    int i;
-    int j;
+    int y;      /* first holds the Teleporting or Merging kind */
+    int x;
 
     kind = Get_Move_Kind(unit);
-    i = Get_Teleporting_Or_Merging(unit);
-    if (i > 0)
-        kind = i;
+    y = Get_Teleporting_Or_Merging(unit);
+    if (y > 0)
+        kind = y;
     switch (kind) {
     case 0:
-    case 1:
-        Far_Copy(combat_move_costs, combat_map->walking_costs, 0x1CE);
+    case 1:     /* walking */
+        Far_Copy(combat_move_costs, combat_map->walking_costs, sizeof combat_map->walking_costs);
         break;
-    case 2:
-        Far_Copy(combat_move_costs, combat_map->flying_costs, 0x1CE);
+    case 2:     /* flying */
+        Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
-    case 3:
-        Far_Copy(combat_move_costs, combat_map->f_AD4, 0x1CE);
+    case 3:     /* Get_Move_Kind never gives it */
+        Far_Copy(combat_move_costs, combat_map->f_AD4, sizeof combat_map->f_AD4);
         break;
-    case 4:
-        Far_Copy(combat_move_costs, combat_map->sailing_costs, 0x1CE);
+    case 4:     /* sailing */
+        Far_Copy(combat_move_costs, combat_map->sailing_costs, sizeof combat_map->sailing_costs);
         break;
-    case 5:
-        for (i = 0; i < 22; i++) {
-            for (j = 0; j < 21; j++) {
-                combat_move_costs[i * 21 + j] =combat_map->sailing_costs[i][j] > combat_map->walking_costs[i][j] ?
-                    combat_map->walking_costs[i][j] : combat_map->sailing_costs[i][j];
+    case 5:     /* swimming: by land or water */
+        for (y = 0; y < 22; y++) {
+            for (x = 0; x < 21; x++) {
+                combat_move_costs[y * 21 + x] = combat_map->sailing_costs[y][x] > combat_map->walking_costs[y][x] ?
+                    combat_map->walking_costs[y][x] : combat_map->sailing_costs[y][x];
             }
         }
         break;
-    case 6:
-    case 7:
-        Far_Copy(combat_move_costs, combat_map->flying_costs, 0x1CE);
+    case 6:     /* Teleporting */
+    case 7:     /* Merging */
+        Far_Copy(combat_move_costs, combat_map->flying_costs, sizeof combat_map->flying_costs);
         break;
     }
 }
@@ -171,7 +173,7 @@ int far FUN_6CC78(int unit, int x, int y)
     int i;
 
     owner = battle_units[unit].owner;
-    FUN_6CB64(unit);
+    Load_Combat_Move_Costs(unit);
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0)
             combat_move_costs[battle_units[i].y * 21 + battle_units[i].x] = 0xFF;
@@ -317,105 +319,111 @@ void far FUN_6D1AB(int unit, int x, int y)
         FUN_6CC78(unit, x, y);
     }
 }
-void far FUN_6D3EE(void)
+/* Fills combat_grid for the active battle unit: the live battle units not hidden by Invisibility, -1 the
+   squares it can move to, 99 the standing city walls a Wall Crusher attacker can attack, -2 the rest. */
+void far Fill_Combat_Grid(void)
 {
-    int j;
-    int row;
-    int x;
-    int y;
-    int count;
-    int type;
+    int x;      /* also a battle unit's index */
+    int row_start;
+    int unit_x;     /* unit_x, unit_y, movement, moves and num_reachable are unused, as in the original */
+    int unit_y;
+    int num_reachable;
+    int movement;
     int moves;
     int kind;
-    int special;
-    int i;
-    int range;
+    int teleports_or_merges;
+    int y;
+    int reach;
 
-    FUN_6CB64(active_battle_unit);
-    for (j = 0; j < num_battle_units; j++) {
-        if (battle_units[j].status == 0)
-            combat_move_costs[battle_units[j].y * 21 + battle_units[j].x] = 0xFF;
+    Load_Combat_Move_Costs(active_battle_unit);
+    for (x = 0; x < num_battle_units; x++) {
+        if (battle_units[x].status == 0)
+            combat_move_costs[battle_units[x].y * 21 + battle_units[x].x] = 0xFF;
     }
-    for (j = 0; j < num_vortexes; j++)
-        combat_move_costs[vortexes[j].y * 21 + vortexes[j].x] = 0xFF;
+    for (x = 0; x < num_vortexes; x++)
+        combat_move_costs[vortexes[x].y * 21 + vortexes[x].x] = 0xFF;
     if (combat_map->structure != 0)
-        combat_move_costs[0xED] = 0xFF;
+        combat_move_costs[11 * 21 + 6] = 0xFF;
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         Block_Moves_Through_City_Walls(active_battle_unit);
-    special = 0;
+    teleports_or_merges = 0;
     kind = Get_Teleporting_Or_Merging(active_battle_unit);
     if (kind == 6 || kind == 7)
-        special = 1;
+        teleports_or_merges = 1;
     moves = battle_units[active_battle_unit].moves;
-    type = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
-    x = battle_units[active_battle_unit].x;
-    y = battle_units[active_battle_unit].y;
-    for (i = 0; i < 22; i++) {
-        for (j = 0; j < 21; j++)
-            combat_grid[i][j] = -2;
+    movement = Calculate_Unit_Movement(battle_units[active_battle_unit].unit_idx);
+    unit_x = battle_units[active_battle_unit].x;
+    unit_y = battle_units[active_battle_unit].y;
+    for (y = 0; y < 22; y++) {
+        for (x = 0; x < 21; x++)
+            combat_grid[y][x] = -2;
     }
     if (combat_map->city_walls == 1 && battle_units[active_battle_unit].owner == combat_attacker &&
-        (battle_units[active_battle_unit].abilities & 8)) {
-        for (i = 0; i < 22; i++) {
-            for (j = 0; j < 21; j++) {
-                if (Square_Has_Standing_City_Wall(j, i) == 1)
-                    combat_grid[i][j] = 99;
+        (battle_units[active_battle_unit].abilities & 8)) {    /* Wall Crusher */
+        for (y = 0; y < 22; y++) {
+            for (x = 0; x < 21; x++) {
+                if (Square_Has_Standing_City_Wall(x, y) == 1)
+                    combat_grid[y][x] = 99;
             }
         }
     }
-    for (j = 0; j < num_battle_units; j++) {
-        if (battle_units[j].status == 0 && battle_units[j].picture_effect != 5)
-            combat_grid[battle_units[j].y][battle_units[j].x] = j;
+    for (x = 0; x < num_battle_units; x++) {
+        if (battle_units[x].status == 0 && battle_units[x].picture_effect != 5)    /* 5: hidden by Invisibility */
+            combat_grid[battle_units[x].y][battle_units[x].x] = x;
     }
-    range = 0;
-    if (!special)
-        range = battle_units[active_battle_unit].moves;
+    reach = 0;
+    if (!teleports_or_merges)
+        reach = battle_units[active_battle_unit].moves;
     else if (battle_units[active_battle_unit].moves > 0)
-        range = 20;
-    count = 0;
-    Mark_Combat_Reach(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, range);
-    for (i = 0; i < 22; i++) {
-        row = i * 21;
-        for (j = 0; j < 21; j++) {
-            if (combat_path_from_cells[row + j] == 1) {
-                combat_grid[i][j] = -1;
-                count++;
+        reach = 20;
+    num_reachable = 0;
+    Mark_Combat_Reach(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, reach);
+    for (y = 0; y < 22; y++) {
+        row_start = y * 21;
+        for (x = 0; x < 21; x++) {
+            if (combat_path_from_cells[row_start + x] == 1) {
+                combat_grid[y][x] = -1;
+                num_reachable++;
             }
         }
     }
     combat_grid[battle_units[active_battle_unit].y][battle_units[active_battle_unit].x] = active_battle_unit;
 }
 
-int far FUN_6D74C(int unit)
+/* Returns 1 if the other side sees the battle unit: it is not invisible (Invisibility), or the other
+   side has Illusions Immunity, or a live enemy unit stands next to it; else 0. */
+int far Battle_Unit_Is_Visible(int unit)
 {
-    unsigned long flags;
+    unsigned long enchantments;
     int owner;
-    int r;
+    int distance;
     int i;
-    int result;
+    int visible;
 
     owner = battle_units[unit].owner;
-    flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-    result = 1;
-    if ((flags & 0x8000L) || (battle_units[unit].abilities & 0x40)) {
-        result = 0;
+    enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
+    visible = 1;
+    if ((enchantments & 0x8000L) || (battle_units[unit].abilities & 0x40)) {    /* Invisibility */
+        visible = 0;
         if (owner == combat_defender && attacker_sees_invisible == 1)
-            result = 1;
+            visible = 1;
         if (owner == combat_attacker && defender_sees_invisible == 1)
-            result = 1;
-        if (!result) {
+            visible = 1;
+        if (!visible) {
             for (i = 0; i < num_battle_units; i++) {
                 if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
-                    r = Battle_Unit_Distance(unit, i);
-                    if (r < 2)
-                        result = 1;
+                    distance = Battle_Unit_Distance(unit, i);
+                    if (distance < 2)
+                        visible = 1;
                 }
             }
         }
     }
-    return result;
+    return visible;
 }
-int far FUN_6D85B(void)
+/* In a city combat, adds to collateral_damage one for each live attacking unit within the city
+   walls' block. Returns 0 for any other combat, and nothing (falls off the end) for a city. */
+int far Add_Collateral_Damage(void)
 {
     int i;
 
@@ -429,7 +437,7 @@ int far FUN_6D85B(void)
     }
 }
 
-/* Returns the battle unit's move kind (as FUN_6CB64 uses it) when it moves by Teleporting (6)
+/* Returns the battle unit's move kind (as Load_Combat_Move_Costs uses it) when it moves by Teleporting (6)
    or Merging (7), which skip pathing; else 0. */
 int far Get_Teleporting_Or_Merging(int unit)
 {

@@ -55,7 +55,7 @@ int far FUN_B9C1D(int player, int spell, int level)
     int a40[6];
     int a4C[6];
 
-    FUN_6D3EE();
+    Fill_Combat_Grid();
     enemies = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 0) {

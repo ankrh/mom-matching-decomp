@@ -178,7 +178,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     }
     FUN_767A0();
     FUN_06DC3();
-    FUN_6D3EE();
+    Fill_Combat_Grid();
     Set_Input_Delay(3);
     List_Combat_Enchantment_Icons();
     Clear_Help_Regions();
@@ -259,7 +259,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     }
                 }
                 FUN_7A80A(human_player);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
@@ -272,7 +272,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             if (battle_units[active_battle_unit].confusion == 1 && battle_units[active_battle_unit].moves > 0) {
                 FUN_7AAD8(active_battle_unit);
                 FUN_7A80A(human_player);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
@@ -317,7 +317,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     fled = 1;
                     done = -1;
                 }
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 redraw = 1;
             }
             if (key == hMap) {
@@ -326,7 +326,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 mouse_tile_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
                 FUN_6D1AB(active_battle_unit, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < num_battle_units; i++) FUN_7BE3B(i);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 g_C79C = 1;
                 winner = FUN_7B750();
                 if (winner != -1) {
@@ -354,7 +354,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             battle_units[unit].moves = saved;
                             unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                             FUN_7AF70();
-                            FUN_6D3EE();
+                            Fill_Combat_Grid();
                             Set_Redraw_Routine(FUN_767A0, 1);
                             List_Combat_Enchantment_Icons();
                             FUN_F2840();
@@ -363,7 +363,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             g_C79C = 1;
                         } else {
                             Set_Active_Battle_Unit(unit);
-                            FUN_6D3EE();
+                            Fill_Combat_Grid();
                             g_C79C = 1;
                         }
                     } else {
@@ -380,7 +380,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         battle_units[unit].moves = saved;
                         unit_list[battle_units[unit].unit_idx].enchantments = savedL;
                         FUN_7AF70();
-                        FUN_6D3EE();
+                        Fill_Combat_Grid();
                         Set_Redraw_Routine(FUN_767A0, 1);
                         List_Combat_Enchantment_Icons();
                         FUN_F2840();
@@ -416,7 +416,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
                 redraw = 1;
                 Set_Redraw_Routine(FUN_767A0, 1);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
                 FUN_F2840();
                 Clear_Help_Regions();
@@ -433,7 +433,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_071FF();
                 battle_units[active_battle_unit].action = 5;
                 FUN_7A80A(human_player);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 g_C79C = 1;
             }
             if (key == h1E) {
@@ -443,7 +443,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 FUN_799B0();
                 FUN_7AF70();
                 Set_Redraw_Routine(FUN_767A0, 1);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 List_Combat_Enchantment_Icons();
                 FUN_F2840();
                 Clear_Help_Regions();
@@ -456,7 +456,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 battle_units[active_battle_unit].action = 4;
                 battle_units[active_battle_unit].moves = 0;
                 FUN_7A80A(human_player);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 if (no_unit_can_move == 1) redraw = 1;
                 g_C79C = 1;
                 winner = FUN_7B750();
@@ -478,7 +478,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 battle_units[active_battle_unit].moves = saved;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;
                 FUN_7AF70();
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 Set_Redraw_Routine(FUN_767A0, 1);
                 FUN_F2840();
                 List_Combat_Enchantment_Icons();
@@ -494,7 +494,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 no_unit_can_move = 0;
                 FUN_74699();
                 FUN_7A80A(human_player);
-                FUN_6D3EE();
+                Fill_Combat_Grid();
                 key = -1;
                 redraw = 1;
                 g_C79C = 1;
