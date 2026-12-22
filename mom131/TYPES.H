@@ -97,7 +97,7 @@ struct Unit_Type {
     unsigned char sounds;                  /* high nibble SOUNDFX move sound, low nibble CMBTSND attack sound */
     char pad23;
 };
-/* A table of named flags: name, flag bit, ability_icon_pictures index, value (FUN_5DDD5). */
+/* A table of named flags: name, flag bit, ability_icon_pictures index, value (List_Unit_Type_Abilities). */
 struct Unit_Ability {
     char *name;
     int flag;               /* the ability's bit in the unit type's word its table is tested against */
@@ -133,7 +133,7 @@ struct Unit_Spell {
     char pad7;
     int help_entry;         /* HELP.LBX entry */
 };
-/* The list FUN_5DDD5 fills: names, then per entry a long, a ability_icon_pictures word and a value. */
+/* The list List_Unit_Type_Abilities fills: names, then per entry a long, a ability_icon_pictures word and a value. */
 struct Ability_List {
     char names[40][30];
     long enchantments[40];  /* the unit enchantment's bit (dispellable); -1 other, -99 item or slot */

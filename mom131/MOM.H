@@ -1327,7 +1327,7 @@ void far FUN_0CC41(int, int, char *, int);
 int far FUN_0CC63(int, int, char *);
 int far FUN_0C96B(int, int, int);
 void far FUN_5C1E0(int, struct Ability_List *, int *);
-void far FUN_5DDD5(int, struct Ability_List *, int *);
+void far List_Unit_Type_Abilities(int, struct Ability_List *, int *);
 void far FUN_5E5CF(int item, char (*names)[20], char (*texts)[40], int *count);
 int far FUN_0D192(int, int, char *);
 int far FUN_0D1B6(int, int, void far *);

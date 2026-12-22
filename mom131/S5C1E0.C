@@ -1,6 +1,6 @@
 /*
  * FUN_5C1E0: fills list with the names, ability_icon_pictures words and values of unit unit's level and experience, hero items (wizard_records slots), item_enchantment_table and hero_abilities hero abilities with their bonuses, casting skill, ranged attack, to-hit, battle_unit movement and ability flags (ability_table, immunity_table, spell_ability_table, attack_flag_table, ranged_attack_abilities, combat_spell_table tables), chaos_channel_abilities and status flags, and unit_enchantment_table enchantments, and stores how many in *count.
- * FUN_5DDD5: fills list with the names, ability_icon_pictures words and values of unit type type's abilities (its unit_types flags against the ability_table, immunity_table, spell_ability_table and attack_flag_table tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
+ * List_Unit_Type_Abilities: for the build screen, fills list with the names, pictures and help entries of unit type type's abilities (its unit_types flags against the ability_table, immunity_table, spell_ability_table and attack_flag_table tables, with Roman-numeral or battle_unit numbers appended) and of battle_unit's ranged_attack_abilities entries, and stores how many in *count.
  * FUN_5E5CF: clears five texts, then fills names with item item's item_list bonuses ("+n Attack", to_hit_suffix, Defense, Movement (halved), Resistance, Spell Skill, and "-n" " Spell Save"), its spell_data charges spell ("name x n") and the item_powers powers its f_2E flags hold (name and text), at most five, and stores how many in *count.
  */
 #include "MOM.H"
@@ -552,7 +552,9 @@ char mountaineer_name[12] = "Mountaineer";
 char forester_name[9] = "Forester";
 char summon_demons_name[14] = "Summon Demons";
 
-void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
+/* Fills list with unit type type's abilities for the build screen, and stores how many in *count.
+   Poison, ability strengths and ranged abilities come from battle_unit, which the caller loads with type. */
+void far List_Unit_Type_Abilities(int type, struct Ability_List *list, int *count)
 {
     int i;
     char buf[10];
@@ -569,7 +571,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
     n = 0;
     if (unit_types[type].construction > 0) {
         strcpy(list->names[n], construction_name);
-        list->enchantments[n] = -1;
+        list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[0x24];
         list->help_entries[n] = 0x221;
         n++;
@@ -580,28 +582,28 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
         strcpy(buf, roman[value]);
         strcat(list->names[n], space_text);
         strcat(list->names[n], buf);
-        list->enchantments[n] = -1;
+        list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[0x25];
         list->help_entries[n] = 0x222;
         n++;
     }
     if (unit_types[type].movement_flags & 0x10) {
         strcpy(list->names[n], teleporting_name);
-        list->enchantments[n] = -1;
+        list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[0];
         list->help_entries[n] = 0x224;
         n++;
     }
     if (unit_types[type].movement_flags & 0x20) {
         strcpy(list->names[n], forester_name);
-        list->enchantments[n] = -1;
+        list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[1];
         list->help_entries[n] = 0x227;
         n++;
     }
     if (unit_types[type].movement_flags & 0x40) {
         strcpy(list->names[n], mountaineer_name);
-        list->enchantments[n] = -1;
+        list->enchantments[n] = -1L;
         list->pictures[n] = ability_icon_pictures[2];
         list->help_entries[n] = 0x226;
         n++;
@@ -609,7 +611,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
     for (i = 0; i < 15; i++) {
         if (unit_types[type].abilities & ability_table[i].flag) {
             strcpy(list->names[n], ability_table[i].name);
-            list->enchantments[n] = -1;
+            list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[ability_table[i].picture];
             list->help_entries[n] = ability_table[i].help_entry;
             n++;
@@ -618,7 +620,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
     for (i = 0; i < 10; i++) {
         if (unit_types[type].immunities & immunity_table[i].flag) {
             strcpy(list->names[n], immunity_table[i].name);
-            list->enchantments[n] = -1;
+            list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[immunity_table[i].picture];
             list->help_entries[n] = immunity_table[i].help_entry;
             n++;
@@ -627,7 +629,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
     for (i = 0; i < 8; i++) {
         if (spell_ability_table[i].flag & unit_types[type].spell_abilities) {
             strcpy(list->names[n], spell_ability_table[i].name);
-            list->enchantments[n] = -1;
+            list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[spell_ability_table[i].picture];
             list->help_entries[n] = spell_ability_table[i].help_entry;
             n++;
@@ -648,7 +650,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
             }
-            list->enchantments[n] = -1;
+            list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[attack_flag_table[i].picture];
             list->help_entries[n] = attack_flag_table[i].help_entry;
             n++;
@@ -664,7 +666,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
             itoa(value, buf, 10);
             strcat(list->names[n], space_text);
             strcat(list->names[n], buf);
-            list->enchantments[n] = -1;
+            list->enchantments[n] = -1L;
             list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i].picture];
             list->help_entries[n] = ranged_attack_abilities[i].help_entry;
             n++;
@@ -674,7 +676,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1;
+                list->enchantments[n] = -1L;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i + 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i + 1].help_entry;
                 n++;
@@ -683,7 +685,7 @@ void far FUN_5DDD5(int type, struct Ability_List *list, int *count)
                 itoa(value, buf, 10);
                 strcat(list->names[n], space_text);
                 strcat(list->names[n], buf);
-                list->enchantments[n] = -1;
+                list->enchantments[n] = -1L;
                 list->pictures[n] = ability_icon_pictures[ranged_attack_abilities[i - 1].picture];
                 list->help_entries[n] = ranged_attack_abilities[i - 1].help_entry;
                 n++;
