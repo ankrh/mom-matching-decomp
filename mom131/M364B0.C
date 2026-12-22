@@ -42,7 +42,7 @@ void far FUN_M364B0(void)
     Disable_Redraw_Routine();
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
-    FUN_M45880();
+    Init_Wizards_And_Spells();
     Draw_Building_Worlds_Progress(5);
     Clear_Landmasses(0);
     Draw_Building_Worlds_Progress(10);

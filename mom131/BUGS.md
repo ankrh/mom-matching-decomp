@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (25)
+## Bugs (29)
 
 - [`Draw_City_View_Grid`](ROUTINES.md#draw_city_view_grid) in `SC60E0.C`: tests cell, still the last grid cell (a road), not City Walls (35), so new City Walls never dissolve in
 - [`AI_Balance_Gold_And_Mana`](ROUTINES.md#ai_balance_gold_and_mana) in `SCAAF0.C`: sets mana to the gold instead of adding it, so the mana it had is lost
@@ -29,6 +29,10 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: threatened is still 1 when a threatened landmass forced this rebuild, and then no square is looked at: the wizard is left with no new landmass to settle.
 - [`AI_Update_Landmass_Plans`](ROUTINES.md#ai_update_landmass_plans) in `SEDF90.C`: center_x, center_y are not set yet (they hold whatever the stack held), so the landmass chosen is nearest no square in particular.
 - [`AI_Set_Mode`](ROUTINES.md#ai_set_mode) in `SF2EF0.C`: the second test compares the wizard's spell count with itself and is never true; it likely meant the human's (as the skill test below), so falling behind the human in spells known never makes a computer wizard turn to research (mode 1)
+- [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: starting from Nature's books, the search finds no other realm when Nature is the primary realm, so such a wizard's secondary realm is Nature as well
+- [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: every case but Nature's tests the Nature spell in the summon's place (Basilisk, for Life Path Finding) instead of the summon: it is not made learnable when the wizard may learn or knows that Nature spell, and a known summon can become merely learnable again
+- [`Set_Realms_And_Personalities`](ROUTINES.md#set_realms_and_personalities) in `M45880.C`: as for the human wizard above
+- [`Create_Computer_Wizards`](ROUTINES.md#create_computer_wizards) in `M45880.C`: clears retorts[j], the retort numbered as this removal, 18 times, not each retort: the preset's retort is lost only when its number happens to match
 
 ## Latent bugs (4)
 

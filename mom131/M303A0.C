@@ -137,7 +137,7 @@ int far FUN_M303A0(void)
     }
     FUN_M364B0();
     Init_Random_Events();
-    FUN_M45943();
+    Init_New_Game();
     Save_Game(8);
     Start_Game_From_Save(8);
 }

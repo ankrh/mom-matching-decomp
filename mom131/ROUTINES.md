@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1699 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1704 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -164,7 +164,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`M40720.C`](#m40720c): 1 routines, 1 named
 - [`M40790.C`](#m40790c): 22 routines, 14 named
 - [`M44E70.C`](#m44e70c): 1 routines, 1 named
-- [`M45880.C`](#m45880c): 17 routines, 12 named
+- [`M45880.C`](#m45880c): 17 routines, 17 named
 - [`M48E70.C`](#m48e70c): 6 routines, 5 named
 - [`M499B0.C`](#m499b0c): 2 routines, 2 named
 - [`I060B0.C`](#i060b0c): 34 routines, 24 named
@@ -207,7 +207,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_By_Weight(int *weight_list, int count)`  
   WIZARDS.EXE 0x6F96, MAGIC.EXE 0x488B5; also in `M45880.C`  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd), [`FUN_F1EA4`](#fun_f1ea4) and 1 more.
+  Called by [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_DE6E2`](#fun_de6e2), [`FUN_DECC8`](#fun_decc8), [`FUN_DEE53`](#fun_dee53), [`FUN_DF35C`](#fun_df35c), [`FUN_DF758`](#fun_df758), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd) and 1 more.
 - <a id="pick_by_long_weight"></a>**`Pick_By_Long_Weight`**: Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Long_Weight(long *weight_list, int count)`  
   WIZARDS.EXE 0x702B  
@@ -8306,7 +8306,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
-  Called by [`FUN_957C0`](#fun_957c0), [`FUN_M45943`](#fun_m45943).
+  Called by [`FUN_957C0`](#fun_957c0), [`Init_New_Game`](#init_new_game).
 - <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost threshold, completes its task f_1C (below 100) or item f_1C - 100.  
   `void far FUN_BC4F0(int unit)`  
   WIZARDS.EXE 0xBC4F0  
@@ -10366,7 +10366,7 @@ MAGIC.EXE's load screen and new-game screens (options, Select Wizard, picture, n
 - <a id="fun_m303a0"></a>**`FUN_M303A0`**: int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; retort at each place on the picks screen, three columns of six  
   `int far FUN_M303A0(void)`  
   MAGIC.EXE 0x303A0  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`FUN_M45943`](#fun_m45943), [`Init_Random_Events`](#init_random_events) and 2 more.  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_M30B4E`](#fun_m30b4e), [`FUN_M31510`](#fun_m31510), [`FUN_M31D36`](#fun_m31d36), [`FUN_M31F20`](#fun_m31f20), [`FUN_M32148`](#fun_m32148), [`FUN_M32550`](#fun_m32550), [`FUN_M32FED`](#fun_m32fed), [`FUN_M343CF`](#fun_m343cf), [`FUN_M364B0`](#fun_m364b0), [`Init_New_Game`](#init_new_game), [`Init_Random_Events`](#init_random_events) and 2 more.  
   Called by [`FUN_M05E3F`](#fun_m05e3f).
 - <a id="start_game_from_save"></a>**`Start_Game_From_Save`**: Starts the game saved in slot (as in Save_Game) by running WIZARDS.EXE with "JENNY": a slot other than 8 is first loaded and saved again as slot 8, the save that WIZARDS.EXE resumes.  
   `void far Start_Game_From_Save(register int slot)`  
@@ -10701,7 +10701,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `int far Draw_Building_Worlds_Progress(int percent)`  
   MAGIC.EXE 0x3FA23  
   Calls [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_M364B0`](#fun_m364b0), [`FUN_M45943`](#fun_m45943).
+  Called by [`FUN_M364B0`](#fun_m364b0), [`Init_New_Game`](#init_new_game).
 - <a id="create_unit"></a>**`Create_Unit`**: Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner has Alchemy.  
   `int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)`  
   MAGIC.EXE 0x3FA85  
@@ -10810,52 +10810,52 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
 
 ## M45880.C
 
-- <a id="fun_m45880"></a>**`FUN_M45880`**: Assigns AI wizards, copies spell picks to each AI player, initializes spells, and clears two globals.  
-  `void far FUN_M45880(void)`  
+- <a id="init_wizards_and_spells"></a>**`Init_Wizards_And_Spells`**: Makes the computer wizards, gives them the default starting spells, sets every wizard's known and learnable spells by its spell books, and clears g_M843C and g_M8130.  
+  `void far Init_Wizards_And_Spells(void)`  
   MAGIC.EXE 0x45880  
-  Calls [`FUN_M465BE`](#fun_m465be), [`FUN_M46FA6`](#fun_m46fa6).  
+  Calls [`Create_Computer_Wizards`](#create_computer_wizards), [`Init_Wizard_Spells`](#init_wizard_spells).  
   Called by [`FUN_M364B0`](#fun_m364b0).
-- <a id="fun_m45943"></a>**`FUN_M45943`**: Initializes player data and relations, copies player attributes, and sets starting values by difficulty.  
-  `void far FUN_M45943(void)`  
+- <a id="init_new_game"></a>**`Init_New_Game`**: Sets up a new game once the worlds are built: items, heroes, each wizard's starting values, realms, personality, relations and capital race, and the starting gold by difficulty.  
+  `void far Init_New_Game(void)`  
   MAGIC.EXE 0x45943  
-  Calls [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Item_List`](#clear_item_list), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`FUN_M45D32`](#fun_m45d32), [`Init_Hero_Stats`](#init_hero_stats), [`Init_Wizard_AI_State`](#init_wizard_ai_state), [`Init_Wizard_Relations`](#init_wizard_relations), [`Init_Wizard_Starting_Values`](#init_wizard_starting_values), [`Roll_Die`](#roll_die), [`Set_Summoning_Circle_And_Mastery`](#set_summoning_circle_and_mastery).  
+  Calls [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Item_List`](#clear_item_list), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Init_Hero_Stats`](#init_hero_stats), [`Init_Wizard_AI_State`](#init_wizard_ai_state), [`Init_Wizard_Relations`](#init_wizard_relations), [`Init_Wizard_Starting_Values`](#init_wizard_starting_values), [`Roll_Die`](#roll_die), [`Set_Realms_And_Personalities`](#set_realms_and_personalities), [`Set_Summoning_Circle_And_Mastery`](#set_summoning_circle_and_mastery).  
   Called by [`FUN_M303A0`](#fun_m303a0).
 - <a id="init_wizard_relations"></a>**`Init_Wizard_Relations`**: Sets the starting relations of each pair of wizards from their spell books (at least -90): Death and Chaos lower them; Life raises them, or lowers them if either has Death; the books of each realm but Death that both hold raise them.  
   `void far Init_Wizard_Relations(void)`  
   MAGIC.EXE 0x459EA  
-  Called by [`FUN_M45943`](#fun_m45943).
+  Called by [`Init_New_Game`](#init_new_game).
 - <a id="clear_item_list"></a>**`Clear_Item_List`**: Empties the item list (a cost of 0 marks a record unused) and marks none of the premade ITEMDATA.LBX items given out.  
   `void far Clear_Item_List(void)`  
   MAGIC.EXE 0x45C0E  
-  Called by [`FUN_M45943`](#fun_m45943).
+  Called by [`Init_New_Game`](#init_new_game).
 - <a id="set_summoning_circle_and_mastery"></a>**`Set_Summoning_Circle_And_Mastery`**: Puts each wizard's summoning circle at its fortress and sets the research the Spell of Mastery takes, 3000 less for a wizard with 11 books of one realm.  
   `void far Set_Summoning_Circle_And_Mastery(void)`  
   MAGIC.EXE 0x45C46  
-  Called by [`FUN_M45943`](#fun_m45943).
-- <a id="fun_m45d32"></a>**`FUN_M45D32`**: For each player picks the two highest f_5A traits into f_4C4/f_4C6; for the AI players also grants starting f_264 spells by the top trait and draws f_18/f_1A by Roll_Die from personality_weights/objective_weights weights adjusted by the f_64..f_73 flags.  
-  `void far FUN_M45D32(void)`  
+  Called by [`Init_New_Game`](#init_new_game).
+- <a id="set_realms_and_personalities"></a>**`Set_Realms_And_Personalities`**: Sets each wizard's primary and secondary realm, those it has most spell books of; gives each computer wizard a summon of its primary realm, from Hard on an uncommon one to research too, and draws its personality and objective, weighted by that realm and its retorts.  
+  `void far Set_Realms_And_Personalities(void)`  
   MAGIC.EXE 0x45D32  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M45943`](#fun_m45943).
+  Called by [`Init_New_Game`](#init_new_game).
 - <a id="init_wizard_ai_state"></a>**`Init_Wizard_AI_State`**: Clears each wizard's AI timers and sets to -1 its peace turns toward every wizard, its target_wizard_idx (none) and the unknown f_4B6, f_4B8 and f_4BC.  
   `void far Init_Wizard_AI_State(void)`  
   MAGIC.EXE 0x461ED  
-  Called by [`FUN_M45943`](#fun_m45943).
+  Called by [`Init_New_Game`](#init_new_game).
 - <a id="init_wizard_starting_values"></a>**`Init_Wizard_Starting_Values`**: Gives each wizard its starting values: fame (10 if Famous), casting skill twice its spell books (plus 5 books with Archmage), an even power distribution, tax rate 2, no global enchantments, an empty vault and no heroes.  
   `void far Init_Wizard_Starting_Values(void)`  
   MAGIC.EXE 0x46287  
   Calls [`Calculate_Skill`](#calculate_skill).  
-  Called by [`FUN_M45943`](#fun_m45943).
-- <a id="fun_m465be"></a>**`FUN_M465BE`**: Gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.  
-  `void far FUN_M465BE(void)`  
+  Called by [`Init_New_Game`](#init_new_game).
+- <a id="create_computer_wizards"></a>**`Create_Computer_Wizards`**: Makes the computer wizards: each a different portrait's wizard with its name, spell books and retort, the books gathered into fewer realms now and then from Hard on, some picks taken away and then random picks added up to 11 (13 on Hard, 15 on Impossible); from Hard on with three or more opponents all is drawn again until one or two are Myrran; last each gets a banner.  
+  `void far Create_Computer_Wizards(void)`  
   MAGIC.EXE 0x465BE  
   Calls [`Concentrate_Spell_Books`](#concentrate_spell_books), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M45880`](#fun_m45880).
-- <a id="fun_m46fa6"></a>**`FUN_M46FA6`**: For each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus Roll_Die draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.  
-  `void far FUN_M46FA6(void)`  
+  Called by [`Init_Wizards_And_Spells`](#init_wizards_and_spells).
+- <a id="init_wizard_spells"></a>**`Init_Wizard_Spells`**: Sets each wizard's known and learnable spells by its spell books: with 11 books of a realm all its spells learnable, its commons and starting picks known; with fewer, its starting commons known and random spells of each rarity learnable, more with more books; and Arcane's.  
+  `void far Init_Wizard_Spells(void)`  
   MAGIC.EXE 0x46FA6  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M45880`](#fun_m45880).
+  Called by [`Init_Wizards_And_Spells`](#init_wizards_and_spells).
 - <a id="init_random_events"></a>**`Init_Random_Events`**: Starts a new game's random events: none under way, the last event's turn set to 50.  
   `void far Init_Random_Events(void)`  
   MAGIC.EXE 0x47C2B  
@@ -10864,7 +10864,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Init_Hero_Stats(void)`  
   MAGIC.EXE 0x47CED  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M45943`](#fun_m45943).
+  Called by [`Init_New_Game`](#init_new_game).
 - [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary): compiled here too, from the same code as in `SBC4A0.C`.
 - <a id="get_hero_item_slots"></a>**`Get_Hero_Item_Slots`**: Fills slots[3] with the item slots of hero unit type unit_type by its slot kind, as FUN_A66D0 does; a slot is 1 sword, 2 bow, 3 sword or stave, 4 stave, 5 armor, 6 misc.  
   `void far Get_Hero_Item_Slots(register int unit_type, register int *slots)`  
@@ -10873,7 +10873,7 @@ FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..."
   `void far Concentrate_Spell_Books(int player)`  
   MAGIC.EXE 0x48411  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_M465BE`](#fun_m465be).
+  Called by [`Create_Computer_Wizards`](#create_computer_wizards).
 - <a id="calculate_skill"></a>**`Calculate_Skill`**: Returns the casting skill that player's skill points give: each point of skill costs two points more than the last (2, 4, 6, ...); Archmage adds 10.  
   `int far Calculate_Skill(register int player)`  
   MAGIC.EXE 0x48853  
