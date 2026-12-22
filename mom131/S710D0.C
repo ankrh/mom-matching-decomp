@@ -68,7 +68,7 @@ fail:
         if (player == human_player)
             n = Get_Wrapped_Line_Path(tx, ty, x, y, path_x, path_y, 60);
         else
-            n = FUN_C5E36(tx, ty, x, y, plane, path_x, path_y);
+            n = Find_Road_Building_Path(tx, ty, x, y, plane, path_x, path_y);
         idx = -1;
         for (i = 0; i < n; i++) {
             if (path_x[i] == ux && path_y[i] == uy) {
@@ -113,7 +113,7 @@ fail:
                 unit_list[units[i]].road_turns_left = -1;
                 unit_list[units[i]].order = 0;
                 FUN_BFB90(unit_list[units[i]].x, unit_list[units[i]].y, plane);
-                FUN_C5A51(unit_list[units[i]].x, unit_list[units[i]].y, plane);
+                Update_Landmass_Road_Connections(unit_list[units[i]].x, unit_list[units[i]].y, plane);
             } else {
                 unit_list[units[i]].road_turns_left = path_move_costs[0];
                 idx = 1;
@@ -332,7 +332,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     ly = cy;
     if (fixed == 1) {
         FUN_BFB90(cx, cy, plane);
-        FUN_C5A51(cx, cy, plane);
+        Update_Landmass_Road_Connections(cx, cy, plane);
     }
     for (i = 0; i < n; i++) {
         tx = path_x[i];

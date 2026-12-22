@@ -303,7 +303,7 @@ void far FUN_600E7(void)
         FUN_BFDD7();
         FUN_95BA0(p);
         FUN_C2D99();
-        FUN_C56FA();
+        Update_Road_Connections();
         FUN_61010();
         random_events->marriage_status = 0;
     }

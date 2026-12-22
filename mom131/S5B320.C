@@ -50,7 +50,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
             FUN_95BA0(city);
             FUN_BFB90(x, y, plane);
             FUN_C2D99();
-            FUN_C56FA();
+            Update_Road_Connections();
             result = 1;
         } else {
             if (owner == human_player)

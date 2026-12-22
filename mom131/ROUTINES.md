@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1085 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1089 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -135,7 +135,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 9 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 0 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 12 named
-- [`SC4570.C`](#sc4570c): 19 routines, 4 named
+- [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 6 named
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 8 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_C56FA`](#fun_c56fa), [`FUN_CD798`](#fun_cd798) and 2 more.  
+  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_CD798`](#fun_cd798), [`FUN_CD965`](#fun_cd965) and 2 more.  
   Called by [`main`](#main).
 - <a id="fun_06f96"></a>**`FUN_06F96`**: Selects an index by weight, halving the weights until their sum is below 512.  
   `int far FUN_06F96(int * p1, int p2)`  
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7), [`FUN_C1257`](#fun_c1257), [`FUN_C1A99`](#fun_c1a99), [`FUN_C1C0B`](#fun_c1c0b) and 26 more.
+  Called by [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7), [`FUN_C1257`](#fun_c1257) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -1638,7 +1638,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_set_bit"></a>**`Far_Set_Bit`**: Sets bit number bit of the far bit array bits (mask bit_masks[bit & 7] of byte bit >> 3): a city known to a wizard, a road connection, a lair flag, a visible square.  
   `void far Far_Set_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103D1, MAGIC.EXE 0xF8AD, ITEMMAKE.EXE 0x156FB  
-  Called by [`FUN_5B320`](#fun_5b320), [`FUN_5C048`](#fun_5c048), [`FUN_62084`](#fun_62084), [`FUN_C2D99`](#fun_c2d99), [`FUN_C56FA`](#fun_c56fa), [`FUN_C5A51`](#fun_c5a51), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible).
+  Called by [`FUN_5B320`](#fun_5b320), [`FUN_5C048`](#fun_5c048), [`FUN_62084`](#fun_62084), [`FUN_C2D99`](#fun_c2d99), [`Make_Contacts_In_Scouting_Range`](#make_contacts_in_scouting_range), [`Set_Square_Visible`](#set_square_visible), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
 - <a id="far_clear_bit"></a>**`Far_Clear_Bit`**: Clears bit number bit of the far bit array bits: a square no longer visible.  
   `void far Far_Clear_Bit(int bit_number, char far *bits)`  
   WIZARDS.EXE 0x103FE, MAGIC.EXE 0xF8DA, ITEMMAKE.EXE 0x15728  
@@ -3609,17 +3609,17 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="fun_3e4f9"></a>**`FUN_3E4F9`**: Moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/FUN_95BA0.  
   `void far FUN_3E4F9(int a, int b)`  
   WIZARDS.EXE 0x3E4F9  
-  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C2D99`](#fun_c2d99), [`FUN_C56FA`](#fun_c56fa).  
+  Calls [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Fortress_City`](#find_fortress_city), [`Find_Summoning_Circle_City`](#find_summoning_circle_city), [`FUN_6E000`](#fun_6e000), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C2D99`](#fun_c2d99), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_600E7`](#fun_600e7), [`FUN_72D60`](#fun_72d60), [`FUN_9E087`](#fun_9e087).
 - <a id="fun_3e6f2"></a>**`FUN_3E6F2`**: If c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.  
   `void far FUN_3E6F2(int a, int b, int c, int *out)`  
   WIZARDS.EXE 0x3E6F2  
   Calls [`Check_Producing_Buildings`](#check_producing_buildings), [`Destroy_Building`](#destroy_building), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_3E82A`](#fun_3e82a).  
   Called by [`FUN_9BCE0`](#fun_9bce0), [`FUN_A48A2`](#fun_a48a2), [`FUN_A5DDF`](#fun_a5ddf), [`FUN_A6061`](#fun_a6061), [`FUN_A7607`](#fun_a7607), [`FUN_ABD91`](#fun_abd91), [`FUN_ABFDD`](#fun_abfdd).
-- <a id="fun_3e82a"></a>**`FUN_3E82A`**: Removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.  
+- <a id="fun_3e82a"></a>**`FUN_3E82A`**: Removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via FUN_C2D99/Update_Road_Connections.  
   `void far FUN_3E82A(int a)`  
   WIZARDS.EXE 0x3E82A  
-  Calls [`Far_Delete_Record`](#far_delete_record), [`FUN_C2D99`](#fun_c2d99), [`FUN_C2F67`](#fun_c2f67), [`FUN_C56FA`](#fun_c56fa), [`Remove_City_Production_Reports`](#remove_city_production_reports).  
+  Calls [`Far_Delete_Record`](#far_delete_record), [`FUN_C2D99`](#fun_c2d99), [`FUN_C2F67`](#fun_c2f67), [`Remove_City_Production_Reports`](#remove_city_production_reports), [`Update_Road_Connections`](#update_road_connections).  
   Called by [`FUN_3E6F2`](#fun_3e6f2), [`FUN_72D60`](#fun_72d60), [`FUN_97B30`](#fun_97b30), [`FUN_9E087`](#fun_9e087), [`FUN_BD98D`](#fun_bd98d).
 - <a id="fun_3e8cb"></a>**`FUN_3E8CB`**: Draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).  
   `void far FUN_3E8CB(int a, int b, int *names, int *owners, int n)`  
@@ -5809,7 +5809,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`FUN_62084`](#fun_62084), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_73940`](#fun_73940), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_C5A51`](#fun_c5a51), [`FUN_C5E36`](#fun_c5e36), [`FUN_CE51E`](#fun_ce51e) and 10 more.  
+  Calls [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_72A63`](#fun_72a63), [`FUN_72D60`](#fun_72d60), [`FUN_73940`](#fun_73940), [`FUN_7433F`](#fun_7433f), [`FUN_BFB90`](#fun_bfb90), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types) and 10 more.  
   Called by [`FUN_46AAC`](#fun_46aac), [`FUN_46C43`](#fun_46c43).
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
@@ -6111,7 +6111,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_783b3"></a>**`FUN_783B3`**: Returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to Road_Building_Turns(...) / total and f_1D, f_1E to the square's x, y.  
   `int far FUN_783B3(int unit)`  
   WIZARDS.EXE 0x783B3  
-  Calls [`FUN_C5E36`](#fun_c5e36), [`List_Owner_Units_At`](#list_owner_units_at), [`Road_Building_Turns`](#road_building_turns), [`Unit_Has_Endurance`](#unit_has_endurance).  
+  Calls [`Find_Road_Building_Path`](#find_road_building_path), [`List_Owner_Units_At`](#list_owner_units_at), [`Road_Building_Turns`](#road_building_turns), [`Unit_Has_Endurance`](#unit_has_endurance).  
   Called by [`FUN_77930`](#fun_77930).
 - <a id="fun_785e8"></a>**`FUN_785E8`**: Returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and Find_Owned_City_At must return -1 for it, and if Square_Is_Sailable holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.  
   `int far FUN_785E8(int x, int y, int plane)`  
@@ -8651,20 +8651,20 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xC4918  
   Calls [`FUN_C4992`](#fun_c4992).  
   Called by [`FUN_A70B8`](#fun_a70b8), [`FUN_AD240`](#fun_ad240).
-- <a id="fun_c4992"></a>**`FUN_C4992`**: Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it, then re-picks the tiles of a square and its eight neighbours with FUN_C4A65.  
+- <a id="fun_c4992"></a>**`FUN_C4992`**: Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it, then re-picks the tiles of a square and its eight neighbours with Fit_Terrain_To_Neighbors.  
   `void far FUN_C4992(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4992  
-  Calls [`FUN_07AD2`](#fun_07ad2), [`FUN_08C3F`](#fun_08c3f), [`FUN_C4A65`](#fun_c4a65).  
+  Calls [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_07AD2`](#fun_07ad2), [`FUN_08C3F`](#fun_08c3f).  
   Called by [`FUN_C4570`](#fun_c4570), [`FUN_C46FA`](#fun_c46fa), [`FUN_C4786`](#fun_c4786), [`FUN_C4812`](#fun_c4812), [`FUN_C489E`](#fun_c489e), [`FUN_C4918`](#fun_c4918).
-- <a id="fun_c4a65"></a>**`FUN_C4A65`**: For a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight neighbours share (or, for 3 and 6, differ from) that class and picks its square_terrain tile from terrain_type_tables.  
-  `int far FUN_C4A65(int x, int y, int plane)`  
+- <a id="fit_terrain_to_neighbors"></a>**`Fit_Terrain_To_Neighbors`**: Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among its eight neighbours; other terrain stays.  
+  `int far Fit_Terrain_To_Neighbors(int x, int y, int plane)`  
   WIZARDS.EXE 0xC4A65  
   Calls [`Map_EMM_Data`](#map_emm_data), [`Terrain_Class`](#terrain_class).  
   Called by [`FUN_C4992`](#fun_c4992).
-- <a id="terrain_class"></a>**`Terrain_Class`**: The terrain class FUN_C4A65 matches neighbours by: 0 node or volcano, 1 ocean or shore, 2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0.  
+- <a id="terrain_class"></a>**`Terrain_Class`**: The terrain class Fit_Terrain_To_Neighbors matches neighbours by: 0 node or volcano, 1 ocean or shore, 2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0.  
   `int far Terrain_Class(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5019  
-  Called by [`FUN_C4A65`](#fun_c4a65), [`FUN_C54B8`](#fun_c54b8).
+  Called by [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_C54B8`](#fun_c54b8).
 - <a id="fun_c5146"></a>**`FUN_C5146`**: With a 1-in-5 chance (FUN_0FFA8(5) <= 1), rolls FUN_0FFA8(20) into a value 1-7, adds it to the square's square_terrain_specials byte and keeps only the top three bits (& 0xE0); otherwise returns 0.  
   `int far FUN_C5146(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5146  
@@ -8693,18 +8693,18 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Remove_Terrain_Special(int x, int y, int plane)`  
   WIZARDS.EXE 0xC56AE  
   Called by [`FUN_600E7`](#fun_600e7).
-- <a id="fun_c56fa"></a>**`FUN_C56FA`**: Clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8 square marks those squares of its square_landmass type in path_map, runs Find_Cheapest_Paths from it and Far_Set_Bit-links it with each later same-type record it reaches.  
-  `void far FUN_C56FA(void)`  
+- <a id="update_road_connections"></a>**`Update_Road_Connections`**: Works out anew which cities are joined by road (road_connections): those on one landmass that a line of road squares links.  
+  `void far Update_Road_Connections(void)`  
   WIZARDS.EXE 0xC56FA  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_3E82A`](#fun_3e82a), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_c5a51"></a>**`FUN_C5A51`**: Like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of square (x, y, plane).  
-  `void far FUN_C5A51(int x, int y, int plane)`  
+- <a id="update_landmass_road_connections"></a>**`Update_Landmass_Road_Connections`**: As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been built, and, as planes are not compared, on the other plane's landmass of the same number.  
+  `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_710D0`](#fun_710d0), [`FUN_719EF`](#fun_719ef).
-- <a id="fun_c5e36"></a>**`FUN_C5E36`**: If squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares in path_map, runs Find_Cheapest_Paths from (x1, y1), and writes the path it links back from (x2, y2) to xs/ys; returns its length (0 if none).  
-  `int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, signed char *ys)`  
+- <a id="find_road_building_path"></a>**`Find_Road_Building_Path`**: Finds the path along which a computer player's units build a road from one square to another of the same landmass, a square with a road costing half as much as one without.  
+  `int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,`  
   WIZARDS.EXE 0xC5E36  
   Calls [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_710D0`](#fun_710d0), [`FUN_783B3`](#fun_783b3).
@@ -8897,7 +8897,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="find_cheapest_paths"></a>**`Find_Cheapest_Paths`**: (no description yet)  
   (no declaration found)  
   WIZARDS.EXE 0xCDC64  
-  Called by [`FUN_C56FA`](#fun_c56fa), [`FUN_C5A51`](#fun_c5a51), [`FUN_C5E36`](#fun_c5e36), [`FUN_CE51E`](#fun_ce51e).
+  Called by [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_CE51E`](#fun_ce51e), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
 
 ## SCE470.C
 
@@ -9903,7 +9903,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_C56FA`](#fun_c56fa), [`FUN_CD798`](#fun_cd798) and 2 more.  
+  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_CD798`](#fun_cd798), [`FUN_CD965`](#fun_cd965) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C

@@ -87,38 +87,38 @@ void far FUN_C4918(int x, int y, int plane)
 }
 /*
  * Allocates terrain_type_tables and loads five 512-byte records of the "TERRTYPE" file into it,
- * then re-picks the tiles of a square and its eight neighbours with FUN_C4A65.
+ * then re-picks the tiles of a square and its eight neighbours with Fit_Terrain_To_Neighbors.
  */
 void far FUN_C4992(int x, int y, int plane)
 {
     terrain_type_tables = FUN_07AD2(0xA00);
     FUN_08C3F("TERRTYPE", 0, (char *)terrain_type_tables, 0, 5, 0x200);
-    FUN_C4A65(x, y, plane);
-    FUN_C4A65(x - 1, y - 1, plane);
-    FUN_C4A65(x, y - 1, plane);
-    FUN_C4A65(x + 1, y - 1, plane);
-    FUN_C4A65(x - 1, y, plane);
-    FUN_C4A65(x + 1, y, plane);
-    FUN_C4A65(x - 1, y + 1, plane);
-    FUN_C4A65(x, y + 1, plane);
-    FUN_C4A65(x + 1, y + 1, plane);
+    Fit_Terrain_To_Neighbors(x, y, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y - 1, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y, plane);
+    Fit_Terrain_To_Neighbors(x - 1, y + 1, plane);
+    Fit_Terrain_To_Neighbors(x, y + 1, plane);
+    Fit_Terrain_To_Neighbors(x + 1, y + 1, plane);
 }
 /*
- * For a square of terrain class 3, 6, 5 or 4, builds a mask of which of its eight neighbours share
- * (or, for 3 and 6, differ from) that class and picks its square_terrain tile from
- * terrain_type_tables.
+ * Gives a Desert, Tundra, Mountain or Hills square the tile that joins it to the like squares among
+ * its eight neighbours; other terrain stays. The return value means nothing. Only Terrain_Class
+ * wraps x, so for an x just past the map's east or west edge the tile is stored one row off.
  */
-int far FUN_C4A65(int x, int y, int plane)
+int far Fit_Terrain_To_Neighbors(int x, int y, int plane)
 {
-    register int mask;
+    register int mask;    /* one bit per neighbour, clockwise from the northwest */
 
-    if (y < 0) {
+    if (y < 0) {    /* two tests, not one with ||, which compiles differently */
         return 0;
     }
     if (y >= 40) {
         return 0;
     }
-    if (Terrain_Class(x, y, plane) == 3) {
+    if (Terrain_Class(x, y, plane) == 3) {    /* Desert: the mask is of the unlike neighbours */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) != 3) mask += 1;
         if (Terrain_Class(x, y - 1, plane) != 3) mask += 2;
@@ -129,12 +129,12 @@ int far FUN_C4A65(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != 3) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != 3) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x122;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x122;
         } else {
             square_terrain[plane][y][x] = 0xA5;
         }
     }
-    if (Terrain_Class(x, y, plane) == 6) {
+    if (Terrain_Class(x, y, plane) == 6) {    /* Tundra: likewise */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) != 6) mask += 1;
         if (Terrain_Class(x, y - 1, plane) != 6) mask += 2;
@@ -145,12 +145,12 @@ int far FUN_C4A65(int x, int y, int plane)
         if (Terrain_Class(x - 1, y + 1, plane) != 6) mask += 0x40;
         if (Terrain_Class(x - 1, y, plane) != 6) mask += 0x80;
         if (mask > 0) {
-            square_terrain[plane][y][x] = terrain_type_tables[0][mask] +0x258;
+            square_terrain[plane][y][x] = terrain_type_tables[0][mask] + 0x258;
         } else {
             square_terrain[plane][y][x] = 0xB5;
         }
     }
-    if (Terrain_Class(x, y, plane) == 5) {
+    if (Terrain_Class(x, y, plane) == 5) {    /* Mountain: the mask is of the like neighbours */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) == 5) mask += 1;
         if (Terrain_Class(x, y - 1, plane) == 5) mask += 2;
@@ -167,7 +167,7 @@ int far FUN_C4A65(int x, int y, int plane)
         }
     }
     Map_EMM_Data();
-    if (Terrain_Class(x, y, plane) == 4) {
+    if (Terrain_Class(x, y, plane) == 4) {    /* Hills: likewise, each tile 0x10 past the Mountain one */
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
         if (Terrain_Class(x, y - 1, plane) == 4) mask += 2;
@@ -180,7 +180,7 @@ int far FUN_C4A65(int x, int y, int plane)
         if (mask > 0) {
             if (terrain_type_tables[1][mask] >= 0x103) {
                 square_terrain[plane][y][x] = terrain_type_tables[1][mask] + 0x10;
-            } else {
+            } else {    /* apart from the else below, as written: merged, the code differs */
                 square_terrain[plane][y][x] = 0xAB;
             }
         } else {
@@ -193,7 +193,7 @@ int far FUN_C4A65(int x, int y, int plane)
 
 
 
-/* The terrain class FUN_C4A65 matches neighbours by: 0 node or volcano, 1 ocean or shore,
+/* The terrain class Fit_Terrain_To_Neighbors matches neighbours by: 0 node or volcano, 1 ocean or shore,
    2 other land (rivers too), 3 desert, 4 hills, 5 mountain, 6 tundra; x wraps, off the top or bottom is 0. */
 int far Terrain_Class(int x, int y, int plane)
 {
@@ -434,198 +434,200 @@ void far Remove_Terrain_Special(int x, int y, int plane)
     square_terrain_specials[plane][y][x] = square_terrain_specials[plane][y][x] & 0xF0;
 }
 /*
- * Clears each city_list record's f_65 bits, then for each record next to a square_flags bit-8
- * square marks those squares of its square_landmass type in path_map, runs Find_Cheapest_Paths
- * from it and Far_Set_Bit-links it with each later same-type record it reaches.
+ * Works out anew which cities are joined by road (road_connections): those on one landmass that a
+ * line of road squares links.
  */
-void far FUN_C56FA(void)
+void far Update_Road_Connections(void)
 {
-    int j;
-    int type;
+    int other_city;
+    int landmass;
     int plane;
-    int x;
+    int city_x;
+    int city_y;
+    int x;    /* of a map square, or relative to the city's */
     int y;
-    int dx;
-    int dy;
-    int stride;
-    int count;
+    int plane_size;    /* set, never used */
+    int num_others;
     int i;
-    int k;
-    int flag;
+    int square;
+    int road_nearby;
     int unused;
-    int list[100];
-    register int n;
+    int other_cities[100];    /* the later cities on the city's landmass */
+    register int city;
 
     Map_EMM_Data();
     unused = 0;
-    stride = 0x960;
-    for (n = 0; n < city_count; n++) {
+    plane_size = 60 * 40;
+    for (city = 0; city < city_count; city++) {
         for (i = 0; i < city_count / 8 + 1; i++) {
-            city_list[n].road_connections[i] = 0;
+            city_list[city].road_connections[i] = 0;
         }
     }
-    for (n = 0; n < city_count; n++) {
-        plane = city_list[n].plane;
-        x = city_list[n].x;
-        y = city_list[n].y;
-        type = square_landmass[plane][y][x];
-        flag = 0;
-        for (dy = -1; dy < 2; dy++) {
-            for (dx = -1; dx < 2; dx++) {
-                if (dx != 0 || dy != 0) {
-                    if (square_flags[plane][dy + y][dx + x] & 8) {
-                        flag = 1;
-                    }
+    for (city = 0; city < city_count; city++) {
+        plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        landmass = square_landmass[plane][city_y][city_x];
+        road_nearby = 0;
+        for (y = -1; y < 2; y++) {
+            for (x = -1; x < 2; x++) {
+                if ((x != 0 || y != 0) && (square_flags[plane][y + city_y][x + city_x] & 8)) {
+                    road_nearby = 1;
                 }
             }
         }
-        if (flag == 1) {
-            count = 0;
-            for (j = n + 1; j < city_count; j++) {
-                if (city_list[n].plane == city_list[j].plane) {
-                    if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
-                        list[count] = j;
-                        count++;
+        if (road_nearby != 1) {
+            continue;
+        }
+        num_others = 0;
+        for (other_city = city + 1; other_city < city_count; other_city++) {
+            if (city_list[city].plane == city_list[other_city].plane
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
+                                  [city_list[other_city].x] == landmass) {
+                other_cities[num_others] = other_city;
+                num_others++;
+            }
+        }
+        if (num_others <= 0) {
+            continue;
+        }
+        for (y = 0; y < 40; y++) {
+            for (x = 0; x < 60; x++) {
+                if (square_flags[plane][y][x] & 8) {    /* a road; another landmass's keeps its old cost */
+                    if (square_landmass[plane][y][x] == landmass) {
+                        path_map->move_cost[y][x] = 1;
                     }
+                } else {
+                    path_map->move_cost[y][x] = -1;
                 }
             }
-            if (count > 0) {
-                for (dy = 0; dy < 40; dy++) {
-                    for (dx = 0; dx < 60; dx++) {
-                        if (square_flags[plane][dy][dx] & 8) {
-                            if (square_landmass[plane][dy][dx] == type) {
-                                path_map->move_cost[dy][dx] = 1;
-                            }
-                        } else {
-                            path_map->move_cost[dy][dx] = -1;
-                        }
-                    }
-                }
-                Find_Cheapest_Paths(x, y, path_map);
-                for (i = 0; i < count; i++) {
-                    k = city_list[list[i]].x + city_list[list[i]].y * 60;
-                    if (path_map->prev_square[k] != k) {
-                        Far_Set_Bit(list[i], city_list[n].road_connections);
-                        Far_Set_Bit(n, city_list[list[i]].road_connections);
-                    }
-                }
+        }
+        Find_Cheapest_Paths(city_x, city_y, path_map);
+        for (i = 0; i < num_others; i++) {
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            if (path_map->prev_square[square] != square) {    /* a path reaches it */
+                Far_Set_Bit(other_cities[i], city_list[city].road_connections);
+                Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
             }
         }
     }
 }
 /*
- * Like FUN_C56FA, but only for the city_list records whose square_landmass type equals that of
- * square (x, y, plane).
+ * As Update_Road_Connections, but only for the cities on the landmass of square (x, y), where a road has just been
+ * built, and, as planes are not compared, on the other plane's landmass of the same number.
  */
-void far FUN_C5A51(int x, int y, int plane)
+void far Update_Landmass_Road_Connections(int x, int y, int plane)
 {
-    int j;
-    int type;
-    int uplane;
-    int ux;
-    int uy;
-    int dx;
-    int dy;
-    int stride;
-    int count;
+    int other_city;
+    int city_landmass;
+    int city_plane;
+    int city_x;
+    int city_y;
+    int col;    /* of a map square, or relative to the city's */
+    int row;
+    int plane_size;    /* set, never used */
+    int num_others;
     int i;
-    int k;
-    int flag;
-    int want;
-    int list[100];
-    register int n;
+    int square;
+    int road_nearby;
+    int landmass;
+    int other_cities[100];    /* the later cities on the landmass */
+    register int city;
 
     Map_EMM_Data();
-    stride = 0x960;
-    want = square_landmass[plane][y][x];
-    for (n = 0; n < city_count; n++) {
-        uplane = city_list[n].plane;
-        ux = city_list[n].x;
-        uy = city_list[n].y;
-        type = square_landmass[uplane][uy][ux];
-        if (type == want) {
+    plane_size = 60 * 40;
+    landmass = square_landmass[plane][y][x];
+    for (city = 0; city < city_count; city++) {
+        city_plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        city_landmass = square_landmass[city_plane][city_y][city_x];
+        if (city_landmass == landmass) {
             for (i = 0; i < 13; i++) {
-                city_list[n].road_connections[i] = 0;
+                city_list[city].road_connections[i] = 0;
             }
         }
     }
-    for (n = 0; n < city_count; n++) {
-        uplane = city_list[n].plane;
-        ux = city_list[n].x;
-        uy = city_list[n].y;
-        type = square_landmass[uplane][uy][ux];
-        if (type == want) {
-            flag = 0;
-            for (dy = -1; dy < 2; dy++) {
-                for (dx = -1; dx < 2; dx++) {
-                    if (dx != 0 || dy != 0) {
-                        if (square_flags[uplane][dy + uy][dx + ux] & 8) {
-                            flag = 1;
-                        }
-                    }
+    for (city = 0; city < city_count; city++) {
+        city_plane = city_list[city].plane;
+        city_x = city_list[city].x;
+        city_y = city_list[city].y;
+        city_landmass = square_landmass[city_plane][city_y][city_x];
+        if (city_landmass != landmass) {
+            continue;
+        }
+        road_nearby = 0;
+        for (row = -1; row < 2; row++) {
+            for (col = -1; col < 2; col++) {
+                if ((col != 0 || row != 0)
+                    && (square_flags[city_plane][row + city_y][col + city_x] & 8)) {
+                    road_nearby = 1;
                 }
             }
-            if (flag == 1) {
-                count = 0;
-                for (j = n + 1; j < city_count; j++) {
-                    if (city_list[n].plane == city_list[j].plane) {
-                        if (square_landmass[city_list[j].plane][city_list[j].y][city_list[j].x] == type) {
-                            list[count] = j;
-                            count++;
-                        }
+        }
+        if (road_nearby != 1) {
+            continue;
+        }
+        num_others = 0;
+        for (other_city = city + 1; other_city < city_count; other_city++) {
+            if (city_list[city].plane == city_list[other_city].plane
+                && square_landmass[city_list[other_city].plane][city_list[other_city].y]
+                                  [city_list[other_city].x] == city_landmass) {
+                other_cities[num_others] = other_city;
+                num_others++;
+            }
+        }
+        if (num_others <= 0) {
+            continue;
+        }
+        for (row = 0; row < 40; row++) {
+            for (col = 0; col < 60; col++) {
+                if (square_flags[city_plane][row][col] & 8) {    /* a road, as in Update_Road_Connections */
+                    if (square_landmass[city_plane][row][col] == city_landmass) {
+                        path_map->move_cost[row][col] = 1;
                     }
+                } else {
+                    path_map->move_cost[row][col] = -1;
                 }
-                if (count > 0) {
-                    for (dy = 0; dy < 40; dy++) {
-                        for (dx = 0; dx < 60; dx++) {
-                            if (square_flags[uplane][dy][dx] & 8) {
-                                if (square_landmass[uplane][dy][dx] == type) {
-                                    path_map->move_cost[dy][dx] = 1;
-                                }
-                            } else {
-                                path_map->move_cost[dy][dx] = -1;
-                            }
-                        }
-                    }
-                    Find_Cheapest_Paths(ux, uy, path_map);
-                    for (i = 0; i < count; i++) {
-                        k = city_list[list[i]].x + city_list[list[i]].y * 60;
-                        if (path_map->prev_square[k] != k) {
-                            Far_Set_Bit(list[i], city_list[n].road_connections);
-                            Far_Set_Bit(n, city_list[list[i]].road_connections);
-                        }
-                    }
-                }
+            }
+        }
+        Find_Cheapest_Paths(city_x, city_y, path_map);
+        for (i = 0; i < num_others; i++) {
+            square = city_list[other_cities[i]].x + city_list[other_cities[i]].y * 60;
+            if (path_map->prev_square[square] != square) {    /* a path reaches it */
+                Far_Set_Bit(other_cities[i], city_list[city].road_connections);
+                Far_Set_Bit(city, city_list[other_cities[i]].road_connections);
             }
         }
     }
 }
 /*
- * If squares (x1, y1) and (x2, y2) share a nonzero square_landmass type, marks that type's squares
- * in path_map, runs Find_Cheapest_Paths from (x1, y1), and writes the path it links back from (x2,
- * y2) to xs/ys; returns its length (0 if none).
+ * Finds the path along which a computer player's units build a road from one square to another of the
+ * same landmass, a square with a road costing half as much as one without. Puts the squares after
+ * the first in path_xs, path_ys and returns their number, 0 if there is no path.
  */
-int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, signed char *ys)
+int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,
+                  signed char *path_ys)
 {
-    int type;
+    int landmass;
     int x;
     int y;
-    int cur;
+    int square;
     register int i;
-    register int n;
+    register int path_length;
 
     Map_EMM_Data();
-    type = square_landmass[plane][y1][x1];
-    if (type == 0) {
+    landmass = square_landmass[plane][from_y][from_x];
+    if (landmass == 0) {
         return 0;
     }
-    if (square_landmass[plane][y2][x2] != type) {
+    if (square_landmass[plane][to_y][to_x] != landmass) {
         return 0;
     }
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
-            if (square_landmass[plane][y][x] == type) {
-                if (square_flags[plane][y][x] & 8) {
+            if (square_landmass[plane][y][x] == landmass) {
+                if (square_flags[plane][y][x] & 8) {    /* a road */
                     path_map->move_cost[y][x] = 1;
                 } else {
                     path_map->move_cost[y][x] = 2;
@@ -635,22 +637,23 @@ int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, si
             }
         }
     }
-    if (path_map->move_cost[y2][x2] == -1) {
+    if (path_map->move_cost[to_y][to_x] == -1) {
         return 0;
     }
-    Find_Cheapest_Paths(x1, y1, path_map);
-    n = 0;
-    cur = x2 + y2 * 60;
-    while (path_map->prev_square[cur] != cur) {
-        ((int far *)path_map[1].move_cost)[n] = cur;
-        cur = path_map->prev_square[cur];
-        n++;
+    Find_Cheapest_Paths(from_x, from_y, path_map);
+    /* The path is followed back from its end, its squares listed in the space after path_map. */
+    path_length = 0;
+    square = to_x + to_y * 60;
+    while (path_map->prev_square[square] != square) {
+        ((int far *)(path_map + 1))[path_length] = square;
+        square = path_map->prev_square[square];
+        path_length++;
     }
-    for (i = 0; i < n; i++) {
-        x = ((int far *)path_map[1].move_cost)[n - 1 - i] % 60;
-        y = ((int far *)path_map[1].move_cost)[n - 1 - i] / 60;
-        xs[i] = x;
-        ys[i] = y;
+    for (i = 0; i < path_length; i++) {
+        x = ((int far *)(path_map + 1))[path_length - 1 - i] % 60;
+        y = ((int far *)(path_map + 1))[path_length - 1 - i] / 60;
+        path_xs[i] = x;
+        path_ys[i] = y;
     }
-    return n;
+    return path_length;
 }

@@ -440,7 +440,7 @@ void far FUN_3E4F9(int a, int b)
     city_list[a].production_accumulated = 0;
     city_list[a].sold_building = 0;
     FUN_95BA0(a);
-    FUN_C56FA();
+    Update_Road_Connections();
     FUN_BFDD7();
     FUN_C2D99();
 }
@@ -485,7 +485,7 @@ void far FUN_3E6F2(int a, int b, int c, int *out)
 /*
  * Removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through
  * Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via
- * FUN_C2D99/FUN_C56FA.
+ * FUN_C2D99/Update_Road_Connections.
  */
 void far FUN_3E82A(int a)
 {
@@ -502,7 +502,7 @@ void far FUN_3E82A(int a)
             city_count--;
             done = 1;
             FUN_C2D99();
-            FUN_C56FA();
+            Update_Road_Connections();
         } else {
             i++;
         }

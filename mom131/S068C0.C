@@ -352,7 +352,7 @@ void far FUN_06EA7(void)
     num_cur_group_units = 0;
     FUN_45064();
     FUN_3A631();
-    FUN_C56FA();
+    Update_Road_Connections();
     Delete_Dead_Units();
     FUN_46509();
     for (i = 1; i < num_players; i++)

@@ -365,7 +365,7 @@ int far FUN_783B3(int unit)
     fA = unit_list[unit].dest_y;
     owner = unit_list[unit].owner;
     List_Owner_Units_At(x, y, plane, owner, &count, units);
-    result = FUN_C5E36(x, y, f9, fA, plane, path_x, path_y);
+    result = Find_Road_Building_Path(x, y, f9, fA, plane, path_x, path_y);
     total = 0;
     for (i = 0; i < count; i++) {
         if (unit_list[units[i]].order == 2) {
