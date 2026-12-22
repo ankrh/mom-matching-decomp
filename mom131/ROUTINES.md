@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1917 of 2221 routines are named, 2170 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1918 of 2221 routines are named, 2170 described.
 
 ## Files
 
@@ -95,7 +95,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S77930.C`](#s77930c): 13 routines, 8 named
 - [`S788C0.C`](#s788c0c): 1 routines, 1 named
 - [`S78920.C`](#s78920c): 3 routines, 2 named
-- [`S799B0.C`](#s799b0c): 14 routines, 10 named
+- [`S799B0.C`](#s799b0c): 14 routines, 11 named
 - [`S7B220.C`](#s7b220c): 24 routines, 24 named
 - [`S7B750.C`](#s7b750c): 13 routines, 13 named
 - [`S7C8F0.C`](#s7c8f0c): 2 routines, 1 named
@@ -6190,8 +6190,8 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7A8C7  
   Calls [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`Activate_Next_Battle_Unit`](#activate_next_battle_unit).
-- <a id="fun_7aaae"></a>**`FUN_7AAAE`**: Calls Clear_Controls, then passes Show_Alt_Warning the message "You are unable to throw spells at this time." for 2 or "You may only cast once per turn." for 1.  
-  `void far FUN_7AAAE(int which)`  
+- <a id="show_combat_cast_warning"></a>**`Show_Combat_Cast_Warning`**: Warns in combat that the player cannot cast a spell now: reason 1 when the wizard has already cast this turn, 2 when an attempt to cast found nothing that could be cast.  
+  `void far Show_Combat_Cast_Warning(int reason)`  
   WIZARDS.EXE 0x7AAAE  
   Calls [`Clear_Controls`](#clear_controls), [`Show_Alt_Warning`](#show_alt_warning).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee).
@@ -6210,10 +6210,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with FUN_7AAAE(2), then calls Draw_Combat_Background.  
+- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
   `void far FUN_7AFEE(int unit)`  
   WIZARDS.EXE 0x7AFEE  
-  Calls [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_7AAAE`](#fun_7aaae), [`FUN_831CB`](#fun_831cb), [`FUN_CF89D`](#fun_cf89d).  
+  Calls [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_831CB`](#fun_831cb), [`FUN_CF89D`](#fun_cf89d), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning).  
   Called by [`FUN_6B110`](#fun_6b110).
 
 ## S7B220.C
@@ -8954,7 +8954,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Show_Alt_Warning(char *msg)`  
   WIZARDS.EXE 0xCF622, MAGIC.EXE 0x40AB2, ITEMMAKE.EXE 0x965D; also in `M40790.C`  
   Calls [`Show_Warning_Box`](#show_warning_box).  
-  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_7AAAE`](#fun_7aaae), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_AE73A`](#fun_ae73a), [`FUN_B8101`](#fun_b8101).
+  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`FUN_418B0`](#fun_418b0), [`FUN_54860`](#fun_54860), [`FUN_58724`](#fun_58724), [`FUN_846C8`](#fun_846c8), [`FUN_85BF7`](#fun_85bf7), [`FUN_9AD04`](#fun_9ad04), [`FUN_AE73A`](#fun_ae73a), [`FUN_B8101`](#fun_b8101), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning).
 - <a id="show_warning"></a>**`Show_Warning`**: Shows the message in the plain warning box until a key or click.  
   `void far Show_Warning(char *msg)`  
   WIZARDS.EXE 0xCF636, MAGIC.EXE 0x40AC6, ITEMMAKE.EXE 0x9671; also in `M40790.C`  

@@ -402,7 +402,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         combat_y, combat_plane);
                     switch (sel) {
                     case 0:
-                        FUN_7AAAE(2);
+                        Show_Combat_Cast_Warning(2);
                         break;
                     case 1:
                         break;
@@ -412,7 +412,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         break;
                     }
                 } else {
-                    FUN_7AAAE(1);
+                    Show_Combat_Cast_Warning(1);
                 }
                 redraw = 1;
                 Set_Redraw_Routine(Draw_Combat_Screen, 1);

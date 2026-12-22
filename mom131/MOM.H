@@ -1673,7 +1673,7 @@ void far Find_Combat_Node_Aura(void);
 void far Draw_Unit_Figures_Picture(int);
 void far Activate_Next_Battle_Unit(int);
 int far Activate_Nearest_Battle_Unit(int);
-void far FUN_7AAAE(int);
+void far Show_Combat_Cast_Warning(int);
 void far FUN_7AAD8(int);
 void far Allocate_Combat_Tables_And_Icons(void);
 void far Allocate_Combat_Near_Buffers(void);

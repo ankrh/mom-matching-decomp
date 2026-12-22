@@ -1263,7 +1263,7 @@
   "Draw_Unit_Figures_Picture": {"WIZARDS.EXE": "0x7A50E"},
   "Activate_Next_Battle_Unit": {"WIZARDS.EXE": "0x7A80A"},
   "Activate_Nearest_Battle_Unit": {"WIZARDS.EXE": "0x7A8C7"},
-  "FUN_7AAAE": {"WIZARDS.EXE": "0x7AAAE"},
+  "Show_Combat_Cast_Warning": {"WIZARDS.EXE": "0x7AAAE"},
   "FUN_7AAD8": {"WIZARDS.EXE": "0x7AAD8"},
   "Allocate_Combat_Tables_And_Icons": {"WIZARDS.EXE": "0x7AB77"},
   "Allocate_Combat_Near_Buffers": {"WIZARDS.EXE": "0x7AF70"},

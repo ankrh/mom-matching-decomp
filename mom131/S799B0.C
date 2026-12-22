@@ -664,14 +664,12 @@ int far Activate_Nearest_Battle_Unit(int owner)
     return none_can_move;
 }
 
-/*
- * Calls Clear_Controls, then passes Show_Alt_Warning the message "You are unable to throw spells at this
- * time." for 2 or "You may only cast once per turn." for 1.
- */
-void far FUN_7AAAE(int which)
+/* Warns in combat that the player cannot cast a spell now: reason 1 when the wizard has already
+   cast this turn, 2 when an attempt to cast found nothing that could be cast. */
+void far Show_Combat_Cast_Warning(int reason)
 {
     Clear_Controls();
-    switch (which) {
+    switch (reason) {
     case 2:
         Show_Alt_Warning("You are unable to throw spells at this time.");
         break;
@@ -792,7 +790,7 @@ void far Allocate_Combat_Near_Buffers(void)
 /*
  * If wizard_can_cast is 1, asks with FUN_CF89D (naming the unit's unit_types entry) whether to run
  * FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
- * for the unit; reports a 0 result with FUN_7AAAE(2), then calls Draw_Combat_Background.
+ * for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.
  */
 void far FUN_7AFEE(int unit)
 {
@@ -826,7 +824,7 @@ void far FUN_7AFEE(int unit)
         result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
     }
     if (result == 0) {
-        FUN_7AAAE(2);
+        Show_Combat_Cast_Warning(2);
     }
     Draw_Combat_Background();
 }
