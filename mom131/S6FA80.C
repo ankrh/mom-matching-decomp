@@ -435,9 +435,9 @@ int far FUN_7090B(int x, int y, int plane)
                 break;
             }
             strcpy(surveyor_guard2_name, "");
-            if (FUN_103A4(1, &lair_sites[i].flags)) {
+            if (Far_Test_Bit(1, &lair_sites[i].flags)) {
                 strcpy(surveyor_guard1_text, unit_types[lair_sites[i].guard1_unit_type].name);
-                if (FUN_103A4(2, &lair_sites[i].flags) && (lair_sites[i].guard2_count & 0xF) > 0)
+                if (Far_Test_Bit(2, &lair_sites[i].flags) && (lair_sites[i].guard2_count & 0xF) > 0)
                     strcpy(surveyor_guard2_name, unit_types[lair_sites[i].guard2_unit_type].name);
             } else {
                 strcpy(surveyor_guard1_text, "Unexplored");
@@ -485,9 +485,9 @@ int far FUN_70B11(int x, int y, int plane)
                         lair_sites[j].x == x && lair_sites[j].y == y) {
                         found = 1;
                         strcpy(surveyor_guard2_name, "");
-                        if (FUN_103A4(1, &lair_sites[j].flags)) {
+                        if (Far_Test_Bit(1, &lair_sites[j].flags)) {
                             strcpy(surveyor_guard1_text, unit_types[lair_sites[j].guard1_unit_type].name);
-                            if (FUN_103A4(2, &lair_sites[j].flags) && (lair_sites[j].guard2_count & 0xF) > 0)
+                            if (Far_Test_Bit(2, &lair_sites[j].flags) && (lair_sites[j].guard2_count & 0xF) > 0)
                                 strcpy(surveyor_guard2_name, unit_types[lair_sites[j].guard2_unit_type].name);
                         } else {
                             strcpy(surveyor_guard1_text, "Unexplored");

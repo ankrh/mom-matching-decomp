@@ -271,7 +271,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
-                FUN_10336(&item_list[136 - player], &item_list[idx], 50);
+                Far_Copy(&item_list[136 - player], &item_list[idx], 50);
                 FUN_7DB64(idx);
             }
         }
@@ -285,7 +285,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost = item_list[idx].cost;
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
-                FUN_10336(&item_list[136 - player], &item_list[idx], 50);
+                Far_Copy(&item_list[136 - player], &item_list[idx], 50);
                 FUN_7DB64(idx);
             }
         }

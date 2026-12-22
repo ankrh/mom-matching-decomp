@@ -10,7 +10,7 @@ void far FUN_957C0(void)
 {
     int i;
     int flag;
-    FUN_0FF48(turn_random_seed);
+    Set_Random_Seed(turn_random_seed);
     FUN_181FC(1, &standard_mouse_regions[2]);
     FUN_BC4A0();
     FUN_BF643();
@@ -91,7 +91,7 @@ void far FUN_957C0(void)
     FUN_4AB94();
     FUN_BFB20();
     FUN_BC4A0();
-    turn_random_seed = FUN_0FF59();
+    turn_random_seed = Get_Random_Seed();
     FUN_181FC(1, &standard_mouse_regions[0]);
 }
 

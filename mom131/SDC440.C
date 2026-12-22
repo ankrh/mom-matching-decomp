@@ -63,9 +63,9 @@
    FUN_E0CC8: clears player p's flag bytes f_482[0], f_482[1], f_482[10], f_482[15], f_482[16] unless f_4C4/f_4C6
    allow them, then clears all of f_482 if f_25C is 0.
    FUN_E0F89: for kind 5 runs the target search (FUN_DFD6C .. FUN_E38DE) for unit type `type`; for
-   kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that FUN_103A4 accepts and whose flags
+   kind 6 takes the city_list record with the highest ai_city_enemy_value[i] that Far_Test_Bit accepts and whose flags
    for that type are clear, stores it in *out and returns 1 (0 if none); else calls FUN_E0C7A(type).
-   FUN_E12F1: returns 1 if FUN_103A4(p, &f_1A) accepts any of the first city_count city_list records, else 0.
+   FUN_E12F1: returns 1 if Far_Test_Bit(p, &f_1A) accepts any of the first city_count city_list records, else 0.
    FUN_E1330: for kind 0, maps 33 unit spell types to a 32-bit flag mask (one bit each, 0 for 0x5D
    and 0xAD) and option flags and returns FUN_E1708(p, mask, out, ...); type 0x33 returns 0; else
    calls FUN_E0C7A(type) and returns 0.
@@ -93,10 +93,10 @@
    the highest ai_city_own_value[i], else (if an owner-0 unit stands on wizard_fortresses[owner]'s terrain) unit_list at that
    last index (a quirk of the code), and returns 1; else 0.
    FUN_E3016: of the city_list records not owned by owner or 5, with ai_city_enemy_value[i] above the best so far and
-   FUN_103A4(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
+   Far_Test_Bit(owner, &f_1A) accepting, tries up to 25 random non-corner squares within 2 that pass
    FUN_EDD57 and fail FUN_EDAB1/EDAF6 (and, unless mode is 0x55, FUN_ED904/ED8B7/ECC94/EC85C); stores
    the last found square's x, y and the last record's plane in *out_x, *out_y, *out_plane, returns 1; else 0.
-   FUN_E3269: as FUN_E3016 with no mode, testing FUN_103A4 before ai_city_enemy_value[i] and always requiring the
+   FUN_E3269: as FUN_E3016 with no mode, testing Far_Test_Bit before ai_city_enemy_value[i] and always requiring the
    square to fail FUN_ED8B7/ED904/EC85C (not FUN_ECC94).
    FUN_E34A0: of the plane-0 ai_own_groups sites with f_03 bit 0x80 and no city_list record on their x, y, takes
    the one with the highest f_04 that FUN_ED6A5 (f_03 bit 1) returns 1 for, else FUN_EDDC7 returns 0
@@ -1996,7 +1996,7 @@ int far FUN_E0F89(int kind, int *out, int type, int p)
                 && ((mode == 0 && city_list[i].city_spells[0x4E - 0x43] == 0)
                     || (mode == 1 && city_list[i].city_spells[0x50 - 0x43] == 0))
                 && (type != 0xB7 || wizard_records[city_list[i].owner].spell_books[4] != 0)
-                && FUN_103A4(p, &city_list[i].known_to_wizards) != 0) {
+                && Far_Test_Bit(p, &city_list[i].known_to_wizards) != 0) {
             blocked = 0;
             switch (type) {
             case 0x1A: break;
@@ -2041,7 +2041,7 @@ int far FUN_E12F1(int p)
     int i;
 
     for (i = 0; i < city_count; i++)
-        if (FUN_103A4(p, &city_list[i].known_to_wizards) != 0)
+        if (Far_Test_Bit(p, &city_list[i].known_to_wizards) != 0)
             return 1;
     return 0;
 }
@@ -2690,7 +2690,7 @@ int far FUN_E3016(int owner, int *out_x, int *out_y, int *out_plane, int mode)
             continue;
         if (ai_city_enemy_value[i] <= max)
             continue;
-        if (FUN_103A4(owner, &city_list[i].known_to_wizards) == 0)
+        if (Far_Test_Bit(owner, &city_list[i].known_to_wizards) == 0)
             continue;
         plane = city_list[i].plane;
         for (tries = 0, done = 0; tries < 25 && done == 0; tries++) {
@@ -2750,7 +2750,7 @@ int far FUN_E3269(int owner, int *out_x, int *out_y, int *out_plane)
             continue;
         if (city_list[i].owner == 5)
             continue;
-        if (FUN_103A4(owner, &city_list[i].known_to_wizards) == 0)
+        if (Far_Test_Bit(owner, &city_list[i].known_to_wizards) == 0)
             continue;
         if (ai_city_enemy_value[i] <= max)
             continue;

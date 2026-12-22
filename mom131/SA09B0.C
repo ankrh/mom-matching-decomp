@@ -62,7 +62,7 @@ int far FUN_A0A45(int show_empty)
     for (i = 0; i < num_grown_cities; i++) {
         for (j = 0; j < num_city_deaths; j++) {
             if (grown_cities[i] == city_deaths[j]) {
-                FUN_1014C(j, (char *)city_deaths, 1, num_city_deaths);
+                Near_Delete_Record(j, (char *)city_deaths, 1, num_city_deaths);
                 num_city_deaths = num_city_deaths - 1;
                 j--;
             }

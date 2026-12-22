@@ -377,7 +377,7 @@ void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, in
     gold = lair_sites[idx].gold;
     mana = lair_sites[idx].mana;
     kind = lair_sites[idx].spell_or_special;
-    prisoner = FUN_103A4(0, &lair_sites[idx].flags);
+    prisoner = Far_Test_Bit(0, &lair_sites[idx].flags);
     n = lair_sites[idx].num_items;
     for (i = 0; i < n; i++)
         items[i] = FUN_8D987((&lair_sites[idx].item_value_1)[i], wizard_records[player].spell_books, 0);

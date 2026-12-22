@@ -1002,7 +1002,7 @@ void far FUN_M39336(void)
     for (i = 0; i < 6; i++)
         FUN_M396D7(i, 0, tower_sites[i].x, tower_sites[i].y, 3, 0, FUN_0FFA8(11) * 50 + 650);
     for (i = 6; i < 12; i++) {
-        FUN_10336(&lair_sites[i], &lair_sites[i - 6], 24);
+        Far_Copy(&lair_sites[i], &lair_sites[i - 6], 24);
         lair_sites[i].plane = 1;
     }
     for (i = 0; i < 30; i++) {

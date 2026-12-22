@@ -37,8 +37,8 @@
  * FUN_D1F53: places a picture centred above a point, kept inside the screen, and steps its
  *            picture_grow_step-of-steps growth from that point, scaling the picture to match.
  * FUN_D209B: restarts the FUN_D1F53 growth by setting its step counter picture_grow_step to 1.
- * FUN_D20A6: runs FUN_10336 on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
- * FUN_D20F0: the reverse of FUN_D20A6, running FUN_10336 from screen_space to the FUN_EBE80 segment.
+ * FUN_D20A6: runs Far_Copy on 64K between the segment FUN_EBE80 returns and screen_space, in two 0x8000-byte halves.
+ * FUN_D20F0: the reverse of FUN_D20A6, running Far_Copy from screen_space to the FUN_EBE80 segment.
  */
 #include "MOM.H"
 int zoom_hatch; /* nonzero: hatch the frame between zoom_start_left..zoom_start_bottom and each zoom step */
@@ -815,13 +815,13 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     }
     FUN_1E9D3();
     if (x1 > x2)
-        FUN_102E1(&x1, &x2);
+        Swap_Ints(&x1, &x2);
     if (y1 > y2)
-        FUN_102E1(&y1, &y2);
+        Swap_Ints(&y1, &y2);
     if (sx1 > sx2)
-        FUN_102E1(&sx1, &sx2);
+        Swap_Ints(&sx1, &sx2);
     if (sy1 > sy2)
-        FUN_102E1(&sy1, &sy2);
+        Swap_Ints(&sy1, &sy2);
     EMM_Map_Four_Pages(vga_file_handle, 0);
     screenSeg = emm_page_frame;
     FUN_07CC2(screen_space);
@@ -834,7 +834,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
     fullH = y2 - y1 + 1;
     FUN_1278A();
     FUN_11371(pic + 1, x1, y1, x2, y2);
-    FUN_10336((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
+    Far_Copy((void _seg *)screenSeg + (void near *)0, (void _seg *)pic + (void near *)0, size);
     FUN_127E3();
     FUN_1291A();
     FUN_071FA();
@@ -846,9 +846,9 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         cx2 = (x2 - sx2) * i / 5 + sx2;
         cy2 = (y2 - sy2) * i / 5 + sy2;
         if (cx1 > cx2)
-            FUN_102E1(&cx1, &cx2);
+            Swap_Ints(&cx1, &cx2);
         if (cy1 > cy2)
-            FUN_102E1(&cy1, &cy2);
+            Swap_Ints(&cy1, &cy2);
         w = cx2 - cx1 + 1;
         h = cy2 - cy1 + 1;
         pctX = w * 100 / fullW;
@@ -860,9 +860,9 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         cx2 = (ex2 - sx2) * i / 5 + sx2;
         cy2 = (ey2 - sy2) * i / 5 + sy2;
         if (cx1 > cx2)
-            FUN_102E1(&cx1, &cx2);
+            Swap_Ints(&cx1, &cx2);
         if (cy1 > cy2)
-            FUN_102E1(&cy1, &cy2);
+            Swap_Ints(&cy1, &cy2);
         w = cx2 - cx1 + 1;
         h = cy2 - cy1 + 1;
         if (i != 0 && zoom_hatch != 0)
@@ -871,7 +871,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
         FUN_152D2(cx1, cy1, pic);
         FUN_225C1();
         if (i != 4)
-            FUN_10336((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
+            Far_Copy((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
                       size);
         Wait_Ticks_After_Mark(1);
     }
@@ -900,14 +900,14 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
     register int s;
 
     FUN_1278A();
-    seed = FUN_0FF59();
-    FUN_0FF48(0x188EDL);
+    seed = Get_Random_Seed();
+    Set_Random_Seed(0x188EDL);
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 12; j++) {
             if (FUN_0FFA8(2) == 1) {
-                FUN_102E1(&c0b, &c0a);
-                FUN_102E1(&c1b, &c1a);
-                FUN_102E1(&c2b, &c2a);
+                Swap_Ints(&c0b, &c0a);
+                Swap_Ints(&c1b, &c1a);
+                Swap_Ints(&c2b, &c2a);
             }
             if (FUN_0FFA8(4) == 1)
                 colors[0][i][j] = c0b;
@@ -1006,7 +1006,7 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
             }
         }
     }
-    FUN_0FF48(seed);
+    Set_Random_Seed(seed);
 }
 
 void far FUN_D1F53(int x, int y, int pic, int steps, int *outX, int *outY)
@@ -1065,9 +1065,9 @@ void far FUN_D20A6(void)
     register int seg;
 
     seg = FUN_EBE80();
-    ((void (far *)(void far *, void far *, long))FUN_10336)(
+    ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)seg + (void near *)0, (void _seg *)screen_space + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))FUN_10336)(
+    ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)(seg + 0x800) + (void near *)0,
         (void _seg *)(screen_space + 0x800) + (void near *)0, 0x8000L);
 }
@@ -1077,9 +1077,9 @@ void far FUN_D20F0(void)
     register int seg;
 
     seg = FUN_EBE80();
-    ((void (far *)(void far *, void far *, long))FUN_10336)(
+    ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)screen_space + (void near *)0, (void _seg *)seg + (void near *)0, 0x8000L);
-    ((void (far *)(void far *, void far *, long))FUN_10336)(
+    ((void (far *)(void far *, void far *, long))Far_Copy)(
         (void _seg *)(screen_space + 0x800) + (void near *)0,
         (void _seg *)(seg + 0x800) + (void near *)0, 0x8000L);
 }

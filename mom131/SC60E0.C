@@ -76,7 +76,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     }
     if (extra < 3) extra = 0;
     if (extra > 0x22 && extra < 0x64) extra = 0;
-    seed = FUN_0FF59();
+    seed = Get_Random_Seed();
     FUN_07CC2(screen_space);
     city_view_buf = FUN_07E1C(screen_space, 0x4E2);
     city_view_areas = (struct City_View_Area far *)Segment_To_Far_Pointer(FUN_07E1C(screen_space, 0xB0));
@@ -84,7 +84,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
-    FUN_0FF48((long)wx * wy + 0x2895);
+    Set_Random_Seed((long)wx * wy + 0x2895);
     city_has_fortress = 0;
     city_has_summoning_circle = 0;
     for (i = 0; i < num_players; i++) {
@@ -106,7 +106,7 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     city_view_frame = (city_view_frame + 1) % 9;
     city_backdrop_frame = (city_backdrop_frame + 1) % 12;
     city_wall_spell_frame = (city_wall_spell_frame + 1) % 4;
-    FUN_0FF48(seed);
+    Set_Random_Seed(seed);
     VGA_Draw_Line(x, y, x + 0xCC, y, 0);
     VGA_Draw_Line(x, y + 0x5F, x + 0xCC, y + 0x5F, 0);
     VGA_Draw_Line(x, y, x, y + 0x5F, 0);
@@ -1320,14 +1320,14 @@ void far FUN_CA3D8(int player, int x, int y)
     int plane;
     long seed;
 
-    seed = FUN_0FF59();
+    seed = Get_Random_Seed();
     wx = city_list[player].x;
     wy = city_list[player].y;
     plane = city_list[player].plane;
-    FUN_0FF48((long)wx * wy + 0x2895);
+    Set_Random_Seed((long)wx * wy + 0x2895);
     FUN_CA4E5(player, x, y);
     city_view_frame = (city_view_frame + 1) % 10;
-    FUN_0FF48(seed);
+    Set_Random_Seed(seed);
     VGA_Draw_Line(x, y, x + 0x47, y, 0);
     VGA_Draw_Line(x, y + 0x41, x + 0x47, y + 0x41, 0);
     VGA_Draw_Line(x, y, x, y + 0x41, 0);

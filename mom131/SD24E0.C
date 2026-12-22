@@ -527,7 +527,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 FUN_13D2C(warped_node_picture, 0);
                 FUN_11317(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
                 if (terrain_frame >= 0) {
-                    warped_node_seed = FUN_0FF59();
+                    warped_node_seed = Get_Random_Seed();
                     for (k = 0; k < 20; k++) {
                         v = warped_node_offsets[k];
                         if (FUN_0FFA8(4) == 1)
@@ -541,10 +541,10 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                         warped_node_offsets[k] = v;
                     }
                 }
-                saved = FUN_0FF59();
-                FUN_0FF48(warped_node_seed);
+                saved = Get_Random_Seed();
+                Set_Random_Seed(warped_node_seed);
                 FUN_17775(warped_node_buf, 0x32);
-                FUN_0FF48(saved);
+                Set_Random_Seed(saved);
                 FUN_1354E(warped_node_offsets, warped_node_buf);
                 FUN_133FD(warped_node_offsets, warped_node_buf);
                 FUN_155A0(0, 0, warped_node_buf, scratch_picture);

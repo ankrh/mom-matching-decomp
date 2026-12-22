@@ -212,7 +212,7 @@ void far FUN_8EAB9(int n, struct Battle_Unit far *p)
     int value;
     int i;
 
-    FUN_10336(p, &unit_types[unit_list[n].unit_type].melee, 0x24);
+    Far_Copy(p, &unit_types[unit_list[n].unit_type].melee, 0x24);
     p->combat_spells = 0;
     p->melee_to_hit = 0;
     p->ranged_to_hit = 0;

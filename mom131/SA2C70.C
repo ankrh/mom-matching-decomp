@@ -396,7 +396,7 @@ void far FUN_A3B11(int p1, int p2)
             while (n > 0 && quota[level][i] > 0) {
                 pick = FUN_0FFA8(n) - 1;
                 wizard_records[p1].spell_status[p2][list[pick]] = 1;
-                FUN_1014C(pick, (char *)list, 2, n);
+                Near_Delete_Record(pick, (char *)list, 2, n);
                 n--;
                 quota[level][i]--;
             }

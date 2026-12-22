@@ -129,16 +129,16 @@ void far FUN_6CB64(int unit)
     switch (kind) {
     case 0:
     case 1:
-        FUN_10336(combat_move_costs, combat_map->walking_costs, 0x1CE);
+        Far_Copy(combat_move_costs, combat_map->walking_costs, 0x1CE);
         break;
     case 2:
-        FUN_10336(combat_move_costs, combat_map->flying_costs, 0x1CE);
+        Far_Copy(combat_move_costs, combat_map->flying_costs, 0x1CE);
         break;
     case 3:
-        FUN_10336(combat_move_costs, combat_map->f_AD4, 0x1CE);
+        Far_Copy(combat_move_costs, combat_map->f_AD4, 0x1CE);
         break;
     case 4:
-        FUN_10336(combat_move_costs, combat_map->sailing_costs, 0x1CE);
+        Far_Copy(combat_move_costs, combat_map->sailing_costs, 0x1CE);
         break;
     case 5:
         for (i = 0; i < 22; i++) {
@@ -150,7 +150,7 @@ void far FUN_6CB64(int unit)
         break;
     case 6:
     case 7:
-        FUN_10336(combat_move_costs, combat_map->flying_costs, 0x1CE);
+        Far_Copy(combat_move_costs, combat_map->flying_costs, 0x1CE);
         break;
     }
 }

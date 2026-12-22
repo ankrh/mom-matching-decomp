@@ -1,5 +1,5 @@
 /*
- * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via FUN_101C2), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
+ * FUN_46070 removes every unit_list record whose f_03 is outside 0..5 (via Far_Delete_Record), decrementing unit_count and each wizard_records[p].f_76[j].f_00 index above the removed one (except -1).
  * FUN_4614F returns the highest f_16 among matching unit_list records, with a minimum of 1.
  * FUN_46204 does nothing.
  * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
@@ -19,7 +19,7 @@ void far FUN_46070(void)
     while (i < unit_count) {
         type = unit_list[i].unit_type;
         if (unit_list[i].owner < 0 || unit_list[i].owner > 5) {
-            FUN_101C2(i, unit_list, 0x20, unit_count);
+            Far_Delete_Record(i, unit_list, 0x20, unit_count);
             for (p = 0; p < num_players; p++) {
                 for (j = 0; j < 6; j++) {
                     if (wizard_records[p].heroes[j].unit_idx != -1 && wizard_records[p].heroes[j].unit_idx > i)

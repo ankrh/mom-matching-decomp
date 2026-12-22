@@ -823,7 +823,7 @@ void far FUN_87823(int side)
             if (cnt1 < 4) {
                 list1[cnt1] = list2[best_idx];
                 cnt1++;
-                FUN_1014C(best_idx, list2, 2, cnt2);
+                Near_Delete_Record(best_idx, list2, 2, cnt2);
                 cnt2--;
             }
         }

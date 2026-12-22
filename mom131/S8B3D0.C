@@ -344,7 +344,7 @@ char *far FUN_8BD00(int n)
     }
     if (found == 1 && strlen(text) > 0x1A) {
         for (i = 0; i < 3; i++) {
-            FUN_1014C(0, (int *)text, 1, 0x1E);
+            Near_Delete_Record(0, (int *)text, 1, 0x1E);
         }
     }
     return text;
@@ -474,7 +474,7 @@ int far FUN_8C445(int player, int full)
                           { 0x6B, 9 }, { 0x48, 0x23 }, { 0x3E, 0xA }, { 0x2F, 8 }, { 0x37, 7 } };
     register int k;
 
-    FUN_10272(&item_list[0x89], 0x32);
+    Far_Clear(&item_list[0x89], 0x32);
     if (full != 0) {
         limit = 10000;
     } else {
@@ -525,7 +525,7 @@ again:
                             if (chosen_item_powers[k] == listed_item_powers[j]) {
                                 item_list[0x89].powers = item_list[0x89].powers
                                     ^ *(long *)(itempow_records + listed_item_powers[j] * 0x1E + 0x1A);
-                                FUN_1014C(k, chosen_item_powers, 2, 4);
+                                Near_Delete_Record(k, chosen_item_powers, 2, 4);
                                 chosen_item_powers[3] = -2;
                             }
                         }
@@ -537,7 +537,7 @@ again:
                 if (chosen_item_powers[k] == listed_item_powers[i]) {
                     item_list[0x89].powers = item_list[0x89].powers
                         ^ *(long *)(itempow_records + listed_item_powers[i] * 0x1E + 0x1A);
-                    FUN_1014C(k, chosen_item_powers, 2, 4);
+                    Near_Delete_Record(k, chosen_item_powers, 2, 4);
                     chosen_item_powers[3] = -2;
                     num_chosen_item_powers--;
                     listed_power_chosen[i] = 1 - listed_power_chosen[i];
@@ -604,7 +604,7 @@ again:
                         }
                         item_list[0x89].powers = item_list[0x89].powers
                             ^ *(long *)(itempow_records + chosen_item_powers[k] * 0x1E + 0x1A);
-                        FUN_1014C(k, chosen_item_powers, 2, 4);
+                        Near_Delete_Record(k, chosen_item_powers, 2, 4);
                         k--;
                         chosen_item_powers[3] = -2;
                         num_chosen_item_powers--;
@@ -666,7 +666,7 @@ void far FUN_8CB9C(register int n)
 
     f2B = item_list[n].spell;
     f2C = item_list[n].charges;
-    FUN_10272(&item_list[n], 0x32);
+    Far_Clear(&item_list[n], 0x32);
     /* called with the record first; MOM.H's prototype, which FUN_8BD00 uses, takes it last */
     ((void (far *)(struct Item_Record far *, char *, int))Far_String_Copy)(&item_list[n], message_buffer, 0);
     item_list[n].spell = f2B;
@@ -963,7 +963,7 @@ int far FUN_8D69B(int n)
         premade_items_used[n] = 1;
         FUN_08C3F("Itemdata", 0, (char *)&record, n, 1, 0x38);
         record.movement *= 2;
-        FUN_10336(&item_list[0x88], (void far *)&record, 0x32);
+        Far_Copy(&item_list[0x88], (void far *)&record, 0x32);
     }
     result = FUN_8D70B(0x88);
     return result;
@@ -976,7 +976,7 @@ int far FUN_8D70B(int n)
     result = -1;
     for (i = 0; i < 0x84; i++) {
         if (item_list[i].cost <= 0) {
-            FUN_10336(&item_list[i], &item_list[n], 0x32);
+            Far_Copy(&item_list[i], &item_list[n], 0x32);
             result = i;
             break;
         }

@@ -1919,7 +1919,7 @@ void far FUN_1CC21(int n, char *text)
 
     Mark_Time();
     FUN_1278A();
-    FUN_100A4(cur, control_table[n].f_22, FUN_0EF1D());
+    Near_Copy(cur, control_table[n].f_22, FUN_0EF1D());
     strcpy(buf, text);
     FUN_2252B();
     w = control_table[n].x2 - control_table[n].x1;
@@ -2531,7 +2531,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     r = 0;
     j = 0;
     while (done == 0) {
-        FUN_100A4(buf, p, 2);
+        Near_Copy(buf, p, 2);
         if (buf[0] != 0) {
             if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
                 r = i;
@@ -2788,7 +2788,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     yy = y;
     r = -1;
     while (done == 0) {
-        FUN_100A4(buf, p, 2);
+        Near_Copy(buf, p, 2);
         if (buf[0] != 0) {
             if (cnt == 0 && (flags[i] != 0 || flags == 0)) {
                 r = i;

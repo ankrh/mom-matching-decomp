@@ -940,7 +940,7 @@ void far FUN_BE765(int player, int spell, int flag)
         found = 1;
         for (i = 0; i < 8; i++) {
             if (wizard_records[player].research_spells[i] == wizard_records[player].researching_spell) {
-                FUN_1014C(i, wizard_records[player].research_spells, 2, 8);
+                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
             }
         }
@@ -954,7 +954,7 @@ void far FUN_BE765(int player, int spell, int flag)
     } else {
         for (i = 0; i < 8; i++) {
             if (wizard_records[player].research_spells[i] == spell) {
-                FUN_1014C(i, wizard_records[player].research_spells, 2, 8);
+                Near_Delete_Record(i, wizard_records[player].research_spells, 2, 8);
                 wizard_records[player].research_spells[7] = 0;
                 FUN_A2C70(player);
             }

@@ -5,7 +5,7 @@
    FUN_BFDD7: for each city_list record (of city_count) with f_12 zero, calls FUN_BFDD2 on every tile within 2 of (f_0F, f_10) on plane f_11, x wrapping at 60, y kept in 0..39.
    FUN_BFEC5: returns field f_18 of city_list record i.
    FUN_BFEDE: sums FUN_EC8B1 over the FUN_C008C tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
-   FUN_BFF9C: over the FUN_C008C tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that FUN_103A4 finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
+   FUN_BFF9C: over the FUN_C008C tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that Far_Test_Bit finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
    FUN_C008C: stores in xs/ys the tiles of plane p within 2 of (x, y), corners cut, x wrapping at 60, y kept in 0..39, whose square_flags bit 0x20 is clear, and returns their count.
    FUN_C0162: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
    FUN_C030B: takes FUN_BFEDE(i) for city_list record i, halves it if byte 0x4A is positive, adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
@@ -26,9 +26,9 @@
    FUN_C2229: sums k+1 over the entries k (0..39) of the six rows of wizard_records record player's f_264 that are 2, and returns an eighth of it.
    FUN_C2273: sums f_14 over the city_list records (of city_count) whose f_12 is the player, and returns a tenth of it.
    FUN_C22BC: for city_list record i takes f_14 times (tax_rate_unrest[owner's wizard_records f_58] + 10 * racial_unrest[owner's wizard_records f_15][f_0E], +25 if byte 0x4A is set) percent, subtracts a sum (bytes 0x35..0x38 that are 0 or 1, times 3/2 if the owner's f_69 or f_6A is set, unless byte 0x46 is set without the owner's f_5A[4]; +2/+1 for bytes 0x31/0x29 equal to 1; -1 or -2 if another player has f_482[12] or f_482[14]; -1/-2/-1 for bytes 0x45/0x48/0x47, +1 for the owner's f_482[18], +2 for byte 0x54; plus half the owner's unit_list units on the city's tile with f_05 under 0x9A if the sum is below it), floors it at 0 (0 if byte 0x53 is set), caps it at f_14, cuts f_15 to f_14 minus it (floored at 0), and returns it.
-   FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and FUN_103A4 finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which FUN_ED6A5 is nonzero.
-   FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if FUN_103A4 finds it already set in city_area_squares, then sets it in city_area_squares.
-   FUN_C2F24: returns 1 if FUN_103A4 finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
+   FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to FUN_ECABC(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, FUN_ED18D and FUN_ED1CC (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which FUN_ED6A5 is nonzero.
+   FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
+   FUN_C2F24: returns 1 if Far_Test_Bit finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
    FUN_C2F67: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
    FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
    FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - FUN_C22BC(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the FUN_C008C tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + FUN_ECABC percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
@@ -143,7 +143,7 @@ int far FUN_BFF9C(int i)
     for (k = 0; k < n; k++) {
         if (square_terrain_specials[p][ys[k]][xs[k]] & 0x40) {
             t = ys[k] * 60 + xs[k];
-            if (FUN_103A4(t, shared_city_area_squares + p * 2400)) {
+            if (Far_Test_Bit(t, shared_city_area_squares + p * 2400)) {
                 count++;
             } else {
                 count += 2;
@@ -1221,7 +1221,7 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
                 }
                 if (square_explored[p][ty][wx] != 0) {
                     t = ty * 60 + wx;
-                    if (found == 0 && FUN_103A4(t, city_area_squares + p * 2400)) {
+                    if (found == 0 && Far_Test_Bit(t, city_area_squares + p * 2400)) {
                         v = FUN_EC8B1(wx, ty, p);
                         if (square_terrain_specials[p][ty][wx] & 0x40) {
                             v += 2;
@@ -1365,7 +1365,7 @@ void far FUN_C2D99(void)
                 if ((dy != -2 || (dx != -2 && dx != 2))
                     && (dy != 2 || (dx != -2 && dx != 2))) {
                     t = ty * 60 + tx;
-                    if (FUN_103A4(t, city_area_squares + cp * 2400)) {
+                    if (Far_Test_Bit(t, city_area_squares + cp * 2400)) {
                         FUN_103D1(t, shared_city_area_squares + cp * 2400);
                     }
                     FUN_103D1(t, city_area_squares + cp * 2400);
@@ -1379,7 +1379,7 @@ int far FUN_C2F24(int x, int y, int p)
     int t;
 
     t = y * 60 + x;
-    if (FUN_103A4(t, shared_city_area_squares + p * 2400)) {
+    if (Far_Test_Bit(t, shared_city_area_squares + p * 2400)) {
         return 1;
     }
     return 0;

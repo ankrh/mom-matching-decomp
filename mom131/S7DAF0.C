@@ -2,8 +2,8 @@
  * FUN_7DAF0: displays a message and processes a list for player zero, or delegates for another player.
  * FUN_7DB64: clears item_list[p1].f_22.
  * FUN_7DB7D: for player 5 clears the listed entries; otherwise pools them with every f_10 slot of wizard_records[p1].f_76, sorts the f_76 types by unit_list f_05 (descending), reassigns via FUN_7DDD5 and FUN_7E443, then credits half of each leftover's f_22 via FUN_404EC and clears it.
- * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the item_list entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
- * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the item_list entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via FUN_1014C), updating *pcount.
+ * FUN_7DDD5: for each of wizard_records[p1].f_76[p2]'s three slots, picks by its f_16[k] kind the item_list entry in list with the highest f_22 among the allowed f_21 kinds, stores it in f_10[k] and removes it from list (via Near_Delete_Record), updating *pcount.
+ * FUN_7E443: for each of wizard_records[p1].f_76[p2]'s three slots still empty (f_10[k] < 0), picks by its f_16[k] kind (1-6) the item_list entry in list with the highest f_22 among that kind's allowed f_21 values, stores it in f_10[k] and removes it from list (via Near_Delete_Record), updating *pcount.
  */
 #include "MOM.H"
 char message_buffer[154];
@@ -69,7 +69,7 @@ void far FUN_7DB7D(int p1, int p2, int *p3)
         for (k = 1; k < n; k++)
             for (i = 0; i < n - k; i++)
                 if (unit_list[types[i]].unit_type < unit_list[types[i + 1]].unit_type)
-                    FUN_102E1(&types[i], &types[i + 1]);
+                    Swap_Ints(&types[i], &types[i + 1]);
     }
     for (i = 0; i < n; i++)
         FUN_7DDD5(p1, unit_list[types[i]].hero_idx, list, &count);
@@ -197,7 +197,7 @@ void far FUN_7DDD5(int p1, int p2, int *list, int *pcount)
         }
         if (bestIdx > -1) {
             wizard_records[p1].heroes[p2].items[k] = list[bestIdx];
-            FUN_1014C(bestIdx, (char *)list, 2, count);
+            Near_Delete_Record(bestIdx, (char *)list, 2, count);
             count--;
         }
     }
@@ -305,7 +305,7 @@ void far FUN_7E443(int p1, int p2, int *list, int *pcount)
             }
             if (best > -1) {
                 wizard_records[p1].heroes[p2].items[k] = list[best];
-                FUN_1014C(best, (char *)list, 2, count);
+                Near_Delete_Record(best, (char *)list, 2, count);
                 count--;
             }
         }

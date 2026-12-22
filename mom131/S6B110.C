@@ -349,7 +349,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             savedL = unit_list[battle_units[unit].unit_idx].enchantments;
                             unit_list[battle_units[unit].unit_idx].enchantments =
                                 battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-                            FUN_10336(battle_unit, &battle_units[unit], 0x6E);
+                            Far_Copy(battle_unit, &battle_units[unit], 0x6E);
                             FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                             battle_units[unit].moves = saved;
                             unit_list[battle_units[unit].unit_idx].enchantments = savedL;
@@ -375,7 +375,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         savedL = unit_list[battle_units[unit].unit_idx].enchantments;
                         unit_list[battle_units[unit].unit_idx].enchantments =
                             battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-                        FUN_10336(battle_unit, &battle_units[unit], 0x6E);
+                        Far_Copy(battle_unit, &battle_units[unit], 0x6E);
                         FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
                         battle_units[unit].moves = saved;
                         unit_list[battle_units[unit].unit_idx].enchantments = savedL;
@@ -473,7 +473,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 savedL = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments =
                     battle_units[active_battle_unit].combat_enchantments | unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
-                FUN_10336(battle_unit, &battle_units[active_battle_unit], 0x6E);
+                Far_Copy(battle_unit, &battle_units[active_battle_unit], 0x6E);
                 FUN_52040(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[active_battle_unit].unit_idx);
                 battle_units[active_battle_unit].moves = saved;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;

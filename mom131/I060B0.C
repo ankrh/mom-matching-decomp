@@ -401,7 +401,7 @@ void far FUN_I0676A(void)
     itoa(cur_item + 1, num, 10);
     strcat(text, num);
     FUN_0CA11(85, 23, text);
-    FUN_10336(shown_item_name, &item_data[cur_item], 50);
+    Far_Copy(shown_item_name, &item_data[cur_item], 50);
     FUN_I08EAD(item_picture_buf);
     FUN_152D2(6, 5, item_picture_buf);
     Step_Item_Glow();
@@ -468,7 +468,7 @@ char *far FUN_I06E5D(int type)
         } else strcat(result, names[item_power_records[value].group]);
     }
     if (found == 1 && strlen(result) > 26)
-        for (i = 0; i < 3; i++) FUN_1014C(0, result, 1, 30);
+        for (i = 0; i < 3; i++) Near_Delete_Record(0, result, 1, 30);
     return result;
 }
 
@@ -607,7 +607,7 @@ int far FUN_I0765C(void)
                                 for (j = 0; j < 4; j++) {
                                     if (chosen_powers[j] == listed_powers[value]) {
                                         item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[value]].power_bit;
-                                        FUN_1014C(j, (char *)chosen_powers, 2, 4);
+                                        Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                                         chosen_powers[3] = -2;
                                     }
                                 }
@@ -619,7 +619,7 @@ int far FUN_I0765C(void)
                 for (j = 0; j < 4; j++) {
                     if (chosen_powers[j] == listed_powers[i + offset]) {
                         item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[listed_powers[i + offset]].power_bit;
-                        FUN_1014C(j, (char *)chosen_powers, 2, 4);
+                        Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                         chosen_powers[3] = -2;
                         num_chosen_powers--;
                         value = 1 - listed_power_selected[i + offset];
@@ -679,7 +679,7 @@ int far FUN_I0765C(void)
                     if (chosen_powers[j] < 100) {
                         if (chosen_powers[j] > -1) {
                             item_data[cur_item].powers = item_data[cur_item].powers & ~item_power_records[chosen_powers[j]].power_bit;
-                            FUN_1014C(j, (char *)chosen_powers, 2, 4);
+                            Near_Delete_Record(j, (char *)chosen_powers, 2, 4);
                             j--;
                             chosen_powers[3] = -2;
                             num_chosen_powers--;
@@ -727,7 +727,7 @@ void far FUN_I07E0F(void)
     register int i;
     saved = item_data[cur_item].spell;
     charges = item_data[cur_item].charges;
-    FUN_10272(&item_data[cur_item], 0x38);
+    Far_Clear(&item_data[cur_item], 0x38);
     item_data[cur_item].spell = saved;
     item_data[cur_item].charges = charges;
     Far_String_Copy(&item_data[cur_item], item_name, 0);
@@ -957,7 +957,7 @@ void far FUN_I08BCC(int n)
     register int i = n;
     itemmake_premade_items_used[i] = 1;
     FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
-    FUN_10336(&item_data[0x84], record, 0x38);
+    Far_Copy(&item_data[0x84], record, 0x38);
     FUN_I08C29(0x84);
     return;
 }
@@ -967,7 +967,7 @@ int far FUN_I08C29(int n)
     int i, result = -1;
     for (i = 0; i < 0x85; i++) {
         if (item_data[i].cost <= 0) {
-            FUN_10336(&item_data[i], &item_data[n], 0x38);
+            Far_Copy(&item_data[i], &item_data[n], 0x38);
             result = i;
             break;
         }

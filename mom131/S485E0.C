@@ -65,7 +65,7 @@ void far FUN_486FD(void)
             if (unit_types[unit_list[unit1].unit_type].transport_capacity > 0) score1 = 50;
             if (unit_types[unit_list[unit2].unit_type].transport_capacity > 0) score2 = 50;
             if (score1 < score2)
-                FUN_10303((char *)&cur_group_units[i], (char *)&cur_group_units[i + 1], 4);
+                Near_Swap((char *)&cur_group_units[i], (char *)&cur_group_units[i + 1], 4);
         }
     }
     cur_unit = cur_group_units[0].unit;

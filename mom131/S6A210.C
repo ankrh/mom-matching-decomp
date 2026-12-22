@@ -13,7 +13,7 @@
 #include "MOM.H"
 void far FUN_6A210(int type, struct Battle_Unit far *p)
 {
-    FUN_10336(p, &unit_types[type].melee, 0x24);
+    Far_Copy(p, &unit_types[type].melee, 0x24);
     p->front_figure_damage = 0;
     p->weapon_quality = 0;
     p->melee_bonus = 0;

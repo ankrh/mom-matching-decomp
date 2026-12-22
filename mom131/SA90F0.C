@@ -117,7 +117,7 @@ void far FUN_A90F0(int c, int d)
             chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
             chance = 250L * d / chance;
             if (FUN_0FFA8(250) <= chance) {
-                FUN_101C2(i, vortexes, 12, num_vortexes);
+                Far_Delete_Record(i, vortexes, 12, num_vortexes);
                 i--;
                 num_vortexes--;
             }
@@ -234,7 +234,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
         chance = FUN_B207C(spell_data[105].cost, vortexes[i].owner, spell_data[105].realm) + d;
         chance = 250L * d / chance;
         if (FUN_0FFA8(250) <= chance) {
-            FUN_101C2(i, vortexes, 12, num_vortexes);
+            Far_Delete_Record(i, vortexes, 12, num_vortexes);
             i--;
             num_vortexes--;
         }

@@ -334,7 +334,7 @@ void far FUN_4B622(void)
         FUN_0C6BD(1, colors);
         FUN_0C54E(1, 0xF, 0, 0);
         Far_String_Copy(text_buf, 0, &city_list[city]);
-        FUN_10038(text_buf);
+        String_To_Upper(text_buf);
         FUN_0CC63(0x63, 0x9E, text_buf);
         FUN_3FC9A(city, city_spell_list, city_spell_owners, &num_city_spells);
         n = num_city_spells;

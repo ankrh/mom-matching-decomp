@@ -436,7 +436,7 @@ void far FUN_58724(int slot, int idx)
             }
         } else if (flag == 1) {
             FUN_181FC(1, &standard_mouse_regions[1]);
-            FUN_102E1(p + idx, &held_item);
+            Swap_Ints(p + idx, &held_item);
             held_item_source = slot;
         }
     }

@@ -46,7 +46,7 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
         FUN_23FD3(p4, p2, p5, p6, p7, p8, p9, p10, p11);
         FUN_1FB6F(p1);
     }
-    FUN_0FF7D();
+    Seed_Random_From_Timer();
     FUN_1278A();
 }
 
@@ -63,7 +63,7 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
         ((int (far *)(int, int))FUN_23FD3)(p2, p3);
         FUN_1FB6F(p1);
     }
-    FUN_0FF7D();
+    Seed_Random_From_Timer();
 }
 
 void far FUN_0B188(char *name)

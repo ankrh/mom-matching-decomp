@@ -6,7 +6,7 @@
  * FUN_3E165: resets city_list[city_count] to defaults and increments city_count, returning 1; returns 0 if city_count is already 99.
  * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when FUN_3EA6C(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls FUN_3EC9C(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
- * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through FUN_101C2 and FUN_98EAF, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
+ * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and FUN_98EAF, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
  * FUN_3EA00: clears mark b of city_list[a] (its f_43[b]).
  * FUN_3EA2F: returns the index i (1..0x23) of the b-th (from 0) positive f_1F[i] of city_list[a], or 0 if there is none.
@@ -24,7 +24,7 @@
  * FUN_3F5E1: draws the same five icon rows of city_list[a] as FUN_3F079 from (x, y) via FUN_3FA07, without storing their areas.
  * FUN_3FA07: draws b / 10 icons c1 (spacing 14 shrunk to fit a / 10 in 0x4F) then b % 10 icons c2 (spacing 8 shrunk to fit the rest in 0x7D) via FUN_13913 from x = *pos at row y, advancing *pos past them.
  * FUN_3FB79: draws FUN_C1257(a) / 10 (1..) icons from (0x106, 0x97) in rows of 10 spaced 5 (20 spaced 2 past 50), production_filled_picture for the first int-at-0x5E / 10 of city_list[a] and production_empty_picture after, the next one half-filled with production_filled_picture per its remainder via Set_Window/FUN_13A01.
- * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of city_list[a] is positive, val being that byte - 1 (10 where stricmp(city_spell_names[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with FUN_102E1.
+ * FUN_3FC9A: lists into idx/val the indices i < 26 whose byte at 0x43 + i of city_list[a] is positive, val being that byte - 1 (10 where stricmp(city_spell_names[i], ds:0x2CF8) is 0), sets *count to their number and sorts both by val, highest first, swapping with Swap_Ints.
  * FUN_3FDA8: calls FUN_3FC9A(cur_city, city_spell_list, city_spell_owners, &num_city_spells), clears first_shown_city_spell and sets city_spells_scroll to whether num_city_spells exceeds 6.
  * FUN_3FDDD: draws num_shown_city_spells names city_spell_names[city_spell_list[first_shown_city_spell + i]] in a column 7 apart from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owner city_spell_owners[first_shown_city_spell + i] (all 1 for owner 10), setting wizard_records[5].f_16 to 5 when an owner is 5.
  * FUN_3FEF6: sets up the list's click areas at (a, b): scroll-up/down areas city_spells_up_control/city_spells_down_control (FUN_1DB79 with city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting first_shown_city_spell when empty) and stores one FUN_1DCC9 row area per name in city_spell_controls[i].
@@ -85,7 +85,7 @@ void far FUN_3D460(void)
     i = 0;
     while (i < num_city_view_units) {
         if (FUN_51E69(((int *)city_view_units)[i]) == 1) {
-            FUN_1014C(i, (int *)city_view_units, 2, num_city_view_units);
+            Near_Delete_Record(i, (int *)city_view_units, 2, num_city_view_units);
             num_city_view_units--;
         } else {
             i++;
@@ -492,7 +492,7 @@ void far FUN_3E82A(int a)
     FUN_C2F67(city_list[a].x, city_list[a].y, city_list[a].plane);
     while (i < city_count && done == 0) {
         if (i == a) {
-            FUN_101C2(i, city_list, 0x72, city_count);
+            Far_Delete_Record(i, city_list, 0x72, city_count);
             FUN_98EAF(a);
             city_count--;
             done = 1;
@@ -1035,8 +1035,8 @@ void far FUN_3FC9A(int a, int *idx, int *val, int *count)
     for (k = 0; k < n; k++) {
         for (i = 0; n - 1 > i; i++) {
             if (val[i] < val[i + 1]) {
-                FUN_102E1(&val[i], &val[i + 1]);
-                FUN_102E1(&idx[i], &idx[i + 1]);
+                Swap_Ints(&val[i], &val[i + 1]);
+                Swap_Ints(&idx[i], &idx[i + 1]);
             }
         }
     }

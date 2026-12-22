@@ -215,7 +215,7 @@ void far FUN_38388(int p1)
     if (bad == 0)
         DOS_Read_File(player_heroes, 16, 35, handle);
     else
-        FUN_10272(player_heroes, 0x221);
+        Far_Clear(player_heroes, 0x221);
     DOS_Close_File(handle);
 }
 

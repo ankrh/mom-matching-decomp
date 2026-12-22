@@ -23,7 +23,7 @@
  * FUN_E956F: for each ai_group_units unit whose type has unit_types f_1E & 0x400, finds the nearest (by FUN_10A48) of the first 30 magic_nodes sites on its plane not owned by player a, on a ai_square_threats 0x8000 tile, whose square_landmass region has a's ai_landmass_plans status 1 or 5+ or where a unit_list unit of a stands; at distance 0 calls FUN_EA38C, else sends the unit there by FUN_EA19B.
  * FUN_E9831: returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by FUN_EA259 if its tile fails FUN_5BEBE and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when FUN_EA419 finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to FUN_EA600's target, else to the best-scoring free tile (FUN_C2746 values over FUN_109FD distance) in the landmass_square_heads/landmass_square_next list of region `region`, or hands it to FUN_EA86D if there is none.
  * FUN_E9BF0: walks the landmass_square_heads/landmass_square_next list of region `region` on plane `plane` for a tile with square_flags bit 0x20 and no ai_square_threats owner bits (0x3FFF) that has a ai_square_threats 0x8000 tile within 2 (stopping at the first); returns 0 if there is none, else sends each unit_types f_1E 0x4000 unit of each type-0 ai_group_types stack there by FUN_EA19B, or by FUN_EA3CA if the unit already stands on a 0x20 tile.
- * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that FUN_103A4 rejects for the site's f_65.
+ * FUN_E9DF8: for each ai_group_units stack's units whose type has unit_types f_16 > 0, finds the nearest city_list site on the unit's plane (in square_landmass region `land` unless the stack's ai_own_groups f_03 has 0x08) by FUN_10A48; if it is more than 1 away sends the unit there by FUN_EA19B, else sends it by FUN_EA297 to the nearest other site in that site's region that Far_Test_Bit rejects for the site's f_65.
  * FUN_EA19B: updates an entry's coordinates and status from the map, then clears a ai_group_units slot.
  * FUN_EA259: for an index from 0 to 999, sets its unit_list field f_0B to 10 and clears a ai_group_units entry to -1; otherwise returns 0.
  * FUN_EA297: saves an entry's coordinates, sets its status and two fields, and clears a ai_group_units slot; rejects indices outside 0 to 999.
@@ -1372,9 +1372,9 @@ void far FUN_E90C2(int a, int b, int max)
     for (di = 0; di < n - 1; di++) {
         for (si = 0; si < n - 1; si++) {
             if (cost[si] < cost[si + 1]) {
-                FUN_102E1(&cost[si], &cost[si + 1]);
-                FUN_102E1(&idx[si], &idx[si + 1]);
-                FUN_102E1(&val[si], &val[si + 1]);
+                Swap_Ints(&cost[si], &cost[si + 1]);
+                Swap_Ints(&idx[si], &idx[si + 1]);
+                Swap_Ints(&val[si], &val[si + 1]);
             }
         }
     }
@@ -1438,20 +1438,20 @@ void far FUN_E90C2(int a, int b, int max)
     for (di = 0; di < ai_num_strongest - 1; di++) {
         for (si = 0; si < ai_num_strongest - 1; si++) {
             if (ai_strongest_strengths[si] < ai_strongest_strengths[si + 1]) {
-                FUN_102E1(&ai_strongest_slots[si], &ai_strongest_slots[si + 1]);
-                FUN_102E1(&ai_strongest_groups[si], &ai_strongest_groups[si + 1]);
-                FUN_102E1(&ai_strongest_strengths[si], &ai_strongest_strengths[si + 1]);
-                FUN_102E1(&ai_strongest_units[si], &ai_strongest_units[si + 1]);
+                Swap_Ints(&ai_strongest_slots[si], &ai_strongest_slots[si + 1]);
+                Swap_Ints(&ai_strongest_groups[si], &ai_strongest_groups[si + 1]);
+                Swap_Ints(&ai_strongest_strengths[si], &ai_strongest_strengths[si + 1]);
+                Swap_Ints(&ai_strongest_units[si], &ai_strongest_units[si + 1]);
             }
         }
     }
     for (di = 0; di < ai_num_water_crossers - 1; di++) {
         for (si = 0; si < ai_num_water_crossers - 1; si++) {
             if (ai_water_crosser_strengths[si] < ai_water_crosser_strengths[si + 1]) {
-                FUN_102E1(&ai_water_crosser_slots[si], &ai_water_crosser_slots[si + 1]);
-                FUN_102E1(&ai_water_crosser_groups[si], &ai_water_crosser_groups[si + 1]);
-                FUN_102E1(&ai_water_crosser_strengths[si], &ai_water_crosser_strengths[si + 1]);
-                FUN_102E1(&ai_water_crosser_units[si], &ai_water_crosser_units[si + 1]);
+                Swap_Ints(&ai_water_crosser_slots[si], &ai_water_crosser_slots[si + 1]);
+                Swap_Ints(&ai_water_crosser_groups[si], &ai_water_crosser_groups[si + 1]);
+                Swap_Ints(&ai_water_crosser_strengths[si], &ai_water_crosser_strengths[si + 1]);
+                Swap_Ints(&ai_water_crosser_units[si], &ai_water_crosser_units[si + 1]);
             }
         }
     }
@@ -1735,7 +1735,7 @@ void far FUN_E9DF8(int land)
                     continue;
                 if (city_list[k].plane != plane)
                     continue;
-                if (FUN_103A4(k, city_list[bestIdx].road_connections))
+                if (Far_Test_Bit(k, city_list[bestIdx].road_connections))
                     continue;
                 if (square_landmass[plane][city_list[k].y][city_list[k].x] == area) {
                     dist = FUN_10A48(city_list[bestIdx].x, city_list[bestIdx].y,

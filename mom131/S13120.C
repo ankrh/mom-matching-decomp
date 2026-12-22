@@ -81,14 +81,14 @@ int emm_animation_entry;
 
 /*
  * FUN_1312F: game logic. Copies bitmap p2 ([bp+8], a segment), header and width * height pixels,
- * over bitmap p1 ([bp+6]) with FUN_10336. Returns nothing. Changes AX, BX, CX, DX, ES (C
+ * over bitmap p1 ([bp+6]) with Far_Copy. Returns nothing. Changes AX, BX, CX, DX, ES (C
  * convention).
  */
 void far FUN_1312F(int p1, int p2)
 {
     int size;
     size = Far_Peek_Word(p2, 0) * Far_Peek_Word(p2, 2) + 16;
-    FUN_10336((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
+    Far_Copy((void _seg *)p1 + (void near *)0, (void _seg *)p2 + (void near *)0, size);
 }
 
 /*
@@ -144,8 +144,8 @@ void far FUN_131FA(int p1, int p2, int p3, int p4, int p5)
     if (p1 < 0) p1 = 0;
     if (p3 > width) p3 = width;
     if (p1 > p3) {
-        FUN_102E1(&p1, &p3);
-        FUN_102E1(&p2, &p4);
+        Swap_Ints(&p1, &p3);
+        Swap_Ints(&p2, &p4);
     }
     acc = (long)p2 * 1000;
     if (p3 == p1) {
@@ -465,7 +465,7 @@ replace_nonzero_next:
 void far FUN_138DC(register int p1)
 {
     struct Picture_Header header;
-    FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
     if (header.palette_offset != 0)
         FUN_0FE29(p1, 0);
 }
@@ -482,7 +482,7 @@ void far FUN_13913(register int p1, register int p2, int p3)
 {
     int remap, frame, frame_off, frame_seg;
     struct Picture_Header header;
-    FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames)
@@ -551,7 +551,7 @@ int far FUN_13A01(int p1, int p2, int p3)
 
     if (p1 > clip_right) return 0;
     if (p2 > clip_bottom) return 0;
-    FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p3 + (void near *)0, 16);
     x2 = p1 + header.width - 1;
     if (x2 < clip_left) return 0;
     y2 = p2 + header.height - 1;
@@ -640,7 +640,7 @@ void far FUN_13BBB(int p1, int p2)
     int remap, i, value, end, pos, page, handle, frame_off, frame_seg;
     struct Picture_Header header;
     register int frame, start;
-    FUN_10336((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
+    Far_Copy((void _seg *)0 + (void near *)&header, (void _seg *)p1 + (void near *)0, 16);
     frame = header.next_frame;
     header.next_frame++;
     if (header.next_frame >= header.num_frames) Far_Poke_Word(p1, 4, header.loop_frame);
@@ -844,18 +844,18 @@ int far FUN_13E7D(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8
         if (y[i] > ymax) ymax = y[i];
         for (j = 0; j < 3; j++) {
             if (x[j] > x[j + 1]) {
-                FUN_102E1(&x[j], &x[j + 1]);
-                FUN_102E1(&y[j], &y[j + 1]);
-                FUN_102E1(&k[j], &k[j + 1]);
+                Swap_Ints(&x[j], &x[j + 1]);
+                Swap_Ints(&y[j], &y[j + 1]);
+                Swap_Ints(&k[j], &k[j + 1]);
             }
         }
     }
     if (x[0] > clip_right || x[3] < clip_left || ymin > clip_bottom || ymax < clip_top) return 0;
     if (x[0] == x[1]) {
         if (y[0] > y[1]) {
-            FUN_102E1(&x[0], &x[1]);
-            FUN_102E1(&y[0], &y[1]);
-            FUN_102E1(&k[0], &k[1]);
+            Swap_Ints(&x[0], &x[1]);
+            Swap_Ints(&y[0], &y[1]);
+            Swap_Ints(&k[0], &k[1]);
         }
         col = x[0];
         row = y[0];

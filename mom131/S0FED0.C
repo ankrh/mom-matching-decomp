@@ -4,19 +4,29 @@
  * compares in near and far memory, bit arrays, a three-button dialog, and a zoom-in animation of
  * a full screen together with the copy of the screen's planes it starts from.
  *
- * FUN_0FEDE(): sounds the BIOS teletype bell on page 0.
- * FUN_0FEEA(): waits for a BIOS keyboard keystroke and returns it.
+ * Beep(): beeps the PC speaker through the BIOS teletype bell.
+ * Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character).
  * FUN_0FEF3(): calls Mark_Time, then Wait_Ticks_After_Mark with 30.
  * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0).
- * FUN_0FF48(seed): sets the random number generator state to seed.
- * FUN_0FF59(): returns the random number generator state.
- * FUN_0FF7D(): seeds random_seed from the BIOS timer tick count.
+ * Set_Random_Seed(seed): sets the random number generator's state random_seed to seed.
+ * Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed.
+ * Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count.
  * FUN_0FFA8(faces): nine steps of a 32-bit LFSR, the nine bits taken as a word mod faces, plus 1.
- * FUN_10038(s): upper-cases a string in place, ASCII letters only.
- * FUN_1006E(s): lower-cases a string in place, ASCII letters only.
- * FUN_100A4 to FUN_10336: copy, fill, compare and swap byte blocks, near (DS) and far.
- * FUN_102E1(a, b): swaps the integers pointed to by a and b.
- * FUN_103A4(bit, bits): tests the indexed bit in a far byte array.
+ * String_To_Upper(str): upper-cases a string in place, ASCII letters only.
+ * String_To_Lower(str): lower-cases a string in place, ASCII letters only.
+ * Near_Copy(dst, src, n): copies n bytes in DS.
+ * Near_Min_Bytes(dst, src, n): lowers each of n bytes of dst to src's where that is smaller, in DS.
+ * Near_Clear(dst, n): clears n bytes in DS.
+ * Near_Fill(dst, n, value): fills n bytes in DS with value.
+ * Near_Delete_Record(idx, table, record_size, count): deletes record idx of a table in DS, clearing the last.
+ * Far_Delete_Record(idx, table, record_size, count): deletes record idx of a far table.
+ * Far_Min_Bytes(dst, src, n): Near_Min_Bytes for far pointers.
+ * Far_Clear(dst, n): clears n far bytes.
+ * Far_Fill(dst, n, value): fills n far bytes with value.
+ * Swap_Ints(a, b): swaps the integers pointed to by a and b.
+ * Near_Swap(a, b, n): swaps n bytes between a and b in DS.
+ * Far_Copy(dst, src, n): copies n far bytes, by words when n is even.
+ * Far_Test_Bit(bit, bits): tests the indexed bit in a far byte array.
  * FUN_103D1(bit, bits): sets the indexed bit in a far byte array.
  * FUN_103FE(bit, bits): clears the indexed bit in a far byte array.
  * FUN_10431(bit, bits): tests the indexed bit in a near byte array.
@@ -38,11 +48,8 @@ int g_785C = 50;
 int dialog_color_set = 0;
 int dialog_font = 0;
 
-/*
- * FUN_0FEDE: sound. Beeps the PC speaker by writing the bell character as a BIOS teletype
- * character on page 0. No arguments. Returns nothing. Changes AX and BX.
- */
-void far FUN_0FEDE(void)
+/* Beeps the PC speaker by writing the bell character through the BIOS teletype, on page 0. */
+void far Beep(void)
 {
     /* Assembly: BIOS interrupt and inline assembler's xor encoding (ASSEMBLY.md). */
     /* BIOS teletype output of BEL, page BH = 0 (colour BL = 0). */
@@ -52,12 +59,11 @@ void far FUN_0FEDE(void)
 }
 
 /*
- * FUN_0FEEA: keyboard. Waits for a keystroke and takes it from the BIOS keyboard buffer.
- * No arguments. Returns AX: the scan code in AH, the ASCII character in AL (0 for an extended
- * key such as a cursor key); the C source has no return statement, the BIOS leaves it in AX.
- * Changes AX.
+ * Waits for a keystroke and returns it from the BIOS: the scan code in the high byte, the
+ * character in the low (0 for a key such as a cursor key). No return statement: the BIOS
+ * leaves it in AX.
  */
-int far FUN_0FEEA(void)
+int far Read_Key(void)
 {
     /* Assembly: BIOS interrupt (ASSEMBLY.md). */
     /* BIOS: wait for a key and read it into AX. */
@@ -90,50 +96,43 @@ void far FUN_0FF07(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
 
-/*
- * FUN_0FF48: game logic. Sets the random number generator's 32-bit state random_seed to p1, so that
- * a sequence of rolls can be repeated. Argument on the stack: p1 at [bp+6] (low word) and
- * [bp+8] (high word). Returns nothing. Changes AX.
- */
-void far FUN_0FF48(long p1)
+/* Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated. */
+void far Set_Random_Seed(long seed)
 {
-    ((unsigned *)&random_seed)[0] = ((unsigned *)&p1)[0];
-    ((unsigned *)&random_seed)[1] = ((unsigned *)&p1)[1];
+    /* Word by word: the compiler's long assignment stores the words in another order. */
+    ((unsigned *)&random_seed)[0] = ((unsigned *)&seed)[0];
+    ((unsigned *)&random_seed)[1] = ((unsigned *)&seed)[1];
+}
+
+/* Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed. */
+long far Get_Random_Seed(void)
+{
+    long seed;
+    /* Built from its two words: the compiler's long load gives other code. */
+    seed = ((unsigned long)((unsigned *)&random_seed)[1] << 16) + ((unsigned *)&random_seed)[0];
+    return seed;
 }
 
 /*
- * FUN_0FF59: game logic. Returns the random number generator's 32-bit state random_seed in DX:AX,
- * to be restored later with FUN_0FF48. No arguments. Local value: the state. Changes AX, BX, CX,
- * DX (C convention).
+ * Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since
+ * midnight, 18.2 a second), read from the BIOS data area.
  */
-long far FUN_0FF59(void)
+void far Seed_Random_From_Timer(void)
 {
-    long value;
-    value = ((unsigned long)((unsigned *)&random_seed)[1] << 16) + ((unsigned *)&random_seed)[0];
-    return value;
-}
-
-/*
- * FUN_0FF7D: timer. Seeds the random number generator: random_seed = the BIOS timer's tick count
- * (ticks since midnight, 18.2 a second), read from the BIOS data area. No arguments. Locals low
- * and high: the count's two words. Returns nothing. Changes AX; the assembly saves ES.
- */
-void far FUN_0FF7D(void)
-{
-    unsigned low, high;
+    unsigned ticks_low, ticks_high;
     /* Assembly: ES saved around a far access (ASSEMBLY.md). */
     asm push es
     /* Point ES at the BIOS data area and read the 32-bit tick count. */
     asm mov ax, LOW_MEM_SEGMENT
     asm mov es, ax
     asm mov ax, es:[BIOS_TICKS_LO]
-    asm mov low, ax
+    asm mov ticks_low, ax
     asm mov ax, es:[BIOS_TICKS_HI]
-    asm mov high, ax
+    asm mov ticks_high, ax
     asm pop es
     /* The count becomes the generator's state. */
-    ((unsigned *)&random_seed)[0] = low;
-    ((unsigned *)&random_seed)[1] = high;
+    ((unsigned *)&random_seed)[0] = ticks_low;
+    ((unsigned *)&random_seed)[1] = ticks_high;
 }
 
 /*
@@ -200,38 +199,28 @@ store:
     return value;
 }
 
-/*
- * FUN_10038: game logic. Upper-cases the string s in place, ASCII letters only. Argument on the
- * stack: s at [bp+6] (near pointer into DS). Returns nothing. Changes AX, BX, CX, DX (C
- * convention).
- */
-void far FUN_10038(char *s)
+/* Upper-cases the string str in place, ASCII letters only. */
+void far String_To_Upper(char *str)
 {
     int i;
-    for (i = 0; s[i] != 0; i++)
-        if (s[i] >= 'a' && s[i] <= 'z')
-            s[i] += 'A' - 'a';
+    for (i = 0; str[i] != 0; i++)
+        if (str[i] >= 'a' && str[i] <= 'z')
+            str[i] += 'A' - 'a';
 }
-/*
- * FUN_1006E: game logic. Lower-cases the string s in place, ASCII letters only. Argument on the
- * stack: s at [bp+6] (near pointer into DS). Returns nothing. Changes AX, BX, CX, DX (C
- * convention).
- */
-void far FUN_1006E(char *s)
+/* Lower-cases the string str in place, ASCII letters only. */
+void far String_To_Lower(char *str)
 {
     int i;
-    for (i = 0; s[i] != 0; i++)
-        if (s[i] >= 'A' && s[i] <= 'Z')
-            s[i] += 'a' - 'A';
+    for (i = 0; str[i] != 0; i++)
+        if (str[i] >= 'A' && str[i] <= 'Z')
+            str[i] += 'a' - 'A';
 }
 
 /*
- * FUN_100A4: memory. Copies n bytes from src to dst, both near pointers into DS (forward, so
- * an overlapping copy is safe only with dst below src).
- * Arguments on the stack: dst at [bp+6], src at [bp+8], n at [bp+0Ah]. Returns 0 if n is 0,
- * otherwise nothing useful (AX = DS). Changes AX, CX; the assembly saves ES, SI and DI.
+ * Copies n bytes from src to dst in DS, forward, so an overlapping copy is safe only with dst
+ * below src. Returns 0 if n is 0, otherwise nothing useful (no return statement).
  */
-int far FUN_100A4(void *dst, void *src, int n)
+int far Near_Copy(void *dst, void *src, int n)
 {
     if (n == 0)
         return 0;
@@ -252,12 +241,10 @@ int far FUN_100A4(void *dst, void *src, int n)
 }
 
 /*
- * FUN_100CC: memory. Lowers each of n bytes of dst to the matching byte of src where that is
- * smaller (unsigned): dst[i] = min(dst[i], src[i]). Both are near pointers into DS.
- * Arguments on the stack: dst at [bp+6], src at [bp+8], n at [bp+0Ah]. Returns 0 if n is 0,
- * otherwise nothing useful. Changes AX, CX; the assembly saves ES, SI and DI.
+ * dst[i] = min(dst[i], src[i]), unsigned, for n bytes in DS. Returns 0 if n is 0, otherwise
+ * nothing useful (no return statement).
  */
-int far FUN_100CC(char *dst, char *src, int n)
+int far Near_Min_Bytes(unsigned char *dst, unsigned char *src, int n)
 {
     if (n == 0)
         return 0;
@@ -286,12 +273,8 @@ keep:
     asm pop es
 }
 
-/*
- * FUN_100FD: memory. Sets n bytes at dst, a near pointer into DS, to 0.
- * Arguments on the stack: dst at [bp+6], n at [bp+8]. Returns 0 if n is 0, otherwise nothing
- * useful. Changes AX, CX; the assembly saves ES, SI and DI.
- */
-int far FUN_100FD(void *dst, int n)
+/* Clears n bytes at dst in DS. Returns 0 if n is 0, otherwise nothing useful. */
+int far Near_Clear(void *dst, int n)
 {
     if (n == 0)
         return 0;
@@ -311,12 +294,8 @@ int far FUN_100FD(void *dst, int n)
     asm pop es
 }
 
-/*
- * FUN_10124: memory. Sets n bytes at dst, a near pointer into DS, to value's low byte.
- * Arguments on the stack: dst at [bp+6], n at [bp+8], value at [bp+0Ah]. Returns 0 if n is 0,
- * otherwise nothing useful. Changes AX, CX; the assembly saves ES, SI and DI.
- */
-int far FUN_10124(void *dst, int n, int value)
+/* Fills n bytes at dst in DS with value's low byte. Returns 0 if n is 0, otherwise nothing useful. */
+int far Near_Fill(void *dst, int n, int value)
 {
     if (n == 0)
         return 0;
@@ -337,37 +316,32 @@ int far FUN_10124(void *dst, int n, int value)
 }
 
 /*
- * FUN_1014C: memory. Deletes row row of a table of rows rows of width bytes at buf (near, in
- * DS): moves the rows after it up by one and clears the last row to 0. When row is the last row
- * it only clears it.
- * Arguments on the stack: row at [bp+6], buf at [bp+8], width at [bp+0Ah], rows at [bp+0Ch].
- * Locals: start, the row's byte offset, and n, the bytes after it. Returns 0 if row lies past
- * the last row, otherwise nothing useful. Changes AX, BX, CX, DX (C convention); the assembly
- * saves ES, SI and DI.
+ * Deletes record idx of the count records of record_size bytes in table (in DS): moves the
+ * records after it up one and clears the last. Returns 0 if idx lies past the last record.
  */
-int far FUN_1014C(int row, char *buf, int width, int rows)
+int far Near_Delete_Record(int idx, char *table, int record_size, int count)
 {
-    int start;
-    int n;
-    start = width * row;
-    n = (rows - row - 1) * width;
-    if (n < 0)
+    int record_offset;
+    int bytes_after;
+    record_offset = record_size * idx;
+    bytes_after = (count - idx - 1) * record_size;
+    if (bytes_after < 0)
         return 0;
-    if (n == 0) {
+    if (bytes_after == 0) {
         /* Assembly: a string move (ASSEMBLY.md). */
         asm push es
         asm push si
         asm push di
-        /* ES:DI = DS:buf + (rows - 1) * width, the last row; clear its width bytes. */
+        /* ES:DI = DS:table + (count - 1) * record_size, the last record; clear it. */
         asm mov ax, ds
         asm mov es, ax
-        asm mov ax, rows
+        asm mov ax, count
         asm dec ax
-        asm mov bx, width
+        asm mov bx, record_size
         asm mul bx
-        asm add ax, buf
+        asm add ax, table
         asm mov di, ax
-        asm mov cx, width
+        asm mov cx, record_size
         asm mov al, 0
         asm rep stosb
         asm pop di
@@ -378,18 +352,18 @@ int far FUN_1014C(int row, char *buf, int width, int rows)
         asm push es
         asm push si
         asm push di
-        /* ES:DI = DS:buf + start, the row deleted; SI = the row after it. */
+        /* ES:DI = DS:table + record_offset, the record deleted; SI = the record after it. */
         asm mov ax, ds
         asm mov es, ax
-        asm mov di, start
-        asm add di, buf
+        asm mov di, record_offset
+        asm add di, table
         asm mov si, di
-        asm add si, width
-        /* Move the n bytes after the row up one row; DI ends at the last row: clear it. */
-        asm mov cx, n
+        asm add si, record_size
+        /* Move the records after it up one; DI ends at the last record: clear it. */
+        asm mov cx, bytes_after
         asm rep movsb
         asm mov al, 0
-        asm mov cx, width
+        asm mov cx, record_size
         asm rep stosb
         asm pop di
         asm pop si
@@ -398,46 +372,43 @@ int far FUN_1014C(int row, char *buf, int width, int rows)
 }
 
 /*
- * FUN_101C2: memory. Deletes row row of a table of rows rows of width bytes at the far pointer
- * buf (segment 0 means DS): moves the rows after it up by one, leaving the last row as it was.
- * Arguments on the stack: row at [bp+6] (kept in BX), buf at [bp+8] (offset) and [bp+0Ah]
- * (segment), width at [bp+0Ch], rows at [bp+0Eh]. Locals: start, the row's byte offset, and n,
- * the bytes after it. Returns 0 if row is the last row or past it, otherwise nothing useful.
- * Changes AX, BX, CX, DX (C convention); the assembly saves DS, ES, SI and DI.
+ * Deletes record idx of the count records of record_size bytes in the far table (segment 0
+ * means DS), moving the records after it up one; the last stays as it was. Returns 0 if idx is
+ * the last record or past it.
  */
-int far FUN_101C2(int row, void far *buf, int width, int rows)
+int far Far_Delete_Record(int idx, void far *table, int record_size, int count)
 {
-    int start;
-    int n;
-    _BX = row;
-    if (((unsigned *)&buf)[1] == 0)
+    int record_offset;
+    int bytes_after;
+    _BX = idx;  /* idx is kept in BX in the original */
+    if (((unsigned *)&table)[1] == 0)
     {
         /* Assembly: the DS copy (ASSEMBLY.md). */
         /* A segment of 0 stands for DS. */
         asm mov ax, ds
-        asm mov word ptr buf+2, ax
+        asm mov word ptr table+2, ax
     }
-    if (_BX + 1 >= rows)
+    if (_BX + 1 >= count)
         return 0;
-    start = width * _BX;
-    n = (rows - _BX - 1) * width;
-    if (n != 0) {
+    record_offset = record_size * _BX;
+    bytes_after = (count - _BX - 1) * record_size;
+    if (bytes_after != 0) {
         /* Assembly: a string move (ASSEMBLY.md). */
         asm push ds
         asm push es
         asm push si
         asm push di
-        /* DI = the row deleted, SI = the row after it, CX = n, ES = DS = buf's segment
+        /* DI = the record deleted, SI = the record after it, ES = DS = table's segment
            (DS last, since the locals are read through SS:BP). */
-        asm mov di, start
-        asm add di, word ptr buf
+        asm mov di, record_offset
+        asm add di, word ptr table
         asm mov si, di
-        asm add si, width
-        asm mov cx, n
-        asm mov ax, word ptr buf+2
+        asm add si, record_size
+        asm mov cx, bytes_after
+        asm mov ax, word ptr table+2
         asm mov es, ax
         asm mov ds, ax
-        /* Move the rows after it up one row. */
+        /* Move the records after it up one. */
         asm rep movsb
         asm pop di
         asm pop si
@@ -447,13 +418,11 @@ int far FUN_101C2(int row, void far *buf, int width, int rows)
 }
 
 /*
- * FUN_10223: memory. FUN_100CC for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n
- * bytes; a segment of 0 in either pointer means DS.
- * Arguments on the stack: dst at [bp+6] (offset) and [bp+8] (segment), src at [bp+0Ah] and
- * [bp+0Ch], n at [bp+0Eh]. Returns 0 if n is 0, otherwise nothing useful. Changes AX, BX, CX;
- * the assembly saves DS, ES, SI and DI.
+ * Near_Min_Bytes for far pointers: dst[i] = min(dst[i], src[i]), unsigned, for n bytes; a segment of
+ * 0 in either pointer means DS. Merges a layer of movement costs into path_map. Returns 0 if n
+ * is 0.
  */
-int far FUN_10223(void far *dst, void far *src, int n)
+int far Far_Min_Bytes(void far *dst, void far *src, int n)
 {
     if (n == 0)
         return 0;
@@ -499,12 +468,8 @@ keep:
     asm pop ds
 }
 
-/*
- * FUN_10272: memory. Sets n bytes at the far pointer dst (segment 0 means DS) to 0.
- * Arguments on the stack: dst at [bp+6] (offset) and [bp+8] (segment), n at [bp+0Ah]. Returns 0
- * if n is 0, otherwise nothing useful. Changes AX, CX; the assembly saves DS, ES, SI and DI.
- */
-int far FUN_10272(void far *dst, int n)
+/* Clears n bytes at the far pointer dst (segment 0 means DS). Returns 0 if n is 0. */
+int far Far_Clear(void far *dst, int n)
 {
     if (n == 0)
         return 0;
@@ -535,12 +500,10 @@ int far FUN_10272(void far *dst, int n)
 }
 
 /*
- * FUN_102A9: memory. Sets n bytes at the far pointer dst (segment 0 means DS) to value's low
- * byte. Arguments on the stack: dst at [bp+6] (offset) and [bp+8] (segment), n at [bp+0Ah],
- * value at [bp+0Ch]. Returns 0 if n is 0, otherwise nothing useful. Changes AX, BX, CX; the
- * assembly saves DS, ES, SI and DI.
+ * Fills n bytes at the far pointer dst (segment 0 means DS) with value's low byte. Returns 0 if
+ * n is 0.
  */
-int far FUN_102A9(void far *dst, int n, int value)
+int far Far_Fill(void far *dst, int n, int value)
 {
     if (n == 0)
         return 0;
@@ -570,15 +533,9 @@ int far FUN_102A9(void far *dst, int n, int value)
     asm pop ds
 }
 
-/*
- * FUN_102E1: game logic. Swaps the integers *p1 and *p2. Arguments on the stack: p1 at [bp+6]
- * (kept in SI), p2 at [bp+8] (kept in DI), near pointers into DS. Local temp. Returns nothing.
- * Changes AX (C convention).
- */
-void far FUN_102E1(int * p1, int * p2)
+/* Swaps the integers *a and *b, as when ordering two corners of a rectangle. */
+void far Swap_Ints(int *a, int *b)
 {
-    register int *a = p1;
-    register int *b = p2;
     int temp;
     temp = *a;
     *a = *b;
@@ -586,12 +543,10 @@ void far FUN_102E1(int * p1, int * p2)
 }
 
 /*
- * FUN_10303: memory. Swaps n bytes between a and b, both near pointers into DS.
- * Arguments on the stack: a at [bp+6], b at [bp+8], n at [bp+0Ah] (at least 1). Returns 0 if a
- * and b are the same, otherwise nothing useful. Changes AX, BX, CX; the assembly saves ES, SI
- * and DI.
+ * Swaps n bytes (at least 1) between a and b in DS, as two neighbouring records of a list.
+ * Returns 0 if a and b are the same, otherwise nothing useful.
  */
-int far FUN_10303(char *a, char *b, int n)
+int far Near_Swap(char *a, char *b, int n)
 {
     if (a == b)
         return 0;
@@ -619,13 +574,10 @@ next:
 }
 
 /*
- * FUN_10336: memory. Copies n bytes from the far pointer src to the far pointer dst (segment 0
- * in either means DS), by words when n is even.
- * Arguments on the stack: dst at [bp+6] (offset) and [bp+8] (segment), src at [bp+0Ah] and
- * [bp+0Ch], n at [bp+0Eh]. Returns 0 if n is 0, otherwise nothing useful. Changes AX, BX, CX;
- * the assembly saves DS, ES, SI and DI.
+ * Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS),
+ * by words when n is even. Returns 0 if n is 0, otherwise nothing useful.
  */
-int far FUN_10336(void far *dst, void far *src, unsigned n)
+int far Far_Copy(void far *dst, void far *src, unsigned n)
 {
     if (n == 0)
         return 0;
@@ -685,14 +637,12 @@ int far FUN_10336(void far *dst, void far *src, unsigned n)
 }
 
 /*
- * FUN_103A4: game logic. Tests bit p1 of the far bit array p2 (bit p1 & 7 of byte p1 >> 3,
- * masks from bit_masks). Arguments on the stack: p1 at [bp+6], p2 at [bp+8] (offset) and [bp+0Ah]
- * (segment). Returns AX = 1 if the bit is set, else 0. Changes AX, BX, CX, DX, ES (C
- * convention).
+ * Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte
+ * bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.
  */
-int far FUN_103A4(int p1, char far * p2)
+int far Far_Test_Bit(int bit, char far *bits)
 {
-    if (p2[p1 >> 3] & bit_masks[p1 & 7])
+    if (bits[bit >> 3] & bit_masks[bit & 7])
         return 1;
     return 0;
 }

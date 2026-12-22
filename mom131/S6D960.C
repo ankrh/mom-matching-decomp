@@ -27,9 +27,9 @@ int far FUN_6D9A2(register int p1, register int p2, int p3)
     int a, b, index;
     index = p2 * 60 + p1;
     if (p3 == 0)
-        a = FUN_103A4(index, square_visible_arcanus);
+        a = Far_Test_Bit(index, square_visible_arcanus);
     else
-        a = FUN_103A4(index, square_visible_myrror);
+        a = Far_Test_Bit(index, square_visible_myrror);
     b = FUN_6DFB1(p1, p2, p3);
     if (a != 0 && b == 1)
         return 1;

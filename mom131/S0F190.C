@@ -147,7 +147,7 @@ void far FUN_0F31B(int first, int last)
     int j;
 
     if (last < first) {
-        FUN_102E1(&first, &last);
+        Swap_Ints(&first, &last);
     }
     if (first == 0) {
         FUN_0FBF9(0, 0, 0, 0, 0x32);
@@ -215,7 +215,7 @@ void far Blacken_Palette_Range(int first, int last)
  */
 void far FUN_0F435(void)
 {
-    FUN_10336((void _seg *)saved_palette_seg + (void near *)0,
+    Far_Copy((void _seg *)saved_palette_seg + (void near *)0,
               (void _seg *)palette_seg + (void near *)0, 0x300);
 }
 
@@ -226,7 +226,7 @@ void far FUN_0F435(void)
  */
 void far FUN_0F454(void)
 {
-    FUN_10336((void _seg *)palette_seg + (void near *)0,
+    Far_Copy((void _seg *)palette_seg + (void near *)0,
               (void _seg *)saved_palette_seg + (void near *)0, 0x300);
     FUN_0F3BB(0, 255);
 }
@@ -244,7 +244,7 @@ void far FUN_0F480(register int first, register int count, void *source)
     /* Assembly: DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    FUN_10336((void _seg *)palette_seg + (void near *)(first * 3),
+    Far_Copy((void _seg *)palette_seg + (void near *)(first * 3),
               (void _seg *)data_seg + (void near *)source, count * 3);
     FUN_0F3BB(first, first + count - 1);
 }

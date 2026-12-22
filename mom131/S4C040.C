@@ -346,7 +346,7 @@ void far FUN_4C732(void)
         c2[2] = 0x81;
         FUN_0C6BD(1, c2);
         FUN_0C54E(1, 0xF, 0, 0);
-        FUN_10038(text_buf);
+        String_To_Upper(text_buf);
         FUN_0CA11(0xBC, 0xA1, text_buf);
         FUN_6A390(unit, army_enchantment_names, &count);
         if (count > 0) {

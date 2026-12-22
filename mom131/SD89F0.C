@@ -162,13 +162,13 @@ void far FUN_D89F0(int x, int y, int plane)
         e = 6;
     if (plane == 1)
         city_walls_style = 1;
-    saved = FUN_0FF59();
-    FUN_0FF48((long)x * y * (plane + 5) + 10039);
+    saved = Get_Random_Seed();
+    Set_Random_Seed((long)x * y * (plane + 5) + 10039);
     FUN_F2710(e, plane);
     if (skip_combat_map_build == 0)
         FUN_D8FC8(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
     num_vortexes = 0;
-    FUN_0FF48(saved);
+    Set_Random_Seed(saved);
     FUN_F2840();
 }
 void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int i, int j, int n,
@@ -188,7 +188,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
     for (y = 0; y <= 3; y++)
         for (x = 0; x <= 3; x++)
             combat_map->wall_sections[y][x] = 0;
-    saved = FUN_0FF59();
+    saved = Get_Random_Seed();
     switch (a) {
     case 0:
         combat_map->structure = 0;
@@ -342,7 +342,7 @@ void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int
         combat_map->structure = 12;
         break;
     }
-    FUN_0FF48(saved);
+    Set_Random_Seed(saved);
     for (y = 0; y < 22; y++)
         for (x = 0; x < 21; x++)
             combat_map->mud[y][x] = 0;

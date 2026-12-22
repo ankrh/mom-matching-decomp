@@ -170,7 +170,7 @@ void far FUN_ABD91(int arg)
 
     List_City_Garrison(arg, &n, list);
     old_n = n;
-    FUN_100A4(old_list, list, 18);
+    Near_Copy(old_list, list, 18);
     cnt = 0;
     for (i = 0; i < 5 && n > 0; i++) {
         idx = FUN_0FFA8(n) - 1;
