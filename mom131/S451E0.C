@@ -380,9 +380,9 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             }
         }
     }
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*p2, *p3, *p4);
+    Fill_Map_View_Squares(*p2, *p3, *p4);
 }
 
 /* Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if

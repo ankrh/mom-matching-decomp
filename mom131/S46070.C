@@ -65,8 +65,8 @@ void far FUN_46209(void)
     int saved;
     Delete_Dead_Units();
     Update_Units_In_Towers();
-    FUN_4E310();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_957C0();
     FUN_3A631();

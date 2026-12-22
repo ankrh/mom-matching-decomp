@@ -36,8 +36,8 @@ void far FUN_6FA80(void)
     surveyor_site_name = FUN_07B09(100);
     surveyor_guard1_text = FUN_07B09(50);
     surveyor_guard2_name = FUN_07B09(50);
-    FUN_4E310();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_4A5FE();
     Set_Input_Delay(1);
@@ -112,7 +112,7 @@ void far FUN_6FD69(void)
     Set_Draw_To_Back_Page();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    FUN_4DB9D(251, 21, 58, 30);
+    Draw_Minimap(251, 21, 58, 30);
     FUN_447D4();
     Draw_Gold_And_Mana();
     Draw_Picture(242, 173, bottom_panel_backdrop_picture);

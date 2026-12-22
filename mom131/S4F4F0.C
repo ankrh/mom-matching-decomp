@@ -63,7 +63,7 @@ int far FUN_4F4F0(void)
     minimap_picture = FUN_07D1E(screen_space, 153);
     text_buf = FUN_07AD2(100);
     text_part_buf = FUN_07B09(100);
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_4A5FE();
     Clear_Help_Regions();
@@ -158,7 +158,7 @@ void far FUN_4F98D(void)
     Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    FUN_4DB9D(251, 21, 58, 30);
+    Draw_Minimap(251, 21, 58, 30);
     FUN_447D4();
     Draw_Gold_And_Mana();
     FUN_4FA0E();

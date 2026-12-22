@@ -26,8 +26,8 @@ void far FUN_38820(void)
     map_plane = wizard_fortresses->plane;
     FUN_46755(); FUN_4A5D0();
     FUN_4E4C0(&map_view_x, &map_view_y, wizard_fortresses->x, wizard_fortresses->y, map_plane);
-    FUN_4E310(); Clear_Group_Draw_Priority();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities(); Clear_Group_Draw_Priority();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_3A631();
     FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
     FUN_7DAD5(); FUN_BC4A0();

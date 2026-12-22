@@ -66,8 +66,8 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Set_Redraw_Routine(FUN_50B84, 1);
     FUN_50CC9();
     Build_Spell_Target_Prompt(spell_target_kind, spell);
-    FUN_4E310();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_50F0A();
     Reset_Map_Draw();
     FUN_4A5FE();
@@ -375,7 +375,7 @@ void far FUN_50B84(void)
     Reset_Map_Draw();
     FUN_4D7A0(0, 20, 12, 10, &map_view_x, &map_view_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_Picture(0, 0, main_screen_background_picture);
-    FUN_4DB9D(251, 21, 58, 30);
+    Draw_Minimap(251, 21, 58, 30);
     FUN_4AB9F();
     FUN_447D4();
     Draw_Gold_And_Mana();
@@ -616,7 +616,7 @@ void far FUN_50F0A(void)
     }
     Set_Mouse_Regions(i, spell_target_mouse_regions);
     if (spell_target_kind == 7)
-        FUN_4DCE7(map_view_x, map_view_y, map_plane);
+        Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     spell_target_cursor_frame = (spell_target_cursor_frame + 1) % 5;
 }
 

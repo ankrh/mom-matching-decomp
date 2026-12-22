@@ -274,8 +274,8 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         FUN_489B8(px, py, unit_list[unit].x, unit_list[unit].y, plane);
         map_view_x = *px;
         map_view_y = *py;
-        FUN_4E310();
-        FUN_4DCE7(*px, *py, plane);
+        Set_Unit_Draw_Priorities();
+        Fill_Map_View_Squares(*px, *py, plane);
         Reset_Map_Draw();
         FUN_4A5FE();
         FUN_4948F(px, py, plane, *px, *py, player);
@@ -326,7 +326,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     Set_Draw_To_Back_Page();
     if (visible == 1) {
         Hide_Active_Group();
-        FUN_4DCE7(*px, *py, plane);
+        Fill_Map_View_Squares(*px, *py, plane);
     }
     lx = cx;
     ly = cy;
@@ -394,7 +394,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                     map_view_x = *px;
                     map_view_y = *py;
                 }
-                FUN_4DCE7(*px, *py, plane);
+                Fill_Map_View_Squares(*px, *py, plane);
                 sx = lx;
                 sy = ly;
                 Square_To_Map_View_Position(*px, *py, &sx, &sy);

@@ -148,9 +148,9 @@ void far FUN_489B8(int * a, int * b, int p3, int p4, int p5)
     } else {
         Scroll_Map_View_At_Edge(p1, p2, p3, p4, 12, 10);
     }
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*p1, *p2, p5);
+    Fill_Map_View_Squares(*p1, *p2, p5);
 }
 
 /* Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square
@@ -294,9 +294,9 @@ void far FUN_48B83(int p1, int * p2, int * p3, int * p4, int p5, int p6, int p7)
         break;
     }
     Start_Group_Blink();
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*p2, *p3, *p4);
+    Fill_Map_View_Squares(*p2, *p3, *p4);
 }
 
 int far FUN_49009(int p1, int p2, int p3)

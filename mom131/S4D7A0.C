@@ -76,9 +76,9 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
         }
     }
     if (moved == 1) {
-        FUN_4E310();
+        Set_Unit_Draw_Priorities();
         Clear_Group_Draw_Priority();
-        FUN_4DCE7(x, y, plane);
+        Fill_Map_View_Squares(x, y, plane);
         if (player == human_player) {
             map_view_x = x;
             map_view_y = y;
@@ -145,16 +145,12 @@ void far Start_Group_Blink(void)
  * or elsewhere, maps its position with Square_To_Map_View_Position, steps the group_blink_frame
  * counter mod 8, and once it passes 3 (or is -1 over an empty map_view_squares cell) draws the
  * first cur_group_units entry with f_02 == 1 by FUN_498CB if visible, then the map view via
- * FUN_D37D3. Set_Minimap_Size sets the minimap's size in map squares. FUN_4DB9D draws an image and
- * four corner marks centered within the given dimensions. FUN_4DCE7 fills the 12x10
- * map_view_squares view grid at (p1, p2) on a plane: -1, then the highest-f_12 visible unit_list
- * unit per cell (wrapping x by 60), then city_list entries with a square_explored flag as index +
- * 1000. Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
+ * FUN_D37D3. Set_Minimap_Size sets the minimap's size in map squares.
+ * Add_Nodes_To_Map_View_Squares marks the explored nodes of a plane in the map_view_squares
  * view grid as 1100 + node index, wrapping x by 60. FUN_4E247 computes a bounded map region and
- * passes it to FUN_D2525. FUN_4E310 sets each unit_list entry's f_12 from its type and ownership
- * status. Clear_Group_Draw_Priority gives the active group's units draw priority 0, leaving them
- * to the group blink. Unsealed_Tower_At_Square returns whether a tower stands on the square and
- * Planar Seal is not in effect.
+ * passes it to FUN_D2525. Clear_Group_Draw_Priority gives the active group's units draw
+ * priority 0, leaving them to the group blink. Unsealed_Tower_At_Square returns whether a tower
+ * stands on the square and Planar Seal is not in effect.
  */
 void far FUN_4DA0B(int p1, int p2, int plane)
 {
@@ -203,19 +199,22 @@ void far Set_Minimap_Size(int width, int height)
     minimap_height = height;
 }
 
-void far FUN_4DB9D(int p1, int p2, int p3, int p4)
+/* Draws the minimap at (left, top), width by height pixels, with corner marks round the 12x10
+   squares of the map view at its center. */
+void far Draw_Minimap(int left, int top, int width, int height)
 {
     int color;
     int x, y;
     color = 13;
     Reset_Window();
-    Draw_Bitmap(p1, p2, minimap_picture);
-    x = p3 / 2;
-    y = p4 / 2;
+    Draw_Bitmap(left, top, minimap_picture);
+    /* the view's top left square on screen, worked out in steps: one expression compiles differently */
+    x = width / 2;
+    y = height / 2;
     x -= 6;
     y -= 5;
-    x = p1 + x;
-    y = p2 + y;
+    x = left + x;
+    y = top + y;
     VGA_Draw_Line(x - 1, y - 1, x + 1, y - 1, color);
     VGA_Draw_Line(x - 1, y - 1, x - 1, y + 1, color);
     VGA_Draw_Line(x + 10, y - 1, x + 12, y - 1, color);
@@ -226,17 +225,20 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     VGA_Draw_Line(x + 12, y + 10, x + 10, y + 10, color);
 }
 
-void far FUN_4DCE7(int p1, int p2, int plane)
+/* Fills map_view_squares for the 12x10 map view at (view_x, view_y) on the plane: in each square an
+   explored city (1000 + its index), else the visible unit of highest draw priority, else -1; x wraps
+   round the 60 columns. The active group's units (priority 0) count only while it is not blinking. */
+void far Fill_Map_View_Squares(int view_x, int view_y, int plane)
 {
-    int j;
+    int row;
     int x, y;
-    int found;
-    int other;
+    int in_view;
+    int shown;
     register int i;
 
-    for (j = 0; j < 10; j++)
+    for (row = 0; row < 10; row++)
         for (i = 0; i < 12; i++)
-            map_view_squares[j][i] = -1;
+            map_view_squares[row][i] = -1;
 
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == -1)
@@ -246,35 +248,36 @@ void far FUN_4DCE7(int p1, int p2, int plane)
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;
         y = unit_list[i].y;
-        if (y < p2)
+        if (y < view_y)
             continue;
-        if (p2 + 10 <= y)
+        if (view_y + 10 <= y)
             continue;
         x = unit_list[i].x;
-        if (x >= p1 && p1 + 12 > x) {
-            other = map_view_squares[y - p2][x - p1];
-            if (other != -1) {
-                if (unit_list[i].draw_priority > unit_list[other].draw_priority)
-                    map_view_squares[y - p2][x - p1] = i;
+        /* the unwrapped and wrapped cases each repeat the whole test: the code holds it twice */
+        if (x >= view_x && view_x + 12 > x) {
+            shown = map_view_squares[y - view_y][x - view_x];
+            if (shown != -1) {
+                if (unit_list[i].draw_priority > unit_list[shown].draw_priority)
+                    map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority > 0) {
-                map_view_squares[y - p2][x - p1] = i;
+                map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
-                map_view_squares[y - p2][x - p1] = i;
+                map_view_squares[y - view_y][x - view_x] = i;
             }
         } else {
             x += 60;
-            if (x < p1)
+            if (x < view_x)
                 continue;
-            if (p1 + 12 <= x)
+            if (view_x + 12 <= x)
                 continue;
-            other = map_view_squares[y - p2][x - p1];
-            if (other != -1) {
-                if (unit_list[i].draw_priority > unit_list[other].draw_priority)
-                    map_view_squares[y - p2][x - p1] = i;
+            shown = map_view_squares[y - view_y][x - view_x];
+            if (shown != -1) {
+                if (unit_list[i].draw_priority > unit_list[shown].draw_priority)
+                    map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority > 0) {
-                map_view_squares[y - p2][x - p1] = i;
+                map_view_squares[y - view_y][x - view_x] = i;
             } else if (unit_list[i].draw_priority == 0 && group_blink_frame == -1) {
-                map_view_squares[y - p2][x - p1] = i;
+                map_view_squares[y - view_y][x - view_x] = i;
             }
         }
     }
@@ -285,24 +288,24 @@ void far FUN_4DCE7(int p1, int p2, int plane)
         if (square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] == 0)
             continue;
         y = city_list[i].y;
-        if (y < p2)
+        if (y < view_y)
             continue;
-        if (p2 + 10 <= y)
+        if (view_y + 10 <= y)
             continue;
-        found = 0;
-        y = city_list[i].y - p2;
+        in_view = 0;
+        y = city_list[i].y - view_y;
         x = city_list[i].x;
-        if (x >= p1 && p1 + 12 > x) {
-            x -= p1;
-            found = 1;
+        if (x >= view_x && view_x + 12 > x) {
+            x -= view_x;
+            in_view = 1;
         } else {
             x += 60;
-            if (x >= p1 && p1 + 12 > x) {
-                x -= p1;
-                found = 1;
+            if (x >= view_x && view_x + 12 > x) {
+                x -= view_x;
+                in_view = 1;
             }
         }
-        if (found == 1)
+        if (in_view == 1)
             map_view_squares[y][x] = i + 1000;
     }
 }
@@ -366,17 +369,24 @@ void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
     Restore_Map_Draw_State();
 }
 
-void far FUN_4E310(void)
+/* Sets each unit's draw priority, which decides the unit shown on a crowded square: its type's
+   melee plus range (at least 1), 50 more for a transport, -1 for a dead unit or another wizard's
+   invisible one. */
+void far Set_Unit_Draw_Priorities(void)
 {
     register int i;
-    int value;
+    int priority;
     for (i = 0; i < unit_count; i++) {
-        value = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
-        if (value == 0) value = 1;
-        if (unit_types[unit_list[i].unit_type].transport_capacity > 0) value += 50;
-        if (unit_list[i].owner == -1) value = -1;
-        if (unit_list[i].owner != human_player && Unit_Has_Invisibility(i) == 1) value = -1;
-        unit_list[i].draw_priority = value;
+        priority = unit_types[unit_list[i].unit_type].melee + unit_types[unit_list[i].unit_type].range;
+        if (priority == 0)
+            priority = 1;
+        if (unit_types[unit_list[i].unit_type].transport_capacity > 0)
+            priority += 50;
+        if (unit_list[i].owner == -1)
+            priority = -1;
+        if (unit_list[i].owner != human_player && Unit_Has_Invisibility(i) == 1)
+            priority = -1;
+        unit_list[i].draw_priority = priority;
     }
 }
 

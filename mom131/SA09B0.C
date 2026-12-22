@@ -44,7 +44,7 @@ int far FUN_A0A45(int show_empty)
     report_scroll_y = 0;
     g_C9D2 = 0;
     FUN_A09F7();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
     for (i = 0; i < num_deserted_outposts; i++) {

@@ -191,7 +191,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     FUN_D887C();
     FUN_4A5D0();
     if (attacker == human_player || defender == human_player) {
-        FUN_4DCE7(map_view_x, map_view_y, map_plane);
+        Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
         FUN_B16B3();
         Copy_Shown_Page_To_Back_Page();
     }
@@ -271,8 +271,8 @@ void far FUN_73838(void)
     FUN_489B8(&x, &y, combat_x, combat_y, combat_plane);
     map_view_x = x;
     map_view_y = y;
-    FUN_4E310();
-    FUN_4DCE7(x, y, combat_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(x, y, combat_plane);
     Reset_Map_Draw();
     FUN_4A5FE();
     FUN_4948F(&x, &y, combat_plane, x, y, human_player);

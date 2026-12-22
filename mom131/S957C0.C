@@ -74,8 +74,8 @@ void far FUN_957C0(void)
     }
     FUN_BE001();
     Delete_Dead_Units();
-    FUN_4E310();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Clear_Sold_Buildings();
     FUN_BF11F();
     FUN_BEAC2();

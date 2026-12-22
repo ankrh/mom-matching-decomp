@@ -18,8 +18,8 @@ int far FUN_61010(void)
     Fade_Music_And_Stop_Sound();
     FUN_4A5D0();
     Stop_Group_Blink();
-    FUN_4E310();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Set_Unit_Draw_Priorities();
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
     event_message_text = FUN_07AD2(500);

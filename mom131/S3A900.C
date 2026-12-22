@@ -216,7 +216,7 @@ void far FUN_3A900(void)
     y = city_list[cur_city].y;
     FUN_485E9(human_player, &city_map_x, &city_map_y, map_plane, x, y);
     Stop_Group_Blink();
-    FUN_4DCE7(city_map_x, city_map_y, map_plane);
+    Fill_Map_View_Squares(city_map_x, city_map_y, map_plane);
     Reset_Map_Draw();
     Set_Buildings_Sellable(cur_city);
     Fill_City_Spell_List();
@@ -873,7 +873,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
 
     Fade_Music_And_Stop_Sound();
     FUN_4A5D0();
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     FUN_B16B3();
     Copy_Shown_Page_To_Back_Page();
     text_buf = FUN_07AD2(100);

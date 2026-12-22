@@ -26,9 +26,9 @@ void far FUN_4E4C0(int *px, int *py, int x, int y, int plane)
     map_view_target_y = *py;
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*px, *py, plane);
+    Fill_Map_View_Squares(*px, *py, plane);
 }
 
 /*
@@ -58,9 +58,9 @@ void far FUN_4E57D(int *px, int *py, int x, int y, int plane)
     map_view_target_y = *py;
     map_view_pixel_x = map_view_target_x * 20;
     map_view_pixel_y = map_view_target_y * 18;
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*px, *py, plane);
+    Fill_Map_View_Squares(*px, *py, plane);
 }
 
 /* Sets *origin_x, *origin_y to the top-left square of a width x height minimap centred on

@@ -110,9 +110,9 @@ int far FUN_46AAC(int x, int y, int player, int *px, int *py, register int *plan
         }
         FUN_46F75(player, px, py, plane);
     }
-    FUN_4E310();
+    Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    FUN_4DCE7(*px, *py, *plane);
+    Fill_Map_View_Squares(*px, *py, *plane);
     FUN_45798();
     Start_Group_Blink();
 }
@@ -166,9 +166,9 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
     }
     if (player == human_player) {
         FUN_485E0(player);
-        FUN_4E310();
+        Set_Unit_Draw_Priorities();
         Clear_Group_Draw_Priority();
-        FUN_4DCE7(*px, *py, plane);
+        Fill_Map_View_Squares(*px, *py, plane);
         Start_Group_Blink();
     }
     return result;
@@ -224,7 +224,7 @@ void far FUN_46F75(int player, int *px, int *py, int *plane)
     } else {
         num_cur_group_units = 0;
         Stop_Group_Blink();
-        FUN_4DCE7(*px, *py, *plane);
+        Fill_Map_View_Squares(*px, *py, *plane);
     }
     g_C042 = 1;
 }

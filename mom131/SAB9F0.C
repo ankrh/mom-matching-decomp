@@ -401,7 +401,7 @@ int far FUN_AC84E(register int a, int b, int c)
 
 /*
  * Flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
- * (FUN_4DCE7, Copy_Screen_Rectangle_To_Bitmap at Square_To_Map_View_Position's screen position), then flips them back.
+ * (Fill_Map_View_Squares, Copy_Screen_Rectangle_To_Bitmap at Square_To_Map_View_Position's screen position), then flips them back.
  */
 void far FUN_AC91B(register int a, int b, int c)
 {
@@ -417,13 +417,13 @@ void far FUN_AC91B(register int a, int b, int c)
     List_Square_Units(a, b, c, &n, list);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Back_Page();
     FUN_44927();
     Copy_Screen_Rectangle_To_Bitmap(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-    FUN_4DCE7(map_view_x, map_view_y, map_plane);
+    Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Shown_Page();
 }
 
@@ -512,7 +512,7 @@ int far FUN_ACA3D(register int a)
                 Make_Contacts_In_Scouting_Range(a, x, y, map_plane, t);
                 Explore_Square(x, y, map_plane);
                 FUN_6DA79();
-                FUN_4DCE7(map_view_x, map_view_y, map_plane);
+                Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             } else if (Square_Is_Visible(x, y, other) != 0)
                 map_plane = (map_plane + 1) % 2;
         } else if (a == 0) {
@@ -520,7 +520,7 @@ int far FUN_ACA3D(register int a)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
             if (a == 0 || Square_Is_Visible(x, y, other) != 0) {
                 map_plane = (map_plane + 1) % 2;
-                FUN_4DCE7(map_view_x, map_view_y, map_plane);
+                Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Explore_Square(x, y, map_plane);
                 screen_transition = 3;
                 Set_Draw_To_Back_Page();
@@ -577,7 +577,7 @@ int far FUN_ACA3D(register int a)
             sy = y;
             Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             map_plane = unit_list[list[0]].plane;
-            FUN_4DCE7(map_view_x, map_view_y, map_plane);
+            Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             FUN_AC91B(x, y, map_plane);
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);

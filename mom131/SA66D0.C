@@ -368,7 +368,7 @@ int far FUN_A70B8(int player)
             }
             FUN_489B8(&map_view_x, &map_view_y, x, y, p);
             map_plane = p;
-            FUN_4DCE7(map_view_x, map_view_y, map_plane);
+            Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             vx = x;
             vy = y;
             Square_To_Map_View_Position(map_view_x, map_view_y, &vx, &vy);
@@ -418,7 +418,7 @@ int far FUN_A70B8(int player)
         map_view_y = saveY;
         map_plane = saveP;
         FUN_489B8(&map_view_x, &map_view_y, map_view_x, map_view_y, map_plane);
-        FUN_4DCE7(map_view_x, map_view_y, map_plane);
+        Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     }
     return ok;
 }
