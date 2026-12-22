@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1535 of 2221 routines are named, 2089 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1537 of 2221 routines are named, 2091 described.
 
 ## Files
 
@@ -62,7 +62,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 11 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
-- [`S50200.C`](#s50200c): 15 routines, 11 named
+- [`S50200.C`](#s50200c): 15 routines, 13 named
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 10 named
 - [`S54860.C`](#s54860c): 8 routines, 5 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee) and 39 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Fit_Desert_Tiles`](#fit_desert_tiles), [`Fit_Shore_Mountain_Tundra_Hills`](#fit_shore_mountain_tundra_hills), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
+  Called by [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a), [`FUN_4B56E`](#fun_4b56e), [`FUN_4D351`](#fun_4d351), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -479,7 +479,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_First_Space_Block(unsigned space, unsigned num_blocks)`  
   WIZARDS.EXE 0x7D1E, MAGIC.EXE 0x71FA, ITEMMAKE.EXE 0xD1E6; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50CC9`](#fun_50cc9), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0) and 24 more.
+  Called by [`Allocate_Main_Screen_Minimap`](#allocate_main_screen_minimap), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Clear_Picture_Space`](#clear_picture_space), [`Clear_World_Data_Rest_Block`](#clear_world_data_rest_block), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_4B56E`](#fun_4b56e), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_520E4`](#fun_520e4), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0) and 24 more.
 - <a id="reset_space"></a>**`Reset_Space`**: Frees every block allocated from the space: only its header block stays used.  
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
@@ -2713,7 +2713,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `int far Add_Button(int x, int y, char *label, int picture, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DB79, MAGIC.EXE 0x1C0BB, ITEMMAKE.EXE 0x225CF; also in `I1DB90.C`  
   Calls [`Init_Button_Control`](#init_button_control).  
-  Called by [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_New_Item_Controls`](#add_new_item_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`FUN_4AFA0`](#fun_4afa0) and 21 more.
+  Called by [`Add_Ability_Arrow_Buttons`](#add_ability_arrow_buttons), [`Add_Alchemy_Panel_Controls`](#add_alchemy_panel_controls), [`Add_Build_Screen_Controls`](#add_build_screen_controls), [`Add_City_Buttons`](#add_city_buttons), [`Add_City_Spell_List_Controls`](#add_city_spell_list_controls), [`Add_Group_Order_Buttons`](#add_group_order_buttons), [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Add_Magic_Screen_Controls`](#add_magic_screen_controls), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons), [`Add_New_Item_Controls`](#add_new_item_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls) and 21 more.
 - <a id="add_toggle_button"></a>**`Add_Toggle_Button`**: Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it is drawn pressed while that is 1.  
   `int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)`  
   WIZARDS.EXE 0x1DBB8, MAGIC.EXE 0x1C0FA, ITEMMAKE.EXE 0x2260E; also in `I1DB90.C`  
@@ -2745,7 +2745,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`FUN_50AB2`](#fun_50ab2), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_6FCAF`](#fun_6fcaf), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`FUN_5A539`](#fun_5a539), [`FUN_6B110`](#fun_6b110), [`FUN_6FCAF`](#fun_6fcaf), [`FUN_85BF7`](#fun_85bf7), [`FUN_AF8BF`](#fun_af8bf).
 - <a id="add_slider_control"></a>**`Add_Slider_Control`**: Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).  
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
@@ -3857,7 +3857,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far Add_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x446DA  
   Calls [`Add_Button`](#add_button).  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`FUN_50AB2`](#fun_50ab2), [`FUN_6FCAF`](#fun_6fcaf).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`FUN_6FCAF`](#fun_6fcaf).
 - <a id="draw_menu_bar_buttons"></a>**`Draw_Menu_Bar_Buttons`**: Draws the overland map's row of buttons along the top: Game, Spells, Armies, Cities, Magic, Info and Plane.  
   `void far Draw_Menu_Bar_Buttons(void)`  
   WIZARDS.EXE 0x447D4  
@@ -4584,15 +4584,15 @@ FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wra
 
 ## S50200.C
 
-FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position. FUN_50AB2 resets interface handles and creates controls for the current view. FUN_50B84 draws the current view and its interface. Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view. FUN_50CC9 allocates a heap block and two buffers. Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell. Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled). Clear_Spell_Target clears the spell target. Set_Spell_Target_Friendly_Group targets a friendly group. Set_Spell_Target_City targets a city. Set_Spell_Target_Enemy_Group targets an enemy group. Set_Spell_Target_Node targets a magic node. Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore. Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind. Draw_Casting_Panel draws the casting prompt and advances its animation counters.
+FUN_50200 runs the map view's spell target picker for one selection kind (unit, group, space, city or node), returning the chosen target and its screen position. Add_Spell_Target_Controls adds the spell target screen's controls. FUN_50B84 draws the current view and its interface. Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view. Allocate_Spell_Target_Buffers allocates the spell target screen's buffers. Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell. Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled). Clear_Spell_Target clears the spell target. Set_Spell_Target_Friendly_Group targets a friendly group. Set_Spell_Target_City targets a city. Set_Spell_Target_Enemy_Group targets an enemy group. Set_Spell_Target_Node targets a magic node. Set_Spell_Target_Square targets the map square under a map view cell, if it is explored or the spell is Earth Lore. Set_Spell_Target_Mouse_Regions builds the 12 by 10 map view's click regions, marking which cells are valid targets for the current selection kind. Draw_Casting_Panel draws the casting prompt and advances its animation counters.
 
 - <a id="fun_50200"></a>**`FUN_50200`**: int spell_target_cursor_frame = 0; 0..4, added to the first target cursor  
   `int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *spell)`  
   WIZARDS.EXE 0x50200  
-  Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Clear_Spell_Target`](#clear_spell_target), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Node_At`](#find_node_at), [`FUN_1FC38`](#fun_1fc38), [`FUN_3D460`](#fun_3d460) and 27 more.  
+  Calls [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Spell_Target_Prompt`](#build_spell_target_prompt), [`Center_Map_View`](#center_map_view), [`Clamp_Map_View_Target`](#clamp_map_view_target), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Clear_Spell_Target`](#clear_spell_target), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Node_At`](#find_node_at) and 27 more.  
   Called by [`FUN_A471B`](#fun_a471b), [`FUN_A4EEE`](#fun_a4eee), [`FUN_A5052`](#fun_a5052), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A6E16`](#fun_a6e16), [`FUN_A70B8`](#fun_a70b8), [`FUN_A7607`](#fun_a7607), [`FUN_A7AA2`](#fun_a7aa2) and 10 more.
-- <a id="fun_50ab2"></a>**`FUN_50AB2`**: (no description yet)  
-  `void far FUN_50AB2(void)`  
+- <a id="add_spell_target_controls"></a>**`Add_Spell_Target_Controls`**: Adds the spell target screen's controls: the menu bar buttons, the map and minimap click grids while the view is not scrolling, and the Cancel (C) button; the other main-screen controls are cleared.  
+  `void far Add_Spell_Target_Controls(void)`  
   WIZARDS.EXE 0x50AB2  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Add_Menu_Bar_Buttons`](#add_menu_bar_buttons).  
   Called by [`FUN_50200`](#fun_50200).
@@ -4605,8 +4605,8 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
   WIZARDS.EXE 0x50C2C  
   Called by [`Draw_Path_Markers`](#draw_path_markers), [`FUN_4DA0B`](#fun_4da0b), [`FUN_719EF`](#fun_719ef), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148).
-- <a id="fun_50cc9"></a>**`FUN_50CC9`**: (no description yet)  
-  `void far FUN_50CC9(void)`  
+- <a id="allocate_spell_target_buffers"></a>**`Allocate_Spell_Target_Buffers`**: Allocates the spell target screen's buffers anew: the main screen's minimap_picture first in screen_space, then near the map view's mouse regions and the casting prompt.  
+  `void far Allocate_Spell_Target_Buffers(void)`  
   WIZARDS.EXE 0x50CC9  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_50200`](#fun_50200).
