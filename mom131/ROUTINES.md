@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1218 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1219 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -106,7 +106,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S80330.C`](#s80330c): 9 routines, 7 named
 - [`S83180.C`](#s83180c): 12 routines, 6 named
 - [`S858B0.C`](#s858b0c): 16 routines, 9 named
-- [`S886A0.C`](#s886a0c): 9 routines, 1 named
+- [`S886A0.C`](#s886a0c): 9 routines, 2 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 7 named
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 6 named
@@ -5586,7 +5586,7 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   `void far Load_Combat_Move_Costs(int unit)`  
   WIZARDS.EXE 0x6CB64  
   Calls [`Far_Copy`](#far_copy), [`Get_Move_Kind`](#get_move_kind), [`Get_Teleporting_Or_Merging`](#get_teleporting_or_merging).  
-  Called by [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_6CC78`](#fun_6cc78), [`FUN_89505`](#fun_89505), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d).
+  Called by [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_6CC78`](#fun_6cc78), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d).
 - <a id="fun_6cc78"></a>**`FUN_6CC78`**: Moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.  
   `int far FUN_6CC78(int unit, int x, int y)`  
   WIZARDS.EXE 0x6CC78  
@@ -6701,15 +6701,15 @@ FUN_83180(): runs FUN_F2840, Set_Draw_To_Back_Page and FUN_767A0, calls Draw_Pic
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
   WIZARDS.EXE 0x89448  
   Called by [`FUN_8972C`](#fun_8972c).
-- <a id="fun_89505"></a>**`FUN_89505`**: Picks a unit's move destination: its own square if its f_54 order is 0x65/0x67, else the furthest step toward its f_43 target along the Find_Combat_Path path that f_07 reaches.  
-  `int far FUN_89505(int unit, int *x, int *y)`  
+- <a id="find_battle_unit_destination"></a>**`Find_Battle_Unit_Destination`**: Finds the square a computer battle unit would reach this turn heading for its target, around other units and vortexes; a unit ordered 0x65 or 0x67 gives its own square and returns 0, else no value.  
+  `int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)`  
   WIZARDS.EXE 0x89505  
   Calls [`Find_Combat_Path`](#find_combat_path), [`Load_Combat_Move_Costs`](#load_combat_move_costs).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="fun_8972c"></a>**`FUN_8972C`**: Runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.  
   `void far FUN_8972C(int player)`  
   WIZARDS.EXE 0x8972C  
-  Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`FUN_886A0`](#fun_886a0), [`FUN_889E4`](#fun_889e4), [`FUN_89505`](#fun_89505), [`FUN_89AED`](#fun_89aed), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
+  Calls [`Battle_Unit_Within_City_Walls`](#battle_unit_within_city_walls), [`Fill_Combat_Grid`](#fill_combat_grid), [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_886A0`](#fun_886a0), [`FUN_889E4`](#fun_889e4), [`FUN_89AED`](#fun_89aed), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Sort_Battle_Units_By_Moves`](#sort_battle_units_by_moves).  
   Called by [`FUN_7464F`](#fun_7464f).
 - <a id="fun_89aed"></a>**`FUN_89AED`**: Sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a nearer (Battle_Unit_Distance) enemy of the same kind or to an earlier ally's target of the same kind.  
   `int far FUN_89AED(int unit, int mode)`  
@@ -9383,7 +9383,7 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 - <a id="find_combat_path"></a>**`Find_Combat_Path`**: Finds the cheapest combat path, diagonal steps costing 1 more, into combat_path_x/combat_path_y and combat_path_length (0 if there is none); returns 0 only when the destination is impassable.  
   `int far Find_Combat_Path(int from_x, int from_y, int to_x, int to_y)`  
   WIZARDS.EXE 0xDBC80  
-  Called by [`FUN_6CC78`](#fun_6cc78), [`FUN_89505`](#fun_89505), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d).
+  Called by [`Find_Battle_Unit_Destination`](#find_battle_unit_destination), [`FUN_6CC78`](#fun_6cc78), [`FUN_8A6F6`](#fun_8a6f6), [`FUN_8A90D`](#fun_8a90d).
 - <a id="mark_combat_reach"></a>**`Mark_Combat_Reach`**: Marks in combat_path_from_cells (1, else 0) the squares a unit at (from_x, from_y) with moves left can move into: those it reaches with less than moves spent before entering them.  
   `void far Mark_Combat_Reach(int from_x, int from_y, int moves)`  
   WIZARDS.EXE 0xDC12F  

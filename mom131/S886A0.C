@@ -259,16 +259,16 @@ void far Sort_Battle_Units_By_Moves(int *list, int count)
 }
 
 /*
- * Picks a unit's move destination: its own square if its f_54 order is 0x65/0x67, else the
- * furthest step toward its f_43 target along the Find_Combat_Path path that f_07 reaches.
+ * Finds the square a computer battle unit would reach this turn heading for its target, around
+ * other units and vortexes; a unit ordered 0x65 or 0x67 gives its own square and returns 0, else no value.
  */
-int far FUN_89505(int unit, int *x, int *y)
+int far Find_Battle_Unit_Destination(int unit, int *dest_x, int *dest_y)
 {
     int i;
 
     if (battle_units[unit].action == 0x67 || battle_units[unit].action == 0x65) {
-        *x = battle_units[unit].x;
-        *y = battle_units[unit].y;
+        *dest_x = battle_units[unit].x;
+        *dest_y = battle_units[unit].y;
         return 0;
     }
     Load_Combat_Move_Costs(unit);
@@ -282,10 +282,11 @@ int far FUN_89505(int unit, int *x, int *y)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
     Find_Combat_Path(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
+    /* step along the path until the unit's moves run out; with no path at all, step -1 is read */
     for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
         ;
-    *x = combat_path_x[i - 1];
-    *y = combat_path_y[i - 1];
+    *dest_x = combat_path_x[i - 1];
+    *dest_y = combat_path_y[i - 1];
 }
 
 /*
@@ -354,7 +355,7 @@ void far FUN_8972C(int player)
             }
         }
         Sort_Battle_Units_By_Moves(list, count);
-        FUN_89505(list[(count - 1) / 2], &x, &y);
+        Find_Battle_Unit_Destination(list[(count - 1) / 2], &x, &y);
     } else {
         x = 0;
         y = 0;
