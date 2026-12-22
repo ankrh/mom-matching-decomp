@@ -36,7 +36,7 @@
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1.
-   FUN_M3E983(plane): clears square_flags map plane, then for each pair of city_list records on the plane with f_12 5, in the same square_landmass region and less than 11 apart, marks the straight path between them with 8 (and 0x10 on plane 1) unless a step crosses tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally marks every record's own square with 8 (the plane-1 0x10 there reuses the last path square).
+   Build_Neutral_City_Roads(plane): clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives every city's square a road (the Myrror enchantment there reuses the last path square).
    * FUN_M3FEBC checks whether any of the 30 magic_nodes records has the given coordinates and plane.
    * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
    FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
@@ -114,8 +114,8 @@ void far FUN_M364B0(void)
     FUN_M3FA23(75);
     FUN_M3EEC3(0);
     FUN_M3EEC3(1);
-    FUN_M3E983(0);
-    FUN_M3E983(1);
+    Build_Neutral_City_Roads(0);
+    Build_Neutral_City_Roads(1);
     FUN_M3FA23(80);
     FUN_M3A56F();
     FUN_M3FA23(85);
@@ -2417,50 +2417,54 @@ retry:
     Far_String_Copy(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
 }
 
-void far FUN_M3E983(int plane)
+/* Clears the plane's square_flags, then joins each two neutral cities of the plane on the same
+   landmass and less than 11 apart with a road (enchanted on Myrror, plane 1) along the straight
+   path between them, unless it crosses water or other blocking tiles; then gives every city a road. */
+void far Build_Neutral_City_Roads(int plane)
 {
-    int i;
-    int j;
+    int city1;
+    int city2;
     int blocked;
-    int n;
-    int k;
+    int path_length;
+    int step;
     int x;
     int y;
-    int c;
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    signed char xs[70];
-    signed char ys[70];
+    int city;
+    int city1_x;
+    int city1_y;
+    int city2_x;
+    int city2_y;
+    signed char path_xs[70];
+    signed char path_ys[70];
 
     for (y = 0; y < 40; y++)
         for (x = 0; x < 60; x++)
             square_flags[plane][y][x] = 0;
 
-    for (i = 0; i < city_count; i++) {
-        x1 = city_list[i].x;
-        y1 = city_list[i].y;
-        for (j = i + 1; j < city_count; j++) {
-            x2 = city_list[j].x;
-            y2 = city_list[j].y;
-            if (city_list[i].plane != plane)
+    for (city1 = 0; city1 < city_count; city1++) {
+        city1_x = city_list[city1].x;
+        city1_y = city_list[city1].y;
+        for (city2 = city1 + 1; city2 < city_count; city2++) {
+            city2_x = city_list[city2].x;
+            city2_y = city_list[city2].y;
+            if (city_list[city1].plane != plane)
                 continue;
-            if (city_list[j].plane != plane)
+            if (city_list[city2].plane != plane)
                 continue;
-            if (city_list[i].owner != 5)
+            if (city_list[city1].owner != 5)  /* 5: neutral */
                 continue;
-            if (city_list[j].owner != 5)
+            if (city_list[city2].owner != 5)
                 continue;
-            if (square_landmass[plane][y1][x1] != square_landmass[plane][y2][x2])
+            if (square_landmass[plane][city1_y][city1_x] != square_landmass[plane][city2_y][city2_x])
                 continue;
-            if (Approximate_Distance(x1, y1, x2, y2) >= 11)
+            if (Approximate_Distance(city1_x, city1_y, city2_x, city2_y) >= 11)
                 continue;
-            n = Get_Wrapped_Line_Path(x1, y1, x2, y2, xs, ys, 60);
+            path_length = Get_Wrapped_Line_Path(city1_x, city1_y, city2_x, city2_y, path_xs, path_ys, 60);
             blocked = 0;
-            for (k = 0; k < n - 1 && blocked == 0; k++) {
-                x = xs[k];
-                y = ys[k];
+            /* the path's last square is the second city's */
+            for (step = 0; step < path_length - 1 && blocked == 0; step++) {
+                x = path_xs[step];
+                y = path_ys[step];
                 if (square_terrain[plane][y][x] >= 2 && square_terrain[plane][y][x] <= 0xA1)
                     blocked = 1;
                 if (square_terrain[plane][y][x] == 0)
@@ -2472,18 +2476,20 @@ void far FUN_M3E983(int plane)
             }
             if (blocked != 0)
                 continue;
-            for (k = 0; k < n - 1; k++) {
-                x = xs[k];
-                y = ys[k];
-                square_flags[plane][y][x] = square_flags[plane][y][x] | 8;
+            for (step = 0; step < path_length - 1; step++) {
+                x = path_xs[step];
+                y = path_ys[step];
+                /* written out in full: |= compiles differently */
+                square_flags[plane][y][x] = square_flags[plane][y][x] | 8;  /* road */
                 if (plane == 1)
-                    square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;
+                    square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;  /* enchanted road */
             }
         }
     }
 
-    for (c = 0; c < city_count; c++) {
-        square_flags[city_list[c].plane][city_list[c].y][city_list[c].x] = square_flags[city_list[c].plane][city_list[c].y][city_list[c].x] | 8;
+    for (city = 0; city < city_count; city++) {
+        square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] = square_flags[city_list[city].plane][city_list[city].y][city_list[city].x] | 8;
+        /* a quirk of the original: x and y still hold the last path square looked at, not the city's */
         if (plane == 1)
             square_flags[plane][y][x] = square_flags[plane][y][x] | 0x10;
     }

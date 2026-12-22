@@ -639,7 +639,7 @@ void far FUN_M3B751(void);
 int far FUN_M3BB93(int plane);
 void far FUN_M3C03F(int plane);
 int far FUN_M3D872(int plane);
-void far FUN_M3E983(int);
+void far Build_Neutral_City_Roads(int);
 void far FUN_M3EEC3(int plane);
 int far FUN_M3F2AF(int);
 void far FUN_M3EE54(int);
