@@ -101,7 +101,7 @@ int far FUN_A0A45(int show_empty)
     Clear_Controls();
     Open_EMM_Animation("scroll", 2);
     for (i = 0; i <= (report_view_height + 7) / 8; i++) {
-        Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
+        Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
         Set_Window(0, 88 - i * 4, 319, i * 4 + 108);
         Draw_Clipped_Picture(62, 29, report_scroll_pic);
         Draw_Turn_Event_Report(show_empty);
@@ -126,7 +126,7 @@ int far FUN_A0A45(int show_empty)
                 Mark_Time();
                 report_scroll_y = report_scroll_y + 5;
                 if (report_scroll_y > 0) report_scroll_y = 0;
-                Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
+                Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
                 Set_Window(0, 29, 319, report_scroll_y + 156);
                 Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
                 Set_Window(0, report_scroll_y + 156, 319, 177);
@@ -146,7 +146,7 @@ int far FUN_A0A45(int show_empty)
                 report_scroll_y = report_scroll_y - 6;
                 if (report_scroll_y < -report_text_height + 127) report_scroll_y = -report_text_height + 127;
                 else g_C9D2 = (g_C9D2 + 1) % 7;
-                Set_Draw_To_Back_Page(); Reset_Map_Draw(); FUN_44927();
+                Set_Draw_To_Back_Page(); Reset_Map_Draw(); Redraw_Main_Screen();
                 Set_Window(0, 29, 319, report_scroll_y + 156);
                 Draw_Clipped_Picture(62, report_scroll_y + 29, report_scroll_pic);
                 Set_Window(0, report_scroll_y + 156, 319, 177);

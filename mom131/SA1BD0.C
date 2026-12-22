@@ -21,7 +21,7 @@ void far FUN_A1BD0(void)
 {
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     hire_background = Append_LBX_Entry_To_Space("HIRE", 2, screen_space);
@@ -171,7 +171,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Load_Pictures_For_Unit_View();
@@ -304,7 +304,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Load_Pictures_For_Unit_View();

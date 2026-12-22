@@ -499,7 +499,7 @@ void far FUN_9F3E7(int count, int *units)
 
     Allocate_Unit_View_Buffers();
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Save_Back_Page_To_Page_2();
     attacker = unit_list[units[0]].owner;
     defender = city_list[combat_target_idx].owner;

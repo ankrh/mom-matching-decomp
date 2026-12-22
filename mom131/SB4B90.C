@@ -75,9 +75,9 @@ int far FUN_B4B90(int count, int *list)
     Clear_Controls();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Show_Back_Page();
-    Set_Redraw_Routine(FUN_44927, 2);
+    Set_Redraw_Routine(Redraw_Main_Screen, 2);
     return list[pick];
 }
 
@@ -367,7 +367,7 @@ void far FUN_B57C8(int arg)
     x = 0x32;
     y = (5 - num_players) * 0x17;
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Set_Window(0, 0, 0x13F, y + (num_players - 2) * 0x2E + 0x38);
     Draw_Clipped_Picture(x, y, g_CA30);
     Set_Window(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);

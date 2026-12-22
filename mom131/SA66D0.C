@@ -242,7 +242,7 @@ int far FUN_A6E16(int player)
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
             Reset_Map_Draw();
-            FUN_44927();
+            Redraw_Main_Screen();
             Draw_EMM_Animation();
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
@@ -354,7 +354,7 @@ int far FUN_A70B8(int player)
             FUN_B1A03(0xF);
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Show_Back_Page();
             }
             if (spell_sound != -1) {
@@ -388,7 +388,7 @@ int far FUN_A70B8(int player)
                 }
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
                 Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
                 Show_Back_Page();
@@ -696,7 +696,7 @@ int far FUN_A8017(int player)
             FUN_B1A03(0x55);
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Show_Back_Page();
             }
             if (spell_sound != -1) {
@@ -718,7 +718,7 @@ int far FUN_A8017(int player)
                 }
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Set_Picture_Frame(spell_animation, i);
                 Draw_Clipped_Picture(vx - 20, vy - 18, spell_animation);
                 Show_Back_Page();
@@ -827,7 +827,7 @@ int far FUN_A8690(int player)
                 Set_Draw_To_Back_Page();
                 VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
                 Reset_Map_Draw();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Draw_EMM_Animation();
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);

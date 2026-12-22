@@ -328,7 +328,7 @@ int far FUN_AC5A0(register int a)
         } else {
             Reset_Screen_Space();
             Set_Draw_To_Back_Page();
-            FUN_44927();
+            Redraw_Main_Screen();
             Show_Back_Page();
             if (count == 1)
                 j = list[0];
@@ -419,7 +419,7 @@ void far FUN_AC91B(register int a, int b, int c)
         unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Copy_Screen_Rectangle_To_Bitmap(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
@@ -495,7 +495,7 @@ int far FUN_ACA3D(register int a)
                 for (i = 0; i < 0x65; i += 5) {
                     Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
-                    FUN_44927();
+                    Redraw_Main_Screen();
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
@@ -524,7 +524,7 @@ int far FUN_ACA3D(register int a)
                 Explore_Square(x, y, map_plane);
                 screen_transition = 3;
                 Set_Draw_To_Back_Page();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Show_Back_Page();
                 screen_transition = 0;
                 Update_Visible_Squares();
@@ -533,7 +533,7 @@ int far FUN_ACA3D(register int a)
                     Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
-                    FUN_44927();
+                    Redraw_Main_Screen();
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
@@ -545,7 +545,7 @@ int far FUN_ACA3D(register int a)
                     Copy_Bitmap(h, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
-                    FUN_44927();
+                    Redraw_Main_Screen();
                     Dissolve_Bitmap(h, i);
                     Draw_Bitmap(sx, sy, h);
                     Apply_Palette();
@@ -585,7 +585,7 @@ int far FUN_ACA3D(register int a)
                 Copy_Bitmap(h, spell_animation);
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
-                FUN_44927();
+                Redraw_Main_Screen();
                 Dissolve_Bitmap(h, i);
                 Draw_Bitmap(sx, sy, h);
                 Apply_Palette();

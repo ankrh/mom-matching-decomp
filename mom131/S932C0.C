@@ -382,7 +382,7 @@ int far FUN_93B00(int spell, int mode)
         pic = Append_LBX_Entry_To_Space("Spellscr", 0x3C, screen_space);
         Set_Redraw_Routine(Blank_Screen, 2);
         Set_Draw_To_Back_Page();
-        FUN_44927();
+        Redraw_Main_Screen();
         strcpy(message_buffer, "You have mastered the spell of ");
         Far_String_Copy(name, 0, &spell_data[spell]);
         strcat(message_buffer, name);

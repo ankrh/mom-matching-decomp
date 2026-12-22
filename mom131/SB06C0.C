@@ -9,7 +9,7 @@ void far FUN_B06C0(void)
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
@@ -390,21 +390,21 @@ void far FUN_B1427(int spell, int *result)
     *result = value;
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Show_Back_Page in turn. */
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, Redraw_Main_Screen and Show_Back_Page in turn. */
 void far FUN_B16B3(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Show_Back_Page();
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, FUN_44927 and Dissolve_To_Back_Page in turn. */
+/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, Redraw_Main_Screen and Dissolve_To_Back_Page in turn. */
 void far FUN_B16CC(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Dissolve_To_Back_Page();
 }
 
@@ -423,7 +423,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
         return 0;
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Show_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     ai_refresh_needed = 1;
@@ -463,7 +463,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_D0CC4(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Show_Back_Page();
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
@@ -607,7 +607,7 @@ void far FUN_B1D9F(int x, int y, int z)
         Play_Music_Or_Sound(spell_sound);
     for (i = 0; i < frames + 3; i++) {
         Mark_Time();
-        FUN_44927();
+        Redraw_Main_Screen();
         if (i >= 3)
             Draw_Clipped_Picture(sx - 0x14, sy - 0x12, spell_animation);
         Show_Back_Page();

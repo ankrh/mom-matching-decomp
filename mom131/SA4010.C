@@ -737,7 +737,7 @@ void far FUN_A6061(int p)
     if (spell_sound != -1) Play_Music_Or_Sound(spell_sound);
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
-    FUN_44927();
+    Redraw_Main_Screen();
     Draw_Picture(0x3A, 0x21, portrait_frame_picture);
     Draw_Picture(0x44, 0x29, spell_animation);
     Set_Text_Shadow_Color(0);
@@ -753,7 +753,7 @@ void far FUN_A6061(int p)
         } else {
             Set_Draw_To_Back_Page();
             Reset_Map_Draw();
-            FUN_44927();
+            Redraw_Main_Screen();
             Draw_Picture(0x3A, 0x21, portrait_frame_picture);
             Draw_Picture(0x44, 0x29, spell_animation);
             Set_Text_Shadow_Color(0);

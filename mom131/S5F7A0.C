@@ -274,7 +274,7 @@ void far FUN_600E7(void)
             Flag_Palette_Range(0, 223);
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
-            FUN_44927();
+            Redraw_Main_Screen();
             Draw_Rectangle_Effect(0, 0, 319, 199, 3);
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();

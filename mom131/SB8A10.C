@@ -206,10 +206,10 @@ void far FUN_B9123(int p1)
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Reset_Screen_Space();
-    Set_Redraw_Routine(FUN_44927, 2);
+    Set_Redraw_Routine(Redraw_Main_Screen, 2);
     Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();

@@ -112,7 +112,7 @@ int far FUN_62084(int p1, int p2)
         Flag_Palette_Range(0, 0xDF);
         Build_Shade_Remap_Table();
         Set_Draw_To_Back_Page();
-        FUN_44927();
+        Redraw_Main_Screen();
         Show_Back_Page();
         Copy_Shown_Page_To_Back_Page();
     }
@@ -140,7 +140,7 @@ int far FUN_62084(int p1, int p2)
             Flag_Palette_Range(0, 0xDF);
             Build_Shade_Remap_Table();
             Set_Draw_To_Back_Page();
-            FUN_44927();
+            Redraw_Main_Screen();
             Show_Back_Page();
             Copy_Shown_Page_To_Back_Page();
             found_items_at_square = 1;

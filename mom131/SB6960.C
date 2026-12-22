@@ -65,7 +65,7 @@ void far FUN_B6960(int a, int b)
     handle = Append_LBX_Entry_To_Space(spellscr_capitalized_lbx, pic, screen_space);
     Load_Picture_Base_Palette(handle);
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Draw_Picture(30, 42, summon_background_picture);
     Save_Back_Page_To_Page_2();
     Undo_Space_To_Mark(screen_space);
@@ -470,7 +470,7 @@ void far FUN_B76DE(void)
     if (leave_screen == 1) {
         return;
     }
-    FUN_44927();
+    Redraw_Main_Screen();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 0, 0, 0);
     if (spell_animations == 1) {
@@ -624,7 +624,7 @@ void far FUN_B7BA5(int a)
         wizard_portrait_pictures[n] = Append_LBX_Entry_To_Space(lilwiz_capitalized_lbx, wizard_records[n].portrait * 5 + wizard_records[n].banner, screen_space);
     }
     Set_Draw_To_Back_Page();
-    FUN_44927();
+    Redraw_Main_Screen();
     Draw_Picture(x - 5, y - 10, wizard_target_background);
     ((void (far *)(int, int, int, int))Set_Font)(0, 3, 0, 0);
     Set_Text_Background_Color(0xf9);

@@ -139,7 +139,7 @@
     "S418B0.C": ["FUN_418B0", "Allocate_Build_Screen_Buffers", "FUN_41D9F", "Add_Build_Screen_Controls", "Draw_Build_Screen", "Draw_Build_Screen_Contents",
       "List_Building_Allows", "List_Build_Choices", "City_Has_Building_Terrain", "City_Production_Left", "City_Production_Turns", "Race_May_Build"],
     "S42F20.C": ["FUN_42F20", "Add_Main_Screen_Controls", "Add_Group_Order_Buttons", "Draw_Group_Order_Buttons", "Add_Menu_Bar_Buttons", "Draw_Menu_Bar_Buttons",
-      "Add_Group_Unit_Controls", "FUN_44927", "Restore_Main_Screen", "FUN_449C0"],
+      "Add_Group_Unit_Controls", "Redraw_Main_Screen", "Restore_Main_Screen", "FUN_449C0"],
     "S44E70.C": ["Draw_Group_Units", "Set_Standard_Cursor", "FUN_44F2E", "FUN_44F33", "Check_Background_Music", "Pick_Background_Music_Track",
       "Play_Background_Music", "Select_Group_Of_Unit", "Select_Summoning_Circle_Group"],
     "S451E0.C": ["Find_Fortress_City", "Find_Summoning_Circle_City", "List_City_Garrison", "List_Owner_Units_At", "List_Enemy_Units_At", "List_First_9_Units_At",
