@@ -1,6 +1,6 @@
 /*
  * FUN_67690: runs the diplomacy screen with player diplomacy_wizard for its pending message wizard_records f_16A (none for 54 or 1), redirecting treaty/exchange proposals to FUN_67DB6 and applying the reply (treaties, gifts, relation penalties), looping until done, then restores the main screen.
- * FUN_67A20: unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then FUN_65F28 x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
+ * FUN_67A20: unless wizard_records[human_player].f_52 is 0xD6 (returns 0), for each active pair i/j (wizard_fortresses f_03 1) with f_128 1, on a 1-in-(15-2*game_difficulty) roll scores f_1A0+f_152+personality_relation_bonus bonus+random and sets f_158 to 2 or 1 via FUN_65D6B or trades via FUN_A3252/FUN_65CBF, may call FUN_65F71 and FUN_65DE2, then Lower_Diplomacy_Interest x3, FUN_65CE3, FUN_68A41 and FUN_6911D; then for pairs at f_158 2 calls FUN_6652C(j, k) for each third k at f_158 3 with i but not with j.
  * FUN_67DB6: shows the diplomacy message cur_message for player diplomacy_wizard with its reply choices (Accept/Reject, Agree/Forget It, or offered units), may sweeten a refusal with an extra offer, and returns the chosen reply or -1 for cancel.
  * FUN_6823F: prepares the display and draws message_text at (38, 140), adjusting text spacing if its height exceeds 39.
  * FUN_682D9: loads a diplomacy message, expands its substitution codes using the selected player's data, and caches the result.
@@ -39,7 +39,7 @@ int far FUN_67690(void)
     register int input;
     register int done;
 
-    FUN_65C47();
+    Clamp_Treaty_Interest();
     cur_music_mode = -1;
     drawn_portrait_mood = -1;
     portrait_mood = 0;
@@ -55,7 +55,7 @@ int far FUN_67690(void)
         return 0;
     if (cur_message == 0) {
         diplomacy_mode = 0;
-        FUN_65490();
+        Choose_Diplomacy_Opening();
     }
     FUN_64C83();
     message_variant = -1;
@@ -87,8 +87,8 @@ int far FUN_67690(void)
                             if (wizard_records[0].relations[diplomacy_wizard] < 80)
                                 wizard_records[0].relations[diplomacy_wizard] += 20;
                             wizard_records[diplomacy_wizard].relations[0] = wizard_records[0].relations[diplomacy_wizard];
-                            FUN_65F28(0, diplomacy_wizard);
-                            FUN_65F28(0, diplomacy_wizard);
+                            Lower_Diplomacy_Interest(0, diplomacy_wizard);
+                            Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         }
                         if (cur_message == 47)
                             FUN_6652C(0, requested_target);
@@ -104,7 +104,7 @@ int far FUN_67690(void)
                     if (input > -1 && cur_message == 48)
                         FUN_65CBF(0, wizard_records[0].exchange_spells[diplomacy_wizard][input]);
                 }
-                FUN_65F28(0, diplomacy_wizard);
+                Lower_Diplomacy_Interest(0, diplomacy_wizard);
                 if (cur_message == 45 || cur_message == 46)
                     wizard_records[0].treaty_interest[diplomacy_wizard] -= FUN_0FFA8(30) + 20;
                 if (cur_message == 49)
@@ -197,9 +197,9 @@ int far FUN_67A20(void)
                 FUN_65F71(FUN_0FFA8(5) + 5, i, j, 1, 0, 0);
             if (wizard_records[i].treaty[j] == 3 && message_variant + wizard_records[i].peace_interest[j] > 100)
                 FUN_65DE2(i, j);
-            FUN_65F28(i, j);
-            FUN_65F28(i, j);
-            FUN_65F28(i, j);
+            Lower_Diplomacy_Interest(i, j);
+            Lower_Diplomacy_Interest(i, j);
+            Lower_Diplomacy_Interest(i, j);
             FUN_65CE3();
             FUN_68A41(i, j);
             if (wizard_records[i].diplomacy_message[j] == 0)

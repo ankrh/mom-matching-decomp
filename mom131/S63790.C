@@ -40,7 +40,7 @@ int far FUN_63790(void)
 {
     int key;
     register int done, input;
-    FUN_65C47();
+    Clamp_Treaty_Interest();
     cur_music_mode = -1;
     drawn_portrait_mood = -1;
     portrait_mood = 0;
@@ -55,7 +55,7 @@ int far FUN_63790(void)
     if (cur_message == 54 || cur_message == 1) return 0;
     if (cur_message == 0) {
         diplomacy_mode = 0;
-        FUN_65490();
+        Choose_Diplomacy_Opening();
     }
     FUN_64C83();
     message_variant = -1;
@@ -186,7 +186,7 @@ void far FUN_63B23(void)
         }
         FUN_66A49(human_player, diplomacy_wizard, 0);
         if (wizard_records[0].gold < 25 && num_tradable_spells == 0) active[2] = 0;
-        if (FUN_65BFA() < -100) {
+        if (Lowest_Diplomacy_Interest() < -100) {
             FUN_6423A(71, 3);
             done = 1;
             continue;
@@ -274,8 +274,8 @@ void far FUN_63CC5(void)
         result = FUN_65A1E(60, 0);
         if (result == 1 || result == 2) result = FUN_643DB(result);
         if (result == 3) FUN_65DE2(0, diplomacy_wizard);
-        FUN_65F28(0, diplomacy_wizard);
-        FUN_65F28(0, diplomacy_wizard);
+        Lower_Diplomacy_Interest(0, diplomacy_wizard);
+        Lower_Diplomacy_Interest(0, diplomacy_wizard);
         msg = 53;
         break;
     case 3:
@@ -526,7 +526,7 @@ void far FUN_646A2(void)
     default:
         ;
     }
-    for (i = 0; i < 10; i++) FUN_65F28(0, diplomacy_wizard);
+    for (i = 0; i < 10; i++) Lower_Diplomacy_Interest(0, diplomacy_wizard);
     if (choice != -1 && result != 1 && choice != 3) FUN_6423A(msg, result);
 }
 

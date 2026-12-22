@@ -1,23 +1,21 @@
-/*
- * FUN_65490: sums FUN_65BFA, wizard_records f_1A0, f_152 and a personality_relation_bonus bonus for entry diplomacy_wizard and sets cur_message/diplomacy_mode by how low the total is.
- * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even game_turn) all wizard_records f_128 pairs when unowned city_list records exceed (land_size+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th game_turn), clamps it to -100..100 and mirrors it, zeroing the diagonal.
- * FUN_6593A: picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
- * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, personality_relation_bonus, FUN_0FFA8(100) and a Fortress_Landmass_Unit_Costs ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.
- * FUN_65BFA: returns 0 when g_4C44 is 3, else the smallest of wizard_records f_12E, f_146 and f_13A for entry diplomacy_wizard.
- * FUN_65C47: clamps wizard_records f_12E of every record pair i != j below num_players to the range -200..120.
- * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is human_player.
- * FUN_65CE3: for every i (1..num_players-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
- * FUN_65D6B: sets wizard_records f_158 of pair a/b both ways to v, clears f_49E both ways, and calls FUN_F2632 on both when either is human_player.
- * FUN_65DE2: makes peace between a and b: FUN_65D6B(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls FUN_674E3(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls FUN_F2632 on both when either is human_player.
- * FUN_65F28: lowers wizard_records f_12E, f_146 and f_13A of record pair a/b by 10 each.
- * FUN_65F71: unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and game_turn/game_difficulty, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps wizard_records f_152 by wizard_records f_158, sets wizard_records f_49E and f_4AA of b; returns 0 on the early exits.
- * FUN_6652C: sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b and a to 15..24.
- * FUN_66736: unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_12E, f_146 and f_13A of the pair to -200 and wizard_records f_4AA of a and b to 15..24.
- * FUN_66A49: stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to FUN_A312E(b, tradable_spells[i]).
- * FUN_66AB0: offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_records f_1B2; ends with FUN_6423A.
- * FUN_67051: groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of diplomacy_wizard at 50.
- * FUN_674E3: for each city_list record (city_count of them) owned (f_12) by a or b, clears the f_43 entries that are 1 + the other one.
- */
+/* * FUN_6551B: per turn, randomly calls FUN_65F71 to nudge pairs with wizard_records f_158 1 or 2, penalizes entries whose wizard_records f_35E is below player 0's, and (on even game_turn) all wizard_records f_128 pairs when unowned city_list records exceed (land_size+1)*3; drifts wizard_records f_152 of pairs with wizard_records f_15E 0 toward wizard_records f_182 by 0..1 (down only every 10th game_turn), clamps it to -100..100 and mirrors it, zeroing the diagonal.
+   * FUN_6593A: picks the last i (1..num_players-1, not diplomacy_wizard) with wizard_records f_158 of diplomacy_wizard/i at 3 or more and wizard_records[0].f_158[i] 2 (returns 1 if none), sets cur_message to 0x2F, wizard_records f_1A6 of diplomacy_wizard to i and message_variant to -1; if FUN_67DB6 succeeds lowers wizard_records f_152 of diplomacy_wizard by 6..11, sets it both ways to -100 and returns 0, else calls FUN_66736(0, i) and returns 1.
+   * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, personality_relation_bonus, FUN_0FFA8(100) and a Fortress_Landmass_Unit_Costs ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.
+   * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is human_player.
+   * FUN_65CE3: for every i (1..num_players-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
+   * FUN_65D6B: sets wizard_records f_158 of pair a/b both ways to v, clears f_49E both ways, and calls FUN_F2632 on both when either is human_player.
+   * FUN_65DE2: makes peace between a and b: FUN_65D6B(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls Remove_City_Spells_Between(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls FUN_F2632 on both when either is human_player.
+   * FUN_65F71: unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and game_turn/game_difficulty, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps wizard_records f_152 by wizard_records f_158, sets wizard_records f_49E and f_4AA of b; returns 0 on the early exits.
+   * FUN_6652C: sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b and a to 15..24.
+   * FUN_66736: unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_12E, f_146 and f_13A of the pair to -200 and wizard_records f_4AA of a and b to 15..24.
+   * FUN_66A49: stores the count FUN_A3252(b, a, c, tradable_spells) gives in num_tradable_spells (0 and returns 0 when below 1), then sets each tradable_spell_costs[i] to FUN_A312E(b, tradable_spells[i]).
+   * FUN_66AB0: offers entry diplomacy_wizard up to four gold amounts (by wizard_records f_356, those above player human_player's greyed out) via FUN_1F4B7; a paid amount comes off wizard_records[0].f_356 and raises wizard_records f_152 of diplomacy_wizard (capped at 100, mirrored); past the gold rows it lists FUN_66A49's items and a chosen one raises wizard_records f_152, f_13A and f_1A0 and is stored in wizard_records f_1B2; ends with FUN_6423A.
+   * FUN_67051: groups FUN_66A49's items for entry diplomacy_wizard by each of their own FUN_66A49 lists (exchange_offers/exchange_num_offers/exchange_choice_spells), lets player human_player pick one of theirs and then one to get back via FUN_1F4B7, swaps them with FUN_65CBF and, when the one given has the lower spell_data f_1C, lowers relations twice and calls FUN_65F71(5, 0, diplomacy_wizard); else FUN_6423A(0x48, 3); always lowers relations three times more and caps wizard_records f_146 of diplomacy_wizard at 50.
+   * Choose_Diplomacy_Opening: picks diplomacy_wizard's opening message by its mood with the player: a warm or cool welcome, or a refusal to talk.
+   * Lowest_Diplomacy_Interest: returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard (0 when g_4C44 is 3).
+   * Clamp_Treaty_Interest: keeps every wizard's treaty interest in every other within -200..120.
+   * Lower_Diplomacy_Interest: lowers one wizard's treaty, exchange and peace interest in another by 10 each.
+   * Remove_City_Spells_Between: on making peace, ends every city spell either of two wizards has on the other's cities. */
 #include "MOM.H"
 unsigned char exchange_offers[10][10]; /* per choice, the player's spells that pay for it */
 unsigned char exchange_num_offers[10];
@@ -33,21 +31,24 @@ char *tribute_prompt = "What do you offer as tribute?";
 char *exchange_spell_prompt = "What type of spell interests you?";
 char *exchange_offer_prompt = "What will you trade for it?";
 
-void far FUN_65490(void)
+/* With no message pending, picks what diplomacy_wizard opens a talk with: by its mood with
+   the player, a warm (0x2A) or cool (0x2B) welcome, or a refusal to talk (0x2C, mode 1). */
+void far Choose_Diplomacy_Opening(void)
 {
-    int m;
-    int v;
+    int lowest_interest;
+    int mood;
 
-    m = FUN_65BFA();
-    v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + m + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
-    if (v - wizard_records[0].relations[diplomacy_wizard] <= -100) {
+    lowest_interest = Lowest_Diplomacy_Interest();
+    mood = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + lowest_interest + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
+    if (mood - wizard_records[0].relations[diplomacy_wizard] <= -100) {
+        /* an empty test of the treaty, kept: the game's code has its compare */
         if (wizard_records[0].treaty[diplomacy_wizard] >= 3) {
         } else {
         }
         cur_message = 0x2C;
         diplomacy_mode = 1;
     } else {
-        if (v > -50) {
+        if (mood > -50) {
             cur_message = 0x2A;
         } else {
             cur_message = 0x2B;
@@ -201,7 +202,7 @@ int far FUN_65A1E(int p, int k)
     }
     v = FUN_0FFA8(100) + sum - p + mod;
     if (wizard_records[0].treaty[diplomacy_wizard] == 2) v += 40;
-    FUN_65F28(0, diplomacy_wizard);
+    Lower_Diplomacy_Interest(0, diplomacy_wizard);
     if (k == 0) wizard_records[0].treaty_interest[diplomacy_wizard] -= FUN_0FFA8(30) + 20;
     if (k == 2) wizard_records[0].peace_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 50;
     if (k == 3) wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;
@@ -211,20 +212,23 @@ int far FUN_65A1E(int p, int k)
     if (v < 0) return 2;
     return 3;
 }
-int far FUN_65BFA(void)
+/* Returns the lowest of the player's treaty, exchange and peace interest with diplomacy_wizard
+   (0 when g_4C44 is 3); below -100 the wizard will not talk. */
+int far Lowest_Diplomacy_Interest(void)
 {
-    int m;
+    int lowest;
 
     if (g_4C44 == 3) {
-        m = -1000;
+        lowest = -1000; /* a dead store the game has */
         return 0;
     }
-    m = wizard_records[0].treaty_interest[diplomacy_wizard];
-    if (wizard_records[0].exchange_interest[diplomacy_wizard] < m) m = wizard_records[0].exchange_interest[diplomacy_wizard];
-    if (wizard_records[0].peace_interest[diplomacy_wizard] < m) m = wizard_records[0].peace_interest[diplomacy_wizard];
-    return m;
+    lowest = wizard_records[0].treaty_interest[diplomacy_wizard];
+    if (wizard_records[0].exchange_interest[diplomacy_wizard] < lowest) lowest = wizard_records[0].exchange_interest[diplomacy_wizard];
+    if (wizard_records[0].peace_interest[diplomacy_wizard] < lowest) lowest = wizard_records[0].peace_interest[diplomacy_wizard];
+    return lowest;
 }
-void far FUN_65C47(void)
+/* Keeps every wizard's treaty interest in every other within -200..120. */
+void far Clamp_Treaty_Interest(void)
 {
     int i;
     int j;
@@ -281,7 +285,7 @@ void far FUN_65DE2(int a, int b)
     wizard_records[b].relations[a] = wizard_records[a].relations[b];
     if (a == 0) wizard_records[a].peace_turns[b] = FUN_0FFA8(6) + 7;
     if (b == 0) wizard_records[b].peace_turns[a] = FUN_0FFA8(6) + 7;
-    FUN_674E3(a, b);
+    Remove_City_Spells_Between(a, b);
     wizard_records[a].hostility[b] = 0;
     wizard_records[b].hostility[a] = 0;
     wizard_records[a].hostility_timer = FUN_0FFA8(10) + 15;
@@ -291,11 +295,13 @@ void far FUN_65DE2(int a, int b)
         FUN_F2632(b);
     }
 }
-void far FUN_65F28(int a, int b)
+/* Lowers wizard's treaty, exchange and peace interest with other_wizard by 10 each,
+   after a proposal, tribute or exchange. */
+void far Lower_Diplomacy_Interest(int wizard, int other_wizard)
 {
-    wizard_records[a].treaty_interest[b] -= 10;
-    wizard_records[a].exchange_interest[b] -= 10;
-    wizard_records[a].peace_interest[b] -= 10;
+    wizard_records[wizard].treaty_interest[other_wizard] -= 10;
+    wizard_records[wizard].exchange_interest[other_wizard] -= 10;
+    wizard_records[wizard].peace_interest[other_wizard] -= 10;
 }
 int far FUN_65F71(int v, int a, int b, int c, int d, int e)
 {
@@ -614,7 +620,7 @@ void far FUN_67051(void)
         }
         Set_Redraw_Routine(FUN_63A7D, 3);
         if (num_exchange_choices > 0) {
-            FUN_65F28(0, diplomacy_wizard);
+            Lower_Diplomacy_Interest(0, diplomacy_wizard);
             wizard_records[0].exchange_interest[diplomacy_wizard] -= FUN_0FFA8(50) + 20;
             choice = 0;
             for (i = 0; i < num_exchange_choices && i < 5; i++) {
@@ -649,8 +655,8 @@ void far FUN_67051(void)
                     FUN_65CBF(human_player, theirs);
                     FUN_65CBF(diplomacy_wizard, mine);
                     if (spell_data[theirs].research_cost < spell_data[mine].research_cost) {
-                        FUN_65F28(0, diplomacy_wizard);
-                        FUN_65F28(0, diplomacy_wizard);
+                        Lower_Diplomacy_Interest(0, diplomacy_wizard);
+                        Lower_Diplomacy_Interest(0, diplomacy_wizard);
                         FUN_65F71(5, 0, diplomacy_wizard, 0, 0, 0);
                     }
                 }
@@ -661,26 +667,27 @@ void far FUN_67051(void)
     } else {
         FUN_6423A(0x48, 3);
     }
-    FUN_65F28(0, diplomacy_wizard);
-    FUN_65F28(0, diplomacy_wizard);
-    FUN_65F28(0, diplomacy_wizard);
+    Lower_Diplomacy_Interest(0, diplomacy_wizard);
+    Lower_Diplomacy_Interest(0, diplomacy_wizard);
+    Lower_Diplomacy_Interest(0, diplomacy_wizard);
     if (wizard_records[0].exchange_interest[diplomacy_wizard] > 50) wizard_records[0].exchange_interest[diplomacy_wizard] = 50;
 }
-void far FUN_674E3(int a, int b)
+/* On making peace: ends every city spell either wizard has on the other's cities. */
+void far Remove_City_Spells_Between(int wizard_a, int wizard_b)
 {
-    char far *p;
-    int i;
-    int j;
+    char far *spells; /* signed char compares, as the game's code does */
+    int city;
+    int spell;
 
-    for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == a || city_list[i].owner == b) {
-            p = (char far *)city_list[i].city_spells;
-            for (j = 0; j < 26; j++) {
-                if (p[j] > 0) {
-                    if (city_list[i].owner == a) {
-                        if (p[j] - 1 == b) p[j] = 0;
+    for (city = 0; city < city_count; city++) {
+        if (city_list[city].owner == wizard_a || city_list[city].owner == wizard_b) {
+            spells = (char far *)city_list[city].city_spells;
+            for (spell = 0; spell < 26; spell++) { /* one per city spell */
+                if (spells[spell] > 0) {
+                    if (city_list[city].owner == wizard_a) {
+                        if (spells[spell] - 1 == wizard_b) spells[spell] = 0;
                     } else {
-                        if (p[j] - 1 == a) p[j] = 0;
+                        if (spells[spell] - 1 == wizard_a) spells[spell] = 0;
                     }
                 }
             }

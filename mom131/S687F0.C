@@ -30,7 +30,7 @@ int far FUN_6885B(void)
     register int chance;
 
     if (wizard_records[human_player].casting_spell == 214) return 0;
-    FUN_65C47();
+    Clamp_Treaty_Interest();
     for (i = 1; i < num_players; i++) {
         if (wizard_fortresses[i].active == 0) {
             wizard_records[0].diplomacy_message[i] = 0;
@@ -47,7 +47,7 @@ int far FUN_6885B(void)
                    wizard_records[0].diplomacy_message[i] == 40 || wizard_records[0].diplomacy_message[i] == 41) {
         } else {
             diplomacy_wizard = i;
-            t = FUN_65BFA();
+            t = Lowest_Diplomacy_Interest();
             v = wizard_records[0].hidden_relations[diplomacy_wizard] + wizard_records[0].relations[diplomacy_wizard] + t + personality_relation_bonus[wizard_records[diplomacy_wizard].personality];
             if (v + wizard_records[0].relations[diplomacy_wizard] >= -100) {
                 wizard_records[0].diplomacy_message[i] = 0;
