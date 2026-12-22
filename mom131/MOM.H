@@ -371,7 +371,7 @@ int far FUN_58E29(int, int);
 int far FUN_695A0(int, int);
 int far FUN_69AFD(int);
 void far FUN_69CE8(void);
-int far FUN_69FAF();
+int far FUN_69FAF(int);
 int far FUN_69FB8(int, int);
 int far FUN_6A0CA(int, int);
 void far FUN_4D7A0(int, int, int, int, int *, int *, int, int, int, int);

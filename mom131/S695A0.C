@@ -2,7 +2,7 @@
    FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spell trade priced by relations), sets its reply code and may add a gold or spell tribute.
    FUN_69AFD evaluates a player's relationship and may trigger an event.
    FUN_69CE8 adjusts relationship values and clears per-player temporary state.
-   FUN_69FAF returns zero.
+   FUN_69FAF is a stub check on a player that always returns zero.
    FUN_69FB8 returns a randomized signed percentage difference between two players' army strengths.
    FUN_6A0CA returns a randomized signed percentage difference between two players' values.
  */
@@ -185,7 +185,8 @@ void far FUN_69CE8(void)
     }
 }
 
-int far FUN_69FAF(void)
+/* A stub that never answers yes: FUN_695A0, lacking contact, also drops its offer to a player for whom this returns 1. */
+int far FUN_69FAF(int player)
 {
     return 0;
 }
