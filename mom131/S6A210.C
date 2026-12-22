@@ -28,25 +28,28 @@ void far Allocate_Unit_View_Buffers(void)
     unit_item_picture_buf = Allocate_Next_Space_Block(screen_space, 30);
 }
 
-/* Loads a figure from its numbered FIGURES LBX file into unit_figure_picture. */
-void far FUN_6A2D5(int p1, int p2)
+/* Loads a unit's figure picture (direction 2) for the unit view and the build screens into
+   unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit. */
+void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)
 {
-    int item;
-    char number[6];
-    char name[20];
-    register int index;
-    if (p2 == 1)
-        index = p1;
+    int entry;
+    char file_number[6];
+    char file_name[20];
+    register int unit_type;
+    if (is_unit_type == 1)
+        unit_type = unit_or_type;
     else
-        index = unit_list[p1].unit_type;
-    itoa(index / 15 + 1, number, 10);
-    strcpy(name, "FIGURE");
-    if (index / 15 + 1 < 10)
-        strcat(name, "S");
-    strcat(name, number);
-    strcat(name, ".LBX");
-    item = (index % 15) * 8 + 2;
-    unit_figure_picture = Append_LBX_Entry_To_Space(name, item, screen_space);
+        unit_type = unit_list[unit_or_type].unit_type;
+    /* FIGURES1.LBX to FIGURES9.LBX, then FIGURE10.LBX on, each holding 15 unit types of 8
+       directions */
+    itoa(unit_type / 15 + 1, file_number, 10);
+    strcpy(file_name, "FIGURE");
+    if (unit_type / 15 + 1 < 10)
+        strcat(file_name, "S");
+    strcat(file_name, file_number);
+    strcat(file_name, ".LBX");
+    entry = (unit_type % 15) * 8 + 2;
+    unit_figure_picture = Append_LBX_Entry_To_Space(file_name, entry, screen_space);
 }
 
 /* Copies into names the names of a unit's enchantments, then of its Chaos Channels abilities,

@@ -1,7 +1,7 @@
 /*
    FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click.
    Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap.
-   FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1).
+   FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls Load_Unit_Figure_Picture(entry - 100, 1).
    Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons.
    Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page.
    Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name.
@@ -206,7 +206,7 @@ void far FUN_41D9F(void)
     build_item_picture_buf = Allocate_First_Space_Block(screen_space, 30);
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         n = ((int *)build_choices)[build_choice_idx] - 100;
-        FUN_6A2D5(n, 1);
+        Load_Unit_Figure_Picture(n, 1);
     }
 }
 

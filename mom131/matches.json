@@ -205,7 +205,7 @@
     "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "Consider_Treaty_Break_Or_War", "Break_Treaty_Or_Declare_War", "Choose_War_Request_Target", "FUN_690DF",
       "React_To_Units_Near_Cities", "Count_Down_Peace_Turns", "Raise_Diplomacy_Interests"],
     "S695A0.C": ["FUN_695A0", "FUN_69AFD", "Recover_Interests_Clear_Messages", "FUN_69FAF", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],
-    "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "Allocate_Unit_View_Buffers", "FUN_6A2D5", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
+    "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "Allocate_Unit_View_Buffers", "Load_Unit_Figure_Picture", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
       "FUN_6A7C0", "Toggle_Unit_Enchantment", "Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
     "S6B110.C": ["FUN_6B110"],
     "S6C580.C": ["FUN_6C580", "FUN_6C5C7", "Load_Combat_Move_Costs", "FUN_6CC78", "Set_Active_Battle_Unit", "FUN_6D1AB",

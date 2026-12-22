@@ -1134,7 +1134,7 @@
   "Roll_Population_Advantage": {"WIZARDS.EXE": "0x6A0CA"},
   "Load_Battle_Unit_From_Unit_Type": {"WIZARDS.EXE": "0x6A210"},
   "Allocate_Unit_View_Buffers": {"WIZARDS.EXE": "0x6A2A4"},
-  "FUN_6A2D5": {"WIZARDS.EXE": "0x6A2D5"},
+  "Load_Unit_Figure_Picture": {"WIZARDS.EXE": "0x6A2D5"},
   "Get_Unit_Enchantment_Names": {"WIZARDS.EXE": "0x6A390"},
   "Draw_Unit_Figures": {"WIZARDS.EXE": "0x6A454"},
   "Get_Figure_Position": {"WIZARDS.EXE": "0x6A5E2"},

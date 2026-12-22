@@ -34,7 +34,7 @@ void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Mark_Space(screen_space);
     Allocate_Unit_View_Buffers();
     if (unit_list[unit].unit_type > 0x22)
-        FUN_6A2D5(unit, 0);
+        Load_Unit_Figure_Picture(unit, 0);
     else
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
     unit_view_no_zoom = 1;
@@ -56,7 +56,7 @@ void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)
     Allocate_Unit_View_Buffers();
     unit_view_no_zoom = 0;
     if (unit_list[i].unit_type > 0x22)
-        FUN_6A2D5(i, 0);
+        Load_Unit_Figure_Picture(i, 0);
     else
         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[i].unit_type].building_1_or_portrait, screen_space);
     FUN_5219F(x, y, a, b, c, d, mode, i);
@@ -158,7 +158,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     Mark_Space(screen_space);
                     Allocate_Unit_View_Buffers();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
-                        FUN_6A2D5(unit_view_unit, 0);
+                        Load_Unit_Figure_Picture(unit_view_unit, 0);
                     else
                         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
@@ -192,7 +192,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     Mark_Space(screen_space);
                     Allocate_Unit_View_Buffers();
                     if (unit_list[unit_view_unit].unit_type > 0x22)
-                        FUN_6A2D5(unit_view_unit, 0);
+                        Load_Unit_Figure_Picture(unit_view_unit, 0);
                     else
                         hero_portrait_pic = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
                     Load_Battle_Unit(unit_view_unit, battle_unit);

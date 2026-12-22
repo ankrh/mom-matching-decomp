@@ -112,7 +112,7 @@ void far FUN_A1EB4(int n)
     g_C9E4 = Append_LBX_Entry_To_Space("HIRE", 4, screen_space);
     hero_name = Near_Allocate_Next(13);
     if (i > 34)
-        FUN_6A2D5(i, 1);
+        Load_Unit_Figure_Picture(i, 1);
     else
         Load_LBX_Records_To_Buffer("NAMES", 0, hero_name, i, 1, 13);
 }

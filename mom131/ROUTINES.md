@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1842 of 2221 routines are named, 2152 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1843 of 2221 routines are named, 2152 described.
 
 ## Files
 
@@ -81,7 +81,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S67690.C`](#s67690c): 5 routines, 2 named
 - [`S687F0.C`](#s687f0c): 9 routines, 7 named
 - [`S695A0.C`](#s695a0c): 6 routines, 3 named
-- [`S6A210.C`](#s6a210c): 10 routines, 8 named
+- [`S6A210.C`](#s6a210c): 10 routines, 9 named
 - [`S6B110.C`](#s6b110c): 1 routines, 0 named
 - [`S6C580.C`](#s6c580c): 10 routines, 6 named
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
@@ -561,7 +561,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_6A2D5`](#fun_6a2d5), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_623EE`](#fun_623ee), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6E9EA`](#fun_6e9ea) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -3561,10 +3561,10 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
   WIZARDS.EXE 0x3CBF2  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_3A900`](#fun_3a900).
-- <a id="fun_3cc78"></a>**`FUN_3CC78`**: Loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100.  
+- <a id="fun_3cc78"></a>**`FUN_3CC78`**: Loads resource 0x12F and calls Load_Unit_Figure_Picture for the current city's f_1C value above 100.  
   `void far FUN_3CC78(void)`  
   WIZARDS.EXE 0x3CC78  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_6A2D5`](#fun_6a2d5).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture).  
   Called by [`FUN_3A900`](#fun_3a900).
 - <a id="draw_building_to_bitmap"></a>**`Draw_Building_To_Bitmap`**: Draws building's picture into bitmap as the city shows it (Trade Goods, the race's Housing, the City Walls build picture) and returns the solid box of its widest frame, to centre it by.  
   `void far Draw_Building_To_Bitmap(int city, register int building, int *left, int *top, int *width, int *height, register unsigned bitmap)`  
@@ -3771,7 +3771,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 
 ## S418B0.C
 
-FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click. Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap. FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls FUN_6A2D5(entry - 100, 1). Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons. Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page. Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name. List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it. List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings. City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area). City_Production_Left returns the production a city still needs to finish a building or unit. City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production. Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
+FUN_418B0 runs the city cur_city build-selection screen: lists what it can build, shows the chosen entry's description, and on a click selects an entry (or refuses with a message), storing the choice in f_1C on Ok or on a second click. Allocate_Build_Screen_Buffers allocates the build screen's buffers from the near heap. FUN_41D9F allocates build_item_picture_buf from screen_space (30) and, if build_choices's entry build_choice_idx is at least 100, calls Load_Unit_Figure_Picture(entry - 100, 1). Add_Build_Screen_Controls adds the build screen's controls: a click area and help for each choice, the chosen unit's ability icons, and the Cancel and Ok buttons. Draw_Build_Screen is the build screen's redraw routine: it draws the build screen on the back page. Draw_Build_Screen_Contents draws the build screen: the chosen choice in the unit view, then each choice's row with its name. List_Building_Allows lists what a building allows in city cur_city, for the building view's "Allows": buildings needing it that the city's race may build, then unit types (+ 100) needing it. List_Build_Choices lists what a city may build, for the build screen and the computer players: up to 12 unit types (+ 100), then up to 12 buildings; it also recounts the city's num_buildings. City_Has_Building_Terrain returns 1 if a city has the terrain a building needs (110: ocean or shore on or next to its square; else on an uncorrupted square of its area). City_Production_Left returns the production a city still needs to finish a building or unit. City_Production_Turns returns the turns a city needs for that production, at least 1; 999 when it has no production. Race_May_Build returns `building` if city cur_city's race may build it (neither it nor any building it needs, however indirectly, is forbidden to the race), else -1, also -1 when the city has already built both buildings it needs.
 
 - <a id="fun_418b0"></a>**`FUN_418B0`**: (no description yet)  
   `void far FUN_418B0(void)`  
@@ -3786,7 +3786,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
 - <a id="fun_41d9f"></a>**`FUN_41D9F`**: (no description yet)  
   `void far FUN_41D9F(void)`  
   WIZARDS.EXE 0x41D9F  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_6A2D5`](#fun_6a2d5).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture).  
   Called by [`FUN_418B0`](#fun_418b0).
 - <a id="add_build_screen_controls"></a>**`Add_Build_Screen_Controls`**: Adds the build screen's controls: a click area and help for each choice's row (buildings in the left column, units in the right), the chosen unit's ability icons, and the Cancel and Ok buttons.  
   `void far Add_Build_Screen_Controls(void)`  
@@ -4726,12 +4726,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="fun_52040"></a>**`FUN_52040`**: Loads the unit's portrait (a hero picture or a PORTRAIT entry), then runs the unit information screen FUN_5219F for it.  
   `void far FUN_52040(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x52040  
-  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`Load_Pictures_For_Combat`](#load_pictures_for_combat), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="fun_520e4"></a>**`FUN_520E4`**: Prepares the unit portrait and displays its information screen with the alternate screen setup.  
   `void far FUN_520E4(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
   WIZARDS.EXE 0x520E4  
-  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`FUN_6A2D5`](#fun_6a2d5), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_5219F`](#fun_5219f), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Load_Pictures_For_Unit_View`](#load_pictures_for_unit_view), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`Show_Overland_Unit_View`](#show_overland_unit_view).
 - <a id="fun_5219f"></a>**`FUN_5219F`**: Displays a unit information screen and handles ability selection and unit dismissal.  
   `void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)`  
@@ -5528,8 +5528,8 @@ FUN_695A0 rolls a player's diplomatic offer to another (pact, alliance or a spel
   WIZARDS.EXE 0x6A2A4  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A1EB4`](#fun_a1eb4).
-- <a id="fun_6a2d5"></a>**`FUN_6A2D5`**: Loads a figure from its numbered FIGURES LBX file into unit_figure_picture.  
-  `void far FUN_6A2D5(int p1, int p2)`  
+- <a id="load_unit_figure_picture"></a>**`Load_Unit_Figure_Picture`**: Loads a unit's figure picture (direction 2) for the unit view and the build screens into unit_figure_picture; with is_unit_type 1, unit_or_type is a unit type, else a unit.  
+  `void far Load_Unit_Figure_Picture(int unit_or_type, int is_unit_type)`  
   WIZARDS.EXE 0x6A2D5  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space).  
   Called by [`FUN_3CC78`](#fun_3cc78), [`FUN_41D9F`](#fun_41d9f), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_A1EB4`](#fun_a1eb4).
@@ -7474,7 +7474,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a1eb4"></a>**`FUN_A1EB4`**: (no description yet)  
   `void far FUN_A1EB4(int n)`  
   WIZARDS.EXE 0xA1EB4  
-  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_6A2D5`](#fun_6a2d5), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
+  Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Unit_Figure_Picture`](#load_unit_figure_picture), [`Near_Allocate_Next`](#near_allocate_next), [`Near_Allocate_Reset`](#near_allocate_reset), [`Reset_Space`](#reset_space), [`Set_Mouse_Regions`](#set_mouse_regions).  
   Called by [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1).
 - <a id="draw_hero_offer"></a>**`Draw_Hero_Offer`**: Draws the hero offer: the hero's unit view on the HIRE panel and its title (for hire with the price in gold, summoned hero or champion, or prisoner), and once accepted the Name Your Hero panel.  
   `void far Draw_Hero_Offer(void)`  

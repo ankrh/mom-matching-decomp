@@ -999,7 +999,7 @@ void far Allocate_City_Screen_Buffers(void)
     townsfolk_controls = Near_Allocate_Next(40);
 }
 
-/* Loads resource 0x12F and calls FUN_6A2D5 for the current city's f_1C value above 100. */
+/* Loads resource 0x12F and calls Load_Unit_Figure_Picture for the current city's f_1C value above 100. */
 void far FUN_3CC78(void)
 {
     int value;
@@ -1007,7 +1007,7 @@ void far FUN_3CC78(void)
     minimap_picture = Allocate_First_Space_Block(screen_space, 0x12f);
     if (city_list[cur_city].producing >= 100) {
         value = city_list[cur_city].producing - 100;
-        FUN_6A2D5(value, 1);
+        Load_Unit_Figure_Picture(value, 1);
     }
 }
 
