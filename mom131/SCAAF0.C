@@ -13,10 +13,10 @@ int far AI_Will_Hire_Mercenary(int player, int cost)
 /*
  * The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03
  * = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to
- * time_stop_player - 1 when set) planning chain (FUN_F419C .. FUN_CD376, re-choosing f_52 via
+ * time_stop_player - 1 when set) planning chain (FUN_F419C .. AI_Trim_Settlers_And_Engineers, re-choosing f_52 via
  * FUN_B29D4/FUN_DCD26, counting down f_4B0), clears active units' f_10, moves each wizard's units
  * (FUN_77930) and then the neutral player 5's, and finishes with FUN_F34EA, FUN_F3092, FUN_F2EF0
- * and FUN_CD52A.
+ * and AI_Disband_Units_In_Stasis.
  */
 void far FUN_CAB1F(void)
 {
@@ -76,7 +76,7 @@ void far FUN_CAB1F(void)
         FUN_F0AB2(p);
         FUN_E51D0(p);
         Map_EMM_Data();
-        FUN_CD376(p);
+        AI_Trim_Settlers_And_Engineers(p);
     }
     Map_EMM_Data();
     for (i = 0; i < unit_count; i++)
@@ -93,7 +93,7 @@ void far FUN_CAB1F(void)
     FUN_F34EA();
     FUN_F3092();
     FUN_F2EF0();
-    FUN_CD52A();
+    AI_Disband_Units_In_Stasis();
 }
 
 /* Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair
@@ -706,49 +706,48 @@ void far FUN_CD1DD(void)
     }
 }
 
-/*
- * For wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E
- * & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0)
- * on each unit beyond the first in a cell (cell values 1..59).
- */
-void far FUN_CD376(int p1)
+/* Disbands computer wizard `player`'s settlers (Create Outpost) beyond the first on each landmass,
+   and after turn 200 its engineers (Construction) beyond the first on each landmass. The counts
+   go by landmass number alone, so the same number on Arcanus and Myrror shares one count. */
+void far AI_Trim_Settlers_And_Engineers(int player)
 {
-    int v;
-    int a[60];
-    int b[60];
-    register int i;
-    for (i = 0; i < 60; i++) {
-        a[i] = 0;
-        b[i] = 0;
+    int landmass;
+    int settlers[60];
+    int engineers[60];
+    register int unit;
+    for (unit = 0; unit < 60; unit++) {
+        settlers[unit] = 0;
+        engineers[unit] = 0;
     }
-    for (i = 0; i < unit_count; i++) {
-        if (unit_list[i].owner == p1) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20) {
-                v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
-                if (v != 0 && v < 60) {
-                    a[v]++;
-                    if (a[v] > 1) Remove_Unit(i, 0);
+    for (unit = 0; unit < unit_count; unit++) {
+        if (unit_list[unit].owner == player) {
+            if (unit_types[unit_list[unit].unit_type].abilities & 0x20) {  /* Create Outpost */
+                landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                if (landmass != 0 && landmass < 60) {
+                    settlers[landmass]++;
+                    if (settlers[landmass] > 1) Remove_Unit(unit, 0);
                 }
             }
-            if (unit_types[unit_list[i].unit_type].construction > 0 && game_turn > 200) {
-                v = square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x];
-                if (v != 0 && v < 60) {
-                    b[v]++;
-                    if (b[v] > 1) Remove_Unit(i, 0);
+            if (unit_types[unit_list[unit].unit_type].construction > 0 && game_turn > 200) {
+                landmass = square_landmass[unit_list[unit].plane][unit_list[unit].y][unit_list[unit].x];
+                if (landmass != 0 && landmass < 60) {
+                    engineers[landmass]++;
+                    if (engineers[landmass] > 1) Remove_Unit(unit, 0);
                 }
             }
         }
     }
 }
 
-/* Calls Remove_Unit for active flagged entries whose type's f_08 is below 7. */
-void far FUN_CD52A(void)
+/* Disbands every unit not the human player's that is held in Stasis and whose unit type's
+   resistance is below 7 (each turn's roll to escape Stasis is made at -5). */
+void far AI_Disband_Units_In_Stasis(void)
 {
-    register int i;
-    for (i = 0; i < unit_count; i++)
-        if (unit_list[i].owner != 0 && (unit_list[i].mutations & 0xC0) &&
-            unit_types[unit_list[i].unit_type].resistance < 7)
-            Remove_Unit(i, 0);
+    register int unit;
+    for (unit = 0; unit < unit_count; unit++)
+        if (unit_list[unit].owner != 0 && (unit_list[unit].mutations & 0xC0) &&
+            unit_types[unit_list[unit].unit_type].resistance < 7)
+            Remove_Unit(unit, 0);
 }
 
 /* Maps CONTXXX's four EMM pages into the page frame and points the AI's work tables (the landmass
@@ -787,20 +786,17 @@ void far Map_AI_Tables(void)
     }
 }
 
-/*
- * Calls Map_AI_Tables, then for each plane links the square_landmass map squares of each nonzero
- * type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains
- * the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y;
- * ends with Map_EMM_Data.
- */
-void far FUN_CD798(void)
+/* Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per
+   landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's
+   x and y in landmass_square_x and landmass_square_y. */
+void far Build_Landmass_Square_Lists(void)
 {
     int x;
     int y;
     int i;
-    int count[2];
-    int type;
-    int prev;
+    int num_squares[2];
+    int landmass;
+    int last;
     register int plane;
 
     Map_AI_Tables();
@@ -812,51 +808,49 @@ void far FUN_CD798(void)
         landmass_square_next[0][i] = -1;
         landmass_square_next[1][i] = -1;
     }
-    count[0] = 0;
-    count[1] = 0;
+    num_squares[0] = 0;
+    num_squares[1] = 0;
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                type = square_landmass[plane][y][x];
-                if (type == 0) continue;
-                if (landmass_square_heads[plane][type] == -1) {
-                    landmass_square_heads[plane][type] = count[plane];
+                landmass = square_landmass[plane][y][x];
+                if (landmass == 0) continue;  /* sea */
+                if (landmass_square_heads[plane][landmass] == -1) {
+                    landmass_square_heads[plane][landmass] = num_squares[plane];
                 } else {
-                    i = landmass_square_heads[plane][type];
-                    prev = i;
+                    /* walk to the chain's last square and append this one */
+                    i = landmass_square_heads[plane][landmass];
+                    last = i;
                     while (i != -1) {
-                        prev = i;
+                        last = i;
                         i = landmass_square_next[plane][i];
                     }
-                    landmass_square_next[plane][prev] = count[plane];
+                    landmass_square_next[plane][last] = num_squares[plane];
                 }
-                landmass_square_x[plane][count[plane]] = x;
-                landmass_square_y[plane][count[plane]] = y;
-                landmass_square_next[plane][count[plane]] = -1;
-                count[plane]++;
+                landmass_square_x[plane][num_squares[plane]] = x;
+                landmass_square_y[plane][num_squares[plane]] = y;
+                landmass_square_next[plane][num_squares[plane]] = -1;
+                num_squares[plane]++;
             }
         }
     }
     Map_EMM_Data();
 }
 
-/*
- * Like FUN_CD798, but links only the square_landmass squares of each nonzero type for which
- * Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them:
- * coastal_square_heads heads each list, coastal_square_next chains the entries,
- * coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
- */
-void far FUN_CD965(void)
+/* Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea on one of the
+   eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and
+   coastal_square_y. */
+void far Build_Coastal_Square_Lists(void)
 {
     int x;
     int y;
     int i;
-    int count[2];
-    int type;
-    int prev;
+    int num_squares[2];
+    int landmass;
+    int last;
     int dx;
     int dy;
-    int found;
+    int coastal;
     register int plane;
 
     Map_AI_Tables();
@@ -864,37 +858,38 @@ void far FUN_CD965(void)
         coastal_square_heads[0][i] = -1;
         coastal_square_heads[1][i] = -1;
     }
-    count[0] = 0;
-    count[1] = 0;
+    num_squares[0] = 0;
+    num_squares[1] = 0;
     for (plane = 0; plane < 2; plane++) {
         for (y = 0; y < 40; y++) {
             for (x = 0; x < 60; x++) {
-                type = square_landmass[plane][y][x];
-                if (type == 0) continue;
-                found = 0;
-                for (dx = -1; dx < 2 && found == 0; dx++) {
-                    for (dy = -1; dy < 2 && found == 0; dy++) {
+                landmass = square_landmass[plane][y][x];
+                if (landmass == 0) continue;  /* sea */
+                coastal = 0;
+                for (dx = -1; dx < 2 && coastal == 0; dx++) {
+                    for (dy = -1; dy < 2 && coastal == 0; dy++) {
                         if (Square_Is_Sea(x + dx, y + dy, plane) == 1) {
-                            found = 1;
+                            coastal = 1;
                         }
                     }
                 }
-                if (found == 1) {
-                    if (coastal_square_heads[plane][type] == -1) {
-                        coastal_square_heads[plane][type] = count[plane];
+                if (coastal == 1) {
+                    if (coastal_square_heads[plane][landmass] == -1) {
+                        coastal_square_heads[plane][landmass] = num_squares[plane];
                     } else {
-                        i = coastal_square_heads[plane][type];
-                        prev = i;
+                        /* walk to the chain's last square and append this one */
+                        i = coastal_square_heads[plane][landmass];
+                        last = i;
                         while (i != -1) {
-                            prev = i;
+                            last = i;
                             i = coastal_square_next[plane][i];
                         }
-                        coastal_square_next[plane][prev] = count[plane];
+                        coastal_square_next[plane][last] = num_squares[plane];
                     }
-                    coastal_square_x[plane][count[plane]] = x;
-                    coastal_square_y[plane][count[plane]] = y;
-                    coastal_square_next[plane][count[plane]] = -1;
-                    count[plane]++;
+                    coastal_square_x[plane][num_squares[plane]] = x;
+                    coastal_square_y[plane][num_squares[plane]] = y;
+                    coastal_square_next[plane][num_squares[plane]] = -1;
+                    num_squares[plane]++;
                 }
             }
         }

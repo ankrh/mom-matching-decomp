@@ -364,8 +364,8 @@ void far FUN_06EA7(void)
     for (i = 0; i < 100; i++)
         path_cache[i].start_x = -1;
     path_cache_idx = -1;
-    FUN_CD798();
-    FUN_CD965();
+    Build_Landmass_Square_Lists();
+    Build_Coastal_Square_Lists();
     for (i = 0; i < num_players; i++)
         ai_landmass_plan_countdown[i] = 0;
     time_stop_player = 0;

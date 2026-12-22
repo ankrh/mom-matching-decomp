@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1227 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1231 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -137,7 +137,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SBFB90.C`](#sbfb90c): 36 routines, 12 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
 - [`SC60E0.C`](#sc60e0c): 14 routines, 6 named
-- [`SCAAF0.C`](#scaaf0c): 18 routines, 8 named
+- [`SCAAF0.C`](#scaaf0c): 18 routines, 12 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
 - [`SCE470.C`](#sce470c): 8 routines, 3 named
@@ -201,7 +201,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - <a id="fun_06ea7"></a>**`FUN_06EA7`**: Resets state, calls initialization routines, clears per-player and table entries, and records the last active player.  
   `void far FUN_06EA7(void)`  
   WIZARDS.EXE 0x6EA7  
-  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_CD798`](#fun_cd798), [`FUN_CD965`](#fun_cd965) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99) and 2 more.  
   Called by [`main`](#main).
 - <a id="fun_06f96"></a>**`FUN_06F96`**: Selects an index by weight, halving the weights until their sum is below 512.  
   `int far FUN_06F96(int * p1, int p2)`  
@@ -815,7 +815,7 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
   `void far Map_EMM_Data(void)`  
   WIZARDS.EXE 0xAD61, MAGIC.EXE 0xA23D, ITEMMAKE.EXE 0x1008B  
   Calls [`EMM_Map_Four_Pages`](#emm_map_four_pages).  
-  Called by [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0), [`FUN_BFB90`](#fun_bfb90), [`FUN_BFCC7`](#fun_bfcc7) and 26 more.
+  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Build_Plane_Block_Exits`](#build_plane_block_exits), [`Find_Road_Building_Path`](#find_road_building_path), [`Fit_Terrain_To_Neighbors`](#fit_terrain_to_neighbors), [`FUN_0AD74`](#fun_0ad74), [`FUN_0AE1E`](#fun_0ae1e), [`FUN_3BE07`](#fun_3be07), [`FUN_3D00C`](#fun_3d00c), [`FUN_46C43`](#fun_46c43), [`FUN_957C0`](#fun_957c0), [`FUN_95BA0`](#fun_95ba0) and 26 more.
 - <a id="fun_0ad74"></a>**`FUN_0AD74`**: Resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and advances emm_data_used by n+2; returns the segment after the header.  
   `int far FUN_0AD74(int n)`  
   WIZARDS.EXE 0xAD74, MAGIC.EXE 0xA250, ITEMMAKE.EXE 0x1009E  
@@ -7070,7 +7070,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
   `void far Remove_Unit(int unit, int mode)`  
   WIZARDS.EXE 0x96984  
   Calls [`Calc_Unit_Base_Level`](#calc_unit_base_level), [`Destroy_Item`](#destroy_item), [`Far_String_Copy`](#far_string_copy).  
-  Called by [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A41C0`](#fun_a41c0), [`FUN_A44A0`](#fun_a44a0), [`FUN_A5DDF`](#fun_a5ddf) and 15 more.
+  Called by [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Move_Units_At_Sea`](#ai_move_units_at_sea), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`Disband_Unit`](#disband_unit), [`FUN_47FF7`](#fun_47ff7), [`FUN_5B320`](#fun_5b320), [`FUN_6E000`](#fun_6e000), [`FUN_979A2`](#fun_979a2), [`FUN_9BCE0`](#fun_9bce0), [`FUN_9F3E7`](#fun_9f3e7), [`FUN_A2144`](#fun_a2144), [`FUN_A41C0`](#fun_a41c0) and 15 more.
 - <a id="sort_bytes_descending"></a>**`Sort_Bytes_Descending`**: Sorts count signed bytes by insertion, largest first.  
   `void far Sort_Bytes_Descending(signed char *bytes, int count)`  
   WIZARDS.EXE 0x96E07
@@ -8789,7 +8789,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_cab1f"></a>**`FUN_CAB1F`**: The AI turn: resets unit_list units with out-of-range plane/x/y (f_02/f_00/f_01) to 0 with f_03 = -1, runs each AI wizard's (wizard_fortresses f_03 == 1 or f_52 == 0xD6, limited to time_stop_player - 1 when set) planning chain (FUN_F419C ..  
   `void far FUN_CAB1F(void)`  
   WIZARDS.EXE 0xCAB1F  
-  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_CCBB3`](#fun_ccbb3), [`FUN_CD083`](#fun_cd083), [`FUN_CD1DD`](#fun_cd1dd), [`FUN_CD376`](#fun_cd376), [`FUN_CD52A`](#fun_cd52a) and 14 more.  
+  Calls [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Trim_Settlers_And_Engineers`](#ai_trim_settlers_and_engineers), [`FUN_77930`](#fun_77930), [`FUN_B29D4`](#fun_b29d4), [`FUN_CB353`](#fun_cb353), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_CCBB3`](#fun_ccbb3), [`FUN_CD083`](#fun_cd083), [`FUN_CD1DD`](#fun_cd1dd) and 14 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
@@ -8839,13 +8839,13 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xCD1DD  
   Calls [`Count_Units_At`](#count_units_at), [`FUN_C1A99`](#fun_c1a99).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cd376"></a>**`FUN_CD376`**: For wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling Remove_Unit(i, 0) on each unit beyond the first in a cell (cell values 1..59).  
-  `void far FUN_CD376(int p1)`  
+- <a id="ai_trim_settlers_and_engineers"></a>**`AI_Trim_Settlers_And_Engineers`**: Disbands computer wizard `player`'s settlers (Create Outpost) beyond the first on each landmass, and after turn 200 its engineers (Construction) beyond the first on each landmass.  
+  `void far AI_Trim_Settlers_And_Engineers(int player)`  
   WIZARDS.EXE 0xCD376  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_cd52a"></a>**`FUN_CD52A`**: Calls Remove_Unit for active flagged entries whose type's f_08 is below 7.  
-  `void far FUN_CD52A(void)`  
+- <a id="ai_disband_units_in_stasis"></a>**`AI_Disband_Units_In_Stasis`**: Disbands every unit not the human player's that is held in Stasis and whose unit type's resistance is below 7 (each turn's roll to escape Stasis is made at -5).  
+  `void far AI_Disband_Units_In_Stasis(void)`  
   WIZARDS.EXE 0xCD52A  
   Calls [`Remove_Unit`](#remove_unit).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
@@ -8853,14 +8853,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Map_AI_Tables(void)`  
   WIZARDS.EXE 0xCD58D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_CD798`](#fun_cd798), [`FUN_CD965`](#fun_cd965), [`FUN_D266B`](#fun_d266b), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1A3B`](#fun_f1a3b), [`FUN_F1EA4`](#fun_f1ea4).
-- <a id="fun_cd798"></a>**`FUN_CD798`**: Calls Map_AI_Tables, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.  
-  `void far FUN_CD798(void)`  
+  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`FUN_D266B`](#fun_d266b), [`FUN_E51D0`](#fun_e51d0), [`FUN_E7D99`](#fun_e7d99), [`FUN_E9831`](#fun_e9831), [`FUN_EAD51`](#fun_ead51), [`FUN_F0AB2`](#fun_f0ab2), [`FUN_F1A3B`](#fun_f1a3b), [`FUN_F1EA4`](#fun_f1ea4).
+- <a id="build_landmass_square_lists"></a>**`Build_Landmass_Square_Lists`**: Lists, in the AI's EMM tables, the land squares of each landmass of both planes: a chain per landmass from landmass_square_heads through landmass_square_next (-1 ends it), each square's x and y in landmass_square_x and landmass_square_y.  
+  `void far Build_Landmass_Square_Lists(void)`  
   WIZARDS.EXE 0xCD798  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
-- <a id="fun_cd965"></a>**`FUN_CD965`**: Like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.  
-  `void far FUN_CD965(void)`  
+- <a id="build_coastal_square_lists"></a>**`Build_Coastal_Square_Lists`**: Like Build_Landmass_Square_Lists, but lists only each landmass's coastal squares, those with sea on one of the eight squares around them, in coastal_square_heads, coastal_square_next, coastal_square_x and coastal_square_y.  
+  `void far Build_Coastal_Square_Lists(void)`  
   WIZARDS.EXE 0xCD965  
   Calls [`Map_AI_Tables`](#map_ai_tables), [`Map_EMM_Data`](#map_emm_data), [`Square_Is_Sea`](#square_is_sea).  
   Called by [`FUN_06EA7`](#fun_06ea7), [`FUN_EC67E`](#fun_ec67e).
@@ -9903,7 +9903,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ec67e"></a>**`FUN_EC67E`**: Initializes game state and clears per-player and record entries.  
   `void far FUN_EC67E(void)`  
   WIZARDS.EXE 0xEC67E  
-  Calls [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99), [`FUN_CD798`](#fun_cd798), [`FUN_CD965`](#fun_cd965) and 2 more.  
+  Calls [`Build_Coastal_Square_Lists`](#build_coastal_square_lists), [`Build_Landmass_Square_Lists`](#build_landmass_square_lists), [`Delete_Dead_Units`](#delete_dead_units), [`FUN_38820`](#fun_38820), [`FUN_3A631`](#fun_3a631), [`FUN_45064`](#fun_45064), [`FUN_46509`](#fun_46509), [`FUN_788C0`](#fun_788c0), [`FUN_95A5C`](#fun_95a5c), [`FUN_BFDD7`](#fun_bfdd7), [`FUN_C1A08`](#fun_c1a08), [`FUN_C2D99`](#fun_c2d99) and 2 more.  
   Called by [`FUN_EBF00`](#fun_ebf00).
 
 ## SEC810.C
@@ -10013,7 +10013,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_is_sea"></a>**`Square_Is_Sea`**: Returns 1 if the square is ocean or shore other than tile 0x12, a lake with land on every side, else 0.  
   `int far Square_Is_Sea(int x, int y, int plane)`  
   WIZARDS.EXE 0xED5AE  
-  Called by [`FUN_CD965`](#fun_cd965).
+  Called by [`Build_Coastal_Square_Lists`](#build_coastal_square_lists).
 - <a id="square_is_forest"></a>**`Square_Is_Forest`**: Returns 1 if the square is explored and Forest (0xA3, 0xB7, 0xB8) or a Nature node (0xA9), else 0.  
   `int far Square_Is_Forest(register int x, register int y, int plane)`  
   WIZARDS.EXE 0xED62B  
