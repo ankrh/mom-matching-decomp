@@ -8,10 +8,10 @@ int mirror_num_books;
 char *relation_treaty_names[16] ={"Hate", "Troubled", "Tense", "Restless", "Unease", "Neutral", "Relaxed", "Calm", "Peaceful", "Friendly", "Harmony", "No Treaty", "Wizard Pact", "Alliance", "War", "Final War"};
 
 /*
- * Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it
- * each frame until its click area is hit.
+ * Shows wizard's Mirror page until the player clicks anywhere or presses Esc; another wizard's
+ * page zooms out of the screen box x1,y1-x2,y2 (their portrait on the calling screen).
  */
-void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)
+void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)
 {
     int key;
     int done_key;

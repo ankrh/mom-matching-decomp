@@ -1006,7 +1006,7 @@
   "FUN_56437": {"WIZARDS.EXE": "0x56437"},
   "Draw_Alchemy_Panel": {"WIZARDS.EXE": "0x56668"},
   "Add_Alchemy_Panel_Controls": {"WIZARDS.EXE": "0x569CB"},
-  "FUN_56D20": {"WIZARDS.EXE": "0x56D20"},
+  "Run_Mirror_Screen": {"WIZARDS.EXE": "0x56D20"},
   "Draw_Mirror_Page": {"WIZARDS.EXE": "0x56E4C"},
   "Load_Mirror_Pictures": {"WIZARDS.EXE": "0x576CB"},
   "FUN_578B0": {"WIZARDS.EXE": "0x578B0"},

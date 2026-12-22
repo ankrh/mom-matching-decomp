@@ -2116,7 +2116,7 @@ void far Draw_Outpost_View_Scene(int, int, int);
 void far Reset_Space(unsigned);
 void far Save_Back_Page_To_Page_3(void);
 void far Restore_Back_Page_From_Page_3(void);
-void far FUN_56D20(int, int, int, int, int);
+void far Run_Mirror_Screen(int, int, int, int, int);
 void far Draw_Mirror_Page(void);
 void far Load_Mirror_Pictures(void);
 int far AI_Choose_Combat_Spell(int);

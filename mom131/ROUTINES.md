@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1952 of 2221 routines are named, 2180 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1953 of 2221 routines are named, 2180 described.
 
 ## Files
 
@@ -66,7 +66,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S51540.C`](#s51540c): 14 routines, 14 named
 - [`S52040.C`](#s52040c): 19 routines, 18 named
 - [`S54860.C`](#s54860c): 8 routines, 6 named
-- [`S56D20.C`](#s56d20c): 3 routines, 2 named
+- [`S56D20.C`](#s56d20c): 3 routines, 3 named
 - [`S578B0.C`](#s578b0c): 12 routines, 9 named
 - [`S59350.C`](#s59350c): 11 routines, 5 named
 - [`S5B320.C`](#s5b320c): 9 routines, 7 named
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0) and 15 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0), [`FUN_599B1`](#fun_599b1) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B593`](#fun_5b593) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Cast_Call_Chaos`](#cast_call_chaos), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5B593`](#fun_5b593), [`FUN_5EC80`](#fun_5ec80) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -2814,7 +2814,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Set_Input_Delay(int delay)`  
   WIZARDS.EXE 0x1FC82, MAGIC.EXE 0x1E1C4, ITEMMAKE.EXE 0x246D8; also in `I1DB90.C`  
   Calls [`Take_Click`](#take_click), [`Take_Click_Point`](#take_click_point).  
-  Called by [`Edit_Text`](#edit_text), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20) and 25 more.
+  Called by [`Edit_Text`](#edit_text), [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_4C040`](#fun_4c040), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_56437`](#fun_56437), [`FUN_5B593`](#fun_5b593) and 25 more.
 - <a id="get_input_delay"></a>**`Get_Input_Delay`**: Returns input_delay, the calls to Get_Input left before it reads input again.  
   `int far Get_Input_Delay(void)`  
   WIZARDS.EXE 0x1FC97, MAGIC.EXE 0x1E1D9, ITEMMAKE.EXE 0x246ED; also in `I1DB90.C`
@@ -4859,8 +4859,8 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 
 ## S56D20.C
 
-- <a id="fun_56d20"></a>**`FUN_56D20`**: Opens wizard a's mirror page (zooming it out of x1,y1-x2,y2 for another wizard) and redraws it each frame until its click area is hit.  
-  `void far FUN_56D20(int wizard, int x1, int y1, int x2, int y2)`  
+- <a id="run_mirror_screen"></a>**`Run_Mirror_Screen`**: Shows wizard's Mirror page until the player clicks anywhere or presses Esc; another wizard's page zooms out of the screen box x1,y1-x2,y2 (their portrait on the calling screen).  
+  `void far Run_Mirror_Screen(int wizard, int x1, int y1, int x2, int y2)`  
   WIZARDS.EXE 0x56D20  
   Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Compute_Wizards_Power`](#compute_wizards_power), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Mirror_Page`](#draw_mirror_page), [`Get_Input`](#get_input), [`Load_Mirror_Pictures`](#load_mirror_pictures), [`Mark_Time`](#mark_time), [`Play_Click_Sound`](#play_click_sound), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2) and 8 more.  
   Called by [`FUN_54860`](#fun_54860), [`FUN_59350`](#fun_59350), [`FUN_B8101`](#fun_b8101).
@@ -4868,12 +4868,12 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
   `void far Draw_Mirror_Page(void)`  
   WIZARDS.EXE 0x56E4C  
   Calls [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Get_String_Width`](#get_string_width), [`Redraw_Zoom_Beam`](#redraw_zoom_beam), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Shadow_Color`](#set_text_shadow_color), [`Wizard_Fame`](#wizard_fame).  
-  Called by [`FUN_56D20`](#fun_56d20).
+  Called by [`Run_Mirror_Screen`](#run_mirror_screen).
 - <a id="load_mirror_pictures"></a>**`Load_Mirror_Pictures`**: Loads the Mirror page's pictures (mirror_wizard's small portrait in their banner, the spell books and treaty icons) and lines up one spell book picture per book the wizard has, realm by realm.  
   `void far Load_Mirror_Pictures(void)`  
   WIZARDS.EXE 0x576CB  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
-  Called by [`FUN_56D20`](#fun_56d20).
+  Called by [`Run_Mirror_Screen`](#run_mirror_screen).
 
 ## S578B0.C
 
@@ -4941,7 +4941,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_59350"></a>**`FUN_59350`**: The advisor menu: unless given an advisor (0-8), lists the nine advisors with hotkeys F1-F9 (Grand Vizier starred when grand_vizier is 1) in FUN_CF89D titled "Select An Advisor", then opens the chosen advisor's screen and sets screen_transition to 3 and cur_screen to 5.  
   `void far FUN_59350(int p1)`  
   WIZARDS.EXE 0x59350  
-  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_56D20`](#fun_56d20), [`FUN_596A8`](#fun_596a8), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A539`](#fun_5a539), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_6FA80`](#fun_6fa80), [`FUN_946DC`](#fun_946dc), [`FUN_A0A45`](#fun_a0a45), [`FUN_CF89D`](#fun_cf89d), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help).  
+  Calls [`Clear_Help_Regions`](#clear_help_regions), [`FUN_596A8`](#fun_596a8), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A539`](#fun_5a539), [`FUN_5B0A0`](#fun_5b0a0), [`FUN_6FA80`](#fun_6fa80), [`FUN_946DC`](#fun_946dc), [`FUN_A0A45`](#fun_a0a45), [`FUN_CF89D`](#fun_cf89d), [`Run_Mirror_Screen`](#run_mirror_screen), [`Set_Advisor_Menu_Help`](#set_advisor_menu_help).  
   Called by [`FUN_06CCF`](#fun_06ccf), [`FUN_42F20`](#fun_42f20).
 - <a id="fun_596a8"></a>**`FUN_596A8`**: Builds the seven tax-rate rows ("0 gold, 0% unrest" ..  
   `void far FUN_596A8(void)`  
@@ -6252,7 +6252,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   `void far Set_Mirror_Help(void)`  
   WIZARDS.EXE 0x7B352  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).  
-  Called by [`FUN_56D20`](#fun_56d20).
+  Called by [`Run_Mirror_Screen`](#run_mirror_screen).
 - <a id="set_cartographer_help"></a>**`Set_Cartographer_Help`**: Sets the Cartographer's map screen's help: the 5 records of "hlpentry" entry 8.  
   `void far Set_Cartographer_Help(void)`  
   WIZARDS.EXE 0x7B385  
@@ -7025,7 +7025,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_54860`](#fun_54860), [`FUN_56D20`](#fun_56d20), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_389F2`](#fun_389f2), [`FUN_54860`](#fun_54860), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
@@ -8202,10 +8202,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB7D85  
   Calls [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Draw_Wrapped_Text`](#draw_wrapped_text), [`Far_String_Copy`](#far_string_copy), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font`](#set_font), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Line_Spacing`](#set_font_line_spacing), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B8101`](#fun_b8101).
-- <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it and animates spell_animation there.  
+- <a id="fun_b8101"></a>**`FUN_B8101`**: Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of wizard_records[0].f_25C, the slot's negated key calls Run_Mirror_Screen), then by a's f_20 applies it and animates spell_animation there.  
   `int far FUN_B8101(int a)`  
   WIZARDS.EXE 0xB8101  
-  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_56D20`](#fun_56d20) and 19 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Click_Area`](#add_click_area), [`Apply_Cruel_Unminding`](#apply_cruel_unminding), [`Apply_Drain_Power`](#apply_drain_power), [`Apply_Subversion`](#apply_subversion), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Picture`](#draw_picture), [`Draw_Target_Wizard_Screen`](#draw_target_wizard_screen), [`FUN_B16CC`](#fun_b16cc) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SB8A10.C
@@ -9014,7 +9014,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,`  
   WIZARDS.EXE 0xD1167, MAGIC.EXE 0x425F7, ITEMMAKE.EXE 0xB1A2; also in `M40790.C`  
   Calls [`Zoom_Window_To`](#zoom_window_to).  
-  Called by [`FUN_56D20`](#fun_56d20), [`FUN_5EC80`](#fun_5ec80), [`Open_City_Spell_View`](#open_city_spell_view).
+  Called by [`FUN_5EC80`](#fun_5ec80), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Mirror_Screen`](#run_mirror_screen).
 - <a id="zoom_window_to"></a>**`Zoom_Window_To`**: Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start rectangle towards the end one, with Draw_Zoom_Beam's beam between if hatch; returns 0 if the option is off.  
   `int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,`  
   WIZARDS.EXE 0xD119D, MAGIC.EXE 0x4262D, ITEMMAKE.EXE 0xB1D8; also in `M40790.C`  

@@ -95,7 +95,7 @@ void far FUN_59350(int p1)
         FUN_5B0A0();
         break;
     case 8:
-        FUN_56D20(0, 150, 60, 180, 90);
+        Run_Mirror_Screen(0, 150, 60, 180, 90);
         break;
     }
     screen_transition = 3;

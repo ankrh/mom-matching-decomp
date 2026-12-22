@@ -726,7 +726,7 @@ void far Draw_Target_Wizard_Screen(void)
 
 /*
  * Lets the player pick a slot of that panel for unit a (0x3A costs f_50 - f_4E of
- * wizard_records[0].f_25C, the slot's negated key calls FUN_56D20), then by a's f_20 applies it
+ * wizard_records[0].f_25C, the slot's negated key calls Run_Mirror_Screen), then by a's f_20 applies it
  * and animates spell_animation there.
  */
 int far FUN_B8101(int a)
@@ -800,7 +800,7 @@ int far FUN_B8101(int a)
             if (-opponent_wizards[i] == key && wizard_records[0].contacted[i + 1] == 1 && wizard_fortresses[i + 1].active == 1) {
                 Play_Click_Sound();
                 target = i + 1;
-                FUN_56D20(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
+                Run_Mirror_Screen(target, x + i % 2 * 0x4d + 0x11, y + i / 2 * 0x3d + 0x1b,
                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48);
                 FUN_B7BA5(a);
                 Set_Redraw_Routine(Draw_Target_Wizard_Screen, 2);

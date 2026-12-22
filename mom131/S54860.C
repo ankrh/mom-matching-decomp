@@ -196,7 +196,7 @@ void far FUN_54860(void)
                 y1 = 10;
                 x2 = x1 + 0x1e;
                 y2 = y1 + 0x1e;
-                FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
+                Run_Mirror_Screen(opponent_wizards[i], x1, y1, x2, y2);
                 Load_Magic_Screen();
                 List_Active_Enchantments();
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
