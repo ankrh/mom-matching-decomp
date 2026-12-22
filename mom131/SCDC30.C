@@ -26,7 +26,7 @@ void far FUN_CDC3F(void)
 {
 }
 
-/* Empty stub: the city screen's input loop (FUN_3A900) calls it each frame it draws, before the page flip. */
+/* Empty stub: the city screen's input loop (Run_City_Screen) calls it each frame it draws, before the page flip. */
 void far FUN_CDC44(void)
 {
 }

@@ -2,7 +2,7 @@
  * Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and moves the heroes' unit indexes down to match.
  * Group_Scouting_Range returns the longest scouting range of a player's units on a square, at least 1.
  * FUN_46204 is empty and never called.
- * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs FUN_3C6F1 for it, then resets the list and ends the turn steps for human_player.
+ * FUN_46209 refreshes state, then for each pending production_reports entry either reports that a city can no longer produce its item (and resets its production) or runs Show_Building_Completed for it, then resets the list and ends the turn steps for human_player.
  */
 #include "MOM.H"
 int completed_building;
@@ -103,10 +103,10 @@ void far FUN_46209(void)
                 } else {
                     completed_building = production_reports[i].producing;
                     Center_Map_View(&map_view_x, &map_view_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
-                    FUN_3C6F1(5, 0x65, cur_city, completed_building);
+                    Show_Building_Completed(5, 0x65, cur_city, completed_building);
                 }
                 cur_screen = 0;
-                FUN_3A900();
+                Run_City_Screen();
                 Stop_Group_Blink();
                 map_plane = saved;
                 production_reports[i].city = -1;

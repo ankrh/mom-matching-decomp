@@ -187,14 +187,14 @@ int city_screen_new_building;    /* building_data index just completed, which th
 int build_screen_caller;    /* screen that opened the build screen: 1 cities screen, 2 city screen */
 char g_BFB8[2];
 /*
- * Runs the city screen of city cur_city: sets it up, then loops on input (production, debug dump,
- * spell list scroll, buy, turn off a spell, sell back a building, unit and worker selection) until
- * it is closed.
+ * Runs the city screen of city cur_city until the player leaves it: resource breakdowns, the
+ * Change, Buy and OK buttons, the spell list (scrolling, turning off the player's own), selling
+ * back a building, the units in the city, setting the farmers, and a debug dump on the X key.
  */
-void far FUN_3A900(void)
+void far Run_City_Screen(void)
 {
-    int done, redraw, i, k, x, y, esc, cost, bld, x1, y1, x2, y2, minpop, used, empty;
-    register int row;
+    int done, redraw, i, k, x, y, debug_hotkey, gold, building, x1, y1, x2, y2, min_farmers, rebels, no_units;
+    register int debug_row;
     register int input;
 
     Set_City_Screen_Help();
@@ -209,9 +209,9 @@ void far FUN_3A900(void)
     Center_City_Map(&city_map_x, &city_map_y, city_list[cur_city].x, city_list[cur_city].y, map_plane);
     city_unit_grid_left = 0xD7;
     city_unit_grid_top = 0x66;
-    empty = 0;
+    no_units = 0;
     if (num_cur_group_units == 0)
-        empty = 1;
+        no_units = 1;
     x = city_list[cur_city].x;
     y = city_list[cur_city].y;
     Select_Group_At_Square(human_player, &city_map_x, &city_map_y, map_plane, x, y);
@@ -220,12 +220,12 @@ void far FUN_3A900(void)
     Reset_Map_Draw();
     Set_Buildings_Sellable(cur_city);
     Fill_City_Spell_List();
-    minpop = City_Minimum_Farmers(cur_city);
-    if (city_list[cur_city].farmers < minpop)
-        city_list[cur_city].farmers = minpop;
-    used = City_Rebels(cur_city);
-    if (city_list[cur_city].farmers > city_list[cur_city].population - used)
-        city_list[cur_city].farmers = city_list[cur_city].population - used;
+    min_farmers = City_Minimum_Farmers(cur_city);
+    if (city_list[cur_city].farmers < min_farmers)
+        city_list[cur_city].farmers = min_farmers;
+    rebels = City_Rebels(cur_city);
+    if (city_list[cur_city].farmers > city_list[cur_city].population - rebels)
+        city_list[cur_city].farmers = city_list[cur_city].population - rebels;
     if (city_list[cur_city].producing == 0)
         city_list[cur_city].producing = 2;
     Update_City_Economy(cur_city);
@@ -252,7 +252,7 @@ void far FUN_3A900(void)
     while (done == 0) {
         Mark_Time();
         Add_City_Screen_Controls();
-        esc = Add_Hotkey("X");
+        debug_hotkey = Add_Hotkey("X");
         input = Get_Input();
         hovered_city_control = Get_Hovered_Control();
         for (i = 0; i < 7; i++) {
@@ -280,27 +280,27 @@ void far FUN_3A900(void)
                 break;
             }
         }
-        if (input == esc) {
+        if (input == debug_hotkey) {    /* debug dump of the city, then the map view squares, until a key */
             Clear_Both_Pages();
-            row = 5;
-            row++;
-            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].population, "population");
-            row++;
-            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].production, "production");
-            row++;
+            debug_row = 5;
+            debug_row++;
+            Draw_Debug_Labeled_Number(0, debug_row, city_list[cur_city].population, "population");
+            debug_row++;
+            Draw_Debug_Labeled_Number(0, debug_row, city_list[cur_city].production, "production");
+            debug_row++;
             for (i = 0; i < 20; i++)
-                Draw_Debug_Number(i, row, city_list[cur_city].buildings[i]);
-            row++;
+                Draw_Debug_Number(i, debug_row, city_list[cur_city].buildings[i]);
+            debug_row++;
             for (i = 20; i < 36; i++)
-                Draw_Debug_Number(i - 20, row, city_list[cur_city].buildings[i]);
-            row++;
-            Draw_Debug_Number(0, row, city_list[cur_city].x);
-            Draw_Debug_Number(5, row, city_list[cur_city].y);
-            Draw_Debug_Number(10, row, city_list[cur_city].plane);
-            row++;
-            Draw_Debug_Labeled_Number(0, row, cur_city, "city");
-            row++;
-            Draw_Debug_Labeled_Number(0, row, city_list[cur_city].buildings[0x23], "walls");
+                Draw_Debug_Number(i - 20, debug_row, city_list[cur_city].buildings[i]);
+            debug_row++;
+            Draw_Debug_Number(0, debug_row, city_list[cur_city].x);
+            Draw_Debug_Number(5, debug_row, city_list[cur_city].y);
+            Draw_Debug_Number(10, debug_row, city_list[cur_city].plane);
+            debug_row++;
+            Draw_Debug_Labeled_Number(0, debug_row, cur_city, "city");
+            debug_row++;
+            Draw_Debug_Labeled_Number(0, debug_row, city_list[cur_city].buildings[0x23], "walls");
             for (k = 0; k < 5; k++)
                 for (i = 0; i < 5; i++)
                     Draw_Debug_Number(i, k, map_view_squares[k][i]);
@@ -352,17 +352,17 @@ void far FUN_3A900(void)
             map_view_target_y = map_view_y;
             Disable_Redraw_Routine();
             Clear_Help_Regions();
-            if (empty == 1) {
+            if (no_units == 1) {    /* has no effect: the count is already 0 */
                 num_cur_group_units = 0;
-            } else {
+            } else {    /* empty, but the bytes have its jump */
             }
             done = 1;
             cur_screen = 5;
         }
         if (input == city_buy_control) {
             Play_Click_Sound();
-            cost = wizard_records[human_player].gold;
-            if (production_turns_left > 1 && Get_Buy_Price(cur_city) <= cost) {
+            gold = wizard_records[human_player].gold;
+            if (production_turns_left > 1 && Get_Buy_Price(cur_city) <= gold) {
                 Clear_Help_Regions();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 strcpy(text_buf, "Do you wish to spend \002");
@@ -382,7 +382,7 @@ void far FUN_3A900(void)
                 production_left = City_Production_Left(city_list[cur_city].producing, cur_city);
                 production_turns_left = City_Production_Turns(production_left, cur_city);
                 Set_City_Buy_Disabled();
-            } else {
+            } else {    /* empty, but the bytes have its jump */
             }
             Disable_Redraw_Routine();
             Set_Redraw_Routine(Draw_City_Screen, 1);
@@ -392,14 +392,14 @@ void far FUN_3A900(void)
             Set_City_Screen_Help();
         }
         for (i = 0; i < num_shown_city_spells; i++) {
-            if (((int *)city_spell_controls)[i] == input && ((int *)city_spell_owners)[first_shown_city_spell + i] == human_player) {
+            if (city_spell_controls[i] == input && city_spell_owners[first_shown_city_spell + i] == human_player) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
                 strcpy(text_buf, "Do you wish to turn off the \002");
-                strcat(text_buf, city_spell_names[((int *)city_spell_list)[first_shown_city_spell + i]]);
+                strcat(text_buf, city_spell_names[city_spell_list[first_shown_city_spell + i]]);
                 strcat(text_buf, "\001 spell?");
                 if (Show_Confirm_Box(text_buf) == 1) {
-                    Remove_City_Spell(cur_city, ((int *)city_spell_list)[first_shown_city_spell + i]);
+                    Remove_City_Spell(cur_city, city_spell_list[first_shown_city_spell + i]);
                     List_City_Spells(cur_city, city_spell_list, city_spell_owners, &num_city_spells);
                     city_spells_scroll = 0;
                     if (num_city_spells > 6)
@@ -420,18 +420,19 @@ void far FUN_3A900(void)
             }
         }
         for (i = 0; i < num_city_view_area_controls; i++) {
-            if (((int *)city_view_area_controls)[i] == input) {
+            if (city_view_area_controls[i] == input) {
                 Play_Click_Sound();
-                bld = city_view_areas[i].building;
-                if (bld <= 0x24) {
+                building = city_view_areas[i].building;
+                if (building <= 0x24) {    /* a building, not a feature (100 and up) */
                     if (city_list[cur_city].sold_building == 1) {
                         Show_Warning("You can only sell back one building each turn.");
-                    } else if (Can_Sell_Building(bld, cur_city, &k) == 1) {
+                    } else if (Can_Sell_Building(building, cur_city, &k) == 1) {
+                        /* k: the building that needs it; from here 1 if selling stops production */
                         Clear_Help_Regions();
                         k = 0;
-                        if (Building_Unneeded_By_Producing(cur_city, bld) == 0) {
+                        if (Building_Unneeded_By_Producing(cur_city, building) == 0) {
                             strcpy(text_buf, "Selling back your \002");
-                            Far_String_Copy(text_part_buf, 0, &building_data[bld]);
+                            Far_String_Copy(text_part_buf, 0, &building_data[building]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, "\001 will cease production of your \002");
                             if (city_list[cur_city].producing >= 100) {
@@ -445,16 +446,18 @@ void far FUN_3A900(void)
                             k = 1;
                         }
                         Clear_Help_Regions();
-                        cost = ((int far (*)(int, int))Get_Building_Sell_Price)(bld, cur_city);
+                        /* the original passes cur_city too, which the routine ignores; the cast keeps
+                           that second argument the bytes have */
+                        gold = ((int far (*)(int, int))Get_Building_Sell_Price)(building, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
-                        Far_String_Copy(text_part_buf, 0, &building_data[bld]);
+                        Far_String_Copy(text_part_buf, 0, &building_data[building]);
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, "\001 for ");
-                        itoa(cost, text_part_buf, 10);
+                        itoa(gold, text_part_buf, 10);
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, " gold?");
                         if (Show_Confirm_Box(text_buf) == 1) {
-                            Sell_Building(bld, cur_city, cost);
+                            Sell_Building(building, cur_city, gold);
                             if (k == 1)
                                 city_list[cur_city].producing = 2;
                             Set_Buildings_Sellable(cur_city);
@@ -474,7 +477,7 @@ void far FUN_3A900(void)
                         Clear_Help_Regions();
                         if (k > -1) {
                             strcpy(text_buf, "You cannot sell back the ");
-                            Far_String_Copy(text_part_buf, 0, &building_data[bld]);
+                            Far_String_Copy(text_part_buf, 0, &building_data[building]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, " because it is required by the ");
                             Far_String_Copy(text_part_buf, 0, &building_data[k]);
@@ -533,11 +536,11 @@ void far FUN_3A900(void)
             }
         }
         for (i = 0; i < city_list[cur_city].population - City_Rebels(cur_city); i++) {
-            if (((int *)townsfolk_controls)[i] == input) {
+            if (townsfolk_controls[i] == input) {
                 Play_Click_Sound();
-                minpop = City_Minimum_Farmers(cur_city);
-                used = City_Rebels(cur_city);
-                if (minpop == 0) {
+                min_farmers = City_Minimum_Farmers(cur_city);
+                rebels = City_Rebels(cur_city);
+                if (min_farmers == 0) {    /* the first of the townsfolk makes 0 farmers, or 1 if there were none */
                     if (city_list[cur_city].farmers == 0)
                         city_list[cur_city].farmers = i + 1;
                     else if (i == 0)
@@ -545,8 +548,8 @@ void far FUN_3A900(void)
                     else
                         city_list[cur_city].farmers = i + 1;
                 } else {
-                    if (i < minpop)
-                        city_list[cur_city].farmers = minpop;
+                    if (i < min_farmers)
+                        city_list[cur_city].farmers = min_farmers;
                     else
                         city_list[cur_city].farmers = i + 1;
                 }
@@ -855,10 +858,12 @@ void far Draw_City_Buttons(void)
     }
 }
 
-/* Displays a city's completed construction message and illustration. */
-void far FUN_3C6F1(int p1, int p2, int p3, int p4)
+/* Shows the notice that city cur_city has completed completed_building, with its picture and music,
+   and has the city screen dissolve it in. The only caller passes 5, 101, cur_city (all three unused)
+   and building, completed_building again. */
+void far Show_Building_Completed(int unused_1, int unused_2, int unused_city, int building)
 {
-    int x1, y1, y2, x2, music, len, image;
+    int left, top, height, width, music, len, bitmap;
     register int x, y;
 
     Fade_Music_And_Stop_Sound();
@@ -868,7 +873,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     Copy_Shown_Page_To_Back_Page();
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
-    image = Allocate_First_Space_Block(screen_space, 500);
+    bitmap = Allocate_First_Space_Block(screen_space, 500);
     strcpy(text_buf, "The ");
     strcat(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
@@ -878,7 +883,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     Far_String_Copy(text_part_buf, 0, &building_data[completed_building]);
     strcat(text_buf, Indefinite_Article((int)text_part_buf));
     strcat(text_buf, " ");
-    if (completed_building == 35) {
+    if (completed_building == 35) {    /* City Walls: "a City Wall" */
         len = strlen(text_part_buf);
         ((char *)text_part_buf)[len - 1] = 0;
     }
@@ -891,20 +896,20 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     x = 0;
     y = 8;
     if (completed_building == 35)
-        Draw_Picture_To_Bitmap(city_walls_build_picture, image);
+        Draw_Picture_To_Bitmap(city_walls_build_picture, bitmap);
     else
-        Draw_Picture_To_Bitmap(building_pictures[p4], image);
-    Get_Bitmap_Solid_Bounds(image, &x1, &y1, &x2, &y2);
-    x = x + ((41 - x2) / 2 - x1);
-    y = y + ((43 - y2) / 2 - y1);
+        Draw_Picture_To_Bitmap(building_pictures[building], bitmap);
+    Get_Bitmap_Solid_Bounds(bitmap, &left, &top, &width, &height);
+    x = x + ((41 - width) / 2 - left);    /* centred in the backdrop's 41x43 frame */
+    y = y + ((43 - height) / 2 - top);
     Copy_Shown_Page_To_Back_Page();
     if (completed_building == 35)
         Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
-        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[p4], x, y, 0, 0);
+        Show_Realm_Notice(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[building], x, y, 0, 0);
     Play_Background_Music();
     Start_Building_Dissolve();
-    city_screen_new_building = p4;
+    city_screen_new_building = building;
 }
 
 /* Lets the player name the starting city, city: offers a name picked for its race, and keeps that

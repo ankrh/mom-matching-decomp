@@ -226,7 +226,7 @@ void far FUN_06CCF(void)
         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
         switch (cur_screen) {
         case 0:
-            FUN_3A900();
+            Run_City_Screen();
             break;
         case 1:
             old = background_music;
