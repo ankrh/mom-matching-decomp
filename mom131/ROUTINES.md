@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1695 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1699 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -146,7 +146,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
 - [`SD5540.C`](#sd5540c): 1 routines, 0 named
 - [`SD5A00.C`](#sd5a00c): 24 routines, 21 named
-- [`SD89F0.C`](#sd89f0c): 19 routines, 14 named
+- [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 49 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
@@ -1565,11 +1565,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_38820`](#fun_38820), [`FUN_389F2`](#fun_389f2), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
-  Called by [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0), [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`FUN_D89F0`](#fun_d89f0).
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
@@ -9291,58 +9291,58 @@ Path finding on the 60 x 40 map of squares: cheapest paths over a small grid of 
 
 ## SD89F0.C
 
-- <a id="fun_d89f0"></a>**`FUN_D89F0`**: Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls FUN_D8FC8.  
+- <a id="fun_d89f0"></a>**`FUN_D89F0`**: Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls Build_Combat_Map.  
   `void far FUN_D89F0(int x, int y, int plane)`  
   WIZARDS.EXE 0xD89F0  
-  Calls [`Draw_Combat_Background`](#draw_combat_background), [`FUN_D8FC8`](#fun_d8fc8), [`FUN_F2710`](#fun_f2710), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
+  Calls [`Build_Combat_Map`](#build_combat_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_F2710`](#fun_f2710), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_D5A00`](#fun_d5a00).
-- <a id="fun_d8fc8"></a>**`FUN_D8FC8`**: Sets combat_map->f_14F2 from a and, for a of 2 or 3, places up to n f_14F6/f_1516 cells with f_1536 kinds from combat_fortress_picture; then builds the f_39C/f_56A grids (by terrain e) and the tile, cost and decoration grids through the routines below.  
-  `void far FUN_D8FC8(int a, int b, int *c, int d, int e, int *f, int g, int h, int i, int j, int n,`  
+- <a id="build_combat_map"></a>**`Build_Combat_Map`**: Builds the combat map: the site's structure, a city's houses and walls, its Wall of Fire and Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles, move costs, decorations and terrain features. site_kind: 0 open land, 1 outpost, 2 city, 3 city with fortress, 4 tower, 5-7 chaos, nature, sorcery node, 8-14 lairs; terrain_kind: 0 water, 1 grasslands, swamp or river  
+  `void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,`  
   WIZARDS.EXE 0xD8FC8  
-  Calls [`Fill_Combat_Terrain_Gaps`](#fill_combat_terrain_gaps), [`FUN_D994E`](#fun_d994e), [`FUN_D9D83`](#fun_d9d83), [`FUN_DA0AE`](#fun_da0ae), [`Get_Random_Seed`](#get_random_seed), [`Lay_Combat_River`](#lay_combat_river), [`Roll_Die`](#roll_die), [`Scatter_Combat_Terrain`](#scatter_combat_terrain), [`Set_Combat_Map_Tiles`](#set_combat_map_tiles), [`Set_Combat_Move_Costs`](#set_combat_move_costs), [`Set_Random_Seed`](#set_random_seed), [`Trim_Combat_Rough_Ground`](#trim_combat_rough_ground).  
+  Calls [`Fill_Combat_Terrain_Gaps`](#fill_combat_terrain_gaps), [`Get_Random_Seed`](#get_random_seed), [`Lay_Combat_River`](#lay_combat_river), [`Lay_Combat_Roads`](#lay_combat_roads), [`Place_Combat_Terrain_Features`](#place_combat_terrain_features), [`Roll_Die`](#roll_die), [`Scatter_Combat_Decorations`](#scatter_combat_decorations), [`Scatter_Combat_Terrain`](#scatter_combat_terrain), [`Set_Combat_Map_Tiles`](#set_combat_map_tiles), [`Set_Combat_Move_Costs`](#set_combat_move_costs), [`Set_Random_Seed`](#set_random_seed), [`Trim_Combat_Rough_Ground`](#trim_combat_rough_ground).  
   Called by [`FUN_D89F0`](#fun_d89f0).
-- <a id="fun_d994e"></a>**`FUN_D994E`**: Scatters a random number of decorations (count set by a) in random clusters over free cells of combat_map's grid, recording their screen positions and random kinds in f_E72, f_F3A and f_1002 and raising f_738 and f_AD4 of each cell used, up to 4.  
-  `int far FUN_D994E(int a, int b)`  
+- <a id="scatter_combat_decorations"></a>**`Scatter_Combat_Decorations`**: Scatters the combat map's decorations, more on forest, fewer on desert, in clusters on open squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up to 4.  
+  `int far Scatter_Combat_Decorations(int terrain_kind, int site_kind)`  
   WIZARDS.EXE 0xD994E  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
-- <a id="fun_d9d83"></a>**`FUN_D9D83`**: Places a random number of objects (count set by a) on random free cells of combat_map's grid, recording their screen positions in f_10CC and f_1194 and a kind from terrain_feature_pictures in f_125C, and raising f_738 and f_AD4 of each cell used, up to 4.  
-  `void far FUN_D9D83(int a, int b)`  
+  Called by [`Build_Combat_Map`](#build_combat_map).
+- <a id="place_combat_terrain_features"></a>**`Place_Combat_Terrain_Features`**: Places the combat map's terrain features, more on mountains and tundra, one by one on open squares free of roads, structures and walls; each makes its square's walking cost 1 dearer, up to 4.  
+  `void far Place_Combat_Terrain_Features(int terrain_kind, int site_kind)`  
   WIZARDS.EXE 0xD9D83  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
-- <a id="fun_da0ae"></a>**`FUN_DA0AE`**: Clears the 22x21 byte grid combat_map->f_56A, walks random paths out from the centre for the flagged sides, sets connection bits from each marked cell's neighbours and randomly clears bit 0.  
-  `void far FUN_DA0AE(int a, int *p)`  
+  Called by [`Build_Combat_Map`](#build_combat_map).
+- <a id="lay_combat_roads"></a>**`Lay_Combat_Roads`**: Lays the combat map's roads: if the battle's overland square has one, a winding road from the middle (a city's houses) to each edge whose overland neighbours have one, road_flags giving the 3x3 squares around it as Lay_Combat_River's river_flags do.  
+  `void far Lay_Combat_Roads(int site_kind, int *road_flags)`  
   WIZARDS.EXE 0xDA0AE  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="lay_combat_river"></a>**`Lay_Combat_River`**: Lays a river (terrain 3) across the combat map when river_flags, the 3x3 overland squares around the battle's ([4] its own, [1] north, [5] east), marks its own: a random walk east and north if it marks E, NE, W or SW, else east and south if NW, N, S or SE.  
   `void far Lay_Combat_River(int *river_flags)`  
   WIZARDS.EXE 0xDA7F3  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="fill_combat_terrain_gaps"></a>**`Fill_Combat_Terrain_Gaps`**: Fills the one-square gaps in the combat map's patches of terrain 2: over 10 passes, an open square between two terrain-2 squares, left and right or above and below, becomes terrain 2.  
   `void far Fill_Combat_Terrain_Gaps(void)`  
   WIZARDS.EXE 0xDA9E1  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="trim_combat_rough_ground"></a>**`Trim_Combat_Rough_Ground`**: Trims the combat map's rough ground (terrain 1): over 8 passes, a rough square next to a terrain-2 square or on a road becomes open; at any site but open land (site_kind != 0) so do the rough squares of the middle block, rows 10-13, columns 5-8, where its buildings stand.  
   `void far Trim_Combat_Rough_Ground(int site_kind)`  
   WIZARDS.EXE 0xDAAB6  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="set_combat_map_tiles"></a>**`Set_Combat_Map_Tiles`**: Picks each combat square's tile picture from its terrain and its neighbours': plain ground, its edges next to terrain 2, terrain 2, rough ground in 16 shapes by which sides adjoin more, the river's joined pieces, ocean (4) and terrain 5. terrain_kind (FUN_D89F0's) goes unused.  
   `void far Set_Combat_Map_Tiles(int terrain_kind)`  
   WIZARDS.EXE 0xDAC50  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="set_combat_move_costs"></a>**`Set_Combat_Move_Costs`**: Sets the combat map's four move cost grids from each square's terrain and roads, makes the corners off the diamond-shaped battlefield impassable and, except on open land or at a city (structure 0 or 2), the middle square (6, 11) too. site_kind and city_walls go unused.  
   `void far Set_Combat_Move_Costs(int site_kind, int city_walls)`  
   WIZARDS.EXE 0xDB3C8  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="scatter_combat_terrain"></a>**`Scatter_Combat_Terrain`**: Scatters num_patches patches of the given terrain over the combat map: each a random walk of base_steps + 1 to base_steps + step_range steps from a random square, kept on the grid.  
   `void far Scatter_Combat_Terrain(int terrain, int num_patches, int step_range, int base_steps)`  
   WIZARDS.EXE 0xDB7D5  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_D8FC8`](#fun_d8fc8).
+  Called by [`Build_Combat_Map`](#build_combat_map).
 - <a id="combat_square_to_screen"></a>**`Combat_Square_To_Screen`**: Gives the screen position of combat square (x, y), offset by (sub_x, sub_y) eighths of a square along its sides: the squares are 32x16-pixel diamonds, (0, 0) at the top.  
   `void far Combat_Square_To_Screen(int x, int y, int sub_x, int sub_y, int *screen_x, int *screen_y)`  
   WIZARDS.EXE 0xDB8CE  
