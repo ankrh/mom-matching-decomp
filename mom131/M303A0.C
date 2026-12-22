@@ -9,8 +9,8 @@
    FUN_06E70 runs four updates with values from 75 down to 0 in steps of 25.
    FUN_M35D28 loads and registers four help entries from hlpentry.lbx entry 26.
    FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry 29.
-   FUN_M35A14 sets up player 0 from preset wizard p of preset_wizards: name, realm book counts, the one
-   special ability, and the starting_spells spell picks copied from default_starting_spells by the common_spell_picks/C40/C54 counts.
+   Set_Up_Preset_Wizard makes player 0 the preset wizard of a portrait: its name, spell books, its retort if any,
+   and the starting_spells copied from default_starting_spells by each realm's spell pick counts.
    FUN_M350DF draws the Select <realm> Spells screen for realm spell_pick_realm: title, portrait, and for each of the common_spell_picks/C40/C54 pick counts that is set, a rarity heading and a 2x5 grid of spell names, marking the spells player 0 already knows in starting_spells and counting the picks left in picks_left.
    FUN_M35D8E loads and registers one help entry from hlpentry.lbx entry 30.
    FUN_M35DC1 loads and registers one help entry from hlpentry.lbx entry 31.
@@ -34,7 +34,7 @@
    FUN_M31D36 runs the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields,
    and loops until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3).
    FUN_M31510 runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
-   Esc returns 0, a preset sets up that wizard via FUN_M35A14 (returns 3), custom returns 2.
+   Esc returns 0, a preset sets up that wizard via Set_Up_Preset_Wizard (returns 3), custom returns 2.
    FUN_M30F7E draws the game-options screen: background, button frames, and each setting's
    button image and shadowed name (difficulty, opponents, land size, magic), pressed when hovered.
    FUN_M3202F draws the wizard's-name screen: background, title, player 0's portrait and shadowed name, and (unless wizard_screen_mode is 7) resets wizard_screen_mode and draws the portrait icons and special abilities.
@@ -602,7 +602,7 @@ int far FUN_M31510(void)
             if (new_game_controls[i] == input) {
                 FUN_22515();
                 FUN_1A147();
-                FUN_M35A14(i);
+                Set_Up_Preset_Wizard(i);
                 return 3;
             }
         }
@@ -2214,23 +2214,26 @@ char wizards_exe_name[0x12] = { /* "WIZARDS.EXE", then "JENNY" at +12; +11 also 
     0x5a, 0x41, 0x52, 0x44, 0x53, 0x2e, 0x45, 0x58, 0x45, 0x00, 0x4a, 0x45, 0x4e, 0x4e, 0x59, 0x00
 };
 
-void far FUN_M35A14(int p)
+/* Makes player 0 the preset wizard of the given portrait: its spell books (reordered from the
+   preset's realm order), its retort if any, its name, and the default starting spells its books allow. */
+void far Set_Up_Preset_Wizard(int portrait)
 {
-    char *abil;
-    register int i, n;
-    wizard_records[0].portrait = p;
-    wizard_records[0].spell_books[0] = preset_wizards[p].spell_books[2];
-    wizard_records[0].spell_books[1] = preset_wizards[p].spell_books[1];
-    wizard_records[0].spell_books[2] = preset_wizards[p].spell_books[4];
-    wizard_records[0].spell_books[3] = preset_wizards[p].spell_books[0];
-    wizard_records[0].spell_books[4] = preset_wizards[p].spell_books[3];
-    abil = &wizard_records[0].alchemy;
+    signed char *retorts;
+    register int i, books;
+    wizard_records[0].portrait = portrait;
+    wizard_records[0].spell_books[0] = preset_wizards[portrait].spell_books[2];
+    wizard_records[0].spell_books[1] = preset_wizards[portrait].spell_books[1];
+    wizard_records[0].spell_books[2] = preset_wizards[portrait].spell_books[4];
+    wizard_records[0].spell_books[3] = preset_wizards[portrait].spell_books[0];
+    wizard_records[0].spell_books[4] = preset_wizards[portrait].spell_books[3];
+    retorts = &wizard_records[0].alchemy; /* the 18 retort flags, in RETORT_ order */
     for (i = 0; i < 18; i++) {
-        if (preset_wizards[p].retort == i)
-            abil[i] = 1;
+        if (preset_wizards[portrait].retort == i)
+            retorts[i] = 1;
         else
-            abil[i] = 0;
+            retorts[i] = 0;
     }
+    /* i runs past each realm's 10 common spells to clear its 3 uncommon and rare ones too */
     for (i = 0; i < 13; i++) {
         starting_spells[0].nature_common_spells[i] = 0;
         starting_spells[0].sorcery_common_spells[i] = 0;
@@ -2238,52 +2241,53 @@ void far FUN_M35A14(int p)
         starting_spells[0].life_common_spells[i] = 0;
         starting_spells[0].death_common_spells[i] = 0;
     }
-    n = wizard_records[0].spell_books[0];
-    if (n > 1) {
-        for (i = 0; i < common_spell_picks[n]; i++)
+    /* each realm with 2 or more books gets as many default spells of each rarity as its books pick */
+    books = wizard_records[0].spell_books[0];
+    if (books > 1) {
+        for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].nature_common_spells[i] = default_starting_spells.nature_common_spells[i];
-        for (i = 0; i < uncommon_spell_picks[n]; i++)
+        for (i = 0; i < uncommon_spell_picks[books]; i++)
             starting_spells[0].nature_uncommon_rare_spells[i] = default_starting_spells.nature_uncommon_rare_spells[i];
-        if (rare_spell_picks[n] > 0)
+        if (rare_spell_picks[books] > 0)
             starting_spells[0].nature_uncommon_rare_spells[2] = default_starting_spells.nature_uncommon_rare_spells[2];
     }
-    n = wizard_records[0].spell_books[1];
-    if (n > 1) {
-        for (i = 0; i < common_spell_picks[n]; i++)
+    books = wizard_records[0].spell_books[1];
+    if (books > 1) {
+        for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].sorcery_common_spells[i] = default_starting_spells.sorcery_common_spells[i];
-        for (i = 0; i < uncommon_spell_picks[n]; i++)
+        for (i = 0; i < uncommon_spell_picks[books]; i++)
             starting_spells[0].sorcery_uncommon_rare_spells[i] = default_starting_spells.sorcery_uncommon_rare_spells[i];
-        if (rare_spell_picks[n] > 0)
+        if (rare_spell_picks[books] > 0)
             starting_spells[0].sorcery_uncommon_rare_spells[2] = default_starting_spells.sorcery_uncommon_rare_spells[2];
     }
-    n = wizard_records[0].spell_books[2];
-    if (n > 1) {
-        for (i = 0; i < common_spell_picks[n]; i++)
+    books = wizard_records[0].spell_books[2];
+    if (books > 1) {
+        for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].chaos_common_spells[i] = default_starting_spells.chaos_common_spells[i];
-        for (i = 0; i < uncommon_spell_picks[n]; i++)
+        for (i = 0; i < uncommon_spell_picks[books]; i++)
             starting_spells[0].chaos_uncommon_rare_spells[i] = default_starting_spells.chaos_uncommon_rare_spells[i];
-        if (rare_spell_picks[n] > 0)
+        if (rare_spell_picks[books] > 0)
             starting_spells[0].chaos_uncommon_rare_spells[2] = default_starting_spells.chaos_uncommon_rare_spells[2];
     }
-    n = wizard_records[0].spell_books[3];
-    if (n > 1) {
-        for (i = 0; i < common_spell_picks[n]; i++)
+    books = wizard_records[0].spell_books[3];
+    if (books > 1) {
+        for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].life_common_spells[i] = default_starting_spells.life_common_spells[i];
-        for (i = 0; i < uncommon_spell_picks[n]; i++)
+        for (i = 0; i < uncommon_spell_picks[books]; i++)
             starting_spells[0].life_uncommon_rare_spells[i] = default_starting_spells.life_uncommon_rare_spells[i];
-        if (rare_spell_picks[n] > 0)
+        if (rare_spell_picks[books] > 0)
             starting_spells[0].life_uncommon_rare_spells[2] = default_starting_spells.life_uncommon_rare_spells[2];
     }
-    n = wizard_records[0].spell_books[4];
-    if (n > 1) {
-        for (i = 0; i < common_spell_picks[n]; i++)
+    books = wizard_records[0].spell_books[4];
+    if (books > 1) {
+        for (i = 0; i < common_spell_picks[books]; i++)
             starting_spells[0].death_common_spells[i] = default_starting_spells.death_common_spells[i];
-        for (i = 0; i < uncommon_spell_picks[n]; i++)
+        for (i = 0; i < uncommon_spell_picks[books]; i++)
             starting_spells[0].death_uncommon_rare_spells[i] = default_starting_spells.death_uncommon_rare_spells[i];
-        if (rare_spell_picks[n] > 0)
+        if (rare_spell_picks[books] > 0)
             starting_spells[0].death_uncommon_rare_spells[2] = default_starting_spells.death_uncommon_rare_spells[2];
     }
-    strcpy(wizard_records[0].name, preset_wizards[p].name);
+    strcpy(wizard_records[0].name, preset_wizards[portrait].name);
 }
 
 void far FUN_06E38(void)

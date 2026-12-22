@@ -472,7 +472,7 @@ void far FUN_06E70(void);
 void far FUN_M35D5B(void);
 void far FUN_M31442(void);
 void far FUN_M35DF4(int);
-void far FUN_M35A14(int);
+void far Set_Up_Preset_Wizard(int);
 void far FUN_M32EF4(int);
 void far FUN_M35DC1(void);
 void far FUN_M32DAA(void);
