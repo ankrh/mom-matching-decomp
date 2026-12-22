@@ -23,7 +23,7 @@ void far FUN_767A0(void)
     FUN_D5A1B();
     Reset_Window();
     num_combat_effects = Count_Combat_Effects();
-    FUN_77093();
+    Draw_Combat_Buttons();
     if (combat_attacker == human_player) {
         x = 0xF7;
         row = 9;
@@ -205,7 +205,7 @@ void far FUN_76D57(void)
         y = y + ((0x19 - height) / 2 - top);
         Set_Bitmap_Remap_Flag(work_picture_buf);
         Draw_Bitmap(x, y, work_picture_buf);
-        FUN_77379();
+        Draw_Active_Unit_Stats();
         colors[0] = 0xE3;
         colors[1] = 0xF3;
         Set_Font_Colors(0, colors);
@@ -245,11 +245,11 @@ void far FUN_76D57(void)
     }
 }
 /*
- * Draws six pictures at fixed screen spots, picked by auto_combat, the state of unit
- * active_battle_unit and num_combat_effects, and calls Set_Picture_Frame(picture, 0) on some of them
- * first.
+ * Draws the combat screen's six buttons (Spell, Wait, Info, Auto, Flee, Done): in auto combat all but
+ * Auto greyed; else Spell greyed unless the wizard or the active unit (with Moves left) can cast,
+ * Info unless combat effects exist.
  */
-void far FUN_77093(void)
+void far Draw_Combat_Buttons(void)
 {
     if (auto_combat == 1) {
         Set_Picture_Frame(combat_auto_button, 0);
@@ -331,15 +331,14 @@ void far Draw_Combat_Casting_Stats(void)
 }
 
 /*
- * Prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from
- * active_unit_attack_icons by Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons
- * icon picked by Get_Move_Kind's state.
+ * Draws the active unit's Melee, Range and Moves in the combat status bar, each with its icon:
+ * the attack kinds' icons, and walking, flying or swimming/sailing for its movement.
  */
-void far FUN_77379(void)
+void far Draw_Active_Unit_Stats(void)
 {
-    int kind;
-    int value;
-    int state;
+    int icon;
+    int strength;
+    int move_kind;
     char colors[4];
 
     colors[0] = 0xE3;
@@ -347,32 +346,32 @@ void far FUN_77379(void)
     Set_Font_Colors(0, colors);
     Set_Text_Shadow_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0x0F, 0, 0);
-    kind = Battle_Unit_Melee_Icon(active_battle_unit);
-    if (kind != -1) {
-        value = battle_units[active_battle_unit].melee;
-        Draw_Number_Right(0x7E, 0xAE, value);
-        Draw_Picture(0x80, 0xAC, active_unit_attack_icons[kind]);
+    icon = Battle_Unit_Melee_Icon(active_battle_unit);
+    if (icon != -1) {
+        strength = battle_units[active_battle_unit].melee;
+        Draw_Number_Right(0x7E, 0xAE, strength);
+        Draw_Picture(0x80, 0xAC, active_unit_attack_icons[icon]);
     }
-    kind = Battle_Unit_Range_Icon(active_battle_unit);
-    if (kind != -1) {
-        value = battle_units[active_battle_unit].range;
-        Draw_Number_Right(0x7E, 0xB5, value);
-        Draw_Picture(0x80, 0xB3, active_unit_attack_icons[kind]);
+    icon = Battle_Unit_Range_Icon(active_battle_unit);
+    if (icon != -1) {
+        strength = battle_units[active_battle_unit].range;
+        Draw_Number_Right(0x7E, 0xB5, strength);
+        Draw_Picture(0x80, 0xB3, active_unit_attack_icons[icon]);
     }
     if (battle_units[active_battle_unit].moves != 0) {
         Draw_Half_Moves(0x7E, 0xBC, battle_units[active_battle_unit].moves, 1);
     } else {
         Draw_Number_Right(0x7E, 0xBC, battle_units[active_battle_unit].moves);
     }
-    state = Get_Move_Kind(active_battle_unit);
-    kind = 0;
-    if (state == 2) {
-        kind = 1;
+    move_kind = Get_Move_Kind(active_battle_unit);
+    icon = 0;               /* walking */
+    if (move_kind == 2) {   /* flying */
+        icon = 1;
     }
-    if (state == 4 || state == 5) {
-        kind = 2;
+    if (move_kind == 4 || move_kind == 5) {     /* sailing or swimming */
+        icon = 2;
     }
-    Draw_Picture(0x80, 0xBA, movement_icons[kind]);
+    Draw_Picture(0x80, 0xBA, movement_icons[icon]);
 }
 
 /*
