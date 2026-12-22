@@ -41,44 +41,47 @@ char spell_binding_failed_text[26] = "Spell Binding unsuccesful";
 char no_global_spells_text[31] = "There are no global spells to ";
 
 /*
- * Builds a list of labels, one per player_heroes entry in list[0..count-1] (its name, then
- * the_text and the unit_types name), with blank_text after them; shows it with Show_List_Box (at most
- * 6 rows, with a flag set when count is over 6), redraws the screen and returns the list entry
- * picked.
+ * Lets the human player pick which of their dead heroes Resurrection brings back, from a list box
+ * of "<name> the <hero type>"; heroes holds the count hero types to offer. Returns the one picked.
  */
-int far FUN_B4B90(int count, int *list)
+int far Pick_Hero_To_Resurrect(int count, int *heroes)
 {
     int pick;
-    int n;
-    int more;
+    int rows;
+    int scrolls;
     char *labels[31];
-    char (*buf)[40];
+    char (*label_text)[40];
     int i;
 
-    buf = Near_Allocate_First(0x4D8);
+    /* BUG: room for only 30 heroes and the closing blank line: with 31 or more dead heroes the
+       labels run past labels[] and the near buffer, overwriting the stack and near memory */
+    label_text = Near_Allocate_First(0x4D8);
     for (i = 0; i < count; i++) {
-        Far_String_Copy(buf[i], 0, &player_heroes[list[i]]);
-        strcat(buf[i], the_text);
-        strcat(buf[i], unit_types[list[i]].name);
-        labels[i] = buf[i];
+        Far_String_Copy(label_text[i], 0, &player_heroes[heroes[i]]);
+        strcat(label_text[i], the_text);
+        strcat(label_text[i], unit_types[heroes[i]].name);
+        labels[i] = label_text[i];
     }
-    strcpy(buf[i], blank_text);
-    labels[i] = buf[i];
+    strcpy(label_text[i], blank_text);
+    labels[i] = label_text[i];
+    /* at most 6 rows shown, scrolling through the rest */
     if (count > 6) {
-        n = 6;
-        more = 1;
+        rows = 6;
+        scrolls = 1;
     } else {
-        n = count;
-        more = 0;
+        rows = count;
+        scrolls = 0;
     }
-    pick = Show_List_Box(n, labels, more, select_hero_to_resurrect_text);
+    pick = Show_List_Box(rows, labels, scrolls, select_hero_to_resurrect_text);
     Clear_Controls();
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
     Show_Back_Page();
     Set_Redraw_Routine(Redraw_Main_Screen, 2);
-    return list[pick];
+    /* BUG: Show_List_Box gives -1 for Esc or a click outside the box, and heroes[-1] is a stray
+       word of the caller's stack, so the spell brings back a wrong or nonsense hero */
+    return heroes[pick];
 }
 
 /*
@@ -478,28 +481,26 @@ void far Draw_Disjunction_Screen(void)
 }
 
 /*
- * Sets up the Load_Disjunction_Screen screen for spell; with no entries outside num_wizard_enchantments[0] shows
- * a no_global_spells_text message, else lets the player pick a name field (scrolling rows with the
- * list_box_up_button/list_box_down_button buttons via enchantment_list_scroll) and runs Apply_Spell_Binding
- * (spell 0x4C) or Apply_Disjunction on the pick.
+ * Runs the human player's Disjunction, Disjunction True or Spell Binding (spell 0x4C) on the
+ * Disjunction screen: they pick a rival wizard's global enchantment, and the spell is tried on it.
  */
-int far FUN_B5DC0(int spell, int player)
+int far Run_Disjunction_Screen(int spell, int player)
 {
-    int key;
-    int pos;
-    int x;
-    int y;
-    int picked;
-    int row;
-    int x2;
-    int y2;
-    int down[4];
-    int up[4];
-    int fields[12];
+    int input;
+    int line;
+    int left;
+    int top;
+    int enchantment;
+    int wizard;
+    int line_x;
+    int line_y;
+    int scroll_up_buttons[4];
+    int scroll_down_buttons[4];
+    int line_areas[12];
     int i;
 
-    x = 0x32;
-    y = (5 - num_players) * 0x17;
+    left = 0x32;
+    top = (5 - num_players) * 0x17;
     showing_prompt = 1;
     g_CA52 = 0;
     cur_spell = spell;
@@ -508,70 +509,73 @@ int far FUN_B5DC0(int spell, int player)
         strcpy(message_buffer, no_global_spells_text);
         strcat(message_buffer, spell != 0x4C ? disjunct_text : bind_text);
         Show_Warning(message_buffer);
-        picked = -1;
-        row = -1;
+        enchantment = -1;
+        wizard = -1;
     } else {
         Set_Redraw_Routine(Draw_Disjunction_Screen, 2);
+        /* three enchantment lines per rival wizard, and arrows to scroll each wizard's list */
         Clear_Controls();
         for (i = 0; i < (num_players - 1) * 3; i++) {
-            x2 = x + 0x4A;
-            y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-            fields[i] = Add_Click_Area(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
+            line_x = left + 0x4A;
+            line_y = top + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
+            line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 0x78, line_y + 0xD, blank_text, -1);
         }
         for (i = 0; i < num_players - 1; i++) {
             if (enchantment_list_scroll[i] > 0) {
-                down[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
+                scroll_up_buttons[i] = Add_Button(left + 0x3D, top + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
             } else {
-                down[i] = -1000;
+                scroll_up_buttons[i] = -1000;
             }
             if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                up[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
+                scroll_down_buttons[i] = Add_Button(left + 0x3D, top + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
             } else {
-                up[i] = -1000;
+                scroll_down_buttons[i] = -1000;
             }
         }
         leave_screen = 0;
         while (leave_screen == 0) {
-            key = Get_Input();
+            input = Get_Input();
+            /* the line pointed at, if it holds an enchantment */
             g_CA2C = Get_Hovered_Control();
             if ((g_CA2C - 1) % 3 >= num_wizard_enchantments[(g_CA2C - 1) / 3 + 1]) {
                 g_CA2C = 0;
             }
             for (i = 0; i < (num_players - 1) * 3; i++) {
-                if (fields[i] == key && g_CA2C != 0) {
+                if (line_areas[i] == input && g_CA2C != 0) {
                     Play_Click_Sound();
-                    picked = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
-                    row = i / 3 + 1;
-                    pos = i;
+                    enchantment = (&wizard1_enchantments)[i / 3][i % 3 + enchantment_list_scroll[i / 3]];
+                    wizard = i / 3 + 1;
+                    line = i;
                     leave_screen = 1;
                 }
             }
             for (i = 0; i < num_players - 1; i++) {
-                if (down[i] == key && enchantment_list_scroll[i] > 0) {
+                if (scroll_up_buttons[i] == input && enchantment_list_scroll[i] > 0) {
                     Play_Click_Sound_2();
                     enchantment_list_scroll[i]--;
                 }
-                if (up[i] == key && enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
+                if (scroll_down_buttons[i] == input && enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
                     Play_Click_Sound_2();
                     enchantment_list_scroll[i]++;
                 }
             }
+            /* the arrows come and go with the scrolling, so the controls are made anew */
             Clear_Controls();
             for (i = 0; i < (num_players - 1) * 3; i++) {
-                x2 = x + 0x4A;
-                y2 = y + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
-                fields[i] = Add_Click_Area(x2, y2, x2 + 0x78, y2 + 0xD, blank_text, -1);
+                line_x = left + 0x4A;
+                line_y = top + i % 3 * 0xD + i / 3 * 0x2E + 0x10;
+                line_areas[i] = Add_Click_Area(line_x, line_y, line_x + 0x78, line_y + 0xD, blank_text, -1);
             }
             for (i = 0; i < num_players - 1; i++) {
                 if (enchantment_list_scroll[i] > 0) {
-                    down[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
+                    scroll_up_buttons[i] = Add_Button(left + 0x3D, top + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
                 } else {
-                    down[i] = -1000;
+                    scroll_up_buttons[i] = -1000;
                 }
                 if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                    up[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
+                    scroll_down_buttons[i] = Add_Button(left + 0x3D, top + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
                 } else {
-                    up[i] = -1000;
+                    scroll_down_buttons[i] = -1000;
                 }
             }
             if (leave_screen == 0) {
@@ -581,18 +585,22 @@ int far FUN_B5DC0(int spell, int player)
             }
         }
     }
+    /* a click anywhere then closes the screen after the spell's result */
     Clear_Controls();
-    fields[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
-    if (picked > -1) {
+    line_areas[0] = Add_Click_Area(0, 0, 0x13F, 0xC7, blank_text, -1);
+    if (enchantment > -1) {
         if (spell != 0x4C) {
-            Apply_Disjunction(pos, player, spell, row);
+            Apply_Disjunction(line, player, spell, wizard);
         } else {
-            Apply_Spell_Binding(pos, player, spell, row);
+            Apply_Spell_Binding(line, player, spell, wizard);
         }
     }
     Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
+    /* LATENT BUG: returns no value, though the overland spell casting stores it as whether the
+       spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and
+       Disjunction True (Sorcery) are neither */
 }
 /*
  * Resolves the human player's Spell Binding on the enchantment at line (3 * (wizard - 1) + its

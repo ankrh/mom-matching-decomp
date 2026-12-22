@@ -778,7 +778,7 @@ int far FUN_B29D4(int p)
                 break;
             case 20:
                 if (p == 0)
-                    ok = FUN_B5DC0(id, p);
+                    ok = Run_Disjunction_Screen(id, p);
                 else {
                     ok = AI_Pick_Enemy_Enchantment(&v1, &v2, id, p);
                     if (ok == 1) {

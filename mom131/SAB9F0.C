@@ -299,7 +299,7 @@ int far Add_Hero(int player, int unit_type, int hero_slot, int resurrected)
 
 /*
  * Picks one of the hero_stats[a] entries 0..33 with f_00 negative but not -20 (the last one, or
- * FUN_B4B90's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
+ * Pick_Hero_To_Resurrect's pick for a == 0, which also moves the new record to wizard_records[a]'s position),
  * makes it with Add_Hero and sets its f_00 to -20; fails past the unit_count limit.
  */
 int far FUN_AC5A0(register int a)
@@ -341,7 +341,7 @@ int far FUN_AC5A0(register int a)
             if (count == 1)
                 j = list[0];
             else
-                j = FUN_B4B90(count, list);
+                j = Pick_Hero_To_Resurrect(count, list);
             Add_Hero(a, j, slot, 1);
             unit_list[unit_count - 1].x = wizard_records[a].summoning_circle_x;
             unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;

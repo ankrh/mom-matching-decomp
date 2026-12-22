@@ -267,7 +267,7 @@ int far FUN_A6E16(int player)
 }
 
 /*
- * Spell 0x4C: player 0 goes through FUN_B5DC0; others pick a target player and spell_data item via
+ * Spell 0x4C: player 0 goes through Run_Disjunction_Screen; others pick a target player and spell_data item via
  * AI_Pick_Enemy_Enchantment and, if Roll_Die(250) <= 250*f_50/(Cost_Against_Dispel(...)+f_50), move the item's
  * wizard_records f_482 flag from the target to the player.
  */
@@ -280,7 +280,7 @@ int far FUN_A6F8F(int player)
     register int chance;
 
     if (player == 0) {
-        FUN_B5DC0(0x4C, player);
+        Run_Disjunction_Screen(0x4C, player);
         return;
     }
     ok = AI_Pick_Enemy_Enchantment(&target, &item, 0x4C, player);

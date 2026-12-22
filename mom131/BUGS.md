@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (135)
+## Bugs (137)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -70,6 +70,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Apply_Call_Chaos`](ROUTINES.md#apply_call_chaos) in `SAE020.C`: a unit that resists Disintegrate is still dealt damage[], left as it was: it takes again the hits an earlier unit took from this Call Chaos, or whatever the stack held
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: stops before bit 31, so Invulnerability is never dispelled; and as enchantments is signed, the > 0 test below would miss that bit anyway.
 - [`Apply_Overland_Disenchant_Area`](ROUTINES.md#apply_overland_disenchant_area) in `SB2010.C`: tests mutations == 0x40, not & 0x40: a unit in its first turn of Stasis that also has magic weapons, Chaos Channels or is undead gets 0x80 set and stays in Stasis.
+- [`Pick_Hero_To_Resurrect`](ROUTINES.md#pick_hero_to_resurrect) in `SB4B90.C`: room for only 30 heroes and the closing blank line: with 31 or more dead heroes the labels run past labels[] and the near buffer, overwriting the stack and near memory
+- [`Pick_Hero_To_Resurrect`](ROUTINES.md#pick_hero_to_resurrect) in `SB4B90.C`: Show_List_Box gives -1 for Esc or a click outside the box, and heroes[-1] is a stray word of the caller's stack, so the spell brings back a wrong or nonsense hero
 - [`Run_Overland_Additional_Power`](ROUTINES.md#run_overland_additional_power) in `SB4B90.C`: called without screen_space: it undoes the mark of whatever segment number the stack holds there, writing a stray word into memory, and leaves the panel's pictures in screen_space
 - [`Apply_Spell_Binding`](ROUTINES.md#apply_spell_binding) in `SB4B90.C`: Cost_Against_Dispel should multiply the enchantment's cost by its wizard's Mastery and Archmage, as the computer's Spell Binding does; here it multiplies the chance itself, by the target's Archmage and Mastery of Spell Binding's realm, so their enchantments are easier to take
 - [`Apply_Disjunction`](ROUTINES.md#apply_disjunction) in `SB4B90.C`: Runemaster does not double the strength here, as it does for the computer's Disjunction
@@ -140,7 +142,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (47)
+## Latent bugs (48)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -176,6 +178,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Overland_Fizzle_Message`](ROUTINES.md#show_overland_fizzle_message) in `SB06C0.C`: ends without a return value, so whatever AX holds is returned; harmless while every caller ignores the result.
+- [`Run_Disjunction_Screen`](ROUTINES.md#run_disjunction_screen) in `SB4B90.C`: returns no value, though the overland spell casting stores it as whether the spell was cast; it is read only for Chaos and Death spells, and Disjunction (Arcane) and Disjunction True (Sorcery) are neither
 - [`AI_Score_Combat_Spell`](ROUTINES.md#ai_score_combat_spell) in `SB9B60.C`: "& 0" and "& 2" test no realm and Sorcery, not Nature (1) and Chaos (4), here and in the like tests below; as bonus is always 0, what they test adds nothing to the score.
 - [`Show_Realm_Notice`](ROUTINES.md#show_realm_notice) in `SCF300.C`: draws Show_Notice's box, without the realm picture and with its text and side misplaced, where Draw_Realm_Notice_Box belongs; nothing sets notice_draw_mode to 1
 - [`Set_Up_Combat_Map`](ROUTINES.md#set_up_combat_map) in `SD89F0.C`: clears 30 bytes, 4 past the 26 city enchantments, into the combat map's unused space; harmless while nothing is kept there.
