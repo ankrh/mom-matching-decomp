@@ -10,7 +10,7 @@
  * FUN_77F8D: searches the 3x3 squares around a unit (wrapping x at 60, skipping y >= 40 and combat_x/combat_y) for a free square accepted by FUN_7813D and moves it there via FUN_45805, else calls FUN_96984(unit, 1).
  * FUN_7813D: returns available unit slots at a square if its owner, occupancy and terrain permit the given unit to enter.
  * FUN_783B3: returns 0 if unit's f_07 is 1; otherwise lists the units on its square owned by its owner, totals unit_types[f_05].f_16 (+1 when Unit_Has_Endurance is 1) over those with f_0B == 2, then sets each such unit's f_0B to 3, f_1C to FUN_ED393(...) / total and f_1D, f_1E to the square's x, y.
- * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, FUN_61F20 and FUN_7510F must return -1 for it, and if FUN_ED6A5 holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
+ * FUN_785E8: returns 1 if the units on a square (one owner, under 9) can move to the other plane: the other plane's square must have room, Find_Lair_At and FUN_7510F must return -1 for it, and if FUN_ED6A5 holds some unit must pass Unit_Has_Wind_Walking or every unit one of Unit_Is_Flying/51E11/51D4D/51DB8, else units with type flag f_18 & 2 must pass Unit_Is_Flying.
  * FUN_782C4: decrements a unit's f_09 and clears it and f_0B if it expires or the unit shares its square with another unit.
  */
 #include "MOM.H"
@@ -165,7 +165,7 @@ int far FUN_77DBA(int x, int y, int plane, int owner, int *out_x, int *out_y)
             result = 0;
             if (i >= 60) wx = i - 60;
             else wx = i;
-            if (FUN_61F20(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
+            if (Find_Lair_At(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
                 result = FUN_77EB7(wx, j, plane, owner);
                 if (result > 0) {
                     found = 1;
@@ -239,7 +239,7 @@ void far FUN_77F8D(int unit)
                 wx = i;
             if (wx == combat_x && j == combat_y)
                 continue;
-            if (FUN_61F20(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
+            if (Find_Lair_At(wx, j, plane) == -1 && FUN_7510F(wx, j, plane, owner) == -1) {
                 result = FUN_7813D(wx, j, plane, owner, unit);
                 if (result > 0) {
                     found = 1;
@@ -393,7 +393,7 @@ int far FUN_785E8(int x, int y, int plane)
         if (other_count + count > 9)
             return 0;
     }
-    if (FUN_61F20(x, y, other_plane) != -1)
+    if (Find_Lair_At(x, y, other_plane) != -1)
         return 0;
     if (FUN_7510F(x, y, other_plane, owner) != -1)
         return 0;

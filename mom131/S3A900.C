@@ -384,7 +384,7 @@ void far FUN_3A900(void)
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, " Gold");
                 strcat(text_buf, "\001 by purchasing ");
-                strcat(text_buf, FUN_62B9B((int)producing_name));
+                strcat(text_buf, Indefinite_Article((int)producing_name));
                 strcat(text_buf, " ");
                 strcat(text_buf, producing_name);
                 strcat(text_buf, "?");
@@ -873,7 +873,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " has completed the construction of ");
     Far_String_Copy(text_part_buf, 0, &building_data[completed_building]);
-    strcat(text_buf, FUN_62B9B((int)text_part_buf));
+    strcat(text_buf, Indefinite_Article((int)text_part_buf));
     strcat(text_buf, " ");
     if (completed_building == 35) {
         len = strlen(text_part_buf);

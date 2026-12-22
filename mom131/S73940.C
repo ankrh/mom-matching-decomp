@@ -32,7 +32,7 @@ void far FUN_73940(int p1, signed char * p2, signed char * p3, int p4, signed ch
             r4 = 0;
             r8 = 1;
         }
-        r16 = FUN_61F20(p2[i], p3[i], p4);
+        r16 = Find_Lair_At(p2[i], p3[i], p4);
         if (r16 != -1) {
             r8 = 1;
             r14 = 1;
@@ -316,7 +316,7 @@ void far FUN_7433F(void)
     current = 0;
     for (i = 0; i < 5; i++) {
         if (path_x[0xB4 + i]) {
-            FUN_62B5C(&current, count, message_buffer);
+            Add_List_Separator(&current, count, message_buffer);
             strcat(message_buffer, city_spell_names[9 + i]);
         }
     }

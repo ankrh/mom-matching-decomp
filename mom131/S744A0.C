@@ -32,7 +32,7 @@
    FUN_07CC2(world_data_space) and FUN_07CF0(world_data_space).
    FUN_76505(): zeroes auto_combat, calls FUN_7A80A(human_player), then FUN_6D3EE().
    FUN_7651F(count, ids): builds in message_buffer a list of the up to 9 distinct ids with their counts ("<n> <unit_types[id]
-   name>", separators by FUN_62B5C, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
+   name>", separators by Add_List_Separator, a trailing 's' cut when n is 1 unless id is 8 or 0x1B); "" if count < 1.
    (BCC stores its " " in the tail of "While fleeing you lost: ".)
    FUN_744A0(): for each of 30 combat_wide_enchantments entries that is 1 (entries 20 and 21: > 0), appends the pair
    (combat_enchantment_icons[combat_enchantment_icon_table[i/2][0]], combat_enchantment_icon_table[i/2][1]) to attacker_enchantment_icons (even i, count num_attacker_enchantment_icons) or defender_enchantment_icons (odd i, num_defender_enchantment_icons). */
@@ -296,7 +296,7 @@ int far FUN_74727(int player_idx)
                     x = i;
                 if (x == combat_x && y == combat_y)
                     continue;
-                if (FUN_61F20(x, y, combat_plane) == -1 && FUN_7510F(x, y, combat_plane, other) == -1)
+                if (Find_Lair_At(x, y, combat_plane) == -1 && FUN_7510F(x, y, combat_plane, other) == -1)
                     FUN_7518B(x, y, combat_plane, other);
             }
         }
@@ -795,7 +795,7 @@ void far FUN_7651F(int count, int *ids)
         strcpy(message_buffer, "While fleeing you lost: ");
         found = 0;
         for (i = 0; i < n; i++) {
-            FUN_62B5C(&found, n, message_buffer);
+            Add_List_Separator(&found, n, message_buffer);
             itoa(list[i][1], buf, 10);
             strcat(message_buffer, buf);
             strcat(message_buffer, " ");

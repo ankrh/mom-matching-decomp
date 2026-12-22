@@ -527,7 +527,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         strcpy(message_buffer, "");
         k = 0;
         for (i = 0; i < count; i++) {
-            FUN_62B5C(&k, count, message_buffer);
+            Add_List_Separator(&k, count, message_buffer);
             if (list[i] < 100) {
                 Far_String_Copy(buf, 0, &building_data[list[i]]);
                 strcat(message_buffer, buf);

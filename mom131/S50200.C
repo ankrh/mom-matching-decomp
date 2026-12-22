@@ -439,7 +439,7 @@ void far FUN_50CFA(int kind, char *spell)
     case 7: strcat(spell_target_prompt, " magic node "); break;
     }
     strcat(spell_target_prompt, "as the target for ");
-    strcat(spell_target_prompt, FUN_62B9B((int)spell));
+    strcat(spell_target_prompt, Indefinite_Article((int)spell));
     strcat(spell_target_prompt, " \002");
     strcat(spell_target_prompt, spell);
     strcat(spell_target_prompt, "\001 spell.");

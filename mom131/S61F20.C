@@ -4,13 +4,13 @@
    FUN_62084 enters a lair_sites record for a player: asks the human player (returns 99 on refusal), fights its guardians via FUN_736A0, then on success gathers, shows and awards the loot, places a prisoner, shows found items, learns a spell and deactivates the record.
    FUN_62F3C shows the treasure message box with text p3 (with Yes/No buttons when p7 is 1), loops redrawing it via FUN_63138 until a click or key, and returns 1 for yes, 0 for no/escape.
    FUN_63138 draws the treasure message box: message_box_text's text sized by FUN_0ECA8 (at least 70 high), a frame and the text drawn twice as a shadow and once on top, then advances notice_color_cycle_step's 8-frame animation when notice_color_cycle is 1.
-   FUN_62B9B selects "an" or "a" according to the first character of a string.
+   Indefinite_Article returns the article for a name: "an" before a vowel, else "a".
    FUN_62BF2 gathers a lair_sites record's loot for a player: rolls its items via FUN_8D987, resolves its kind (books/retorts via FUN_A2F89, kinds 5/6 via FUN_6334B, adding an item or 1000 mana), checks for a prisoner slot, and stores the reward count in *p7.
    FUN_6334B grants a player up to count rewards from a lair_sites record: below a 75 roll (or with more than 5 f_64 flags) a realm from FUN_635C8 via FUN_A3B11 (unless f_5A[3]/f_5A[4] bars it), otherwise a random unset f_64 flag (picks 1/8/6/13/5 only as the sole reward of a 2-reward call; 13 adds 10 to f_24), appending each to list and counting them in *n.
-   FUN_62B5C increments a count and appends a list separator when needed.
+   Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
    FUN_62B1B adds a lair_sites record's f_0A and f_0C amounts to the supplied player.
-   FUN_61F20 finds the first active lair_sites record matching three supplied values, or returns -1.
-   FUN_61F97 deactivates a record and, if its type is zero, the first active record at its coordinates.
+   Find_Lair_At returns the index of the standing lair on a map square of a plane, or -1.
+   Clear_Lair marks a lair cleared; a tower also clears its twin on the other plane.
    Maps the signed byte at +4 of record idx of the 0x18-byte table at lair_sites to 0..4; other
    values draw FUN_0FFA8(5) - 1. */
 #include "MOM.H"
@@ -23,31 +23,34 @@ int found_items_at_square;    /* 1 while placing items found at a map square */
 char *lair_site_names[11] = {"tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ruins", "fallen temple"}; /* by Lair_Site type */
 char *lair_site_articles[11] = {"a", "a", "a", "a", "a", "a", "an", "an", "a", "some", "a"}; /* by Lair_Site type */
 
-int far FUN_61F20(int p1, int p2, int p3)
+/* Returns the index of the standing lair on map square x, y of plane, or -1 if there is none. */
+int far Find_Lair_At(int x, int y, int plane)
 {
-    register int result = -1;
+    register int lair_idx = -1;
     register int i;
-    for (i = 0; i < 102 && result == -1; i++) {
-        if (lair_sites[i].plane == p3 && lair_sites[i].active == 1 &&
-            lair_sites[i].y == p2 && lair_sites[i].x == p1)
-            result = i;
+    for (i = 0; i < 102 && lair_idx == -1; i++) {
+        if (lair_sites[i].plane == plane && lair_sites[i].active == 1 &&
+            lair_sites[i].y == y && lair_sites[i].x == x)
+            lair_idx = i;
     }
-    return result;
+    return lair_idx;
 }
 
-void far FUN_61F97(int p1)
+/* Marks lair_sites[lair] cleared; a tower also clears its twin, the standing lair on the same
+   square of the other plane. */
+void far Clear_Lair(int lair)
 {
-    register int idx = p1;
-    register int found;
+    register int lair_idx = lair;   /* copied: a register parameter takes another register */
+    register int twin_found;
     register int i;
-    lair_sites[idx].active = 0;
-    if (lair_sites[idx].type == 0) {
-        found = -1;
-        for (i = 0; i < 102 && found == -1; i++) {
-            if (lair_sites[i].active == 1 && lair_sites[i].y == lair_sites[idx].y &&
-                lair_sites[i].x == lair_sites[idx].x) {
+    lair_sites[lair_idx].active = 0;
+    if (lair_sites[lair_idx].type == 0) {
+        twin_found = -1;
+        for (i = 0; i < 102 && twin_found == -1; i++) {
+            if (lair_sites[i].active == 1 && lair_sites[i].y == lair_sites[lair_idx].y &&
+                lair_sites[i].x == lair_sites[lair_idx].x) {
                 lair_sites[i].active = 0;
-                found = 0;
+                twin_found = 0;
             }
         }
     }
@@ -55,7 +58,7 @@ void far FUN_61F97(int p1)
 
 int far FUN_62050(int p1, int p2, int p3, int p4)
 {
-    register int idx = FUN_61F20(p1, p2, p3);
+    register int idx = Find_Lair_At(p1, p2, p3);
     register int result = 1;
     if (idx != -1)
         result = FUN_62084(idx, p4);
@@ -152,7 +155,7 @@ int far FUN_62084(int p1, int p2)
         }
         if (spell > -1)
             FUN_BE765(player, spell, 1);
-        FUN_61F97(idx);
+        Clear_Lair(idx);
     }
     confirm_box_x_offset = 0;
     confirm_box_y_offset = 0;
@@ -186,7 +189,7 @@ int far FUN_623EE(int p1)
         guarded = 1;
         strcat(treasure_text, "  Scouts have spotted ");
         if (unit_types[lair_sites[idx].guard1_unit_type].figures == 1) {
-            strcat(treasure_text, FUN_62B9B((int)unit_types[lair_sites[idx].guard1_unit_type].name));
+            strcat(treasure_text, Indefinite_Article((int)unit_types[lair_sites[idx].guard1_unit_type].name));
             strcat(treasure_text, " ");
         }
         strcat(treasure_text, unit_types[lair_sites[idx].guard1_unit_type].name);
@@ -230,25 +233,25 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         strcat(treasure_text, "absolutely nothing");
     found = 0;
     if (lair_sites[idx].gold > 1) {
-        FUN_62B5C(&found, total, treasure_text);
+        Add_List_Separator(&found, total, treasure_text);
         itoa(lair_sites[idx].gold, buf, 10);
         strcat(treasure_text, buf);
         strcat(treasure_text, " gold");
     }
     if (lair_sites[idx].mana > 1) {
-        FUN_62B5C(&found, total, treasure_text);
+        Add_List_Separator(&found, total, treasure_text);
         itoa(lair_sites[idx].mana, buf, 10);
         strcat(treasure_text, buf);
         strcat(treasure_text, " mana crystals");
     }
     if (prisoner != -1) {
-        FUN_62B5C(&found, total, treasure_text);
+        Add_List_Separator(&found, total, treasure_text);
         strcat(treasure_text, "a prisoner");
     }
     if (spell > -1) {
-        FUN_62B5C(&found, total, treasure_text);
+        Add_List_Separator(&found, total, treasure_text);
         Far_String_Copy(name, 0, &spell_data[spell]);
-        strcat(treasure_text, FUN_62B9B((int)name));
+        strcat(treasure_text, Indefinite_Article((int)name));
         strcat(treasure_text, " ");
         strcat(treasure_text, name);
         strcat(treasure_text, " spell");
@@ -263,7 +266,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
             total--;
         }
         for (i = 0; i < count; i++) {
-            FUN_62B5C(&found, total, treasure_text);
+            Add_List_Separator(&found, total, treasure_text);
             if (ids[i] < 100) {
                 itoa(cnt[i], buf, 10);
                 strcat(treasure_text, buf);
@@ -306,7 +309,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
         for (i = 0; i < n; i++) {
             if (cnt[i] == -1)
                 continue;
-            FUN_62B5C(&found, total, treasure_text);
+            Add_List_Separator(&found, total, treasure_text);
             if (cnt[i] > 1) {
                 itoa(cnt[i], buf, 10);
                 strcat(treasure_text, buf);
@@ -315,7 +318,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
                 strcat(treasure_text, "s");
             } else {
                 strcpy(buf, names[i]);
-                strcat(treasure_text, FUN_62B9B((int)buf));
+                strcat(treasure_text, Indefinite_Article((int)buf));
                 strcat(treasure_text, " ");
                 strcat(treasure_text, buf);
             }
@@ -333,32 +336,36 @@ void far FUN_62B1B(int p1, int p2)
     Add_Mana(player, lair_sites[idx].mana);
 }
 
-void far FUN_62B5C(int * p1, int p2, char * p3)
+/* Counts one more entry of a list of total entries into *listed and appends to text the separator
+   that goes before it: none before the first, " and " before the last, ", " otherwise. */
+void far Add_List_Separator(int *listed_count, int total, char *list_text)
 {
-    register int *count = p1;
-    register char *text = p3;
-    *count = *count + 1;
-    if (*count == p2) {
-        if (*count > 1)
+    register int *listed = listed_count;
+    register char *text = list_text;
+    *listed = *listed + 1;
+    if (*listed == total) {
+        if (*listed > 1)
             strcat(text, " and ");
     } else {
-        if (*count > 1)
+        if (*listed > 1)
             strcat(text, ", ");
     }
 }
 
-char *far FUN_62B9B(int p1)
+/* Returns the article for the name at name_address (a string's address, as the callers pass it),
+   "an" before a vowel, else "a". */
+char *far Indefinite_Article(int name_address)
 {
-    register char *p = (char *)p1;
-    char *words[3];
-    words[0] = "an";
-    words[1] = "a";
-    if (*p == 'A' || *p == 'a' || *p == 'E' || *p == 'e' ||
-        *p == 'I' || *p == 'i' || *p == 'O' || *p == 'o' ||
-        *p == 'U' || *p == 'u')
-        return words[0];
+    register char *first = (char *)name_address;
+    char *articles[3];  /* the third is never used, but the original's frame has it */
+    articles[0] = "an";
+    articles[1] = "a";
+    if (*first == 'A' || *first == 'a' || *first == 'E' || *first == 'e' ||
+        *first == 'I' || *first == 'i' || *first == 'O' || *first == 'o' ||
+        *first == 'U' || *first == 'u')
+        return articles[0];
     else
-        return words[1];
+        return articles[1];
 }
 
 void far FUN_62BF2(int player, int p2, int *items, int *p4, int *p5, int *p6, int *p7, int *p8, int *p9)

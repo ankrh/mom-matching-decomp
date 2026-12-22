@@ -381,7 +381,7 @@ void far FUN_682D9(int message, int player)
             case 139: message_text[pos] = 0; if (wizard_records[0].broken_treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].broken_treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
             case 140: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
             case 141: message_text[pos] = 0; strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
-            case 142: message_text[pos] = 0; strcat(message_text, FUN_62B9B((int)unit_types[wizard_records[0].diplomacy_subject[player]].name)); pos = strlen(message_text); break;
+            case 142: message_text[pos] = 0; strcat(message_text, Indefinite_Article((int)unit_types[wizard_records[0].diplomacy_subject[player]].name)); pos = strlen(message_text); break;
             case 143: message_text[pos] = 0; if (wizard_records[0].treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
             case 144: message_text[pos] = 0; itoa(game_turn / 12 + 1400, buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
             case 145: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[reply_spell]); strcat(message_text, buf); pos = strlen(message_text); break;

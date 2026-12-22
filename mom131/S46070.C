@@ -92,7 +92,7 @@ void far FUN_46209(void)
                             strcat(message_buffer, unit_types[k].name);
                         } else {
                             Far_String_Copy(name, 0, &building_data[k]);
-                            strcat(message_buffer, FUN_62B9B((int)name));
+                            strcat(message_buffer, Indefinite_Article((int)name));
                             strcat(message_buffer, " ");
                             strcat(message_buffer, name);
                         }

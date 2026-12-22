@@ -410,7 +410,7 @@ int far FUN_45E34(int p1, int plane)
     if (result == -1) {
         x = unit_list[unit].x;
         y = unit_list[unit].y;
-        idx = FUN_61F20(x, y, plane);
+        idx = Find_Lair_At(x, y, plane);
         if (idx != -1) {
             result = -2;
         } else {

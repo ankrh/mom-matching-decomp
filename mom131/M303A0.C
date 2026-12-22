@@ -25,7 +25,7 @@
    FUN_M32DAA lists player 0's special abilities (flags of wizard_records[0] from f_64, names from magic_exe_retort_names),
    comma-separated and ending in ".", and draws the list twice as a shadowed text block.
    FUN_M31741 draws the select-wizard/picture screen: background, button frames, the 14 preset names (the selected one pressed), the chosen wizard's portrait, special ability and name.
-   FUN_62B5C increments a count and appends a list separator when needed.
+   Add_List_Separator counts one more list entry and appends the separator before it ("", ", " or " and ").
    FUN_071FA does nothing.
    FUN_071F5 does nothing.
    FUN_M30B4E runs the game-options screen: loads NEWGAME.LBX images and MAGIC.SET (or defaults),
@@ -1145,7 +1145,7 @@ void far FUN_M32DAA(void)
     n = 0;
     for (i = 0; i < 18; i++) {
         if (abilities[i] == 1) {
-            FUN_62B5C(&n, count, text);
+            Add_List_Separator(&n, count, text);
             strcat(text, magic_exe_retort_names[i]);
         }
     }
@@ -2356,16 +2356,18 @@ void far FUN_M35E66(void)
     Set_Help_Regions(help_regions, 14);
 }
 
-void far FUN_62B5C(int * p1, int p2, char * p3)
+/* Counts one more entry of a list of total entries into *listed and appends to text the separator
+   that goes before it: none before the first, " and " before the last, ", " otherwise. */
+void far Add_List_Separator(int *listed_count, int total, char *list_text)
 {
-    register int *count = p1;
-    register char *text = p3;
-    *count = *count + 1;
-    if (*count == p2) {
-        if (*count > 1)
+    register int *listed = listed_count;
+    register char *text = list_text;
+    *listed = *listed + 1;
+    if (*listed == total) {
+        if (*listed > 1)
             strcat(text, " and ");
     } else {
-        if (*count > 1)
+        if (*listed > 1)
             strcat(text, ", ");
     }
 }
