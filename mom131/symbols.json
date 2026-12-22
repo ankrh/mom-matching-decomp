@@ -1102,7 +1102,7 @@
   "Clamp_Treaty_Interest": {"WIZARDS.EXE": "0x65C47"},
   "FUN_65CBF": {"WIZARDS.EXE": "0x65CBF"},
   "FUN_65CE3": {"WIZARDS.EXE": "0x65CE3"},
-  "FUN_65D6B": {"WIZARDS.EXE": "0x65D6B"},
+  "Set_Treaty": {"WIZARDS.EXE": "0x65D6B"},
   "FUN_65DE2": {"WIZARDS.EXE": "0x65DE2"},
   "Lower_Diplomacy_Interest": {"WIZARDS.EXE": "0x65F28"},
   "FUN_65F71": {"WIZARDS.EXE": "0x65F71"},

@@ -3,8 +3,8 @@
    * FUN_65A1E: sums wizard_records f_12E/f_13A/f_146 (by k), wizard_records f_1A0, f_152, personality_relation_bonus, FUN_0FFA8(100) and a Fortress_Landmass_Unit_Costs ratio term, minus p, for entry diplomacy_wizard; lowers the k value, stores the sum in last_acceptance_score and returns 0..3 by how low it is.
    * FUN_65CBF: calls FUN_BE765(a, b, 0), then FUN_64E3C when a is human_player.
    * FUN_65CE3: for every i (1..num_players-1) and j, k above i where wizard_records f_158 of j/k is 3 and of i/j and i/k is 2, calls FUN_66736(i, j) and FUN_66736(i, k).
-   * FUN_65D6B: sets wizard_records f_158 of pair a/b both ways to v, clears f_49E both ways, and calls AI_Clear_Unit_Orders on both when either is human_player.
-   * FUN_65DE2: makes peace between a and b: FUN_65D6B(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls Remove_City_Spells_Between(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls AI_Clear_Unit_Orders on both when either is human_player.
+   * Set_Treaty: sets the treaty between two wizards both ways, ends their hostility, and clears their unit orders when the player is one of them.
+   * FUN_65DE2: makes peace between a and b: Set_Treaty(a, b, 0), raises wizard_records f_152 of a/b by 40 (capped at 100, mirrored), sets wizard_records f_4B0 of player 0 toward the other to 7..12, calls Remove_City_Spells_Between(a, b), clears f_49E both ways, sets f_4AA of a and b to 15..24 and calls AI_Clear_Unit_Orders on both when either is human_player.
    * FUN_65F71: unless wizard_records f_128 of a/b is 0, changes b's wizard_records f_152 opinion of a by v (scaled by that opinion, wizard_records f_18 of b, f_74 of a and game_turn/game_difficulty, clamped to -100..100), adds it to wizard_records f_12E/f_146 and f_13A of the pair, maybe calls FUN_6652C(a, b) when e is 10, records the largest change toward player 0 in wizard_records f_15E/f_16A/f_170/f_17C (v -10000 forces it; with g_4C44 3 only a random record for b 0), caps wizard_records f_152 by wizard_records f_158, sets wizard_records f_49E and f_4AA of b; returns 0 on the early exits.
    * FUN_6652C: sets wizard_records f_188 of a/b (b/a) to 1 when a (b) is 0; unless a or b is above 5 or wizard_records f_158 of a/b is 3 or more (returns 0), calls FUN_66736(a, b), then both ways lowers wizard_records f_182 by 5, sets wizard_records f_152 to -75 minus 0..24, wizard_records f_158 and f_49E to 3, wizard_records f_12E and f_146 to -200, wizard_records f_13A to -130, and wizard_records f_4AA of b and a to 15..24.
    * FUN_66736: unless a or b is above 5 or wizard_records f_158 of b/a is 3 or more (returns 0), lowers wizard_records f_1A0 of a/b by a wizard_records f_158-based penalty (doubled when wizard_records f_18 of a is 4) and of every other i/b by 5, saves wizard_records f_158 in wizard_records f_18E and clears wizard_records f_158 and f_194 both ways, floors wizard_records f_182/f_152 at -100, sets wizard_records f_12E, f_146 and f_13A of the pair to -200 and wizard_records f_4AA of a and b to 15..24.
@@ -266,20 +266,22 @@ void far FUN_65CE3(void)
         }
     }
 }
-void far FUN_65D6B(int a, int b, int v)
+/* Sets the treaty between two wizards both ways (0 none, 1 wizard pact, 2 alliance), ends
+   their hostility, and clears both wizards' unit orders when the player is one of them. */
+void far Set_Treaty(int wizard, int other_wizard, int treaty)
 {
-    wizard_records[a].treaty[b] = v;
-    wizard_records[b].treaty[a] = v;
-    wizard_records[a].hostility[b] = 0;
-    wizard_records[b].hostility[a] = 0;
-    if (a == human_player || b == human_player) {
-        AI_Clear_Unit_Orders(a);
-        AI_Clear_Unit_Orders(b);
+    wizard_records[wizard].treaty[other_wizard] = treaty;
+    wizard_records[other_wizard].treaty[wizard] = treaty;
+    wizard_records[wizard].hostility[other_wizard] = 0;
+    wizard_records[other_wizard].hostility[wizard] = 0;
+    if (wizard == human_player || other_wizard == human_player) {
+        AI_Clear_Unit_Orders(wizard);
+        AI_Clear_Unit_Orders(other_wizard);
     }
 }
 void far FUN_65DE2(int a, int b)
 {
-    FUN_65D6B(a, b, 0);
+    Set_Treaty(a, b, 0);
     wizard_records[a].relations[b] = wizard_records[a].relations[b] + 40;
     if (wizard_records[a].relations[b] > 100) wizard_records[a].relations[b] = 100;
     wizard_records[b].relations[a] = wizard_records[a].relations[b];

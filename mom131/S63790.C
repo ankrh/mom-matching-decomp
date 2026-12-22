@@ -262,14 +262,14 @@ void far FUN_63CC5(void)
         if (wizard_records[0].relations[diplomacy_wizard] > 10) result = FUN_65A1E(75, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65D6B(0, diplomacy_wizard, 1);
+        if (result == 3) Set_Treaty(0, diplomacy_wizard, 1);
         msg = 51;
         break;
     case 1:
         if (wizard_records[0].relations[diplomacy_wizard] > 50) result = FUN_65A1E(125, 0);
         else result = 0;
         if (result == 1 || result == 2) result = FUN_643DB(result);
-        if (result == 3) FUN_65D6B(0, diplomacy_wizard, 2);
+        if (result == 3) Set_Treaty(0, diplomacy_wizard, 2);
         msg = 52;
         break;
     case 2:

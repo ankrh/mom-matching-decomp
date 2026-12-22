@@ -912,7 +912,7 @@ int far Lowest_Diplomacy_Interest(void);
 void far Clamp_Treaty_Interest(void);
 void far FUN_65CBF(int, int);
 void far FUN_65CE3(void);
-void far FUN_65D6B(int, int, int);
+void far Set_Treaty(int, int, int);
 void far FUN_65DE2(int, int);
 void far Lower_Diplomacy_Interest(int, int);
 int far FUN_65F71(int, int, int, int, int, int);

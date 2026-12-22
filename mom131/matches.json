@@ -199,7 +199,7 @@
       "FUN_64104", "FUN_6423A", "FUN_643DB", "FUN_6462E", "FUN_646A2", "FUN_64A7C", "FUN_64AC1",
       "FUN_64C83", "FUN_64E3C", "FUN_64FAD", "FUN_65006", "FUN_650AD", "Fortress_Landmass_Unit_Costs"],
     "S65490.C": ["Choose_Diplomacy_Opening", "FUN_6551B", "FUN_6593A", "FUN_65A1E", "Lowest_Diplomacy_Interest", "Clamp_Treaty_Interest",
-      "FUN_65CBF", "FUN_65CE3", "FUN_65D6B", "FUN_65DE2", "Lower_Diplomacy_Interest", "FUN_65F71", "FUN_6652C",
+      "FUN_65CBF", "FUN_65CE3", "Set_Treaty", "FUN_65DE2", "Lower_Diplomacy_Interest", "FUN_65F71", "FUN_6652C",
       "FUN_66736", "FUN_66A49", "FUN_66AB0", "FUN_67051", "Remove_City_Spells_Between"],
     "S67690.C": ["FUN_67690", "FUN_67A20", "FUN_67DB6", "FUN_6823F", "FUN_682D9"],
     "S687F0.C": ["Queue_New_Contact_Greetings", "FUN_6885B", "FUN_68A41", "FUN_68EE4", "FUN_6903C", "FUN_690DF",
