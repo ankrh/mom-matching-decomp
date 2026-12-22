@@ -220,7 +220,7 @@ void far FUN_49959(int p1, int p2, int p3, int p4)
             FUN_15FEC(unit_picture_buf, 1);
         }
         if (p4 != 3 && unit_list[p3].order == 1 && FUN_51E69(p3) == 0 && player == human_player)
-            FUN_177E5(unit_picture_buf, 1);
+            Greyscale_Bitmap(unit_picture_buf, 1);
         FUN_49568(p3);
     } else {
     }

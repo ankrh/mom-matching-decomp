@@ -1,9 +1,10 @@
 ; Segment at file offset 0x16F90, written in assembly (ASSEMBLY.md: TASM segments).
 ; Bitmaps: decoding a picture's frames into a bitmap in memory (Prepare_Frame_Bitmap, Decode_Frame_To_Bitmap, and
 ; FUN_17084 with FUN_171B8 for a picture in EMS), drawing a bitmap onto the off-screen page of
+; and mask one onto another, mirror, recolour, clear (Far_Zero_Bytes), shrink and enlarge (Shrink_Bitmap,
+; Enlarge_Bitmap), dissolve, and grey out or tint by brightness (Greyscale_Bitmap, Tint_Bitmap and its unused
+; copy Tint_Bitmap_Copy); and Random_Number, a random number generator.
 ; the unchained 256-colour screen (Draw_Bitmap_Part, Draw_Remap_Bitmap_Part), and work on bitmaps in memory: copy
-; and mask one onto another, mirror, recolour, clear, scale, dissolve and recolour by
-; brightness; and FUN_17977, a random number generator.
 ;
 ; A bitmap is a header paragraph, then its pixels column by column from offset BMP_PIXELS, each
 ; column height bytes top to bottom. Colour 0 is transparent. Frames (the format S12A60.ASM
@@ -52,8 +53,8 @@ S16F90_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16F90_TEXT, DS:DGROUP
         PUBLIC  _Prepare_Frame_Bitmap, _Decode_Frame_To_Bitmap, _FUN_17084, _FUN_171B8, _Draw_Bitmap_Part
         PUBLIC  _Draw_Remap_Bitmap_Part, _Copy_Bitmap_Part, _Flip_Bitmap_Horizontally, _Replace_Bitmap_Color, _Get_Bitmap_Color_Brightness
-        PUBLIC  _FUN_17494, _FUN_174DF, _FUN_17501, _FUN_175AB, _FUN_17775
-        PUBLIC  _FUN_177E5, _FUN_17867, _FUN_178ED, _FUN_17977
+        PUBLIC  _Mask_Bitmap_Columns, _Far_Zero_Bytes, _Shrink_Bitmap, _Enlarge_Bitmap, _FUN_17775
+        PUBLIC  _Greyscale_Bitmap, _Tint_Bitmap, _Tint_Bitmap_Copy, _Random_Number
 
 ; Variables in the code segment (the words between the routines), which the routines use while
 ; DS points elsewhere; the names below are those of the variables the hardware routines use
@@ -478,7 +479,7 @@ _FUN_171B8 PROC NEAR
         pop     bx
         ret
 L171DD LABEL BYTE
-        db      0, 0                            ; cs_rows; Copy_Bitmap_Part, FUN_17494: rows per column
+        db      0, 0                            ; cs_rows; Copy_Bitmap_Part, Mask_Bitmap_Columns: rows per column
 L171DF LABEL BYTE
         db      0, 0                            ; columns left (Copy_Bitmap_Part to FUN_17775)
 L171E1 LABEL BYTE
@@ -831,10 +832,16 @@ _Copy_Bitmap_Part ENDP
 ;
 ; Flips a bitmap left to right in place.
 ;
+; Masks part of bitmap dst by bitmap src: makes transparent each pixel of dst under a
+; transparent pixel of src.
 ; Game logic (no hardware). Swaps the first and last columns of bitmap ([bp+6], a segment), its
 ; second and second last, and so on; with an odd width the middle column stays. FUN_56668
 ; calls it to turn the alchemy picture round for converting mana to gold.
 ;
+; Game logic (no hardware). Takes the same arguments as FUN_1735A: dst ([bp+8]) and src
+; ([bp+0Ch]) are segments; columns ([bp+12h]) columns of rows ([bp+14h]) pixels, from offset
+; src_off ([bp+0Ah]) and dst_off ([bp+6]), then skipping src_skip ([bp+10h]) and dst_skip
+; ([bp+0Eh]) bytes to the next column of each. FUN_155A0 clips and calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Flip_Bitmap_Horizontally PROC FAR
@@ -883,9 +890,12 @@ _Flip_Bitmap_Horizontally ENDP
 ;
 ; Recolours a bitmap: every pixel of colour from becomes colour to, as for a wizard's banner.
 ;
+; Sets count bytes at seg:off to 0 (transparent, in a bitmap).
 ; Game logic (no hardware). Bitmap ([bp+6], a segment), from (low byte of [bp+8]), to (low
 ; byte of [bp+0Ah]).
 ;
+; Game logic (no hardware). count is [bp+0Ah], seg:off [bp+8]:[bp+6]. FUN_1576E and FUN_15896
+; clear parts of a bitmap with it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear.
 _Replace_Bitmap_Color PROC FAR
@@ -928,11 +938,17 @@ _Replace_Bitmap_Color ENDP
 ;
 ; Gets the brightness of each colour a bitmap uses, into a 256-byte table (FFh: not used).
 ;
+; Shrinks a bitmap in place to x_percent of its width and y_percent of its height (1 to 100).
 ; Game logic (no hardware). Fills the 256 bytes at table ([bp+8], near, in DGROUP) with the
 ; brightness of each colour that bitmap ([bp+6], a segment) uses: red + green + blue / 2 of its
 ; entry in the shadow palette (palette_seg), 0 to 157; FFh for colours it does not use, and for
 ; colour 0 always. FUN_159CF calls it.
 ;
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
+; writes the new size to its header: each new column and row takes the old one at its place,
+; stepping through the old in 1/256ths (25600 / percent), the row step kept at [bp-2]. The step
+; between old columns multiplies only the old height's low byte (mul ch), a quirk of the
+; original. FUN_15AE7 calls it.
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear and DS = DGROUP.
 _Get_Bitmap_Color_Brightness PROC FAR
@@ -1006,16 +1022,17 @@ L17488:
         ret
 _Get_Bitmap_Color_Brightness ENDP
 
-; void far FUN_17494(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src,
+; void far Mask_Bitmap_Columns(unsigned dst_off, unsigned dst, unsigned src_off, unsigned src,
 ;                    int dst_skip, int src_skip, int columns, int rows)
 ;
-; Game logic (no hardware). Masks bitmap dst ([bp+8]) by bitmap src ([bp+0Ch]): with the same
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 ; arguments as Copy_Bitmap_Part, sets to 0 each pixel of dst where src's pixel is 0 and leaves the
-; others. FUN_155A0 clips and calls it.
 ;
+; Enlarges a bitmap in place to x_percent of its width and y_percent of its height (100 or more).
 ; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DD and L171DF; saves SI, DI, ES and
 ; DS. Expects the direction flag clear.
-_FUN_17494 PROC FAR
+_Mask_Bitmap_Columns PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -1055,16 +1072,20 @@ L174CC:
         pop     si
         pop     bp
         ret
-_FUN_17494 ENDP
+_Mask_Bitmap_Columns ENDP
 
-; void far FUN_174DF(unsigned off, unsigned seg, unsigned count)
+; void far Far_Zero_Bytes(unsigned off, unsigned seg, unsigned count)
 ;
-; Game logic (no hardware). Sets count ([bp+0Ah]) bytes at seg:off ([bp+8]:[bp+6]) to 0;
-; FUN_1576E clears parts of a bitmap with it.
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, x_percent [bp+8], y_percent [bp+0Ah];
+; writes the new size to its header; as Shrink_Bitmap does, but from the last pixel back to the
+; first, so that no old pixel is overwritten before it is read. The bitmap's segment must have
+; room for the new size. FUN_15AE7 calls it.
 ;
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and cs_scale_fraction to
+; cs_scale_old_height; saves SI, DI, ES and DS. Expects the direction flag clear.
 ; Returns nothing. Changes AX, CX and the flags; saves SI, DI, ES and DS. Expects the direction
 ; flag clear.
-_FUN_174DF PROC FAR
+_Far_Zero_Bytes PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -1083,25 +1104,18 @@ _FUN_174DF PROC FAR
         pop     si
         pop     bp
         ret
-L174FB LABEL BYTE
-        db      0, 0                            ; FUN_17501, FUN_175AB: column step's fraction
-L174FD LABEL BYTE
-        db      0, 0                            ; FUN_17501, FUN_175AB: column step, 1/256ths
-L174FF LABEL BYTE
-        db      0, 0                            ; FUN_17501, FUN_175AB: the old height
-_FUN_174DF ENDP
+cs_scale_fraction LABEL BYTE
+        db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: column step's fraction
+cs_scale_step LABEL BYTE
+        db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: column step, 1/256ths
+cs_scale_old_height LABEL BYTE
+        db      0, 0                            ; Shrink_Bitmap, Enlarge_Bitmap: the old height
+_Far_Zero_Bytes ENDP
 
-; void far FUN_17501(unsigned bitmap, int x_percent, int y_percent)
+; void far Shrink_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 ;
-; Game logic (no hardware). Shrinks bitmap ([bp+6], a segment) in place to x_percent ([bp+8])
-; of its width and y_percent ([bp+0Ah]) of its height, both 1 to 100, and writes the new size
-; to its header: each new column and row takes the old one at its place, stepping through the
-; old in 1/256ths (25600 / percent). The step between old columns multiplies only the old
-; height's low byte (mul ch). FUN_15AE7 calls it.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and L174FB to L174FF; saves SI,
-; DI, ES and DS. Expects the direction flag clear.
-_FUN_17501 PROC FAR
+_Shrink_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1120,9 +1134,9 @@ _FUN_17501 PROC FAR
         mov     ax, 6400h
         xor     dx, dx
         div     bx
-        mov     word ptr cs:L174FD, ax
+        mov     word ptr cs:cs_scale_step, ax
         mov     ax, word ptr es:[2]
-        mov     word ptr cs:L174FF, ax
+        mov     word ptr cs:cs_scale_old_height, ax
         mov     bx, word ptr [bp+0Ah]
         mul     bx
         mov     cx, 64h
@@ -1136,7 +1150,7 @@ _FUN_17501 PROC FAR
         mov     di, 10h
         mov     bx, word ptr es:[0]
         mov     word ptr cs:L171DF, bx
-        mov     word ptr cs:L174FB, 0
+        mov     word ptr cs:cs_scale_fraction, 0
         mov     dx, word ptr [bp-2]
         mov     ax, es
         mov     ds, ax
@@ -1154,13 +1168,13 @@ L17574:
         add     si, ax
         loop    L17574
         pop     si
-        mov     cx, word ptr cs:L174FB
-        add     cx, word ptr cs:L174FD
-        mov     ax, word ptr cs:L174FF
+        mov     cx, word ptr cs:cs_scale_fraction
+        add     cx, word ptr cs:cs_scale_step
+        mov     ax, word ptr cs:cs_scale_old_height
         mul     ch
         add     si, ax
         xor     ch, ch
-        mov     word ptr cs:L174FB, cx
+        mov     word ptr cs:cs_scale_fraction, cx
         dec     word ptr cs:L171DF
         jne     L1756C
         pop     ds
@@ -1170,19 +1184,18 @@ L17574:
         mov     sp, bp
         pop     bp
         ret
-_FUN_17501 ENDP
+_Shrink_Bitmap ENDP
 
-; void far FUN_175AB(unsigned bitmap, int x_percent, int y_percent)
+; void far Enlarge_Bitmap(unsigned bitmap, int x_percent, int y_percent)
 ;
-; Game logic (no hardware). Enlarges bitmap ([bp+6], a segment) in place to x_percent ([bp+8])
-; of its width and y_percent ([bp+0Ah]) of its height, both 100 or more, and writes the new size
-; to its header; as FUN_17501 does, but from the last pixel back to the first, so that no old
-; pixel is overwritten before it is read. The bitmap's segment must have room for the new size.
-; FUN_15AE7 calls it.
+; Greys out a bitmap: recolours each pixel to one of the 16 colours from base up, by its
+; colour's brightness. FUN_49959 greys a unit's figure with it, FUN_7B90E a picture; both with
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L171DF and L174FB to L174FF; saves SI,
-; DI, ES and DS. Expects the direction flag clear.
-_FUN_175AB PROC FAR
+; Game logic (no hardware). bitmap ([bp+6]) is a segment, base [bp+8]. Builds in the first 256
+; bytes at segment grey_remap_seg, for each colour, base plus its brightness (1.5 * red + 1.5 *
+; green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then replaces each
+; pixel but colour 0 by its byte there.
+_Enlarge_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1206,9 +1219,9 @@ _FUN_175AB PROC FAR
         mov     ax, 6400h
         xor     dx, dx
         div     bx
-        mov     word ptr cs:L174FD, ax
+        mov     word ptr cs:cs_scale_step, ax
         mov     ax, word ptr es:[2]
-        mov     word ptr cs:L174FF, ax
+        mov     word ptr cs:cs_scale_old_height, ax
         mov     bx, word ptr [bp+0Ah]
         mul     bx
         mov     cx, 64h
@@ -1225,7 +1238,7 @@ _FUN_175AB PROC FAR
         mov     di, ax
         mov     bx, word ptr es:[0]
         mov     word ptr cs:L171DF, bx
-        mov     word ptr cs:L174FB, 0
+        mov     word ptr cs:cs_scale_fraction, 0
         mov     dx, word ptr [bp-2]
         mov     ax, es
         mov     ds, ax
@@ -1245,14 +1258,14 @@ L17638:
         sub     si, ax
         loop    L17638
         pop     si
-        mov     cx, word ptr cs:L174FB
-        add     cx, word ptr cs:L174FD
+        mov     cx, word ptr cs:cs_scale_fraction
+        add     cx, word ptr cs:cs_scale_step
         cmp     ch, 0
         je      L1765F
-        sub     si, word ptr cs:L174FF
+        sub     si, word ptr cs:cs_scale_old_height
         xor     ch, ch
 L1765F:
-        mov     word ptr cs:L174FB, cx
+        mov     word ptr cs:cs_scale_fraction, cx
         dec     word ptr cs:L171DF
         jne     L17630
         pop     ds
@@ -1298,17 +1311,19 @@ L17675 LABEL BYTE                               ; FUN_17775: 256 thresholds, 1 t
         db      27h, 5Dh, 27h, 50h, 5Bh, 3Ah, 3Bh, 5Ch
         db      10h, 59h, 39h, 0Ch, 3, 23h, 49h, 38h
         db      1Dh, 2Fh
-_FUN_175AB ENDP
+_Enlarge_Bitmap ENDP
 
 ; void far FUN_17775(unsigned bitmap, int percent)
 ;
 ; Game logic (no hardware). Dissolves bitmap ([bp+6], a segment): sets to 0 each pixel whose
 ; threshold, from the table at L17675, is above percent (low byte of [bp+8]), keeping about
 ; percent of every 100. Each column reads the table from a random place, the high byte of the
-; next value of Next_Random_Register's shift register (seeded from FUN_17977(1000) at each call), and on
+; next value of Next_Random_Register's shift register (seeded from Random_Number(1000) at each call), and on
 ; through it, wrapping at its end.
 ;
-; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and FUN_17977's state;
+; Tints a bitmap: recolours each pixel to one of the 8 colours from base - 7 to base, by its
+; colour's brightness, the brighter the lower. FUN_7B90E calls it with base 68h and 28h.
+; Returns nothing. Changes AX, BX, CX, DX, the flags, L17673, L171DF and Random_Number's state;
 ; saves SI, DI, ES and DS. Expects the direction flag clear.
 _FUN_17775 PROC FAR
         push    bp
@@ -1319,7 +1334,7 @@ _FUN_17775 PROC FAR
         push    ds
         mov     ax, 3E8h
         push    ax
-        call    far ptr _FUN_17977
+        call    far ptr _Random_Number
         add     sp, 2
         mov     word ptr cs:L17673, ax
         mov     ax, word ptr [bp+6]
@@ -1365,17 +1380,15 @@ L177CD:
         ret
 _FUN_17775 ENDP
 
-; void far FUN_177E5(unsigned bitmap, int base)
+; void far Greyscale_Bitmap(unsigned bitmap, int base)
 ;
-; Game logic (no hardware). Recolours bitmap ([bp+6], a segment) by brightness: builds in the
-; first 256 bytes at segment grey_remap_seg, for each colour, base ([bp+8]) plus its brightness
-; (1.5 * red + 1.5 * green + blue of its shadow palette (palette_seg) entry) / 16, 0 to 15; then
-; replaces each pixel but colour 0 by its byte there. FUN_49959 and FUN_7B90E call it with
+; Game logic (no hardware). As Greyscale_Bitmap (bitmap [bp+6], base [bp+8]), but each colour's byte
+; is base less its brightness / 32 (0 to 7).
 ; base 1.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
-_FUN_177E5 PROC FAR
+_Greyscale_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1447,17 +1460,16 @@ L17861:
         pop     ds
         pop     bp
         ret
-_FUN_177E5 ENDP
+_Greyscale_Bitmap ENDP
 
-; void far FUN_17867(unsigned bitmap, int base)
+; void far Tint_Bitmap(unsigned bitmap, int base)
 ;
-; Game logic (no hardware). As FUN_177E5, but each colour's byte is base ([bp+8]) less its
-; brightness / 32 (0 to 7), so that brighter colours take lower entries below base. FUN_7B90E
-; calls it with base 68h and 28h.
+; Tints a bitmap: a copy of Tint_Bitmap, the same instruction for instruction. No routine in the
+; source calls it.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
-_FUN_17867 PROC FAR
+_Tint_Bitmap PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1531,16 +1543,20 @@ L178E7:
         pop     ds
         pop     bp
         ret
-_FUN_17867 ENDP
+_Tint_Bitmap ENDP
 
-; void far FUN_178ED(unsigned bitmap, int base)
+; void far Tint_Bitmap_Copy(unsigned bitmap, int base)
 ;
-; Game logic (no hardware). The same as FUN_17867, instruction for instruction. No routine in
-; the source calls it.
+; Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1); FUN_17775 seeds its
+; dissolve with it.
 ;
+; Game logic (no hardware). Steps a 32-bit linear feedback shift register
+; (cs_random_high:cs_random_low; new bit 31 = bits 0, 1, 2, 4, 6 and 31 XORed) nine times,
+; restarts it at 30BEh if it reaches 0, and gives its low 10 bits modulo n, so never more than
+; 1023. The word at [bp-2] gathers the new bits but is never read.
 ; Returns nothing. Changes AX, BX, CX, DX, the flags and the table at grey_remap_seg; saves SI, DI, ES
 ; and DS. Expects the direction flag clear and DS = DGROUP.
-_FUN_178ED PROC FAR
+_Tint_Bitmap_Copy PROC FAR
         push    bp
         mov     bp, sp
         push    ds
@@ -1614,22 +1630,18 @@ L1796D:
         pop     ds
         pop     bp
         ret
-L17973 LABEL BYTE
-        db      93h, 28h                        ; FUN_17977: state, low word
-L17975 LABEL BYTE
-        db      0Ah, 0                          ; FUN_17977: state, high word
-_FUN_178ED ENDP
+cs_random_low LABEL BYTE
+        db      93h, 28h                        ; Random_Number: state, low word
+cs_random_high LABEL BYTE
+        db      0Ah, 0                          ; Random_Number: state, high word
+_Tint_Bitmap_Copy ENDP
 
-; int far FUN_17977(int n)
+; int far Random_Number(int n)
 ;
-; Game logic (no hardware). Returns a random number from 0 to n - 1 (n, [bp+6], 0 taken as 1):
-; steps a 32-bit linear feedback shift register (L17975:L17973; new bit 31 = bits 0, 1, 2, 4,
-; 6 and 31 XORed) nine times, restarts it at 30BEh if it reaches 0, and gives its low 10 bits
-; modulo n, so never more than 1023. The word at [bp-2] gathers the new bits but is never read.
+; Returns the number in AX. Changes BX, CX, DX, the flags, cs_random_low and cs_random_high;
+; saves SI, DI, ES and DS.
 ;
-; Returns the number in AX. Changes BX, CX, DX, the flags, L17973 and L17975; saves SI, DI, ES
-; and DS.
-_FUN_17977 PROC FAR
+_Random_Number PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 2
@@ -1642,8 +1654,8 @@ _FUN_17977 PROC FAR
         mov     word ptr [bp+6], 1
 L1798C:
         mov     word ptr [bp-2], 0
-        mov     si, word ptr cs:L17973
-        mov     di, word ptr cs:L17975
+        mov     si, word ptr cs:cs_random_low
+        mov     di, word ptr cs:cs_random_high
         mov     cx, 9
 L1799E:
         mov     ax, si
@@ -1680,8 +1692,8 @@ L1799E:
         jne     L179E4
         mov     si, 30BEh
 L179E4:
-        mov     word ptr cs:L17973, si
-        mov     word ptr cs:L17975, di
+        mov     word ptr cs:cs_random_low, si
+        mov     word ptr cs:cs_random_high, di
         mov     ax, si
         and     ax, 3FFh
 L179F3:
@@ -1697,7 +1709,7 @@ L179FD:
         mov     sp, bp
         pop     bp
         ret
-_FUN_17977 ENDP
+_Random_Number ENDP
 
 S16F90_TEXT ENDS
         END

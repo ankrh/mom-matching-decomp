@@ -2,7 +2,7 @@
    FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
    FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to Replace_Bitmap_Color for entries 0xD6-0xDA of work_picture_buf.
    FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to Replace_Bitmap_Color for entry 1 of work_picture_buf.
-   FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by FUN_177E5(1), FUN_17867(0x68), FUN_17867(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
+   FUN_7B90E: calls FUN_15FD4 on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7B9EA: ORs the unit's long flags at 0x3A with the f_18 flags of its unit_list type, clears them and the word at 0x22 if bit 0x8000 or bit 0x40 of 0x1C is set, then sets the field at 0x50 to a value 0-4 picked by the first flag found in a fixed priority order, or -1 if none is set.
    FUN_7BD5E: unless the row it is given is -1, calls FUN_160C6(work_picture_buf, 0xFF), then passes FUN_161A8 the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
    FUN_7BDA0: sets attacker_sees_invisible if any unit still in play on the combat_attacker side has bit 8 of its f_18 flags set, and defender_sees_invisible if one on the combat_defender side does.
@@ -88,15 +88,15 @@ void far FUN_7B90E(int mode)
     switch (mode) {
     case 1:
         FUN_15708(work_picture_buf, 0xE8, 0xE8);
-        FUN_177E5(work_picture_buf, 1);
+        Greyscale_Bitmap(work_picture_buf, 1);
         break;
     case 2:
         FUN_15708(work_picture_buf, 0xE8, 0xE8);
-        FUN_17867(work_picture_buf, 0x68);
+        Tint_Bitmap(work_picture_buf, 0x68);
         break;
     case 3:
         FUN_15708(work_picture_buf, 0xE8, 0xE8);
-        FUN_17867(work_picture_buf, 0x28);
+        Tint_Bitmap(work_picture_buf, 0x28);
         break;
     case 4:
         FUN_15708(work_picture_buf, 0xE8, 0xE8);

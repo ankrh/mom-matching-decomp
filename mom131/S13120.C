@@ -1343,9 +1343,9 @@ int far FUN_15438(int p1, int p2, int p3, int p4)
 
 /*
  * FUN_155A0: game logic. Masks bitmap p3 ([bp+0Ah]) by bitmap p4 ([bp+0Ch]) placed at column p1
- * ([bp+6]), row p2 ([bp+8]) of p3, clipped as FUN_15438 clips: FUN_17494 sets to 0 each pixel of
+ * ([bp+6]), row p2 ([bp+8]) of p3, clipped as FUN_15438 clips: Mask_Bitmap_Columns sets to 0 each pixel of
  * p3 under a transparent (0) pixel of p4. Returns 0 if they do not overlap; otherwise AX is
- * left from FUN_17494. Changes AX, BX, CX, DX, ES (C convention).
+ * left from Mask_Bitmap_Columns. Changes AX, BX, CX, DX, ES (C convention).
  */
 int far FUN_155A0(int p1, int p2, int p3, int p4)
 {
@@ -1371,7 +1371,7 @@ int far FUN_155A0(int p1, int p2, int p3, int p4)
     dstskip = height - h;
     srcoff = Far_Peek_Word(p4, 2) * sx + sy + 16;
     srcskip = Far_Peek_Word(p4, 2) - h;
-    FUN_17494(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
+    Mask_Bitmap_Columns(dstoff, p3, srcoff, p4, dstskip, srcskip, w, h);
 }
 
 /*
@@ -1422,9 +1422,9 @@ clear_range_next:
 /*
  * FUN_1576E: game logic. Clears (to 0) every pixel of bitmap p5 ([bp+0Eh]) outside the
  * rectangle from column p1 ([bp+6]), row p2 ([bp+8]) to column p3 ([bp+0Ah], kept in SI), row
- * p4 ([bp+0Ch]) inclusive, clipped to the bitmap, with FUN_174DF; the last clear starts at
+ * p4 ([bp+0Ch]) inclusive, clipped to the bitmap, with Far_Zero_Bytes; the last clear starts at
  * column p3 itself, so that column is cleared too. Clears the whole bitmap and returns 0 if
- * the rectangle lies outside it; otherwise AX is left from FUN_174DF. Changes AX, BX, CX, DX,
+ * the rectangle lies outside it; otherwise AX is left from Far_Zero_Bytes. Changes AX, BX, CX, DX,
  * ES (C convention).
  */
 int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
@@ -1434,20 +1434,20 @@ int far FUN_1576E(int p1, int p2, register int p3, int p4, int p5)
     width = Far_Peek_Word(p5, 0);
     height = Far_Peek_Word(p5, 2);
     if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
-        FUN_174DF(16, p5, height * width);
+        Far_Zero_Bytes(16, p5, height * width);
         return 0;
     }
     if (p1 < 0) p1 = 0;
     if (p2 < 0) p2 = 0;
     if (p3 > width - 1) p3 = width - 1;
     if (p4 > height - 1) p4 = height - 1;
-    if (p1 > 0) FUN_174DF(16, p5, p1 * height);
+    if (p1 > 0) Far_Zero_Bytes(16, p5, p1 * height);
     remaining = height - 1 - p4;
     for (x = p1; x <= p3; x++) {
-        if (p2) FUN_174DF(x * height + 16, p5, p2);
-        if (remaining) FUN_174DF(x * height + p4 + 16, p5, remaining);
+        if (p2) Far_Zero_Bytes(x * height + 16, p5, p2);
+        if (remaining) Far_Zero_Bytes(x * height + p4 + 16, p5, remaining);
     }
-    if (width - 1 > p3) FUN_174DF(p3 * height + 16, p5, (width - p3) * height);
+    if (width - 1 > p3) Far_Zero_Bytes(p3 * height + 16, p5, (width - p3) * height);
 }
 
 /*
@@ -1463,7 +1463,7 @@ int far FUN_15896(int p1, int p2, int p3, int p4, int p5)
     width = Far_Peek_Word(p5, 0);
     height = Far_Peek_Word(p5, 2);
     if (p1 >= width || p2 >= height || p3 < 0 || p4 < 0) {
-        FUN_174DF(16, p5, height * width);
+        Far_Zero_Bytes(16, p5, height * width);
         return 0;
     }
     if (p1 < 0) p1 = 0;
@@ -1570,8 +1570,8 @@ int far FUN_159CF(int p1, int p2, int p3, int p4, int p5)
 
 /*
  * FUN_15AE7: game logic. Scales bitmap p1 ([bp+6]) in place to p2 ([bp+8], kept in SI) percent
- * of its width and p3 ([bp+0Ah], kept in DI) percent of its height: enlarges with FUN_175AB,
- * then shrinks with FUN_17501. Blanks it instead (FUN_13176) if either would come to less than
+ * of its width and p3 ([bp+0Ah], kept in DI) percent of its height: enlarges with Enlarge_Bitmap,
+ * then shrinks with Shrink_Bitmap. Blanks it instead (FUN_13176) if either would come to less than
  * one pixel. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
  */
 void far FUN_15AE7(int p1, register int p2, register int p3)
@@ -1586,10 +1586,10 @@ void far FUN_15AE7(int p1, register int p2, register int p3)
         b = p3;
         if (p2 < 100 && p3 > 100) p2 = 100;
         if (p2 > 100 && p3 < 100) p3 = 100;
-        if (p2 > 100 || p3 > 100) FUN_175AB(p1, p2, p3);
+        if (p2 > 100 || p3 > 100) Enlarge_Bitmap(p1, p2, p3);
         if (a > 100) a = 100;
         if (b > 100) b = 100;
-        if (a < 100 || b < 100) FUN_17501(p1, a, b);
+        if (a < 100 || b < 100) Shrink_Bitmap(p1, a, b);
     }
 }
 
