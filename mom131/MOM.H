@@ -1703,7 +1703,7 @@ int far Pick_Recall_Hero_Target(int);
 void far Save_Combat_Spell_Book_Screen(void);
 void far Draw_Combat_Spell_Book_Screen(void);
 int far FUN_831CB(int);
-int far FUN_83F12(int, int *);
+int far Run_Combat_Spell_Book(int, int *);
 int far Warn_Combat_Spell_Not_Castable(int);
 void far Apply_Disenchant_Area(int, int);
 void far Apply_Dispel_Magic(int, int, int, int, int *);

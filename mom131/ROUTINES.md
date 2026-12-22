@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1980 of 2221 routines are named, 2190 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1981 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -104,7 +104,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 4 named
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 8 named
-- [`S83180.C`](#s83180c): 12 routines, 9 named
+- [`S83180.C`](#s83180c): 12 routines, 10 named
 - [`S858B0.C`](#s858b0c): 16 routines, 14 named
 - [`S886A0.C`](#s886a0c): 9 routines, 5 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 15 named
@@ -233,7 +233,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound(void)`  
   WIZARDS.EXE 0x71FF  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_A2144`](#fun_a2144) and 15 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_3D460`](#fun_3d460), [`FUN_42F20`](#fun_42f20), [`FUN_4AFA0`](#fun_4afa0), [`FUN_50200`](#fun_50200), [`FUN_5219F`](#fun_5219f), [`FUN_54860`](#fun_54860), [`FUN_578B0`](#fun_578b0), [`FUN_5B593`](#fun_5b593), [`FUN_6B110`](#fun_6b110), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1) and 15 more.
 - <a id="play_warning_sound"></a>**`Play_Warning_Sound`**: Plays the warning sound (SOUNDFX.LBX entry 0, g_941A) if Sound Effects is on: for the warning box, and for a spell that fizzles in auto combat.  
   `void far Play_Warning_Sound(void)`  
   WIZARDS.EXE 0x7215, MAGIC.EXE 0x5E3A, ITEMMAKE.EXE 0x8D45; also in `M05A00.C`, `I060B0.C`  
@@ -243,7 +243,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `void far Play_Click_Sound_2(void)`  
   WIZARDS.EXE 0x722B  
   Calls [`Play_Music_Or_Sound`](#play_music_or_sound).  
-  Called by [`FUN_42F20`](#fun_42f20), [`FUN_578B0`](#fun_578b0), [`FUN_83F12`](#fun_83f12), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0).
+  Called by [`FUN_42F20`](#fun_42f20), [`FUN_578B0`](#fun_578b0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B5DC0`](#fun_b5dc0), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
 - <a id="fun_07241"></a>**`FUN_07241`**: Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE on quitting, winning or losing.  
   `void far FUN_07241(void)`  
   WIZARDS.EXE 0x7241  
@@ -430,7 +430,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
-  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Help`](#show_help).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_A27A1`](#fun_a27a1), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Show_Help`](#show_help).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
@@ -1490,7 +1490,7 @@ The shadow palette lives in segment palette_seg: 300h bytes of red, green, blue 
 - <a id="reset_color_cycle"></a>**`Reset_Color_Cycle`**: Restarts colour cycling: the next Cycle_Palette_Color starts from the first colour of its gradient.  
   `void far Reset_Color_Cycle(void)`  
   WIZARDS.EXE 0xF4C8, MAGIC.EXE 0xE9A4, ITEMMAKE.EXE 0x147F2  
-  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
+  Called by [`FUN_3A900`](#fun_3a900), [`FUN_42F20`](#fun_42f20), [`FUN_6B110`](#fun_6b110), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_B0748`](#fun_b0748), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Load_Overland_Additional_Power`](#load_overland_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Hall_Of_Fame_Screen`](#run_hall_of_fame_screen), [`Show_Conquest_Scene`](#show_conquest_scene) and 2 more.
 - <a id="cycle_palette_color"></a>**`Cycle_Palette_Color`**: Sets DAC entry dac_entry, through the BIOS rather than the shadow palette, to the next colour of the gradient (r1, g1, b1)..(r2, g2, b2) (0-63 each), cycling back and forth step units per call.  
   `void far Cycle_Palette_Color(int dac_entry, int r1, int g1, int b1, int r2, int g2, int b2, int step)`  
   WIZARDS.EXE 0xF4D3, MAGIC.EXE 0xE9AF, ITEMMAKE.EXE 0x147FD  
@@ -1999,7 +1999,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Load_Picture_Base_Palette(register unsigned picture)`  
   WIZARDS.EXE 0x138DC, MAGIC.EXE 0x11E1E, ITEMMAKE.EXE 0x18404  
   Calls [`Far_Copy`](#far_copy), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen) and 8 more.
+  Called by [`Choose_Spell_Charges`](#choose_spell_charges), [`Choose_Spell_To_Embed`](#choose_spell_to_embed), [`FUN_4AFA0`](#fun_4afa0), [`FUN_5219F`](#fun_5219f), [`FUN_578B0`](#fun_578b0), [`FUN_6B110`](#fun_6b110), [`FUN_B0748`](#fun_b0748), [`FUN_B6960`](#fun_b6960), [`Load_Mastery_Loss_Screen`](#load_mastery_loss_screen), [`Load_Wizlab_Pictures`](#load_wizlab_pictures), [`Run_Army_List_Screen`](#run_army_list_screen), [`Run_Astrologer_Screen`](#run_astrologer_screen) and 8 more.
 - <a id="draw_picture"></a>**`Draw_Picture`**: draws picture's next frame, unclipped, with its top left corner at screen (x, y) of the draw page, loading its palette first if it carries one, and moves the picture on a frame.  
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
@@ -2577,7 +2577,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_help_regions"></a>**`Set_Help_Regions`**: Makes a right-click inside one of the count regions show that region's help (Show_Help_At_Pointer).  
   `void far Set_Help_Regions(struct Help_Region *regions, int count)`  
   WIZARDS.EXE 0x1A130, MAGIC.EXE 0x18672, ITEMMAKE.EXE 0x1EB87; also in `I1DB90.C`  
-  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_83F12`](#fun_83f12), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Main_Menu`](#run_main_menu), [`Select_Race`](#select_race) and 34 more.
+  Called by [`Add_Spell_Pick_Controls`](#add_spell_pick_controls), [`Choose_Custom_Picks`](#choose_custom_picks), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_A2144`](#fun_a2144), [`FUN_A27A1`](#fun_a27a1), [`FUN_B0748`](#fun_b0748), [`FUN_B8101`](#fun_b8101), [`FUN_M066EE`](#fun_m066ee), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Main_Menu`](#run_main_menu), [`Select_Race`](#select_race) and 34 more.
 - <a id="clear_help_regions"></a>**`Clear_Help_Regions`**: Removes the help regions Set_Help_Regions set.  
   `void far Clear_Help_Regions(void)`  
   WIZARDS.EXE 0x1A147, MAGIC.EXE 0x18689, ITEMMAKE.EXE 0x1EB9E; also in `I1DB90.C`  
@@ -6549,7 +6549,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
 - <a id="save_combat_spell_book_screen"></a>**`Save_Combat_Spell_Book_Screen`**: Draws the battlefield with the open spell book over it on the back page and saves it in page 2, for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open.  
   `void far Save_Combat_Spell_Book_Screen(void)`  
@@ -6560,14 +6560,14 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Draw_Combat_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0x831AD  
   Calls [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`FUN_83F12`](#fun_83f12).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
 - <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
   `int far FUN_831CB(int unit)`  
   WIZARDS.EXE 0x831CB  
-  Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_83F12`](#fun_83f12), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa) and 11 more.  
+  Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_81DBE`](#fun_81dbe), [`FUN_85BF7`](#fun_85bf7), [`FUN_87BAA`](#fun_87baa), [`FUN_B54BD`](#fun_b54bd) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
-- <a id="fun_83f12"></a>**`FUN_83F12`**: (no description yet)  
-  `int far FUN_83F12(int unit, int *slot)`  
+- <a id="run_combat_spell_book"></a>**`Run_Combat_Spell_Book`**: Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot.  
+  `int far Run_Combat_Spell_Book(int caster, int *slot)`  
   WIZARDS.EXE 0x83F12  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 13 more.  
   Called by [`FUN_831CB`](#fun_831cb).
@@ -6922,7 +6922,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Animate_Casting_Book_Page_Turn(int forward, int combat, int caster)`  
   WIZARDS.EXE 0x92548  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Create_Blank_Bitmap`](#create_blank_bitmap), [`Cycle_Palette_Color`](#cycle_palette_color), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Bitmap`](#draw_bitmap), [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Bitmap_To_Bitmap`](#draw_bitmap_to_bitmap), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Overland_Spell_Book_Screen`](#draw_overland_spell_book_screen) and 16 more.  
-  Called by [`FUN_83F12`](#fun_83f12), [`FUN_B0748`](#fun_b0748).
+  Called by [`FUN_B0748`](#fun_b0748), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
 - <a id="add_spell_book_pages"></a>**`Add_Spell_Book_Pages`**: Adds spell book pages holding the count spells of spell_list in group, a section (spell_book_ordering 1) or realm, or any (-1), spells_per_page to a page; the first page and each later left-hand page get title.  
   `void far Add_Spell_Book_Pages(int count, int group, char *title, int spells_per_page)`  
   WIZARDS.EXE 0x92D88  
@@ -7142,7 +7142,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101) and 2 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_93B00`](#fun_93b00), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`FUN_B54BD`](#fun_b54bd), [`FUN_B8101`](#fun_b8101), [`List_Castable_Combat_Spells`](#list_castable_combat_spells) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
@@ -10257,7 +10257,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B54BD`](#fun_b54bd), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_B54BD`](#fun_b54bd), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  

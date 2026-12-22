@@ -1,8 +1,6 @@
 /* Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster).
    FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20:
    picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it.
-   FUN_83F12(unit, slot): runs the combat spellbook for unit, paging two pages at a time, until a
-   castable spell (or cancel, 0) is picked; stores the picked slot in *slot and returns the spell.
    Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast
    in this combat (no valid target, wrong place, already in effect, too many units), else 0.
    Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none.
@@ -77,7 +75,7 @@ int far FUN_831CB(int unit)
                 return 0;
             do {
                 Save_Combat_Spell_Book_Screen();
-                spell = FUN_83F12(unit, &v8);
+                spell = Run_Combat_Spell_Book(unit, &v8);
                 if (spell <= 0 || spell_data[spell].type < 0x11) {
                     screen_transition = 3;
                     Save_Combat_Spell_Book_Screen();
@@ -303,16 +301,19 @@ int far FUN_831CB(int unit)
     return ret;
 }
 
-int far FUN_83F12(int unit, int *slot)
+/* Runs the combat spell book for caster (a battle unit, or 20 + the player), two pages at a time, until the
+   player picks a spell that can be cast here or closes the book (0); returns the spell, its place (0-11) in *slot. */
+int far Run_Combat_Spell_Book(int caster, int *slot)
 {
-    int i, x, done, input, y, ok, result, idx, next, prev, cost, right[6], left[6];
+    int i, x, done, input, y, close_button, spell, picked_slot, next_button, prev_button, cost;
+    int spell_fields[12];      /* the left page's six rows, then the right page's */
 
     Load_Picture_Base_Palette(spell_book_picture);
     Reset_Color_Cycle();
     Mark_Space(screen_space);
-    work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
+    work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
     for (i = 0; i < 6; i++) {
-        realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
+        realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
         Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
     }
     spell_book_mode = 1;
@@ -326,19 +327,19 @@ int far FUN_83F12(int unit, int *slot)
     x = 16;
     y = 12;
     for (i = 0; i < 6; i++)
-        left[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+        spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
     for (i = 0; i < 6; i++)
-        right[i] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-    ok = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
-    next = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-    prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+        spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+    close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, (char *)-1, -1);
+    next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+    prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
     done = 0;
     while (done == 0) {
         input = Get_Input();
-        if (input == ok) {
+        if (input == close_button) {
             Play_Click_Sound_2();
             done = 1;
-            result = 0;
+            spell = 0;
         }
         for (i = 0; i < 6; i++) {
             if (spell_book_pages[cur_spell_book_page].num_spells > i)
@@ -352,76 +353,85 @@ int far FUN_83F12(int unit, int *slot)
             else
                 help_regions[i + 9].help_entry = -1;
         }
-        if (input == next && num_spell_book_pages - 2 > cur_spell_book_page) {
+        /* Animate_Casting_Book_Page_Turn makes its own bitmaps in screen_space: these are freed before it and made again after */
+        if (input == next_button && num_spell_book_pages - 2 > cur_spell_book_page) {
             Undo_Space_To_Mark(screen_space);
             Play_Click_Sound_2();
-            Animate_Casting_Book_Page_Turn(1, 1, unit);
+            Animate_Casting_Book_Page_Turn(1, 1, caster);
             cur_spell_book_page += 2;
             Mark_Space(screen_space);
-            work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
+            work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
+                realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
                 Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
-        if (input == prev && cur_spell_book_page > 1) {
+        if (input == prev_button && cur_spell_book_page > 1) {
             Undo_Space_To_Mark(screen_space);
             Play_Click_Sound_2();
-            Animate_Casting_Book_Page_Turn(0, 1, unit);
+            Animate_Casting_Book_Page_Turn(0, 1, caster);
             cur_spell_book_page -= 2;
             Mark_Space(screen_space);
-            work_picture_buf1 = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 0x442);
+            work_picture_buf1 = Allocate_Next_Space_Block(screen_space, 0x442);
             for (i = 0; i < 6; i++) {
-                realm_bar_pictures[i] = ((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 4);
+                realm_bar_pictures[i] = Allocate_Next_Space_Block(screen_space, 4);
                 Draw_Picture_To_Bitmap(realm_bar_segment_pictures[i], realm_bar_pictures[i]);
             }
         }
         for (i = 0; i < 12; i++) {
-            if (left[i] == input) {
-                if (i < 6) {
-                    if (spell_book_pages[cur_spell_book_page].num_spells > i) {
-                        Play_Click_Sound();
-                        idx = i;
-                        result = spell_book_pages[cur_spell_book_page].spells[i];
-                    } else
-                        result = -1;
-                } else {
-                    if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
-                        Play_Click_Sound();
-                        result = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
-                        idx = i;
-                    } else
-                        result = -1;
-                }
-                if (unit < 19)
-                    cost = spell_data[abs(result)].cost;
-                else
-                    cost = Calculate_Spell_Cost(0, abs(result), 1);
-                if (spell_data[abs(result)].type == 0 && combat_terrain == 6 &&
-                    (unit_types[spell_data[abs(result)].f_20.w].movement_flags & 8) == 0 &&
-                    (unit_types[spell_data[abs(result)].f_20.w].abilities & 0x800) == 0)
-                    result = -1;
-                if ((spell_data[abs(result)].type == 2 || abs(result) == 3) &&
-                    (combat_attacker == 0 || combat_target_type != 1))
-                    result = -1;
-                if (cost > casting_limit && (unit > 19 ||
-                    item_list[wizard_records[battle_units[unit].owner].heroes[unit_list[battle_units[unit].unit_idx].hero_idx].items[0]].spell != result))
-                    result = -1;
-                if (result > -1)
-                    done = 1;
+            if (spell_fields[i] != input)
+                continue;
+            if (i < 6) {
+                if (spell_book_pages[cur_spell_book_page].num_spells > i) {
+                    Play_Click_Sound();
+                    picked_slot = i;
+                    spell = spell_book_pages[cur_spell_book_page].spells[i];
+                } else
+                    spell = -1;
+            } else {
+                if (spell_book_pages[cur_spell_book_page + 1].num_spells > i - 6) {
+                    Play_Click_Sound();
+                    spell = spell_book_pages[cur_spell_book_page + 1].spells[i - 6];
+                    picked_slot = i;
+                } else
+                    spell = -1;
             }
+            /* battle unit 19 is costed as the human wizard, as in Draw_Combat_Spell_Book_Page */
+            if (caster < 19)
+                cost = spell_data[abs(spell)].cost;
+            else
+                cost = Calculate_Spell_Cost(0, abs(spell), 1);
+            /* at sea, only creatures that fly or are non corporeal can be summoned */
+            /* BUG: unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing here refuses
+               Cracks Call (11) at sea, so the player can cast it in a sea battle although the book shows it uncastable */
+            if (spell_data[abs(spell)].type == 0 && combat_terrain == 6 &&
+                (unit_types[spell_data[abs(spell)].f_20.w].movement_flags & 8) == 0 &&
+                (unit_types[spell_data[abs(spell)].f_20.w].abilities & 0x800) == 0)
+                spell = -1;
+            /* city enchantments and Wall of Stone only for the player defending a city */
+            if ((spell_data[abs(spell)].type == 2 || abs(spell) == 3) &&
+                (combat_attacker == 0 || combat_target_type != 1))
+                spell = -1;
+            /* a spell over the casting limit only from the hero's item, which pays with a charge */
+            /* BUG: the item's charges are not checked as FUN_831CB checks them, so a hero who also knows a spent
+               item's spell may cast it beyond their mana; for a unit that is no hero a stray item, heroes[-1]'s, is read */
+            if (cost > casting_limit && (caster > 19 ||
+                item_list[wizard_records[battle_units[caster].owner].heroes[unit_list[battle_units[caster].unit_idx].hero_idx].items[0]].spell != spell))
+                spell = -1;
+            if (spell > -1)
+                done = 1;
         }
         if (done == 0) {
             Clear_Controls();
             x = 16;
             y = 12;
             for (i = 0; i < 6; i++)
-                left[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
+                spell_fields[i] = Add_Click_Area(x + 0x10, y + i * 22 + 0x11, x + 0x89, y + i * 22 + 0x22, "", -1);
             for (i = 0; i < 6; i++)
-                right[i] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
-            ok = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
-            next = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
-            prev = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
+                spell_fields[i + 6] = Add_Click_Area(x + 0x94, y + i * 22 + 0x11, x + 0x10c, y + i * 22 + 0x22, "", -1);
+            close_button = Add_Click_Area(x + 0x9f, y + 0x9a, x + 0xb1, y + 0xb7, "\x1b", -1);
+            next_button = Add_Click_Area(x + 0x103, y + 2, x + 0x110, y + 0xf, "F", -1);
+            prev_button = Add_Click_Area(x + 0xd, y + 2, x + 0x1a, y + 0xe, "B", -1);
             Set_Draw_To_Back_Page();
             Draw_Combat_Spell_Book_Screen();
             Show_Back_Page();
@@ -433,9 +443,9 @@ int far FUN_83F12(int unit, int *slot)
     Near_Allocate_Undo();
     Undo_Space_To_Mark(screen_space);
     Clear_Controls();
-    *slot = idx;
+    *slot = picked_slot;
     Draw_Combat_Background();
-    return result;
+    return spell;
 }
 /* Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1
    when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or

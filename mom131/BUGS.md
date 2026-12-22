@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (113)
+## Bugs (115)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -30,6 +30,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth
 - [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood. With no combat summon's slot free, the summoned unit never enters the combat at all.
+- [`Run_Combat_Spell_Book`](ROUTINES.md#run_combat_spell_book) in `S83180.C`: unlike Build_Combat_Spell_Book and Draw_Combat_Spell_Book_Page, nothing here refuses Cracks Call (11) at sea, so the player can cast it in a sea battle although the book shows it uncastable
+- [`Run_Combat_Spell_Book`](ROUTINES.md#run_combat_spell_book) in `S83180.C`: the item's charges are not checked as FUN_831CB checks them, so a hero who also knows a spent item's spell may cast it beyond their mana; for a unit that is no hero a stray item, heroes[-1]'s, is read
 - [`Warn_Combat_Spell_Not_Castable`](ROUTINES.md#warn_combat_spell_not_castable) in `S83180.C`: the target checks for Recall Hero, Star Fires and spell types 15 and 16 below count fallen battle units too, so when only fallen targets are left the spell is not refused, and the player gets a target cursor with nothing to target and must cancel
 - [`AI_Set_Battle_Unit_Target`](ROUTINES.md#ai_set_battle_unit_target) in `S886A0.C`: target is -1 when the unit found no enemy to fight (as a hero shunning stronger ones does), and an ally's target_idx may be -1, or 99 after Summon Demons: these read outside battle_units, so whether the unit joins an ally's target (even -1) is left to chance; the check above has target > -1 && target < 36
 - [`AI_Pick_Battle_Unit_Target`](ROUTINES.md#ai_pick_battle_unit_target) in `S886A0.C`: FUN_889E4 carries out no order 0x6A, so a computer unit with Healing Spell (as Priests have) spends it here, heals no one and does nothing else this turn
