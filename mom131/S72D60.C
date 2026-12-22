@@ -114,7 +114,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         Fade_Music_And_Stop_Sound();
         result = FUN_6B110(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
             (int)buf);
-        FUN_45064();
+        Play_Background_Music();
     } else {
         result = FUN_7E9E9(units, count, combat_x, combat_y, combat_plane, (int)&l8, (int)buf);
         l8 = 0;

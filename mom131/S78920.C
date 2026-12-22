@@ -47,7 +47,7 @@ int far FUN_78920(int p1)
         if (input == cancel) done = -1;
         if (!done) { Restore_Back_Page_From_Page_2(); Draw_Hero_Level_Up_Panel(); Show_Back_Page(); Wait_Ticks_After_Mark(1); }
     }
-    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); Reset_Screen_Space(); FUN_B16CC(); FUN_45064();
+    FUN_3A631(); Clear_Help_Regions(); Reset_Window(); Clear_Controls(); Disable_Redraw_Routine(); Reset_Screen_Space(); FUN_B16CC(); Play_Background_Music();
 }
 
 /* Draws the level-up panel of the hero FUN_78920 levelled up: its portrait, "has made a level", the

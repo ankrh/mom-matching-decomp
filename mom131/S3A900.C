@@ -902,7 +902,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
         FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, city_walls_build_picture, x, y, 0, 0);
     else
         FUN_D0CC4(160, 60, 2, text_buf, 0, building_backdrop_picture, 0, 8, building_pictures[p4], x, y, 0, 0);
-    FUN_45064();
+    Play_Background_Music();
     Start_Building_Dissolve();
     city_screen_new_building = p4;
 }

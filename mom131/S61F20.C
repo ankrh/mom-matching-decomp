@@ -89,7 +89,7 @@ int far FUN_62084(int p1, int p2)
         }
         result = FUN_623EE(idx);
         Far_Set_Bit(1, &lair_sites[idx].flags);
-        FUN_45064();
+        Play_Background_Music();
         if (result == 0)
             return 99;
     }

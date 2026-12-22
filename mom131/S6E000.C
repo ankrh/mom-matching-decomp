@@ -250,7 +250,7 @@ int far FUN_6E3DC(int winner, int loser)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_45064();
+    Play_Background_Music();
 }
 
 /*
@@ -597,7 +597,7 @@ void far FUN_6EE2F(int player)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_45064();
+    Play_Background_Music();
     Load_World_Data_Space();
 }
 
@@ -699,7 +699,7 @@ void far FUN_6F208(int player)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_45064();
+    Play_Background_Music();
 }
 
 /*

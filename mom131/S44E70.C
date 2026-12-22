@@ -41,15 +41,16 @@ void far FUN_44F33(void)
     g_C044 = 0;
 }
 
-/* Periodically checks the music track and updates it when it changes. */
-void far FUN_44F3E(void)
+/* At the end of a turn, every fifth turn, restarts the background music when the player's
+   Historian standing calls for another track. */
+void far Check_Background_Music(void)
 {
     int track;
     if (music_check_turns > 3) {
         music_check_turns = 0;
         track = Pick_Background_Music_Track();
         if (track != background_music_track)
-            FUN_45064();
+            Play_Background_Music();
     } else {
         music_check_turns++;
     }
@@ -86,31 +87,34 @@ int far Pick_Background_Music_Track(void)
     return track;
 }
 
-/*
- * Calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores
- * Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry
- * (loaded into music_buf) via Play_Music_Or_Sound.
- */
-void far FUN_45064(void)
+/* Fades out the music and, with the Background Music option on, plays the background track
+   Pick_Background_Music_Track chooses from MUSIC.LBX. */
+void far Play_Background_Music(void)
 {
-    int pic;
+    int music;
     int track;
+    /* the fade written in both branches: the game's bytes call it twice */
     if (background_music == 1) {
         Fade_Music_And_Stop_Sound();
         track = Pick_Background_Music_Track();
         background_music_track = track;
-        pic = Load_LBX_Entry_Into_Space("MUSIC", track, music_buf);
-        Play_Music_Or_Sound(pic);
+        music = Load_LBX_Entry_Into_Space("MUSIC", track, music_buf);
+        Play_Music_Or_Sound(music);
     } else {
         Fade_Music_And_Stop_Sound();
     }
 }
 
-/* Selects a location from unit_list, refreshes state and displays it. */
-void far FUN_450AA(int i)
+/* Selects the human player's group on the unit's square, brings it into the map view and
+   starts it blinking. */
+void far Select_Group_Of_Unit(int unit)
 {
     FUN_485E0(human_player);
-    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[i].plane, unit_list[i].x, unit_list[i].y);
+    /* BUG: every caller (FUN_AB9F0, FUN_ABC11, FUN_AC5A0, FUN_B29D4) calls it
+       with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's
+       or hero's square, so unit is a stray word of the caller's stack and the group selected is that
+       of whatever unit it indexes, not the new one. */
+    Select_Group_At_Square(human_player, &map_view_x, &map_view_y, unit_list[unit].plane, unit_list[unit].x, unit_list[unit].y);
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
     all_units_moved = 0;
@@ -118,8 +122,9 @@ void far FUN_450AA(int i)
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
 }
 
-/* Selects the current player's stored location, refreshes state and displays it. */
-void far FUN_45130(void)
+/* Selects the human player's group at their Summoning Circle, brings it into the map view and
+   starts it blinking; done after units are lost so that no dead group stays selected. */
+void far Select_Summoning_Circle_Group(void)
 {
     FUN_485E0(human_player);
     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, wizard_records[human_player].summoning_circle_plane, wizard_records[human_player].summoning_circle_x, wizard_records[human_player].summoning_circle_y);

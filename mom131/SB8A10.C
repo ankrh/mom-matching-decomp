@@ -202,7 +202,7 @@ void far FUN_B9123(int p1)
         Wait_Ticks_After_Mark(3);
     }
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Reset_Screen_Space();
@@ -320,7 +320,7 @@ void far FUN_B94AC(int p1)
         Wait_Ticks_After_Mark(3);
     }
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
     Fade_Out_4_Steps();
     Load_Palette(0, -1);
     Set_Draw_To_Back_Page();

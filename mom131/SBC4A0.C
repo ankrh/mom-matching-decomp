@@ -900,7 +900,7 @@ void far FUN_BE657(void)
                 Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 if (cast == 1) {
                     Fade_Music_And_Stop_Sound();
-                    FUN_45064();
+                    Play_Background_Music();
                 }
             } else {
                 AI_Pick_Research_Spell(i);
@@ -960,7 +960,7 @@ void far FUN_BE765(int player, int spell, int flag)
         FUN_93B00(spell, found);
         if (found == 0) {
             Fade_Music_And_Stop_Sound();
-            FUN_45064();
+            Play_Background_Music();
         }
     } else if (found == 1 && player != 0) {
         AI_Pick_Research_Spell(player);

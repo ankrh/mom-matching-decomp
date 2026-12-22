@@ -541,7 +541,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_3A631();
     Mark_Time();
     Wait_Ticks_After_Mark(1);
-    FUN_45064();
+    Play_Background_Music();
     FUN_9BCE0(winner, p14, p16, outcome);
     if (winner == combat_attacker) {
         return 1;

@@ -292,7 +292,7 @@ int far FUN_B29D4(int p)
                         map_focus_x = unit_list[unit_count - 1].x;
                         map_focus_y = unit_list[unit_count - 1].y;
                         map_plane = unit_list[unit_count - 1].plane;
-                        FUN_450AA();
+                        Select_Group_Of_Unit();
                     }
                     ok = 1;
                 } else {

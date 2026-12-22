@@ -45,7 +45,7 @@ int far FUN_61010(void)
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);
     Build_Shade_Remap_Table();
-    FUN_45064();
+    Play_Background_Music();
     Reset_Screen_Space();
     if (event_type != 2)
         FUN_B16CC();

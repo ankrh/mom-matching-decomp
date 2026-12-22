@@ -78,7 +78,7 @@ void far FUN_957C0(void)
     FUN_BF11F();
     Heal_All_Units();
     Update_Astrologer_And_Historian();
-    FUN_44F3E();
+    Check_Background_Music();
     game_turn++;
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].gold > 30000)

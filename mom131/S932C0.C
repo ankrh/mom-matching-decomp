@@ -343,7 +343,7 @@ int far FUN_93B00(int spell, int mode)
                     count++;
             if (count == 0) {
                 Fade_Music_And_Stop_Sound();
-                FUN_45064();
+                Play_Background_Music();
                 return 0;
             }
             if (cur_spell_book_page < research_spell_book_page) {

@@ -47,7 +47,7 @@ int far FUN_AB9F0(register int a, int b)
             map_focus_x = unit_list[unit_count - 1].x;
             map_focus_y = unit_list[unit_count - 1].y;
             map_plane = unit_list[unit_count - 1].plane;
-            FUN_450AA();
+            Select_Group_Of_Unit();
         }
     } else {
         if (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && wizard_records[0].contacted[a] == 1) {
@@ -104,7 +104,7 @@ int far FUN_ABC11(register int a)
             map_focus_x = wizard_records[a].summoning_circle_x;
             map_focus_y = wizard_records[a].summoning_circle_y;
             map_plane = wizard_records[a].summoning_circle_plane;
-            FUN_450AA();
+            Select_Group_Of_Unit();
         }
     } else {
         FUN_AC2B6(a, j, slot, 0);
@@ -348,7 +348,7 @@ int far FUN_AC5A0(register int a)
                 map_focus_x = unit_list[unit_count - 1].x;
                 map_focus_y = unit_list[unit_count - 1].y;
                 map_plane = unit_list[unit_count - 1].plane;
-                FUN_450AA();
+                Select_Group_Of_Unit();
             }
         }
     } else {

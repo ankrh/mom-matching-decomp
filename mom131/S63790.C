@@ -93,7 +93,7 @@ int far FUN_63790(void)
     Load_World_Data_Space();
     FUN_9545B(1);
     FUN_3A631();
-    FUN_45064();
+    Play_Background_Music();
 }
 
 /* Draws the diplomacy screen and displays the current message for modes 0 through 2. */

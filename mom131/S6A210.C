@@ -266,7 +266,7 @@ int far FUN_6A7C0(int unit, long flag, char *msg)
                         Disband_Unit(list[i]);
                 }
             }
-            FUN_45130();
+            Select_Summoning_Circle_Group();
         }
     }
     if (unit_list[unit].owner == -1)

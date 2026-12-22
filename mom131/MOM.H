@@ -936,11 +936,11 @@ int far Draw_Group_Units();
 void far Set_Standard_Cursor(void);
 void far FUN_44F2E(void);
 void far FUN_44F33(void);
-void far FUN_44F3E(void);
+void far Check_Background_Music(void);
 int far Pick_Background_Music_Track(void);
-void far FUN_45064(void);
-void far FUN_450AA();
-void far FUN_45130(void);
+void far Play_Background_Music(void);
+void far Select_Group_Of_Unit(); /* takes a unit, but no prototype: its callers pass none */
+void far Select_Summoning_Circle_Group(void);
 void far FUN_42F20(void);
 void far Add_Main_Screen_Controls(void);
 void far Add_Group_Order_Buttons(void);

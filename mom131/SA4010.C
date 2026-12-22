@@ -800,7 +800,7 @@ void far FUN_A6061(int p)
         FUN_7DAF0(p, n, list);
     }
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
 }
 
 

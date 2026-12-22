@@ -195,7 +195,7 @@ void far FUN_EC67E(void)
     FUN_C1A08();
     Update_All_Cities();
     num_cur_group_units = 0;
-    FUN_45064();
+    Play_Background_Music();
     FUN_3A631();
     Update_Road_Connections();
     Delete_Dead_Units();

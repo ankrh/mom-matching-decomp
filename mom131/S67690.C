@@ -146,7 +146,7 @@ int far FUN_67690(void)
     cur_screen = 6;
     Load_World_Data_Space();
     FUN_3A631();
-    FUN_45064();
+    Play_Background_Music();
 }
 
 /*

@@ -177,7 +177,7 @@ void far FUN_B6C92(int a, int b, int c)
     FUN_B16CC();
     Fade_Music_And_Stop_Sound();
     Undo_Space_To_Mark(screen_space);
-    FUN_45064();
+    Play_Background_Music();
     Set_Mouse_Regions(1, c == 0 ? &standard_mouse_regions[0] : &standard_mouse_regions[2]);
 }
 
@@ -406,7 +406,7 @@ void far FUN_B73AF(int a, int b, int c)
     Undo_Space_To_Mark(screen_space);
     Clear_Controls();
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
     Disable_Redraw_Routine();
     Reset_Screen_Space();
     FUN_B16CC();
@@ -591,7 +591,7 @@ void far FUN_B79D0(int a, int b)
     }
     Undo_Space_To_Mark(screen_space);
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
     FUN_B16CC();
 }
 

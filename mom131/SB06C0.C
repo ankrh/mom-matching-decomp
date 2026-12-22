@@ -466,7 +466,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     FUN_44927();
     Show_Back_Page();
     Fade_Music_And_Stop_Sound();
-    FUN_45064();
+    Play_Background_Music();
     Undo_Space_To_Mark(screen_space);
 }
 

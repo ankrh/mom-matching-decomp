@@ -28,7 +28,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 }
                 FUN_5B593(1, -1, -1);
                 Name_New_Outpost(cur_city, owner);
-                FUN_45064();
+                Play_Background_Music();
                 Explore_Scouting_Range(x, y, plane, 2);
             } else {
                 Pick_City_Name(city_list[city].race, &city_list[city]);
