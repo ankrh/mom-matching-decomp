@@ -815,7 +815,7 @@ void far FUN_BE267(void)
                     FUN_A1D62();
                     Set_Mouse_Regions(1, &standard_mouse_regions[2]);
                 } else {
-                    FUN_7DB64(merchant_item);
+                    Destroy_Item(merchant_item);
                 }
             }
         }

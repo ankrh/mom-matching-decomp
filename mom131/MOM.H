@@ -1577,7 +1577,7 @@ void far Explore_Block_Corner(int, int, int);
 void far Smooth_Explored_Edges(int, int, int);
 void far FUN_4F428(int, int, int, int, int, int, int);
 void far FUN_7DAF0(int, int, int *);
-void far FUN_7DB64(int);
+void far Destroy_Item(int);
 void far FUN_7DB7D(int, int, int *);
 void far FUN_7DDD5(int, int, int *, int *);
 void far FUN_7E443(int, int, int *, int *);

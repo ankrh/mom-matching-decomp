@@ -1,7 +1,7 @@
 /*
    FUN_9BCE0: settles a battle won by player: updates the battle_units units' f_34/f_35, recruits f_34 5
    units and raises f_34 4 ones as type 0xAE, moves wizard_records f_24 and g_C926 for a combat_target_type 1 city,
-   removes the dead (their heroes go to the count/list arrays or FUN_7DB64), recomputes survivors'
+   removes the dead (their heroes go to the count/list arrays or Destroy_Item), recomputes survivors'
    f_11, adds experience to f_0E, then shows FUN_9D71C and the message_buffer report texts.
    FUN_9D535: scans the unit table for a player's flagged units and returns the f_05 value of
    the best one's type (10 by default, or if a linked item_list record has bit 0 of f_2E set).
@@ -336,12 +336,12 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
                 for (j = 0; j < 3; j++) {
                     if (wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] > -1) {
                         if (battle_units[i].status == 6) {
-                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
+                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         } else if (*(int *)count < 18) {
                             ((int *)list)[*(int *)count] = wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j];
                             *(int *)count = *(int *)count + 1;
                         } else {
-                            FUN_7DB64(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
+                            Destroy_Item(wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j]);
                         }
                     }
                     wizard_records[unit_list[battle_units[i].unit_idx].owner].heroes[unit_list[battle_units[i].unit_idx].hero_idx].items[j] = -1;

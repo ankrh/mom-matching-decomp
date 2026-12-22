@@ -18,7 +18,7 @@
    FUN_968CA: sums enchantment_upkeep[i] over the first 24 wizard_records[player] f_482 entries that are nonzero.
    FUN_96906: 1 if battle units a and b have the same unit_list f_00, f_01 and f_02, else 0.
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
-   f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (FUN_7DB64 if mode 1 or type
+   f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (Destroy_Item if mode 1 or type
    0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
    owner 0, its f_0E into player_heroes and saves the slot with Far_String_Copy.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
@@ -344,7 +344,7 @@ void far FUN_96984(int idx, int mode)
         if (unit_list[idx].hero_idx > -1) {
             for (i = 0; i < 3; i++) {
                 if (wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] > -1)
-                    FUN_7DB64(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i]);
+                    Destroy_Item(wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i]);
                 wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].items[i] = -1;
             }
             wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].unit_idx = -1;

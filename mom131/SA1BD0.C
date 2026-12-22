@@ -78,7 +78,7 @@ void far FUN_A1D62(void)
     while (!done) {
         input = FUN_1FC38();
         if (input == reject) {
-            FUN_7DB64(merchant_item);
+            Destroy_Item(merchant_item);
             done = 1;
         }
         if (input == buy) {

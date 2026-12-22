@@ -272,7 +272,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
                 Far_Copy(&item_list[136 - player], &item_list[idx], 50);
-                FUN_7DB64(idx);
+                Destroy_Item(idx);
             }
         }
         if (spell == 0xD3) {
@@ -286,7 +286,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].casting_cost_left = wizard_records[player].casting_cost_left
                     - (int)((long)wizard_records[player].casting_cost_left * pct / 100);
                 Far_Copy(&item_list[136 - player], &item_list[idx], 50);
-                FUN_7DB64(idx);
+                Destroy_Item(idx);
             }
         }
         if (wizard_records[player].casting_cost_left == 0) {
