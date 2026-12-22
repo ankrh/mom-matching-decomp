@@ -39,7 +39,7 @@ void far FUN_A1C40(void)
     char buf[30];
     x = 5;
     y = 15;
-    FUN_61E5C();
+    Advance_Item_Glow();
     FUN_617FC(merchant_item, item_picture_work_buf, work_picture_buf2);
     Restore_Back_Page_From_Page_2();
     FUN_13913(x, y, hire_background);

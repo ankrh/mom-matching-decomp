@@ -6,7 +6,7 @@
    FUN_619C5 initializes and displays the selected record's panel until the escape key is pressed.
    FUN_61A99 draws the selected record's panel at (50, 50) and advances its icon.
    FUN_61AD4 draws a unit image and an icon selected from its flags.
-   FUN_61E5C advances the icon frame every other call, wrapping after frame seven.
+   Advance_Item_Glow advances the item picture's glow one frame every second call, wrapping after frame seven.
  */
 #include "MOM.H"
 int item_glow_step;	/* 0-7, column of realm_glow_colors */
@@ -53,7 +53,7 @@ void far FUN_6179D(void)
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_3();
     FUN_617FC(item_popup_item, item_popup_picture, hero_items_picture_buf);
-    FUN_61E5C();
+    Advance_Item_Glow();
     FUN_D1F53(item_popup_x, item_popup_y, item_popup_picture, 5, &x, &y);
     FUN_152D2(x, y, item_popup_picture);
 }
@@ -136,7 +136,7 @@ void far FUN_61A99(void)
     Restore_Back_Page_From_Page_2();
     FUN_617FC(pending_item, item_popup_picture, hero_items_picture_buf);
     FUN_152D2(0x32, 0x32, item_popup_picture);
-    FUN_61E5C();
+    Advance_Item_Glow();
 }
 
 void far FUN_61AD4(int p1, int p2)
@@ -189,8 +189,10 @@ void far FUN_61AD4(int p1, int p2)
     }
 }
 
-void far FUN_61E5C(void)
+/* Advances the item picture's glow, item_glow_step, one frame every second call. */
+void far Advance_Item_Glow(void)
 {
+    /* wraps by compare and reset, not ITEMMAKE's % 2 and % 8: the bytes need it */
     item_glow_delay = item_glow_delay + 1;
     if (item_glow_delay > 1)
         item_glow_delay = 0;

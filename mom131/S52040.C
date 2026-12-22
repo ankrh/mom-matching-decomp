@@ -791,7 +791,7 @@ void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start
         FUN_0CC63(px + 0x13, py + 5, list->names[i + s]);
         py += 0x11;
     }
-    FUN_61E5C();
+    Advance_Item_Glow();
 }
 
 void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start)

@@ -263,7 +263,7 @@ void far FUN_57E31(void)
         y = Get_Pointer_Y() - 5;
         FUN_58567(x, y, held_item);
     }
-    FUN_61E5C();
+    Advance_Item_Glow();
 }
 
 void far FUN_58266(void)

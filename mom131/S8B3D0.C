@@ -212,7 +212,7 @@ void far FUN_8B5BD(void)
     x = FUN_0C96B(x - 1, 0xB9, total);
     FUN_61AD4(0x89, item_picture_work_buf);
     FUN_152D2(5, 4, item_picture_work_buf);
-    FUN_61E5C();
+    Advance_Item_Glow();
 }
 
 char *far FUN_8BC18(int n)

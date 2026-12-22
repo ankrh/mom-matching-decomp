@@ -525,7 +525,7 @@ void far FUN_617FC(int, int, int);
 void far FUN_619C5(void);
 void far FUN_61A99(void);
 void far FUN_61AD4(int, int);
-void far FUN_61E5C(void);
+void far Advance_Item_Glow(void);
 int far Find_Fortress_City(int);
 int far Find_Summoning_Circle_City(int);
 void far List_City_Garrison(int, int *, int *);
