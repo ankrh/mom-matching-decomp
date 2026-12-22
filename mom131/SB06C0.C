@@ -153,7 +153,7 @@ void far FUN_B0748(void)
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;
                         strcpy(message_buffer, "Do you wish to abort your ");
-                        FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
+                        Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell?");
                         answer = FUN_CF300(message_buffer);
@@ -176,7 +176,7 @@ void far FUN_B0748(void)
                     if (spell == wizard_records[0].casting_spell) {
                         spell = -1;
                         strcpy(message_buffer, "Do you wish to abort your ");
-                        FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
+                        Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell?");
                         answer = FUN_CF300(message_buffer);
@@ -194,7 +194,7 @@ void far FUN_B0748(void)
             if (spell > -1) {
                 if (wizard_records[0].casting_spell > 0) {
                     strcpy(message_buffer, "Do you wish to abort your ");
-                    FUN_08211(buf, 0, &spell_data[wizard_records[0].casting_spell]);
+                    Far_String_Copy(buf, 0, &spell_data[wizard_records[0].casting_spell]);
                     strcat(message_buffer, buf);
                     strcat(message_buffer, " spell?");
                     answer = FUN_CF300(message_buffer);
@@ -454,7 +454,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
         else
             strcat(message_buffer, "'s ");
     }
-    FUN_08211(buf, 0, &spell_data[spell]);
+    Far_String_Copy(buf, 0, &spell_data[spell]);
     strcat(message_buffer, buf);
     strcat(message_buffer, " spell to fizzle.");
     FUN_127E3();

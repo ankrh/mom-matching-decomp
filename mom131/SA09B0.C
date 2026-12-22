@@ -54,7 +54,7 @@ int far FUN_A0A45(int show_empty)
     }
     for (i = 0; i < num_grown_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
-        FUN_08211(name, 0, &city_list[(unsigned char)grown_outposts[i]]);
+        Far_String_Copy(name, 0, &city_list[(unsigned char)grown_outposts[i]]);
         strcat(message_buffer, name);
         strcat(message_buffer, " has grown into a hamlet.");
         FUN_CF636(message_buffer);
@@ -273,15 +273,15 @@ void far FUN_A1129(int show_empty)
         FUN_0C662(2);
         for (i = 0; i < num_killed_units; i++) {
             if (killed_units[i].unit_type <= 0x22)
-                FUN_08211(message_buffer, 0, &player_heroes[killed_units[i].unit_type]);
+                Far_String_Copy(message_buffer, 0, &player_heroes[killed_units[i].unit_type]);
             else
                 strcpy(message_buffer, unit_types[killed_units[i].unit_type].name);
             strcat(message_buffer, " killed by ");
-            FUN_08211(name, 0, &spell_data[killed_units[i].spell]);
+            Far_String_Copy(name, 0, &spell_data[killed_units[i].spell]);
             strcat(message_buffer, name);
             if (killed_units[i].city >= 0) {
                 strcat(message_buffer, "Plague in " + 6);
-                FUN_08211(name, 0, &city_list[killed_units[i].city]);
+                Far_String_Copy(name, 0, &city_list[killed_units[i].city]);
                 strcat(message_buffer, name);
             }
             FUN_0D400(0x46, report_text_top + report_scroll_y + y, message_buffer);

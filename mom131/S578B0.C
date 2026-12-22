@@ -317,7 +317,7 @@ void far FUN_58567(int x, int y, int item)
 {
     FUN_61AD4(item, hero_items_picture_buf);
     FUN_1530B(x, y, hero_items_picture_buf);
-    FUN_08211(text_buf, 0, &item_list[item]);
+    Far_String_Copy(text_buf, 0, &item_list[item]);
     FUN_0CB97(x + 12, y + 19, text_buf);
 }
 
@@ -338,7 +338,7 @@ void far FUN_585CC(void)
     FUN_127E3();
     amount = item_list[held_item].cost / 2;
     strcpy(text_buf, "Do you want to destroy your \002");
-    FUN_08211(text_part_buf, 0, &item_list[held_item]);
+    Far_String_Copy(text_part_buf, 0, &item_list[held_item]);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, "\001 and gain ");
     itoa(amount, text_part_buf, 10);

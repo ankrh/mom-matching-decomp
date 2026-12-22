@@ -318,7 +318,7 @@ void far FUN_4B622(void)
             n = bld - 100;
             strcpy(text_buf, unit_types[n].name);
         } else {
-            FUN_08211(text_buf, 0, &building_data[bld]);
+            Far_String_Copy(text_buf, 0, &building_data[bld]);
         }
         FUN_0CC63(0xC4, i * 14 + 0x1B, text_buf);
         a = FUN_42BB1(bld, city);
@@ -333,7 +333,7 @@ void far FUN_4B622(void)
         colors[2] = 0x81;
         FUN_0C6BD(1, colors);
         FUN_0C54E(1, 0xF, 0, 0);
-        FUN_08211(text_buf, 0, &city_list[city]);
+        Far_String_Copy(text_buf, 0, &city_list[city]);
         FUN_10038(text_buf);
         FUN_0CC63(0x63, 0x9E, text_buf);
         FUN_3FC9A(city, city_spell_list, city_spell_owners, &num_city_spells);

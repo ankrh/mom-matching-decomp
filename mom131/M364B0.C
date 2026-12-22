@@ -2405,7 +2405,7 @@ retry:
     tries++;
     pick = FUN_0FFA8(20) - 1;
     for (i = 0; i < city_count; i++) {
-        FUN_08211(name, 0, &city_list[i]);
+        Far_String_Copy(name, 0, &city_list[i]);
         if (stricmp(name, names + pick * 14) == 0) {
             if (tries < 200) {
                 goto retry;
@@ -2414,7 +2414,7 @@ retry:
             }
         }
     }
-    FUN_08211(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
+    Far_String_Copy(dst, dst_seg, (struct Spell_Data _seg *)0 + (struct Spell_Data near *)(names + pick * 14));
 }
 
 void far FUN_M3E983(int plane)

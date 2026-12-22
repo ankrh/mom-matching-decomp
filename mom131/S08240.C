@@ -110,19 +110,19 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {
             lbx_second_header = hdr;
             if (lbx_file_handle != -1) {
-                FUN_08156(lbx_file_handle);
+                LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
             strcpy(file, name);
             strcat(file, lbx_extension);
-            lbx_file_handle = FUN_08136(file);
+            lbx_file_handle = LBX_Open(file);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
                 strcat(path, file);
-                lbx_file_handle = FUN_08136(path);
+                lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
                     FUN_0919A(name, 1, entry);
                 }
@@ -132,10 +132,10 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
             } else {
                 pos = 0;
             }
-            if (!FUN_0816A(pos, lbx_file_handle)) {
+            if (!LBX_Seek(pos, lbx_file_handle)) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
             if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
@@ -149,7 +149,7 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         start = Far_Peek_Dword(lbx_header_seg, offs);
         end = Far_Peek_Dword(lbx_header_seg, offs + 4);
         size = end - start;
-        if (!FUN_0816A(start, lbx_file_handle)) {
+        if (!LBX_Seek(start, lbx_file_handle)) {
             FUN_0919A(lbx_open_name, 2, entry);
         }
         paras = size / 16 + 1;
@@ -185,14 +185,14 @@ int far FUN_08361(char *name, int entry, int seg, int mode, int flag)
         chunk = 0x8000;
         while (size >= 0x8000L) {
             size -= 0x8000L;
-            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
+            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
             dst += 0x800;
         }
         if (size > 0) {
             chunk = size;
-            if (FUN_081BC(dst, chunk, lbx_file_handle) == 0) {
+            if (LBX_Read_Segment(dst, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
         }
@@ -233,19 +233,19 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
             lbx_second_header = index;
             if (lbx_file_handle != -1) {
-                FUN_08156(lbx_file_handle);
+                LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
             strcpy(base, name);
             strcat(base, lbx_extension);
-            lbx_file_handle = FUN_08136(base);
+            lbx_file_handle = LBX_Open(base);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
                 strcat(path, base);
-                lbx_file_handle = FUN_08136(path);
+                lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
                     FUN_0919A(name, 1, entry);
                 }
@@ -254,10 +254,10 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
                 FUN_0919A(name, 1, entry);
             }
             pos = 0;
-            if (FUN_0816A(pos, lbx_file_handle) == 0) {
+            if (LBX_Seek(pos, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
             if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
@@ -271,11 +271,11 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         start = Far_Peek_Dword(lbx_header_seg, off);
         end = Far_Peek_Dword(lbx_header_seg, off + 4);
         size = end - start;
-        if (FUN_0816A(start, lbx_file_handle) == 0) {
+        if (LBX_Seek(start, lbx_file_handle) == 0) {
             FUN_0919A(lbx_open_name, 2, entry);
         }
-        FUN_081E9(&nrec, 2, lbx_file_handle);
-        FUN_081E9(&recsz, 2, lbx_file_handle);
+        LBX_Read_Buffer(&nrec, 2, lbx_file_handle);
+        LBX_Read_Buffer(&recsz, 2, lbx_file_handle);
         if (recsz == 0 || recsize != recsz) {
             FUN_0919A(lbx_open_name, 9, entry);
         }
@@ -283,7 +283,7 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
             FUN_0919A(lbx_open_name, 10, entry);
         }
         start += (long)first * recsz + 4;
-        if (FUN_0816A(start, lbx_file_handle) == 0) {
+        if (LBX_Seek(start, lbx_file_handle) == 0) {
             FUN_0919A(lbx_open_name, 2, entry);
         }
         size = (long)count * recsz;
@@ -320,14 +320,14 @@ int far FUN_08777(char *name, int entry, int seg, int mode, unsigned first, unsi
         chunk = 0x8000;
         while (size >= 0x8000L) {
             size -= 0x8000L;
-            if (FUN_081BC(dseg, chunk, lbx_file_handle) == 0) {
+            if (LBX_Read_Segment(dseg, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
             dseg += 0x800;
         }
         if (size > 0) {
             chunk = size;
-            if (FUN_081BC(dseg, chunk, lbx_file_handle) == 0) {
+            if (LBX_Read_Segment(dseg, chunk, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             }
         }
@@ -364,28 +364,28 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
             lbx_second_header = index;
             if (lbx_file_handle != -1) {
-                FUN_08156(lbx_file_handle);
+                LBX_Close(lbx_file_handle);
             }
             strcpy(lbx_open_name, name);
             strcpy(base, name);
             strcat(base, lbx_extension);
-            lbx_file_handle = FUN_08136(base);
+            lbx_file_handle = LBX_Open(base);
             if (lbx_file_handle == 0) {
                 if (lbx_fallback_path[0] == 0) {
                     FUN_0919A(name, 1, entry);
                 }
                 strcpy(path, lbx_fallback_path);
                 strcat(path, base);
-                lbx_file_handle = FUN_08136(path);
+                lbx_file_handle = LBX_Open(path);
                 if (lbx_file_handle == 0) {
                     FUN_0919A(name, 1, entry);
                 }
             }
             pos = 0;
-            if (FUN_0816A(pos, lbx_file_handle) == 0) {
+            if (LBX_Seek(pos, lbx_file_handle) == 0) {
                 FUN_0919A(name, 2, entry);
             } else {
-                FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
+                LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
             }
             if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
                 FUN_0919A(name, 7, entry);
@@ -399,11 +399,11 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
         start = Far_Peek_Dword(lbx_header_seg, off);
         end = Far_Peek_Dword(lbx_header_seg, off + 4);
         size = end - start;
-        if (FUN_0816A(start, lbx_file_handle) == 0) {
+        if (LBX_Seek(start, lbx_file_handle) == 0) {
             FUN_0919A(lbx_open_name, 2, entry);
         }
-        FUN_081E9(&nrec, 2, lbx_file_handle);
-        FUN_081E9(&recsz, 2, lbx_file_handle);
+        LBX_Read_Buffer(&nrec, 2, lbx_file_handle);
+        LBX_Read_Buffer(&recsz, 2, lbx_file_handle);
         if (recsz == 0 || recsize != recsz) {
             FUN_0919A(lbx_open_name, 9, entry);
         }
@@ -411,12 +411,12 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
             FUN_0919A(lbx_open_name, 10, entry);
         }
         start += (long)first * recsz + 4;
-        if (FUN_0816A(start, lbx_file_handle) == 0) {
+        if (LBX_Seek(start, lbx_file_handle) == 0) {
             FUN_0919A(lbx_open_name, 2, entry);
         }
         size = (long)count * recsz;
         nbytes = size % 60000L;
-        if (FUN_081E9(buf, nbytes, lbx_file_handle) == 0) {
+        if (LBX_Read_Buffer(buf, nbytes, lbx_file_handle) == 0) {
             FUN_0919A(name, 2, entry);
         }
     }
@@ -447,19 +447,19 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
     if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != index) {
         lbx_second_header = index;
         if (lbx_file_handle != -1) {
-            FUN_08156(lbx_file_handle);
+            LBX_Close(lbx_file_handle);
         }
         strcpy(lbx_open_name, name);
         strcpy(base, name);
         strcat(base, lbx_extension);
-        lbx_file_handle = FUN_08136(base);
+        lbx_file_handle = LBX_Open(base);
         if (lbx_file_handle == 0) {
             if (lbx_fallback_path[0] == 0) {
                 FUN_0919A(name, 1, entry);
             }
             strcpy(path, lbx_fallback_path);
             strcat(path, base);
-            lbx_file_handle = FUN_08136(path);
+            lbx_file_handle = LBX_Open(path);
             if (lbx_file_handle == 0) {
                 FUN_0919A(name, 1, entry);
             }
@@ -469,10 +469,10 @@ int far FUN_08F6E(char *name, int entry, long *start, long *size, int flag)
         } else {
             pos = 0;
         }
-        if (FUN_0816A(pos, lbx_file_handle) == 0) {
+        if (LBX_Seek(pos, lbx_file_handle) == 0) {
             FUN_0919A(name, 2, entry);
         } else {
-            FUN_081BC(lbx_header_seg, 0x200, lbx_file_handle);
+            LBX_Read_Segment(lbx_header_seg, 0x200, lbx_file_handle);
         }
         if (Far_Peek_Word(lbx_header_seg, 2) != (int)0xFEAD) {
             FUN_0919A(name, 7, entry);

@@ -337,7 +337,7 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C57B(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
-                    FUN_08211(name, 0, &spelldat_records[item_data[cur_item].spell]);
+                    Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
                     FUN_0C96B(n, y, item_data[cur_item].charges);
@@ -353,7 +353,7 @@ void far FUN_I0676A(void)
                 FUN_0C6BD(3, on);
                 FUN_0C54E(3, 15, 0, 0);
                 if (listed_powers[i + base] == 0x41) {
-                    FUN_08211(name, 0, &spelldat_records[item_data[cur_item].spell]);
+                    Far_String_Copy(name, 0, &spelldat_records[item_data[cur_item].spell]);
                     n = FUN_0CC63(x, y, name);
                     n = FUN_0CC63(n, y, " x");
                     FUN_0C96B(n, y, item_data[cur_item].charges);
@@ -457,7 +457,7 @@ char *far FUN_I06E5D(int type)
         strcat(result, " of ");
         if (value >= 33) {
             if (value == 65) {
-                FUN_08211(temp, 0, &spelldat_records[item_data[cur_item].spell]);
+                Far_String_Copy(temp, 0, &spelldat_records[item_data[cur_item].spell]);
                 strcat(result, temp);
                 if (strlen(result) < 25) {
                     strcat(result, " x");
@@ -730,7 +730,7 @@ void far FUN_I07E0F(void)
     FUN_10272(&item_data[cur_item], 0x38);
     item_data[cur_item].spell = saved;
     item_data[cur_item].charges = charges;
-    FUN_08211(&item_data[cur_item], item_name, 0);
+    Far_String_Copy(&item_data[cur_item], item_name, 0);
     i = itemmake_item_type_bit;
     category = 0;
     while (i > 1) { category++; i = i >> 1; }
@@ -774,7 +774,7 @@ void far FUN_I08202(void)
     count = 0;
     itemmake_item_type_bit = 1 << item_data[cur_item].type;
     item_picture = item_data[cur_item].picture;
-    FUN_08211(item_name, 0, &item_data[cur_item]);
+    Far_String_Copy(item_name, 0, &item_data[cur_item]);
     if (item_data[cur_item].attack > 0) chosen_powers[count++] = item_data[cur_item].attack - 1;
     if (item_data[cur_item].defense > 0) chosen_powers[count++] = item_data[cur_item].defense + 5;
     if (item_data[cur_item].to_hit > 0) chosen_powers[count++] = item_data[cur_item].to_hit + 11;
@@ -870,7 +870,7 @@ void far FUN_I08635(void)
     FUN_0C6BD(3, colors);
     FUN_0C54E(3, 15);
     for (i = first_spell_entry; first_spell_entry + 26 > i && i < num_embeddable_spells; i++) {
-        FUN_08211(name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
+        Far_String_Copy(name, 0, &spelldat_records[((unsigned char *)embeddable_spells)[i]]);
         FUN_0CC63(x + (i - first_spell_entry) / 13 * 140 + 20, y + i % 13 * 10 + 17, name);
     }
     if (chosen_spell_entry >= 0) {

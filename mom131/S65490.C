@@ -541,7 +541,7 @@ void far FUN_66AB0(void)
         choice = 0;
         for (i = 0; i < num_tradable_spells && i < 4; i++) {
             strcpy(menu_options[i], "[ ");
-            FUN_08211(buf, 0, spell_data + tradable_spells[i]);
+            Far_String_Copy(buf, 0, spell_data + tradable_spells[i]);
             strcat(menu_options[i], buf);
         }
         strcpy(menu_options[i], "[ Forget It");
@@ -619,7 +619,7 @@ void far FUN_67051(void)
             choice = 0;
             for (i = 0; i < num_exchange_choices && i < 5; i++) {
                 strcpy(menu_options[i], "[ ");
-                FUN_08211(buf, 0, spell_data + exchange_choice_spells[i]);
+                Far_String_Copy(buf, 0, spell_data + exchange_choice_spells[i]);
                 strcat(menu_options[i], buf);
             }
             *menu_options[i] = 0;
@@ -633,7 +633,7 @@ void far FUN_67051(void)
                 sel = choice;
                 for (i = 0; i < count && i < 4; i++) {
                     strcpy(menu_options[i], "[ ");
-                    FUN_08211(buf, 0, spell_data + exchange_offers[sel][i]);
+                    Far_String_Copy(buf, 0, spell_data + exchange_offers[sel][i]);
                     strcat(menu_options[i], buf);
                 }
                 strcpy(menu_options[i], "[ Forget It");

@@ -296,13 +296,13 @@ int far FUN_93B00(int spell, int mode)
         work_picture_buf2 = FUN_07E1C(screen_space, 0x708);
         work_picture_buf1 = FUN_07E1C(screen_space, 0x145);
         spell_animation = FUN_08283("SPECFX", 0x31, screen_space);
-        FUN_08211(text, 0, spell_descriptions[side * 4 + j - 1]);
+        Far_String_Copy(text, 0, spell_descriptions[side * 4 + j - 1]);
         FUN_13176(0x81, 0x25, work_picture_buf1);
         cost = FUN_9807C(0, cur_spell, 0);
         for (k = 0; k < 16; k++)
             colors[k] = 0xC6;
         FUN_0C6BD(7, colors);
-        FUN_08211(name, 0, &spell_data[cur_spell]);
+        Far_String_Copy(name, 0, &spell_data[cur_spell]);
         FUN_0D8F9(0, 0, name, work_picture_buf1);
         FUN_0C6BD(6, colors);
         FUN_0D8F9(0, 0xB, "SP Cost :", work_picture_buf1);
@@ -343,7 +343,7 @@ int far FUN_93B00(int spell, int mode)
                 FUN_932C0(1);
                 cur_spell_book_page += 2;
                 for (i = 0; i < 8; i++)
-                    FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                    Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
                 spell_book_mode = 1;
                 FUN_1278A();
                 FUN_93854();
@@ -354,7 +354,7 @@ int far FUN_93B00(int spell, int mode)
                 FUN_932C0(0x29A);
                 cur_spell_book_page = research_spell_book_page;
                 for (i = 0; i < 8; i++)
-                    FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                    Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
                 spell_book_mode = 1;
                 FUN_1278A();
                 FUN_93854();
@@ -376,7 +376,7 @@ int far FUN_93B00(int spell, int mode)
         FUN_1278A();
         FUN_44927();
         strcpy(message_buffer, "You have mastered the spell of ");
-        FUN_08211(name, 0, &spell_data[spell]);
+        Far_String_Copy(name, 0, &spell_data[spell]);
         strcat(message_buffer, name);
         FUN_D0CC4(0, 0x28, 2, message_buffer, 0, pic, 0, 9, 0, 0, 0, 1, 0);
         FUN_22515();
@@ -431,19 +431,19 @@ void far FUN_944E5(int start)
     register int i, j;
     char buf[110];
     for (i = 0; i < 16; i++)
-        FUN_08211(spell_descriptions[i], "", 0);
+        Far_String_Copy(spell_descriptions[i], "", 0);
     for (i = cur_spell_book_page; i <= cur_spell_book_page + 1; i++) {
         if (i >= 0 && i < num_spell_book_pages) {
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], buf, 0);
+                    Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], buf, 0);
                 } else
-                    FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
+                    Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
             }
         } else {
             for (j = 0; j < 4; j++)
-                FUN_08211(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
+                Far_String_Copy(spell_descriptions[(i - cur_spell_book_page) * 4 + j], "", 0);
         }
     }
     for (i = start; i <= start + 1; i++) {
@@ -451,13 +451,13 @@ void far FUN_944E5(int start)
             for (j = 0; j < 4; j++) {
                 if (j < spell_book_pages[i].num_spells) {
                     FUN_08C3F("Desc", 0, buf, abs(spell_book_pages[i].spells[j]), 1, 110);
-                    FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], buf, 0);
+                    Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], buf, 0);
                 } else
-                    FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
+                    Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
             }
         } else {
             for (j = 0; j < 4; j++)
-                FUN_08211(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
+                Far_String_Copy(spell_descriptions[(i - start + 2) * 4 + j], "", 0);
         }
     }
 }
@@ -519,7 +519,7 @@ void far FUN_946DC(void)
             FUN_932C0(1);
             cur_spell_book_page += 2;
             for (i = 0; i < 8; i++)
-                FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
             FUN_1278A();
             FUN_93854();
             FUN_06DC3();
@@ -529,7 +529,7 @@ void far FUN_946DC(void)
             FUN_932C0(0);
             cur_spell_book_page -= 2;
             for (i = 0; i < 8; i++)
-                FUN_08211(spell_descriptions[i], spell_descriptions[i + 8]);
+                Far_String_Copy(spell_descriptions[i], spell_descriptions[i + 8]);
             FUN_1278A();
             FUN_93854();
             FUN_06DC3();
@@ -579,7 +579,7 @@ void far FUN_94AA1(int n, int color, int mode)
             else
                 FUN_0C6BD(4, colors);
         }
-        FUN_08211(num, 0, &spell_data[abs(spell_book_pages[n].spells[i])]);
+        Far_String_Copy(num, 0, &spell_data[abs(spell_book_pages[n].spells[i])]);
         FUN_0D8F9(0, i * 37 + 48, num, color);
         if (spell_book_pages[n].spells[i] == wizard_records[0].researching_spell) {
             for (j = 0; j < 16; j++)
@@ -633,7 +633,7 @@ void far FUN_94AA1(int n, int color, int mode)
         if (abs(spell_book_pages[n].spells[i]) > 0) {
             FUN_0C63A(0);
             FUN_0C67A(1);
-            FUN_08211(text, 0, spell_descriptions[row * 4 + i]);
+            Far_String_Copy(text, 0, spell_descriptions[row * 4 + i]);
             FUN_0EF89(0, i * 37 + 65, 0x80, text, 0, color);
         }
     }

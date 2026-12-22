@@ -428,7 +428,7 @@ void far FUN_917E0(struct Spell_Book_Page rec, int color)
                     marks[j] = 0xBB;
             }
             FUN_0C6BD(1, marks);
-            FUN_08211(name, 0, &spell_data[abs(unit)]);
+            Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);
@@ -525,7 +525,7 @@ void far FUN_91CB6(struct Spell_Book_Page rec, int color, int p)
                     marks[j] = 0xBB;
             }
             FUN_0C6BD(1, marks);
-            FUN_08211(name, 0, &spell_data[abs(unit)]);
+            Far_String_Copy(name, 0, &spell_data[abs(unit)]);
             w = FUN_0E26A(name);
             FUN_15896(0, i * 22, w + 3, i * 22 + 5, color);
             FUN_0D8F9(0, i * 22, name, color);

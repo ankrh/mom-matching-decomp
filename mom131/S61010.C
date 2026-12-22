@@ -66,7 +66,7 @@ void far FUN_6118C(void)
         event_message_text[out] = event_message_record[in];
         switch ((unsigned char)event_message_text[out]) {
         case 0x80:
-            FUN_08211(event_message_text + out, 0, &city_list[event_city]);
+            Far_String_Copy(event_message_text + out, 0, &city_list[event_city]);
             out = strlen(event_message_text);
             break;
         case 0x8B:
@@ -74,7 +74,7 @@ void far FUN_6118C(void)
             out = strlen(event_message_text);
             break;
         case 0x81:
-            FUN_08211(event_message_text + out, 0, &city_list[event_value]);
+            Far_String_Copy(event_message_text + out, 0, &city_list[event_value]);
             out = strlen(event_message_text);
             break;
         case 0x82:
@@ -97,7 +97,7 @@ void far FUN_6118C(void)
             out = strlen(event_message_text);
             break;
         case 0x8A:
-            FUN_08211(event_message_text + out, 0, &item_list[event_value]);
+            Far_String_Copy(event_message_text + out, 0, &item_list[event_value]);
             out = strlen(event_message_text);
             break;
         case 0x8F:

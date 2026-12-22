@@ -141,7 +141,7 @@ int far FUN_639F9(int unit, int amount)
         return 0;
     }
     if (unit != 0) {
-        FUN_08211(buf, 0, &spell_data[unit]);
+        Far_String_Copy(buf, 0, &spell_data[unit]);
         strcat(message_text, buf);
         strcat(message_text, " spell");
     } else {
@@ -399,7 +399,7 @@ int far FUN_643DB(int mode)
     else available = 0;
     if (!amount && !available) return 0;
     if ((available && mode == 1) || !amount) {
-        FUN_08211(name, 0, &spell_data[unit]);
+        Far_String_Copy(name, 0, &spell_data[unit]);
         strcpy(text, name);
         strcat(text, " spell");
         kind = 0;

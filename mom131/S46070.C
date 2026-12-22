@@ -80,7 +80,7 @@ void far FUN_46209(void)
                         strcpy(message_buffer, "The ");
                         strcat(message_buffer, city_size_names[city_list[cur_city].size]);
                         strcat(message_buffer, " of ");
-                        FUN_08211(near_buffer, 0, &city_list[cur_city]);
+                        Far_String_Copy(near_buffer, 0, &city_list[cur_city]);
                         strcat(message_buffer, near_buffer);
                         strcat(message_buffer, " can no longer produce ");
                         k = city_list[cur_city].producing;
@@ -88,7 +88,7 @@ void far FUN_46209(void)
                             k -= 100;
                             strcat(message_buffer, unit_types[k].name);
                         } else {
-                            FUN_08211(name, 0, &building_data[k]);
+                            Far_String_Copy(name, 0, &building_data[k]);
                             strcat(message_buffer, FUN_62B9B((int)name));
                             strcat(message_buffer, " ");
                             strcat(message_buffer, name);

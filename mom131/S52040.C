@@ -488,7 +488,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0C662(1);
-        FUN_08211(message_buffer, 0, &building_data[u2]);
+        Far_String_Copy(message_buffer, 0, &building_data[u2]);
         if (FUN_0E26A(message_buffer) > 100)
             FUN_0E3D1(xoff + unit_view_x + 0x33, unit_view_y + 7, 100, message_buffer, 0);
         else
@@ -529,7 +529,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         for (i = 0; i < count; i++) {
             FUN_62B5C(&k, count, message_buffer);
             if (list[i] < 100) {
-                FUN_08211(buf, 0, &building_data[list[i]]);
+                Far_String_Copy(buf, 0, &building_data[list[i]]);
                 strcat(message_buffer, buf);
             } else
                 strcat(message_buffer, unit_types[list[i] - 100].name);

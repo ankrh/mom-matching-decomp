@@ -249,7 +249,7 @@ void far FUN_3A900(void)
         k = city_list[cur_city].producing - 100;
         strcpy(producing_name, unit_types[k].name);
     } else {
-        FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
+        Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
     }
     num_city_view_areas = 0;
     FUN_3CF93();
@@ -282,7 +282,7 @@ void far FUN_3A900(void)
                     k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                    Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 FUN_3CC78();
                 FUN_3FDA8();
@@ -353,7 +353,7 @@ void far FUN_3A900(void)
                 k = city_list[cur_city].producing - 100;
                 strcpy(producing_name, unit_types[k].name);
             } else {
-                FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
             }
             FUN_3CC78();
             build_screen_caller = 2;
@@ -445,13 +445,13 @@ void far FUN_3A900(void)
                         k = 0;
                         if (FUN_3EC1F(cur_city, bld) == 0) {
                             strcpy(text_buf, "Selling back your \002");
-                            FUN_08211(text_part_buf, 0, &building_data[bld]);
+                            Far_String_Copy(text_part_buf, 0, &building_data[bld]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, "\001 will cease production of your \002");
                             if (city_list[cur_city].producing >= 100) {
                                 strcat(text_buf, unit_types[city_list[cur_city].producing - 100].name);
                             } else {
-                                FUN_08211(text_part_buf, 0, &building_data[city_list[cur_city].producing]);
+                                Far_String_Copy(text_part_buf, 0, &building_data[city_list[cur_city].producing]);
                                 strcat(text_buf, text_part_buf);
                             }
                             strcat(text_buf, "\001.");
@@ -461,7 +461,7 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         cost = ((int far (*)(int, int))FUN_3EF23)(bld, cur_city);
                         strcpy(text_buf, "Do you wish to sell back the \002");
-                        FUN_08211(text_part_buf, 0, &building_data[bld]);
+                        Far_String_Copy(text_part_buf, 0, &building_data[bld]);
                         strcat(text_buf, text_part_buf);
                         strcat(text_buf, "\001 for ");
                         itoa(cost, text_part_buf, 10);
@@ -480,7 +480,7 @@ void far FUN_3A900(void)
                                 k = city_list[cur_city].producing - 100;
                                 strcpy(producing_name, unit_types[k].name);
                             } else {
-                                FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                                Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                             }
                             city_list[cur_city].sold_building = 1;
                         }
@@ -488,10 +488,10 @@ void far FUN_3A900(void)
                         FUN_1A147();
                         if (k > -1) {
                             strcpy(text_buf, "You cannot sell back the ");
-                            FUN_08211(text_part_buf, 0, &building_data[bld]);
+                            Far_String_Copy(text_part_buf, 0, &building_data[bld]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, " because it is required by the ");
-                            FUN_08211(text_part_buf, 0, &building_data[k]);
+                            Far_String_Copy(text_part_buf, 0, &building_data[k]);
                             strcat(text_buf, text_part_buf);
                             strcat(text_buf, ".");
                             FUN_127E3();
@@ -532,7 +532,7 @@ void far FUN_3A900(void)
                     k = city_list[cur_city].producing - 100;
                     strcpy(producing_name, unit_types[k].name);
                 } else {
-                    FUN_08211(producing_name, 0, &building_data[city_list[cur_city].producing]);
+                    Far_String_Copy(producing_name, 0, &building_data[city_list[cur_city].producing]);
                 }
                 redraw = 1;
                 FUN_3CC78();
@@ -667,7 +667,7 @@ void far FUN_3BE07(void)
 
     strcpy(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    FUN_08211(text_part_buf, 0, &city_list[cur_city]);
+    Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
     FUN_0C54E(5, 5, 0, 0);
     FUN_0C701(0x1A);
@@ -869,10 +869,10 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcpy(text_buf, "The ");
     strcat(text_buf, city_size_names[city_list[cur_city].size]);
     strcat(text_buf, " of ");
-    FUN_08211(text_part_buf, 0, &city_list[cur_city]);
+    Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " has completed the construction of ");
-    FUN_08211(text_part_buf, 0, &building_data[completed_building]);
+    Far_String_Copy(text_part_buf, 0, &building_data[completed_building]);
     strcat(text_buf, FUN_62B9B((int)text_part_buf));
     strcat(text_buf, " ");
     if (completed_building == 35) {
@@ -921,7 +921,7 @@ void far FUN_3C94E(int p1)
     FUN_224B9(FUN_3CADB, 1);
     FUN_1291A();
     FUN_C5229(city_list[city].race, &city_list[city]);
-    FUN_08211(name, 0, &city_list[city]);
+    Far_String_Copy(name, 0, &city_list[city]);
     strcpy(oldname, name);
     FUN_1E9D3();
     FUN_0DE88(4, 4, 3, 3);
@@ -931,7 +931,7 @@ void far FUN_3C94E(int p1)
     FUN_0D89A(name);
     if (strlen(name) < 1)
         strcpy(name, oldname);
-    FUN_08211(&city_list[city], name, 0);
+    Far_String_Copy(&city_list[city], name, 0);
     screen_transition = 3;
 }
 

@@ -118,7 +118,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                         fp[j] = 0;
                         if (p == 0 && count < 5) {
                             if (count < 4) {
-                                FUN_08211(message_buffer, 0, spell_data + id);
+                                Far_String_Copy(message_buffer, 0, spell_data + id);
                                 strcat(message_buffer, " has been dispelled.");
                             } else
                                 FUN_08C3F("message", 0, message_buffer, 0x12, 1, 0x96);
@@ -149,7 +149,7 @@ int far FUN_B20F4(int x, int y, int plane, int p, int power)
                                 unit_list[i].enchantments = unit_list[i].enchantments ^ mask;
                                 if (p == 0 && count < 5) {
                                     if (count < 4) {
-                                        FUN_08211(message_buffer, 0, spell_data + spells[j]);
+                                        Far_String_Copy(message_buffer, 0, spell_data + spells[j]);
                                         strcat(message_buffer, " has been dispelled.");
                                     } else
                                         FUN_08C3F("message", 0, message_buffer, 0x13, 1, 0x96);
@@ -222,7 +222,7 @@ int far FUN_B29D4(int p)
     id = wizard_records[p].casting_spell;
     if (id == 0)
         return 0;
-    FUN_08211(buf, 0, spell_data + id);
+    Far_String_Copy(buf, 0, spell_data + id);
 
     for (i = 0; i < num_players && ok == 1; i++) {
         if (wizard_records[i].enchantments[5] > 0 && i != p) {
@@ -663,7 +663,7 @@ int far FUN_B29D4(int p)
                     } else {
                         ok = 0;
                         FUN_08C3F("message", 0, message_buffer, 0x1b, 1, 0x96);
-                        FUN_08211(buf, 0, spell_data + id);
+                        Far_String_Copy(buf, 0, spell_data + id);
                         strcat(message_buffer, buf);
                         strcat(message_buffer, " spell has failed.");
                         FUN_CF636(message_buffer);

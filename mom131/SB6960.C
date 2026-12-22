@@ -213,7 +213,7 @@ void far FUN_B6DD9(int a, int b)
     FUN_0C54E(5, 5, 0, 0);
     strcpy(message_buffer, city_size_names[city_list[g_CA50].size]);
     strcat(message_buffer, of_text);
-    FUN_08211(name, 0, &city_list[g_CA50]);
+    Far_String_Copy(name, 0, &city_list[g_CA50]);
     strcat(message_buffer, name);
     FUN_0CA11(160, 44, message_buffer);
     FUN_0C62F(17);
@@ -225,7 +225,7 @@ void far FUN_B6DD9(int a, int b)
         strcpy(message_buffer, wizard_records[b].name);
         strcat(message_buffer, casts_text);
     }
-    FUN_08211(name, 0, &spell_data[a]);
+    Far_String_Copy(name, 0, &spell_data[a]);
     strcat(message_buffer, name);
     FUN_0CA11(160, 164, message_buffer);
     FUN_1291A();
@@ -671,7 +671,7 @@ void far FUN_B7D85(void)
     FUN_0C63A(1);
     if (showing_prompt == 1) {
         strcpy(message_buffer, choose_target_text);
-        FUN_08211(text, 0, &spell_data[cur_spell]);
+        Far_String_Copy(text, 0, &spell_data[cur_spell]);
         strcat(message_buffer, text);
         strcat(message_buffer, spell_text);
     } else {

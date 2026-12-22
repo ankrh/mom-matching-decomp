@@ -85,7 +85,7 @@ void far FUN_A90F0(int c, int d)
                     pic = FUN_08283(specfx_caps_lbx, 0x34, screen_space);
                     if (count < 5) {
                         if (count < 4) {
-                            FUN_08211(message_buffer, 0, &spell_data[spell]);
+                            Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             FUN_08C3F(message_lbx, 0, message_buffer, 0x2D, 1, 150);
@@ -142,7 +142,7 @@ void far FUN_A90F0(int c, int d)
                 }
                 if (count < 5) {
                     if (count < 4) {
-                        FUN_08211(message_buffer, 0, &spell_data[spell]);
+                        Far_String_Copy(message_buffer, 0, &spell_data[spell]);
                         strcat(message_buffer, has_been_dispelled_text);
                     } else {
                         FUN_08C3F(message_lbx, 0, message_buffer, 0x2E, 1, 150);
@@ -269,7 +269,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                                 FUN_07CC2(screen_space);
                                 pic = FUN_08283(specfx_lbx, 0x33, screen_space);
                                 if (*count < 4) {
-                                    FUN_08211(message_buffer, 0, &spell_data[enchantment_spells[j]]);
+                                    Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
                                     FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -306,7 +306,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                             }
                             if (*count < 5) {
                                 if (*count < 4) {
-                                    FUN_08211(message_buffer, 0, &spell_data[enchantment_spells[j]]);
+                                    Far_String_Copy(message_buffer, 0, &spell_data[enchantment_spells[j]]);
                                     strcat(message_buffer, has_been_dispelled_text);
                                 } else {
                                     FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -329,7 +329,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 0x800;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(message_buffer, 0, &spell_data[70]);
+                            Far_String_Copy(message_buffer, 0, &spell_data[70]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -355,7 +355,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                     battle_units[u].combat_spells = battle_units[u].combat_spells ^ 2;
                     if (*count < 5) {
                         if (*count < 4) {
-                            FUN_08211(message_buffer, 0, &spell_data[46]);
+                            Far_String_Copy(message_buffer, 0, &spell_data[46]);
                             strcat(message_buffer, has_been_dispelled_text);
                         } else {
                             FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);
@@ -384,7 +384,7 @@ void far FUN_A9746(int x, int y, int c, int d, int *count)
                         battle_units[u].combat_spells = battle_units[u].combat_spells ^ bit;
                         if (*count < 5) {
                             if (*count < 4) {
-                                FUN_08211(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
+                                Far_String_Copy(message_buffer, 0, &spell_data[combat_spell_spells[j]]);
                                 strcat(message_buffer, has_been_dispelled_text);
                             } else {
                                 FUN_08C3F(message_lbx, 0, message_buffer, 0x13, 1, 150);

@@ -253,7 +253,7 @@ int far FUN_67DB6(void)
     case 48:
         i = 0;
         for (i = 0; i < wizard_records[0].num_exchange_spells[diplomacy_wizard] && i < 4; i++) {
-            FUN_08211(buf, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
+            Far_String_Copy(buf, 0, spell_data + wizard_records[0].exchange_spells[diplomacy_wizard][i]);
             strcat(menu_options[i], buf);
         }
         cancel = i;
@@ -371,20 +371,20 @@ void far FUN_682D9(int message, int player)
             case 128: message_text[pos] = 0; strcat(message_text, wizard_records[0].name); pos = strlen(message_text); break;
             case 129: message_text[pos] = 0; strcat(message_text, wizard_records[player].name); pos = strlen(message_text); break;
             case 130: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
-            case 131: FUN_08211(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]); pos = strlen(message_text); break;
+            case 131: Far_String_Copy(message_text + pos, 0, &city_list[wizard_records[0].diplomacy_city[player]]); pos = strlen(message_text); break;
             case 132: strcpy(message_text + pos, city_size_names[city_list[wizard_records[0].diplomacy_city[player]].size]); pos = strlen(message_text); break;
             case 133: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].war_request_target[player]].name); pos = strlen(message_text); break;
             case 135: message_text[pos] = 0; strcat(message_text, wizard_records[wizard_records[0].f_194[player]].name); pos = strlen(message_text); break;
             case 136: message_text[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 137: message_text[pos] = 0; FUN_08211(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
+            case 137: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[wizard_records[0].exchange_spell_wanted[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
             case 138: message_text[pos] = 0; itoa(wizard_records[0].f_23C[player], buf, 10); strcat(message_text, buf); strcat(message_text, " gold"); pos = strlen(message_text); break;
             case 139: message_text[pos] = 0; if (wizard_records[0].broken_treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].broken_treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
-            case 140: message_text[pos] = 0; FUN_08211(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
+            case 140: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[wizard_records[0].diplomacy_subject[player]]); strcat(message_text, buf); pos = strlen(message_text); break;
             case 141: message_text[pos] = 0; strcat(message_text, unit_types[wizard_records[0].diplomacy_subject[player]].name); pos = strlen(message_text); break;
             case 142: message_text[pos] = 0; strcat(message_text, FUN_62B9B((int)unit_types[wizard_records[0].diplomacy_subject[player]].name)); pos = strlen(message_text); break;
             case 143: message_text[pos] = 0; if (wizard_records[0].treaty[player] == 2) strcat(message_text, "Alliance"); else if (wizard_records[0].treaty[player] == 1) strcat(message_text, "Wizard Pact"); else strcat(message_text, "treaty"); pos = strlen(message_text); break;
             case 144: message_text[pos] = 0; itoa(game_turn / 12 + 1400, buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;
-            case 145: message_text[pos] = 0; FUN_08211(buf, 0, &spell_data[reply_spell]); strcat(message_text, buf); pos = strlen(message_text); break;
+            case 145: message_text[pos] = 0; Far_String_Copy(buf, 0, &spell_data[reply_spell]); strcat(message_text, buf); pos = strlen(message_text); break;
             case 146: message_text[pos] = 0; strcat(message_text, wizard_records[war_target].name); pos = strlen(message_text); break;
             case 147: message_text[pos] = 0; strcat(message_text, wizard_records[requested_target].name); pos = strlen(message_text); break;
             case 148: message_text[pos] = 0; itoa(reply_gold, buf, 10); strcat(message_text, buf); pos = strlen(message_text); break;

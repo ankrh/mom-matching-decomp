@@ -150,7 +150,7 @@ void far FUN_54860(void)
             if (enchantment_controls[i] == input && active_enchantment_owners[i + first_shown_enchantment] == human_player) {
                 FUN_071FF();
                 strcpy(text_buf, "Do you wish to cancel your \002");
-                FUN_08211(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
+                Far_String_Copy(text_part_buf, 0, &spell_data[active_enchantment_spells[i + first_shown_enchantment]]);
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, "\001 spell.");
                 if (FUN_CF300(text_buf) == 1) {

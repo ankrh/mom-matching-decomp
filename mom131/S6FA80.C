@@ -323,7 +323,7 @@ void far FUN_703E4(int terrain, int special)
         strcpy(text_buf, city_size_names[city_list[special].size]);
         strcat(text_buf, " of");
         FUN_0CA11(280, 114, text_buf);
-        FUN_08211(text_buf, 0, &city_list[special]);
+        Far_String_Copy(text_buf, 0, &city_list[special]);
         FUN_0CA11(280, 121, text_buf);
         return;
     }

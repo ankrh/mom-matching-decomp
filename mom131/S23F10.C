@@ -289,7 +289,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     handle2 = FUN_07B8F((size >> 4) + 1);
     sequence_state_table = (long)Segment_To_Far_Pointer(handle2);
     strcpy(timbre_file_name, "FAT.");
-    FUN_08211(timbre_file_suffix, 0, music_driver_description->data_suffix);
+    Far_String_Copy(timbre_file_suffix, 0, music_driver_description->data_suffix);
     strcat(timbre_file_name, timbre_file_suffix);
     len = FUN_232D8(music_driver_handle);
     if (len > 2000) {

@@ -247,7 +247,7 @@ void far FUN_62617(int idx, int p2, int *items, int spell, int prisoner, int p6,
     }
     if (spell > -1) {
         FUN_62B5C(&found, total, treasure_text);
-        FUN_08211(name, 0, &spell_data[spell]);
+        Far_String_Copy(name, 0, &spell_data[spell]);
         strcat(treasure_text, FUN_62B9B((int)name));
         strcat(treasure_text, " ");
         strcat(treasure_text, name);

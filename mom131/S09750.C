@@ -170,23 +170,23 @@ int far FUN_0992F(char *name, int kind)
                 dst = FUN_096DA();
                 page = 0;
                 if (dst != 0) {
-                    fh = FUN_08136(lbx_name);
+                    fh = LBX_Open(lbx_name);
                     if (fh != 0) {
                         offset = 0;
                         chunk = 0x4000;
                         while (size >= 0x4000L) {
                             size -= 0x4000L;
                             FUN_096E5(handle, page);
-                            FUN_081BC(dst, chunk, fh);
+                            LBX_Read_Segment(dst, chunk, fh);
                             page++;
                             offset += 0x4000L;
                         }
                         if (size > 0) {
                             chunk = size;
                             FUN_096E5(handle, page);
-                            FUN_081BC(dst, chunk, fh);
+                            LBX_Read_Segment(dst, chunk, fh);
                         }
-                        FUN_08156(fh);
+                        LBX_Close(fh);
                     }
                 }
             } else if (kind == 1) {
@@ -237,7 +237,7 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
         FUN_0919A((int)lbx_name, 11, 0);
     if (emm_ready != 0 && num_emm_handles < 40) {
         fh = FUN_08F6E(lbx_name, entry, &offset, &size, mode);
-        if (FUN_0816A(offset, fh) == 0)
+        if (LBX_Seek(offset, fh) == 0)
             FUN_0919A((int)lbx_name, 2, entry);
         pages = size / 0x4000L;
         if (size % 0x4000L)
@@ -252,13 +252,13 @@ void far FUN_09B76(char *name, int entry, int mode, char *base_name)
         while (left >= 0x4000L) {
             left -= 0x4000L;
             FUN_096E5(handle, page);
-            FUN_081BC(dst, chunk, fh);
+            LBX_Read_Segment(dst, chunk, fh);
             page++;
         }
         if (left > 0) {
             chunk = left % 0x10L;
             FUN_096E5(handle, page);
-            FUN_081BC(dst, chunk, fh);
+            LBX_Read_Segment(dst, chunk, fh);
         }
     }
 }
@@ -309,7 +309,7 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
             FUN_0919A((int)lbx_name, 2, entry);
         if (max_size < size)
             size = max_size;
-        if (FUN_0816A(offset, fh) == 0)
+        if (LBX_Seek(offset, fh) == 0)
             FUN_0919A((int)lbx_name, 2, entry);
         pages = size / 0x4000L;
         if (size % 0x4000L)
@@ -324,13 +324,13 @@ void far FUN_09DA4(char *name, int entry, int mode, char *base_name, long skip, 
         while (left >= 0x4000L) {
             left -= 0x4000L;
             FUN_096E5(handle, page);
-            FUN_081BC(dst, chunk, fh);
+            LBX_Read_Segment(dst, chunk, fh);
             page++;
         }
         if (left > 0) {
             chunk = left;
             FUN_096E5(handle, page);
-            FUN_081BC(dst, chunk, fh);
+            LBX_Read_Segment(dst, chunk, fh);
         }
     }
 }
@@ -834,23 +834,23 @@ void far FUN_0AEDC(char *name, int handle)
     dst = FUN_096DA();
     page = 0;
     if (dst != 0) {
-        fh = FUN_08136(name);
+        fh = LBX_Open(name);
         if (fh != 0) {
             offset = 0;
             chunk = 0x4000;
             while (size >= 0x4000L) {
                 size -= 0x4000L;
                 FUN_096E5(handle, page);
-                FUN_081BC(dst, chunk, fh);
+                LBX_Read_Segment(dst, chunk, fh);
                 page++;
                 offset += 0x4000L;
             }
             if (size > 0) {
                 chunk = size;
                 FUN_096E5(handle, page);
-                FUN_081BC(dst, chunk, fh);
+                LBX_Read_Segment(dst, chunk, fh);
             }
-            FUN_08156(fh);
+            LBX_Close(fh);
         }
     }
 }

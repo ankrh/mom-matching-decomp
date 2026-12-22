@@ -449,28 +449,28 @@ int far FUN_A3D26(int p1, int p2)
             break;
         case 1:
             strcpy(message_buffer, "You found a ");
-            FUN_08211(name, 0, &spell_data[found[0]]);
+            Far_String_Copy(name, 0, &spell_data[found[0]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 2:
             strcpy(message_buffer, "You found a ");
-            FUN_08211(name, 0, &spell_data[found[0]]);
+            Far_String_Copy(name, 0, &spell_data[found[0]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell and a ");
-            FUN_08211(name, 0, &spell_data[found[1]]);
+            Far_String_Copy(name, 0, &spell_data[found[1]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell in the ruins.");
             break;
         case 3:
             strcpy(message_buffer, "You found a ");
-            FUN_08211(name, 0, &spell_data[found[0]]);
+            Far_String_Copy(name, 0, &spell_data[found[0]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell, a ");
-            FUN_08211(name, 0, &spell_data[found[1]]);
+            Far_String_Copy(name, 0, &spell_data[found[1]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell and a ");
-            FUN_08211(name, 0, &spell_data[found[2]]);
+            Far_String_Copy(name, 0, &spell_data[found[2]]);
             strcat(message_buffer, (char *)name);
             strcat(message_buffer, " spell in the ruins.");
             break;

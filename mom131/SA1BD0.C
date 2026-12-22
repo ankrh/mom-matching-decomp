@@ -44,7 +44,7 @@ void far FUN_A1C40(void)
     FUN_1295D();
     FUN_13913(x, y, hire_background);
     strcpy(message_buffer, "A merchant arrives and offers a magic ");
-    FUN_08211(buf, 0, &item_list[merchant_item]);
+    Far_String_Copy(buf, 0, &item_list[merchant_item]);
     strcat(message_buffer, buf);
     strcat(message_buffer, " for sale.  The price is only ");
     itoa(hire_price, buf, 10);
@@ -259,7 +259,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     if (result == 1) {
         FUN_0DE88(4, 4, 4, 4);
         FUN_1C841(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
-        FUN_08211(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
+        Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
     }
     FUN_1E9D3();
     FUN_22515();

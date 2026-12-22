@@ -230,7 +230,7 @@ void far FUN_5B9BC(void)
     if (outpost_just_founded == 1) FUN_0CA11(x + 124, y + 6, "New Outpost Founded");
     else {
         strcpy(text_buf, "Outpost Of ");
-        FUN_08211(text_part_buf, 0, &city_list[cur_city]);
+        Far_String_Copy(text_part_buf, 0, &city_list[cur_city]);
         strcat(text_buf, text_part_buf);
         FUN_0CA11(x + 124, y + 6, text_buf);
     }
@@ -296,7 +296,7 @@ void far FUN_5BCC9(int idx)
     FUN_06DC3();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_C5229(city_list[idx].race, &city_list[idx]);
-    FUN_08211(name, 0, &city_list[idx]);
+    Far_String_Copy(name, 0, &city_list[idx]);
     strcpy(old, name);
     FUN_22515();
     FUN_224B9(FUN_5BE73, 1);
@@ -309,7 +309,7 @@ void far FUN_5BCC9(int idx)
     if (strlen(name) < 1) {
         strcpy(name, old);
     }
-    FUN_08211(&city_list[idx], name, 0);
+    Far_String_Copy(&city_list[idx], name, 0);
     FUN_22515();
     FUN_1E9D3();
 }

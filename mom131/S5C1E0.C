@@ -63,7 +63,7 @@ void far FUN_5C1E0(int unit, struct Ability_List *list, int *count)
         for (i = 0; i < 3; i++) {
             item = wizard_records[owner].heroes[slot].items[i];
             if (item > -1) {
-                FUN_08211(list->names[n], 0, &item_list[item]);
+                Far_String_Copy(list->names[n], 0, &item_list[item]);
                 list->enchantments[n] = -99L;
                 list->pictures[n] = item_pictures[item_list[item].picture];
                 list->help_entries[n] = item;
@@ -753,7 +753,7 @@ void far FUN_5E5CF(int item, register char (*names)[20], char (*texts)[40], int 
         n++;
     }
     if (item_list[item].spell > 0 && n < 5) {
-        FUN_08211(buf, 0, &spell_data[item_list[item].spell]);
+        Far_String_Copy(buf, 0, &spell_data[item_list[item].spell]);
         strcpy(names[n], buf);
         strcat(names[n], times_text);
         itoa(item_list[item].charges, buf, 10);

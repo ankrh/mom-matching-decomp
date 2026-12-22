@@ -162,7 +162,7 @@ void far FUN_BC4F0(int unit)
                     }
                 } else if (city_list[unit].owner == 0) {
                     FUN_08C3F(unit_limit_message_lbx, 0, message_buffer, 0x42, 1, 0x96);
-                    FUN_08211(name, 0, &city_list[unit]);
+                    Far_String_Copy(name, 0, &city_list[unit]);
                     strcat(message_buffer, name);
                     strcat(message_buffer, must_disband_units_text);
                     FUN_CF636(message_buffer);
@@ -608,7 +608,7 @@ void far FUN_BD98D(void)
         if (city_list[i].population == 0) {
             if (city_list[i].population_tens <= 0) {
                 if (city_list[i].owner == 0 && num_deserted_outposts < 20) {
-                    FUN_08211(deserted_outpost_names[num_deserted_outposts], 0, &city_list[i]);
+                    Far_String_Copy(deserted_outpost_names[num_deserted_outposts], 0, &city_list[i]);
                     num_deserted_outposts = num_deserted_outposts + 1;
                 }
                 FUN_3E82A(i);

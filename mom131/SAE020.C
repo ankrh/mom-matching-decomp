@@ -327,7 +327,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             strcat(message_buffer, "'s ");
         }
     }
-    FUN_08211(name, 0, &spell_data[item]);
+    Far_String_Copy(name, 0, &spell_data[item]);
     strcat(message_buffer, name);
     strcat(message_buffer, " spell to fizzle.");
     if (auto_combat == 0) {

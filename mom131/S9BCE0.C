@@ -622,7 +622,7 @@ int far FUN_9D9FC(void)
         FUN_0CA11(0xA0, report_scroll_y + 0x19, buf);
         break;
     case 12:
-        FUN_08211(message_buffer, 0, &city_list[combat_target_idx]);
+        Far_String_Copy(message_buffer, 0, &city_list[combat_target_idx]);
         strcat(message_buffer, " has been conquered");
         FUN_0CA11(0xA0, report_scroll_y + 0x19, message_buffer);
         break;
@@ -643,13 +643,13 @@ int far FUN_9D9FC(void)
     }
     if (active_battle_unit == 0x29C) {
         FUN_0C6BD(1, color1);
-        FUN_08211(buf, 0, &city_list[combat_target_idx]);
+        Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has been reduced to ruins");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;
     }
     if (active_battle_unit == 0x29B) {
-        FUN_08211(buf, 0, &city_list[combat_target_idx]);
+        Far_String_Copy(buf, 0, &city_list[combat_target_idx]);
         strcat(buf, " has fallen to raiders");
         FUN_0E3D1(0x4B, y + report_scroll_y, 0xAF, buf, 2);
         y += FUN_0ECA8(0xAF, buf, 2) + 2;

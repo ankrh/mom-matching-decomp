@@ -20,7 +20,7 @@
    FUN_96984: removes battle unit idx (f_03, f_02 = -1) after setting f_0C to FUN_97822's level and
    f_07; a hero (f_06 > -1) frees its wizard_records f_76 slot and items (FUN_7DB64 if mode 1 or type
    0x22), stores its level in hero_stats f_00 (-(level + 1), or -20 if mode 2, otherwise) and, for
-   owner 0, its f_0E into player_heroes and saves the slot with FUN_08211.
+   owner 0, its f_0E into player_heroes and saves the slot with Far_String_Copy.
    FUN_96E07: insertion-sorts the n signed bytes of arr into descending order.
    FUN_96E87: lists the unit_count battle units at x, y, plane with f_03 != -1 into list, their count
    into *count.
@@ -351,7 +351,7 @@ void far FUN_96984(int idx, int mode)
             hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = unit_list[idx].level;
             if (unit_list[idx].owner == 0) {
                 player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
-                ((void (far *)(struct Player_Hero far *, char *, int))FUN_08211)(player_heroes + unit_list[idx].unit_type,
+                ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[idx].unit_type,
                     wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
             }
         }
@@ -364,7 +364,7 @@ void far FUN_96984(int idx, int mode)
             if (mode != 2) {
                 if (unit_list[idx].owner == 0) {
                     player_heroes[unit_list[idx].unit_type].experience = unit_list[idx].experience;
-                    ((void (far *)(struct Player_Hero far *, char *, int))FUN_08211)(player_heroes + unit_list[idx].unit_type,
+                    ((void (far *)(struct Player_Hero far *, char *, int))Far_String_Copy)(player_heroes + unit_list[idx].unit_type,
                         wizard_records[unit_list[idx].owner].heroes[unit_list[idx].hero_idx].name, 0);
                 }
                 hero_stats[unit_list[idx].owner][unit_list[idx].unit_type].level = -(unit_list[idx].level + 1);

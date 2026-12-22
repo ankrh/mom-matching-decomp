@@ -86,7 +86,7 @@ int far FUN_B4B90(int count, int *list)
 
     buf = FUN_07AD2(0x4D8);
     for (i = 0; i < count; i++) {
-        FUN_08211(buf[i], 0, &player_heroes[list[i]]);
+        Far_String_Copy(buf[i], 0, &player_heroes[list[i]]);
         strcat(buf[i], the_text);
         strcat(buf[i], unit_types[list[i]].name);
         labels[i] = buf[i];
@@ -441,7 +441,7 @@ void far FUN_B5AE5(void)
                 }
                 ((void (far *)(int, int, int, int))FUN_0DE88)(2, 1, 0, 0);
                 FUN_0C701(0xBA);
-                FUN_08211(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
+                Far_String_Copy(name, 0, &spell_data[(&wizard1_enchantments)[i - 1][j + enchantment_list_scroll[i - 1]]]);
                 FUN_0CC63(x2, y2 + j * 0xD, name);
             }
         }
@@ -606,7 +606,7 @@ void far FUN_B6276(int pos, int player, int other, int row)
     g_CA50 = flag;
     x2 = x + 0x49;
     y2 = y + pos * 0xD + pos / 3 * 7 + 0x10;
-    FUN_08211(name, 0, &spell_data[spell]);
+    Far_String_Copy(name, 0, &spell_data[spell]);
     n = strlen(name);
     n = n * 5 / 2;
     x3 = x2 + n - 0x12;

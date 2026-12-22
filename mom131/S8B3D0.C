@@ -328,7 +328,7 @@ char *far FUN_8BD00(int n)
         strcat(text, " of ");
         if (best >= 0x21) {
             if (best == 0x41) {
-                FUN_08211(name, 0, &spell_data[item_list[n].spell]);
+                Far_String_Copy(name, 0, &spell_data[item_list[n].spell]);
                 strcat(text, name);
                 if (strlen(text) < 0x1A) {
                     strcat(text, " x");
@@ -668,7 +668,7 @@ void far FUN_8CB9C(register int n)
     f2C = item_list[n].charges;
     FUN_10272(&item_list[n], 0x32);
     /* called with the record first; MOM.H's prototype, which FUN_8BD00 uses, takes it last */
-    ((void (far *)(struct Item_Record far *, char *, int))FUN_08211)(&item_list[n], message_buffer, 0);
+    ((void (far *)(struct Item_Record far *, char *, int))Far_String_Copy)(&item_list[n], message_buffer, 0);
     item_list[n].spell = f2B;
     item_list[n].charges = f2C;
     i = item_type_bit;

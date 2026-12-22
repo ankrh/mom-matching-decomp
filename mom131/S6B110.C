@@ -101,7 +101,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     FUN_225C1();
     screen_transition = 0;
     if (combat_target_type == 1) {
-        FUN_08211(combat_city_name, 0, &city_list[combat_target_idx]);
+        Far_String_Copy(combat_city_name, 0, &city_list[combat_target_idx]);
     }
     FUN_F2B08();
     FUN_7AB77();

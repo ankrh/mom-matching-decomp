@@ -4,7 +4,7 @@
 ; copy between far pointers.
 ;
 ; Every routine is far, takes its arguments on the stack in C's order and saves SI, DI, ES and
-; DS around its body, although only FUN_081BC and FUN_08211 change any of them.
+; DS around its body, although only LBX_Read_Segment and Far_String_Copy change any of them.
 
         INCLUDE HARDWARE.INC
 
@@ -14,13 +14,13 @@ _DATA   ENDS
 
 S08130_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S08130_TEXT, DS:DGROUP
-        PUBLIC  _FUN_08136, _FUN_08156, _FUN_0816A, _FUN_08193, _FUN_081BC
-        PUBLIC  _FUN_081E9, _FUN_08211
+        PUBLIC  _LBX_Open, _LBX_Close, _LBX_Seek, _LBX_Size, _LBX_Read_Segment
+        PUBLIC  _LBX_Read_Buffer, _Far_String_Copy
 
-; Stack slot of FUN_08136, after its push bp; mov bp, sp
+; Stack slot of LBX_Open, after its push bp; mov bp, sp
 open_path       EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-terminated path
 
-; int far FUN_08136(char *path)
+; int far LBX_Open(char *path)
 ;
 ; Opens a file for reading with DOS.
 ;
@@ -28,7 +28,7 @@ open_path       EQU     <word ptr [bp+6]>       ; near pointer (DS) to the NUL-t
 ;
 ; Returns the DOS file handle in AX, or 0 if DOS could not open the file (DOS never gives
 ; handle 0, standard input, to an open). Changes AX, DX and the flags.
-_FUN_08136 PROC FAR
+_LBX_Open PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -59,19 +59,19 @@ L0814D:
         pop     si
         pop     bp
         ret
-_FUN_08136 ENDP
+_LBX_Open ENDP
 
-; Stack slot of FUN_08156, after its push bp; mov bp, sp
+; Stack slot of LBX_Close, after its push bp; mov bp, sp
 close_handle    EQU     <word ptr [bp+6]>       ; DOS file handle
 
-; void far FUN_08156(int handle)
+; void far LBX_Close(int handle)
 ;
-; Closes a file that FUN_08136 opened.
+; Closes a file that LBX_Open opened.
 ;
 ; handle, at [bp+6]: the DOS file handle.
 ;
 ; Returns nothing; an error from DOS is ignored. Changes AX, BX and the flags.
-_FUN_08156 PROC FAR
+_LBX_Close PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -90,14 +90,14 @@ _FUN_08156 PROC FAR
         pop     si
         pop     bp
         ret
-_FUN_08156 ENDP
+_LBX_Close ENDP
 
-; Stack slots of FUN_0816A, after its push bp; mov bp, sp
+; Stack slots of LBX_Seek, after its push bp; mov bp, sp
 seek_pos_lo     EQU     <word ptr [bp+6]>       ; position from the file's start, low word
 seek_pos_hi     EQU     <word ptr [bp+8]>       ; position from the file's start, high word
 seek_handle     EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 
-; int far FUN_0816A(long position, int handle)
+; int far LBX_Seek(long position, int handle)
 ;
 ; Moves a file's read position to a byte offset from its start: an LBX file's header or one of
 ; its entries.
@@ -107,7 +107,7 @@ seek_handle     EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 ;
 ; Returns AX = -1 (true) if DOS moved the position, 0 if it failed. Changes BX, CX, DX (the new
 ; position's high word on success) and the flags.
-_FUN_0816A PROC FAR
+_LBX_Seek PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -141,12 +141,12 @@ L0818A:
         pop     si
         pop     bp
         ret
-_FUN_0816A ENDP
+_LBX_Seek ENDP
 
-; Stack slot of FUN_08193, after its push bp; mov bp, sp
+; Stack slot of LBX_Size, after its push bp; mov bp, sp
 length_handle   EQU     <word ptr [bp+6]>       ; DOS file handle
 
-; long far FUN_08193(int handle)
+; long far LBX_Size(int handle)
 ;
 ; Gives a file's length by moving its position to the end; the position stays there. No routine
 ; of the game calls it.
@@ -154,7 +154,7 @@ length_handle   EQU     <word ptr [bp+6]>       ; DOS file handle
 ; handle, at [bp+6]: the DOS file handle.
 ;
 ; Returns the length in bytes in DX:AX, or 0 if DOS failed. Changes BX, CX and the flags.
-_FUN_08193 PROC FAR
+_LBX_Size PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -188,14 +188,14 @@ L081B0:
         pop     si
         pop     bp
         ret
-_FUN_08193 ENDP
+_LBX_Size ENDP
 
-; Stack slots of FUN_081BC, after its push bp; mov bp, sp
+; Stack slots of LBX_Read_Segment, after its push bp; mov bp, sp
 readseg_seg     EQU     <word ptr [bp+6]>       ; segment to read into, from its offset 0
 readseg_count   EQU     <word ptr [bp+8]>       ; bytes to read
 readseg_handle  EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 
-; int far FUN_081BC(unsigned segment, unsigned count, int handle)
+; int far LBX_Read_Segment(unsigned segment, unsigned count, int handle)
 ;
 ; Reads bytes from a file's current position to the start of a segment: an LBX entry into the
 ; memory allocated for it, up to 8000h bytes at a time, or a file's header into lbx_header_seg.
@@ -207,7 +207,7 @@ readseg_handle  EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 ; Returns AX = -1 (true) if DOS read without error, 0 if it failed. A short read at the end of
 ; the file counts as success: the number of bytes read is not checked. Changes BX, CX, DX and the
 ; flags; DS is restored.
-_FUN_081BC PROC FAR
+_LBX_Read_Segment PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -243,14 +243,14 @@ L081E0:
         pop     si
         pop     bp
         ret
-_FUN_081BC ENDP
+_LBX_Read_Segment ENDP
 
-; Stack slots of FUN_081E9, after its push bp; mov bp, sp
+; Stack slots of LBX_Read_Buffer, after its push bp; mov bp, sp
 read_buffer     EQU     <word ptr [bp+6]>       ; near pointer (DS) to the buffer
 read_count      EQU     <word ptr [bp+8]>       ; bytes to read
 read_handle     EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 
-; int far FUN_081E9(void *buffer, unsigned count, int handle)
+; int far LBX_Read_Buffer(void *buffer, unsigned count, int handle)
 ;
 ; Reads bytes from a file's current position into a buffer in the data segment: an LBX entry's
 ; record count and record size, or a run of its records.
@@ -261,7 +261,7 @@ read_handle     EQU     <word ptr [bp+0Ah]>     ; DOS file handle
 ;
 ; Returns AX = -1 (true) if DOS read without error, 0 if it failed. A short read at the end of
 ; the file counts as success. Changes BX, CX, DX and the flags.
-_FUN_081E9 PROC FAR
+_LBX_Read_Buffer PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -295,40 +295,49 @@ L08208:
         pop     si
         pop     bp
         ret
-_FUN_081E9 ENDP
+_LBX_Read_Buffer ENDP
 
-; void far FUN_08211(char far *dst, char far *src)
+; Stack slots of Far_String_Copy, after its push bp; mov bp, sp
+copy_dst_off    EQU     <word ptr [bp+6]>       ; destination string, offset
+copy_dst_seg    EQU     <word ptr [bp+8]>       ; destination string, segment (0: DS)
+copy_src_off    EQU     <word ptr [bp+0Ah]>     ; source string, offset
+copy_src_seg    EQU     <word ptr [bp+0Ch]>     ; source string, segment (0: DS)
+
+; void far Far_String_Copy(char far *dst, char far *src)
 ;
-; Copies a NUL-terminated string, the NUL included, between two far pointers: a city or item
-; name between DS and a far table. Game logic (a string move), not hardware or DOS.
+; Copies a NUL-terminated string, the NUL included, between two far pointers: mostly a city,
+; building, spell, item or hero name between a far table and a buffer in DS.
 ;
 ; dst, at [bp+6] (offset) and [bp+8] (segment); src, at [bp+0Ah] (offset) and [bp+0Ch]
 ; (segment). A segment of 0 stands for DS; the routine writes DS over it in the caller's
 ; argument. Uses DS:SI to ES:DI with the direction flag clear, as Borland C leaves it.
 ;
 ; Returns nothing. Changes AX and the flags; SI, DI, ES and DS are restored.
-_FUN_08211 PROC FAR
+_Far_String_Copy PROC FAR
         push    bp
         mov     bp, sp
         push    si
         push    di
         push    es
         push    ds
-        cmp     word ptr [bp+8], 0
+        ; A segment of 0 stands for DS
+        cmp     copy_dst_seg, 0
         jne     L08223
         mov     ax, ds
-        mov     word ptr [bp+8], ax
+        mov     copy_dst_seg, ax
 L08223:
-        cmp     word ptr [bp+0Ch], 0
+        cmp     copy_src_seg, 0
         jne     L0822E
         mov     ax, ds
-        mov     word ptr [bp+0Ch], ax
+        mov     copy_src_seg, ax
+
+        ; DS:SI = src, ES:DI = dst; copy bytes up to and including the NUL
 L0822E:
-        mov     ax, word ptr [bp+8]
+        mov     ax, copy_dst_seg
         mov     es, ax
-        mov     si, word ptr [bp+0Ah]
-        mov     di, word ptr [bp+6]
-        mov     ax, word ptr [bp+0Ch]
+        mov     si, copy_src_off
+        mov     di, copy_dst_off
+        mov     ax, copy_src_seg
         mov     ds, ax
 L0823E:
         lodsb
@@ -341,7 +350,7 @@ L0823E:
         pop     si
         pop     bp
         ret
-_FUN_08211 ENDP
+_Far_String_Copy ENDP
 
 S08130_TEXT ENDS
         END

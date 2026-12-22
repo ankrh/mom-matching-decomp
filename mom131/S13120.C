@@ -1654,7 +1654,7 @@ void far FUN_15C35(void)
  * emm_animation_lbx_name into EMS handle vga_file_handle: skips skip ([bp+6], a long) bytes of it, reads at most
  * max_size ([bp+0Ah], a long) bytes and puts them in 16K logical pages from first_page
  * ([bp+0Eh]) on, mapping each into the page frame (FUN_096DA, FUN_096E5) and reading the file
- * into it (FUN_08F6E opens, FUN_0816A seeks, FUN_081BC reads). Reports
+ * into it (FUN_08F6E opens, LBX_Seek seeks, LBX_Read_Segment reads). Reports
  * error 12 through FUN_0919A if there is no EMS handle and error 2 if nothing is left after the
  * skip or the seek fails; those reports name the local name, which is never filled in, not
  * emm_animation_lbx_name. Leaves the last page mapped. Returns nothing. Changes AX, BX, CX, DX, ES (C
@@ -1681,7 +1681,7 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
         FUN_0919A(name, 2, emm_animation_entry);
     if (max_size < size)
         size = max_size;
-    if (FUN_0816A(offset, fh) == 0)
+    if (LBX_Seek(offset, fh) == 0)
         FUN_0919A(name, 2, emm_animation_entry);
     pages = size / 0x4000L;
     if (size % 0x4000L)
@@ -1693,13 +1693,13 @@ void far FUN_15DA3(long skip, long max_size, int first_page)
     while (left >= 0x4000L) {
         left -= 0x4000L;
         FUN_096E5(vga_file_handle, page);
-        FUN_081BC(dst, chunk, fh);
+        LBX_Read_Segment(dst, chunk, fh);
         page++;
     }
     if (left > 0) {
         chunk = left;
         FUN_096E5(vga_file_handle, page);
-        FUN_081BC(dst, chunk, fh);
+        LBX_Read_Segment(dst, chunk, fh);
     }
 }
 
