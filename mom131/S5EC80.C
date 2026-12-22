@@ -61,7 +61,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     Set_Redraw_Routine(FUN_5EF82, 1);
     Set_Input_Delay(1);
     Clear_Help_Regions();
-    FUN_7B537();
+    Set_Group_List_Help();
     done = 0;
     while (!done) {
         Mark_Time();

@@ -13,7 +13,6 @@
  * FUN_7B484: loads 23 help entries from "hlpentry" entry 22 if the argument is 2, otherwise entry 13, and registers them with Set_Help_Regions.
  * FUN_7B4D1: loads 11 help entries (records 0..10 of "hlpentry" entry 14) into help_regions and registers them with Set_Help_Regions.
  * FUN_7B504: loads 8 help entries (records 0..7 of "hlpentry" entry 15) into help_regions and registers them with Set_Help_Regions.
- * FUN_7B537: registers 50 help entries in help_regions with Set_Help_Regions.
  * FUN_7B54B: loads 4 help entries (records 0..3 of "hlpentry" entry 17) into help_regions and registers them with Set_Help_Regions.
  * FUN_7B57E: loads 12 help entries (records 0..11 of "hlpentry" entry 18) into help_regions and registers them with Set_Help_Regions.
  * FUN_7B5B1: loads 13 help entries (records 0..12 of "hlpentry" entry 19) into help_regions and registers them with Set_Help_Regions.
@@ -117,7 +116,9 @@ void far FUN_7B504(void)
     Set_Help_Regions(help_regions, 8);
 }
 
-void far FUN_7B537(void)
+/* Registers the group list's help: no hlpentry record is loaded, as FUN_5EF82 fills help_regions
+   as it draws (5 statistics per unit row, then the window; the rest of the 50 stay unused). */
+void far Set_Group_List_Help(void)
 {
     Set_Help_Regions(help_regions, 50);
 }

@@ -669,7 +669,7 @@ void far FUN_7B451(void);
 void far FUN_7B484(int);
 void far FUN_7B4D1(void);
 void far FUN_7B504(void);
-void far FUN_7B537(void);
+void far Set_Group_List_Help(void);
 void far FUN_7B54B(void);
 void far FUN_7B57E(void);
 void far FUN_7B5B1(void);

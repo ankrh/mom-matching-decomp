@@ -236,7 +236,7 @@
       "FUN_7AFEE"],
     "S7B220.C": ["FUN_7B220", "FUN_7B253", "FUN_7B286", "FUN_7B2B9", "FUN_7B2EC", "FUN_7B31F",
       "FUN_7B352", "FUN_7B385", "FUN_7B3B8", "FUN_7B3EB", "FUN_7B41E", "FUN_7B451", "FUN_7B484",
-      "FUN_7B4D1", "FUN_7B504", "FUN_7B537", "FUN_7B54B", "FUN_7B57E", "FUN_7B5B1", "FUN_7B5E4",
+      "FUN_7B4D1", "FUN_7B504", "Set_Group_List_Help", "FUN_7B54B", "FUN_7B57E", "FUN_7B5B1", "FUN_7B5E4",
       "FUN_7B617", "FUN_7B64A", "FUN_7B67D", "FUN_7B6B0"],
     "S7B750.C": ["FUN_7B750", "FUN_7B8A0", "FUN_7B8ED", "FUN_7B90E", "Set_Enchantment_Outline", "FUN_7BD5E",
       "Set_Sees_Invisible", "FUN_7BE3B", "Set_Combat_Spell_Effect", "FUN_7C12F", "Battle_Unit_Melee_Icon", "Battle_Unit_Range_Icon", "FUN_7C326"],
