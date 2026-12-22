@@ -234,7 +234,7 @@ void far FUN_4DCE7(int p1, int p2, int plane)
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == -1)
             continue;
-        if (FUN_6D9A2(unit_list[i].x, unit_list[i].y, plane) != 1)
+        if (Square_Is_Visible(unit_list[i].x, unit_list[i].y, plane) != 1)
             continue;
         if (unit_list[i].plane != plane && unit_list[i].in_tower != 1)
             continue;

@@ -482,7 +482,7 @@ int far FUN_ACA3D(register int a)
     if (r == 1) {
         List_Square_Units(x, y, z, &n, list);
         kind = FUN_AC84E(x, y, z);
-        if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, z) != 0)) {
+        if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, z) != 0)) {
             FUN_4A5D0();
             Mark_Space(screen_space);
             hdl = FUN_08283("soundfx", 0x6A, screen_space);
@@ -497,7 +497,7 @@ int far FUN_ACA3D(register int a)
             if (spell_sound != -1)
                 FUN_2467B(spell_sound);
             FUN_AC91B(x, y, z);
-            if (a == 0 || FUN_6D9A2(x, y, z) != 0) {
+            if (a == 0 || Square_Is_Visible(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
                     FUN_1312F(h, spell_animation);
                     Set_Draw_To_Back_Page();
@@ -519,12 +519,12 @@ int far FUN_ACA3D(register int a)
                 Explore_Square(x, y, map_plane);
                 FUN_6DA79();
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
-            } else if (FUN_6D9A2(x, y, other) != 0)
+            } else if (Square_Is_Visible(x, y, other) != 0)
                 map_plane = (map_plane + 1) % 2;
         } else if (a == 0) {
             for (i = 0; i < n; i++)
                 unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-            if (a == 0 || FUN_6D9A2(x, y, other) != 0) {
+            if (a == 0 || Square_Is_Visible(x, y, other) != 0) {
                 map_plane = (map_plane + 1) % 2;
                 FUN_4DCE7(map_view_x, map_view_y, map_plane);
                 Explore_Square(x, y, map_plane);
@@ -577,7 +577,7 @@ int far FUN_ACA3D(register int a)
                 }
             }
         }
-        if (a == 0 || (kind == 0 && FUN_6D9A2(x, y, map_plane) != 0)) {
+        if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, map_plane) != 0)) {
             FUN_2467B(hdl);
             sx = x;
             sy = y;
@@ -760,7 +760,7 @@ void far FUN_AD52E(int arg)
     } else
         r = FUN_E25A2(4, &x, &y, &z, 0x2B, a);
     if (r == 1) {
-        if ((a == 0 || FUN_6D9A2(x, y, z) != 0) && spell_animations == 1) {
+        if ((a == 0 || Square_Is_Visible(x, y, z) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
             Mark_Space(screen_space);
@@ -833,7 +833,7 @@ int far FUN_AD83C(register int a)
     } else
         r = FUN_E1330(0, &u, 0xAD, a);
     if (r == 1) {
-        if (a == 0 || FUN_6D9A2(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
+        if (a == 0 || Square_Is_Visible(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
             FUN_B1D29(0xAD);
             FUN_B1A03(0xAD);
             FUN_B1D9F(unit_list[u].x, unit_list[u].y, unit_list[u].plane);

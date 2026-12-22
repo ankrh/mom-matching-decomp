@@ -618,7 +618,7 @@ void far FUN_5A906(int plane)
     }
     for (i = 0; i < unit_count; i++) {
         if ((unit_list[i].plane == plane || unit_list[i].in_tower == 1)
-            && FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
+            && Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) == 1) {
             x = cartographer_map_x + unit_list[i].x * 4 + 2;
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
             if (unit_list[i].owner != -1) {

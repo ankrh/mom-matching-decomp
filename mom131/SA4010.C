@@ -475,7 +475,7 @@ int far FUN_A52C7(int p)
             }
             Undo_Space_To_Mark(screen_space);
         }
-        if (p == 0 || unit_list[x].owner == 0 || FUN_6D9A2(x, y, plane) == 0) {
+        if (p == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
             FUN_B1D29(0x44);
             FUN_B1A03(0x44);
             FUN_B1D9F(x, y, plane);
@@ -501,7 +501,7 @@ int far FUN_A5602(int p)
     plane = unit_list[x].plane;
     x = unit_list[x].x;
     if (r == 1) {
-        if (p == 0 || FUN_6D9A2(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
+        if (p == 0 || Square_Is_Visible(unit_list[x].x, unit_list[x].y, unit_list[x].plane) != 0) {
             ai_refresh_needed = 1;
             FUN_4A5D0();
             Mark_Space(screen_space);

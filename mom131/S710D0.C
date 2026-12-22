@@ -266,7 +266,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
         visible = 1;
     if (player != human_player && enemy_moves == 1) {
         for (i = 0; i < n && visible == 0; i++) {
-            if (FUN_6D9A2(path_x[i], path_y[i], plane) == 1)
+            if (Square_Is_Visible(path_x[i], path_y[i], plane) == 1)
                 visible = 1;
         }
         if (visible == 1) {

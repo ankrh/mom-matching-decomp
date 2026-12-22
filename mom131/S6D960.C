@@ -1,10 +1,10 @@
 /* Clear_Visible_Squares clears a plane's square_visible bits.
-   FUN_6D9A2 tests the selected buffer bit and the map square at a coordinate.
-   FUN_6DA0F sets the bit for a coordinate in the selected buffer.
-   FUN_6DA44 clears the bit for a coordinate in the selected buffer.
+   Square_Is_Visible tests whether a square is in the human player's sight and explored.
+   Set_Square_Visible puts a square in the human player's sight.
+   Clear_Square_Visible takes a square out of the human player's sight.
    FUN_6DA79 rebuilds both buffers for player human_player from its units' and cities' ranges and marks contacts.
-   FUN_6DDF3 sets buffer bits for nonzero map squares within a rectangular radius.
-   FUN_6DE9D marks contact between the current player and a visible unit's owner.
+   Set_Squares_Visible_In_Range puts the explored squares within a range of a square in the human player's sight.
+   Contact_Visible_Unit_Owner marks the human player and the wizard of an enemy unit in its sight, not invisible, as having met.
    Square_Is_Explored tests whether a square of a plane is explored (nonzero square_explored value).
  */
 #include "MOM.H"
@@ -23,37 +23,40 @@ void far Clear_Visible_Squares(int plane)
     }
 }
 
-int far FUN_6D9A2(register int p1, register int p2, int p3)
+/* Returns 1 if square (x, y) of a plane is in the human player's sight and explored, else 0. */
+int far Square_Is_Visible(register int x, register int y, int plane)
 {
-    int a, b, index;
-    index = p2 * 60 + p1;
-    if (p3 == 0)
-        a = Far_Test_Bit(index, square_visible_arcanus);
+    int in_sight, explored, bit;
+    bit = y * 60 + x;
+    if (plane == 0)
+        in_sight = Far_Test_Bit(bit, square_visible_arcanus);
     else
-        a = Far_Test_Bit(index, square_visible_myrror);
-    b = Square_Is_Explored(p1, p2, p3);
-    if (a != 0 && b == 1)
+        in_sight = Far_Test_Bit(bit, square_visible_myrror);
+    explored = Square_Is_Explored(x, y, plane);
+    if (in_sight != 0 && explored == 1)
         return 1;
     else
         return 0;
 }
 
-void far FUN_6DA0F(int p1, int p2, int p3)
+/* Puts square (x, y) of a plane in the human player's sight. */
+void far Set_Square_Visible(int x, int y, int plane)
 {
-    register int index = p2 * 60 + p1;
-    if (p3 == 0)
-        Far_Set_Bit(index, square_visible_arcanus);
+    register int bit = y * 60 + x;
+    if (plane == 0)
+        Far_Set_Bit(bit, square_visible_arcanus);
     else
-        Far_Set_Bit(index, square_visible_myrror);
+        Far_Set_Bit(bit, square_visible_myrror);
 }
 
-void far FUN_6DA44(int p1, int p2, int p3)
+/* Takes square (x, y) of a plane out of the human player's sight. */
+void far Clear_Square_Visible(int x, int y, int plane)
 {
-    register int index = p2 * 60 + p1;
-    if (p3 == 0)
-        Far_Clear_Bit(index, square_visible_arcanus);
+    register int bit = y * 60 + x;
+    if (plane == 0)
+        Far_Clear_Bit(bit, square_visible_arcanus);
     else
-        Far_Clear_Bit(index, square_visible_myrror);
+        Far_Clear_Bit(bit, square_visible_myrror);
 }
 
 void far FUN_6DA79(void)
@@ -67,7 +70,7 @@ void far FUN_6DA79(void)
             for (y = 0; y < 40; y++) {
                 for (i = 0; i < 60; i++) {
                     if (Square_Is_Explored(i, y, p) == 1)
-                        FUN_6DA0F(i, y, p);
+                        Set_Square_Visible(i, y, p);
                 }
             }
             for (i = 0; i < num_players; i++) {
@@ -86,7 +89,7 @@ void far FUN_6DA79(void)
                     } else if (unit_list[i].order == 1) {
                         range++;
                     }
-                    FUN_6DDF3(unit_list[i].x, unit_list[i].y, p, range);
+                    Set_Squares_Visible_In_Range(unit_list[i].x, unit_list[i].y, p, range);
                 }
             }
             for (i = 0; i < city_count; i++) {
@@ -99,59 +102,63 @@ void far FUN_6DA79(void)
                         range = 5;
                     if (city_list[i].buildings[0x31 - 0x1F] != -1)
                         range = 4;
-                    FUN_6DDF3(city_list[i].x, city_list[i].y, p, range);
+                    Set_Squares_Visible_In_Range(city_list[i].x, city_list[i].y, p, range);
                 }
             }
             for (i = 0; i < city_count; i++) {
                 if (city_list[i].owner != human_player && city_list[i].owner != 5 &&
                     (city_list[i].plane == p || city_list[i].plane == 2) &&
-                    FUN_6D9A2(city_list[i].x, city_list[i].y, p) == 1 &&
+                    Square_Is_Visible(city_list[i].x, city_list[i].y, p) == 1 &&
                     city_list[i].owner < 5) {
                     wizard_records[human_player].contacted[city_list[i].owner] = 1;
                     wizard_records[city_list[i].owner].contacted[human_player] = 1;
                 }
             }
             for (i = 0; i < unit_count; i++)
-                FUN_6DE9D(i, p);
+                Contact_Visible_Unit_Owner(i, p);
         }
         p = 1;
     }
 }
 
-int far FUN_6DDF3(int x, int y, int p, int range)
+/* Puts in the human player's sight the explored squares of a plane within range squares of (x, y),
+   wrapping east-west; the map's edges cut it north and south. Returns 0 for range 0, else nothing. */
+int far Set_Squares_Visible_In_Range(int x, int y, int plane, int range)
 {
-    int i, wrapped, startx, starty;
-    register int j, radius;
-    radius = range;
-    if (radius == 0)
+    int square_x, wrapped_x, left, top;
+    register int square_y, width;  /* width holds the range until it becomes 2 * range + 1 */
+    width = range;
+    if (width == 0)
         return 0;
-    starty = y - radius;
-    if (starty < 0)
-        starty = 0;
-    startx = x - radius;
-    if (startx < 0)
-        startx = startx + 60;
-    radius = radius * 2 + 1;
-    for (j = starty; j < starty + radius; j++) {
-        if (j < 40) {
-            for (i = startx; i < startx + radius; i++) {
-                wrapped = i >= 60 ? i - 60 : i;
-                if (Square_Is_Explored(wrapped, j, p) == 1)
-                    FUN_6DA0F(wrapped, j, p);
+    top = y - width;
+    if (top < 0)
+        top = 0;
+    left = x - width;
+    if (left < 0)
+        left = left + 60;
+    width = width * 2 + 1;
+    for (square_y = top; square_y < top + width; square_y++) {
+        if (square_y < 40) {
+            for (square_x = left; square_x < left + width; square_x++) {
+                wrapped_x = square_x >= 60 ? square_x - 60 : square_x;
+                if (Square_Is_Explored(wrapped_x, square_y, plane) == 1)
+                    Set_Square_Visible(wrapped_x, square_y, plane);
             }
         }
     }
 }
 
-void far FUN_6DE9D(register int i, register int p)
+/* If another wizard's unit is on plane (or in a tower), in the human player's sight there, and
+   not invisible (enchantment 0x8000, Invisibility), the human player and that wizard have met. */
+void far Contact_Visible_Unit_Owner(register int unit, register int plane)
 {
-    if (unit_list[i].owner != human_player && unit_list[i].owner != -1 &&
-        unit_list[i].owner != 5 &&
-        (unit_list[i].plane == p || unit_list[i].in_tower == 1) &&
-        (unit_list[i].enchantments & 0x8000L) == 0 &&
-        FUN_6D9A2(unit_list[i].x, unit_list[i].y, p) == 1) {
-        wizard_records[human_player].contacted[unit_list[i].owner] = 1;
-        wizard_records[unit_list[i].owner].contacted[human_player] = 1;
+    if (unit_list[unit].owner != human_player && unit_list[unit].owner != -1 &&
+        unit_list[unit].owner != 5 &&
+        (unit_list[unit].plane == plane || unit_list[unit].in_tower == 1) &&
+        (unit_list[unit].enchantments & 0x8000L) == 0 &&
+        Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, plane) == 1) {
+        wizard_records[human_player].contacted[unit_list[unit].owner] = 1;
+        wizard_records[unit_list[unit].owner].contacted[human_player] = 1;
     }
 }
 

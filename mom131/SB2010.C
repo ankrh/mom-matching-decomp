@@ -314,7 +314,7 @@ int far FUN_B29D4(int p)
                 }
                 if (ok == 1) {
                     if (p == 0 || unit_list[v1].owner == 0 ||
-                        (FUN_6D9A2(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && enemy_spells == 1)) {
+                        (Square_Is_Visible(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && enemy_spells == 1)) {
                         ai_refresh_needed = 1;
                         FUN_4A5D0();
                         FUN_B1A03(id);
@@ -744,7 +744,7 @@ int far FUN_B29D4(int p)
                     for (i = 0; i < unit_count && flag == 0; i++) {
                         if (unit_list[i].x == v1 && unit_list[i].y == v2 && unit_list[i].plane == v3) {
                             if (unit_list[i].owner == 0 ||
-                                (FUN_6D9A2(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&
+                                (Square_Is_Visible(unit_list[i].x, unit_list[i].y, unit_list[i].plane) && enemy_spells == 1 &&
                                  wizard_records[0].enchantments[22] > 0)) {
                                 flag = 1;
                                 ai_refresh_needed = 1;
