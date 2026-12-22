@@ -2498,8 +2498,8 @@ void far Build_Neutral_City_Roads(int plane)
 void far FUN_M3EE54(int plane)
 {
     FUN_0AD61();
-    FUN_M44E70((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
-    FUN_M44E70((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
+    Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
 }
 
 void far FUN_M3EEC3(int plane)

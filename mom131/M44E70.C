@@ -1,164 +1,175 @@
 /*
- * FUN_M44E70: builds the 12 x 8 block grid from the 60 x 40 map: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable cell borders the next block and Find_Cheapest_Grid_Path finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set move from the neighbour's side too.
+ * Build_Block_Exits: builds the 12 x 8 grid of block exits from a plane's 60 x 40 square costs: for each 5 x 5 block sets bits 1/4/8/2 (north/south/west/east) where a passable square borders the next block and Find_Cheapest_Grid_Path finds a path across the edge (0x10/0x40/0x80/0x20 where the edge is open at all), then opens each set exit from the neighbour's side too.
  */
 #include "MOM.H"
 int tilexxx_emm_handle;
 int figurex_emm_handle;
 char g_M9488[2];
-void far FUN_M44E70(unsigned char far *map, unsigned char far *grid)
+/* Builds the 12 x 8 block_exits that Find_Block_Route searches from the 60 x 40 square_costs (0xFF
+   impassable): bits 1/4/8/2 open a block's exits north/south/west/east, 0x10/0x40/0x80/0x20 an open edge. */
+void far Build_Block_Exits(unsigned char far *square_costs, unsigned char far *block_exits)
 {
-    int by;
-    int bx;
-    int x5;
-    int j;
-    int i;
-    int k;
-    int c;
-    int ni;
-    int ei;
-    int r;
-    int found;
-    int wc;
-    int nj;
-    int ej;
-    unsigned char flags;
-    unsigned char ns[7][5];
-    unsigned char ew[5][7];
-    char outx[16];
-    char outy[16];
-    register int y5;
-    register int d;
+    int block_y;
+    int block_x;
+    int left_x;
+    int col;
+    int row;
+    int edge_y;
+    int edge_x;
+    int start_x;
+    int start_y;
+    int window_row;
+    int path_found;
+    int neighbour_x;
+    int goal_x;
+    int goal_y;
+    unsigned char exits;
+    unsigned char north_south_costs[7][5]; /* the block's columns, one row beyond each edge */
+    unsigned char west_east_costs[5][7]; /* the block's rows, one column beyond each edge */
+    char path_xs[16];
+    char path_ys[16];
+    register int top_y;
+    register int window_col;
 
-    for (y5 = 0, by = 0; by < 8; y5 += 5, by++) {
-        for (x5 = 0, bx = 0; bx < 12; x5 += 5, bx++) {
-            flags = 0;
-            if (by != 0) {
-                if (*(map + y5 * 60 + x5) != 0xFF &&
-                    (*(map + (y5 - 1) * 60 + x5) != 0xFF ||
-                     *(map + (y5 - 1) * 60 + x5 + 1) != 0xFF))
-                    flags = flags |1;
-                for (c = x5 + 1; c < x5 + 4 && (flags & 1) == 0; c++) {
-                    if (*(map + y5 * 60 + c) != 0xFF &&
-                        (*(map + (y5 - 1) * 60 + c - 1) != 0xFF ||
-                         *(map + (y5 - 1) * 60 + c) != 0xFF ||
-                         *(map + (y5 - 1) * 60 + c + 1) != 0xFF))
-                        flags = flags |1;
+    /* exits = exits | bit and *(square_costs + offset) written out in full: |= and subscripts
+       compile differently */
+    for (top_y = 0, block_y = 0; block_y < 8; top_y += 5, block_y++) {
+        for (left_x = 0, block_x = 0; block_x < 12; left_x += 5, block_x++) {
+            exits = 0;
+            /* north */
+            if (block_y != 0) {
+                if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
+                    (*(square_costs + (top_y - 1) * 60 + left_x) != 0xFF ||
+                     *(square_costs + (top_y - 1) * 60 + left_x + 1) != 0xFF))
+                    exits = exits |1;
+                for (edge_x = left_x + 1; edge_x < left_x + 4 && (exits & 1) == 0; edge_x++) {
+                    if (*(square_costs + top_y * 60 + edge_x) != 0xFF &&
+                        (*(square_costs + (top_y - 1) * 60 + edge_x - 1) != 0xFF ||
+                         *(square_costs + (top_y - 1) * 60 + edge_x) != 0xFF ||
+                         *(square_costs + (top_y - 1) * 60 + edge_x + 1) != 0xFF))
+                        exits = exits |1;
                 }
-                if (*(map + y5 * 60 + x5 + 4) != 0xFF && (flags & 1) == 0 &&
-                    (*(map + (y5 - 1) * 60 + x5 + 4) != 0xFF ||
-                     *(map + (y5 - 1) * 60 + x5 + 3) != 0xFF))
-                    flags = flags |1;
-                if (flags & 1) flags = flags |0x10;
-                found = 0;
-                for (r = 0; r < 7; r++)
-                    for (d = 0; d < 5; d++)
-                        ns[r][d] = *(map + (y5 + r - 1) * 60 + x5 + d);
-                if (by == 7)
-                    for (d = 0; d < 5; d++) ns[6][d] = 0xFF;
-                for (ni = 0; ni < 5 && found == 0; ni++)
-                    for (nj = 0; nj < 5 && found == 0; nj++)
-                        found += Find_Cheapest_Grid_Path(ni, 4, nj, 0, 5, 7, (unsigned char *)ns, outx, outy);
-                if (found == 0) flags = flags & ~1;
+                if (*(square_costs + top_y * 60 + left_x + 4) != 0xFF && (exits & 1) == 0 &&
+                    (*(square_costs + (top_y - 1) * 60 + left_x + 4) != 0xFF ||
+                     *(square_costs + (top_y - 1) * 60 + left_x + 3) != 0xFF))
+                    exits = exits |1;
+                if (exits & 1) exits = exits |0x10;
+                path_found = 0;
+                for (window_row = 0; window_row < 7; window_row++)
+                    for (window_col = 0; window_col < 5; window_col++)
+                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * 60 + left_x + window_col);
+                if (block_y == 7)
+                    for (window_col = 0; window_col < 5; window_col++) north_south_costs[6][window_col] = 0xFF;
+                for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
+                    for (goal_x = 0; goal_x < 5 && path_found == 0; goal_x++)
+                        path_found += Find_Cheapest_Grid_Path(start_x, 4, goal_x, 0, 5, 7, north_south_costs[0], path_xs, path_ys);
+                if (path_found == 0) exits = exits & ~1;
             }
-            if (by != 7) {
-                if (*(map + (y5 + 4) * 60 + x5) != 0xFF &&
-                    (*(map + (y5 + 5) * 60 + x5) != 0xFF ||
-                     *(map + (y5 + 5) * 60 + x5 + 1) != 0xFF))
-                    flags = flags |4;
-                for (c = x5 + 1; c < x5 + 4 && (flags & 4) == 0; c++) {
-                    if (*(map + (y5 + 4) * 60 + c) != 0xFF &&
-                        (*(map + (y5 + 5) * 60 + c - 1) != 0xFF ||
-                         *(map + (y5 + 5) * 60 + c) != 0xFF ||
-                         *(map + (y5 + 5) * 60 + c + 1) != 0xFF))
-                        flags = flags |4;
+            /* south */
+            if (block_y != 7) {
+                if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF &&
+                    (*(square_costs + (top_y + 5) * 60 + left_x) != 0xFF ||
+                     *(square_costs + (top_y + 5) * 60 + left_x + 1) != 0xFF))
+                    exits = exits |4;
+                for (edge_x = left_x + 1; edge_x < left_x + 4 && (exits & 4) == 0; edge_x++) {
+                    if (*(square_costs + (top_y + 4) * 60 + edge_x) != 0xFF &&
+                        (*(square_costs + (top_y + 5) * 60 + edge_x - 1) != 0xFF ||
+                         *(square_costs + (top_y + 5) * 60 + edge_x) != 0xFF ||
+                         *(square_costs + (top_y + 5) * 60 + edge_x + 1) != 0xFF))
+                        exits = exits |4;
                 }
-                if (*(map + (y5 + 4) * 60 + x5 + 4) != 0xFF && (flags & 4) == 0 &&
-                    (*(map + (y5 + 5) * 60 + x5 + 4) != 0xFF ||
-                     *(map + (y5 + 5) * 60 + x5 + 3) != 0xFF))
-                    flags = flags |4;
-                if (flags & 4) flags = flags |0x40;
-                found = 0;
-                for (r = 0; r < 7; r++)
-                    for (d = 0; d < 5; d++)
-                        ns[r][d] = *(map + (y5 + r - 1) * 60 + x5 + d);
-                if (by == 0)
-                    for (d = 0; d < 5; d++) ns[0][d] = 0xFF;
-                for (ni = 0; ni < 5 && found == 0; ni++)
-                    for (nj = 0; nj < 5 && found == 0; nj++)
-                        found += Find_Cheapest_Grid_Path(ni, 2, nj, 6, 5, 7, (unsigned char *)ns, outx, outy);
-                if (found == 0) flags = flags & ~4;
+                if (*(square_costs + (top_y + 4) * 60 + left_x + 4) != 0xFF && (exits & 4) == 0 &&
+                    (*(square_costs + (top_y + 5) * 60 + left_x + 4) != 0xFF ||
+                     *(square_costs + (top_y + 5) * 60 + left_x + 3) != 0xFF))
+                    exits = exits |4;
+                if (exits & 4) exits = exits |0x40;
+                path_found = 0;
+                for (window_row = 0; window_row < 7; window_row++)
+                    for (window_col = 0; window_col < 5; window_col++)
+                        north_south_costs[window_row][window_col] = *(square_costs + (top_y + window_row - 1) * 60 + left_x + window_col);
+                if (block_y == 0)
+                    for (window_col = 0; window_col < 5; window_col++) north_south_costs[0][window_col] = 0xFF;
+                for (start_x = 0; start_x < 5 && path_found == 0; start_x++)
+                    for (goal_x = 0; goal_x < 5 && path_found == 0; goal_x++)
+                        path_found += Find_Cheapest_Grid_Path(start_x, 2, goal_x, 6, 5, 7, north_south_costs[0], path_xs, path_ys);
+                if (path_found == 0) exits = exits & ~4;
             }
-            wc = x5 - 1;
-            if (wc < 0) wc += 60;
-            if (*(map + y5 * 60 + x5) != 0xFF &&
-                (*(map + y5 * 60 + wc) != 0xFF ||
-                 *(map + (y5 + 1) * 60 + wc) != 0xFF))
-                flags = flags |8;
-            for (k = y5 + 1; k < y5 + 4 && (flags & 8) == 0; k++) {
-                if (*(map + k * 60 + x5) != 0xFF &&
-                    (*(map + (k - 1) * 60 + wc) != 0xFF ||
-                     *(map + k * 60 + wc) != 0xFF ||
-                     *(map + (k + 1) * 60 + wc) != 0xFF))
-                    flags = flags |8;
+            /* west, wrapping to the east edge of the map */
+            neighbour_x = left_x - 1;
+            if (neighbour_x < 0) neighbour_x += 60;
+            if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
+                (*(square_costs + top_y * 60 + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 1) * 60 + neighbour_x) != 0xFF))
+                exits = exits |8;
+            for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & 8) == 0; edge_y++) {
+                if (*(square_costs + edge_y * 60 + left_x) != 0xFF &&
+                    (*(square_costs + (edge_y - 1) * 60 + neighbour_x) != 0xFF ||
+                     *(square_costs + edge_y * 60 + neighbour_x) != 0xFF ||
+                     *(square_costs + (edge_y + 1) * 60 + neighbour_x) != 0xFF))
+                    exits = exits |8;
             }
-            if (*(map + (y5 + 4) * 60 + x5) != 0xFF && (flags & 8) == 0 &&
-                (*(map + (y5 + 4) * 60 + wc) != 0xFF ||
-                 *(map + (y5 + 3) * 60 + wc) != 0xFF))
-                flags = flags |8;
-            if (flags & 8) flags = flags |0x80;
-            found = 0;
-            for (r = 0; r < 5; r++)
-                for (d = 0; d < 7; d++)
-                    ew[r][d] = *(map + (y5 + r) * 60 + x5 + d - 1);
-            if (bx == 0)
-                for (r = 0; r < 5; r++)
-                    ew[r][0] = *(map + (y5 + r) * 60 + x5 + 59);
-            for (ei = 0; ei < 5 && found == 0; ei++)
-                for (ej = 0; ej < 5 && found == 0; ej++)
-                    found += Find_Cheapest_Grid_Path(4, ei, 0, ej, 7, 5, (unsigned char *)ew, outx, outy);
-            if (found == 0) flags = flags & ~8;
-            wc = x5 + 1;
-            if (wc >= 60) wc -= 60;
-            if (*(map + y5 * 60 + x5) != 0xFF &&
-                (*(map + y5 * 60 + wc) != 0xFF ||
-                 *(map + (y5 + 1) * 60 + wc) != 0xFF))
-                flags = flags |2;
-            for (k = y5 + 1; k < y5 + 4 && (flags & 2) == 0; k++) {
-                if (*(map + k * 60 + x5) != 0xFF &&
-                    (*(map + (k - 1) * 60 + wc) != 0xFF ||
-                     *(map + k * 60 + wc) != 0xFF ||
-                     *(map + (k + 1) * 60 + wc) != 0xFF))
-                    flags = flags |2;
+            if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF && (exits & 8) == 0 &&
+                (*(square_costs + (top_y + 4) * 60 + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 3) * 60 + neighbour_x) != 0xFF))
+                exits = exits |8;
+            if (exits & 8) exits = exits |0x80;
+            path_found = 0;
+            for (window_row = 0; window_row < 5; window_row++)
+                for (window_col = 0; window_col < 7; window_col++)
+                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * 60 + left_x + window_col - 1);
+            if (block_x == 0)
+                for (window_row = 0; window_row < 5; window_row++)
+                    west_east_costs[window_row][0] = *(square_costs + (top_y + window_row) * 60 + left_x + 59);
+            for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
+                for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
+                    path_found += Find_Cheapest_Grid_Path(4, start_y, 0, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
+            if (path_found == 0) exits = exits & ~8;
+            /* east, wrapping to the west edge of the map */
+            neighbour_x = left_x + 1;
+            if (neighbour_x >= 60) neighbour_x -= 60;
+            if (*(square_costs + top_y * 60 + left_x) != 0xFF &&
+                (*(square_costs + top_y * 60 + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 1) * 60 + neighbour_x) != 0xFF))
+                exits = exits |2;
+            for (edge_y = top_y + 1; edge_y < top_y + 4 && (exits & 2) == 0; edge_y++) {
+                if (*(square_costs + edge_y * 60 + left_x) != 0xFF &&
+                    (*(square_costs + (edge_y - 1) * 60 + neighbour_x) != 0xFF ||
+                     *(square_costs + edge_y * 60 + neighbour_x) != 0xFF ||
+                     *(square_costs + (edge_y + 1) * 60 + neighbour_x) != 0xFF))
+                    exits = exits |2;
             }
-            if (*(map + (y5 + 4) * 60 + x5) != 0xFF && (flags & 2) == 0 &&
-                (*(map + (y5 + 4) * 60 + wc) != 0xFF ||
-                 *(map + (y5 + 3) * 60 + wc) != 0xFF))
-                flags = flags |2;
-            if (flags & 2) flags = flags |0x20;
-            found = 0;
-            for (r = 0; r < 5; r++)
-                for (d = 0; d < 7; d++)
-                    ew[r][d] = *(map + (y5 + r) * 60 + x5 + d - 1);
-            if (bx == 11)
-                for (r = 0; r < 5; r++)
-                    ew[r][6] = *(map + (y5 + r) * 60);
-            for (ei = 0; ei < 5 && found == 0; ei++)
-                for (ej = 0; ej < 5 && found == 0; ej++)
-                    found += Find_Cheapest_Grid_Path(2, ei, 6, ej, 7, 5, (unsigned char *)ew, outx, outy);
-            if (found == 0) flags = flags & ~2;
-            *(grid + by * 12 + bx) = flags;
+            if (*(square_costs + (top_y + 4) * 60 + left_x) != 0xFF && (exits & 2) == 0 &&
+                (*(square_costs + (top_y + 4) * 60 + neighbour_x) != 0xFF ||
+                 *(square_costs + (top_y + 3) * 60 + neighbour_x) != 0xFF))
+                exits = exits |2;
+            if (exits & 2) exits = exits |0x20;
+            path_found = 0;
+            for (window_row = 0; window_row < 5; window_row++)
+                for (window_col = 0; window_col < 7; window_col++)
+                    west_east_costs[window_row][window_col] = *(square_costs + (top_y + window_row) * 60 + left_x + window_col - 1);
+            if (block_x == 11)
+                for (window_row = 0; window_row < 5; window_row++)
+                    west_east_costs[window_row][6] = *(square_costs + (top_y + window_row) * 60);
+            for (start_y = 0; start_y < 5 && path_found == 0; start_y++)
+                for (goal_y = 0; goal_y < 5 && path_found == 0; goal_y++)
+                    path_found += Find_Cheapest_Grid_Path(2, start_y, 6, goal_y, 7, 5, west_east_costs[0], path_xs, path_ys);
+            if (path_found == 0) exits = exits & ~2;
+            *(block_exits + block_y * 12 + block_x) = exits;
         }
     }
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 12; j++) {
-            if ((*(grid + i * 12 + j) & 1) && i != 0)
-                *(grid + (i - 1) * 12 + j) = *(grid + (i - 1) * 12 + j) | 4;
-            if ((*(grid + i * 12 + j) & 4) && i < 7)
-                *(grid + (i + 1) * 12 + j) = *(grid + (i + 1) * 12 + j) | 1;
-            if ((*(grid + i * 12 + j) & 8) && j != 0)
-                *(grid + i * 12 + j - 1) = *(grid + i * 12 + j - 1) | 2;
-            if ((*(grid + i * 12 + j) & 2) && i < 11)
-                *(grid + i * 12 + j + 1) = *(grid + i * 12 + j + 1) | 8;
+    /* open each exit from the neighbouring block's side too */
+    for (row = 0; row < 8; row++) {
+        for (col = 0; col < 12; col++) {
+            if ((*(block_exits + row * 12 + col) & 1) && row != 0)
+                *(block_exits + (row - 1) * 12 + col) = *(block_exits + (row - 1) * 12 + col) | 4;
+            if ((*(block_exits + row * 12 + col) & 4) && row < 7)
+                *(block_exits + (row + 1) * 12 + col) = *(block_exits + (row + 1) * 12 + col) | 1;
+            if ((*(block_exits + row * 12 + col) & 8) && col != 0)
+                *(block_exits + row * 12 + col - 1) = *(block_exits + row * 12 + col - 1) | 2;
+            /* a quirk of the original: tests row < 11, not col < 11, so the east edge's exit opens
+               the next row's west block (and, from the last row, the byte after the grid) */
+            if ((*(block_exits + row * 12 + col) & 2) && row < 11)
+                *(block_exits + row * 12 + col + 1) = *(block_exits + row * 12 + col + 1) | 8;
         }
     }
 }

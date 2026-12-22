@@ -412,7 +412,7 @@
       "FUN_CF89D", "FUN_CFD81", "FUN_D04A1", "FUN_D05B4", "FUN_D0744", "FUN_D0967", "FUN_D0CC4",
       "FUN_D0EFB", "FUN_D1167", "FUN_D119D", "FUN_D1503", "FUN_D1558", "FUN_D1F53", "Reset_Picture_Grow",
       "FUN_D20A6", "FUN_D20F0"],
-    "M44E70.C": ["FUN_M44E70"],
+    "M44E70.C": ["Build_Block_Exits"],
     "M45880.C": ["FUN_M45880", "FUN_M45943", "Init_Wizard_Relations", "Clear_Item_List", "Set_Summoning_Circle_And_Mastery", "FUN_M45D32",
       "Init_Wizard_AI_State", "Init_Wizard_Starting_Values", "FUN_M465BE", "FUN_M46FA6", "Init_Random_Events", "FUN_M47CED",
       "Clear_End_Of_Turn_Summary", "Get_Hero_Item_Slots", "FUN_M48411", "Calculate_Skill", "FUN_06F96"],

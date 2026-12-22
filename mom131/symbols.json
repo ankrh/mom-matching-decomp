@@ -4063,7 +4063,7 @@
   "Get_City_Area_Food": {"MAGIC.EXE": "0x40378"},
   "Get_City_Area_Squares": {"MAGIC.EXE": "0x403D9"},
   "FUN_M40465": {"MAGIC.EXE": "0x40465"},
-  "FUN_M44E70": {"MAGIC.EXE": "0x44E70"},
+  "Build_Block_Exits": {"MAGIC.EXE": "0x44E70"},
   "FUN_M45880": {"MAGIC.EXE": "0x45880"},
   "FUN_M45943": {"MAGIC.EXE": "0x45943"},
   "Init_Wizard_Relations": {"MAGIC.EXE": "0x459EA"},

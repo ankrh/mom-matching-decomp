@@ -1060,7 +1060,7 @@ int far FUN_D4766(int, int, int, int, unsigned char far *, unsigned char far *, 
 int far Find_Local_Map_Path(int, int, int, int, char *, char *, unsigned char far *);
 int far Find_Block_Route(int, int, int, int, char *, char *, unsigned char far *);
 int far Get_Block_Edge_Squares(int, int, int, int, int *, int *, unsigned char far *);
-void far FUN_M44E70(unsigned char far *, unsigned char far *);
+void far Build_Block_Exits(unsigned char far *, unsigned char far *);
 void far FUN_0B188(char *);
 extern int num_wrap_boxes;
 extern int color_cycle_dir;
