@@ -677,7 +677,7 @@ void far FUN_67051(void)
                 num_exchange_choices = num_exchange_choices + 1;
             }
         }
-        Set_Redraw_Routine(FUN_63A7D, 3);
+        Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
         if (num_exchange_choices > 0) {
             Lower_Diplomacy_Interest(0, diplomacy_wizard);
             wizard_records[0].exchange_interest[diplomacy_wizard] -= Roll_Die(50) + 20;

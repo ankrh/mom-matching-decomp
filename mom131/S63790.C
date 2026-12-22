@@ -101,9 +101,9 @@ void far FUN_6395A(void)
 {
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    if (diplomacy_mode != 1) FUN_64AC1();
+    if (diplomacy_mode != 1) Draw_Diplomacy_Portrait();
     Draw_Picture(95, 1, portrait_frame_picture);
-    FUN_64FAD();
+    Draw_Relations_Images();
     switch (diplomacy_mode) {
     case 0:
     case 1:
@@ -138,15 +138,16 @@ int far Append_Incentive_Text(int spell, int gold)
     }
 }
 
-/* Draws the diplomacy screen and displays the message, adjusting text spacing if it is too tall. */
-void far FUN_63A7D(void)
+/* Redraws the diplomacy screen under a menu: the portrait, its frame, the Relations images and the
+   prompt in message_text at (38, 138), closer spaced if it is over 39 pixels tall. */
+void far Draw_Diplomacy_Menu_Screen(void)
 {
     register int height;
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_64AC1();
+    Draw_Diplomacy_Portrait();
     Draw_Picture(95, 1, portrait_frame_picture);
-    FUN_64FAD();
+    Draw_Relations_Images();
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
@@ -154,7 +155,7 @@ void far FUN_63A7D(void)
     height = Get_Wrapped_Text_Height(245, message_text);
     if (height > 39) {
         Set_Font_Line_Spacing(0);
-        height = Get_Wrapped_Text_Height(245, message_text);
+        height = Get_Wrapped_Text_Height(245, message_text);  /* measured again, but never used */
     }
     Draw_Wrapped_Text(38, 138, 245, message_text, 0);
 }
@@ -184,7 +185,7 @@ void far FUN_63B23(void)
             done = 1;
             continue;
         }
-        Set_Redraw_Routine(FUN_63A7D, 3);
+        Set_Redraw_Routine(Draw_Diplomacy_Menu_Screen, 3);
         Set_Input_Delay(1);
         strcpy(message_text, serve_prompt);
         for (i = 0; i < 7; i++) strcpy(menu_options[i], diplomacy_menu_options[i]);
@@ -369,7 +370,7 @@ void far FUN_6423A(int msg, int result)
             break;
         }
     } else cur_message = m;
-    Set_Redraw_Routine(FUN_6462E, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Reply_Screen, 3);
     Set_Input_Delay(1);
     message_variant = -1;
     FUN_682D9(cur_message, diplomacy_wizard);
@@ -380,7 +381,7 @@ void far FUN_6423A(int msg, int result)
         Mark_Time();
         if (FUN_1FC38()) done = 1;
         if (done == 0) {
-            FUN_6462E();
+            Draw_Diplomacy_Reply_Screen();
             FUN_06DC3();
             Wait_Ticks_After_Mark(3);
         }
@@ -420,7 +421,7 @@ int far FUN_643DB(int mode)
         strcat(message_text, text);
         strcat(message_text, " I would accept.");
     }
-    Set_Redraw_Routine(FUN_6462E, 3);
+    Set_Redraw_Routine(Draw_Diplomacy_Reply_Screen, 3);
     Set_Input_Delay(1);
     choice = 0;
     ((void (far *)(int, int))Set_Font)(4, 4);
@@ -440,13 +441,14 @@ int far FUN_643DB(int mode)
     return 3;
 }
 
-/* Draws the diplomacy screen and displays the current message. */
-void far FUN_6462E(void)
+/* Redraws the diplomacy screen under a reply or counter-offer: the portrait, the Relations images,
+   the portrait's frame and the message in message_text at (38, 140). */
+void far Draw_Diplomacy_Reply_Screen(void)
 {
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_64AC1();
-    FUN_64FAD();
+    Draw_Diplomacy_Portrait();
+    Draw_Relations_Images();
     Draw_Picture(95, 1, portrait_frame_picture);
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
@@ -562,13 +564,14 @@ int far FUN_64A7C(int mode)
 }
 
 /*
- * Updates and draws the image at (107, 13) according to portrait_mood and the frame count,
- * advancing states 0-2 when the count reaches 24.
+ * Draws the diplomacy wizard's portrait at (107, 13) by portrait_mood: 0-2 play the DIPLOMAC
+ * appearing animation one frame further each redraw, then become 3 or 4, MOODWIZ frame 0 or 1;
+ * 7 shows MOODWIZ frame 2, 5 and 6 draw nothing.
  */
-void far FUN_64AC1(void)
+void far Draw_Diplomacy_Portrait(void)
 {
     register int x, y;
-    int frame, i;
+    int appear_frame, i;
     x = 107;
     y = 13;
     if (portrait_mood != drawn_portrait_mood) {
@@ -583,14 +586,14 @@ void far FUN_64AC1(void)
         case 7: Set_Picture_Frame(mood_portrait_picture, 2); break;
         }
     }
-    frame = Get_Picture_Frame(portrait_appear_image);
+    appear_frame = Get_Picture_Frame(portrait_appear_image);
     Set_Draw_To_Back_Page();
     switch (portrait_mood) {
     case 0:
     case 1:
-        if (frame < 24) {
+        if (appear_frame < 24) {
             Set_Picture_Frame(portrait_appear_image, 0);
-            for (i = 0; i <= frame; i++) Draw_Picture(x, y, portrait_appear_image);
+            for (i = 0; i <= appear_frame; i++) Draw_Picture(x, y, portrait_appear_image);
         } else {
             Set_Picture_Frame(mood_portrait_picture, 0);
             Draw_Picture(x, y, mood_portrait_picture);
@@ -598,9 +601,9 @@ void far FUN_64AC1(void)
         }
         break;
     case 2:
-        if (frame < 24) {
+        if (appear_frame < 24) {
             Set_Picture_Frame(portrait_appear_image, 0);
-            for (i = 0; i <= frame; i++) Draw_Picture(x, y, portrait_appear_image);
+            for (i = 0; i <= appear_frame; i++) Draw_Picture(x, y, portrait_appear_image);
         } else {
             portrait_mood = 4;
             Set_Picture_Frame(mood_portrait_picture, 0);
@@ -652,14 +655,14 @@ void far FUN_64C83(void)
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Picture(0, 0, diplomacy_background);
-    FUN_64FAD();
+    Draw_Relations_Images();
     Clear_Controls();
     Apply_Palette();
     Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Picture(0, 0, diplomacy_background);
-    FUN_64FAD();
+    Draw_Relations_Images();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
     if (diplomacy_mode != 1) FUN_65006();
@@ -689,13 +692,14 @@ void far FUN_64E3C(void)
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
 }
 
-/* Draws two diplomacy images selected by the current wizard's relation value. */
-void far FUN_64FAD(void)
+/* Draws the two images beside the portrait that show the diplomacy wizard's Relations toward the
+   human player, -100 to 100 in eleven steps. */
+void far Draw_Relations_Images(void)
 {
-    register int mood;
-    mood = (wizard_records[diplomacy_wizard].relations[0] + 100) / 20;
-    Draw_Picture(64, 58, left_relation_images[mood]);
-    Draw_Picture(233, 58, right_relation_images[mood]);
+    register int level;
+    level = (wizard_records[diplomacy_wizard].relations[0] + 100) / 20;
+    Draw_Picture(64, 58, left_relation_images[level]);
+    Draw_Picture(233, 58, right_relation_images[level]);
 }
 
 /* Loads and draws a wizard-specific diplomacy image over five frames. */

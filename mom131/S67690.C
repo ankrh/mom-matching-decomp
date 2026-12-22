@@ -354,9 +354,9 @@ void far FUN_6823F(void)
     int height;
     Set_Draw_To_Back_Page();
     Restore_Back_Page_From_Page_2();
-    FUN_64AC1();
+    Draw_Diplomacy_Portrait();
     Draw_Picture(95, 1, portrait_frame_picture);
-    FUN_64FAD();
+    Draw_Relations_Images();
     Set_Font_Style_Shadow_Down(4, 4);
     Set_Text_Shadow_Color(0);
     Set_Text_Background_Color(187);
