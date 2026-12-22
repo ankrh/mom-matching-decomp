@@ -75,7 +75,7 @@ int far FUN_1906C(void)
             return 0;
         }
         if (key == (char)0x91) {
-            FUN_10E66();
+            Debug_Quit_With_Memory_Report();
         }
         if (key == (char)0x92) {
             Hold_Cursor_Drawing();
@@ -756,7 +756,7 @@ int far FUN_1A2E4(void)
     key = 0;
     if (Key_Waiting()) {
         key = Read_Control_Key(&field);
-        if (key == (char)0x91) FUN_10E66();
+        if (key == (char)0x91) Debug_Quit_With_Memory_Report();
         if (key == (char)0x92) {
             Restore_Under_Cursor();
             Save_Screen_Dump();
@@ -1360,7 +1360,7 @@ int far FUN_1BF7E(void)
                 key = Read_Game_Key();
                 switch (key) {
                 case (char)0x91:
-                    FUN_10E66();
+                    Debug_Quit_With_Memory_Report();
                     break;
                 case (char)0x92:
                     Hold_Cursor_Drawing();
@@ -1381,7 +1381,7 @@ int far FUN_1BF7E(void)
                 key = Read_Game_Key();
                 switch (key) {
                 case (char)0x91:
-                    FUN_10E66();
+                    Debug_Quit_With_Memory_Report();
                     break;
                 case (char)0x92:
                     Hold_Cursor_Drawing();

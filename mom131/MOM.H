@@ -1464,7 +1464,7 @@ int far Get_Last_Click_Buttons(void);
 int far Get_Last_Click_X(void);
 int far Get_Last_Click_Y(void);
 void far Set_Click_Point(int, int);
-int far FUN_10E66(void);
+int far Debug_Quit_With_Memory_Report(void);
 void far Quit_With_Memory_Report(void);
 int far Save_Screen_Dump(void);
 extern int debug_disabled;

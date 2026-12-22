@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1269 of 2221 routines are named, 2022 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1270 of 2221 routines are named, 2022 described.
 
 ## Files
 
@@ -27,7 +27,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S0F7E0.ASM`](#s0f7e0asm): 7 routines, 7 named
 - [`S0FED0.C`](#s0fed0c): 32 routines, 29 named
 - [`S10900.C`](#s10900c): 5 routines, 5 named
-- [`S10E60.C`](#s10e60c): 8 routines, 7 named
+- [`S10E60.C`](#s10e60c): 8 routines, 8 named
 - [`S113F0.ASM`](#s113f0asm): 3 routines, 3 named
 - [`S117D0.ASM`](#s117d0asm): 14 routines, 14 named
 - [`S124D0.C`](#s124d0c): 8 routines, 8 named
@@ -323,7 +323,7 @@ Segment at file offset 0x74B0, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Quit_With_Memory_Report(void)`  
   WIZARDS.EXE 0x7552, MAGIC.EXE 0x6A2E, ITEMMAKE.EXE 0xCA1A  
   Calls [`Dos_Free_KB`](#dos_free_kb), [`Quit_With_Message`](#quit_with_message).  
-  Called by [`FUN_10E66`](#fun_10e66), [`main`](#main).
+  Called by [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`main`](#main).
 - <a id="quit_with_message"></a>**`Quit_With_Message`**: Leaves the game with a message: stops the music, shuts the mouse and sound drivers down, frees the EMM handles, goes back to text mode and prints message (which needs five bytes of room after its NUL, see Exit_With_Message).  
   `void far Quit_With_Message(char *message)`  
   WIZARDS.EXE 0x7689, MAGIC.EXE 0x6B65, ITEMMAKE.EXE 0xCB51  
@@ -1695,8 +1695,8 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 
 ## S10E60.C
 
-- <a id="fun_10e66"></a>**`FUN_10E66`**: Shows the memory report (Quit_With_Memory_Report) unless the debug keys are disabled (debug_disabled == 1), when it returns 0.  
-  `int far FUN_10E66(void)`  
+- <a id="debug_quit_with_memory_report"></a>**`Debug_Quit_With_Memory_Report`**: debug key (0x91 at the input loops): leaves the game with the memory report (Quit_With_Memory_Report).  
+  `int far Debug_Quit_With_Memory_Report(void)`  
   WIZARDS.EXE 0x10E66, MAGIC.EXE 0x10342, ITEMMAKE.EXE 0x15C2C  
   Calls [`Quit_With_Memory_Report`](#quit_with_memory_report).  
   Called by [`FUN_1906C`](#fun_1906c), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e).
@@ -2535,7 +2535,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1906c"></a>**`FUN_1906C`**: (no description yet)  
   `int far FUN_1906C(void)`  
   WIZARDS.EXE 0x1906C, MAGIC.EXE 0x175AE, ITEMMAKE.EXE 0x1DB94; also in `I1DB90.C`  
-  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_10E66`](#fun_10e66), [`FUN_1A15E`](#fun_1a15e), [`FUN_21202`](#fun_21202), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x) and 21 more.  
+  Calls [`Call_Redraw_Routine`](#call_redraw_routine), [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1A15E`](#fun_1a15e), [`FUN_21202`](#fun_21202), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Last_Click_Buttons`](#get_last_click_buttons), [`Get_Last_Click_X`](#get_last_click_x), [`Get_Last_Click_Y`](#get_last_click_y), [`Get_Pointer_X`](#get_pointer_x) and 21 more.  
   Called by [`FUN_1FC38`](#fun_1fc38).
 - <a id="start_recording"></a>**`Start_Recording`**: Starts recording the pointer and mouse buttons into an emptied recorder buffer, if FUN_1A038 set one up.  
   `void far Start_Recording(void)`  
@@ -2609,7 +2609,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1a2e4"></a>**`FUN_1A2E4`**: Handles control keys and text entry, returning the selected control or its value.  
   `int far FUN_1A2E4(void)`  
   WIZARDS.EXE 0x1A2E4, MAGIC.EXE 0x18826, ITEMMAKE.EXE 0x1ED3B; also in `I1DB90.C`  
-  Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_10E66`](#fun_10e66), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Cursor_Shape`](#get_cursor_shape), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Key_Waiting`](#key_waiting), [`Lower_Slider_Value`](#lower_slider_value), [`Raise_Slider_Value`](#raise_slider_value), [`Read_Control_Key`](#read_control_key) and 5 more.  
+  Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_222C8`](#fun_222c8), [`Get_Cursor_Hotspot`](#get_cursor_hotspot), [`Get_Cursor_Shape`](#get_cursor_shape), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Key_Waiting`](#key_waiting), [`Lower_Slider_Value`](#lower_slider_value), [`Raise_Slider_Value`](#raise_slider_value), [`Read_Control_Key`](#read_control_key) and 5 more.  
   Called by [`FUN_1FC38`](#fun_1fc38).
 - <a id="read_control_key"></a>**`Read_Control_Key`**: Reads a key and finds the control it picks: the next with that hotkey after the one it last picked (moving the keyboard pointer to it), the next key of a key string typed with Alt (whose keys are the Alt+letter codes less 0x5F), or, for a direction key, the control Move_To_Control_In_Direction moves to.  
   `int far Read_Control_Key(int *control)`  
@@ -2647,7 +2647,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="fun_1bf7e"></a>**`FUN_1BF7E`**: Waits for input while handling special keys, restores the control count and returns -1.  
   `int far FUN_1BF7E(void)`  
   WIZARDS.EXE 0x1BF7E, MAGIC.EXE 0x1A4C0, ITEMMAKE.EXE 0x209D4; also in `I1DB90.C`  
-  Calls [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Flush_Input`](#flush_input), [`FUN_10E66`](#fun_10e66), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Mouse_Moves_And_Clicks`](#mouse_moves_and_clicks), [`Mouse_Moves_Only`](#mouse_moves_only), [`Read_Game_Key`](#read_game_key), [`Redraw_Screen`](#redraw_screen) and 7 more.  
+  Calls [`Debug_Quit_With_Memory_Report`](#debug_quit_with_memory_report), [`Draw_Cursor_Shown_Page`](#draw_cursor_shown_page), [`Flush_Input`](#flush_input), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Hold_Cursor_Drawing`](#hold_cursor_drawing), [`Key_Waiting`](#key_waiting), [`Mouse_Buttons`](#mouse_buttons), [`Mouse_Moves_And_Clicks`](#mouse_moves_and_clicks), [`Mouse_Moves_Only`](#mouse_moves_only), [`Read_Game_Key`](#read_game_key), [`Redraw_Screen`](#redraw_screen) and 7 more.  
   Called by [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`FUN_CF64A`](#fun_cf64a), [`FUN_D0744`](#fun_d0744), [`FUN_D0CC4`](#fun_d0cc4), [`FUN_E0C05`](#fun_e0c05), [`FUN_EB900`](#fun_eb900).
 - <a id="move_to_control_in_direction"></a>**`Move_To_Control_In_Direction`**: For a direction (L, R, U, D, or W X Y Z for up-left, up-right, down-left, down-right) moves the keyboard pointer to the nearest control that way from the one under it (up and down in a list step along its entries, Move_To_Adjacent_List_Entry) and returns that control, else the one under the pointer.  
   `int far Move_To_Control_In_Direction(char direction)`  

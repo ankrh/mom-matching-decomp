@@ -5,13 +5,14 @@
 int debug_disabled = 0;    /* 1: debug keys and debug output off */
 
 /*
- * FUN_10E66: game logic. Shows the memory report (Quit_With_Memory_Report) unless the debug keys are
- * disabled (debug_disabled == 1), when it returns 0.
+ * Debug_Quit_With_Memory_Report: debug key (0x91 at the input loops): leaves the game with the memory report
+ * (Quit_With_Memory_Report). Does nothing, and returns 0, with debug off.
  */
-int far FUN_10E66(void)
+int far Debug_Quit_With_Memory_Report(void)
 {
     if (debug_disabled == 1) return 0;
     Quit_With_Memory_Report();
+    /* No return value here: Quit_With_Memory_Report does not return, and the bytes have none. */
 }
 
 /*

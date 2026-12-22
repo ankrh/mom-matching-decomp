@@ -345,7 +345,7 @@
   "Wrapped_Distance": {"WIZARDS.EXE": "0x10A48", "MAGIC.EXE": "0xFF24"},
   "Get_Line_Path": {"WIZARDS.EXE": "0x10AA9", "MAGIC.EXE": "0xFF85"},
   "Get_Wrapped_Line_Path": {"WIZARDS.EXE": "0x10C2A", "MAGIC.EXE": "0x10106"},
-  "FUN_10E66": {"WIZARDS.EXE": "0x10E66", "MAGIC.EXE": "0x10342", "ITEMMAKE.EXE": "0x15C2C"},
+  "Debug_Quit_With_Memory_Report": {"WIZARDS.EXE": "0x10E66", "MAGIC.EXE": "0x10342", "ITEMMAKE.EXE": "0x15C2C"},
   "Save_Screen_Dump": {"WIZARDS.EXE": "0x10E7B", "MAGIC.EXE": "0x10357", "ITEMMAKE.EXE": "0x15C41"},
   "Read_Palette_Quarter": {"WIZARDS.EXE": "0x1127E", "MAGIC.EXE": "0x1075A", "ITEMMAKE.EXE": "0x16044"},
   "Read_Screen_Row": {"WIZARDS.EXE": "0x112A7", "MAGIC.EXE": "0x10783", "ITEMMAKE.EXE": "0x1606D"},
