@@ -84,7 +84,7 @@ int picture_grow_step = 1; /* the next step, from 1, of Step_Picture_Grow's grow
 
 /*
  * Shows the given message in a box with two buttons (confirm_yes_button gives 1, confirm_no_button
- * or a click elsewhere gives 0), redrawing it with FUN_CF4F1 until one is picked.
+ * or a click elsewhere gives 0), redrawing it with Draw_Confirm_Box until one is picked.
  */
 int far FUN_CF300(char *msg)
 {
@@ -117,7 +117,7 @@ int far FUN_CF300(char *msg)
     no = Add_Button(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
     box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
-    Set_Redraw_Routine(FUN_CF4F1, 1);
+    Set_Redraw_Routine(Draw_Confirm_Box, 1);
     done = 0;
     while (!done) {
         picked = abs(FUN_1FC38());
@@ -129,7 +129,7 @@ int far FUN_CF300(char *msg)
             done = 1;
             result = 1;
         }
-        FUN_CF4F1();
+        Draw_Confirm_Box();
         FUN_06DC3();
     }
     Disable_Redraw_Routine();
@@ -140,20 +140,20 @@ int far FUN_CF300(char *msg)
     return result;
 }
 /*
- * Draws the message_box_text string at (message_box_x, message_box_y) with a box sized to its
- * width, then the text in shadow and face colours.
+ * Draws FUN_CF300's Yes/No confirmation box on the back page: its frame cut to the height of
+ * message_box_text, its bottom with the buttons' places, and the text in shadow and face colours.
  */
-void far FUN_CF4F1(void)
+void far Draw_Confirm_Box(void)
 {
-    int width;
+    int text_height;
 
     Set_Font(4, 4, 15);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 0x13F, message_box_y + width + 12);
+    Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     Draw_Clipped_Picture(message_box_x, message_box_y, confirm_box_picture);
     Reset_Window();
-    Draw_Picture(message_box_x, message_box_y + width + 10, confirm_box_bottom_picture);
+    Draw_Picture(message_box_x, message_box_y + text_height + 10, confirm_box_bottom_picture);
     Set_Font_Colors(4, message_shadow_colors);
     Set_Font(4, 15, 15);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 0);
@@ -177,7 +177,7 @@ void far FUN_CF636(char *msg)
     FUN_CF64A(msg);
 }
 /*
- * After Save_Screen_Space_To_EMM, loads the two FUN_CF752 box pictures
+ * After Save_Screen_Space_To_EMM, loads the two Draw_Warning_Box box pictures
  * (warning_box_picture/warning_bottom_picture, warning_alt_box_picture/warning_alt_bottom_picture)
  * and places the given message at (0x44, centred), then tears down via Restore_Screen_Space_From_EMM.
  */
@@ -202,7 +202,7 @@ void far FUN_CF64A(char *msg)
     height = width + 0x21;
     message_box_x = 0x44;
     message_box_y = (200 - height) / 2;
-    Set_Redraw_Routine(FUN_CF752, 1);
+    Set_Redraw_Routine(Draw_Warning_Box, 1);
     done = 0;
     FUN_07215();
     FUN_1BF7E();
@@ -212,17 +212,17 @@ void far FUN_CF64A(char *msg)
     Restore_Screen_Space_From_EMM();
 }
 /*
- * Like FUN_CF4F1 with style 2 text at an offset of 11, its box and palette picked by whether
- * warning_alt_style is set.
+ * Draws FUN_CF64A's warning box on the back page: its frame cut to the height of message_box_text,
+ * the text in shadow and face colours and its bottom, in the alternate style if warning_alt_style is set.
  */
-void far FUN_CF752(void)
+void far Draw_Warning_Box(void)
 {
-    int width;
+    int text_height;
 
     Set_Font(4, 4, 4);
-    width = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
+    text_height = ((int (far *)(int, char *))Get_Wrapped_Text_Height)(0xA6, message_box_text);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, 0x13F, message_box_y + width + 12);
+    Set_Window(0, 0, 0x13F, message_box_y + text_height + 12);
     if (warning_alt_style == 0)
         Draw_Clipped_Picture(message_box_x, message_box_y, warning_box_picture);
     else
@@ -236,13 +236,13 @@ void far FUN_CF752(void)
     Set_Font(4, 4, 4);
     Draw_Wrapped_Text(message_box_x + 10, message_box_y + 10, 0xA6, message_box_text, 2);
     if (warning_alt_style == 0)
-        Draw_Picture(message_box_x, message_box_y + width + 10, warning_bottom_picture);
+        Draw_Picture(message_box_x, message_box_y + text_height + 10, warning_bottom_picture);
     else
-        Draw_Picture(message_box_x, message_box_y + width + 10, warning_alt_bottom_picture);
+        Draw_Picture(message_box_x, message_box_y + text_height + 10, warning_alt_bottom_picture);
 }
 
 /*
- * Loads the list box pictures and shows a FUN_CFD81 list of the given items and title, scrolled by
+ * Loads the list box pictures and shows a Draw_List_Box list of the given items and title, scrolled by
  * up/down arrows (list_box_up_button, list_box_down_button) if the mode is 1, until a row
  * (returning its item index) or Escape/a click elsewhere (returning -1) is picked.
  */
@@ -289,7 +289,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     list_box_first_item = 0;
     list_box_highlighted_row = 0;
     Center_List_Box(rows, list_box_items, title);
-    Set_Redraw_Routine(FUN_CFD81, 1);
+    Set_Redraw_Routine(Draw_List_Box, 1);
     done = 0;
     up = -1000;
     down = -1000;
@@ -313,7 +313,7 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         if (picked == down)
             list_box_first_item++;
         Set_Draw_To_Back_Page();
-        FUN_CFD81();
+        Draw_List_Box();
         Clear_Controls();
         up = -1000;
         down = -1000;
@@ -352,25 +352,26 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
     return result;
 }
 /*
- * Draws the list_box_rows-row list box framed by list_box_left..list_box_bottom, the row
- * list_box_highlighted_row highlighted (picked from Get_Hovered_Control), and its list_box_items
- * item texts from list_box_first_item on.
+ * Draws FUN_CF89D's list box over the saved screen: its frame, list_box_rows rows (with a scroll
+ * bar if list_box_scrolling), the title, and the items from list_box_first_item on, the hovered row lit.
  */
-void far FUN_CFD81(void)
+void far Draw_List_Box(void)
 {
     int i;
-    int picked;
+    int hovered;
 
-    picked = Get_Hovered_Control();
-    if (picked > list_box_num_items || picked > list_box_rows)
-        picked = 0;
-    if (picked > 0)
-        list_box_highlighted_row = picked - 1;
+    /* The row click areas are the first controls, so control 1 is row 0. */
+    hovered = Get_Hovered_Control();
+    if (hovered > list_box_num_items || hovered > list_box_rows)
+        hovered = 0;
+    if (hovered > 0)
+        list_box_highlighted_row = hovered - 1;
     Restore_Back_Page_From_Page_2();
     Set_Window(list_box_left, list_box_top, list_box_right, list_box_bottom);
     Draw_Clipped_Picture(list_box_left, list_box_top, list_box_left_picture);
     Draw_Clipped_Picture(list_box_left + Get_Bitmap_Width(list_box_left_picture), list_box_top, list_box_top_picture);
     Set_Window(list_box_left, list_box_top, list_box_right - 5, list_box_bottom);
+    /* A row's two pictures show frame 1 when lit, else 0; setting both in one nested call gives the bytes. */
     if (list_box_scrolling == 0) {
         for (i = 0; i < list_box_rows - 1; i++) {
             Set_Picture_Frame(list_box_row_right_pictures[i], i == list_box_highlighted_row ? (Set_Picture_Frame(list_box_row_pictures[i], 1), 1)
@@ -507,7 +508,7 @@ void far FUN_D05B4(int style, unsigned need)
 }
 /*
  * Like FUN_D0CC4 with the box centred on the given x (less half the text width) and the fade
- * honoured, then shows it with FUN_D0967 (or FUN_1BF7E) and tears down.
+ * honoured, then shows it with Draw_Notice_Box (or FUN_1BF7E) and tears down.
  */
 void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -566,7 +567,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     width = Get_Wrapped_Text_Width(0xAF, msg, 0);
     message_box_x = x - (width + 0x60) / 2;
     message_box_y = y;
-    Set_Redraw_Routine(FUN_D0967, 1);
+    Set_Redraw_Routine(Draw_Notice_Box, 1);
     Load_Picture_Base_Palette(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         Load_Picture_Base_Palette(pic1);
@@ -577,7 +578,7 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
-        FUN_D0967();
+        Draw_Notice_Box();
     } else
         FUN_1BF7E();
     Flag_Palette_Range(0, 0xDF);
@@ -589,19 +590,19 @@ void far FUN_D0744(int x, int y, int style, char *msg, int frame, int pic1, int 
     Restore_Screen_Space_From_EMM();
 }
 /*
- * Draws the message_box_text string in a style notice_style box with up to two icons
- * (notice_picture1, notice_picture2), stepping the notice_color_cycle animation frame
- * notice_color_cycle_step before and after.
+ * Draws FUN_D0744's notice box over the saved screen: the notice_style frame sized to message_box_text,
+ * its side with up to two pictures, the shadowed text, and a step of notice_color_cycle before and after.
  */
-void far FUN_D0967(void)
+void far Draw_Notice_Box(void)
 {
-    int off;
-    int width;
+    int realm_space;
+    int text_width;
 
+    /* Style 2 has the notice_realm picture at its left, and its text moves right to clear it. */
     if (notice_style == 2)
-        off = 50;
+        realm_space = 50;
     else
-        off = 0;
+        realm_space = 0;
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
@@ -612,41 +613,41 @@ void far FUN_D0967(void)
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
+    text_width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, width + message_box_x + off + 12, 0xC7);
+    Set_Window(0, 0, text_width + message_box_x + realm_space + 12, 0xC7);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     if (notice_style == 2)
         Draw_Picture(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
     Reset_Window();
-    VGA_Fill_Rectangle(message_box_x + width + off + 12, message_box_y, message_box_x + width + off + 0x3E, message_box_y + 0x37, 0);
+    VGA_Fill_Rectangle(message_box_x + text_width + realm_space + 12, message_box_y, message_box_x + text_width + realm_space + 0x3E, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
-        Draw_Picture(message_box_x + width + off + 12, message_box_y, notice_side_pictures[notice_style]);
+        Draw_Picture(message_box_x + text_width + realm_space + 12, message_box_y, notice_side_pictures[notice_style]);
     else
-        Draw_Picture(message_box_x + width + off + 12, message_box_y, notice_alt_side_pictures[notice_style]);
+        Draw_Picture(message_box_x + text_width + realm_space + 12, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         Draw_Picture_To_Bitmap(notice_picture1, work_picture_buf);
-        Draw_Bitmap(message_box_x + width + notice_picture1_x + off + 16, message_box_y + notice_picture1_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + text_width + notice_picture1_x + realm_space + 16, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         Draw_Picture_To_Bitmap(notice_picture2, work_picture_buf);
-        Draw_Bitmap(message_box_x + width + notice_picture2_x + off + 16, message_box_y + notice_picture2_y, work_picture_buf);
+        Draw_Bitmap(message_box_x + text_width + notice_picture2_x + realm_space + 16, message_box_y + notice_picture2_y, work_picture_buf);
     }
     if (notice_style == 3) {
         Set_Font_Colors(4, message_shadow_colors);
         Set_Font(4, 15, 15);
-        Draw_Wrapped_Text(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
-        Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1, message_box_text, 0);
         Set_Font(4, 4, 15);
         Set_Text_Background_Color(0x15);
     } else {
         Set_Font_Colors(4, notice_shadow_colors[notice_style]);
         Set_Font(4, 15, 15);
-        Draw_Wrapped_Text(message_box_x + off + 11, message_box_y + 9, width + 1, message_box_text, 0);
-        Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 9, width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 11, message_box_y + 9, text_width + 1, message_box_text, 0);
+        Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 9, text_width + 1, message_box_text, 0);
         Set_Font_Colors(4, notice_text_colors[notice_style]);
     }
-    Draw_Wrapped_Text(message_box_x + off + 10, message_box_y + 8, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + realm_space + 10, message_box_y + 8, text_width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
@@ -660,7 +661,7 @@ void far FUN_D0967(void)
 /*
  * Loads a style's box pictures, picks the notice_realm portrait from the largest wizard_records
  * f_5A entry, stores the message, icons and animation in message_box_text..notice_picture2_x and
- * shows it at the given y with FUN_D0967 (or FUN_1BF7E), then tears down via Restore_Screen_Space_From_EMM.
+ * shows it at the given y with Draw_Notice_Box (or FUN_1BF7E), then tears down via Restore_Screen_Space_From_EMM.
  */
 void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1, int x1, int y1,
                    int pic2, int x2, int y2, int anim, int fade)
@@ -723,7 +724,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     else
         message_box_x = 6;
     message_box_y = y;
-    Set_Redraw_Routine(FUN_D0EFB, 1);
+    Set_Redraw_Routine(Draw_Realm_Notice_Box, 1);
     Load_Picture_Base_Palette(notice_box_pictures[notice_style]);
     if (pic1 != 0)
         Load_Picture_Base_Palette(pic1);
@@ -734,7 +735,7 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
     done = 0;
     if (notice_draw_mode == 1) {
         Set_Draw_To_Back_Page();
-        FUN_D0967();
+        Draw_Notice_Box();
     } else
         FUN_1BF7E();
     Flag_Palette_Range(0, 0xDF);
@@ -747,14 +748,13 @@ void far FUN_D0CC4(int unused, int y, int style, char *msg, int frame, int pic1,
 }
 
 /*
- * Like FUN_D0967 with the notice_realm portrait placed and the text offset by the
- * notice_realm_picture_x/notice_realm_picture_y/notice_realm_text_x tables, stepping only the
- * notice_color_cycle == 1 animation.
+ * Draws FUN_D0CC4's notice box over the saved screen, as Draw_Notice_Box does, with the notice_realm picture
+ * and the text placed by notice_realm's entries of notice_realm_picture_x, _y and notice_realm_text_x.
  */
-void far FUN_D0EFB(void)
+void far Draw_Realm_Notice_Box(void)
 {
-    int width;
-    int x;
+    int text_width;
+    int side_x;
 
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
@@ -762,32 +762,32 @@ void far FUN_D0EFB(void)
     }
     Restore_Back_Page_From_Page_2();
     ((void (far *)(int, int))Set_Font)(4, 0);
-    width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
-    x = width + message_box_x + notice_realm_text_x[notice_realm];
+    text_width = Get_Wrapped_Text_Width(0xAF, message_box_text, 0);
+    side_x = text_width + message_box_x + notice_realm_text_x[notice_realm];
     Set_Draw_To_Back_Page();
-    Set_Window(0, 0, x, 0xC7);
+    Set_Window(0, 0, side_x, 0xC7);
     Draw_Clipped_Picture(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     Draw_Picture(message_box_x + notice_realm_picture_x[notice_realm] - 1, message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
     Reset_Window();
-    VGA_Fill_Rectangle(x + 2, message_box_y, x + 0x2F, message_box_y + 0x37, 0);
+    VGA_Fill_Rectangle(side_x + 2, message_box_y, side_x + 0x2F, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
-        Draw_Picture(x + 1, message_box_y, notice_side_pictures[notice_style]);
+        Draw_Picture(side_x + 1, message_box_y, notice_side_pictures[notice_style]);
     else
-        Draw_Picture(x + 1, message_box_y, notice_alt_side_pictures[notice_style]);
+        Draw_Picture(side_x + 1, message_box_y, notice_alt_side_pictures[notice_style]);
     if (notice_picture1 != 0) {
         Draw_Picture_To_Bitmap(notice_picture1, work_picture_buf);
-        Draw_Bitmap(x + notice_picture1_x + 7, message_box_y + notice_picture1_y, work_picture_buf);
+        Draw_Bitmap(side_x + notice_picture1_x + 7, message_box_y + notice_picture1_y, work_picture_buf);
     }
     if (notice_picture2 != 0) {
         Draw_Picture_To_Bitmap(notice_picture2, work_picture_buf);
-        Draw_Bitmap(notice_picture2_x + x + 7, message_box_y + notice_picture2_y, work_picture_buf);
+        Draw_Bitmap(notice_picture2_x + side_x + 7, message_box_y + notice_picture2_y, work_picture_buf);
     }
     Set_Font_Colors(4, notice_shadow_colors[notice_style]);
     Set_Font(4, 15, 15);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, width + 1, message_box_text, 0);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm] + 1, message_box_y + 9, text_width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 9, text_width + 1, message_box_text, 0);
     Set_Font_Colors(4, notice_text_colors[notice_style]);
-    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, width + 1, message_box_text, 0);
+    Draw_Wrapped_Text(message_box_x + notice_realm_text_x[notice_realm], message_box_y + 8, text_width + 1, message_box_text, 0);
     if (notice_color_cycle == 1) {
         Apply_Rotated_Palette(0xF4, 11, notice_color_cycle_step);
         notice_color_cycle_step = (notice_color_cycle_step + 1) % 11;
