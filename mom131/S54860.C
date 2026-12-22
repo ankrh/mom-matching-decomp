@@ -417,7 +417,7 @@ void far FUN_54EF3(void)
     Set_Text_Background_Color(0xe4);
     Set_Font_Space_Width(1);
     Draw_String(5, 0xb1, "Casting Skill:");
-    itoa(Calculate_Wizard_Skill(human_player) + FUN_BDED6(human_player), text_buf, 10);
+    itoa(Calculate_Wizard_Skill(human_player) + Hero_Caster_Skill_Bonus(human_player), text_buf, 10);
     strcat(text_buf, "(");
     itoa(Calculate_Wizard_Skill(human_player), text_part_buf, 10);
     strcat(text_buf, text_part_buf);

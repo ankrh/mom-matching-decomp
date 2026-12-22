@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1225 of 2221 routines are named, 2014 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1227 of 2221 routines are named, 2014 described.
 
 ## Files
 
@@ -132,7 +132,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB6960.C`](#sb6960c): 13 routines, 0 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 0 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
-- [`SBC4A0.C`](#sbc4a0c): 28 routines, 9 named
+- [`SBC4A0.C`](#sbc4a0c): 28 routines, 11 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 0 named
 - [`SBFB90.C`](#sbfb90c): 36 routines, 12 named
 - [`SC4570.C`](#sc4570c): 19 routines, 8 named
@@ -4823,7 +4823,7 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_54ef3"></a>**`FUN_54EF3`**: (no description yet)  
   `void far FUN_54EF3(void)`  
   WIZARDS.EXE 0x54EF3  
-  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`FUN_BDED6`](#fun_bded6), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Reset_Window`](#reset_window) and 10 more.  
+  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Far_String`](#draw_far_string), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_Number_Right`](#draw_number_right), [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Draw_String_Centered`](#draw_string_centered), [`Draw_String_Right`](#draw_string_right), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Mana_Research_Skill_Income`](#mana_research_skill_income), [`Reset_Window`](#reset_window) and 10 more.  
   Called by [`FUN_54860`](#fun_54860).
 - <a id="fun_55e9c"></a>**`FUN_55E9C`**: (no description yet)  
   `void far FUN_55E9C(void)`  
@@ -5732,7 +5732,7 @@ The human player's sight on the overland map: which squares of each plane its un
 - <a id="fun_6f48a"></a>**`FUN_6F48A`**: (no description yet)  
   `int far FUN_6F48A(int player, int winner)`  
   WIZARDS.EXE 0x6F48A  
-  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_BDED6`](#fun_bded6), [`FUN_CF300`](#fun_cf300) and 1 more.  
+  Calls [`Add_Mana`](#add_mana), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`FUN_4A5D0`](#fun_4a5d0), [`FUN_65F71`](#fun_65f71), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6F66A`](#fun_6f66a), [`FUN_A3D26`](#fun_a3d26), [`FUN_B16B3`](#fun_b16b3), [`FUN_CF300`](#fun_cf300), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus) and 1 more.  
   Called by [`FUN_6E000`](#fun_6e000).
 - <a id="fun_6f66a"></a>**`FUN_6F66A`**: Displays the Spell of Return casting animation until a key press or 40 frames pass.  
   `void far FUN_6F66A(int player)`  
@@ -6885,7 +6885,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 - <a id="fun_90e8b"></a>**`FUN_90E8B`**: Sets up the unit list: fills spell_list with List_Wizard_Spells, the limit casting_limit, tallies kinds, allocates and clears spell_book_pages pages of per units, packs them (and for per 4 two extras).  
   `void far FUN_90E8B(int mode, int per)`  
   WIZARDS.EXE 0x90E8B  
-  Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09), [`FUN_07D1E`](#fun_07d1e), [`FUN_BDED6`](#fun_bded6), [`List_Wizard_Spells`](#list_wizard_spells), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
+  Calls [`Add_Spell_Book_Pages`](#add_spell_book_pages), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`Distribute_Power`](#distribute_power), [`FUN_07AD2`](#fun_07ad2), [`FUN_07B09`](#fun_07b09), [`FUN_07D1E`](#fun_07d1e), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`List_Wizard_Spells`](#list_wizard_spells), [`Segment_To_Far_Pointer`](#segment_to_far_pointer) and 2 more.  
   Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_B0748`](#fun_b0748).
 - <a id="turns_to_cast_spell"></a>**`Turns_To_Cast_Spell`**: Returns how many turns the player needs to cast the spell overland: its casting cost over the mana it may spend a turn (its skill, but at most its mana plus mana income); 999 if it may spend none.  
   `int far Turns_To_Cast_Spell(int player, int spell)`  
@@ -7001,7 +7001,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
   `void far FUN_957C0(void)`  
   WIZARDS.EXE 0x957C0  
-  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_44F3E`](#fun_44f3e) and 32 more.  
+  Calls [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income), [`Collect_Mana_Research_Skill`](#collect_mana_research_skill), [`Compute_Wizards_Power`](#compute_wizards_power), [`Count_Down_Peace_Turns`](#count_down_peace_turns), [`Count_Nightshade_In_Cities`](#count_nightshade_in_cities), [`Delete_Dead_Units`](#delete_dead_units), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_0FFA8`](#fun_0ffa8) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
 - <a id="fun_95a5c"></a>**`FUN_95A5C`**: (no description yet)  
   `void far FUN_95A5C(void)`  
@@ -7135,7 +7135,7 @@ FUN_957C0 runs the end of a turn: the turn's processing steps (or, while time_st
 - <a id="calculate_wizard_skill"></a>**`Calculate_Wizard_Skill`**: Returns the wizard's casting skill: the least n whose 2 + 4 + ... + 2n reaches its skill points, plus 10 for Archmage.  
   `int far Calculate_Wizard_Skill(int player)`  
   WIZARDS.EXE 0x9801A  
-  Called by [`FUN_38820`](#fun_38820), [`FUN_54EF3`](#fun_54ef3), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b), [`FUN_A4010`](#fun_a4010), [`FUN_BE001`](#fun_be001), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`FUN_38820`](#fun_38820), [`FUN_54EF3`](#fun_54ef3), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b), [`FUN_A4010`](#fun_a4010), [`FUN_CB353`](#fun_cb353), [`FUN_F3F51`](#fun_f3f51), [`Power_Cheat`](#power_cheat), [`Turns_To_Cast_Spell`](#turns_to_cast_spell).
 - <a id="calculate_spell_cost"></a>**`Calculate_Spell_Cost`**: Returns the wizard's casting cost for spell, in combat (in_combat 1) or overland (0): half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.  
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
@@ -8375,15 +8375,15 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBD98D  
   Calls [`Apply_Consecration`](#apply_consecration), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_3E82A`](#fun_3e82a), [`FUN_95BA0`](#fun_95ba0), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`FUN_C0EF0`](#fun_c0ef0), [`FUN_C1A99`](#fun_c1a99) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bded6"></a>**`FUN_BDED6`**: Sums half of battle_unit's f_3F, as Load_Battle_Unit fills it, over the player's six hero slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).  
-  `int far FUN_BDED6(int player)`  
+- <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
+  `int far Hero_Caster_Skill_Bonus(int player)`  
   WIZARDS.EXE 0xBDED6  
   Calls [`Load_Battle_Unit`](#load_battle_unit).  
-  Called by [`FUN_54EF3`](#fun_54ef3), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b), [`FUN_BE001`](#fun_be001).
-- <a id="fun_be001"></a>**`FUN_BE001`**: For each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56 from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and carries the f_54 debt into the next turn plus f_56.  
-  `void far FUN_BE001(void)`  
+  Called by [`Advance_Spell_Casting`](#advance_spell_casting), [`FUN_54EF3`](#fun_54ef3), [`FUN_6F48A`](#fun_6f48a), [`FUN_90E8B`](#fun_90e8b).
+- <a id="advance_spell_casting"></a>**`Advance_Spell_Casting`**: At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.  
+  `void far Advance_Spell_Casting(void)`  
   WIZARDS.EXE 0xBE001  
-  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`FUN_BDED6`](#fun_bded6).  
+  Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_be267"></a>**`FUN_BE267`**: For each live player with a wizard_fortresses f_03, rolls by Wizard_Fame's value for a item_list offer (player 0), for buying FUN_C173B's units with f_356, and for First_Empty_Hero_Slot's event.  
   `void far FUN_BE267(void)`  

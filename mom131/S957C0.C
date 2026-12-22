@@ -72,7 +72,7 @@ void far FUN_957C0(void)
             time_stop_player = 0;
         }
     }
-    FUN_BE001();
+    Advance_Spell_Casting();
     Delete_Dead_Units();
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);

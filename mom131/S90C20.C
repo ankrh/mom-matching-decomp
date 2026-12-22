@@ -165,7 +165,7 @@ void far FUN_90E8B(int mode, int per)
     }
     wizard_records[0].skill = Calculate_Wizard_Skill(0);
     mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100 - Total_Mana_Upkeep(0);
-    extra = FUN_BDED6(0);
+    extra = Hero_Caster_Skill_Bonus(0);
     if (mana_income + wizard_records[0].mana > wizard_records[0].skill + extra)
         casting_limit = wizard_records[0].skill + extra;
     else if (mana_income + wizard_records[0].mana > 0)

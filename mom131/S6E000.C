@@ -346,7 +346,7 @@ void far FUN_6E90E(void)
  * buffer into defeat_scaled_picture, FUN_15BC0("LOSE", 0) and (if background_music is 1) MUSIC
  * 0x6E, animates via FUN_6F3F4 until a key or scene_frame passes 45, then restores the screen.
  * FUN_6F48A(player, winner): sets player's f_52 to 0xD6 and f_4E/f_50 via Calculate_Spell_Cost; a
- * non-human player with Calculate_Wizard_Skill + FUN_BDED6 below 40 or f_25C below 1 returns 99;
+ * non-human player with Calculate_Wizard_Skill + Hero_Caster_Skill_Bonus below 40 or f_25C below 1 returns 99;
  * otherwise clears wizard_fortresses f_03, gives winner 5 f_24, halves player's f_25C and gives it
  * via Add_Mana, plays the FUN_6E3DC scene, sours relations (FUN_65F71 -20) with the rest, then
  * asks the human player whether to resign ("There are at least N turns remaining...") and returns
@@ -729,7 +729,7 @@ int far FUN_6F48A(int player, int winner)
     wizard_records[player].casting_cost = Calculate_Spell_Cost(player, 0xD6, 0);
     turns = wizard_records[player].casting_cost_left / wizard_records[player].skill;
     if (player != human_player) {
-        if (Calculate_Wizard_Skill(player) + FUN_BDED6(player) < 40 || wizard_records[player].mana < 1) {
+        if (Calculate_Wizard_Skill(player) + Hero_Caster_Skill_Bonus(player) < 40 || wizard_records[player].mana < 1) {
             return 99;
         }
     }

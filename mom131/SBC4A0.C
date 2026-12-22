@@ -672,59 +672,59 @@ void far FUN_BD98D(void)
 }
 
 /*
- * Sums half of battle_unit's f_3F, as Load_Battle_Unit fills it, over the player's six hero slots
- * whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
+ * Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero
+ * standing at the player's fortress.
  */
-int far FUN_BDED6(int player)
+int far Hero_Caster_Skill_Bonus(int player)
 {
-    int half;
-    int sum;
-    int j;
+    int bonus;
+    int total;
+    int slot;
 
-    half = 0;
-    sum = 0;
-    for (j = 0; j < 6; j++) {
-        if (wizard_records[player].heroes[j].unit_idx > -1 &&
-            unit_list[wizard_records[player].heroes[j].unit_idx].x == wizard_fortresses[player].x &&
-            unit_list[wizard_records[player].heroes[j].unit_idx].y == wizard_fortresses[player].y &&
-            unit_list[wizard_records[player].heroes[j].unit_idx].plane == wizard_fortresses[player].plane) {
-            Load_Battle_Unit(wizard_records[player].heroes[j].unit_idx, battle_unit);
-            half = battle_unit->caster / 2;
-            sum += half;
+    bonus = 0;  /* never read before it is set again, but the bytes keep this store */
+    total = 0;
+    for (slot = 0; slot < 6; slot++) {
+        if (wizard_records[player].heroes[slot].unit_idx > -1 &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].x == wizard_fortresses[player].x &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].y == wizard_fortresses[player].y &&
+            unit_list[wizard_records[player].heroes[slot].unit_idx].plane == wizard_fortresses[player].plane) {
+            Load_Battle_Unit(wizard_records[player].heroes[slot].unit_idx, battle_unit);
+            bonus = battle_unit->caster / 2;
+            total += bonus;
         }
     }
-    return sum;
+    return total;
 }
 
 /*
- * For each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
- * from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
- * carries the f_54 debt into the next turn plus f_56.
+ * At turn's end puts each wizard's unspent casting skill and mana into the spell being cast (only
+ * the Time Stop caster's while it lasts), finishing it early from next turn's skill, then refills skill.
  */
-void far FUN_BE001(void)
+void far Advance_Spell_Casting(void)
 {
     int i;
-    int amount;
+    int spent;
 
     for (i = 0; i < num_players; i++) {
         if (time_stop_player != 0 && i + 1 != time_stop_player) {
             continue;
         }
-        wizard_records[i].skill_left += FUN_BDED6(i);
+        wizard_records[i].skill_left += Hero_Caster_Skill_Bonus(i);
         wizard_records[i].skill = Calculate_Wizard_Skill(i);
         if (wizard_records[i].casting_spell > 0) {
             if (wizard_records[i].skill_left > wizard_records[i].mana) {
-                amount = wizard_records[i].mana;
+                spent = wizard_records[i].mana;
             } else {
-                amount = wizard_records[i].skill_left;
+                spent = wizard_records[i].skill_left;
             }
-            if (wizard_records[i].casting_cost_left < amount) {
-                amount = wizard_records[i].casting_cost_left;
+            if (wizard_records[i].casting_cost_left < spent) {
+                spent = wizard_records[i].casting_cost_left;
             }
             if (i == 0 || wizard_records[i].casting_spell != 0xD6) {
-                wizard_records[i].casting_cost_left -= amount;
-                wizard_records[i].mana -= amount;
+                wizard_records[i].casting_cost_left -= spent;
+                wizard_records[i].mana -= spent;
             } else {
+                /* a rival's Spell of Return (0xD6) takes its whole skill, whatever mana it has */
                 wizard_records[i].casting_cost_left -= wizard_records[i].skill;
                 if (wizard_records[i].casting_cost_left < 0) {
                     wizard_records[i].casting_cost_left = 0;
@@ -734,21 +734,22 @@ void far FUN_BE001(void)
                     wizard_records[i].mana = 0;
                 }
             }
-            amount = 0;
+            spent = 0;
             wizard_records[i].skill_left = 0;
             if (wizard_records[i].casting_cost_left > 0) {
+                /* if next turn's skill would finish the spell, finish it now on that skill */
                 if (wizard_records[i].skill > wizard_records[i].mana) {
-                    amount = wizard_records[i].mana;
+                    spent = wizard_records[i].mana;
                 } else {
-                    amount = wizard_records[i].skill;
+                    spent = wizard_records[i].skill;
                 }
-                if (wizard_records[i].casting_cost_left < amount) {
-                    amount = wizard_records[i].casting_cost_left;
+                if (wizard_records[i].casting_cost_left < spent) {
+                    spent = wizard_records[i].casting_cost_left;
                 }
-                if (wizard_records[i].casting_cost_left - amount == 0) {
-                    wizard_records[i].casting_cost_left -= amount;
-                    wizard_records[i].mana -= amount;
-                    wizard_records[i].skill_left = -amount;
+                if (wizard_records[i].casting_cost_left - spent == 0) {  /* a difference, not a == b: the bytes need it */
+                    wizard_records[i].casting_cost_left -= spent;
+                    wizard_records[i].mana -= spent;
+                    wizard_records[i].skill_left = -spent;
                 }
             }
         }
