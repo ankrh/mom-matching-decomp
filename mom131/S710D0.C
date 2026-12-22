@@ -422,10 +422,10 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                     Build_Main_Screen_Minimap();
                 }
                 Set_Window(0, 20, 239, 199);
-                FUN_4D7A0(0, 20, 12, 10, px, py, plane, *px, *py, player);
+                Scroll_And_Draw_Map_View(0, 20, 12, 10, px, py, plane, *px, *py, player);
                 Set_Window(0, 20, 239, 199);
-                FUN_4E247(ox, oy, plane, *px, *py);
-                FUN_4E247(qx, qy, plane, *px, *py);
+                Redraw_Map_Around_Square(ox, oy, plane, *px, *py);
+                Redraw_Map_Around_Square(qx, qy, plane, *px, *py);
                 Draw_Map_View_Cities(0, 20, 12, 10, *px, *py, plane);
                 Set_Window(0, 20, 239, 199);
                 Draw_Unit_With_Banner(sx, sy, unit, 2);

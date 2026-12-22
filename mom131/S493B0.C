@@ -38,7 +38,7 @@ void far FUN_4948F(int * p1, int * p2, int p3, int p4, int p5, int p6)
 {
     Reset_Map_Draw();
     Set_Minimap_Size(0x3a, 0x1e);
-    FUN_4D7A0(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
+    Scroll_And_Draw_Map_View(0, 0x14, 0x0c, 0x0a, p1, p2, p3, p4, p5, p6);
     Draw_Picture(0, 0, main_screen_background_picture);
     Draw_Minimap(0xfb, 0x15, 0x3a, 0x1e);
     help_regions[11].help_entry = -1;

@@ -622,7 +622,7 @@ void far FUN_3BAEF(void)
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Set_Minimap_Size(0x3A, 0x1E);
-    FUN_4D7A0(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
+    Scroll_And_Draw_Map_View(0xD7, 4, 5, 5, &city_map_x, &city_map_y, map_plane, map_view_target_x, map_view_target_y, human_player);
     Draw_City_Map_Overlays();
     Reset_Window();
     Draw_Picture(0, 0, city_screen_background_picture);

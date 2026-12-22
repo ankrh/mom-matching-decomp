@@ -1,10 +1,6 @@
 /*
- * FUN_4D7A0 steps the map view position (*px, *py) one square toward (tx, ty), wrapping x by 60 and adjusting map_view_pixel_x/map_view_pixel_y, refreshes the unit grid when it moved, then redraws the map view.
- * Clamp_Map_View_Target keeps the map view's scroll target on the map.
- * FUN_4D9C7, uncalled, copies its argument to a local, leaving it in AX.
- * Stop_Group_Blink stops the active group blinking: it is drawn steadily.
- * Hide_Active_Group hides the active group.
- * Start_Group_Blink starts the active group blinking while it has units left to move, and has the next map view draw redraw every square.
+ * The overland map view: scrolling and drawing it with its minimap, the active group's blink, which
+ * unit, city or node each of its squares shows, and the units' draw priorities that decide it.
  */
 #include "MOM.H"
 int minimap_height; /* in map squares */
@@ -12,40 +8,43 @@ int minimap_width; /* in map squares */
 int minimap_y; /* map square of the minimap's top row */
 int minimap_x; /* map square of the minimap's left column */
 char g_C124[2];
-void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, int tx, int ty, int player)
+/* Scrolls the map view (*view_x, *view_y) one square toward (target_x, target_y), the short way round
+   the 60 columns, then draws it, width x height squares at (left, top), and rebuilds its minimap. */
+void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)
 {
-    int dir;
-    int wrap;
+    int east;
+    int wraps;
     int moved;
     register int x, y;
 
-    x = *px;
-    y = *py;
+    x = *view_x;
+    y = *view_y;
     moved = 0;
-    if (tx != x) {
+    if (target_x != x) {
         moved = 1;
-        wrap = 0;
-        if (tx < x)
-            dir = 0;
-        if (tx > x)
-            dir = 1;
-        if (tx > 50 && x < 20) {
-            dir = 0;
-            wrap = 1;
+        wraps = 0;
+        if (target_x < x)
+            east = 0;
+        if (target_x > x)
+            east = 1;
+        /* across the map's west and east edges */
+        if (target_x > 50 && x < 20) {
+            east = 0;
+            wraps = 1;
         }
-        if (x > 50 && tx < 20) {
-            dir = 1;
-            wrap = 1;
+        if (x > 50 && target_x < 20) {
+            east = 1;
+            wraps = 1;
         }
-        if (dir == 0) {
+        if (east == 0) {
             map_view_pixel_x -= 20;
             x--;
             if (x < 0) {
                 x = 59;
                 map_view_pixel_x = x * 20;
             }
-            if (wrap == 0 && x < tx) {
-                x = tx;
+            if (wraps == 0 && x < target_x) {
+                x = target_x;
                 map_view_pixel_x = x * 20;
             }
         } else {
@@ -55,24 +54,24 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
                 x = 0;
                 map_view_pixel_x = 0;
             }
-            if (wrap == 0 && x > tx) {
-                x = tx;
+            if (wraps == 0 && x > target_x) {
+                x = target_x;
                 map_view_pixel_x = x * 20;
             }
         }
     }
-    if (ty != y) {
+    if (target_y != y) {
         moved = 1;
-        if (ty < y) {
+        if (target_y < y) {
             map_view_pixel_y -= 18;
             y--;
-            if (y < ty)
-                y = ty;
+            if (y < target_y)
+                y = target_y;
         } else {
             map_view_pixel_y += 18;
             y++;
-            if (y > ty)
-                y = ty;
+            if (y > target_y)
+                y = target_y;
         }
     }
     if (moved == 1) {
@@ -86,13 +85,13 @@ void far FUN_4D7A0(int p1, int p2, int p3, int p4, int *px, int *py, int plane, 
     }
     Get_Minimap_Origin(&minimap_x, &minimap_y, (x + 6) % 60, y + 5, minimap_width, minimap_height);
     Build_Minimap(minimap_x, minimap_y, plane, minimap_picture, minimap_width, minimap_height, 0, 0, 0);
-    Draw_Map_Window(p1, p2, p3, p4, x, y, plane);
+    Draw_Map_Window(left, top, width, height, x, y, plane);
     if (moved == 0)
         Draw_Group_Blink(x, y, plane);
-    Draw_Unexplored_Squares(p1, p2, p3, p4, x, y, plane);
+    Draw_Unexplored_Squares(left, top, width, height, x, y, plane);
     Reset_Window();
-    *px = x;
-    *py = y;
+    *view_x = x;
+    *view_y = y;
 }
 
 /* Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at
@@ -338,28 +337,40 @@ void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)
     }
 }
 
-void far FUN_4E247(int p1, int p2, int p3, int p4, int p5)
+/* Redraws the map in the 3x3 squares round the map view square at screen position (screen_x,
+   screen_y), the map view's top left square being (view_x, view_y): it wipes a moving unit's trail. */
+void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int view_x, int view_y)
 {
-    int x, y, mapx, width;
-    register int height, mapy;
+    int left, top, map_x, width;
+    register int height, map_y;
     width = 3;
     height = 3;
-    x = p1 - 20;
-    y = p2 - 18;
-    if (x < 0) x = 0;
-    if (y < 0) y = 0;
-    mapx = (p4 + x / 20) % 60;
-    mapy = p5 + (y - 20) / 18;
-    if (mapy + height >= 39) height--;
-    if (mapy - p5 + height > 10) height--;
-    if (mapy + height >= 39) mapy = 40 - (height + 1);
+    left = screen_x - 20;
+    top = screen_y - 18;
+    if (left < 0)
+        left = 0;
+    if (top < 0)
+        top = 0;
+    map_x = (view_x + left / 20) % 60;
+    map_y = view_y + (top - 20) / 18;
+    /* BUG: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and
+       one starting on row 38 is then moved up to row 37 without moving it on screen: with the map
+       view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row
+       too low, over rows 38 and 39. */
+    if (map_y + height >= 39)
+        height--;
+    if (map_y - view_y + height > 10)
+        height--;
+    if (map_y + height >= 39)
+        map_y = 40 - (height + 1);
     Save_Map_Draw_State();
     Reset_Map_Draw();
-    if (mapy - map_view_y < 0) {
-        mapy++;
-        y += 18;
+    /* a square on the view's top row: start the block on that row */
+    if (map_y - map_view_y < 0) {
+        map_y++;
+        top += 18;
     }
-    Draw_Map_Window(x, y, width, height, mapx, mapy, p3);
+    Draw_Map_Window(left, top, width, height, map_x, map_y, plane);
     Restore_Map_Draw_State();
 }
 
