@@ -321,7 +321,7 @@ void far FUN_AE73A(int unit, int player, int item, char *what)
             Mark_Time();
             Set_Draw_To_Back_Page();
             FUN_767A0();
-            FUN_88041();
+            Draw_Combat_Message();
             FUN_06DC3();
             Wait_Ticks_After_Mark(2);
         }

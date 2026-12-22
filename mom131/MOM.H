@@ -1804,7 +1804,7 @@ void far Apply_Mana_Leak(void);
 void far Draw_Spell_Cast_Message(int, int);
 int far Get_Free_Figure_Pictures_Idx(void);
 int far Get_Combat_Winner(void);
-void far FUN_88041(void);
+void far Draw_Combat_Message(void);
 int far FUN_886A0(int);
 void far FUN_889E4(int, int, int);
 void far Sort_Battle_Units_By_Moves(int *, int);

@@ -987,13 +987,9 @@ void far Apply_Mana_Leak(void)
     }
 }
 
-/*
- * Sets up drawing state (colors 0xB6/0xB1), measures message_buffer with
- * Get_Wrapped_Text_Width/Get_Wrapped_Text_Height, draws a box centred at the top of the screen
- * sized to it (Draw_Rectangle_Effect) with a two-tone border (VGA_Draw_Line), and draws
- * message_buffer inside it (Draw_Wrapped_Text).
- */
-void far FUN_88041(void)
+/* Draws message_buffer, wrapped to 150 pixels, in a box at the top of the combat screen, as
+   auto combat shows a spell's fizzling (Draw_Spell_Cast_Message draws its one-line message alike). */
+void far Draw_Combat_Message(void)
 {
     int x1;
     int y1;

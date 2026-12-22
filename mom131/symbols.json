@@ -1356,7 +1356,7 @@
   "FUN_87BAA": {"WIZARDS.EXE": "0x87BAA"},
   "City_Walls_Allow_Melee": {"WIZARDS.EXE": "0x87D2D"},
   "Apply_Mana_Leak": {"WIZARDS.EXE": "0x87E1D"},
-  "FUN_88041": {"WIZARDS.EXE": "0x88041"},
+  "Draw_Combat_Message": {"WIZARDS.EXE": "0x88041"},
   "Draw_Spell_Cast_Message": {"WIZARDS.EXE": "0x88174"},
   "Get_Free_Figure_Pictures_Idx": {"WIZARDS.EXE": "0x883E4"},
   "Get_Combat_Winner": {"WIZARDS.EXE": "0x88470"},
