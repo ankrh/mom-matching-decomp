@@ -2335,7 +2335,7 @@ void far FUN_5A906(int);
 void far FUN_5B0A0(void);
 int far FUN_5EC80(int, int, int, int);
 void far FUN_5EF82(void);
-void far FUN_5F637(int);
+void far Add_Group_List_Controls(int);
 int far FUN_1C841();
 void far FUN_1C3FF(int n);
 void far FUN_1CC21(int n, char *text);

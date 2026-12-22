@@ -1,7 +1,7 @@
 /*
  * FUN_5EC80: shows a list of units at the selected unit's location and returns the chosen unit.
  * FUN_5EF82: draws a unit list and its statistics, and sets up their help regions.
- * FUN_5F637: sets the 9 unit-row click areas group_list_row_controls[] and group_list_control to -1000; when mode is 1, makes a Add_Click_Area area per listed unit row (19 apart) and one for the whole list in group_list_control; always makes a full-screen Esc area in group_list_escape_control.
+ * Add_Group_List_Controls: adds the group list's controls: a click area per unit row when a unit is to be picked, and Esc.
  */
 #include "MOM.H"
 int group_list_bottom;   /* screen y of the window's last row */
@@ -66,7 +66,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        FUN_5F637(p2);
+        Add_Group_List_Controls(p2);
         key = Add_Hotkey("X");
         click = FUN_1FC38();
         other = Get_Hovered_Control();
@@ -218,23 +218,26 @@ void far FUN_5EF82(void)
     Step_Unit_Glow();
 }
 
-void far FUN_5F637(int mode)
+/* Adds the group list's controls: when pick_unit is 1 (a spell's target), a click area per unit
+   row and one over the whole window; always a full-screen Esc area that closes the list. */
+void far Add_Group_List_Controls(int pick_unit)
 {
-    int x;
-    register int i, y;
+    int row_x;
+    register int i, row_y;
 
     for (i = 0; i < 9; i++)
         group_list_row_controls[i] = -1000;
     group_list_control = -1000;
-    if (mode == 1) {
-        x = group_list_left + group_list_rows_left;
-        y = group_list_top + group_list_rows_top;
+    if (pick_unit == 1) {
+        row_x = group_list_left + group_list_rows_left;
+        row_y = group_list_top + group_list_rows_top;
         for (i = 0; i < group_list_count; i++) {
-            group_list_row_controls[i] = Add_Click_Area(x, y, x + 0xDE, y + 0x12, "X" + 1, -1);
-            y += 19;
+            /* "X" + 1 is "X"'s terminator, an empty hotkey sharing the caller's string */
+            group_list_row_controls[i] = Add_Click_Area(row_x, row_y, row_x + 222, row_y + 18, "X" + 1, -1);
+            row_y += 19;
         }
-        group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 0xED, group_list_bottom + 4, "X" + 1, -1);
+        group_list_control = Add_Click_Area(group_list_left, group_list_top, group_list_left + 237, group_list_bottom + 4, "X" + 1, -1);
     }
-    group_list_escape_control = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+    group_list_escape_control = Add_Click_Area(0, 0, 319, 199, "\033", -1);
 }
 
