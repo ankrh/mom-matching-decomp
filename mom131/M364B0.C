@@ -1,57 +1,57 @@
 /* FUN_M364B0 builds the worlds: loads BUILDDAT, shows the "Building The Worlds..." screen, then runs every map-generation step on both planes (land, terrain, nodes, lairs, towers, wizard sites, rivers, retiling, map layers) with progress bar updates, and finally packs the lair unit counts.
    FUN_M3EEC3 clears a plane's square_terrain_specials/square_flags maps, then on a jittered grid away from cities, tower_sites positions and units sets random terrain in square_terrain and terrain-dependent values in square_terrain_specials.
    FUN_M40465 is empty and called from nowhere.
-   FUN_M40272(x, y, plane) returns a value (0, 1, 3 or 4) for the square_terrain terrain tile at the square, by tile ranges and a switch over tiles 0xA2-0xB8.
-   Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of FUN_M40272 over Get_City_Area_Squares's squares.
+   Square_Food_In_Halves(x, y, plane) returns the square's food in halves by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 river (and shore 0xC5-0xE8) and Sorcery or Nature node, 0 open Ocean and the rest.
+   Get_City_Area_Food(x, y, plane) returns the food of the city area around the square: half the sum of Square_Food_In_Halves over Get_City_Area_Squares's squares.
    Get_City_Area_Squares(x, y, unused_plane, xs, ys) fills xs/ys with the city area's squares (5 by 5 without corners, wrapping east-west, rows off the map dropped) and returns their number.
-   FUN_M4021C checks whether a map tile modulo 0x2FA is 0xA2, 0xAC, 0xAD, 0xB4 or 1.
+   Is_Grasslands_Square returns whether the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, or 1).
    FUN_M3A177 selects a random magic_exe_unit_types record of the given kind and threshold, relaxing the threshold after repeated attempts.
-   * FUN_M401BF checks whether a map tile modulo 0x2FA is 0xA5, 0xAE-0xB0, or 0x124-0x1C3.
-   * FUN_M3FF5B checks whether a map tile modulo 0x2FA is 0xA3, 0xB7 or 0xB8.
-   * FUN_M3F42A clears both planes of the square_explored map and marks a 5x5 shape (a 3x3 core and edge values) around wizard_fortresses's position.
+   * Is_Desert_Square returns whether the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3).
+   * Is_Forest_Square returns whether the square is Forest (tiles 0xA3, 0xB7, 0xB8), not counting a Nature node.
+   * Explore_Starting_Area clears square_explored on both planes, then explores the squares round the human player's fortress.
    * FUN_M3FA23 draws a bar proportional to its argument, capped at 100, after updating the display.
    * FUN_M3F39D maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F311 maps a random roll to 1, 2, 3, 4, 6, or 7, with the roll range selected by its argument.
    * FUN_M3F2AF maps a random roll to 5, 8, or 9, with the roll range selected by its argument.
-   * FUN_M36769 copies each lair's two unit counts into their high nibbles.
-   * FUN_M37900 sets a flag and clears one plane of a 40 by 60 array.
+   * Set_Lair_Starting_Guard_Counts copies each lair's two guard counts into their high nibbles, the counts at the start.
+   * Clear_Landmasses clears a plane's square_landmass and starts the landmass numbers again at 1.
    FUN_M37BEB(plane): on square_terrain map plane, randomly turns terrain 0xA2/0xA3 in rows 2-7 and 32-37 into 0xA7, then scatters 8 wrapping random-walk patches of 0xA5 (over any nonzero tile) and 8 of 0xA6 (over 0xA3, centers outside rows 35-45) using the scatter_direction_dx/scatter_direction_dy offset tables.
    FUN_M38A72(count, xs, ys, x, y): fills xs/ys with count distinct points, the first (x, y), the next up to 9 one step away by the map_direction_dx/map_direction_dy offset tables, the rest up to two steps, each inside the 60 by 40 map edges.
-   * FUN_M38C0F checks whether a record shares a pair of values with an earlier record.
+   * Node_Aura_Overlaps returns whether a node's aura shares a square with an earlier node's aura.
    FUN_M38026(plane): converts square_terrain map plane's raw tiles to terrain (4/5 -> 0xAB, other >3 -> 0xA4, 2-3 -> 0xA3, 1 -> 0xA3 or 0xA2 at random), sets rows 0 and 39 to 0xA7 and extends them into rows 1 and 38 with random runs of 0xA7.
-   FUN_M38F59(plane, x, y): gathers the nonzero square_landmass region numbers of square (x, y) and its 8 neighbours; if none, gives the square a new region next_landmass++, else merges every other region found into the first (relabelling the whole plane) and gives the square that region.
+   Set_Square_Landmass(plane, x, y): gives a new land square its landmass: a new one if neither it nor its 8 neighbours has one, else the first found, merging every other landmass found into it.
    * FUN_C5229 selects a random city name, retrying names already in use.
-   FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via FUN_M3FA85, and a name via FUN_C5229.
+   FUN_M3D872(plane): gives each square_landmass region a random race (by plane), then places 15 neutral cities in city_list at random land squares clear of other sites (returns 0 after 1000 tries): race (often the region's), size, population, buildings by size minus the race's forbidden ones and those missing prerequisites, garrison units from magic_exe_unit_types via Create_Unit, and a name via FUN_C5229.
    * FUN_M3EE54 builds two block grids for a map plane.
    FUN_M36BC5: places 6 tower_sites sites at random squares (2-55, 2-35), preferring land on either square_terrain plane, at least a distance (10, dropping after every 500 tries) from earlier sites and 4 from each magic_nodes record; joins each square's regions on both planes and sets it to 0xA2 there.
-   FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on square_terrain, joining regions with FUN_M38F59.
-   FUN_M382B9(plane): clears square_terrain map plane, then until the land count passes 360/480/720 (by land_size) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with FUN_M38F59.
-   FUN_M38CF9(count, xs, ys, plane, kind): counts the square_terrain plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with FUN_M38F59.
-   * FUN_M3F68E writes a value to a square of square_explored when its coordinates are within the 60 by 40 map.
-   FUN_M38575: places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where FUN_M38C0F finds a clash.
-   * FUN_M3F9DF checks whether a map tile modulo 0x2FA lies between 0x62 and 0xA1 inclusive.
-   FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the nonzero square_landmass region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing FUN_M401BF (table 0 + 0x122), or 0xA5 when the mask is 0.
+   FUN_M3793E(plane): counts the plane's 30 magic_nodes records by f_2D (0/1/2); for the excess of 0s over 9 (plane 0) or 4, picks targets of up to 6 (or 3) each for 2s and 1s, then turns that many random 0-records into 2s (tile 0xAA) and 1s (tile 0xA9) on square_terrain, joining regions with Set_Square_Landmass.
+   FUN_M382B9(plane): clears square_terrain map plane, then until the land count passes 360/480/720 (by land_size) raises land with random walks: from random seeds (the first 8 in distinct cells of a 5 by 5 grid), 2-4 arms each of 5-14/10-19/20-29 steps by the map_direction_dx/map_direction_dy tables, repeating a direction ever less often and staying inside columns 2-57 and rows 4-35, incrementing each square and joining regions with Set_Square_Landmass.
+   FUN_M38CF9(count, xs, ys, plane, kind): counts the square_terrain plane's tiles at the count points (0, 0xA4/0xA5, 0xA2/0xA3), then discards the counts for random rolls 25/15/15; by the largest sets the first point to 0xAA (kind 2), 0xA8 (kind 0) or 0xA9 (kind 1) and joins its regions with Set_Square_Landmass.
+   * Set_Square_Explored sets a square's square_explored bits, if the square is on the 60 by 40 map.
+   FUN_M38575: places magic_nodes records 0-15 (plane 0) and 16-29 (plane 1) at random squares jittered around a 5-column grid (wrapping, inside columns 3-56 and rows 2-36), mostly on land, at least 3 from earlier records (on plane 1 only those of plane 1), sizes 4+FUN_0FFA8(6) / 9+FUN_0FFA8(11) points laid out by FUN_M38A72 and typed by FUN_M38CF9, retrying where Node_Aura_Overlaps finds a clash.
+   * FUN_M3F9DF returns whether the square is one of the shore tiles 0x62-0xA1, which a new river may not end beside.
+   FUN_M3A1F7: loads the 5 TERRTYPE records; on both planes gives each 0x134 square of square_terrain the nonzero square_landmass region of a neighbour (or itself), then retiles each 0xA5/0xAE-0xB0/0x134 square by an 8-neighbour mask of in-map squares failing Is_Desert_Square (table 0 + 0x122), or 0xA5 when the mask is 0.
    FUN_M3A56F: loads the 5 TERRTYPE records (256-word tables) and, on both square_terrain planes, retiles by an 8-neighbour bitmask: ocean (0) by its land neighbours 0xA2-0xAB (wrapping columns, table 0), 0xA4 by neighbours 0xA4 or 0x103-0x112 (table 1), 0xA7 by neighbours not 0xA7 nor 0x25A-0x2FA (table 0 + 0x258), 0xAB by neighbours 0xAB or 0x113-0x123 (table 1 + 0x10).
    FUN_M396D7(idx, plane, x, y, unused, kind, budget): sets up lair_sites record idx at (x, y, plane) with a type by kind (4: random 4-10), scales the budget by game_difficulty, picks up to two magic_exe_unit_types units (records 150-197 of a kind-chosen f_0D, f_14 0) with counts from the budget, then spends the rest (scaled by game_difficulty and a random percent, at least 50) on random f_0A/f_0C amounts, up to three f_12 values, the f_0F flag and an f_0E level (clearing those rewards when f_0E passes 4).
    * FUN_M3FD65 randomly replaces map values 0 and 0x2FA with 0x259 and 0x553 across both planes.
    FUN_M3B751: loads the TERRTYPE records (unused) and, on both square_terrain planes, randomly varies terrain tiles: 0xA2 to 0xA2/0xB4/0xAC/0xAD, 0xA3 to 0xA3/0xB7/0xB8, 0xA5 to 0xA5/0xAE/0xAF/0xB0, 0xA6 to 0xA6/0xB1/0xB2, 0xA7 to 0xA7 or (on rolls 3/4 of a 1-3 roll, so never) 0xB5/0xB6.
    * Square_Is_Ocean_Or_Shore checks whether a square is ocean or shore: its map tile modulo 0x2FA in 0-0xA1, 0xC5-0xE8, 0x1C4-0x1D3 or 0x1D9-0x259, excluding 1.
    Build_Neutral_City_Roads(plane): clears the plane's square_flags, then joins each two neutral cities of the plane on the same landmass and less than 11 apart with a road (enchanted on Myrror) along the straight path between them, unless a path square holds tile 0, 2-0xA1, 0xD9-0xE8 or 0x1C4-0x259; finally gives every city's square a road (the Myrror enchantment there reuses the last path square).
-   * FUN_M3FEBC checks whether any of the 30 magic_nodes records has the given coordinates and plane.
-   * FUN_M3FF18 checks whether any of six tower_sites records has the given coordinates.
-   FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with FUN_M38F59) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
-   FUN_M3FFA6 checks whether a map tile modulo 0x2FA falls in certain ranges or equals 0x3E8.
+   * Node_At_Square returns whether one of the 30 nodes stands on the square.
+   * Tower_At_Square returns whether one of the 6 towers stands on the square (on either plane).
+   FUN_M367F4(plane): for each inner square of square_terrain plane holding 0xA8-0xAA or a tower_sites site, whose 4 neighbours all pass Square_Is_Ocean_Or_Shore, on a 2-in-3 roll tries 1-8 random offsets (-1..1 each way, skipping sites and magic_nodes records) and turns the chosen square to 0xA2 (joining regions with Set_Square_Landmass) when a 3x3 switch on dx+3*dy+1 accepts it (cases 1-9 suit offsets 0..2, so only (1,0), (0,1) and, beside nonzero land, (-1,1) are ever accepted).
+   Is_River_Square returns whether the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8) or 1000, the mark of a river being laid.
    FUN_M39336: sets up the lair_sites records with FUN_M396D7: 0-5 at the tower_sites sites (budget 650-1150), 6-11 as plane-1 copies of 0-5, 12-41 at the magic_nodes records (level and budget from f_04 and game_magic, kind f_2D+1), then 25 kind-4 records on random squares that fail Square_Is_Ocean_Or_Shore and lie at least 2 from all earlier records (budget 100-1450 / 200-2400 by plane) and 32 more (budget 10-100 / 10-200), and clears f_03 of records 99-101.
-   FUN_M4000F checks whether a map tile modulo 0x2FA falls in the ranges 0xC9-0xE8, 0x1C4-0x1D3, or 0x1D9-0x258.
+   FUN_M4000F returns whether the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it.
    FUN_M3F6CC(plane): fills the 6 square_movement_costs layers of the plane from each square_terrain tile's 6-byte terrain_move_costs (TERRSTAT) record; where square_flags has bit 8 sets layers 0-4 to 1 (plane 0) or 0 (plane 1) and layer 5 to -1.
-   FUN_M40070 checks whether a map tile modulo 0x2FA lies in one of four ranges.
-   FUN_M400DE checks whether a map tile modulo 0x2FA is 0xA4 or lies in 0x103-0x112.
-   FUN_M3FA85(type, owner, x, y, plane, hero): returns 0 for type 0, else fills unit_list record unit_count for a new unit of magic_exe_unit_types type at (x, y, plane) for owner (f_17 set from wizard_records f_64); when hero >= 0 sets its level and magic_exe_level_experience experience from an (uninitialized) city_list slot's f_24/f_26, capped at 3, plus 1 if the owner's f_65 is positive; then advances unit_count.
-   FUN_M40129 checks whether a map tile modulo 0x2FA is 0xAB or lies in 0x113-0x123.
-   FUN_M40174 checks whether a map tile modulo 0x2FA is 0xB1, 0xB2 or 0xA6.
-   FUN_M3C03F(plane): on each square_terrain square of the plane that FUN_M3FFA6 accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing Square_Is_Ocean_Or_Shore or FUN_M3FFA6 (rolling 1-4, so one past each row); then, by the mask of FUN_M3FFA6 neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
-   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off FUN_M3FF5B squares), names it with FUN_C5229, and creates its units with FUN_M3FA85 by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
-   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and FUN_M400DE/FUN_M40129/FUN_M3FEBC/FUN_M401BF squares, until it meets FUN_M3FFA6 or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
+   FUN_M40070 returns whether the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258; no routine calls it.
+   Is_Mountain_Square returns whether the square is Mountain (tiles 0xA4, 0x103-0x112).
+   Create_Unit(unit_type, owner, x, y, plane, home_city): adds a unit of the type for the owner at the square (magic weapons with Alchemy); with a home city, its Fighters Guild or War College raises the level (the city read is an uninitialized local), and Warlord adds one; returns 0 for type 0.
+   Is_Hills_Square returns whether the square is Hills (tiles 0xAB, 0x113-0x123).
+   Is_Swamp_Square returns whether the square is Swamp (tiles 0xA6, 0xB1, 0xB2).
+   FUN_M3C03F(plane): on each square_terrain square of the plane that Is_River_Square accepts, sets a random river_tiles tile chosen by a 4-neighbour mask of squares passing Square_Is_Ocean_Or_Shore or Is_River_Square (rolling 1-4, so one past each row); then, by the mask of Is_River_Square neighbours, turns tile 0x12, tiles 3-30 and 0x22-0x31, and 0x32-0x61 (adding 0x172-0x207) into joining tiles, in some cases setting neighbours to 0xA2 and stepping back to redo the square.
+   FUN_M36D7F: places the 6 wizard_fortresses sites (one per wizard_records record, plane from its f_6D) at random land squares, away from earlier sites (distance from 15 down to 10), magic_nodes, tower_sites and lair_sites records, with a Get_City_Area_Food score of at least 8 - i/3 (restarting with smaller distances after 1000 tries); then sets up a city_list record per site (f_0E from starting_race for the first, else random by f_6D/game_difficulty, redoing placement for 7 off Is_Forest_Square squares), names it with FUN_C5229, and creates its units with Create_Unit by f_0E (one each of two types, or two of type 0x4C for f_0E 4).
+   FUN_M3BB93(plane): tries to lay a river: from a random square (4-55, 4-35) clear in square_terrain_specials and away from Square_Is_Ocean_Or_Shore squares, walks up to 30 steps by the map_direction_dx/map_direction_dy tables (keeping the first direction unless a 1-in-2 roll rerolls one not opposite it per opposite_direction), avoiding square_terrain_specials-marked and Is_Mountain_Square/Is_Hills_Square/Node_At_Square/Is_Desert_Square squares, until it meets Is_River_Square or a Square_Is_Ocean_Or_Shore neighbour; returns 0 if it fails (over 28 points, under 4, or ending beside FUN_M3F9DF), else sets the path to 1000 on square_terrain and returns 1. */
 #include "MOM.H"
 int landmass_races[200]; /* race of each square_landmass number, for neutral cities */
 int next_landmass; /* square_landmass number the next new landmass gets */
@@ -79,9 +79,9 @@ void far FUN_M364B0(void)
     FUN_127E3();
     FUN_M45880();
     FUN_M3FA23(5);
-    FUN_M37900(0);
+    Clear_Landmasses(0);
     FUN_M3FA23(10);
-    FUN_M37900(1);
+    Clear_Landmasses(1);
     FUN_M3FA23(15);
     FUN_M382B9(0);
     FUN_M3FA23(20);
@@ -136,9 +136,9 @@ void far FUN_M364B0(void)
     FUN_M3EE54(0);
     FUN_M3EE54(1);
     FUN_M3FA23(95);
-    FUN_M3F42A();
+    Explore_Starting_Area();
     FUN_M3FD65();
-    FUN_M36769();
+    Set_Lair_Starting_Guard_Counts();
 }
 
 char *lair_type_names[11] = { "tower", "chaos node", "nature node", "sorcery node", "mysterious cave", "dungeon", "ancient temple", "abandoned keep", "monster lair", "ancient ruins", "fallen temple" }; /* by Lair_Site type */
@@ -149,7 +149,9 @@ int river_tiles[16][4] = { /* 4 river tiles for each mask of river or water neig
     { 0xBE, 0xC2, 0xEA, 0xBE }, { 0xFF, 0x100, 0x101, 0x102 }, { 0xF7, 0xF8, 0xF9, 0xFA }, { 0x1D4, 0x1D5, 0x1D6, 0x1D7 }
 };
 
-void far FUN_M36769(void)
+/* Copies each lair's two guard counts (low 4 bits, the guards left) into their high 4 bits, the
+   counts at the start. */
+void far Set_Lair_Starting_Guard_Counts(void)
 {
     int i;
     for (i = 0; i < 102; i++) {
@@ -177,8 +179,8 @@ void far FUN_M367F4(int plane)
                     for (i = 0; i < n; i++) {
                         dx = FUN_0FFA8(3) - 2;
                         dy = FUN_0FFA8(3) - 2;
-                        if ((dx != 0 || dy != 0) && FUN_M3FF18(x + dx, y + dy) == 0 &&
-                            FUN_M3FEBC(x + dx, y + dy, plane) == 0) {
+                        if ((dx != 0 || dy != 0) && Tower_At_Square(x + dx, y + dy) == 0 &&
+                            Node_At_Square(x + dx, y + dy, plane) == 0) {
                         k = dx + dy * 3 + 1;
                         flag = 0;
                         switch (k) {
@@ -223,7 +225,7 @@ void far FUN_M367F4(int plane)
                             break;
                         }
                         if (flag == 1) {
-                            FUN_M38F59(plane, x + dx, y + dy);
+                            Set_Square_Landmass(plane, x + dx, y + dy);
                             square_terrain[plane][y + dy][x + dx] = 0xA2;
                         }
                         }
@@ -259,8 +261,8 @@ void far FUN_M36BC5(void)
         tower_sites[n].x = x;
         tower_sites[n].y = y;
         tower_sites[n].owner = -1;
-        FUN_M38F59(0, x, y);
-        FUN_M38F59(1, x, y);
+        Set_Square_Landmass(0, x, y);
+        Set_Square_Landmass(1, x, y);
         square_terrain[0][y][x] = 0xA2;
         square_terrain[1][y][x] = 0xA2;
     }
@@ -361,7 +363,7 @@ again:
                 case 9: city_list[city_count].race = 12; break;
                 }
             }
-            if (city_list[city_count].race == 7 && FUN_M3FF5B(x, y, plane) == 0)
+            if (city_list[city_count].race == 7 && Is_Forest_Square(x, y, plane) == 0)
                 goto retry;
         }
         city_list[city_count].x = wizard_fortresses[j].x;
@@ -431,7 +433,7 @@ again:
         case 13: type = 0x93; break;
         }
         if (city_list[j].race != 4)
-            FUN_M3FA85(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
+            Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
     }
     for (j = 0; j < num_players; j++) {
         switch (city_list[j].race) {
@@ -451,12 +453,13 @@ again:
         case 13: type = 0x94; break;
         }
         if (city_list[j].race == 4)
-            FUN_M3FA85(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
-        FUN_M3FA85(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
+            Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
+        Create_Unit(type, j, city_list[j].x, city_list[j].y, city_list[j].plane, j);
     }
 }
 
-void far FUN_M37900(int plane)
+/* Clears the plane's square_landmass, no square yet on a landmass, and numbers the next one 1. */
+void far Clear_Landmasses(int plane)
 {
     int x, y;
     next_landmass = 1;
@@ -521,7 +524,7 @@ void far FUN_M3793E(int plane)
         if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
             magic_nodes[idx].type = 2;
             square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xAA;
-            FUN_M38F59(plane, magic_nodes[idx].x, magic_nodes[idx].y);
+            Set_Square_Landmass(plane, magic_nodes[idx].x, magic_nodes[idx].y);
             add2--;
         }
     }
@@ -530,7 +533,7 @@ void far FUN_M3793E(int plane)
         if (magic_nodes[idx].plane == plane && magic_nodes[idx].type == 0) {
             magic_nodes[idx].type = 1;
             square_terrain[plane][magic_nodes[idx].y][magic_nodes[idx].x] = 0xA9;
-            FUN_M38F59(plane, magic_nodes[idx].x, magic_nodes[idx].y);
+            Set_Square_Landmass(plane, magic_nodes[idx].x, magic_nodes[idx].y);
             add1--;
         }
     }
@@ -741,7 +744,7 @@ void far FUN_M382B9(int plane)
                 if (square_terrain[plane][y][x] == 0)
                     land++;
                 square_terrain[plane][y][x]++;
-                FUN_M38F59(plane, x, y);
+                Set_Square_Landmass(plane, x, y);
             again:
                 dir = FUN_0FFA8(4) - 1;
                 if (dir == lastdir) {
@@ -807,7 +810,7 @@ void far FUN_M38575(void)
         magic_nodes[i].owner = -1;
         magic_nodes[i].power = FUN_0FFA8(6) + 4;
         FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
-        if (FUN_M38C0F(i) == 1)
+        if (Node_Aura_Overlaps(i) == 1)
             goto retry0;
         FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
@@ -846,7 +849,7 @@ void far FUN_M38575(void)
         magic_nodes[i].owner = -1;
         magic_nodes[i].power = FUN_0FFA8(11) + 9;
         FUN_M38A72(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, x, y);
-        if (FUN_M38C0F(i) == 1)
+        if (Node_Aura_Overlaps(i) == 1)
             goto retry1;
         FUN_M38CF9(magic_nodes[i].power, magic_nodes[i].aura_x, magic_nodes[i].aura_y, magic_nodes[i].plane, &magic_nodes[i].type);
     }
@@ -896,21 +899,24 @@ void far FUN_M38A72(int count, char far *xs, char far *ys, int x, int y)
     }
 }
 
-int far FUN_M38C0F(int index)
+/* Returns 1 if one of node node_idx's aura squares is also an aura square of an earlier node, else 0. */
+int far Node_Aura_Overlaps(int node_idx)
 {
-    int count, first[20], second[20];
+    int num_squares, aura_x[20], aura_y[20];
     register int i, j, k;
 
-    count = magic_nodes[index].power;
-    for (i = 0; i < count; i++) {
-        first[i] = magic_nodes[index].aura_x[i];
-        second[i] = magic_nodes[index].aura_y[i];
+    num_squares = magic_nodes[node_idx].power;
+    for (i = 0; i < num_squares; i++) {
+        aura_x[i] = magic_nodes[node_idx].aura_x[i];
+        aura_y[i] = magic_nodes[node_idx].aura_y[i];
     }
-    for (i = 0; i < index; i++)
+    /* each earlier node i, its square j, this node's square k; the casts, needless for the values, keep
+       the original's byte compares */
+    for (i = 0; i < node_idx; i++)
         for (j = 0; j < magic_nodes[i].power; j++)
-            for (k = 0; k < count; k++)
-                if ((signed char)first[k] == magic_nodes[i].aura_x[j] &&
-                    (signed char)second[k] == magic_nodes[i].aura_y[j])
+            for (k = 0; k < num_squares; k++)
+                if ((signed char)aura_x[k] == magic_nodes[i].aura_x[j] &&
+                    (signed char)aura_y[k] == magic_nodes[i].aura_y[j])
                     return 1;
     return 0;
 }
@@ -936,56 +942,58 @@ void far FUN_M38CF9(int count, char far *xs, char far *ys, int plane, char far *
     if (b > a && b > c) {
         square_terrain[plane][ys[0]][xs[0]] = 0xAA;
         *kind = 2;
-        FUN_M38F59(plane, xs[0], ys[0]);
+        Set_Square_Landmass(plane, xs[0], ys[0]);
     } else if (a > c) {
         square_terrain[plane][ys[0]][xs[0]] = 0xA8;
         *kind = 0;
-        FUN_M38F59(plane, xs[0], ys[0]);
+        Set_Square_Landmass(plane, xs[0], ys[0]);
     } else {
         square_terrain[plane][ys[0]][xs[0]] = 0xA9;
         *kind = 1;
-        FUN_M38F59(plane, xs[0], ys[0]);
+        Set_Square_Landmass(plane, xs[0], ys[0]);
     }
 }
 
-void far FUN_M38F59(int plane, int x, int y)
+/* Puts land square (x, y) of the plane on a landmass: a new one if neither it nor any of its 8
+   neighbours is on one, else the first found, into which every other landmass found is merged. */
+void far Set_Square_Landmass(int plane, int x, int y)
 {
-    int val;
+    int landmass;
     int i;
     int j;
-    int xx;
-    int yy;
-    int old;
+    int col;
+    int row;
+    int merged;
     int found[10];
-    int count;
+    int num_found;
 
-    val = 0;
-    count = 0;
-    if (square_landmass[plane][y][x] != 0) found[count++] = square_landmass[plane][y][x];
-    if (square_landmass[plane][y - 1][x - 1] != 0) found[count++] = square_landmass[plane][y - 1][x - 1];
-    if (square_landmass[plane][y - 1][x] != 0) found[count++] = square_landmass[plane][y - 1][x];
-    if (square_landmass[plane][y - 1][x + 1] != 0) found[count++] = square_landmass[plane][y - 1][x + 1];
-    if (square_landmass[plane][y][x - 1] != 0) found[count++] = square_landmass[plane][y][x - 1];
-    if (square_landmass[plane][y][x + 1] != 0) found[count++] = square_landmass[plane][y][x + 1];
-    if (square_landmass[plane][y + 1][x - 1] != 0) found[count++] = square_landmass[plane][y + 1][x - 1];
-    if (square_landmass[plane][y + 1][x] != 0) found[count++] = square_landmass[plane][y + 1][x];
-    if (square_landmass[plane][y + 1][x + 1] != 0) found[count++] = square_landmass[plane][y + 1][x + 1];
-    if (count == 0) {
+    landmass = 0;
+    num_found = 0;
+    if (square_landmass[plane][y][x] != 0) found[num_found++] = square_landmass[plane][y][x];
+    if (square_landmass[plane][y - 1][x - 1] != 0) found[num_found++] = square_landmass[plane][y - 1][x - 1];
+    if (square_landmass[plane][y - 1][x] != 0) found[num_found++] = square_landmass[plane][y - 1][x];
+    if (square_landmass[plane][y - 1][x + 1] != 0) found[num_found++] = square_landmass[plane][y - 1][x + 1];
+    if (square_landmass[plane][y][x - 1] != 0) found[num_found++] = square_landmass[plane][y][x - 1];
+    if (square_landmass[plane][y][x + 1] != 0) found[num_found++] = square_landmass[plane][y][x + 1];
+    if (square_landmass[plane][y + 1][x - 1] != 0) found[num_found++] = square_landmass[plane][y + 1][x - 1];
+    if (square_landmass[plane][y + 1][x] != 0) found[num_found++] = square_landmass[plane][y + 1][x];
+    if (square_landmass[plane][y + 1][x + 1] != 0) found[num_found++] = square_landmass[plane][y + 1][x + 1];
+    if (num_found == 0) {
         square_landmass[plane][y][x] = next_landmass;
         next_landmass++;
         return;
     }
-    val = found[0];
-    for (i = 1; i < count; i++) {
-        if (found[i] == val) continue;
-        old = found[i];
-        for (j = i; j < count; j++)
-            if (found[j] == old) found[j] = val;
-        for (yy = 0; yy < 40; yy++)
-            for (xx = 0; xx < 60; xx++)
-                if (square_landmass[plane][yy][xx] == old) square_landmass[plane][yy][xx] = val;
+    landmass = found[0];
+    for (i = 1; i < num_found; i++) {
+        if (found[i] == landmass) continue;
+        merged = found[i];
+        for (j = i; j < num_found; j++)
+            if (found[j] == merged) found[j] = landmass;
+        for (row = 0; row < 40; row++)
+            for (col = 0; col < 60; col++)
+                if (square_landmass[plane][row][col] == merged) square_landmass[plane][row][col] = landmass;
     }
-    square_landmass[plane][y][x] = val;
+    square_landmass[plane][y][x] = landmass;
 }
 
 void far FUN_M39336(void)
@@ -1338,14 +1346,14 @@ void far FUN_M3A1F7(void)
                     || square_terrain[plane][row][col] == 0xAF || square_terrain[plane][row][col] == 0xB0
                     || square_terrain[plane][row][col] == 0x134) {
                     mask = 0;
-                    if (FUN_M401BF(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0) mask++;
-                    if (FUN_M401BF(col, row - 1, plane) == 0 && row - 1 >= 0) mask += 2;
-                    if (FUN_M401BF(col + 1, row - 1, plane) == 0 && col + 1 < 60 && row - 1 >= 0) mask += 4;
-                    if (FUN_M401BF(col + 1, row, plane) == 0 && col + 1 < 60) mask += 8;
-                    if (FUN_M401BF(col + 1, row + 1, plane) == 0 && col + 1 < 60 && row + 1 < 40) mask += 16;
-                    if (FUN_M401BF(col, row + 1, plane) == 0 && row + 1 < 40) mask += 32;
-                    if (FUN_M401BF(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < 40) mask += 64;
-                    if (FUN_M401BF(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
+                    if (Is_Desert_Square(col - 1, row - 1, plane) == 0 && col - 1 >= 0 && row - 1 >= 0) mask++;
+                    if (Is_Desert_Square(col, row - 1, plane) == 0 && row - 1 >= 0) mask += 2;
+                    if (Is_Desert_Square(col + 1, row - 1, plane) == 0 && col + 1 < 60 && row - 1 >= 0) mask += 4;
+                    if (Is_Desert_Square(col + 1, row, plane) == 0 && col + 1 < 60) mask += 8;
+                    if (Is_Desert_Square(col + 1, row + 1, plane) == 0 && col + 1 < 60 && row + 1 < 40) mask += 16;
+                    if (Is_Desert_Square(col, row + 1, plane) == 0 && row + 1 < 40) mask += 32;
+                    if (Is_Desert_Square(col - 1, row + 1, plane) == 0 && col - 1 >= 0 && row + 1 < 40) mask += 64;
+                    if (Is_Desert_Square(col - 1, row, plane) == 0 && col - 1 >= 0) mask += 128;
                     if (mask > 0) {
                         square_terrain[plane][row][col] = tbl[mask] + 0x122;
                     } else {
@@ -1611,10 +1619,10 @@ int far FUN_M3BB93(int plane)
     if (Square_Is_Ocean_Or_Shore(x + 1, y - 1, plane) == 1) return 0;
     if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1) return 0;
     if (Square_Is_Ocean_Or_Shore(x + 1, y + 1, plane) == 1) return 0;
-    if (FUN_M400DE(x, y, plane) == 1) return 0;
-    if (FUN_M40129(x, y, plane) == 1) return 0;
-    if (FUN_M3FEBC(x, y, plane) == 1) return 0;
-    if (FUN_M3FFA6(x, y, plane) == 1) return 0;
+    if (Is_Mountain_Square(x, y, plane) == 1) return 0;
+    if (Is_Hills_Square(x, y, plane) == 1) return 0;
+    if (Node_At_Square(x, y, plane) == 1) return 0;
+    if (Is_River_Square(x, y, plane) == 1) return 0;
     xs[0] = x;
     ys[0] = y;
     n = 1;
@@ -1639,10 +1647,10 @@ int far FUN_M3BB93(int plane)
             last = d;
             tries++;
             if (tries > 30) return 0;
-        } while (square_terrain_specials[plane][ny][nx] != 0 || FUN_M400DE(nx, ny, plane) == 1 ||
-                 FUN_M40129(nx, ny, plane) == 1 || FUN_M3FEBC(nx, ny, plane) == 1 ||
-                 FUN_M401BF(nx, ny, plane) == 1);
-        if (FUN_M3FFA6(nx, ny, plane) == 1) done = 1;
+        } while (square_terrain_specials[plane][ny][nx] != 0 || Is_Mountain_Square(nx, ny, plane) == 1 ||
+                 Is_Hills_Square(nx, ny, plane) == 1 || Node_At_Square(nx, ny, plane) == 1 ||
+                 Is_Desert_Square(nx, ny, plane) == 1);
+        if (Is_River_Square(nx, ny, plane) == 1) done = 1;
         xs[n] = nx;
         ys[n] = ny;
         n++;
@@ -1677,21 +1685,21 @@ void far FUN_M3C03F(int plane)
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
             tile = square_terrain[plane][y][x];
-            if (FUN_M3FFA6(x, y, plane) == 1)
+            if (Is_River_Square(x, y, plane) == 1)
                 tile = 1000;
             if (tile == 1000) {
                 mask = 0;
-                if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 || FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
-                if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 || FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
-                if (Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 || FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
-                if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 || FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
+                if (Square_Is_Ocean_Or_Shore(x, y - 1, plane) == 1 || Is_River_Square(x, y - 1, plane) == 1) mask++;
+                if (Square_Is_Ocean_Or_Shore(x + 1, y, plane) == 1 || Is_River_Square(x + 1, y, plane) == 1) mask += 2;
+                if (Square_Is_Ocean_Or_Shore(x, y + 1, plane) == 1 || Is_River_Square(x, y + 1, plane) == 1) mask += 4;
+                if (Square_Is_Ocean_Or_Shore(x - 1, y, plane) == 1 || Is_River_Square(x - 1, y, plane) == 1) mask += 8;
                 square_terrain[plane][y][x] = river_tiles[mask][FUN_0FFA8(4) - 1];
             }
             mask = 0;
-            if (FUN_M3FFA6(x, y - 1, plane) == 1) mask++;
-            if (FUN_M3FFA6(x + 1, y, plane) == 1) mask += 2;
-            if (FUN_M3FFA6(x, y + 1, plane) == 1) mask += 4;
-            if (FUN_M3FFA6(x - 1, y, plane) == 1) mask += 8;
+            if (Is_River_Square(x, y - 1, plane) == 1) mask++;
+            if (Is_River_Square(x + 1, y, plane) == 1) mask += 2;
+            if (Is_River_Square(x, y + 1, plane) == 1) mask += 4;
+            if (Is_River_Square(x - 1, y, plane) == 1) mask += 8;
             if (tile == 0x12) {
                 switch (mask) {
                 case 0:
@@ -2205,7 +2213,7 @@ int far FUN_M3D872(int plane)
             goto retry;
         if (tries >= 1000)
             return 0;
-        tile = FUN_M3FF5B(x, y, plane);
+        tile = Is_Forest_Square(x, y, plane);
         if (plane == 0) {
             switch (FUN_0FFA8(9) - 1) {
             case 0:
@@ -2377,13 +2385,13 @@ int far FUN_M3D872(int plane)
                 unit2 = i;
         }
         for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-            FUN_M3FA85(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+            Create_Unit(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         if (unit2 == 0) {
             for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-                FUN_M3FA85(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+                Create_Unit(unit1, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         } else {
             for (i = 0; i < city_list[city_count].population / 4 && i < 9; i++)
-                FUN_M3FA85(unit2, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
+                Create_Unit(unit2, 5, city_list[city_count].x, city_list[city_count].y, city_list[city_count].plane, city_count);
         }
         FUN_C5229(city_list[city_count].race, &city_list[city_count]);
         city_count++;
@@ -2538,8 +2546,8 @@ void far FUN_M3EEC3(int plane)
                     near_unit = 1;
             if (square_terrain_specials[plane][y][x] == 0 && near_unit == 0 && near_city == 0
                 && (y > 2 || y < 38 || x > 2 || x < 58)) {
-                if (FUN_M4021C(x, y, plane) == 1
-                    || (FUN_M3FF5B(x, y, plane) == 1 && FUN_0FFA8(2) == 1)) {
+                if (Is_Grasslands_Square(x, y, plane) == 1
+                    || (Is_Forest_Square(x, y, plane) == 1 && FUN_0FFA8(2) == 1)) {
                     switch (FUN_0FFA8(7)) {
                     case 1:
                         square_terrain[plane][y][x] = 0xA4;
@@ -2564,15 +2572,15 @@ void far FUN_M3EEC3(int plane)
                         break;
                     }
                 }
-                if (FUN_M3FF5B(x, y, plane) == 1)
+                if (Is_Forest_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = 0x40;
-                if (FUN_M400DE(x, y, plane) == 1)
+                if (Is_Mountain_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = FUN_M3F39D(plane);
-                if (FUN_M40129(x, y, plane) == 1)
+                if (Is_Hills_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = FUN_M3F311(plane);
-                if (FUN_M40174(x, y, plane) == 1)
+                if (Is_Swamp_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = 0x80;
-                if (FUN_M401BF(x, y, plane) == 1)
+                if (Is_Desert_Square(x, y, plane) == 1)
                     square_terrain_specials[plane][y][x] = FUN_M3F2AF(plane);
             }
         }
@@ -2665,45 +2673,49 @@ int far FUN_M3F39D(int mode)
     return result;
 }
 
-void far FUN_M3F42A(void)
+/* Leaves both planes unexplored but round the human player's fortress: its square and the 4 beside
+   it explored whole (15), the 4 diagonal squares and the ring beyond them in part (1-14), a rounded patch. */
+void far Explore_Starting_Area(void)
 {
     register int x, y;
-    int plane, i;
+    int plane, dx;
     for (plane = 0; plane < 2; plane++)
         for (y = 0; y < 40; y++)
             for (x = 0; x < 60; x++)
                 square_explored[plane][y][x] = 0;
-    plane = wizard_fortresses->plane;
-    x = wizard_fortresses->x;
-    y = wizard_fortresses->y;
-    for (i = -1; i <= 1; i++)
-        FUN_M3F68E(plane, x + i, y, 15);
-    for (i = -1; i <= 1; i++)
-        FUN_M3F68E(plane, x + i, y - 1, 15);
-    for (i = -1; i <= 1; i++)
-        FUN_M3F68E(plane, x + i, y + 1, 15);
-    FUN_M3F68E(plane, x - 1, y - 2, 8);
-    FUN_M3F68E(plane, x, y - 2, 9);
-    FUN_M3F68E(plane, x + 1, y - 2, 1);
-    FUN_M3F68E(plane, x - 1, y + 2, 4);
-    FUN_M3F68E(plane, x, y + 2, 6);
-    FUN_M3F68E(plane, x + 1, y + 2, 2);
-    FUN_M3F68E(plane, x - 2, y - 1, 8);
-    FUN_M3F68E(plane, x - 2, y, 12);
-    FUN_M3F68E(plane, x - 2, y + 1, 4);
-    FUN_M3F68E(plane, x + 2, y - 1, 1);
-    FUN_M3F68E(plane, x + 2, y + 1, 2);
-    FUN_M3F68E(plane, x + 2, y, 3);
-    FUN_M3F68E(plane, x - 1, y - 1, 13);
-    FUN_M3F68E(plane, x - 1, y + 1, 14);
-    FUN_M3F68E(plane, x + 1, y + 1, 7);
-    FUN_M3F68E(plane, x + 1, y - 1, 11);
+    plane = wizard_fortresses[0].plane;
+    x = wizard_fortresses[0].x;
+    y = wizard_fortresses[0].y;
+    for (dx = -1; dx <= 1; dx++)
+        Set_Square_Explored(plane, x + dx, y, 15);
+    for (dx = -1; dx <= 1; dx++)
+        Set_Square_Explored(plane, x + dx, y - 1, 15);
+    for (dx = -1; dx <= 1; dx++)
+        Set_Square_Explored(plane, x + dx, y + 1, 15);
+    Set_Square_Explored(plane, x - 1, y - 2, 8);
+    Set_Square_Explored(plane, x, y - 2, 9);
+    Set_Square_Explored(plane, x + 1, y - 2, 1);
+    Set_Square_Explored(plane, x - 1, y + 2, 4);
+    Set_Square_Explored(plane, x, y + 2, 6);
+    Set_Square_Explored(plane, x + 1, y + 2, 2);
+    Set_Square_Explored(plane, x - 2, y - 1, 8);
+    Set_Square_Explored(plane, x - 2, y, 12);
+    Set_Square_Explored(plane, x - 2, y + 1, 4);
+    Set_Square_Explored(plane, x + 2, y - 1, 1);
+    Set_Square_Explored(plane, x + 2, y + 1, 2);
+    Set_Square_Explored(plane, x + 2, y, 3);
+    Set_Square_Explored(plane, x - 1, y - 1, 13);
+    Set_Square_Explored(plane, x - 1, y + 1, 14);
+    Set_Square_Explored(plane, x + 1, y + 1, 7);
+    Set_Square_Explored(plane, x + 1, y - 1, 11);
 }
 
-void far FUN_M3F68E(int plane, int x, int y, int value)
+/* Sets square (x, y)'s square_explored value (0 unexplored, 15 explored, 1-14 in part) if the square
+   is on the map. */
+void far Set_Square_Explored(int plane, int x, int y, int explored)
 {
     if (x >= 0 && x < 60 && y >= 0 && y < 40)
-        square_explored[plane][y][x] = value;
+        square_explored[plane][y][x] = explored;
 }
 
 void far FUN_M3F6CC(int plane)
@@ -2742,6 +2754,8 @@ void far FUN_M3F6CC(int plane)
     }
 }
 
+/* Returns 1 if the square is one of the shore tiles 0x62-0xA1, else 0; FUN_M3BB93 lays no river
+   that ends beside one. */
 int far FUN_M3F9DF(int x, int y, int plane)
 {
     int tile = square_terrain[plane][y][x] % 0x2FA;
@@ -2764,23 +2778,27 @@ int far FUN_M3FA23(int p1)
     FUN_225C1();
 }
 
-int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
+/* Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner
+   has Alchemy. With a home city (home_city >= 0), a Fighters Guild there makes it Regular and a War
+   College Veteran, Warlord one level more; but the city it looks at is city_idx, never set. Returns 0
+   for unit type 0, else nothing. */
+int far Create_Unit(int unit_type, int owner, int x, int y, int plane, int home_city)
 {
-    int slot;
+    int city_idx;  /* read uninitialized where home_city was meant */
 
-    if (type == 0) {
+    if (unit_type == 0) {
         return 0;
     }
     unit_list[unit_count].x = x;
     unit_list[unit_count].y = y;
     unit_list[unit_count].plane = plane;
     unit_list[unit_count].owner = owner;
-    unit_list[unit_count].movement = magic_exe_unit_types[type].movement;
-    unit_list[unit_count].unit_type = type;
+    unit_list[unit_count].movement = magic_exe_unit_types[unit_type].movement;
+    unit_list[unit_count].unit_type = unit_type;
     unit_list[unit_count].hero_idx = -1;
     unit_list[unit_count].finished = 0;
-    unit_list[unit_count].moves = magic_exe_unit_types[type].movement;
-    unit_list[unit_count].scouting = magic_exe_unit_types[type].scouting;
+    unit_list[unit_count].moves = magic_exe_unit_types[unit_type].movement;
+    unit_list[unit_count].scouting = magic_exe_unit_types[unit_type].scouting;
     unit_list[unit_count].dest_x = 0;
     unit_list[unit_count].dest_y = 0;
     unit_list[unit_count].order = 0;
@@ -2795,12 +2813,12 @@ int far FUN_M3FA85(int type, int owner, int x, int y, int plane, int hero)
     if (wizard_records[owner].alchemy != 0) {
         unit_list[unit_count].mutations = 1;
     }
-    if (hero >= 0) {
-        if (city_list[slot].buildings[0x24 - 0x1F] > 0) {
+    if (home_city >= 0) {
+        if (city_list[city_idx].buildings[5] > 0) {  /* Fighters Guild: Regular */
             unit_list[unit_count].experience = magic_exe_level_experience[1];
             unit_list[unit_count].level = 1;
         }
-        if (city_list[slot].buildings[0x26 - 0x1F] > 0) {
+        if (city_list[city_idx].buildings[7] > 0) {  /* War College: Veteran */
             unit_list[unit_count].experience = magic_exe_level_experience[2];
             unit_list[unit_count].level = 2;
         }
@@ -2852,7 +2870,8 @@ int far Square_Is_Ocean_Or_Shore(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M3FEBC(int x, int y, int plane)
+/* Returns 1 if one of the 30 nodes stands on square (x, y) of the plane, else 0. */
+int far Node_At_Square(int x, int y, int plane)
 {
     register int i;
     for (i = 0; i < 30; i++)
@@ -2861,7 +2880,8 @@ int far FUN_M3FEBC(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M3FF18(int x, int y)
+/* Returns 1 if one of the 6 towers, which stand on both planes, is on square (x, y), else 0. */
+int far Tower_At_Square(int x, int y)
 {
     register int i;
     for (i = 0; i < 6; i++)
@@ -2870,7 +2890,9 @@ int far FUN_M3FF18(int x, int y)
     return 0;
 }
 
-int far FUN_M3FF5B(int x, int y, int plane)
+/* Returns 1 if the square is Forest (tiles 0xA3, 0xB7, 0xB8), else 0; unlike Square_Is_Forest, a
+   Nature node does not count. */
+int far Is_Forest_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA3 || tile == 0xB7 || tile == 0xB8)
@@ -2878,7 +2900,9 @@ int far FUN_M3FF5B(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M3FFA6(int x, int y, int plane)
+/* Returns 1 if the square is a river (tiles 0xB9-0xC5, 0xE9-0x102, 0x1D4-0x1D8: Square_Is_River's and
+   0xC5) or 1000, which FUN_M3BB93 marks a new river's squares with; else 0. */
+int far Is_River_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile > 0xB8 && tile < 0xC6)
@@ -2892,6 +2916,8 @@ int far FUN_M3FFA6(int x, int y, int plane)
     return 0;
 }
 
+/* Returns 1 if the square is one of the ocean or shore tiles 0xC9-0xE8, 0x1C4-0x1D3 or 0x1D9-0x258,
+   else 0; no routine calls it. */
 int far FUN_M4000F(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
@@ -2904,6 +2930,8 @@ int far FUN_M4000F(int x, int y, int plane)
     return 0;
 }
 
+/* Returns 1 if the square is one of the ocean or shore tiles 2-0xA1, 0xC9-0xE8, 0x1C4-0x1D3 or
+   0x1D9-0x258 (Square_Is_Ocean_Or_Shore's less 0, 0xC5-0xC8 and 0x259), else 0; no routine calls it. */
 int far FUN_M40070(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
@@ -2918,7 +2946,9 @@ int far FUN_M40070(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M400DE(int x, int y, int plane)
+/* Returns 1 if the square is Mountain (tiles 0xA4, 0x103-0x112), else 0; unlike Square_Is_Mountain,
+   a Chaos node or Volcano does not count. */
+int far Is_Mountain_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA4 || (tile > 0x102 && tile < 0x113))
@@ -2926,7 +2956,8 @@ int far FUN_M400DE(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M40129(int x, int y, int plane)
+/* Returns 1 if the square is Hills (tiles 0xAB, 0x113-0x123), else 0. */
+int far Is_Hills_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xAB || (tile > 0x112 && tile < 0x124))
@@ -2934,7 +2965,8 @@ int far FUN_M40129(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M40174(int x, int y, int plane)
+/* Returns 1 if the square is Swamp (tiles 0xA6, 0xB1, 0xB2), else 0. */
+int far Is_Swamp_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xB1 || tile == 0xB2 || tile == 0xA6)
@@ -2942,7 +2974,8 @@ int far FUN_M40174(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M401BF(int x, int y, int plane)
+/* Returns 1 if the square is Desert (tiles 0xA5, 0xAE-0xB0, 0x124-0x1C3), else 0. */
+int far Is_Desert_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA5 || tile == 0xAE || tile == 0xAF || tile == 0xB0 || (tile > 0x123 && tile < 0x1C4))
@@ -2950,7 +2983,9 @@ int far FUN_M401BF(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M4021C(int x, int y, int plane)
+/* Returns 1 if the square is Grasslands (tiles 0xA2, 0xAC, 0xAD, 0xB4, and 1), else 0; unlike
+   Square_Is_Grasslands, a Sorcery node does not count. */
+int far Is_Grasslands_Square(int x, int y, int plane)
 {
     register int tile = square_terrain[plane][y][x] % 0x2FA;
     if (tile == 0xA2 || tile == 0xAC || tile == 0xAD || tile == 0xB4 || tile == 1)
@@ -2958,73 +2993,75 @@ int far FUN_M4021C(int x, int y, int plane)
     return 0;
 }
 
-int far FUN_M40272(int x, int y, int plane)
+/* The square's food in halves, by its terrain: 3 Grasslands, 1 Forest, Hills and shore, 4 rivers (and
+   the shore tiles 0xC5-0xE8 among them) and Sorcery and Nature nodes, 0 open Ocean and the rest. */
+int far Square_Food_In_Halves(int x, int y, int plane)
 {
-    int result;
+    int half_food;
     int tile;
-    result = 0;
+    half_food = 0;
     tile = square_terrain[plane][y][x];
     if (tile == 0)
         return 0;
-    if (tile >= 0x259)
+    if (tile >= 0x259)       /* open Ocean, Tundra */
         return 0;
     else if (tile == 1)
-        result = 3;
-    else if (tile < 0xA2)
-        result = 1;
-    else if (tile > 0x1D8)
-        result = 1;
-    else if (tile > 0x1D3)
-        result = 4;
-    else if (tile > 0x1C3)
-        result = 1;
-    else if (tile > 0x123)
+        half_food = 3;
+    else if (tile < 0xA2)    /* shore */
+        half_food = 1;
+    else if (tile > 0x1D8)   /* shore */
+        half_food = 1;
+    else if (tile > 0x1D3)   /* river */
+        half_food = 4;
+    else if (tile > 0x1C3)   /* shore */
+        half_food = 1;
+    else if (tile > 0x123)   /* Desert */
         return 0;
-    else if (tile > 0x112)
-        result = 1;
-    else if (tile > 0x102)
+    else if (tile > 0x112)   /* Hills */
+        half_food = 1;
+    else if (tile > 0x102)   /* Mountain */
         return 0;
-    else if (tile > 0xB8)
-        result = 4;
+    else if (tile > 0xB8)    /* river, and shore 0xC5-0xE8 */
+        half_food = 4;
     else switch (tile) {
-    case 0xA2: case 0xAC: case 0xAD: case 0xB4:
-        result = 3;
+    case 0xA2: case 0xAC: case 0xAD: case 0xB4:  /* Grasslands */
+        half_food = 3;
         break;
-    case 0xA3: case 0xB7: case 0xB8:
-        result = 1;
+    case 0xA3: case 0xB7: case 0xB8:  /* Forest */
+        half_food = 1;
         break;
-    case 0xA4:
-        result = 0;
+    case 0xA4:  /* Mountain */
+        half_food = 0;
         break;
-    case 0xA5: case 0xAE: case 0xAF: case 0xB0:
-        result = 0;
+    case 0xA5: case 0xAE: case 0xAF: case 0xB0:  /* Desert */
+        half_food = 0;
         break;
-    case 0xA6: case 0xB1: case 0xB2:
-        result = 0;
+    case 0xA6: case 0xB1: case 0xB2:  /* Swamp */
+        half_food = 0;
         break;
-    case 0xA7: case 0xB5: case 0xB6:
-        result = 0;
+    case 0xA7: case 0xB5: case 0xB6:  /* Tundra */
+        half_food = 0;
         break;
-    case 0xA8:
-        result = 4;
+    case 0xA8:  /* Sorcery node */
+        half_food = 4;
         break;
-    case 0xA9:
-        result = 4;
+    case 0xA9:  /* Nature node */
+        half_food = 4;
         break;
-    case 0xAA:
-        result = 0;
+    case 0xAA:  /* Chaos node */
+        half_food = 0;
         break;
-    case 0xB3:
-        result = 0;
+    case 0xB3:  /* Volcano */
+        half_food = 0;
         break;
-    case 0xAB:
-        result = 1;
+    case 0xAB:  /* Hills */
+        half_food = 1;
         break;
     }
-    return result;
+    return half_food;
 }
 
-/* Food of the city area around square (x, y) of the plane, in whole units: FUN_M40272 gives each
+/* Food of the city area around square (x, y) of the plane, in whole units: Square_Food_In_Halves gives each
    square's food in halves (Grasslands 3, Forest 1, River 4). Rates a wizard's fortress site. */
 int far Get_City_Area_Food(int x, int y, int plane)
 {
@@ -3033,7 +3070,7 @@ int far Get_City_Area_Food(int x, int y, int plane)
     num_squares = Get_City_Area_Squares(x, y, plane, xs, ys);
     half_food = 0;
     for (i = 0; i < num_squares; i++)
-        half_food += FUN_M40272(xs[i], ys[i], plane);
+        half_food += Square_Food_In_Halves(xs[i], ys[i], plane);
     return half_food / 2;
 }
 
