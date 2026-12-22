@@ -637,7 +637,7 @@ apply:
             } else {
                 value = battle_units[unit].moves;
             }
-            FUN_8EDFD(&battle_units[unit]);
+            Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
@@ -671,7 +671,7 @@ apply:
             } else {
                 value = battle_units[unit].moves;
             }
-            FUN_8EDFD(&battle_units[unit]);
+            Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
@@ -702,7 +702,7 @@ apply:
         } else {
             value = battle_units[unit].moves;
         }
-        FUN_8EDFD(&battle_units[unit]);
+        Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
         same = 0;
         if (same == 1) {
@@ -733,7 +733,7 @@ apply:
                 } else {
                     value = battle_units[i].moves;
                 }
-                FUN_8EDFD(&battle_units[i]);
+                Calculate_Battle_Unit_Stats(&battle_units[i]);
                 Apply_Combat_Effects(&battle_units[i]);
                 if (same == 1) {
                     battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
@@ -766,7 +766,7 @@ apply:
             } else {
                 value = battle_units[i].moves;
             }
-            FUN_8EDFD(&battle_units[i]);
+            Calculate_Battle_Unit_Stats(&battle_units[i]);
             Apply_Combat_Effects(&battle_units[i]);
             if (same == 1) {
                 battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
@@ -797,7 +797,7 @@ apply:
         } else {
             value = battle_units[unit].moves;
         }
-        FUN_8EDFD(&battle_units[unit]);
+        Calculate_Battle_Unit_Stats(&battle_units[unit]);
         Apply_Combat_Effects(&battle_units[unit]);
         if (same == 1) {
             battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
@@ -825,7 +825,7 @@ apply:
             } else {
                 value = battle_units[unit].moves;
             }
-            FUN_8EDFD(&battle_units[unit]);
+            Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
@@ -859,7 +859,7 @@ apply:
             } else {
                 value = battle_units[unit].moves;
             }
-            FUN_8EDFD(&battle_units[unit]);
+            Calculate_Battle_Unit_Stats(&battle_units[unit]);
             Apply_Combat_Effects(&battle_units[unit]);
             if (same == 1) {
                 battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);

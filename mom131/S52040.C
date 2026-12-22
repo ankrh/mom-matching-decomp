@@ -208,7 +208,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                         FUN_6A2D5(unit_view_unit, 0);
                     else
                         hero_portrait_pic = FUN_08283("PORTRAIT", unit_types[unit_list[unit_view_unit].unit_type].building_1_or_portrait, screen_space);
-                    FUN_8EAB9(unit_view_unit, battle_unit);
+                    Load_Battle_Unit(unit_view_unit, battle_unit);
                     List_Unit_Abilities(unit_view_unit, unit_abilities, &num_abilities);
                     if (first_shown_ability >= num_abilities)
                         first_shown_ability -= 8;

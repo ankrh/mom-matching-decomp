@@ -152,7 +152,7 @@ void far FUN_5EF82(void)
         Set_Text_Shadow_Color(251);
         Draw_String(x + 24, y + 5, text_buf);
         saved = unit_list[group_list_units[i]].unit_type;
-        FUN_8EAB9(group_list_units[i], battle_unit);
+        Load_Battle_Unit(group_list_units[i], battle_unit);
         unit_list[group_list_units[i]].unit_type = saved;
         colors[0] = 0xFA;
         colors[1] = 0xFC;

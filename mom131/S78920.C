@@ -19,7 +19,7 @@ int far FUN_78920(int p1)
     level_up_unit = p1; level_up_x = 31; level_up_y = 41;
     Clear_Controls(); Disable_Redraw_Routine(); Set_Redraw_Routine(FUN_78C3C, 1);
     unit_list[level_up_unit].level = unit_list[level_up_unit].level + 1;
-    FUN_8EAB9(p1, battle_unit);
+    Load_Battle_Unit(p1, battle_unit);
     level_up_top_pic = FUN_08266("RELOAD", 23, screen_space);
     level_up_bottom_pic = FUN_08283("RELOAD", 24, screen_space);
     hero_portrait_pic = FUN_08283("PORTRAIT", battle_unit->portrait, screen_space);

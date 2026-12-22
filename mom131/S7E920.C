@@ -1,7 +1,7 @@
 /*
  * FUN_7E920: allocates battle_units, combat_wide_enchantments (cleared, 30 bytes), g_C8A2, holy_bonus, resistance_to_all_bonus and leadership_bonus from screen_space.
  * FUN_7E9E9: auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via FUN_9BCE0 and returns 1 if side combat_attacker won.
- * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via FUN_8EDFD/Apply_Combat_Effects keeping f_07.
+ * FUN_7FCBA: takes amount from unit's f_36[] pools and f_39 (capped unless flag), turns any f_39 deficit into f_0D steps, adds abs(rest) / f_13 to f_32, then recomputes via Calculate_Battle_Unit_Stats/Apply_Combat_Effects keeping f_07.
  * Defense_Rating: a unit's defensive worth for Strategic Combat and the AI: its hit points * 3, scaled by its defense.
  * Ranged_Attack_Rating: a unit's ranged attack worth: from its range and figures, raised by its attack_flags bits.
  * Melee_Attack_Rating: a unit's melee attack worth: from its melee, Thrown/Breath/Gaze range and figures, raised by its attack_flags bits and Gazes.
@@ -94,7 +94,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             && unit_list[i].owner != unit_list[units[0]].owner) {
             other_count++;
             combat_defender = unit_list[i].owner;
-            FUN_8EAB9(i, &battle_units[num_battle_units]);
+            Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (battle_units[num_battle_units].owner == -1) {
                 battle_units[num_battle_units].owner = 6;
             }
@@ -104,7 +104,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     for (i = 0; i < count; i++) {
         unit = units[i];
         combat_attacker = unit_list[unit].owner;
-        FUN_8EAB9(unit, &battle_units[num_battle_units]);
+        Load_Battle_Unit(unit, &battle_units[num_battle_units]);
         num_battle_units++;
     }
     Calc_Combat_Bonuses(mode);
@@ -488,7 +488,7 @@ void far FUN_7FCBA(int unit, int amount, int flag)
         battle_units[unit].extra_hit_points += rest / battle_units[unit].max_figures;
     }
     saved = battle_units[unit].moves;
-    FUN_8EDFD(&battle_units[unit]);
+    Calculate_Battle_Unit_Stats(&battle_units[unit]);
     Apply_Combat_Effects(&battle_units[unit]);
     battle_units[unit].moves = saved;
 }

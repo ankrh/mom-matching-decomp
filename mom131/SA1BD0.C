@@ -198,7 +198,7 @@ int far FUN_A2144(int p1, int p2, int p3)
         return 0;
     }
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
-    FUN_8EAB9(unit_count - 1, battle_unit);
+    Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
     Clear_Controls();
@@ -314,7 +314,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     unit_list[unit_count - 1].level = p3;
     unit_list[unit_count - 1].experience = level_experience[p3];
     FUN_A1EB4(unit);
-    FUN_8EAB9(unit_count - 1, battle_unit);
+    Load_Battle_Unit(unit_count - 1, battle_unit);
     List_Unit_Abilities(unit_count - 1, unit_abilities, &num_abilities);
     FUN_5458B(unit_count - 1, num_abilities);
     Set_Redraw_Routine(FUN_A26A2, 2);

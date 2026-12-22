@@ -64,7 +64,7 @@ struct Mouse_Region {
     int hotspot;         /* pixels from the shape's top-left to the point it marks, in x and in y */
     int x1, y1, x2, y2;  /* the rectangle in screen pixels, edges included */
 };
-/* A unit type: its bytes from offset 2 on are copied whole into a Battle_Unit (FUN_8EAB9). */
+/* A unit type: its bytes from offset 2 on are copied whole into a Battle_Unit (Load_Battle_Unit). */
 struct Unit_Type {
     char *name;
     signed char melee;

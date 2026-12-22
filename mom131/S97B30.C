@@ -1,7 +1,7 @@
 /* FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src) - 1]; on success counts unit_count up and returns 1.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most Wizard_Fame(p) (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the type or -1.
    FUN_987FF: returns type n's rating from its unit_types fields: Defense_Rating(f_12 * f_15, f_07), plus twice Ranged_Attack_Rating(f_03, f_15, f_20) when f_04 / 10 is at most 3, plus Melee_Attack_Rating(f_02, f_03 or 0, f_15, f_20, f_04 or -1), taking f_03/f_04 only when f_04 is at least 100.
-   FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by FUN_8EAB9 and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
+   FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by Load_Battle_Unit and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    Calculate_Wizard_Skill: returns a wizard's casting skill from its skill points (the least n for which 2 + 4 + ... + 2n reaches them), plus 10 for Archmage.
    Calculate_Spell_Cost: returns a wizard's casting cost for a spell: its cost, half again for Nature and Life spells under any wizard's Evil Omens, five times overland for eligibility 0, 2 and 3, less Spell_Cost_Reduction's percent.
    Spell_Cost_Reduction: returns a wizard's casting cost reduction for a spell, in percent: 10 per spell book of its realm above 7, 15 for Nature, Sorcery or Chaos Mastery, 50 for Artificer on item creation, 25 for Conjurer on summoning, 25 for Runemaster on Arcane.
@@ -328,7 +328,7 @@ int far FUN_98918(int n)
 
     if (n < 0 || n > unit_count) return 0;
     v = 0;
-    FUN_8EAB9(n, battle_unit);
+    Load_Battle_Unit(n, battle_unit);
     t = battle_unit->figures * battle_unit->hit_points - battle_unit->front_figure_damage;
     v += Defense_Rating(t, battle_unit->defense);
     if (battle_unit->ranged_attack_type / 10 <= 3 && battle_unit->ranged_attack_type != -1)

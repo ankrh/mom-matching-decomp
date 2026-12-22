@@ -39,7 +39,7 @@
    * FUN_BD98D: grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14
    *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
    *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
-   * FUN_BDED6: sums half of battle_unit's f_3F, as FUN_8EAB9 fills it, over the player's six hero
+   * FUN_BDED6: sums half of battle_unit's f_3F, as Load_Battle_Unit fills it, over the player's six hero
    *            slots whose unit_list record stands at the player's wizard_fortresses position (f_00..f_02).
    * FUN_BE001: for each player (or only time_stop_player - 1), adds FUN_BDED6 to wizard_records f_54, sets f_56
    *            from Calculate_Wizard_Skill, pays f_54 (then f_56) out of f_4E and f_25C while f_52 > 0, and
@@ -705,7 +705,7 @@ int far FUN_BDED6(int player)
             unit_list[wizard_records[player].heroes[j].unit_idx].x == wizard_fortresses[player].x &&
             unit_list[wizard_records[player].heroes[j].unit_idx].y == wizard_fortresses[player].y &&
             unit_list[wizard_records[player].heroes[j].unit_idx].plane == wizard_fortresses[player].plane) {
-            FUN_8EAB9(wizard_records[player].heroes[j].unit_idx, battle_unit);
+            Load_Battle_Unit(wizard_records[player].heroes[j].unit_idx, battle_unit);
             half = battle_unit->caster / 2;
             sum += half;
         }
@@ -1164,7 +1164,7 @@ void far FUN_BF11F(void)
             unit_list[i].damage = 0;
         }
         if (unit_list[i].mutations & 0x80) {
-            FUN_8EAB9(i, &stats);
+            Load_Battle_Unit(i, &stats);
             if (FUN_98FCB(stats, -5, 1) == 0) {
                 unit_list[i].mutations = unit_list[i].mutations ^ 0x80;
             }

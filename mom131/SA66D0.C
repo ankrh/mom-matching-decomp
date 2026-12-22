@@ -69,7 +69,7 @@ int far FUN_A6741(int player)
     }
     for (i = 0; i < unit_count; i++) {
         if (flags[i] != 1) continue;
-        FUN_8EAB9(i, battle_unit);
+        Load_Battle_Unit(i, battle_unit);
         if (battle_unit->owner == player) continue;
         if (battle_unit->abilities & 1) continue;
         n = 0;
@@ -121,7 +121,7 @@ int far FUN_A697D(int player)
     }
     for (i = 0; i < unit_count; i++) {
         if (flags[i] != 1) continue;
-        FUN_8EAB9(i, battle_unit);
+        Load_Battle_Unit(i, battle_unit);
         if (!(battle_unit->abilities & 1)) continue;
         if (unit_list[i].enchantments & 0x4000L) continue;
         n = 0;

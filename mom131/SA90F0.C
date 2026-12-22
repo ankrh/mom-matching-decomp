@@ -753,7 +753,7 @@ void far FUN_AB04D(int side, int c, int x, int y)
         battle_units[u].action = 0;
         battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
         battle_units[u].status = 0;
-        FUN_8EDFD(&battle_units[u]);
+        Calculate_Battle_Unit_Stats(&battle_units[u]);
         Apply_Combat_Effects(&battle_units[u]);
         FUN_AF380(u, x, y, 0x89, c);
     }
@@ -821,7 +821,7 @@ void far FUN_AB474(int side, int c)
     battle_units[u].y = y;
     battle_units[u].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[u].unit_idx].unit_type, Get_Free_Figure_Pictures_Idx());
     battle_units[u].status = 0;
-    FUN_8EDFD(&battle_units[u]);
+    Calculate_Battle_Unit_Stats(&battle_units[u]);
     Apply_Combat_Effects(&battle_units[u]);
     FUN_AF380(u, x, y, 0xC3, c);
 }

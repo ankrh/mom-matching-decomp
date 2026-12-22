@@ -54,7 +54,7 @@ void far FUN_6C5C7(void)
         battle_units[i].times_attacked = 0;
         if (battle_units[i].status != 0)
             continue;
-        FUN_8EDFD(&battle_units[i]);
+        Calculate_Battle_Unit_Stats(&battle_units[i]);
         Apply_Combat_Effects(&battle_units[i]);
         battle_units[i].moves = Calculate_Battle_Unit_Movement(i);
         battle_units[i].action = 0;

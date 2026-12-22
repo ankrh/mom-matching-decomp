@@ -103,7 +103,7 @@ void far FUN_A41C0(int unit, int a, int *count, int *list, int e)
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(FUN_07D1E(screen_space, 8));
     holy_bonus = Segment_To_Far_Pointer(((int (far *)(int, int))FUN_07E1C)(screen_space, 3));
     for (i = 0; i < num_players; i++) holy_bonus[i] = 0;
-    FUN_8EAB9(unit, battle_units);
+    Load_Battle_Unit(unit, battle_units);
     FUN_87036(a, 0, dmg, e);
     flags = battle_units->combat_enchantments | unit_list[unit].enchantments | battle_units->item_enchantments;
     if ((flags & 0x40) || (battle_units->abilities & 0x2000)) dmg[0] = 0;
@@ -152,7 +152,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
         if (unit_list[i].plane != plane) continue;
         owner = unit_list[i].owner;
         for (j = 0; j < 3; j++) dmg[j] = 0;
-        FUN_8EAB9(i, battle_units);
+        Load_Battle_Unit(i, battle_units);
         for (j = 0; j < battle_units->figures; j++) {
             r = FUN_98FCB(*battle_units, flag, spell_data[e].realm);
             if (r > 0) dmg[0] += battle_units->hit_points;
@@ -639,7 +639,7 @@ int far FUN_A5DDF(int c, int *count, int *list)
     List_City_Garrison(c, &n, units);
     *count = 0;
     for (i = 0; i < n; i++) {
-        FUN_8EAB9(units[i], battle_units);
+        Load_Battle_Unit(units[i], battle_units);
         if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
         if (FUN_0FFA8(4) == 1) {
             unit = units[i];
@@ -729,7 +729,7 @@ void far FUN_A6061(int p)
         if (city_list[i].owner == p) {
             List_City_Garrison(i, &count, units);
             for (k = 0; k < count; k++) {
-                FUN_8EAB9(units[k], battle_units);
+                Load_Battle_Unit(units[k], battle_units);
                 if ((battle_units->movement_flags & 8) || (battle_units->abilities & 0x800)) continue;
                 if (FUN_0FFA8(100) > 15) continue;
                 if (unit_list[units[k]].hero_idx > -1) {

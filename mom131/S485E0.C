@@ -364,7 +364,7 @@ void far FUN_49323(int p1, int p2, int p3, int p4, int p5)
 {
     register int unit = p1;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-    FUN_8EAB9(unit, battle_unit);
+    Load_Battle_Unit(unit, battle_unit);
     FUN_520E4(31, 6, p2, p3, p4, p5, 1, unit);
 }
 

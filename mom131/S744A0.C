@@ -23,7 +23,7 @@
    or Mountaineer), else 1 walking.
    FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
-   FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with FUN_8EAB9, sets its f_0E to
+   FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
    FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
    FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
    sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls FUN_87823 for both sides; returns combat_defender's unit count.
@@ -614,7 +614,7 @@ void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int
 {
     int r;
 
-    FUN_8EAB9(unit_idx, &battle_units[battle_unit_idx]);
+    Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
     r = Get_Free_Figure_Pictures_Idx();
     battle_units[battle_unit_idx].figure_pictures_idx = FUN_F2D72(unit_list[unit_idx].unit_type, r);
     battle_units[battle_unit_idx].owner = player_idx;
@@ -638,7 +638,7 @@ int far FUN_75D93(int count, int *units)
     }
     num_battle_units = 0;
     for (i = 0; i < count; i++) {
-        FUN_8EAB9(units[i], &battle_units[num_battle_units]);
+        Load_Battle_Unit(units[i], &battle_units[num_battle_units]);
         if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = 3;
@@ -659,7 +659,7 @@ int far FUN_75D93(int count, int *units)
             && unit_list[i].owner == combat_defender) {
             if (unit_list[i].owner != human_player)
                 unit_list[i].order = 0;
-            FUN_8EAB9(i, &battle_units[num_battle_units]);
+            Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (unit_list[battle_units[num_battle_units].unit_idx].unit_type == spell_data[43].f_20.w) {
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = 3;

@@ -1,20 +1,6 @@
 /*
- * Apply_Hero_Items: adds a hero's items to its battle unit; returns the enchantments they give.
- * Apply_Item_Enchantments: adds the unit enchantments an item's powers give to a battle unit.
- * Apply_Item_Attack_Powers: adds the attack flags an item's powers give to a battle unit's melee or ranged flags.
- * Unit_Hit_Points: returns a unit's hit points per figure.
- * Battle_Unit_Hit_Points: returns a battle unit's hit points per figure, with its combat and item enchantments.
- * FUN_8EAB9: sets up the battle unit p for unit_list[n]: copies unit_types's base, clears its state,
- *            rebuilds its stats (FUN_8EDFD) and takes f_41 from its wizard_records f_76 slot's item_list f_2C.
- * FUN_8EDFD: rebuilds the battle unit p's stats from unit_types's base for its unit_list entry, applies
- *            level, ability, f_17 and flag bonuses, then sets f_07 and f_10 (via Unit_Hit_Points).
- * Apply_Unit_Enchantments: applies unit enchantments and mutations (undead, Chaos Channels) to a battle unit.
- * Apply_Level_Bonuses: raises a battle unit's stats by its experience level.
- * Apply_Hero_Abilities: applies a hero's hero abilities to its battle unit.
- * Apply_Combat_Effects: applies node aura, Leadership, Holy Bonus, Resistance To All, combat enchantments,
- *            curses and enchantments cast in combat to a battle unit, then its hit points.
- * FUN_90B8E: sets up battle_unit for unit_list[n] (FUN_8EAB9) and returns 1 if its flags (f_18 | f_2C)
- *            share a bit with spell_data[m].f_20, else 0.
+ * Battle unit stats: loading a battle unit from a unit and calculating its stats from its unit
+ * type, level, hero abilities and items, weapons, unit enchantments and the combat's effects.
  */
 #include "MOM.H"
 
@@ -213,161 +199,175 @@ int far Battle_Unit_Hit_Points(struct Battle_Unit far *unit)
     return hit_points;
 }
 
-void far FUN_8EAB9(int n, struct Battle_Unit far *p)
+/* Loads the battle unit for unit_list[unit_idx]: its unit type's stats, cleared combat state,
+   its stats (Calculate_Battle_Unit_Stats), the figures its damage leaves, and the charges of its hero's first item. */
+void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)
 {
-    int value;
+    int item_charges;
     int i;
 
-    Far_Copy(p, &unit_types[unit_list[n].unit_type].melee, 0x24);
-    p->combat_spells = 0;
-    p->melee_to_hit = 0;
-    p->ranged_to_hit = 0;
-    p->to_hit = 0;
-    p->to_block = 0;
-    p->weapon_quality = 0;
-    p->melee_attack_flags = 0;
-    p->ranged_attack_flags = 0;
-    p->item_enchantments = 0;
-    p->extra_hit_points = 0;
-    p->unit_idx = n;
-    p->web_hit_points = 0;
-    p->melee_bonus = 0;
-    p->range_bonus = 0;
-    p->defense_bonus = 0;
-    p->resistance_bonus = 0;
-    p->hit_points_bonus = 0;
-    p->melee_penalty = 0;
-    p->range_penalty = 0;
-    p->defense_penalty = 0;
-    p->resistance_penalty = 0;
-    p->figure_pictures_idx = -1;
-    p->status = 0;
-    p->owner = unit_list[n].owner;
-    for (i = 0; i < 3; i++) p->damage[i] = 0;
-    p->combat_enchantments = 0;
-    p->times_attacked = 0;
-    p->caster = 0;
-    p->charges = 0;
-    p->target_idx = -1;
-    p->poison_strength = 0;
-    p->upkeep = Unit_Gold_Upkeep(n);
-    if (p->attack_flags & 4) {
-        p->poison_strength = p->ability_strength;
-        if (p->ranged_attack_type != 0x68) p->ability_strength = 0;
+    Far_Copy(unit, &unit_types[unit_list[unit_idx].unit_type].melee, 0x24);
+    unit->combat_spells = 0;
+    unit->melee_to_hit = 0;
+    unit->ranged_to_hit = 0;
+    unit->to_hit = 0;
+    unit->to_block = 0;
+    unit->weapon_quality = 0;
+    unit->melee_attack_flags = 0;
+    unit->ranged_attack_flags = 0;
+    unit->item_enchantments = 0;
+    unit->extra_hit_points = 0;
+    unit->unit_idx = unit_idx;
+    unit->web_hit_points = 0;
+    unit->melee_bonus = 0;
+    unit->range_bonus = 0;
+    unit->defense_bonus = 0;
+    unit->resistance_bonus = 0;
+    unit->hit_points_bonus = 0;
+    unit->melee_penalty = 0;
+    unit->range_penalty = 0;
+    unit->defense_penalty = 0;
+    unit->resistance_penalty = 0;
+    unit->figure_pictures_idx = -1;
+    unit->status = 0;
+    unit->owner = unit_list[unit_idx].owner;
+    for (i = 0; i < 3; i++) unit->damage[i] = 0;
+    unit->combat_enchantments = 0;
+    unit->times_attacked = 0;
+    unit->caster = 0;
+    unit->charges = 0;
+    unit->target_idx = -1;
+    unit->poison_strength = 0;
+    unit->upkeep = Unit_Gold_Upkeep(unit_idx);
+    /* Poison takes the ability strength; a Doom Gaze (ranged_attack_type 104) unit keeps it for its gaze */
+    if (unit->attack_flags & 4) {
+        unit->poison_strength = unit->ability_strength;
+        if (unit->ranged_attack_type != 104) unit->ability_strength = 0;
     }
-    FUN_8EDFD(p);
-    p->mana = p->caster;
-    p->damage[0] = unit_list[n].damage;
-    p->front_figure_damage = unit_list[n].damage % p->hit_points;
-    p->figures = p->max_figures - unit_list[n].damage / p->hit_points;
-    p->figures_hit = 0;
-    p->confusion = 0;
-    p->hit_severity = 0;
-    p->f_5A = 0;
-    p->f_5A = 0;
-    p->melee_animation = 0;
-    p->enchantment_outline = 0;
-    p->move_step = 0;
-    p->moving = 0;
-    p->action = 0;
-    p->always_animated = 0;
-    p->picture_effect = 0;
-    p->f_62 = 0;
-    if (unit_list[n].hero_idx > -1) {
-        if (wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[0] > -1) {
-            value = item_list[wizard_records[unit_list[n].owner].heroes[unit_list[n].hero_idx].items[0]].charges;
+    Calculate_Battle_Unit_Stats(unit);
+    unit->mana = unit->caster;
+    unit->damage[0] = unit_list[unit_idx].damage;
+    unit->front_figure_damage = unit_list[unit_idx].damage % unit->hit_points;
+    unit->figures = unit->max_figures - unit_list[unit_idx].damage / unit->hit_points;
+    unit->figures_hit = 0;
+    unit->confusion = 0;
+    unit->hit_severity = 0;
+    /* cleared twice in the original; kept for the bytes */
+    unit->f_5A = 0;
+    unit->f_5A = 0;
+    unit->melee_animation = 0;
+    unit->enchantment_outline = 0;
+    unit->move_step = 0;
+    unit->moving = 0;
+    unit->action = 0;
+    unit->always_animated = 0;
+    unit->picture_effect = 0;
+    unit->f_62 = 0;
+    if (unit_list[unit_idx].hero_idx > -1) {
+        if (wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0] > -1) {
+            item_charges = item_list[wizard_records[unit_list[unit_idx].owner].heroes[unit_list[unit_idx].hero_idx].items[0]].charges;
         } else {
-            value = 0;
+            item_charges = 0;
         }
-        if (value > 0) p->charges = value;
+        if (item_charges > 0) unit->charges = item_charges;
     }
 }
-void far FUN_8EDFD(struct Battle_Unit far *p)
+/* Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities
+   and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points. */
+void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)
 {
-    int found;
-    long flags;
-    unsigned char flags2;
-    int bonus;
-    int n;
-    int i;
+    int chaos_surge;
+    long enchantments;
+    unsigned char mutations;
+    int weapon;
+    int unit_idx;
+    int player;
 
-    n = p->unit_idx;
-    flags2 = unit_list[n].mutations;
-    p->to_hit = unit_types[unit_list[p->unit_idx].unit_type].to_hit;
-    p->melee_to_hit = 0;
-    p->ranged_to_hit = 0;
-    p->to_block = 0;
-    p->melee_bonus = 0;
-    p->range_bonus = 0;
-    p->defense_bonus = 0;
-    p->resistance_bonus = 0;
-    p->hit_points_bonus = 0;
-    p->melee_penalty = 0;
-    p->range_penalty = 0;
-    p->defense_penalty = 0;
-    p->resistance_penalty = 0;
-    p->resistance = unit_types[unit_list[n].unit_type].resistance;
-    p->defense = unit_types[unit_list[n].unit_type].defense;
-    p->melee = unit_types[unit_list[n].unit_type].melee;
-    p->range = unit_types[unit_list[n].unit_type].range;
-    if (p->immunities & 0x4000) p->caster = 0x28;
-    if (p->immunities & 0x2000) p->caster = 0x14;
-    Apply_Level_Bonuses(n, p);
-    if (p->immunities & 0x400) {
-        p->to_hit = p->to_hit + 1;
-        p->to_block = p->to_block + 1;
-        p->resistance = p->resistance + 1;
-        p->resistance_bonus = p->resistance_bonus + 1;
+    unit_idx = unit->unit_idx;
+    mutations = unit_list[unit_idx].mutations;
+    unit->to_hit = unit_types[unit_list[unit->unit_idx].unit_type].to_hit;
+    unit->melee_to_hit = 0;
+    unit->ranged_to_hit = 0;
+    unit->to_block = 0;
+    unit->melee_bonus = 0;
+    unit->range_bonus = 0;
+    unit->defense_bonus = 0;
+    unit->resistance_bonus = 0;
+    unit->hit_points_bonus = 0;
+    unit->melee_penalty = 0;
+    unit->range_penalty = 0;
+    unit->defense_penalty = 0;
+    unit->resistance_penalty = 0;
+    unit->resistance = unit_types[unit_list[unit_idx].unit_type].resistance;
+    unit->defense = unit_types[unit_list[unit_idx].unit_type].defense;
+    unit->melee = unit_types[unit_list[unit_idx].unit_type].melee;
+    unit->range = unit_types[unit_list[unit_idx].unit_type].range;
+    /* Caster 40 or Caster 20 */
+    if (unit->immunities & 0x4000) unit->caster = 40;
+    if (unit->immunities & 0x2000) unit->caster = 20;
+    Apply_Level_Bonuses(unit_idx, unit);
+    /* Lucky */
+    if (unit->immunities & 0x400) {
+        unit->to_hit = unit->to_hit + 1;
+        unit->to_block = unit->to_block + 1;
+        unit->resistance = unit->resistance + 1;
+        unit->resistance_bonus = unit->resistance_bonus + 1;
     }
-    if (unit_list[n].hero_idx > -1) {
-        if (p->weapon_quality == 0) p->weapon_quality = 1;
-        Apply_Hero_Abilities(n, p);
-        Apply_Hero_Items(n, p);
+    if (unit_list[unit_idx].hero_idx > -1) {
+        if (unit->weapon_quality == 0) unit->weapon_quality = 1;
+        Apply_Hero_Abilities(unit_idx, unit);
+        Apply_Hero_Items(unit_idx, unit);
     }
-    flags = unit_list[n].enchantments | p->item_enchantments;
-    bonus = (char)unit_list[n].mutations & 3;
-    if (bonus > 0) {
-        if (p->melee > 0) {
-            p->melee = bonus + p->melee - 1;
-            p->melee_bonus = bonus + p->melee_bonus - 1;
-            p->melee_to_hit = p->melee_to_hit + 1;
+    enchantments = unit_list[unit_idx].enchantments | unit->item_enchantments;
+    /* 1 magic, 2 mithril, 3 adamantium weapons */
+    weapon = (char)unit_list[unit_idx].mutations & 3;
+    if (weapon > 0) {
+        if (unit->melee > 0) {
+            unit->melee = weapon + unit->melee - 1;
+            unit->melee_bonus = weapon + unit->melee_bonus - 1;
+            unit->melee_to_hit = unit->melee_to_hit + 1;
         }
-        if (p->ranged_attack_type / 10 == 2 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type == 100) {
-            p->range = bonus + p->range - 1;
-            p->range_bonus = bonus + p->range_bonus - 1;
-            p->ranged_to_hit = p->ranged_to_hit + 1;
+        if (unit->ranged_attack_type / 10 == 2 || unit->ranged_attack_type / 10 == 1 || unit->ranged_attack_type == 100) {
+            unit->range = weapon + unit->range - 1;
+            unit->range_bonus = weapon + unit->range_bonus - 1;
+            unit->ranged_to_hit = unit->ranged_to_hit + 1;
         }
-        p->defense = bonus + p->defense - 1;
-        p->defense_bonus = bonus + p->defense_bonus - 1;
-        p->weapon_quality = bonus + 1;
+        unit->defense = weapon + unit->defense - 1;
+        unit->defense_bonus = weapon + unit->defense_bonus - 1;
+        unit->weapon_quality = weapon + 1;
     }
-    found = 0;
-    for (i = 0; i < num_players; i++) {
-        if (wizard_records[0].enchantments[10] > 0) found = 1;
+    /* Chaos Surge: +2 to Chaos creatures; the original looks only at the first wizard's */
+    chaos_surge = 0;
+    for (player = 0; player < num_players; player++) {
+        if (wizard_records[0].enchantments[10] > 0) chaos_surge = 1;
     }
-    if (found == 1 && p->race == 0x12) {
-        if (p->range > 0) {
-            p->range = p->range + 2;
-            p->range_bonus = p->range_bonus + 2;
+    if (chaos_surge == 1 && unit->race == 0x12) {
+        if (unit->range > 0) {
+            unit->range = unit->range + 2;
+            unit->range_bonus = unit->range_bonus + 2;
         }
-        if (p->melee > 0) {
-            p->melee = p->melee + 2;
-            p->melee_bonus = p->melee_bonus + 2;
+        if (unit->melee > 0) {
+            unit->melee = unit->melee + 2;
+            unit->melee_bonus = unit->melee_bonus + 2;
         }
     }
-    if ((wizard_records[unit_list[n].owner].enchantments[19] > 0 && !(p->abilities & 1) && (flags2 & 0x20) == 0) || (flags & 0x800000L)) {
-        p->combat_enchantments = p->combat_enchantments | 0x800000L;
-        p->melee_to_hit = p->melee_to_hit + 1;
-        if (p->ranged_attack_type == 100 || p->ranged_attack_type / 10 == 1 || p->ranged_attack_type / 10 == 2) p->ranged_to_hit = p->ranged_to_hit + 1;
-        if (p->weapon_quality == 0) p->weapon_quality = 1;
+    /* Holy Weapon, its own or from Holy Arms for a living normal unit */
+    if ((wizard_records[unit_list[unit_idx].owner].enchantments[19] > 0 && !(unit->abilities & 1) && (mutations & 0x20) == 0) || (enchantments & 0x800000L)) {
+        unit->combat_enchantments = unit->combat_enchantments | 0x800000L;
+        unit->melee_to_hit = unit->melee_to_hit + 1;
+        if (unit->ranged_attack_type == 100 || unit->ranged_attack_type / 10 == 1 || unit->ranged_attack_type / 10 == 2) unit->ranged_to_hit = unit->ranged_to_hit + 1;
+        if (unit->weapon_quality == 0) unit->weapon_quality = 1;
     }
-    if (((p->abilities & 1) || p->race > 0x0D) && p->weapon_quality == 0) p->weapon_quality = 1;
-    if (p->abilities & 0x800) p->movement_flags = p->movement_flags | 4;
-    Apply_Unit_Enchantments(p, flags, flags2);
-    p->moves = Calculate_Unit_Movement(n);
-    flags = unit_list[n].enchantments | p->item_enchantments;
-    if (p->moves < 3 && (flags & 0x20000L)) p->moves = 6;
-    p->hit_points = Unit_Hit_Points(n);
+    /* a fantastic creature's attacks are magical */
+    if (((unit->abilities & 1) || unit->race > 0x0D) && unit->weapon_quality == 0) unit->weapon_quality = 1;
+    /* Non Corporeal walks on water */
+    if (unit->abilities & 0x800) unit->movement_flags = unit->movement_flags | 4;
+    Apply_Unit_Enchantments(unit, enchantments, mutations);
+    unit->moves = Calculate_Unit_Movement(unit_idx);
+    /* Flight: at least 3 moves */
+    enchantments = unit_list[unit_idx].enchantments | unit->item_enchantments;
+    if (unit->moves < 3 && (enchantments & 0x20000L)) unit->moves = 6;
+    unit->hit_points = Unit_Hit_Points(unit_idx);
 }
 
 /* Applies unit enchantments (Water Walking, True Sight, Black Channels, Stone and Iron Skin, Flame
@@ -790,7 +790,7 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
         unit->range_penalty = unit->range_penalty + 5;
         unit->resistance_penalty = unit->resistance_penalty + 5;
     }
-    /* only the enchantments cast in this combat; FUN_8EDFD applied the unit's own */
+    /* only the enchantments cast in this combat; Calculate_Battle_Unit_Stats applied the unit's own */
     enchantments = unit_list[unit->unit_idx].enchantments;
     enchantments = (enchantments ^ unit->combat_enchantments) & unit->combat_enchantments;
     Apply_Unit_Enchantments(unit, enchantments, mutations);
@@ -825,15 +825,17 @@ void far Apply_Combat_Effects(struct Battle_Unit far *unit)
     if ((unit->combat_spells & 0x1000) && (unit->movement_flags & 8)) unit->movement_flags = unit->movement_flags ^ 8;
     unit->hit_points = Battle_Unit_Hit_Points(unit);
 }
-int far FUN_90B8E(int n, int m)
+/* Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit),
+   already has the unit enchantment that spell_data[spell] gives, else 0. */
+int far Unit_Has_Spell_Enchantment(int unit_idx, int spell)
 {
-    long flags;
-    int result;
+    long enchantments;
+    int has_enchantment;
 
-    FUN_8EAB9(n, battle_unit);
-    flags = unit_list[n].enchantments | battle_unit->item_enchantments;
-    if (flags & spell_data[m].f_20.l) result = 1;
-    else result = 0;
-    return result;
+    Load_Battle_Unit(unit_idx, battle_unit);
+    enchantments = unit_list[unit_idx].enchantments | battle_unit->item_enchantments;
+    if (enchantments & spell_data[spell].f_20.l) has_enchantment = 1;
+    else has_enchantment = 0;
+    return has_enchantment;
 }
 
