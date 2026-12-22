@@ -3,7 +3,7 @@
    FUN_50B84 draws the current view and its interface.
    Square_To_Map_View_Position turns a map square into its screen position in the map view, if it is in view.
    FUN_50CC9 allocates a heap block and two buffers.
-   FUN_50CFA builds a spell target selection prompt.
+   Build_Spell_Target_Prompt writes the casting prompt naming the target kind and the spell.
    Clamp_Spell_Target_Cell sets a map view cell, moved in off the view's edge (uncalled).
    Clear_Spell_Target clears the spell target.
    Set_Spell_Target_Friendly_Group targets a friendly group.
@@ -65,7 +65,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_50B84, 1);
     FUN_50CC9();
-    FUN_50CFA(spell_target_kind, spell);
+    Build_Spell_Target_Prompt(spell_target_kind, spell);
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     FUN_50F0A();
@@ -187,7 +187,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Clear_Help_Regions();
                                 Clear_Spell_Target();
                                 FUN_50CC9();
-                                FUN_50CFA(spell_target_kind, spell);
+                                Build_Spell_Target_Prompt(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
                                 Clear_Help_Regions();
@@ -211,7 +211,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                                 Clear_Help_Regions();
                                 Clear_Spell_Target();
                                 FUN_50CC9();
-                                FUN_50CFA(spell_target_kind, spell);
+                                Build_Spell_Target_Prompt(spell_target_kind, spell);
                                 Set_Redraw_Routine(FUN_50B84, 1);
                                 FUN_50F0A();
                                 Reset_Map_Draw();
@@ -262,7 +262,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_5EC80(id, 0, sx, sy);
                             Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
-                            FUN_50CFA(spell_target_kind, spell);
+                            Build_Spell_Target_Prompt(spell_target_kind, spell);
                             FUN_50F0A();
                             Reset_Map_Draw();
                             FUN_4A5FE();
@@ -278,7 +278,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             FUN_5EC80(id, 0, sx, sy);
                             Set_Redraw_Routine(FUN_50B84, 1);
                             FUN_50CC9();
-                            FUN_50CFA(spell_target_kind, spell);
+                            Build_Spell_Target_Prompt(spell_target_kind, spell);
                             FUN_50F0A();
                             Reset_Map_Draw();
                             FUN_4A5FE();
@@ -316,7 +316,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         FUN_3D460();
                         Set_Redraw_Routine(FUN_50B84, 1);
                         FUN_50CC9();
-                        FUN_50CFA(spell_target_kind, spell);
+                        Build_Spell_Target_Prompt(spell_target_kind, spell);
                         FUN_50F0A();
                         Reset_Map_Draw();
                         FUN_4A5FE();
@@ -425,7 +425,9 @@ void far FUN_50CC9(void)
     spell_target_prompt = FUN_07B09(100);
 }
 
-void far FUN_50CFA(int kind, char *spell)
+/* Writes the casting prompt "Select a <kind> as the target for a <spell_name> spell." into
+   spell_target_prompt, kind as in spell_target_kind; \002 and \001 set off the spell's name. */
+void far Build_Spell_Target_Prompt(int kind, char *spell_name)
 {
     strcpy(spell_target_prompt, "Select a");
     switch (kind) {
@@ -439,9 +441,9 @@ void far FUN_50CFA(int kind, char *spell)
     case 7: strcat(spell_target_prompt, " magic node "); break;
     }
     strcat(spell_target_prompt, "as the target for ");
-    strcat(spell_target_prompt, Indefinite_Article((int)spell));
+    strcat(spell_target_prompt, Indefinite_Article((int)spell_name));
     strcat(spell_target_prompt, " \002");
-    strcat(spell_target_prompt, spell);
+    strcat(spell_target_prompt, spell_name);
     strcat(spell_target_prompt, "\001 spell.");
 }
 

@@ -1586,7 +1586,7 @@ void far FUN_50AB2(void);
 void far FUN_50B84(void);
 int far Square_To_Map_View_Position(int, int, int *, int *);
 void far FUN_50CC9(void);
-void far FUN_50CFA(int, char *);
+void far Build_Spell_Target_Prompt(int, char *);
 void far Clamp_Spell_Target_Cell(int *, int *, int, int);
 void far Clear_Spell_Target(void);
 void far Set_Spell_Target_Friendly_Group(int);
