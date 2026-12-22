@@ -79,7 +79,7 @@ void far FUN_0B188(char *name)
     remap_tables_seg = Allocate_Far_Space(0x180);
     (&emm_required_kb)[1] = Allocate_Far_Space(2);
     grey_remap_seg = Allocate_Far_Space(0x60);
-    FUN_0F129();
+    Allocate_Text_Line_Tables();
     for (i = 0; i < 0x300; i++)
         Far_Poke_Byte(palette_seg, i, 0);
     for (i = 0; i < 0x100; i++)

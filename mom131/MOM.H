@@ -1066,7 +1066,7 @@ extern int num_wrap_boxes;
 extern int color_cycle_dir;
 void far Step_Color_Cycle(int *, int *);
 extern int line_tables_allocated;
-void far FUN_0F129(void);
+void far Allocate_Text_Line_Tables(void);
 extern unsigned char banner_minimap_colors[];
 extern unsigned char neutral_minimap_color;
 extern unsigned char banner_city_colors[][5];

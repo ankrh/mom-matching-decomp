@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1495 of 2221 routines are named, 2082 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1496 of 2221 routines are named, 2082 described.
 
 ## Files
 
@@ -22,7 +22,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
 - [`S0C540.C`](#s0c540c): 69 routines, 69 named
 - [`S0DE20.ASM`](#s0de20asm): 9 routines, 9 named
-- [`S0E3D0.C`](#s0e3d0c): 14 routines, 13 named
+- [`S0E3D0.C`](#s0e3d0c): 14 routines, 14 named
 - [`S0F190.C`](#s0f190c): 14 routines, 13 named
 - [`S0F7E0.ASM`](#s0f7e0asm): 7 routines, 7 named
 - [`S0FED0.C`](#s0fed0c): 32 routines, 31 named
@@ -454,7 +454,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Far_Space(register unsigned num_blocks)`  
   WIZARDS.EXE 0x7B8F, MAGIC.EXE 0x706B, ITEMMAKE.EXE 0xD057; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`FUN_0B188`](#fun_0b188), [`FUN_0F129`](#fun_0f129), [`FUN_1A038`](#fun_1a038), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_D5540`](#fun_d5540).
+  Called by [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_0B188`](#fun_0b188), [`FUN_1A038`](#fun_1a038), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_D5540`](#fun_d5540).
 - <a id="allocate_space_no_header"></a>**`Allocate_Space_No_Header`**: Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer); returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
@@ -498,7 +498,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="segment_to_far_pointer"></a>**`Segment_To_Far_Pointer`**: Returns a far pointer to the start of a space or block given by its segment.  
   `int far *far Segment_To_Far_Pointer(int segment)`  
   WIZARDS.EXE 0x7F20, MAGIC.EXE 0x73FC, ITEMMAKE.EXE 0xD3E8; also in `I0CF70.C`  
-  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_0F129`](#fun_0f129), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef) and 33 more.
+  Called by [`Add_Marked_Text_Areas`](#add_marked_text_areas), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Build_Cartographer_Map`](#build_cartographer_map), [`Build_Minimap`](#build_minimap), [`Draw_Rectangle_To_Bitmap`](#draw_rectangle_to_bitmap), [`Erase_Column_Road_Piece`](#erase_column_road_piece), [`Erase_Crossing_Road_Piece`](#erase_crossing_road_piece), [`Erase_Row_Road_Piece`](#erase_row_road_piece), [`FUN_1FB6F`](#fun_1fb6f), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`FUN_395EF`](#fun_395ef) and 33 more.
 - <a id="make_far_address"></a>**`Make_Far_Address`**: Returns the far address segment:offset as a long.  
   `unsigned long far Make_Far_Address(unsigned segment, unsigned offset)`  
   WIZARDS.EXE 0x7F43, MAGIC.EXE 0x741F, ITEMMAKE.EXE 0xD40B; also in `I0CF70.C`
@@ -861,7 +861,7 @@ FUN_0B091 initializes resources and sound, then starts the selected music and di
 - <a id="fun_0b188"></a>**`FUN_0B188`**: (no description yet)  
   `void far FUN_0B188(char *name)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
-  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Far_Poke_Byte`](#far_poke_byte), [`FUN_0824A`](#fun_0824a), [`FUN_0F129`](#fun_0f129).  
+  Calls [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Far_Poke_Byte`](#far_poke_byte), [`FUN_0824A`](#fun_0824a).  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
 - <a id="set_window"></a>**`Set_Window`**: Sets the clip window that the drawing routines keep to: the corners (x1, y1) and (x2, y2), inclusive, kept on the 320x200 screen and put in order.  
   `void far Set_Window(int x1, int y1, int x2, int y2)`  
@@ -1430,8 +1430,8 @@ The screen routines address video memory a row at a time: row y of the page that
   WIZARDS.EXE 0xEF89, MAGIC.EXE 0xE465, ITEMMAKE.EXE 0x142B3  
   Calls [`Draw_Justified_String_To_Bitmap`](#draw_justified_string_to_bitmap), [`Draw_String_Centered_To_Bitmap`](#draw_string_centered_to_bitmap), [`Draw_String_Right_To_Bitmap`](#draw_string_right_to_bitmap), [`Draw_String_To_Bitmap`](#draw_string_to_bitmap), [`Restore_Wrapped_Spaces`](#restore_wrapped_spaces), [`Wrap_Text`](#wrap_text).  
   Called by [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_93B00`](#fun_93b00).
-- <a id="fun_0f129"></a>**`FUN_0F129`**: Sets line_tables_allocated and allocates the four line tables text_line_lefts/text_line_rights/text_line_tops/text_line_starts, each Segment_To_Far_Pointer of a block of 8 from Allocate_Far_Space.  
-  `void far FUN_0F129(void)`  
+- <a id="allocate_text_line_tables"></a>**`Allocate_Text_Line_Tables`**: Allocates the four tables in which Wrap_Text lays out a text's lines (left, right, top and start of each line), each 8 paragraphs (64 lines) of far space, and sets line_tables_allocated.  
+  `void far Allocate_Text_Line_Tables(void)`  
   WIZARDS.EXE 0xF129, MAGIC.EXE 0xE605, ITEMMAKE.EXE 0x14453  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_0B188`](#fun_0b188).
