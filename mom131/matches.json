@@ -118,7 +118,7 @@
       "FUN_23A76", "FUN_23ADB", "FUN_23B0E", "FUN_23C34", "FUN_23C93", "FUN_23CA8", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "FUN_24C1B", "FUN_24D5D"],
+      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
     "S37F90.C": ["FUN_37F90", "FUN_38388"],
     "S38820.C": ["FUN_38820", "FUN_389F2"],
     "S38AB0.C": ["FUN_38AB0", "FUN_38BA0", "FUN_38BEE", "FUN_38F16", "FUN_38F1B", "FUN_392B5",
@@ -526,7 +526,7 @@
       "FUN_23A76", "FUN_23ADB", "FUN_23B0E", "FUN_23C34", "FUN_23C93", "FUN_23CA8", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "FUN_24C1B", "FUN_24D5D"],
+      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
     "S7C8F0.C": ["FUN_7C8F0", "FUN_7CA92"],
     "S9FE90.C": ["FUN_9FE90", "FUN_A0248", "FUN_A06B7", "FUN_A07DE", "FUN_A08C3"],
     "SD4040.C": ["FUN_D4040", "FUN_D4766", "FUN_D4A96", "FUN_D4D44", "FUN_D538F"],
@@ -654,7 +654,7 @@
       "FUN_23A76", "FUN_23ADB", "FUN_23B0E", "FUN_23C34", "FUN_23C93", "FUN_23CA8", "DIGPAK_Format_VOC_File",
       "DIGPAK_Format_Sound_Buffer", "DIGPAK_Start_Digital_Playback", "DIGPAK_Stop_Digital_Playback", "DIGPAK_VOC_Playback_Status"],
     "S23F10.C": ["FUN_23F14", "FUN_23FD3", "FUN_2467B", "FUN_249D8", "FUN_24A20", "FUN_24A57",
-      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "FUN_24C1B", "FUN_24D5D"],
+      "FUN_24ABB", "FUN_24AEF", "FUN_24B6C", "FUN_24BA4", "Read_Blaster_Settings", "FUN_24D5D"],
     "SEB900.C": ["FUN_EB900", "FUN_EBE7B", "FUN_EBE80"]
   }
 }

@@ -22,9 +22,9 @@
    FUN_24BA4: sets playback_mode by mode: 0 calls FUN_24AEF and clears it if music_driver is set; 1 calls
    FUN_24AEF and sets it to 1 if music_driver is set and digi_driver positive, else 0; 2 sets it to 2, 1 or
    0 as music_driver is above 1, 1 or neither.
-   FUN_24C1B: parses the BLASTER environment variable, storing each A, I, D and T setting (hex for
-   A, decimal for the rest, per blaster_setting_letters/blaster_setting_bases) through blaster_settings; returns 0 if it is missing, empty
-   or has no T, else the T value blaster_type capped at 4.
+   Read_Blaster_Settings: reads the BLASTER environment variable, storing its A (I/O port, hex), I, D and T
+   settings through blaster_settings; returns 0 if it is missing, empty or has no T, else the card
+   type blaster_type capped at 4.
  */
 #include "MOM.H"
 unsigned timbre_size;
@@ -150,7 +150,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
         }
     }
     if (music_driver == 4 || music_driver == 5) {
-        blaster = FUN_24C1B();
+        blaster = Read_Blaster_Settings();
         if (blaster == 0) {
             FUN_24D5D(0);
         }
@@ -538,45 +538,49 @@ void far FUN_24BA4(int mode)
     }
 }
 
-int far FUN_24C1B(void)
+/* Reads the BLASTER environment variable ("A220 I5 D1 T4"): stores its A (I/O port, hex), I (IRQ),
+   D (DMA channel) and T (card type) settings; returns the card type capped at 4, or 0 if there is
+   no variable or no T. */
+int far Read_Blaster_Settings(void)
 {
     int digit;
-    int key;
+    int letter;
     int ch;
     int value;
     int pos;
-    char *env;
-    char buf[128];
+    char *blaster;
+    char text[128];
     int i;
-    int j;
+    int setting;
 
-    env = getenv("BLASTER");
-    if (env == 0) {
+    blaster = getenv("BLASTER");
+    if (blaster == 0) {
         return 0;
     }
-    strncpy(buf, env, 127);
-    if (strlen(buf) == 0) {
+    strncpy(text, blaster, 127);
+    if (strlen(text) == 0) {
         return 0;
     }
-    strupr(buf);
-    for (i = 0; i < strlen(buf); i++) {
-        if (i == 0 || buf[i] == ' ') {
-            i += buf[i] == ' ' ? 1 : 0;
-            key = buf[i];
-            for (j = 0; j < 4; j++) {
-                if (blaster_setting_letters[j] == key) {
+    strupr(text);
+    for (i = 0; i < strlen(text); i++) {
+        /* each setting starts the text or follows a space */
+        if (i == 0 || text[i] == ' ') {
+            i += text[i] == ' ' ? 1 : 0;    /* skip the space; an if gives shorter code */
+            letter = text[i];
+            for (setting = 0; setting < 4; setting++) {
+                if (blaster_setting_letters[setting] == letter) {
                     pos = i + 1;
                     value = 0;
                     do {
-                        ch = buf[pos];
+                        ch = text[pos];
                         pos++;
-                        for (digit = 0; digit < blaster_setting_bases[j]; digit++) {
+                        for (digit = 0; digit < blaster_setting_bases[setting]; digit++) {
                             if (toupper(ch) == "0123456789ABCDEF"[digit]) {
-                                value = blaster_setting_bases[j] * value + digit;
+                                value = blaster_setting_bases[setting] * value + digit;
                             }
                         }
                     } while (isalnum(ch));
-                    *blaster_settings[j] = value;
+                    *blaster_settings[setting] = value;
                     break;
                 }
             }

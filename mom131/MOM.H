@@ -2187,7 +2187,7 @@ int far isalnum(int);
 extern char blaster_setting_letters[];
 extern int blaster_setting_bases[];
 extern int *blaster_settings[];
-int far FUN_24C1B(void);
+int far Read_Blaster_Settings(void);
 void far AIL_Startup(void);
 int far AIL_Register_Driver(int far *);
 struct Driver_Description far *far AIL_Describe_Driver(int);
