@@ -15,7 +15,7 @@ void far FUN_EBF00(void)
     load = 0;
     load_screen_fade_in = 1;
     if (settings_screen_state != 3) {
-        FUN_06E38();
+        Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
@@ -108,7 +108,7 @@ void far FUN_EBF00(void)
             FUN_225C1();
             if (load_screen_fade_in != 0 && drawn == 0) {
                 Copy_Shown_Page_To_Back_Page();
-                if (settings_screen_state != 3) FUN_06E70();
+                if (settings_screen_state != 3) Fade_In_4_Steps();
                 drawn = 1;
             }
             Wait_Ticks_After_Mark(1);
@@ -120,7 +120,7 @@ void far FUN_EBF00(void)
     if (settings_screen_state == -1) cur_screen = 5;
     if (cur_screen == 5) {
         screen_transition = 2;
-        FUN_06E38();
+        Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);

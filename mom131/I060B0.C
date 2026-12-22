@@ -1023,7 +1023,7 @@ void far FUN_06DC3(void)
     switch (itemmake_screen_transition) {
     case 0: Apply_Palette(); FUN_225C1(); break;
     case 1: FUN_11C93(); break;
-    case 2: FUN_225C1(); FUN_06E70(); break;
+    case 2: FUN_225C1(); Fade_In_4_Steps(); break;
     case 3: Apply_Palette(); FUN_11964(); break;
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }
@@ -1031,26 +1031,27 @@ void far FUN_06DC3(void)
     if (show_frame_time) FUN_0D0F5(26, 0, Ticks_Since_Mark(), "Time:");
 }
 
-/* Applies four timed steps with values from 25 through 100. */
-void far FUN_06E38(void)
+/* Fades the whole screen to black in four steps of 25%, one tick each. */
+void far Fade_Out_4_Steps(void)
 {
-    register int i;
-    for (i = 25; i < 101; i += 25) {
+    register int fade_percent;
+    for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/* Applies four timed steps with values from 75 down to 0. */
-void far FUN_06E70(void)
+/* Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each;
+   it starts at 75%, as if the screen were already black. */
+void far Fade_In_4_Steps(void)
 {
-    register int i;
-    for (i = 75; i >= 0; i -= 25) {
+    register int fade_percent;
+    for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }

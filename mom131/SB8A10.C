@@ -107,7 +107,7 @@ void far FUN_B8F98(void)
     spell_music = FUN_08266("music", 0x6F, music_buf);
     if (background_music == 1)
         FUN_2467B(spell_music);
-    FUN_06E38();
+    Fade_Out_4_Steps();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -173,7 +173,7 @@ void far FUN_B9123(int p1)
     FUN_15BC0("spellscr", 0x43);
     g_CA2C = 0x43;
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_06E38();
+    Fade_Out_4_Steps();
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Copy_Shown_Page_To_Back_Page();
@@ -182,7 +182,7 @@ void far FUN_B9123(int p1)
     Set_Draw_To_Back_Page();
     FUN_B90A3();
     FUN_225C1();
-    FUN_06E70();
+    Fade_In_4_Steps();
     Set_Redraw_Routine(FUN_B90A3, 2);
     if (background_music == 1)
         FUN_2467B(spell_music);
@@ -203,7 +203,7 @@ void far FUN_B9123(int p1)
     }
     Fade_Music_And_Stop_Sound();
     FUN_45064();
-    FUN_06E38();
+    Fade_Out_4_Steps();
     FUN_0F19E(0, -1);
     FUN_4A5D0();
     Set_Redraw_Routine(FUN_44927, 2);
@@ -212,7 +212,7 @@ void far FUN_B9123(int p1)
     FUN_44927();
     FUN_225C1();
     Copy_Shown_Page_To_Back_Page();
-    FUN_06E70();
+    Fade_In_4_Steps();
 }
 
 /* Draws a wizlab image and loads splmastr images for the selected wizard. */
@@ -276,7 +276,7 @@ void far FUN_B94AC(int p1)
     Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0xC, music_buf);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
-    FUN_06E38();
+    Fade_Out_4_Steps();
     FUN_B931A();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -285,7 +285,7 @@ void far FUN_B94AC(int p1)
     Set_Draw_To_Back_Page();
     FUN_B93AB();
     FUN_225C1();
-    FUN_06E70();
+    Fade_In_4_Steps();
     if (background_music == 1)
         FUN_2467B(spell_music);
     Clear_Controls();
@@ -317,13 +317,13 @@ void far FUN_B94AC(int p1)
     }
     Fade_Music_And_Stop_Sound();
     FUN_45064();
-    FUN_06E38();
+    Fade_Out_4_Steps();
     FUN_0F19E(0, -1);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     Copy_Shown_Page_To_Back_Page();
-    FUN_06E70();
+    Fade_In_4_Steps();
     Load_World_Data_Space();
     FUN_6EE2F(0);
     FUN_7CDC0();

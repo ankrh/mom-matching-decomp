@@ -321,7 +321,7 @@ int far FUN_M05FEA(void)
     done = 0;
     fade_in_pending = 1;
     if (fade_in_pending != 0)
-        FUN_06E38();
+        Fade_Out_4_Steps();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -444,7 +444,7 @@ int far FUN_M05FEA(void)
             FUN_M064BA();
             FUN_225C1();
             if (fade_in_pending != 0 && first == 0) {
-                FUN_06E70();
+                Fade_In_4_Steps();
                 Copy_Shown_Page_To_Back_Page();
                 first = 1;
                 fade_in_pending = 0;

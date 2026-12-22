@@ -95,7 +95,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     fled = 0;
     Disable_Redraw_Routine();
     Clear_Controls();
-    FUN_06E38();
+    Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();

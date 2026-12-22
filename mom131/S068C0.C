@@ -198,7 +198,7 @@ void far main(void)
     Set_Pressed_Text_Offset(1, 1);
     Cycle_Palette_Color(0xc6, 0x28, 0, 0, 0x3f, 0, 0, 1);
     Apply_Palette();
-    FUN_06E70();
+    Fade_In_4_Steps();
     cur_screen = 5;
     neutral_banner = 5;
     Clear_Controls();
@@ -289,7 +289,7 @@ void far FUN_06DC3(void)
         break;
     case 2:
         FUN_225C1();
-        FUN_06E70();
+        Fade_In_4_Steps();
         break;
     case 3:
         Apply_Palette();
@@ -309,26 +309,27 @@ void far FUN_06DC3(void)
     screen_transition = 0;
 }
 
-/* Repeats four timed updates, calling Apply_Faded_Palette with 25, 50, 75 and 100. */
-void far FUN_06E38(void)
+/* Fades the whole screen to black in four steps of 25%, one tick each. */
+void far Fade_Out_4_Steps(void)
 {
-    int i;
-    for (i = 25; i < 101; i += 25) {
+    int fade_percent;
+    for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-/* Repeats four timed updates, calling Apply_Faded_Palette with 75, 50, 25 and 0. */
-void far FUN_06E70(void)
+/* Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each;
+   it starts at 75%, as if the screen were already black. */
+void far Fade_In_4_Steps(void)
 {
-    int i;
-    for (i = 75; i >= 0; i -= 25) {
+    int fade_percent;
+    for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }

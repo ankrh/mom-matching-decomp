@@ -144,7 +144,7 @@ int far FUN_M303A0(void)
 void far FUN_M304CF(int p1)
 {
     register int value = p1;
-    FUN_06E38();
+    Fade_Out_4_Steps();
     Stop_Music();
     Shutdown_Sound_Drivers();
     if (value != 8) {
@@ -183,7 +183,7 @@ void far FUN_M30516(void)
     faded = 0;
     if (settings_screen_state != 3) {
         fade_in_pending = 1;
-        FUN_06E38();
+        Fade_Out_4_Steps();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         Set_Draw_To_Shown_Page();
         VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -251,7 +251,7 @@ void far FUN_M30516(void)
             FUN_225C1();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
-                FUN_06E70();
+                Fade_In_4_Steps();
                 faded = 1;
             }
             Wait_Ticks_After_Mark(2);
@@ -266,8 +266,8 @@ void far FUN_M30516(void)
  * item, the selected item's button frames, and the copyright line. FUN_M31442 computes a value and
  * fills six arrays with random values from 0 to 2. FUN_M32EF4 draws icons for the positive entries
  * in a selected record. FUN_M3237C draws the Select Banner screen: background, portrait, wizard
- * name, one icon per realm book of player 0, and the special abilities text. FUN_06E38 runs four
- * updates with values from 25 through 100 in steps of 25. FUN_06E70 runs four updates with values
+ * name, one icon per realm book of player 0, and the special abilities text. Fade_Out_4_Steps runs four
+ * updates with values from 25 through 100 in steps of 25. Fade_In_4_Steps runs four updates with values
  * from 75 down to 0 in steps of 25. FUN_M35D28 loads and registers four help entries from
  * hlpentry.lbx entry 26. FUN_M35D5B loads and registers six help entries from hlpentry.lbx entry
  * 29. Set_Up_Preset_Wizard makes player 0 the preset wizard of a portrait: its name, spell books,
@@ -392,7 +392,7 @@ int far FUN_M30B4E(void)
 
     fade_in_pending = 1;
     if (fade_in_pending != 0)
-        FUN_06E38();
+        Fade_Out_4_Steps();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
@@ -483,7 +483,7 @@ int far FUN_M30B4E(void)
             FUN_225C1();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
-                FUN_06E70();
+                Fade_In_4_Steps();
                 faded = 1;
             }
             Wait_Ticks_After_Mark(2);
@@ -2322,24 +2322,27 @@ void far Set_Up_Preset_Wizard(int portrait)
     strcpy(wizard_records[0].name, preset_wizards[portrait].name);
 }
 
-void far FUN_06E38(void)
+/* Fades the whole screen to black in four steps of 25%, one tick each. */
+void far Fade_Out_4_Steps(void)
 {
-    register int i;
-    for (i = 25; i < 101; i += 25) {
+    register int fade_percent;
+    for (fade_percent = 25; fade_percent < 101; fade_percent += 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }
 
-void far FUN_06E70(void)
+/* Fades the whole screen in from black in four steps (75%, 50%, 25%, 0% faded), one tick each;
+   it starts at 75%, as if the screen were already black. */
+void far Fade_In_4_Steps(void)
 {
-    register int i;
-    for (i = 75; i >= 0; i -= 25) {
+    register int fade_percent;
+    for (fade_percent = 75; fade_percent >= 0; fade_percent -= 25) {
         Mark_Time();
         Flag_Palette_Range(0, 255);
-        Apply_Faded_Palette(i);
+        Apply_Faded_Palette(fade_percent);
         Wait_Ticks_After_Mark(1);
     }
 }

@@ -11,7 +11,7 @@ void far FUN_7C8F0(void)
     Disable_Redraw_Routine();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
-    FUN_06E38();
+    Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
@@ -44,7 +44,7 @@ void far FUN_7C8F0(void)
     Clear_Controls();
     Disable_Redraw_Routine();
     Clear_Help_Regions();
-    FUN_06E38();
+    Fade_Out_4_Steps();
     FUN_0F19E(0, -1);
     Reset_Color_Cycle();
     Unflag_Palette_Range(0, 255);

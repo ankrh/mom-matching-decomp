@@ -88,7 +88,7 @@ int far FUN_63790(void)
     Disable_Redraw_Routine();
     Clear_Controls();
     cur_screen = 6;
-    FUN_06E38();
+    Fade_Out_4_Steps();
     screen_transition = 2;
     Load_World_Data_Space();
     FUN_9545B(1);

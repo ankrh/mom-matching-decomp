@@ -224,7 +224,7 @@ int far FUN_93B00(int spell, int mode)
             spell_music = FUN_08266("music", 0x28, music_buf);
             FUN_2467B(spell_music);
         }
-        FUN_06E38();
+        Fade_Out_4_Steps();
         Set_Mouse_Regions(1, &standard_mouse_regions[1]);
         FUN_93A35();
         Set_Draw_To_Back_Page();
@@ -243,7 +243,7 @@ int far FUN_93B00(int spell, int mode)
         }
         Clear_Controls();
         Set_Redraw_Routine(Blank_Screen, 3);
-        FUN_06E38();
+        Fade_Out_4_Steps();
         Set_Draw_To_Back_Page();
         Blank_Screen();
         FUN_06DC3();
@@ -787,12 +787,12 @@ void far FUN_9545B(int mode)
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
             Copy_Shown_Page_To_Back_Page();
-            FUN_06E70();
+            Fade_In_4_Steps();
         }
         FUN_95103();
         wizard_records[0].research_left = wizard_records[0].researching_spell == 0xD5 ? wizard_records[0].spell_of_mastery_research : spell_data[wizard_records[0].researching_spell].research_cost;
         if (m == 1) {
-            FUN_06E38();
+            Fade_Out_4_Steps();
             Set_Draw_To_Back_Page();
             VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
