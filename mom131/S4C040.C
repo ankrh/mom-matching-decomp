@@ -1,16 +1,5 @@
-/*
- * FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave.
- * Army_List_Draw draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments.
- * Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive.
- * Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid.
- * Army_List_Draw_Minimap passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle.
- * Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not.
- * Army_List_Find_Groups counts the human player's units and lists the map squares of their groups.
- * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
- * Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups.
- * Army_List_Allocate_And_Load allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
- * Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
- */
+/* The Army List: the screen of the human player's groups and heroes, with their upkeep, its
+   drawing, click areas, scrolling and work buffers. */
 #include "MOM.H"
 int army_list_selected; /* position of the framed unit in the grid */
 char g_C0BC[2];
@@ -42,10 +31,12 @@ signed char *army_row_unit_counts;
 char *army_group_y;
 char *army_group_x;
 char g_C11A[2];
-void far FUN_4C040(void)
+/* Runs the Army List screen: clicking a unit or hero selects its group and, like OK or Esc, goes
+   back to the main screen; Items goes to the hero items screen; a right-click shows a unit's view. */
+void far Run_Army_List_Screen(void)
 {
-    int done, hover, upR, downR, upL, downL, upKey, downKey, ok, info, redraw;
-    int x1, y1, x2, y2, first, esc;
+    int done, hovered, up_right, down_right, up_left, down_left, up_key, down_key, ok_button, items_button, skip_draw;
+    int x1, y1, x2, y2, no_group_selected, esc_key;
     register int i, input;
     Army_List_Allocate_And_Load();
     army_grid_left = 0x4D;
@@ -60,9 +51,9 @@ void far FUN_4C040(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Army_List_Draw, 1);
     Set_Input_Delay(1);
-    first = 0;
+    no_group_selected = 0;
     if (num_cur_group_units == 0)
-        first = 1;
+        no_group_selected = 1;
     Army_List_Draw_Minimap();
     army_gold_upkeep = Army_Gold_Upkeep(human_player);
     army_mana_upkeep = Total_Mana_Upkeep(human_player);
@@ -80,59 +71,59 @@ void far FUN_4C040(void)
         Mark_Time();
         Clear_Controls();
         Army_List_Add_Controls();
-        info = Add_Button(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
-        ok = Add_Button(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
-        esc = Add_Hotkey("\033");
-        if (first_shown_row == 0) {
-            upKey = -1000;
-            upR = -1000;
-            upL = -1000;
+        items_button = Add_Button(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
+        ok_button = Add_Button(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
+        esc_key = Add_Hotkey("\033");
+        if (first_shown_row == 0) { /* -1000: no such control */
+            up_key = -1000;
+            up_right = -1000;
+            up_left = -1000;
         } else {
-            upKey = Add_Hotkey("U");
-            upR = Add_Button(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
-            upL = Add_Button(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            up_key = Add_Hotkey("U");
+            up_right = Add_Button(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            up_left = Add_Button(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
-            downKey = -1000;
-            downR = -1000;
-            downL = -1000;
+            down_key = -1000;
+            down_right = -1000;
+            down_left = -1000;
         } else {
-            downKey = Add_Hotkey("D");
-            downR = Add_Button(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
-            downL = Add_Button(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            down_key = Add_Hotkey("D");
+            down_right = Add_Button(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            down_left = Add_Button(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
         input = Get_Input();
-        hover = Get_Hovered_Control();
-        if (input == ok || input == esc) {
+        hovered = Get_Hovered_Control();
+        if (input == ok_button || input == esc_key) {
             Play_Click_Sound();
             done = 1;
-            cur_screen = 5;
+            cur_screen = 5; /* the main screen */
             FUN_485E0(human_player);
-            if (first == 1)
+            if (no_group_selected == 1)
                 num_cur_group_units = 0;
             else
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, unit_list[cur_unit].x, unit_list[cur_unit].y);
         }
-        if (input == info) {
+        if (input == items_button) {
             Play_Click_Sound();
             done = 1;
             pending_item = -1;
-            cur_screen = 9;
+            cur_screen = 9; /* the hero items screen */
         }
-        if (input == upR || input == upL || input == upKey) {
+        if (input == up_right || input == up_left || input == up_key) {
             Play_Click_Sound();
             if (first_shown_row != 0) {
                 first_shown_row--;
                 Army_List_Fill_Rows();
-                redraw = 1;
+                skip_draw = 1;
             }
         }
-        if (input == downR || input == downL || input == downKey) {
+        if (input == down_right || input == down_left || input == down_key) {
             Play_Click_Sound();
             if (first_shown_row + 6 < army_num_groups) {
                 first_shown_row++;
                 Army_List_Fill_Rows();
-                redraw = 1;
+                skip_draw = 1;
             }
         }
         for (i = 0; i < num_army_unit_controls; i++) {
@@ -166,19 +157,19 @@ void far FUN_4C040(void)
                 army_food_upkeep = Army_Food_Upkeep(human_player);
                 Clear_Help_Regions();
                 Set_Army_List_Help();
-                redraw = 1;
+                skip_draw = 1;
                 Army_List_Set_Shown_Rows();
                 break;
             }
         }
         for (i = 0; i < num_army_unit_controls; i++) {
-            if (army_unit_controls[i] == hover) {
+            if (army_unit_controls[i] == hovered) {
                 army_list_selected = i;
                 break;
             }
         }
         for (i = 0; i < num_army_hero_controls; i++) {
-            if (army_hero_controls[i] == hover) {
+            if (army_hero_controls[i] == hovered) {
                 army_list_selected = Army_List_Scroll_To_Unit(army_hero_units[i]);
                 break;
             }
@@ -212,16 +203,19 @@ void far FUN_4C040(void)
                 Clear_Help_Regions();
                 Set_Army_List_Help();
                 Army_List_Set_Shown_Rows();
-                redraw = 1;
+                skip_draw = 1;
                 break;
             }
         }
-        if (done == 0 && redraw == 0) {
+        /* skip_draw: after a scroll or a unit's view this pass does not draw; the next one does.
+           BUG: on the first pass it is read before it is set, so whatever the stack holds there
+           can leave the Army List undrawn until the next pass */
+        if (done == 0 && skip_draw == 0) {
             Army_List_Draw();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
-        redraw = 0;
+        skip_draw = 0;
     }
     Unflag_Palette_Range(0, 0xFF);
     Flag_Palette_Range(0, 0xDF);

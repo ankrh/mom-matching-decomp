@@ -392,7 +392,7 @@ int far FUN_4D9C7(int);
 void far FUN_7DAD0(void);
 void far FUN_7DAD5(void);
 void far FUN_7DADA(void);
-void far FUN_4C040(void);
+void far Run_Army_List_Screen(void);
 void far Army_List_Draw(void);
 void far Army_List_Add_Controls(void);
 void far Army_List_Unit_Rect(int, int *, int *, int *, int *);

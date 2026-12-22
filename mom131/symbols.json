@@ -905,7 +905,7 @@
   "List_Shown_Cities": {"WIZARDS.EXE": "0x4BE46"},
   "Add_City_Row_Controls": {"WIZARDS.EXE": "0x4BE79"},
   "Count_Shown_City_Rows": {"WIZARDS.EXE": "0x4BEE6"},
-  "FUN_4C040": {"WIZARDS.EXE": "0x4C040"},
+  "Run_Army_List_Screen": {"WIZARDS.EXE": "0x4C040"},
   "Army_List_Draw": {"WIZARDS.EXE": "0x4C732"},
   "Army_List_Add_Controls": {"WIZARDS.EXE": "0x4CDFE"},
   "Army_List_Unit_Rect": {"WIZARDS.EXE": "0x4CFC9"},
