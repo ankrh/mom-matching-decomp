@@ -5,8 +5,7 @@
  * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
  * returns 1 if the attacker won. FUN_734F2 creates units from two unit types, up to a total of
  * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
- * on another unit's owner. FUN_737AA sets a player's entry f_49E[i] to 2, 3 or 0 by f_158[i] and
- * f_4AA to Roll_Die(10) + 15. FUN_73838 temporarily centers the view on combat_x, combat_y,
+ * on another unit's owner. FUN_73838 temporarily centers the view on combat_x, combat_y,
  * combat_plane, updates the display, and restores the previous coordinates.
  */
 int far FUN_72D60(int p1, int p2, int count, int *units)
@@ -175,7 +174,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             }
         }
     }
-    FUN_737AA(attacker, defender);
+    Provoke_Hostility(attacker, defender);
     if (flag == 1) {
         FUN_3E4F9(combat_target_idx, attacker);
         Remove_City(combat_target_idx);
@@ -253,14 +252,16 @@ int far FUN_73718(int attacker, int unit, int plane)
     FUN_72D60(human_player, defender, count, units);
 }
 
-void far FUN_737AA(int i, int player)
+/* After an attack, makes the defender hostile toward the attacker (war if they are at war, none
+   if allied) and restarts the defender's hostility timer at 16..25 turns. */
+void far Provoke_Hostility(int attacker, int defender)
 {
-    wizard_records[player].hostility[i] = 2;
-    if (wizard_records[player].treaty[i] >= 3)
-        wizard_records[player].hostility[i] = 3;
-    if (wizard_records[player].treaty[i] == 2)
-        wizard_records[player].hostility[i] = 0;
-    wizard_records[player].hostility_timer = Roll_Die(10) + 15;
+    wizard_records[defender].hostility[attacker] = 2;
+    if (wizard_records[defender].treaty[attacker] >= 3)
+        wizard_records[defender].hostility[attacker] = 3;
+    if (wizard_records[defender].treaty[attacker] == 2)
+        wizard_records[defender].hostility[attacker] = 0;
+    wizard_records[defender].hostility_timer = Roll_Die(10) + 15;
 }
 
 void far FUN_73838(void)

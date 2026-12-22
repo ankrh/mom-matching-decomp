@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1568 of 2221 routines are named, 2099 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1569 of 2221 routines are named, 2100 described.
 
 ## Files
 
@@ -88,7 +88,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6E000.C`](#s6e000c): 16 routines, 5 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 9 named
 - [`S710D0.C`](#s710d0c): 6 routines, 4 named
-- [`S72D60.C`](#s72d60c): 6 routines, 1 named
+- [`S72D60.C`](#s72d60c): 6 routines, 2 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 15 named
 - [`S767A0.C`](#s767a0c): 7 routines, 4 named
@@ -5842,7 +5842,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110 (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45064`](#fun_45064), [`FUN_6B110`](#fun_6b110), [`FUN_734F2`](#fun_734f2), [`FUN_737AA`](#fun_737aa) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_Relations`](#change_relations), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_45064`](#fun_45064), [`FUN_6B110`](#fun_6b110), [`FUN_734F2`](#fun_734f2), [`FUN_7DAF0`](#fun_7daf0) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_710D0`](#fun_710d0), [`FUN_73718`](#fun_73718).
 - <a id="fun_734f2"></a>**`FUN_734F2`**: (no description yet)  
   `void far FUN_734F2(int unit)`  
@@ -5858,8 +5858,8 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `int far FUN_73718(int attacker, int unit, int plane)`  
   WIZARDS.EXE 0x73718  
   Calls [`FUN_72D60`](#fun_72d60), [`List_Owner_Units_At`](#list_owner_units_at).
-- <a id="fun_737aa"></a>**`FUN_737AA`**: (no description yet)  
-  `void far FUN_737AA(int i, int player)`  
+- <a id="provoke_hostility"></a>**`Provoke_Hostility`**: After an attack, makes the defender hostile toward the attacker (war if they are at war, none if allied) and restarts the defender's hostility timer at 16..25 turns.  
+  `void far Provoke_Hostility(int attacker, int defender)`  
   WIZARDS.EXE 0x737AA  
   Calls [`Roll_Die`](#roll_die).  
   Called by [`FUN_72D60`](#fun_72d60).

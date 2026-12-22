@@ -2037,7 +2037,7 @@ int far FUN_EDE68(int, int, int);
 int far FUN_72D60(int, int, int, int *);
 void far FUN_734F2(int);
 int far Attack_Lair(int, int);
-void far FUN_737AA(int, int);
+void far Provoke_Hostility(int, int);
 int far FUN_73718(int, int, int);
 void far FUN_73838(void);
 int far FUN_710D0(int, int, int, int, int *, int *, int, int, int *);
