@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1071 of 2221 routines are named, 1993 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1079 of 2221 routines are named, 1993 described.
 
 ## Files
 
@@ -150,7 +150,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 34 named
 - [`SE3F00.C`](#se3f00c): 5 routines, 0 named
-- [`SE51D0.C`](#se51d0c): 38 routines, 17 named
+- [`SE51D0.C`](#se51d0c): 38 routines, 25 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 0 named
 - [`SEC810.C`](#sec810c): 41 routines, 25 named
@@ -1684,7 +1684,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="wrapped_distance"></a>**`Wrapped_Distance`**: Distance in squares from (x1, y1) to (x2, y2), the longer axis distance, going the shorter way round a map that wraps east-west every width squares (60 overland).  
   `int far Wrapped_Distance(int x1, int y1, int x2, int y2, int width)`  
   WIZARDS.EXE 0x10A48, MAGIC.EXE 0xFF24  
-  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Melders`](#ai_send_melders), [`City_Site_Problem`](#city_site_problem), [`FUN_6911D`](#fun_6911d), [`FUN_AD0C0`](#fun_ad0c0), [`FUN_AD395`](#fun_ad395), [`FUN_E54D2`](#fun_e54d2), [`FUN_E5C84`](#fun_e5c84) and 15 more.
+  Called by [`Activate_Nearest_Battle_Unit`](#activate_nearest_battle_unit), [`AI_Find_Crossing_Tower`](#ai_find_crossing_tower), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Nearest_Coastal_Square`](#ai_nearest_coastal_square), [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Pick_Enemy_Group_Square`](#ai_pick_enemy_group_square), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`City_Site_Problem`](#city_site_problem), [`FUN_6911D`](#fun_6911d), [`FUN_AD0C0`](#fun_ad0c0) and 15 more.
 - <a id="get_line_path"></a>**`Get_Line_Path`**: Writes into path_xs/path_ys the squares of a straight line from (x1, y1) to (x2, y2), not counting the start, without wrap, and returns their count.  
   `int far Get_Line_Path(int x1, int y1, int x2, int y2, signed char *path_xs, signed char *path_ys)`  
   WIZARDS.EXE 0x10AA9, MAGIC.EXE 0xFF85
@@ -4666,7 +4666,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_is_flying"></a>**`Unit_Is_Flying`**: 1 if the unit flies: its type flies (movement flag 8), it has Flight or Wind Walking (enchantments 0x20000, 0x10000) or Chaos Channels gave it wings (mutation 8); else 0.  
   `int far Unit_Is_Flying(int unit)`  
   WIZARDS.EXE 0x51BBC  
-  Called by [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef), [`FUN_723F5`](#fun_723f5), [`FUN_72A63`](#fun_72a63) and 12 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_4747F`](#fun_4747f), [`FUN_47856`](#fun_47856), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_6DA79`](#fun_6da79), [`FUN_719EF`](#fun_719ef) and 12 more.
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
@@ -4674,7 +4674,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
-  Called by [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_CB7C7`](#fun_cb7c7), [`FUN_E5C84`](#fun_e5c84), [`FUN_E6B00`](#fun_e6b00) and 5 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Group_Send_Water_Crossers`](#ai_group_send_water_crossers), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`Find_Neutral_Groups`](#find_neutral_groups), [`FUN_58E29`](#fun_58e29), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_6ABAE`](#fun_6abae), [`FUN_6AEA4`](#fun_6aea4), [`FUN_72A63`](#fun_72a63), [`FUN_74727`](#fun_74727), [`FUN_7518B`](#fun_7518b), [`FUN_CB7C7`](#fun_cb7c7) and 5 more.
 - <a id="unit_is_sailing"></a>**`Unit_Is_Sailing`**: 1 if the unit's type sails (movement flag 2), as ships do; else 0.  
   `int far Unit_Is_Sailing(int unit)`  
   WIZARDS.EXE 0x51D11  
@@ -9688,48 +9688,48 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e51d0"></a>**`FUN_E51D0`**: int ai_at_war_with_human = 0; 1: treaty or hostility toward player 0 is war and no peace_turns left  
   `void far FUN_E51D0(int p)`  
   WIZARDS.EXE 0xE51D0  
-  Calls [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Purifiers`](#ai_send_purifiers), [`FUN_E53DD`](#fun_e53dd), [`FUN_E54D2`](#fun_e54d2), [`FUN_E5C84`](#fun_e5c84), [`FUN_E60B6`](#fun_e60b6), [`FUN_E6B00`](#fun_e6b00), [`FUN_E6E11`](#fun_e6e11), [`FUN_E6EF1`](#fun_e6ef1) and 9 more.  
+  Calls [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target), [`AI_Halt_Near_Weak_Cities`](#ai_halt_near_weak_cities), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_List_Landmass_Targets`](#ai_list_landmass_targets), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`FUN_E53DD`](#fun_e53dd) and 9 more.  
   Called by [`FUN_CAB1F`](#fun_cab1f).
 - <a id="fun_e53dd"></a>**`FUN_E53DD`**: Refreshes the region status on a chance when its target is full, then sends selected units to the region target if the target needs them and the region status permits it.  
   `int far FUN_E53DD(int region, int plane, int player)`  
   WIZARDS.EXE 0xE53DD  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`FUN_0FFA8`](#fun_0ffa8), [`FUN_EAD51`](#fun_ead51).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e54d2"></a>**`FUN_E54D2`**: For player a on plane b and map region c, lists the player's city_list sites and the plane's free magic_nodes sites (ai_square_threats tile 0x8000) in the region with their remaining capacity, then sends the units of each ai_group_types type 0 or 1 entry not at ai_landmass_target_x/ai_landmass_target_y[c] to the nearest site with room by AI_Order_Go_To, skipping unit types with unit_types f_16 set  
-  `void far FUN_E54D2(int a, int b, int c)`  
+- <a id="ai_send_garrisons"></a>**`AI_Send_Garrisons`**: Garrisons the player's cities on `landmass` of `plane`, or else its unguarded nodes, with the units of the AI's groups in the open (types 0 and 1) not at the landmass's target, each to the nearest site still wanting units; units with Construction, Create Outpost or Meld With Node stay.  
+  `void far AI_Send_Garrisons(int player, int plane, int landmass)`  
   WIZARDS.EXE 0xE54D2  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E51D0`](#fun_e51d0).
 - <a id="fun_e5c84"></a>**`FUN_E5C84`**: If player a has a (&ai_target_landmass_arcanus)[b][a] target region on plane b, takes its ai_landmass_plans target x, y (else the status 2 or 3 region nearest the player's wizard_fortresses home by Wrapped_Distance), sends there (status 3) the player's idle (f_0B 0) units on plane b on square_landmass region-0 tiles with unit type f_14 0 and no f_1E 0x400 that Unit_Is_Flying, Unit_Can_Cross_Water   
   `int far FUN_E5C84(int a, int b)`  
   WIZARDS.EXE 0xE5C84  
-  Calls [`FUN_E7F76`](#fun_e7f76), [`Remove_Unit`](#remove_unit), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Is_Non_Corporeal`](#unit_is_non_corporeal), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`Remove_Unit`](#remove_unit), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Unit_Is_Non_Corporeal`](#unit_is_non_corporeal), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e60b6"></a>**`FUN_E60B6`**: For player a on plane b, gives each ai_pickup_plane target 9 room less the units already headed there (status 3), regroups the stacks with FUN_E7F76, then for each stack holding a unit with unit_types f_14 > 0: if it also holds others and none is busy, picks a neighbouring region (own (&ai_target_landmass_arcanus)[b][a], (&ai_new_landmass_arcanus)[b][a] for f_1E 0x20 stacks, or one with no own or   
-  `void far FUN_E60B6(int a, int b)`  
+- <a id="ai_move_transports_at_sea"></a>**`AI_Move_Transports_At_Sea`**: Steers the player's transports at sea on `plane`: a loaded one not under way lands its units on a free square beside it (of the new landmass to settle, if it carries Settlers, else of the target landmass or one with no own or allied city) or sails toward the new or target landmass; an empty one sails to the nearest pickup point with room.  
+  `void far AI_Move_Transports_At_Sea(int player, int plane)`  
   WIZARDS.EXE 0xE60B6  
-  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`AI_Send_Melders`](#ai_send_melders), [`FUN_E7F76`](#fun_e7f76), [`Other_Unit_Nearby_On_Landmass`](#other_unit_nearby_on_landmass), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`AI_Send_Melders`](#ai_send_melders), [`Other_Unit_Nearby_On_Landmass`](#other_unit_nearby_on_landmass), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E51D0`](#fun_e51d0).
 - <a id="fun_e6b00"></a>**`FUN_E6B00`**: For each ai_group_types type 1 stack with no empty slot that FUN_E7D99 gives a target, sends its units there by AI_Order_Go_To; if none did and some stack has 8 or more units, finds the free (ai_square_threats 0) region-a tile on plane b nearest the centre of player c's (&ai_target_landmass_arcanus)[b][c] region and sets it as c's ai_landmass_plans region-a target with status 5.  
   `void far FUN_E6B00(int a, int plane, int c)`  
   WIZARDS.EXE 0xE6B00  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`FUN_E7D99`](#fun_e7d99), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e6e11"></a>**`FUN_E6E11`**: Finds the capacity at a map location, then processes eligible entries and reduces the remaining capacity.  
-  `void far FUN_E6E11(int a, int b, int c)`  
+- <a id="ai_gather_groups_at_target"></a>**`AI_Gather_Groups_At_Target`**: Gathers the AI's groups in the open (type 1) on `landmass` at its target square, as many units as the group standing there has room for of 9 (none if no group stands there), and boards the rest onto transports lying beside them.  
+  `void far AI_Gather_Groups_At_Target(int landmass, int plane, int player)`  
   WIZARDS.EXE 0xE6E11  
-  Calls [`FUN_E7074`](#fun_e7074).  
+  Calls [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e6ef1"></a>**`FUN_E6EF1`**: Sends eligible units in type-0 and type-1 stacks outside the player's target region toward its target tile.  
-  `void far FUN_E6EF1(int p, int plane)`  
+- <a id="ai_send_water_crossers"></a>**`AI_Send_Water_Crossers`**: Sends the units of the AI's groups in the open (types 0 and 1) off the player's target landmass on `plane` that fly or cross water, but those with Meld With Node, to its target.  
+  `void far AI_Send_Water_Crossers(int player, int plane)`  
   WIZARDS.EXE 0xE6EF1  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e7074"></a>**`FUN_E7074`**: Registers by AI_Add_Pickup_Point a free (square_landmass region 0) tile around (u, v) on plane `plane`, moves up to `count` units of ai_group_units stack idx (if it is not already at (u, v)) there by AI_Order_Go_To, probes the stack's surroundings with FUN_ED75E, then counts owner's units on free tiles next to the stack (giving unit_types f_14 > 0 units status 3 with their own tile as destination   
-  `void far FUN_E7074(int idx, int a, int plane, int u, int v, int count, int owner)`  
+- <a id="ai_group_gather_and_embark"></a>**`AI_Group_Gather_And_Embark`**: Sends up to `room` units of AI group `group` to target_x, target_y, unless it stands there, making the water beside the target a pickup point; then, with the player's units on the water beside the group, holds the transports there and boards the group's units onto the last of those squares while the transports have room.  
+  `void far AI_Group_Gather_And_Embark(int group, int landmass, int plane, int target_x, int target_y, int room, int player)`  
   WIZARDS.EXE 0xE7074  
   Calls [`AI_Add_Pickup_Point`](#ai_add_pickup_point), [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Wait`](#ai_order_wait), [`FUN_ED75E`](#fun_ed75e), [`Unit_Can_Cross_Water`](#unit_can_cross_water), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_E6E11`](#fun_e6e11).
+  Called by [`AI_Gather_Groups_At_Target`](#ai_gather_groups_at_target).
 - <a id="ai_list_landmass_targets"></a>**`AI_List_Landmass_Targets`**: Lists the player's targets on `landmass` of `plane` in ai_target_x (AI_Add_Target), each with the strength guarding it and a value: fortresses of wizards at war, neutral and warring cities, others' units in the open, nodes and standing lairs, and, when the player's fortress is on the plane, towers worth passing through (AI_Tower_Worth_Crossing).  
   `void far AI_List_Landmass_Targets(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7440  
@@ -9744,16 +9744,16 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xE7D99  
   Calls [`FUN_98918`](#fun_98918), [`FUN_CE51E`](#fun_ce51e), [`Map_AI_Tables`](#map_ai_tables), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E6B00`](#fun_e6b00).
-- <a id="fun_e7f76"></a>**`FUN_E7F76`**: For player a, map region b and plane c, groups the player's unit_list units in the region into up to 80 stacks by tile (ai_group_x/ai_group_y/ai_group_plane, units in ai_group_units, count in ai_group_sizes, type in ai_group_types: 1 free tile, 3 occupied, 4 the player's wizard_fortresses home), counting units at the region's ai_landmass_target_x/ai_landmass_target_y point in ai_units_at_target an  
-  `void far FUN_E7F76(int a, int b, int c)`  
+- <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
+  `void far AI_List_Landmass_Groups(int player, int landmass, int plane)`  
   WIZARDS.EXE 0xE7F76  
-  Calls [`AI_Order_Go_To`](#ai_order_go_to), [`FUN_E83F5`](#fun_e83f5).  
-  Called by [`FUN_E51D0`](#fun_e51d0), [`FUN_E5C84`](#fun_e5c84), [`FUN_E60B6`](#fun_e60b6).
-- <a id="fun_e83f5"></a>**`FUN_E83F5`**: Finds the nearest tile in a region whose ai_square_threats value has owner bits set and neither 0x4000 nor 0x8000 set, returning its coordinates.  
-  `int far FUN_E83F5(int a, int b, int *c, int *d, int e)`  
+  Calls [`AI_Nearest_Enemy_Group_Square`](#ai_nearest_enemy_group_square), [`AI_Order_Go_To`](#ai_order_go_to).  
+  Called by [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`FUN_E51D0`](#fun_e51d0), [`FUN_E5C84`](#fun_e5c84).
+- <a id="ai_nearest_enemy_group_square"></a>**`AI_Nearest_Enemy_Group_Square`**: Finds the square of `landmass` nearest AI group `group` holding units of a wizard not at peace with the player, off any city, lair or node (ai_square_threats); returns 1 with it in *x_out, *y_out, else 0.  
+  `int far AI_Nearest_Enemy_Group_Square(int group, int landmass, int *x_out, int *y_out, int plane_arg)`  
   WIZARDS.EXE 0xE83F5  
   Calls [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E7F76`](#fun_e7f76).
+  Called by [`AI_List_Landmass_Groups`](#ai_list_landmass_groups).
 - <a id="ai_halt_near_weak_cities"></a>**`AI_Halt_Near_Weak_Cities`**: Halts each of the AI's own groups (ai_own_groups) under a go to order that stands within a square of another's city on `plane` holding fewer than 4 units: clears its units' orders and the group's, to be given new ones.  
   `void far AI_Halt_Near_Weak_Cities(int plane, int player)`  
   WIZARDS.EXE 0xE8501  
@@ -9768,8 +9768,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xE8AAE  
   Calls [`FUN_785E8`](#fun_785e8).  
   Called by [`FUN_E51D0`](#fun_e51d0).
-- <a id="fun_e8cd7"></a>**`FUN_E8CD7`**: For each eligible ai_own_groups entry on a nonzero region, calls AI_Group_Send_Transports with the last neighbouring in-bounds tile accepted by Wrapped_Square_Is_Ocean_Or_Shore, if any.  
-  `void far FUN_E8CD7(void)`  
+- <a id="ai_send_transports_to_sea"></a>**`AI_Send_Transports_To_Sea`**: Sends the transports of each of the AI's groups not yet given orders that stands on land, as in a city, out to a square of water beside it.  
+  `void far AI_Send_Transports_To_Sea(void)`  
   WIZARDS.EXE 0xE8CD7  
   Calls [`AI_Group_Send_Transports`](#ai_group_send_transports), [`Wrapped_Square_Is_Ocean_Or_Shore`](#wrapped_square_is_ocean_or_shore).  
   Called by [`FUN_E51D0`](#fun_e51d0).
@@ -9792,7 +9792,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   `void far AI_Send_Melders(int player)`  
   WIZARDS.EXE 0xE956F  
   Calls [`AI_Order_Go_To`](#ai_order_go_to), [`AI_Order_Meld`](#ai_order_meld), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`FUN_E51D0`](#fun_e51d0), [`FUN_E60B6`](#fun_e60b6).
+  Called by [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`FUN_E51D0`](#fun_e51d0).
 - <a id="fun_e9831"></a>**`FUN_E9831`**: Returns 0 if any type-3 ai_group_types stack is empty; otherwise, for each ai_group_units unit whose type has unit_types f_1E & 0x20, gives it status 10 by AI_Order_Settle if its tile fails City_Site_Problem and FUN_0FFA8(5) is at most a chance set by the player's f_1A (only when Other_Unit_Nearby finds no other owner's unit within 3, game_turn < 100 or a 1-in-5 roll), else sends it to AI_Find_Cro  
   `int far FUN_E9831(int player, int region)`  
   WIZARDS.EXE 0xE9831  
@@ -9811,7 +9811,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_order_go_to"></a>**`AI_Order_Go_To`**: Orders the unit to go to x, y and takes it out of AI group `group` (its ai_group_units slot `slot`): order 16 (move) onto others' units in the open, else 3 (go to).  
   `int far AI_Order_Go_To(int unit, int x, int y, int group, int slot)`  
   WIZARDS.EXE 0xEA19B  
-  Called by [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Purifiers`](#ai_send_purifiers), [`FUN_E53DD`](#fun_e53dd), [`FUN_E54D2`](#fun_e54d2), [`FUN_E60B6`](#fun_e60b6), [`FUN_E6B00`](#fun_e6b00), [`FUN_E6EF1`](#fun_e6ef1), [`FUN_E7074`](#fun_e7074), [`FUN_E7F76`](#fun_e7f76), [`FUN_E8E27`](#fun_e8e27), [`FUN_E9831`](#fun_e9831) and 1 more.
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_List_Landmass_Groups`](#ai_list_landmass_groups), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`AI_Send_Engineers`](#ai_send_engineers), [`AI_Send_Garrisons`](#ai_send_garrisons), [`AI_Send_Melders`](#ai_send_melders), [`AI_Send_Purifiers`](#ai_send_purifiers), [`AI_Send_Water_Crossers`](#ai_send_water_crossers), [`FUN_E53DD`](#fun_e53dd), [`FUN_E6B00`](#fun_e6b00), [`FUN_E8E27`](#fun_e8e27), [`FUN_E9831`](#fun_e9831) and 1 more.
 - <a id="ai_order_settle"></a>**`AI_Order_Settle`**: Orders the unit to settle (order 10) and takes it out of its AI group slot.  
   `int far AI_Order_Settle(int unit, int group, int slot)`  
   WIZARDS.EXE 0xEA259  
@@ -9823,7 +9823,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_order_wait"></a>**`AI_Order_Wait`**: Orders the unit to wait for 10 turns (AI order 11, counted in dest_x) and takes it out of its AI group slot.  
   `int far AI_Order_Wait(int unit, int group, int slot)`  
   WIZARDS.EXE 0xEA33D  
-  Called by [`FUN_E60B6`](#fun_e60b6), [`FUN_E7074`](#fun_e7074), [`FUN_EA86D`](#fun_ea86d).
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea), [`FUN_EA86D`](#fun_ea86d).
 - <a id="ai_order_meld"></a>**`AI_Order_Meld`**: Orders the unit to meld with the node it stands on (order 9) and takes it out of its AI group slot.  
   `int far AI_Order_Meld(int unit, int group, int slot)`  
   WIZARDS.EXE 0xEA38C  
@@ -9839,7 +9839,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="other_unit_nearby_on_landmass"></a>**`Other_Unit_Nearby_On_Landmass`**: As Other_Unit_Nearby, counting only units on a square of `landmass`.  
   `int far Other_Unit_Nearby_On_Landmass(int x, int y, int plane, int range, int player, int landmass)`  
   WIZARDS.EXE 0xEA4E5  
-  Called by [`FUN_E60B6`](#fun_e60b6).
+  Called by [`AI_Move_Transports_At_Sea`](#ai_move_transports_at_sea).
 - <a id="ai_find_crossing_tower"></a>**`AI_Find_Crossing_Tower`**: Finds the nearest of `player`'s towers on the unit's landmass for it to cross to the other plane from the home plane; returns 1 with its square in *tower_x, *tower_y, or 0 under Planar Seal, off the home plane, with the unit on a tower, or where the landmass beyond has plan status 2 (contested) or 4 (avoid).  
   `int far AI_Find_Crossing_Tower(int player, int unit, int *tower_x, int *tower_y, int plane)`  
   WIZARDS.EXE 0xEA600  
@@ -9853,7 +9853,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_add_pickup_point"></a>**`AI_Add_Pickup_Point`**: Adds x, y on `plane` to the AI's transport pickup points (ai_pickup_x), unless it is there already or the list holds 15.  
   `int far AI_Add_Pickup_Point(int x, int y, int plane)`  
   WIZARDS.EXE 0xEAB55  
-  Called by [`FUN_E7074`](#fun_e7074).
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark).
 - <a id="ai_tower_worth_crossing"></a>**`AI_Tower_Worth_Crossing`**: Whether the player's units should pass through the tower at x, y on `plane`: returns 1 if the landmass it leads to on the other plane holds a neutral or hostile city (unless the player's plan holds it or avoids it, status 1 or 4) or more than 10 squares (unless the plan is to settle it, status 3), else 0.  
   `int far AI_Tower_Worth_Crossing(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0xEABBF  
@@ -10027,7 +10027,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_ed75e"></a>**`FUN_ED75E`**: Returns 1 for ocean and some of the shore tiles (0x02-0x31 but 0x12, 0x62-0xA1, 0xD9-0xE8, 0x1D9-0x1F7), else 0; the computer players look for such a square to pick units up by ship.  
   `int far FUN_ED75E(int x, int y, int plane)`  
   WIZARDS.EXE 0xED75E  
-  Called by [`FUN_E7074`](#fun_e7074), [`FUN_EA86D`](#fun_ea86d).
+  Called by [`AI_Group_Gather_And_Embark`](#ai_group_gather_and_embark), [`FUN_EA86D`](#fun_ea86d).
 - <a id="square_building_terrain"></a>**`Square_Building_Terrain`**: The terrain a building may require (building_1_or_terrain over 100) that the square gives: 101 Forest, 104 Grasslands or river, 110 ocean or shore, 200 Hills or Mountain; 0 for Desert, Swamp and Tundra.  
   `int far Square_Building_Terrain(int x, int y, int plane)`  
   WIZARDS.EXE 0xED7D9  
@@ -10079,7 +10079,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="wrapped_square_is_ocean_or_shore"></a>**`Wrapped_Square_Is_Ocean_Or_Shore`**: Returns 1 if square (x, y) of a plane is ocean or shore, x wrapping round the 60-square map and rows off the map giving 0; unlike Square_Is_Ocean_Or_Shore, tile 0x12 does not count.  
   `int far Wrapped_Square_Is_Ocean_Or_Shore(int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0xEDDC7  
-  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`FUN_C9D32`](#fun_c9d32), [`FUN_E8CD7`](#fun_e8cd7), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
+  Called by [`AI_Pick_Plane_Shift_Square`](#ai_pick_plane_shift_square), [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea), [`City_Has_Building_Terrain`](#city_has_building_terrain), [`FUN_C9D32`](#fun_c9d32), [`Square_Next_To_Ocean_Or_Shore`](#square_next_to_ocean_or_shore).
 - <a id="fun_ede68"></a>**`FUN_EDE68`**: Returns a tile-dependent cost, halved when Square_Is_Shared succeeds.  
   `int far FUN_EDE68(int x, int y, int p)`  
   WIZARDS.EXE 0xEDE68  
@@ -10158,7 +10158,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="ai_group_send_transports"></a>**`AI_Group_Send_Transports`**: Sends the transports (transport_capacity > 0) of AI group `group` to dest_x, dest_y (order 3).  
   `void far AI_Group_Send_Transports(register int group, int dest_x, int dest_y)`  
   WIZARDS.EXE 0xEF68C  
-  Called by [`FUN_E8CD7`](#fun_e8cd7).
+  Called by [`AI_Send_Transports_To_Sea`](#ai_send_transports_to_sea).
 - <a id="nearest_human_unit_distance"></a>**`Nearest_Human_Unit_Distance`**: Returns the distance from x, y to the nearest unit of the human player (wizard 0) on `plane`, the larger of the column and row differences without wrapping, at most 100.  
   `int far Nearest_Human_Unit_Distance(int x, int y, int plane)`  
   WIZARDS.EXE 0xEF794
