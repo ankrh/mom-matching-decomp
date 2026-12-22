@@ -10,7 +10,7 @@
    * FUN_M46FA6: for each player clears f_264 and fills it per realm from the f_5A book counts: all of a realm at 11, else the starting_spells picks plus FUN_0FFA8 draws for the four tiers; realm 5 gets fixed entries, more if f_75 is set.
    * FUN_M47C2B sets random_events's f_00 to 50 and clears selected fields through f_60.
    * FUN_M47CED: for each of 5 players and 35 hero_templates entries fills hero_stats[i][j]: starts from the entry's f_04 flags and f_08 count, then spends its f_00 points (kind f_02) on FUN_0FFA8(14) picks that set or upgrade flag pairs (some gated by magic_exe_unit_types f_04/f_1A), storing the flags, count and f_0A..f_10 bytes.
-   * FUN_BC4B9 clears ten bytes at separate data offsets.
+   * Clear_End_Of_Turn_Summary: empties the End of Turn Summary's logs (disbanded and killed units, dissipated spells, grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
    * FUN_M48411: for one player, for each of eight f_5A index pairs in turn (4-2, 4-0, 4-1, 3-2, 3-0, 3-1, 1-2, 1-0) where both counts are nonzero, a FUN_0FFA8(2) coin flip moves all of one count into the other.
    * FUN_M483A0 sets three values according to an entry's f_0F category.
    * FUN_M465BE: gives each AI player a distinct random wizard from the preset_wizards table (name, f_5A book counts, f_64 retort), trims books and retorts by difficulty game_difficulty, adds random books/retorts until a difficulty limit, retries the whole draw if too few or many have f_6D, then assigns each AI a distinct f_16 realm.
@@ -48,7 +48,7 @@ void far FUN_M45943(void)
     FUN_M461ED();
     FUN_M45D32();
     FUN_M45C46();
-    FUN_BC4B9();
+    Clear_End_Of_Turn_Summary();
     for (i = 0; i < num_players; i++)
         wizard_records[i].capital_race = city_list[i].race;
     FUN_M459EA();
@@ -957,7 +957,8 @@ void far FUN_M47CED(void)
     }
 }
 
-void far FUN_BC4B9(void)
+/* Empties the End of Turn Summary's logs, ready for the events of a new turn. */
+void far Clear_End_Of_Turn_Summary(void)
 {
     magic_exe_num_disbanded_units = 0;
     magic_exe_num_killed_units = 0;

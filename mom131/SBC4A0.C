@@ -1,5 +1,6 @@
 /* * FUN_BC4A0: calls FUN_95BA0 for each index from 0 up to city_count.
-   * FUN_BC4B9: clears ten byte globals (the counts destroyed_buildings_count, num_disbanded_units, num_killed_units and seven others).
+   * Clear_End_Of_Turn_Summary: empties the End of Turn Summary's logs (disbanded and killed units, dissipated spells,
+   *            grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
    * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
    *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
    * FUN_BCA91: adds to each wizard_records record's f_356 (clamped to 0..32000) 10 per qualifying hero,
@@ -62,11 +63,11 @@
    * FUN_BF5BF: on both planes, calls FUN_C489E on each square_terrain square whose value % 0x2FA is
    *            0xB3 with a 3-in-100 FUN_0FFA8 chance, then FUN_C4655.
    * FUN_BF643: from turn 100 (game_turn), marks the unit_list records in other players' city_list records
-   *            (every 25th turn, after FUN_BF8B1, disbanding the first weaker than half f_48 in
+   *            (every 25th turn, after Compute_Average_Unit_Costs, disbanding the first weaker than half f_48 in
    *            each), then disbands each unmarked owner 1..4 normal record of type above 0x23
    *            with unit_types f_0A below half its wizard_records f_48, counting them in g_C926.
-   * FUN_BF8B1: sets each player's (from 1) wizard_records f_48 to the mean unit_types f_0A of its unit_list
-   *            records (owners 1..4) whose type has no f_1E 0x20/0x400 bits, f_16 or f_14.
+   * Compute_Average_Unit_Costs: sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out
+   *            types with abilities 0x20 or 0x400, construction or transport_capacity.
    * FUN_BF11F: updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its
    *            level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best
    *            hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E. */
@@ -85,7 +86,8 @@ void far FUN_BC4A0(void)
     }
 }
 
-void far FUN_BC4B9(void)
+/* Empties the End of Turn Summary's logs, ready for the events of a new turn. */
+void far Clear_End_Of_Turn_Summary(void)
 {
     num_disbanded_units = 0;
     num_killed_units = 0;
@@ -1268,7 +1270,7 @@ int far FUN_BF643(void)
         marks[i] = 0;
     }
     if (game_turn % 25 == 0) {
-        FUN_BF8B1();
+        Compute_Average_Unit_Costs();
         for (i = 0; i < city_count; i++) {
             if (city_list[i].owner == 5) {
                 continue;
@@ -1312,17 +1314,19 @@ int far FUN_BF643(void)
         }
     }
 }
-void far FUN_BF8B1(void)
+/* Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types
+   with abilities 0x20 or 0x400, construction or transport_capacity; FUN_BF643 disbands those below half. */
+void far Compute_Average_Unit_Costs(void)
 {
     int owner;
-    long sum[6];
-    int count[6];
+    long cost_sum[6];
+    int num_units[6];
     int i;
     int type;
 
     for (i = 0; i < 6; i++) {
-        sum[i] = 0;
-        count[i] = 0;
+        cost_sum[i] = 0;
+        num_units[i] = 0;
     }
     for (i = 0; i < unit_count; i++) {
         owner = unit_list[i].owner;
@@ -1330,13 +1334,13 @@ void far FUN_BF8B1(void)
         if (owner > 0 && owner < 5 && !(unit_types[type].abilities & 0x20) &&
             !(unit_types[type].abilities & 0x400) && unit_types[type].construction == 0 &&
             unit_types[type].transport_capacity == 0) {
-            sum[owner] += unit_types[type].cost;
-            count[owner]++;
+            cost_sum[owner] += unit_types[type].cost;
+            num_units[owner]++;
         }
     }
     for (i = 1; i < num_players; i++) {
-        if (count[i] != 0) {
-            wizard_records[i].average_unit_cost = sum[i] / count[i];
+        if (num_units[i] != 0) {
+            wizard_records[i].average_unit_cost = cost_sum[i] / num_units[i];
         }
     }
 }

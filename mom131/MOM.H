@@ -1856,7 +1856,7 @@ void far FUN_M465BE(void);
 void far FUN_M46FA6(void);
 void far FUN_M47C2B(void);
 void far FUN_M47CED(void);
-void far FUN_BC4B9(void);
+void far Clear_End_Of_Turn_Summary(void);
 void far FUN_BC4A0(void);
 void far FUN_BC4F0(int);
 void far FUN_BCA91(void);
@@ -1883,7 +1883,7 @@ void far FUN_BEE1F(void);
 void far FUN_BF11F(void);
 void far FUN_BF5BF(void);
 int far FUN_BF643(void);
-void far FUN_BF8B1(void);
+void far Compute_Average_Unit_Costs(void);
 /* M45880.C: its routines (2 of 2), in the order of its stub's thunks */
 void far FUN_M483A0(int, int *);
 void far FUN_M48411(int);

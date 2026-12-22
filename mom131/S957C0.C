@@ -16,7 +16,7 @@ void far FUN_957C0(void)
     FUN_BF643();
     FUN_CAB1F();
     FUN_481ED();
-    FUN_BC4B9();
+    Clear_End_Of_Turn_Summary();
     if (time_stop_player == 0) {
         Count_Down_Peace_Turns();
         FUN_BCA91();
