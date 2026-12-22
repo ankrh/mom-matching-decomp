@@ -149,7 +149,7 @@ void far FUN_B6C92(int a, int b, int c)
     g_CA50 = c;
     g_CA2C = a;
     Reset_Screen_Space();
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     FUN_B6960(a, c);
     Set_Redraw_Routine(Draw_Summoning_Screen, 2);
     screen_transition = 3;
@@ -174,7 +174,7 @@ void far FUN_B6C92(int a, int b, int c)
         screen_transition = 0;
     }
     Disable_Redraw_Routine();
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     Fade_Music_And_Stop_Sound();
     Undo_Space_To_Mark(screen_space);
     Play_Background_Music();
@@ -409,7 +409,7 @@ void far FUN_B73AF(int a, int b, int c)
     Play_Background_Music();
     Disable_Redraw_Routine();
     Reset_Screen_Space();
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
 }
 
 /*
@@ -588,7 +588,7 @@ void far FUN_B79D0(int a, int b)
     Undo_Space_To_Mark(screen_space);
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
 }
 
 /*
@@ -889,7 +889,7 @@ int far FUN_B8101(int a)
             Wait_Ticks_After_Mark(2);
         }
     }
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     ((void (far *)(void))Undo_Space_To_Mark)();
     Disable_Redraw_Routine();
     Clear_Help_Regions();

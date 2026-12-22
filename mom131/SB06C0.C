@@ -1,23 +1,21 @@
 #include "MOM.H"
 
-/*
- * Runs a fixed sequence of calls, passing Draw_Rectangle_Effect the full-screen rectangle
- * 0,0-319,199 with 3 and Load_LBX_Records_To_Buffer "hlpentry" and the help_regions table.
- */
-void far FUN_B06C0(void)
+/* Draws the main screen darkened with the open spell book over it on the back page and saves it in
+   page 2, for Draw_Overland_Spell_Book_Screen to restore; loads the spell book's 15 help regions. */
+void far Save_Overland_Spell_Book_Screen(void)
 {
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     Redraw_Main_Screen();
-    Draw_Rectangle_Effect(0, 0, 0x13F, 0xC7, 3);
+    Draw_Rectangle_Effect(0, 0, 319, 199, 3);   /* darken the whole screen */
     Draw_Picture(16, 10, spell_book_picture);
     Save_Back_Page_To_Page_2();
     Set_Draw_To_Shown_Page();
     Load_LBX_Records_To_Buffer("hlpentry", 0, (char *)help_regions, 0, 15, 10);
 }
 
-/* Redraws the overland spell book screen: the background FUN_B06C0 saved in page 2, under the open
+/* Redraws the overland spell book screen: the background Save_Overland_Spell_Book_Screen saved in page 2, under the open
    spell book at 16,10; the spell book's redraw routine. */
 void far Draw_Overland_Spell_Book_Screen(void)
 {
@@ -56,7 +54,7 @@ void far FUN_B0748(void)
     Unflag_Palette_Range(0xE0, 0xFF);
     Build_Shade_Remap_Table();
     Reset_Color_Cycle();
-    FUN_B06C0();
+    Save_Overland_Spell_Book_Screen();
     Build_Overland_Spell_Book(0, 6);
     spell_book_mode = 1;
     found = 0;
@@ -228,7 +226,7 @@ void far FUN_B0748(void)
     if (cast == 1)
         FUN_B0F84(0, spell, slot);
     else
-        FUN_B16CC();
+        Dissolve_To_Main_Screen();
 }
 /*
  * Sets up spell `spell` for player `player` in wizard_records (f_4E from Calculate_Spell_Cost or
@@ -306,7 +304,7 @@ int far FUN_B0F84(int player, int spell, int arg)
                 wizard_records[player].skill_left -= cost;
                 wizard_records[player].mana -= cost;
                 if (player == 0)
-                    FUN_B16CC();
+                    Dissolve_To_Main_Screen();
                 done = 1;
                 FUN_B29D4(player);
             }
@@ -315,7 +313,7 @@ int far FUN_B0F84(int player, int spell, int arg)
         wizard_records[player].casting_cost = 0;
     }
     if (spell > 0 && spell_data[spell].type < 0x0B && player == 0)
-        FUN_B16CC();
+        Dissolve_To_Main_Screen();
     return done;
 }
 /*
@@ -390,8 +388,8 @@ void far FUN_B1427(int spell, int *result)
     *result = value;
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, Redraw_Main_Screen and Show_Back_Page in turn. */
-void far FUN_B16B3(void)
+/* Redraws the overland main screen on the back page and shows it. */
+void far Redraw_And_Show_Main_Screen(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
@@ -399,8 +397,8 @@ void far FUN_B16B3(void)
     Show_Back_Page();
 }
 
-/* Calls Set_Draw_To_Back_Page, Reset_Map_Draw, Redraw_Main_Screen and Dissolve_To_Back_Page in turn. */
-void far FUN_B16CC(void)
+/* Redraws the overland main screen on the back page and dissolves the shown page into it. */
+void far Dissolve_To_Main_Screen(void)
 {
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
@@ -409,17 +407,17 @@ void far FUN_B16CC(void)
 }
 
 /*
- * Unless both wizards are nonzero (then returns 0), builds in message_buffer a message from
- * target's and caster's wizard_records names, `name` and spell `spell`, and shows it with
- * Show_Realm_Notice and a picture loaded by Append_LBX_Entry_To_Space.
+ * Tells the human player, with a picture and music, that counter_player's counter_spell (a ward,
+ * Consecration, Suppress Magic and the like) made caster's overland spell fizzle; nothing when
+ * neither wizard is the human player (player 0).
  */
-int far FUN_B16E5(int caster, int target, int spell, char *name)
+int far Show_Overland_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)
 {
-    int len;
-    int pic;
-    char buf[20];
+    int length;
+    int fizzle_picture;
+    char spell_name[20];
 
-    if (caster != 0 && target != 0)
+    if (caster != 0 && counter_player != 0)
         return 0;
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
@@ -429,38 +427,38 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
     Mark_Space(screen_space);
-    pic = Append_LBX_Entry_To_Space("Specfx", 0x32, screen_space);
+    fizzle_picture = Append_LBX_Entry_To_Space("Specfx", 0x32, screen_space);
     spell_music = Append_LBX_Entry_To_Space("MUSIC", 0x11, screen_space);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
-    if (target == 0) {
+    if (counter_player == 0) {
         strcpy(message_buffer, "Your ");
     } else {
-        strcpy(message_buffer, wizard_records[target].name);
-        len = strlen(wizard_records[target].name);
-        if (wizard_records[target].name[len - 1] == 's')
+        strcpy(message_buffer, wizard_records[counter_player].name);
+        length = strlen(wizard_records[counter_player].name);
+        if (wizard_records[counter_player].name[length - 1] == 's')
             strcat(message_buffer, "' ");
         else
             strcat(message_buffer, "'s ");
     }
-    strcat(message_buffer, name);
+    strcat(message_buffer, counter_spell);
     strcat(message_buffer, " spell has caused ");
     if (caster == 0) {
         strcat(message_buffer, "your ");
     } else {
         strcat(message_buffer, wizard_records[caster].name);
-        len = strlen(wizard_records[caster].name);
-        if (wizard_records[caster].name[len - 1] == 's')
+        length = strlen(wizard_records[caster].name);
+        if (wizard_records[caster].name[length - 1] == 's')
             strcat(message_buffer, "' ");
         else
             strcat(message_buffer, "'s ");
     }
-    Far_String_Copy(buf, 0, &spell_data[spell]);
-    strcat(message_buffer, buf);
+    Far_String_Copy(spell_name, 0, &spell_data[spell]);
+    strcat(message_buffer, spell_name);
     strcat(message_buffer, " spell to fizzle.");
     Copy_Shown_Page_To_Back_Page();
     Show_Back_Page();
-    Show_Realm_Notice(0xA0, 0x50, 1, message_buffer, 0, pic, -1, 7, 0, 0, 0, 1, 0);
+    Show_Realm_Notice(160, 80, 1, message_buffer, 0, fizzle_picture, -1, 7, 0, 0, 0, 1, 0);
     Reset_Screen_Space();
     Set_Draw_To_Back_Page();
     Redraw_Main_Screen();
@@ -468,6 +466,8 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     Fade_Music_And_Stop_Sound();
     Play_Background_Music();
     Undo_Space_To_Mark(screen_space);
+    /* LATENT BUG: ends without a return value, so whatever AX holds is returned; harmless while
+       every caller ignores the result. */
 }
 
 /*
@@ -576,48 +576,48 @@ void far Load_Spell_Sound(int spell)
 }
 
 /*
- * Plays the spell_animation animation at map square x,y,z (at least 12 frames, from the fourth
- * frame on) over spell_sound, with map_view_x/map_view_y/map_plane set there and restored.
+ * Plays the loaded spell_animation over map square x, y on plane with spell_sound: moves the map
+ * view there, waits 3 frames, then plays at least 12 frames, and puts the map view back.
  */
-void far FUN_B1D9F(int x, int y, int z)
+void far Play_Overland_Spell_Animation(int x, int y, int plane)
 {
-    int sx;
-    int sy;
-    int pic;
-    int save_8a;
-    int save_88;
-    int save_86;
+    int screen_x;
+    int screen_y;
+    int silence;
+    int old_map_view_x;
+    int old_map_view_y;
+    int old_map_plane;
     int i;
     int frames;
 
-    sx = x;
-    sy = y;
-    pic = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+    screen_x = x;
+    screen_y = y;
+    silence = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);   /* played to stop the sound */
     frames = Get_Picture_Frame_Count(spell_animation);
     if (frames < 12)
         frames = 12;
-    save_8a = map_view_x;
-    save_88 = map_view_y;
-    save_86 = map_plane;
-    Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, z);
-    map_plane = z;
-    Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
+    old_map_view_x = map_view_x;
+    old_map_view_y = map_view_y;
+    old_map_plane = map_plane;
+    Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, plane);
+    map_plane = plane;
+    Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
     if (spell_sound != -1)
         Play_Music_Or_Sound(spell_sound);
     for (i = 0; i < frames + 3; i++) {
         Mark_Time();
         Redraw_Main_Screen();
         if (i >= 3)
-            Draw_Clipped_Picture(sx - 0x14, sy - 0x12, spell_animation);
+            Draw_Clipped_Picture(screen_x - 20, screen_y - 18, spell_animation);   /* one square up and left */
         Show_Back_Page();
         Wait_Ticks_After_Mark(2);
     }
     Mark_Time();
     Wait_Ticks_After_Mark(5);
-    Play_Music_Or_Sound(pic);
-    map_view_x = save_8a;
-    map_view_y = save_88;
-    map_plane = save_86;
+    Play_Music_Or_Sound(silence);
+    map_view_x = old_map_view_x;
+    map_view_y = old_map_view_y;
+    map_plane = old_map_plane;
 }
 
 

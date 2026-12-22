@@ -85,7 +85,7 @@ void far FUN_A1D62(void)
         }
         if (input == buy) {
             wizard_records[0].gold -= hire_price;
-            FUN_B16CC();
+            Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(1, &merchant_item);
             cur_screen = 5;
             done = 1;
@@ -267,7 +267,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     Clear_Controls();
     Disable_Redraw_Routine();
     Load_Pictures_For_Overland();
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Start_Shortage_Flash();
     Clear_Help_Regions();
     return result;
@@ -361,7 +361,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     }
     Clear_Controls();
     Load_Pictures_For_Overland();
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Disable_Redraw_Routine();
     Undo_Space_To_Mark(screen_space);
     ((void (far *)(int))Near_Allocate_Undo)(screen_space);

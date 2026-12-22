@@ -191,7 +191,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
     Reset_Screen_Space();
     if (attacker == human_player || defender == human_player) {
         Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
         Copy_Shown_Page_To_Back_Page();
     }
     return result;

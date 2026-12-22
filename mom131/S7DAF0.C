@@ -8,13 +8,13 @@ void far FUN_7DAF0(int p1, int p2, int * p3)
     if (b > 0) {
         if (a == 0) {
             Reset_Screen_Space();
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x43, 1, 150);
             Show_Warning(message_buffer);
-            FUN_B16CC();
+            Dissolve_To_Main_Screen();
             Hero_Items_Place_New_Items(b, p3);
             cur_screen = 5;
-            FUN_B16CC();
+            Dissolve_To_Main_Screen();
         } else {
             AI_Distribute_Hero_Items(a, b, p3);
         }

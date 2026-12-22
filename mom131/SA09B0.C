@@ -42,7 +42,7 @@ int far FUN_A0A45(int show_empty)
     g_C9D2 = 0;
     Load_Event_Report_Pictures();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Copy_Shown_Page_To_Back_Page();
     for (i = 0; i < num_deserted_outposts; i++) {
         strcpy(message_buffer, "The outpost of ");
@@ -158,7 +158,7 @@ int far FUN_A0A45(int show_empty)
         }
         if (!done) { Set_Draw_To_Back_Page(); Draw_Event_Report_Arrows(); Show_Back_Page(); }
     }
-    Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); FUN_B16B3(); Copy_Shown_Page_To_Back_Page();
+    Disable_Redraw_Routine(); Undo_Space_To_Mark(screen_space); Redraw_And_Show_Main_Screen(); Copy_Shown_Page_To_Back_Page();
 }
 
 /* Draw_Clipped_String and Draw_Far_String_Clipped are void but leave the end x in AX, which this routine uses */

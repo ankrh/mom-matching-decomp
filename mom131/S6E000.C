@@ -741,7 +741,7 @@ int far FUN_6F48A(int player, int winner)
     }
     r = 0;
     Reset_Screen_Space();
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Copy_Shown_Page_To_Back_Page();
     if (player == human_player) {
         itoa(turns, num, 10);

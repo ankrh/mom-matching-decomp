@@ -14,7 +14,7 @@ int far FUN_AB9F0(register int a, int b)
     slot = First_Empty_Hero_Slot(a);
     if (slot == -1) {
         if (a == 0) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x2F, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -23,7 +23,7 @@ int far FUN_AB9F0(register int a, int b)
     j = Pick_Random_Hero(a, 1, b);
     if (j == -1 || (unit_count >= 950 && a != 0) || unit_count >= 980) {
         if (a == 0) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x30, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -71,7 +71,7 @@ int far FUN_ABC11(register int a)
     slot = First_Empty_Hero_Slot(a);
     if (slot == -1) {
         if (a == 0) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x31, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -83,7 +83,7 @@ int far FUN_ABC11(register int a)
         j = -1;
     if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
         if (a == 0) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -91,7 +91,7 @@ int far FUN_ABC11(register int a)
     }
     if (j == -1) {
         if (a == 0) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x33, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -304,7 +304,7 @@ int far FUN_AC5A0(register int a)
 
     count = 0;
     if (unit_count >= 980 || (unit_count >= 950 && a != 0)) {
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
         Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x32, 1, 0x96);
         Show_Warning(message_buffer);
         return 0;
@@ -341,7 +341,7 @@ int far FUN_AC5A0(register int a)
             Make_Room_In_Group(unit_count - 1);
             Load_Spell_Animation(0x85);
             Load_Spell_Sound(0x85);
-            FUN_B1D9F(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
+            Play_Overland_Spell_Animation(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
             if (a == 0) {
@@ -784,8 +784,8 @@ void far FUN_AD52E(int arg)
             Mark_Space(screen_space);
             Load_Spell_Animation(0x2B);
             Load_Spell_Sound(0x2B);
-            FUN_B1D9F(x, y, z);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(x, y, z);
+            Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
         Add_Unit(spell_data[43].f_20.w, a, x, y, z, -1);
@@ -844,15 +844,15 @@ int far FUN_AD83C(register int a)
             if (r != 1)
                 continue;
             if (unit_list[u].unit_type < 0x23) {
-                FUN_B16B3();
+                Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3E, 1, 0x96);
                 Show_Warning(message_buffer);
             } else if (unit_types[unit_list[u].unit_type].abilities & 1) {
-                FUN_B16B3();
+                Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3F, 1, 0x96);
                 Show_Warning(message_buffer);
             } else if (unit_list[u].mutations & 0x3C) {
-                FUN_B16B3();
+                Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x40, 1, 0x96);
                 Show_Warning(message_buffer);
             } else
@@ -864,8 +864,8 @@ int far FUN_AD83C(register int a)
         if (a == 0 || Square_Is_Visible(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
             Load_Spell_Sound(0xAD);
             Load_Spell_Animation(0xAD);
-            FUN_B1D9F(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
+            Redraw_And_Show_Main_Screen();
         }
         unit_list[u].unit_type = spell_data[173].f_20.b;
         unit_list[u].experience = 0;

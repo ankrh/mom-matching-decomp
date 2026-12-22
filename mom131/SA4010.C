@@ -167,7 +167,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 
 /*
  * Picks a city (FUN_50200 for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if FUN_A4AEA allows it,
- * shows FUN_B1D9F at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
+ * shows Play_Overland_Spell_Animation at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
  */
 int far FUN_A471B(int p)
 {
@@ -190,11 +190,11 @@ int far FUN_A471B(int p)
             ai_refresh_needed = 1;
             Load_Spell_Sound(0x77);
             Load_Spell_Animation(0x77);
-            FUN_B1D9F(city_list[c].x, city_list[c].y, city_list[c].plane);
+            Play_Overland_Spell_Animation(city_list[c].x, city_list[c].y, city_list[c].plane);
         }
         Undo_Space_To_Mark(screen_space);
         FUN_A48A2(c);
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
         City_Attack_Spell_Relations(p, 0x77, c);
     }
     return r;
@@ -263,27 +263,27 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
     ok = 1;
     if ((signed char)city_list[c].city_spells[0x59 - 0x43] > 0 &&
         (spell_data[spell].realm == 4 || spell_data[spell].realm == 2)) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Consecration");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Consecration");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Death Ward");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Death Ward");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Life Ward");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Life Ward");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Nature Ward");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Nature Ward");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Chaos Ward");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Chaos Ward");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
-        if (show) FUN_B16E5(p, city_list[c].owner, spell, "Sorcery Ward");
+        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Sorcery Ward");
         ok = 0;
     }
     if ((signed char)city_list[c].city_spells[0x5C - 0x43] > 0) {
@@ -291,7 +291,7 @@ int far FUN_A4AEA(int spell, int c, int p, int show)
                  (signed char)city_list[c].city_spells[0x5C - 0x43] * 100;
         chance = 25000L * (signed char)city_list[c].city_spells[0x5C - 0x43] / chance;
         if (Roll_Die(250) <= chance) {
-            if (show) FUN_B16E5(p, city_list[c].owner, spell, "Nightshade");
+            if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Nightshade");
             ok = 0;
         }
     }
@@ -340,7 +340,7 @@ int far FUN_A4EEE(int p)
         again = 0;
     retry:
         if (again == 1) {
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1D, 1, 0x96);
             Show_Warning(message_buffer);
         }
@@ -360,8 +360,8 @@ int far FUN_A4EEE(int p)
             ai_refresh_needed = 1;
             Load_Spell_Sound(0x5D);
             Load_Spell_Animation(0x5D);
-            FUN_B1D9F(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
+            Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
         Apply_Chaos_Channels(unit);
@@ -419,11 +419,11 @@ int far FUN_A5052(int p)
             Mark_Space(screen_space);
             Load_Spell_Sound(0xBA);
             Load_Spell_Animation(0xBA);
-            FUN_B1D9F(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
+            Play_Overland_Spell_Animation(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             Undo_Space_To_Mark(screen_space);
         }
         magic_nodes[node].f_2E = magic_nodes[node].f_2E | 1;
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
     }
     return r;
 }
@@ -496,8 +496,8 @@ int far FUN_A52C7(int p)
         if (p == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
             Load_Spell_Sound(0x44);
             Load_Spell_Animation(0x44);
-            FUN_B1D9F(x, y, plane);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(x, y, plane);
+            Redraw_And_Show_Main_Screen();
         }
     }
     return r;
@@ -529,8 +529,8 @@ int far FUN_A5602(int p)
             Mark_Space(screen_space);
             Load_Spell_Sound(0x13);
             Load_Spell_Animation(0x13);
-            FUN_B1D9F(x, y, plane);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(x, y, plane);
+            Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
         for (i = 0; i < unit_count; i++) {

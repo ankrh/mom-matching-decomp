@@ -176,8 +176,8 @@ int far FUN_A6BD1(int player)
             Mark_Space(screen_space);
             Load_Spell_Sound(0xBB);
             Load_Spell_Animation(0xBB);
-            FUN_B1D9F(x, y, p);
-            FUN_B16B3();
+            Play_Overland_Spell_Animation(x, y, p);
+            Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
         FUN_A44A0(x, y, p, 0xBB);
@@ -261,7 +261,7 @@ int far FUN_A6E16(int player)
         }
     }
     Play_Music_Or_Sound(pic);
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     return ok;
 }
@@ -394,7 +394,7 @@ int far FUN_A70B8(int player)
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
-            FUN_B16B3();
+            Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         } else {
             if (Square_Is_Grasslands(x, y, p)) {
@@ -518,10 +518,10 @@ int far FUN_A7607(int player)
             Reset_Screen_Space();
             Load_Spell_Sound(0x62);
             Load_Spell_Animation(0x62);
-            FUN_B1D9F(x, y, p);
+            Play_Overland_Spell_Animation(x, y, p);
         }
         Change_Square_To_Volcano(x, y, p, player);
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
         wizard_records[player].volcanoes++;
         Count_Volcanoes();
         if (count > 0) {
@@ -531,7 +531,7 @@ int far FUN_A7607(int player)
             }
         }
     }
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     return ok;
 }
@@ -579,7 +579,7 @@ int far FUN_A7AA2(int player)
         if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
             Load_Spell_Sound(0x12);
             Load_Spell_Animation(0x12);
-            FUN_B1D9F(x, y, p);
+            Play_Overland_Spell_Animation(x, y, p);
         }
         if ((square_terrain_specials[p][y][x] & 0xF) == 6) {
             square_terrain_specials[p][y][x] = 0;
@@ -612,7 +612,7 @@ int far FUN_A7AA2(int player)
             changed = 1;
         }
     }
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     return ok;
 }
@@ -734,7 +734,7 @@ int far FUN_A8017(int player)
             }
         }
     }
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     map_view_x = saveX;
     map_view_y = saveY;
     map_plane = saveP;
@@ -767,14 +767,14 @@ int far FUN_A8518(int player)
         if (player == 0 || Square_Is_Visible(unit_list[city].x, unit_list[city].y, unit_list[city].plane)) {
             Load_Spell_Sound(0x2F);
             Load_Spell_Animation(0x2F);
-            FUN_B1D9F(unit_list[city].x, unit_list[city].y, unit_list[city].plane);
+            Play_Overland_Spell_Animation(unit_list[city].x, unit_list[city].y, unit_list[city].plane);
         }
         unit_list[city].x = wizard_records[player].summoning_circle_x;
         unit_list[city].y = wizard_records[player].summoning_circle_y;
         unit_list[city].plane = wizard_records[player].summoning_circle_plane;
         Make_Room_In_Group(city);
     }
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     return ok;
 }
@@ -848,7 +848,7 @@ int far FUN_A8690(int player)
             }
         }
     }
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     map_plane = saveP;
     map_view_x = saveX;

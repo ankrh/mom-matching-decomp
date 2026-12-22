@@ -20,7 +20,7 @@ int far FUN_61010(void)
     Stop_Group_Blink();
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-    FUN_B16B3();
+    Redraw_And_Show_Main_Screen();
     Copy_Shown_Page_To_Back_Page();
     event_message_text = Near_Allocate_First(500);
     event_message_record = Near_Allocate_Next(500);
@@ -48,7 +48,7 @@ int far FUN_61010(void)
     Play_Background_Music();
     Reset_Screen_Space();
     if (event_type != 2)
-        FUN_B16CC();
+        Dissolve_To_Main_Screen();
 }
 
 /*

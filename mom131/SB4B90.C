@@ -590,7 +590,7 @@ int far FUN_B5DC0(int spell, int player)
             FUN_B6276(pos, player, spell, row);
         }
     }
-    FUN_B16CC();
+    Dissolve_To_Main_Screen();
     Undo_Space_To_Mark(screen_space);
     Near_Allocate_Undo();
 }

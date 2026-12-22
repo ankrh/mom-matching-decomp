@@ -243,7 +243,7 @@ int far FUN_B29D4(int p)
             tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
             tmp = 125000L / tmp;
             if (Roll_Die(250) <= tmp) {
-                FUN_B16E5(p, i, id, "Suppress Magic");
+                Show_Overland_Fizzle_Message(p, i, id, "Suppress Magic");
                 ok = 0;
             }
         }
@@ -254,7 +254,7 @@ int far FUN_B29D4(int p)
                 tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (Roll_Die(250) <= tmp) {
-                    FUN_B16E5(p, i, id, "Tranquility");
+                    Show_Overland_Fizzle_Message(p, i, id, "Tranquility");
                     ok = 0;
                 }
             }
@@ -266,7 +266,7 @@ int far FUN_B29D4(int p)
                 tmp = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[id].realm) + 500;
                 tmp = 125000L / tmp;
                 if (Roll_Die(250) <= tmp) {
-                    FUN_B16E5(p, i, id, "Life Force");
+                    Show_Overland_Fizzle_Message(p, i, id, "Life Force");
                     ok = 0;
                 }
             }
@@ -327,8 +327,8 @@ int far FUN_B29D4(int p)
                         Reset_Screen_Space();
                         Load_Spell_Animation(id);
                         Load_Spell_Sound(id);
-                        FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
-                        FUN_B16B3();
+                        Play_Overland_Spell_Animation(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
+                        Redraw_And_Show_Main_Screen();
                     }
                     Change_Relations(-3, p, unit_list[v1].owner, 8, 0, v1);
                     FUN_A40CE(v1, id);
@@ -346,7 +346,7 @@ int far FUN_B29D4(int p)
                             if (unit_list[v1].enchantments & spell_data[id].f_20.l) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 strcpy(message_buffer, "That unit already has ");
                                 strcat(message_buffer, buf);
                                 strcat(message_buffer, " cast on it");
@@ -355,28 +355,28 @@ int far FUN_B29D4(int p)
                             if (id == 7 && (unit_list[v1].enchantments & 0x1000L)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x16, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 2 && (unit_list[v1].enchantments & 0x400L)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x17, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x29 && (unit_list[v1].enchantments & 0x20L)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x18, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if ((spell_data[id].type == 0xf || id == 0x5d) && !Unit_Not_Fantastic_Or_Undead(v1)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 strcpy(message_buffer, "Only normal units may have ");
                                 strcat(message_buffer, buf);
                                 strcat(message_buffer, " cast on them");
@@ -385,70 +385,70 @@ int far FUN_B29D4(int p)
                             if (id == 0x63 && (unit_types[unit_list[v1].unit_type].spell_abilities & 8)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0xa4 && (unit_types[unit_list[v1].unit_type].spell_abilities & 0x20)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x83 && (unit_types[unit_list[v1].unit_type].immunities & 8)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x45 && (unit_types[unit_list[v1].unit_type].immunities & 0x20)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x8a && (unit_types[unit_list[v1].unit_type].abilities & 4)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x3e && (unit_types[unit_list[v1].unit_type].abilities & 0x40)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0xb5 && (unit_types[unit_list[v1].unit_type].abilities & 0x800)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x3f && (unit_types[unit_list[v1].unit_type].abilities & 0x1000)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0x1f && (unit_types[unit_list[v1].unit_type].abilities & 0x2000)) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x57, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
                             if (id == 0xaf && !Unit_Not_Fantastic_Or_Undead(v1) && (unit_list[v1].mutations & 0x20) == 0) {
                                 flag = 0;
                                 Reset_Screen_Space();
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 strcpy(message_buffer, "Only normal units and created undead may have ");
                                 strcat(message_buffer, buf);
                                 strcat(message_buffer, " cast on them");
@@ -463,8 +463,8 @@ int far FUN_B29D4(int p)
                         Reset_Screen_Space();
                         Load_Spell_Sound(id);
                         Load_Spell_Animation(id);
-                        FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
-                        FUN_B16B3();
+                        Play_Overland_Spell_Animation(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
+                        Redraw_And_Show_Main_Screen();
                     }
                     unit_list[v1].enchantments = unit_list[v1].enchantments | spell_data[id].f_20.l;
                     if (id == 0x82)
@@ -485,7 +485,7 @@ int far FUN_B29D4(int p)
                                 if (city_list[v1].x == wizard_records[0].summoning_circle_x && city_list[v1].y == wizard_records[0].summoning_circle_y &&
                                     city_list[v1].plane == wizard_records[0].summoning_circle_plane) {
                                     flag = 0;
-                                    FUN_B16B3();
+                                    Redraw_And_Show_Main_Screen();
                                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x19, 1, 0x96);
                                     Show_Warning(message_buffer);
                                 }
@@ -493,7 +493,7 @@ int far FUN_B29D4(int p)
                                 fp = city_list[v1].city_spells;
                                 if (fp[spell_data[id].f_20.w] > 0) {
                                     flag = 0;
-                                    FUN_B16B3();
+                                    Redraw_And_Show_Main_Screen();
                                     strcpy(message_buffer, "That city already has ");
                                     strcat(message_buffer, buf);
                                     strcat(message_buffer, " cast on it");
@@ -549,13 +549,13 @@ int far FUN_B29D4(int p)
                         if (ok == 1) {
                             fp = city_list[v1].city_spells;
                             if (fp[spell_data[id].f_20.w] > 0) {
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 strcpy(message_buffer, "That city already has ");
                                 strcat(message_buffer, buf);
                                 strcat(message_buffer, " cast on it");
                                 Show_Warning(message_buffer);
                             } else if (id == 0xb7 && city_list[v1].owner < num_players && wizard_records[city_list[v1].owner].spell_books[4] > 0) {
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1a, 1, 0x96);
                                 Show_Warning(message_buffer);
                             } else
@@ -690,7 +690,7 @@ int far FUN_B29D4(int p)
                             y = spell_data[wizard_records[v1].casting_spell].cost - wizard_records[v1].casting_cost_left;
                             if (wizard_records[p].mana >= y) {
                                 if (v1 == 0)
-                                    FUN_B16E5(0, p, wizard_records[0].casting_spell, "Spell Blast");
+                                    Show_Overland_Fizzle_Message(0, p, wizard_records[0].casting_spell, "Spell Blast");
                                 wizard_records[p].mana -= y;
                                 if (wizard_records[v1].casting_spell != 0xd6) {
                                     wizard_records[v1].casting_spell = 0;
@@ -724,7 +724,7 @@ int far FUN_B29D4(int p)
                         if (ok == 1) {
                             flag = Square_Has_Dispel_Target(v1, v2, v3);
                             if (flag == 0) {
-                                FUN_B16B3();
+                                Redraw_And_Show_Main_Screen();
                                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x1c, 1, 0x96);
                                 Show_Warning(message_buffer);
                             }
@@ -765,8 +765,8 @@ int far FUN_B29D4(int p)
                         ai_refresh_needed = 1;
                         Load_Spell_Sound(id);
                         Load_Spell_Animation(id);
-                        FUN_B1D9F(v1, v2, v3);
-                        FUN_B16B3();
+                        Play_Overland_Spell_Animation(v1, v2, v3);
+                        Redraw_And_Show_Main_Screen();
                         Undo_Space_To_Mark(screen_space);
                     }
                     if (wizard_records[p].runemaster > 0)
@@ -792,7 +792,7 @@ int far FUN_B29D4(int p)
                         if (Roll_Die(250) <= x) {
                             fp = (unsigned char far *)wizard_records[v1].enchantments;
                             fp[spell_data[tmp].f_20.w] = 0;
-                            FUN_B16E5(v1, p, tmp, "Disjunction");
+                            Show_Overland_Fizzle_Message(v1, p, tmp, "Disjunction");
                         }
                     }
                 }

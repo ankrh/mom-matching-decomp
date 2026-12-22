@@ -484,7 +484,7 @@ int far FUN_A3D26(int p1, int p2)
     }
     if (p1 == 0) {
         Reset_Screen_Space();
-        FUN_B16B3();
+        Redraw_And_Show_Main_Screen();
         Copy_Shown_Page_To_Back_Page();
         Save_Back_Page_To_Page_2();
         switch (i) {
