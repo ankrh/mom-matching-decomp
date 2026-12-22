@@ -3,11 +3,6 @@
    *            grown and shrunk cities, destroyed buildings, deserted and grown outposts) for a new turn.
    * FUN_BC4F0: adds a city_list record's f_5D to its progress f_5E and, once that reaches the
    *            FUN_C1257 threshold, completes its task f_1C (below 100) or item f_1C - 100.
-   * FUN_BCA91: adds to each wizard_records record's f_356 (clamped to 0..32000) 10 per qualifying hero,
-   *            its city_list records' f_60 - f_61, and half of their f_64 - f_14 less All_Armies_Food_Upkeep's.
-   * FUN_BCD27: for each wizard_records record not f_52 == 0xD6, takes Mana_Research_Skill_Income's three amounts and
-   *            lowers f_25A (to 0) by one, raises f_25C (to 32000) by another, and adds the
-   *            third, times 1.5 if f_6E > 0, to the long f_25E.
    * FUN_BCE47: for each player, runs FUN_BD06D if its city_list records' f_64 - f_14 fall short
    *            of Army_Food_Upkeep, and takes Army_Gold_Upkeep from f_356 and Total_Mana_Upkeep from f_25C (to 0),
    *            first cutting them by FUN_BD217 and FUN_BD3C4 when short, all for player 0 only.
@@ -18,24 +13,10 @@
    *            Remove_Unit on each of its records without f_1E bit 0 or f_14 and Unit_Gold_Upkeep > 0 and
    *            on its FUN_6AEA4 list, subtracting their Unit_Gold_Upkeep from count, which it returns.
    * FUN_BD3C4: up to four times while the player's wizard_records f_25C < count, picks at random one of
-   *            FUN_BD793, FUN_BD63C, FUN_BD713, FUN_BD4A9 not yet run and runs it on count.
+   *            Dissipate_Unit_Spells, Dissipate_City_Spells, Dissipate_Enchantments, FUN_BD4A9 not yet run and runs it on count.
    * FUN_BD4A9: from unit_count down, while the player's wizard_records f_25C < count, calls Remove_Unit on
    *            each of its records with f_1E bit 0 and on its FUN_6AEA4 list, subtracting their
    *            Unit_Mana_Upkeep (halved if f_6C > 0) from count, which it returns.
-   * FUN_BD63C: for each city_list record while the player's wizard_records f_25C < count, subtracts its
-   *            City_Spells_Upkeep (halved if f_6C > 0) from count when positive, clears the player's
-   *            marks in its f_43, logs it in city_spells_dissipated for player 0, and returns count.
-   * FUN_BD713: subtracts the player's Enchantments_Upkeep (halved if f_6C > 0) from count when positive,
-   *            clears the positive bytes of its wizard_records f_482[24], sets global_spells_dissipated for player 0, and
-   *            returns count.
-   * FUN_BD793: for each of the player's unit_list records while its wizard_records f_25C < count, takes
-   *            Unit_Mana_Upkeep less unit_types's f_0C if f_1E bit 0 (both halved if f_6C > 0) and, when
-   *            positive, subtracts it from count, clears the record's f_18, logs it in unit_spells_dissipated
-   *            for player 0, and returns count.
-   * FUN_BD8DE: returns how far player 0's Army_Gold_Upkeep exceeds wizard_records[0].f_356 plus the f_60 of its
-   *            city_list records, or 0.
-   * FUN_BD94A: after Compute_Wizards_Power, returns how far player 0's Total_Mana_Upkeep exceeds wizard_records[0].f_25C plus its
-   *            wizard_records f_2B percent of f_26, or 0.
    * FUN_BD98D: grows each city_list record's f_18 by FUN_C0EF0, raising or lowering its size f_14
    *            (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs
    *            the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.
@@ -185,47 +166,49 @@ void far FUN_BC4F0(int unit)
     }
 }
 
-void far FUN_BCA91(void)
+/* Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its
+   cities' gold less maintenance, and half the surplus food its units do not eat. */
+void far Collect_Gold_Income(void)
 {
-    int extra;
-    int heroGain[6];
-    int cityGain[6];
-    int upkeep[6];
+    int surplus;
+    int gold[6];
+    int food[6];
+    int food_upkeep[6];
     int i;
     int j;
 
     for (i = 0; i < num_players; i++) {
-        heroGain[i] = 0;
-        cityGain[i] = 0;
+        gold[i] = 0;
+        food[i] = 0;
         for (j = 0; j < 6; j++) {
             if (wizard_records[i].heroes[j].unit_idx > -1 &&
                 (hero_stats[i][unit_list[wizard_records[i].heroes[j].unit_idx].unit_type].abilities &
-                 0x20000000L) > 0) {
-                heroGain[i] += 10;
+                 0x20000000L) > 0) {  /* Noble */
+                gold[i] += 10;
             }
         }
     }
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner > -1) {
-            heroGain[city_list[i].owner] = heroGain[city_list[i].owner] + city_list[i].gold -
+            gold[city_list[i].owner] = gold[city_list[i].owner] + city_list[i].gold -
                 city_list[i].maintenance;
-            extra = city_list[i].food - city_list[i].population;
-            if (extra < 0) {
-                extra = 0;
+            surplus = city_list[i].food - city_list[i].population;
+            if (surplus < 0) {
+                surplus = 0;
             }
-            cityGain[city_list[i].owner] = cityGain[city_list[i].owner] + extra;
+            food[city_list[i].owner] = food[city_list[i].owner] + surplus;
         }
     }
-    All_Armies_Food_Upkeep(upkeep);
+    All_Armies_Food_Upkeep(food_upkeep);
     for (i = 0; i < num_players; i++) {
-        cityGain[i] = (cityGain[i] - upkeep[i]) / 2;
-        if (cityGain[i] < 0) {
-            cityGain[i] = 0;
+        food[i] = (food[i] - food_upkeep[i]) / 2;
+        if (food[i] < 0) {
+            food[i] = 0;
         }
-        if (heroGain[i] + cityGain[i] > 32000 - wizard_records[i].gold) {
+        if (gold[i] + food[i] > 32000 - wizard_records[i].gold) {
             wizard_records[i].gold = 32000;
         } else {
-            wizard_records[i].gold += heroGain[i] + cityGain[i];
+            wizard_records[i].gold += gold[i] + food[i];
         }
         if (wizard_records[i].gold < 0) {
             wizard_records[i].gold = 0;
@@ -233,30 +216,32 @@ void far FUN_BCA91(void)
     }
 }
 
-void far FUN_BCD27(void)
+/* Gives each wizard not banished (casting Spell of Return, 0xD6) its turn's power income:
+   research toward its spell, mana (up to 32000) and casting skill points, half again for Archmage. */
+void far Collect_Mana_Research_Skill(void)
 {
-    int c;
-    int a;
-    int b;
+    int skill;
+    int mana;
+    int research;
     int i;
 
     for (i = 0; i < num_players; i++) {
         if (wizard_records[i].casting_spell == 0xD6) {
             continue;
         }
-        Mana_Research_Skill_Income(&a, &b, &c, i);
-        if (wizard_records[i].research_left > b) {
-            wizard_records[i].research_left = wizard_records[i].research_left - b;
+        Mana_Research_Skill_Income(&mana, &research, &skill, i);
+        if (wizard_records[i].research_left > research) {
+            wizard_records[i].research_left = wizard_records[i].research_left - research;
         } else {
             wizard_records[i].research_left = 0;
         }
-        if (32000 - wizard_records[i].mana < a) {
+        if (32000 - wizard_records[i].mana < mana) {
             wizard_records[i].mana = 32000;
         } else {
-            wizard_records[i].mana += a;
+            wizard_records[i].mana += mana;
         }
         wizard_records[i].skill_points = wizard_records[i].skill_points +
-            (wizard_records[i].archmage > 0 ? (long)c * 3 / 2 : (long)c);
+            (wizard_records[i].archmage > 0 ? (long)skill * 3 / 2 : (long)skill);
     }
 }
 
@@ -405,15 +390,15 @@ int far FUN_BD3C4(int player, int count)
         }
         switch (k) {
         case 0:
-            count = FUN_BD793(player, count);
+            count = Dissipate_Unit_Spells(player, count);
             done[0] = 1;
             break;
         case 1:
-            count = FUN_BD63C(player, count);
+            count = Dissipate_City_Spells(player, count);
             done[1] = 1;
             break;
         case 2:
-            count = FUN_BD713(player, count);
+            count = Dissipate_Enchantments(player, count);
             done[2] = 1;
             break;
         case 3:
@@ -467,133 +452,146 @@ int far FUN_BD4A9(int player, int count)
     }
     return count;
 }
-int far FUN_BD63C(int player, int count)
+/* While a wizard lacks the mana for upkeep, dissipates its city spells city by city, logging
+   the cities for the End of Turn Summary; returns the mana upkeep still owed. */
+int far Dissipate_City_Spells(int player, int upkeep)
 {
-    int j;
-    int value;
-    char far *p;
-    int div;
-    int k;
+    int city;
+    int spell_upkeep;
+    char far *spells;
+    int divisor;
+    int i;
 
     if (wizard_records[player].channeler > 0) {
-        div = 2;
+        divisor = 2;
     } else {
-        div = 1;
+        divisor = 1;
     }
-    for (j = 0; j < city_count && wizard_records[player].mana < count; j++) {
-        value = City_Spells_Upkeep(j, player) / div;
-        if (value > 0) {
-            count -= value;
-            p = (char far *)city_list[j].city_spells;
-            for (k = 0; k < 26; k++) {
-                if (p[k] == player + 1) {
-                    p[k] = 0;
+    for (city = 0; city < city_count && wizard_records[player].mana < upkeep; city++) {
+        spell_upkeep = City_Spells_Upkeep(city, player) / divisor;
+        if (spell_upkeep > 0) {
+            upkeep -= spell_upkeep;
+            spells = (char far *)city_list[city].city_spells;
+            for (i = 0; i < 26; i++) {
+                if (spells[i] == player + 1) {
+                    spells[i] = 0;
                 }
             }
             if (player == 0 && num_city_spells_dissipated < 20) {
-                city_spells_dissipated[num_city_spells_dissipated] = j;
+                city_spells_dissipated[num_city_spells_dissipated] = city;
                 num_city_spells_dissipated = num_city_spells_dissipated + 1;
             }
         }
     }
-    return count;
+    return upkeep;
 }
 
-int far FUN_BD713(int player, int count)
+/* Dissipates all of a wizard's global enchantments for lack of mana for upkeep (logged for the
+   End of Turn Summary); returns the mana upkeep still owed. */
+int far Dissipate_Enchantments(int player, int upkeep)
 {
-    int value;
-    signed char *p;
-    int div;
+    int enchantments_upkeep;
+    signed char *enchantments;
+    int divisor;
     int i;
 
     if (wizard_records[player].channeler > 0) {
-        div = 2;
+        divisor = 2;
     } else {
-        div = 1;
+        divisor = 1;
     }
-    value = Enchantments_Upkeep(player) / div;
-    if (value > 0) {
-        count -= value;
-        p = wizard_records[player].enchantments;
+    enchantments_upkeep = Enchantments_Upkeep(player) / divisor;
+    if (enchantments_upkeep > 0) {
+        upkeep -= enchantments_upkeep;
+        enchantments = wizard_records[player].enchantments;
         for (i = 0; i < 24; i++) {
-            if ((int)p[i] > 0) {
-                p[i] = 0;
+            if ((int)enchantments[i] > 0) {  /* without the cast Borland compares a byte, not the original's word */
+                enchantments[i] = 0;
             }
         }
         if (player == 0) {
             global_spells_dissipated = 1;
         }
     }
-    return count;
+    return upkeep;
 }
 
 
-int far FUN_BD793(int player, int count)
+/* While a wizard lacks the mana for upkeep, dissipates its units' enchantments unit by unit,
+   logging the units for the End of Turn Summary; returns the mana upkeep still owed. */
+int far Dissipate_Unit_Spells(int player, int upkeep)
 {
-    int i;
-    int value;
+    int unit;
+    int spells_upkeep;
     int unused;
-    int div;
+    int divisor;
 
     if (wizard_records[player].channeler > 0) {
-        div = 2;
+        divisor = 2;
     } else {
-        div = 1;
+        divisor = 1;
     }
-    unused = 0x95D0;
-    for (i = 0; i < unit_count && wizard_records[player].mana < count; i++) {
-        if (unit_list[i].owner != player) {
+    unused = 0x95D0;  /* a store the original made and never read */
+    for (unit = 0; unit < unit_count && wizard_records[player].mana < upkeep; unit++) {
+        if (unit_list[unit].owner != player) {
             continue;
         }
-        value = Unit_Mana_Upkeep(i) / div;
-        if (unit_types[unit_list[i].unit_type].abilities & 1) {
-            value -= unit_types[unit_list[i].unit_type].upkeep / div;
+        /* a fantastic unit's own upkeep stays; only its enchantments' goes */
+        spells_upkeep = Unit_Mana_Upkeep(unit) / divisor;
+        if (unit_types[unit_list[unit].unit_type].abilities & 1) {
+            spells_upkeep -= unit_types[unit_list[unit].unit_type].upkeep / divisor;
         }
-        if (value > 0) {
-            count -= value;
-            unit_list[i].enchantments = 0;
-            if ((char)unit_list[i].mutations & 0x4000) {
-                unit_list[i].mutations = unit_list[i].mutations ^ 0x4000;
+        if (spells_upkeep > 0) {
+            upkeep -= spells_upkeep;
+            unit_list[unit].enchantments = 0;
+            /* the original's test: the widened char has bit 0x4000 only when stasis bit 0x80 is set,
+               and the byte stored back is unchanged */
+            if ((char)unit_list[unit].mutations & 0x4000) {
+                unit_list[unit].mutations = unit_list[unit].mutations ^ 0x4000;
             }
             if (player == 0 && num_unit_spells_dissipated < 20) {
-                unit_spells_dissipated[num_unit_spells_dissipated] = i;
+                unit_spells_dissipated[num_unit_spells_dissipated] = unit;
                 num_unit_spells_dissipated = num_unit_spells_dissipated + 1;
             }
         }
     }
-    return count;
+    return upkeep;
 }
 
-int far FUN_BD8DE(void)
+/* How much gold the human player lacks for its units' upkeep, counting its treasury and its
+   cities' gold (before maintenance); 0 if none. */
+int far Gold_Upkeep_Shortfall(void)
 {
-    int gold;
-    int sum;
+    int upkeep;
+    int city_gold;
     int i;
 
-    sum = 0;
+    city_gold = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == 0) {
-            sum += city_list[i].gold;
+            city_gold += city_list[i].gold;
         }
     }
-    gold = Army_Gold_Upkeep(0);
-    if (sum + wizard_records[0].gold < gold) {
-        return gold - sum - wizard_records[0].gold;
+    upkeep = Army_Gold_Upkeep(0);
+    if (city_gold + wizard_records[0].gold < upkeep) {
+        return upkeep - city_gold - wizard_records[0].gold;
     } else {
         return 0;
     }
 }
 
-int far FUN_BD94A(void)
+/* How much mana the human player lacks for its mana upkeep, counting its mana reserve and its
+   power's mana share this turn; 0 if none. */
+int far Mana_Upkeep_Shortfall(void)
 {
-    int reserve;
-    int mana;
+    int mana_income;
+    int upkeep;
 
     Compute_Wizards_Power();
-    reserve = wizard_records[0].mana_percent * wizard_records[0].power / 100;
-    mana = Total_Mana_Upkeep(0);
-    if (reserve + wizard_records[0].mana < mana) {
-        return mana - reserve - wizard_records[0].mana;
+    mana_income = wizard_records[0].mana_percent * wizard_records[0].power / 100;
+    upkeep = Total_Mana_Upkeep(0);
+    if (mana_income + wizard_records[0].mana < upkeep) {
+        return upkeep - mana_income - wizard_records[0].mana;
     } else {
         return 0;
     }

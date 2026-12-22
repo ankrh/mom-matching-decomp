@@ -19,9 +19,9 @@ void far FUN_957C0(void)
     Clear_End_Of_Turn_Summary();
     if (time_stop_player == 0) {
         Count_Down_Peace_Turns();
-        FUN_BCA91();
+        Collect_Gold_Income();
         Compute_Wizards_Power();
-        FUN_BCD27();
+        Collect_Mana_Research_Skill();
         FUN_BE657();
         Stop_Shortage_Flash();
         if (debug_auto_end_turn == 0 && random_events_enabled == 1)
