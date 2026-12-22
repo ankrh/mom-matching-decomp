@@ -1624,7 +1624,7 @@ int far Battle_Unit_Can_Cast_Spells(int);
 int far Side_With_Greater_Leadership(void);
 void far FUN_7464F(int);
 void far FUN_74699(void);
-int far FUN_74727(int);
+int far Resolve_Fleeing_Units(int);
 int far Find_Owned_City_At(int, int, int, int);
 int far Move_Fleeing_Units_To_Square(int, int, int, int);
 int far Move_Unit_If_Room(int, int, int, int, int);

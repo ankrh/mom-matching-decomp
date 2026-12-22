@@ -108,7 +108,7 @@ void far FUN_9BCE0(int player, int count, int list, int heading)
             alive++;
         }
     }
-    FUN_74727(player);
+    Resolve_Fleeing_Units(player);
     g_C926 = 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != player && battle_units[i].status == 5 && battle_units[i].race != 0x14 &&

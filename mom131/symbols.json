@@ -1213,7 +1213,7 @@
   "Side_With_Greater_Leadership": {"WIZARDS.EXE": "0x74621"},
   "FUN_7464F": {"WIZARDS.EXE": "0x7464F"},
   "FUN_74699": {"WIZARDS.EXE": "0x74699"},
-  "FUN_74727": {"WIZARDS.EXE": "0x74727"},
+  "Resolve_Fleeing_Units": {"WIZARDS.EXE": "0x74727"},
   "Find_Owned_City_At": {"WIZARDS.EXE": "0x7510F"},
   "Move_Fleeing_Units_To_Square": {"WIZARDS.EXE": "0x7518B"},
   "Move_Unit_If_Room": {"WIZARDS.EXE": "0x7555E"},

@@ -5,9 +5,6 @@
    Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if Check_Combat_End() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
-   FUN_74727(player): 0 if neither side has battle units with f_34 2; sends player's home (attack_from_x, attack_from_y), then
-   settles the other side's (Roll_Die rolls, FUN_51xxx checks), relocating them around (combat_x, combat_y) with
-   Move_Fleeing_Units_To_Square unless the other side is combat_attacker, and lists their unit types with Build_Flee_Losses_Message.
    Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1.
    Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room
    (under 9); else 0.
@@ -127,51 +124,58 @@ void far FUN_74699(void)
     }
 }
 
-int far FUN_74727(int player_idx)
+/* After a combat that winner won, settles the units that fled it (battle unit status 2): the winner's
+   go to (attack_from_x, attack_from_y); the loser's each may be lost, and survive at home if the loser
+   attacked, else scatter to the squares around the combat; then puts the losses into message_buffer.
+   Returns 0, also if none fled; after a fleeing defender it returns nothing (no return there). */
+int far Resolve_Fleeing_Units(int winner)
 {
-    int count_a, count_b, y, x0, y0, range, x, unit, n, total, found;
-    int ids[9];
-    int i, other;
+    int num_attacker_fleeing, num_defender_fleeing, y, first_x, first_y, size, x, unit, num_lost,
+        capacity, wind_walking;
+    int lost_unit_types[9];
+    int i, loser;
 
-    n = 0;
-    if (player_idx == combat_attacker)
-        other = combat_defender;
+    num_lost = 0;
+    if (winner == combat_attacker)
+        loser = combat_defender;
     else
-        other = combat_attacker;
-    count_a = 0;
-    count_b = 0;
+        loser = combat_attacker;
+    num_attacker_fleeing = 0;
+    num_defender_fleeing = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (unit_list[battle_units[i].unit_idx].plane == 9)
+        if (unit_list[battle_units[i].unit_idx].plane == 9)  /* a combat summon: gone with the combat */
             battle_units[i].status = 4;
         if (battle_units[i].status == 2) {
             if (battle_units[i].owner == combat_attacker)
-                count_a++;
+                num_attacker_fleeing++;
             else if (battle_units[i].owner == combat_defender)
-                count_b++;
+                num_defender_fleeing++;
         }
     }
-    if (count_a == 0 && count_b == 0)
+    if (num_attacker_fleeing == 0 && num_defender_fleeing == 0)
         return 0;
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 3)
             battle_units[i].status = 2;
     }
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 2 && battle_units[i].owner == player_idx) {
+        if (battle_units[i].status == 2 && battle_units[i].owner == winner) {
             unit = battle_units[i].unit_idx;
             unit_list[unit].x = attack_from_x;
             unit_list[unit].y = attack_from_y;
             battle_units[i].status = 0;
         }
     }
-    if (other == combat_attacker) {
+    if (loser == combat_attacker) {
+        /* the fleeing attacker's units stay on their own square; those lost keep status 2 */
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].status == 2) {
                 if (unit_list[battle_units[i].unit_idx].road_turns_left > -1) {
                     unit_list[battle_units[i].unit_idx].order = 0;
                     unit_list[battle_units[i].unit_idx].road_turns_left = -1;
                 }
-                if (game_difficulty > 1 || other != human_player) {
+                /* a human player on the lowest difficulties loses none; else half the units, a quarter of the heroes */
+                if (game_difficulty > 1 || loser != human_player) {
                     if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                         if (Roll_Die(2) == 1)
                             battle_units[i].status = 0;
@@ -181,30 +185,31 @@ int far FUN_74727(int player_idx)
                     }
                 } else
                     battle_units[i].status = 0;
-                if ((battle_units[i].combat_spells & 0x40) || (battle_units[i].combat_spells & 2)
-                    || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))
+                if ((battle_units[i].combat_spells & 0x40)       /* Black Sleep */
+                    || (battle_units[i].combat_spells & 2)        /* Confusion */
+                    || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))  /* Web */
                     battle_units[i].status = 2;
             }
         }
         if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
-            total = 0;
+            /* over water only those that cross it, or ride the surviving ships, get away */
+            capacity = 0;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity > 0)
-                    total = total + battle_units[i].transport_capacity;
+                if (battle_units[i].status == 0 && battle_units[i].owner == loser && battle_units[i].transport_capacity > 0)
+                    capacity = capacity + battle_units[i].transport_capacity;
             }
-            if (total == 0) {
-                found = 0;
+            if (capacity == 0) {
+                wind_walking = 0;
                 for (i = 0; i < num_battle_units; i++) {
-                    if (battle_units[i].status == 0 && battle_units[i].owner == other) {
+                    if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
                         unit = battle_units[i].unit_idx;
                         if (Unit_Has_Wind_Walking(unit) == 1)
-                            found = 1;
+                            wind_walking = 1;
                     }
                 }
-                if (found == 1) {
-                } else {
+                if (wind_walking != 1) {  /* else a unit with Wind Walking carries them all */
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].status == 0 && battle_units[i].owner == other) {
+                        if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
                             unit = battle_units[i].unit_idx;
                             if (Unit_Is_Flying(unit) == 1 || Unit_Can_Cross_Water(unit) == 1 || Items_Give_Flight(unit) == 1
                                 || Items_Give_Water_Walking(unit) == 1)
@@ -215,20 +220,19 @@ int far FUN_74727(int player_idx)
                     }
                 }
             } else {
-                found = 0;
+                wind_walking = 0;
                 for (i = 0; i < num_battle_units; i++) {
-                    if (battle_units[i].status == 0 && battle_units[i].owner == other) {
+                    if (battle_units[i].status == 0 && battle_units[i].owner == loser) {
                         unit = battle_units[i].unit_idx;
                         if (Unit_Has_Wind_Walking(unit) == 1)
-                            found = 1;
+                            wind_walking = 1;
                     }
                 }
-                if (found == 1) {
-                } else {
-                    x = 0;
+                if (wind_walking != 1) {  /* else a unit with Wind Walking carries them all */
+                    x = 0;  /* here: how many need a ship's place */
                     for (i = 0; i < num_battle_units; i++) {
-                        if (battle_units[i].status == 0 && battle_units[i].owner == other && battle_units[i].transport_capacity < 1) {
-                            if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22
+                        if (battle_units[i].status == 0 && battle_units[i].owner == loser && battle_units[i].transport_capacity < 1) {
+                            if (unit_list[battle_units[i].unit_idx].unit_type <= 0x22  /* a hero */
                                 || Items_Give_Flight(battle_units[i].unit_idx) == 1
                                 || Items_Give_Water_Walking(battle_units[i].unit_idx) == 1
                                 || Unit_Can_Swim(battle_units[i].unit_idx) == 1
@@ -236,7 +240,7 @@ int far FUN_74727(int player_idx)
                                 || Unit_Is_Flying(battle_units[i].unit_idx) == 1)
                                 continue;
                             x++;
-                            if (x > total)
+                            if (x > capacity)
                                 battle_units[i].status = 2;
                         }
                     }
@@ -244,17 +248,18 @@ int far FUN_74727(int player_idx)
             }
         }
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].status == 2 && battle_units[i].owner == other) {
-                ids[n] = unit_list[battle_units[i].unit_idx].unit_type;
-                n++;
+            if (battle_units[i].status == 2 && battle_units[i].owner == loser) {
+                lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
+                num_lost++;
             }
         }
-        Build_Flee_Losses_Message(n, ids);
+        Build_Flee_Losses_Message(num_lost, lost_unit_types);
         return 0;
     }
+    /* the fleeing defender's units: those lost die (status 4) */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 2) {
-            if (other != human_player) {
+            if (loser != human_player) {
                 unit_list[battle_units[i].unit_idx].order = 0;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
@@ -262,7 +267,7 @@ int far FUN_74727(int player_idx)
                 unit_list[battle_units[i].unit_idx].order = 0;
                 unit_list[battle_units[i].unit_idx].road_turns_left = -1;
             }
-            if (game_difficulty > 1 || other != human_player) {
+            if (game_difficulty > 1 || loser != human_player) {
                 if (unit_list[battle_units[i].unit_idx].hero_idx == -1) {
                     if (Roll_Die(2) == 1)
                         battle_units[i].status = 4;
@@ -271,44 +276,48 @@ int far FUN_74727(int player_idx)
                         battle_units[i].status = 4;
                 }
             }
-            if ((battle_units[i].combat_spells & 0x40) || (battle_units[i].combat_spells & 2)
-                || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))
+            if ((battle_units[i].combat_spells & 0x40)       /* Black Sleep */
+                || (battle_units[i].combat_spells & 2)        /* Confusion */
+                || ((battle_units[i].combat_spells & 0x1000) && battle_units[i].web_hit_points > 0))  /* Web */
                 battle_units[i].status = 4;
             if (battle_units[i].status == 4) {
-                ids[n] = unit_list[battle_units[i].unit_idx].unit_type;
-                n++;
+                lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
+                num_lost++;
             }
         }
     }
-    y0 = combat_y - 1;
-    if (y0 < 0)
-        y0 = 0;
-    x0 = combat_x - 1;
-    if (x0 < 0)
-        x0 = x0 + 60;
-    range = 3;
-    for (y = y0; y < y0 + range; y++) {
+    /* the survivors scatter to the 3 by 3 squares around the combat, but not into a lair or the
+       loser's own city; the map wraps east to west */
+    first_y = combat_y - 1;
+    if (first_y < 0)
+        first_y = 0;
+    first_x = combat_x - 1;
+    if (first_x < 0)
+        first_x = first_x + 60;
+    size = 3;
+    for (y = first_y; y < first_y + size; y++) {
         if (y < 40) {
-            for (i = x0; i < x0 + range; i++) {
+            for (i = first_x; i < first_x + size; i++) {
                 if (i >= 60)
                     x = i - 60;
                 else
                     x = i;
                 if (x == combat_x && y == combat_y)
                     continue;
-                if (Find_Lair_At(x, y, combat_plane) == -1 && Find_Owned_City_At(x, y, combat_plane, other) == -1)
-                    Move_Fleeing_Units_To_Square(x, y, combat_plane, other);
+                if (Find_Lair_At(x, y, combat_plane) == -1 && Find_Owned_City_At(x, y, combat_plane, loser) == -1)
+                    Move_Fleeing_Units_To_Square(x, y, combat_plane, loser);
             }
         }
     }
+    /* those that found no room die */
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 2 && battle_units[i].owner == other) {
+        if (battle_units[i].status == 2 && battle_units[i].owner == loser) {
             battle_units[i].status = 4;
-            ids[n] = unit_list[battle_units[i].unit_idx].unit_type;
-            n++;
+            lost_unit_types[num_lost] = unit_list[battle_units[i].unit_idx].unit_type;
+            num_lost++;
         }
     }
-    Build_Flee_Losses_Message(n, ids);
+    Build_Flee_Losses_Message(num_lost, lost_unit_types);
 }
 /* The city_list index of owner's city at square (x, y) of plane, or -1 if it has none there. */
 int far Find_Owned_City_At(int x, int y, int plane, int owner)
