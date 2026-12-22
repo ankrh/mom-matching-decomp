@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1627 of 2221 routines are named, 2104 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1629 of 2221 routines are named, 2104 described.
 
 ## Files
 
@@ -124,7 +124,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA4010.C`](#sa4010c): 16 routines, 2 named
 - [`SA66D0.C`](#sa66d0c): 18 routines, 5 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 1 named
-- [`SAB9F0.C`](#sab9f0c): 18 routines, 2 named
+- [`SAB9F0.C`](#sab9f0c): 18 routines, 4 named
 - [`SAE020.C`](#sae020c): 21 routines, 2 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 0 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
@@ -7833,8 +7833,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xACA3D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Apply_Palette`](#apply_palette), [`Check_Plane_Shift`](#check_plane_shift), [`Copy_Bitmap`](#copy_bitmap), [`Dissolve_Bitmap`](#dissolve_bitmap), [`Draw_Bitmap`](#draw_bitmap), [`Explore_Square`](#explore_square), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_08283`](#fun_08283), [`FUN_44927`](#fun_44927), [`FUN_50200`](#fun_50200), [`FUN_AC91B`](#fun_ac91b) and 18 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_ad0c0"></a>**`FUN_AD0C0`**: Sets bit 0x20 of square_flags at 3 + Roll_Die(3) random places (up to 50 tries each) that are not within 2 of a city_list entry of side a on that plane and pass Square_Is_Sailable/Square_Has_Corruption.  
-  `void far FUN_AD0C0(int arg)`  
+- <a id="great_wasting_corrupt_land"></a>**`Great_Wasting_Corrupt_Land`**: Great Wasting's effect each turn: Corruption on 4 to 6 random land squares (up to 50 tries each) not yet corrupted and not within 2 squares of one of the casting wizard's own cities.  
+  `void far Great_Wasting_Corrupt_Land(int player)`  
   WIZARDS.EXE 0xAD0C0  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Roll_Die`](#roll_die), [`Square_Has_Corruption`](#square_has_corruption), [`Square_Is_Sailable`](#square_is_sailable), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_BEE1F`](#fun_bee1f).
@@ -7853,8 +7853,8 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAD52E  
   Calls [`FUN_50200`](#fun_50200), [`FUN_97B30`](#fun_97b30), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1A03`](#fun_b1a03), [`FUN_B1D29`](#fun_b1d29), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_CF636`](#fun_cf636), [`FUN_E25A2`](#fun_e25a2), [`List_Square_Units`](#list_square_units), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space) and 3 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_ad71f"></a>**`FUN_AD71F`**: Clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when Roll_Die(250) <= f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).  
-  `void far FUN_AD71F(register int a)`  
+- <a id="nightshade_dispel_city_spells"></a>**`Nightshade_Dispel_City_Spells`**: Nightshade's effect each turn: tries to dispel each city spell on the city cast by a wizard other than its owner, at strength 100 per Nightshade (counted in city_spells[0x5C - 0x43]).  
+  `void far Nightshade_Dispel_City_Spells(register int city)`  
   WIZARDS.EXE 0xAD71F  
   Calls [`City_Spell_To_Spell`](#city_spell_to_spell), [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
   Called by [`FUN_BD98D`](#fun_bd98d).
@@ -8051,11 +8051,11 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="city_spell_to_spell"></a>**`City_Spell_To_Spell`**: Returns the spell (spell_data index) of a city spell slot of city_spells, 0 if none: the city enchantment or curse whose f_20 is that slot; slots 9..13, one per realm, are all Spell Ward.  
   `int far City_Spell_To_Spell(int slot)`  
   WIZARDS.EXE 0xB2010  
-  Called by [`FUN_A90F0`](#fun_a90f0), [`FUN_AD71F`](#fun_ad71f), [`FUN_B20F4`](#fun_b20f4).
+  Called by [`FUN_A90F0`](#fun_a90f0), [`FUN_B20F4`](#fun_b20f4), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells).
 - <a id="cost_against_dispel"></a>**`Cost_Against_Dispel`**: (no description yet)  
   `int far Cost_Against_Dispel(int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xB207C  
-  Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_AD71F`](#fun_ad71f), [`FUN_AEA76`](#fun_aea76), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576).
+  Called by [`FUN_A4AEA`](#fun_a4aea), [`FUN_A6F8F`](#fun_a6f8f), [`FUN_A90F0`](#fun_a90f0), [`FUN_A9746`](#fun_a9746), [`FUN_AEA76`](#fun_aea76), [`FUN_B20F4`](#fun_b20f4), [`FUN_B29D4`](#fun_b29d4), [`FUN_B6276`](#fun_b6276), [`FUN_B6576`](#fun_b6576), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells).
 - <a id="fun_b20f4"></a>**`FUN_B20F4`**: Returns a spell's cost as it counts against a dispel or counter: once, once more if its wizard (-1 none) has its realm's Mastery retort (Nature, Sorcery or Chaos), once more if Archmage.  
   `int far FUN_B20F4(int x, int y, int plane, int p, int power)`  
   WIZARDS.EXE 0xB20F4  
@@ -8373,7 +8373,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bd98d"></a>**`FUN_BD98D`**: Grows each city_list record's f_18 by City_Population_Growth, raising or lowering its size f_14 (and f_13, f_15) as f_18 passes 100 or 0, founding it at 10 when f_14 is 0, logs the changes for player 0, and runs FUN_BC4F0 and the f_44/f_53/f_54/f_59/f_5C calls.  
   `void far FUN_BD98D(void)`  
   WIZARDS.EXE 0xBD98D  
-  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_AD71F`](#fun_ad71f), [`FUN_BC4F0`](#fun_bc4f0), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
+  Calls [`Apply_Consecration`](#apply_consecration), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`FUN_ABD91`](#fun_abd91), [`FUN_AD240`](#fun_ad240), [`FUN_BC4F0`](#fun_bc4f0), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
@@ -8410,10 +8410,10 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`FUN_BE9A3`](#fun_be9a3), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_957C0`](#fun_957c0).
-- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
+- <a id="fun_bee1f"></a>**`FUN_BEE1F`**: For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).  
   `void far FUN_BEE1F(void)`  
   WIZARDS.EXE 0xBEE1F  
-  Calls [`FUN_A34FB`](#fun_a34fb), [`FUN_ABFDD`](#fun_abfdd), [`FUN_AD0C0`](#fun_ad0c0), [`FUN_AD395`](#fun_ad395).  
+  Calls [`FUN_A34FB`](#fun_a34fb), [`FUN_ABFDD`](#fun_abfdd), [`FUN_AD395`](#fun_ad395), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).  
   Called by [`FUN_957C0`](#fun_957c0).
 - <a id="fun_bf11f"></a>**`FUN_BF11F`**: Updates each unit_list record's f_17/f_11 flags, adds 1 to its f_0E and refreshes its level f_0C via Calc_Unit_Level, then gives units stacked with no hero slot the best hero_stats 0x200/0x400 bonus of their stack's heroes, ((f_0C + 1) * 2 or * 3), in f_0E.  
   `void far FUN_BF11F(void)`  
@@ -10065,7 +10065,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="square_has_corruption"></a>**`Square_Has_Corruption`**: Returns 1 if square (x, y) of a plane has Corruption (square_flags bit 0x20), else 0.  
   `int far Square_Has_Corruption(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDAF6  
-  Called by [`Apply_Consecration`](#apply_consecration), [`FUN_AD0C0`](#fun_ad0c0), [`FUN_AD240`](#fun_ad240), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269).
+  Called by [`Apply_Consecration`](#apply_consecration), [`FUN_AD240`](#fun_ad240), [`FUN_E3016`](#fun_e3016), [`FUN_E3269`](#fun_e3269), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land).
 - <a id="fun_edb27"></a>**`FUN_EDB27`**: Returns 1 if square (x, y) of a plane has square_flags bit 0x40 set, else 0.  
   `int far FUN_EDB27(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDB27

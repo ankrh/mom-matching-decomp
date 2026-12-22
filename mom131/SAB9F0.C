@@ -602,27 +602,26 @@ int far FUN_ACA3D(register int a)
 }
 
 /*
- * Sets bit 0x20 of square_flags at 3 + Roll_Die(3) random places (up to 50 tries each) that are
- * not within 2 of a city_list entry of side a on that plane and pass
- * Square_Is_Sailable/Square_Has_Corruption.
+ * Great Wasting's effect each turn: Corruption on 4 to 6 random land squares (up to 50 tries
+ * each) not yet corrupted and not within 2 squares of one of the casting wizard's own cities.
  */
-void far FUN_AD0C0(int arg)
+void far Great_Wasting_Corrupt_Land(int player)
 {
-    int k;
-    int n;
+    int square;
+    int num_squares;
     int tries;
     int x;
     int y;
     int plane;
-    void *p1;
-    void *p2;
-    register int i;
+    void *unused_1;  /* allocated and never used */
+    void *unused_2;
+    register int city;
     register int ok;
 
-    p1 = Near_Allocate_First(0x32);
-    p2 = Near_Allocate_Next(0x32);
-    n = Roll_Die(3) + 3;
-    for (k = 0; k < n; k++) {
+    unused_1 = Near_Allocate_First(50);
+    unused_2 = Near_Allocate_Next(50);
+    num_squares = Roll_Die(3) + 3;
+    for (square = 0; square < num_squares; square++) {
         tries = 0;
         ok = 0;
         while (ok == 0 && tries < 50) {
@@ -631,9 +630,9 @@ void far FUN_AD0C0(int arg)
             x = Roll_Die(60) - 1;
             y = Roll_Die(40) - 1;
             plane = Roll_Die(2) - 1;
-            for (i = 0; i < city_count; i++) {
-                if (city_list[i].plane == plane && city_list[i].owner == arg
-                    && Wrapped_Distance(city_list[i].x, city_list[i].y, x, y, 60) <= 2)
+            for (city = 0; city < city_count; city++) {
+                if (city_list[city].plane == plane && city_list[city].owner == player
+                    && Wrapped_Distance(city_list[city].x, city_list[city].y, x, y, 60) <= 2)
                     ok = 0;
             }
             if (Square_Is_Sailable(x, y, plane))
@@ -641,7 +640,7 @@ void far FUN_AD0C0(int arg)
             if (Square_Has_Corruption(x, y, plane))
                 ok = 0;
             if (ok == 1)
-                square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;
+                square_flags[plane][y][x] = square_flags[plane][y][x] | 0x20;  /* not |=: that compiles differently */
         }
     }
 }
@@ -791,27 +790,27 @@ void far FUN_AD52E(int arg)
 }
 
 /*
- * Clears each nonzero f_43[i] (i < 26) of city_list[a] other than f_12 + 1 when Roll_Die(250) <=
- * f_5C * 25000 / (Cost_Against_Dispel of spell_data[City_Spell_To_Spell(i)] + f_5C * 100).
+ * Nightshade's effect each turn: tries to dispel each city spell on the city cast by a wizard other
+ * than its owner, at strength 100 per Nightshade (counted in city_spells[0x5C - 0x43]).
  */
-void far FUN_AD71F(register int a)
+void far Nightshade_Dispel_City_Spells(register int city)
 {
-    int n;
-    int t;
-    unsigned char far *p;
-    int u;
+    int chance;
+    int caster;
+    unsigned char far *city_spells;
+    int spell;
     register int i;
 
-    p = city_list[a].city_spells;
+    city_spells = city_list[city].city_spells;
     for (i = 0; i < 26; i++) {
-        if (p[i] > 0 && p[i] != city_list[a].owner + 1) {
-            u = City_Spell_To_Spell(i);
-            t = p[i] - 1;
-            n = Cost_Against_Dispel(spell_data[u].cost, t, spell_data[u].realm)
-                + (signed char)city_list[a].city_spells[0x19] * 100;
-            n = (long)(signed char)city_list[a].city_spells[0x19] * 25000L / n;
-            if (Roll_Die(250) <= n)
-                p[i] = 0;
+        if (city_spells[i] > 0 && city_spells[i] != city_list[city].owner + 1) {
+            spell = City_Spell_To_Spell(i);
+            caster = city_spells[i] - 1;
+            chance = Cost_Against_Dispel(spell_data[spell].cost, caster, spell_data[spell].realm)
+                + (signed char)city_list[city].city_spells[0x5C - 0x43] * 100;
+            chance = (long)(signed char)city_list[city].city_spells[0x5C - 0x43] * 25000L / chance;
+            if (Roll_Die(250) <= chance)
+                city_spells[i] = 0;
         }
     }
 }

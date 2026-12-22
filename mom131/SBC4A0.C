@@ -658,7 +658,7 @@ void far FUN_BD98D(void)
             FUN_AD240(i);
         }
         if ((signed char)city_list[i].city_spells[0x5C - 0x43] > 0) {
-            FUN_AD71F(i);
+            Nightshade_Dispel_City_Spells(i);
         }
     }
     Count_Volcanoes();
@@ -1075,7 +1075,7 @@ void far FUN_BEAC2(void)
 
 /*
  * For each player, clears wizard_records f_50 if f_52 is 0, and calls FUN_A34FB for f_52 0xD5 and
- * for each positive f_482[0..19] (first FUN_AD0C0/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).
+ * for each positive f_482[0..19] (first Great_Wasting_Corrupt_Land/FUN_ABFDD/FUN_AD395 for f_482[12]/[13]/[14]).
  */
 void far FUN_BEE1F(void)
 {
@@ -1125,7 +1125,7 @@ void far FUN_BEE1F(void)
             FUN_A34FB(i, 0x75, 10);
         }
         if (wizard_records[i].enchantments[12] > 0) {
-            FUN_AD0C0(i);
+            Great_Wasting_Corrupt_Land(i);
             FUN_A34FB(i, 0x72, 10);
         }
         if (wizard_records[i].enchantments[13] > 0) {
