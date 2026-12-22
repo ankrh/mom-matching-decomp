@@ -457,97 +457,104 @@ void far Capture_Square_Without_Units(register int x, int y, int plane)
 }
 
 /*
- * Fails if a wizard_records entry has f_482[20] > 0; else flips f_02 of the unit_list records at
- * the place Pick_Spell_Target (a == 0) or AI_Pick_Square_Spell_Target picks, animating it, unless Check_Plane_Shift objects (a
- * message_buffer message for a == 0); restores map_view_x/88/86 and returns the pick's result.
+ * Casts Plane Shift for player: moves the group on the picked square to the other plane, with its
+ * animation, unless Planar Seal is in effect or Check_Plane_Shift bars it (then the human sees the
+ * group bounce back and a message). Returns 1 if a target was picked, else 0.
  */
-int far FUN_ACA3D(register int a)
+int far Cast_Plane_Shift(register int player)
 {
-    int x;
+    int x;              /* first the human's picked unit */
     int y;
-    int z;
-    int sx;
-    int sy;
-    int r;
-    int n;
-    int t;
-    int h;
-    int kind;
-    int other;
-    int hdl;
-    int save8A;
-    int save88;
-    int save86;
-    int list[9];
+    int plane;
+    int screen_x;
+    int screen_y;
+    int picked;
+    int count;
+    int scouting;
+    int frame;          /* the dissolving copy of spell_animation */
+    int blocked;        /* Check_Plane_Shift's result, 0 if the shift may go ahead */
+    int other_plane;
+    int sound;          /* SOUNDFX.LBX entry 0x6A */
+    int old_view_x;
+    int old_view_y;
+    int old_map_plane;
+    int units[9];
     register int i;
 
-    save8A = map_view_x;
-    save88 = map_view_y;
-    save86 = map_plane;
-    n = 0;
+    old_view_x = map_view_x;
+    old_view_y = map_view_y;
+    old_map_plane = map_plane;
+    count = 0;
     for (i = 0; i < num_players; i++) {
-        if (wizard_records[i].enchantments[20] > 0) {
-            if (a == 0) {
+        if (wizard_records[i].enchantments[20] > 0) {      /* Planar Seal */
+            if (player == 0) {
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x36, 1, 0x96);
                 Show_Warning(message_buffer);
             }
             return 0;
         }
     }
-    if (a == 0) {
-        r = Pick_Spell_Target(1, &x, &y, &z, &sx, &sy, "Plane Shift");
+    if (player == 0) {
+        picked = Pick_Spell_Target(1, &x, &y, &plane, &screen_x, &screen_y, "Plane Shift");
         y = unit_list[x].y;
-        z = unit_list[x].plane;
+        plane = unit_list[x].plane;
         x = unit_list[x].x;
     } else
-        r = AI_Pick_Square_Spell_Target(1, &x, &y, &z, 0x84, a);
-    other = (z + 1) % 2;
-    if (r == 1) {
-        List_Square_Units(x, y, z, &n, list);
-        kind = Check_Plane_Shift(x, y, z);
-        if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, z) != 0)) {
+        picked = AI_Pick_Square_Spell_Target(1, &x, &y, &plane, 0x84, player);
+    other_plane = (plane + 1) % 2;
+    if (picked == 1) {
+        List_Square_Units(x, y, plane, &count, units);
+        blocked = Check_Plane_Shift(x, y, plane);
+        /* the group fades out where it stands */
+        if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, plane) != 0)) {
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            hdl = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
             Load_Spell_Sound(0x84);
-            spell_animation = Allocate_Next_Space_Block(screen_space, 0x1E);
-            h = Allocate_Next_Space_Block(screen_space, 0x1E);
-            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, z);
-            map_plane = z;
-            sx = x;
-            sy = y;
-            Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
+            spell_animation = Allocate_Next_Space_Block(screen_space, 30);
+            frame = Allocate_Next_Space_Block(screen_space, 30);
+            Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, plane);
+            map_plane = plane;
+            screen_x = x;
+            screen_y = y;
+            Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
             if (spell_sound != -1)
                 Play_Music_Or_Sound(spell_sound);
-            Capture_Square_Without_Units(x, y, z);
-            if (a == 0 || Square_Is_Visible(x, y, z) != 0) {
-                for (i = 0; i < 0x65; i += 5) {
-                    Copy_Bitmap(h, spell_animation);
+            Capture_Square_Without_Units(x, y, plane);
+            if (player == 0 || Square_Is_Visible(x, y, plane) != 0) {
+                for (i = 0; i < 101; i += 5) {     /* not <= 100: that compiles differently */
+                    Copy_Bitmap(frame, spell_animation);
                     Set_Draw_To_Back_Page();
                     Redraw_Main_Screen();
-                    Dissolve_Bitmap(h, i);
-                    Draw_Bitmap(sx, sy, h);
+                    Dissolve_Bitmap(frame, i);
+                    Draw_Bitmap(screen_x, screen_y, frame);
                     Apply_Palette();
                     Show_Back_Page();
                 }
             }
         }
-        if (kind == 0) {
-            for (i = 0; i < n; i++)
-                unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-            if (a == 0) {
+        if (blocked == 0) {
+            for (i = 0; i < count; i++)
+                unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
+            if (player == 0) {
                 map_plane = (map_plane + 1) % 2;
-                t = Group_Scouting_Range(a, x, y, map_plane);
-                Make_Contacts_In_Scouting_Range(a, x, y, map_plane, t);
+                scouting = Group_Scouting_Range(player, x, y, map_plane);
+                Make_Contacts_In_Scouting_Range(player, x, y, map_plane, scouting);
                 Explore_Square(x, y, map_plane);
                 Update_Visible_Squares();
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
-            } else if (Square_Is_Visible(x, y, other) != 0)
+            } else if (Square_Is_Visible(x, y, other_plane) != 0)
+                /* BUG: map_plane is the plane the human is viewing, set to the group's plane only if
+                   the human saw the group fade out. When a computer wizard's group shifts from a
+                   square the human cannot see, while the human views that plane, to one they can
+                   see, the arrival below plays with sound and frame never set: it plays an unset
+                   sound and copies the picture to an unset place in memory, corrupting it. */
                 map_plane = (map_plane + 1) % 2;
-        } else if (a == 0) {
-            for (i = 0; i < n; i++)
-                unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
-            if (a == 0 || Square_Is_Visible(x, y, other) != 0) {
+        } else if (player == 0) {
+            /* the human sees the group shift across and bounce back */
+            for (i = 0; i < count; i++)
+                unit_list[units[i]].plane = (unit_list[units[i]].plane + 1) % 2;
+            if (player == 0 || Square_Is_Visible(x, y, other_plane) != 0) {    /* always true here */
                 map_plane = (map_plane + 1) % 2;
                 Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
                 Explore_Square(x, y, map_plane);
@@ -558,33 +565,33 @@ int far FUN_ACA3D(register int a)
                 screen_transition = 0;
                 Update_Visible_Squares();
                 Capture_Square_Without_Units(x, y, map_plane);
-                for (i = 100; i >= 0x32; i -= 10) {
-                    Copy_Bitmap(h, spell_animation);
+                for (i = 100; i >= 50; i -= 10) {
+                    Copy_Bitmap(frame, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
                     Redraw_Main_Screen();
-                    Dissolve_Bitmap(h, i);
-                    Draw_Bitmap(sx, sy, h);
+                    Dissolve_Bitmap(frame, i);
+                    Draw_Bitmap(screen_x, screen_y, frame);
                     Apply_Palette();
                     Show_Back_Page();
                 }
             }
-            if (a == 0) {
-                for (i = 0x32; i <= 100; i += 10) {
-                    Copy_Bitmap(h, spell_animation);
+            if (player == 0) {      /* always true here */
+                for (i = 50; i <= 100; i += 10) {
+                    Copy_Bitmap(frame, spell_animation);
                     Set_Draw_To_Back_Page();
                     Reset_Map_Draw();
                     Redraw_Main_Screen();
-                    Dissolve_Bitmap(h, i);
-                    Draw_Bitmap(sx, sy, h);
+                    Dissolve_Bitmap(frame, i);
+                    Draw_Bitmap(screen_x, screen_y, frame);
                     Apply_Palette();
                     Show_Back_Page();
                 }
             }
-            for (i = 0; i < n; i++)
-                unit_list[list[i]].plane = 1 - unit_list[list[i]].plane;
-            if (a == 0) {
-                switch (kind) {
+            for (i = 0; i < count; i++)
+                unit_list[units[i]].plane = 1 - unit_list[units[i]].plane;
+            if (player == 0) {      /* always true here */
+                switch (blocked) {
                 case 1:
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x37, 1, 0x96);
                     Show_Warning(message_buffer);
@@ -600,34 +607,35 @@ int far FUN_ACA3D(register int a)
                 }
             }
         }
-        if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, map_plane) != 0)) {
-            Play_Music_Or_Sound(hdl);
-            sx = x;
-            sy = y;
-            Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
-            map_plane = unit_list[list[0]].plane;
+        /* the group fades in where it now stands */
+        if (player == 0 || (blocked == 0 && Square_Is_Visible(x, y, map_plane) != 0)) {
+            Play_Music_Or_Sound(sound);
+            screen_x = x;
+            screen_y = y;
+            Square_To_Map_View_Position(map_view_x, map_view_y, &screen_x, &screen_y);
+            map_plane = unit_list[units[0]].plane;
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             Capture_Square_Without_Units(x, y, map_plane);
             if (spell_sound != -1)
                 Play_Music_Or_Sound(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
-                Copy_Bitmap(h, spell_animation);
+                Copy_Bitmap(frame, spell_animation);
                 Set_Draw_To_Back_Page();
                 Reset_Map_Draw();
                 Redraw_Main_Screen();
-                Dissolve_Bitmap(h, i);
-                Draw_Bitmap(sx, sy, h);
+                Dissolve_Bitmap(frame, i);
+                Draw_Bitmap(screen_x, screen_y, frame);
                 Apply_Palette();
                 Show_Back_Page();
             }
-            Play_Music_Or_Sound(hdl);
+            Play_Music_Or_Sound(sound);
         }
     }
     Undo_Space_To_Mark(screen_space);
-    map_view_x = save8A;
-    map_view_y = save88;
-    map_plane = save86;
-    return r;
+    map_view_x = old_view_x;
+    map_view_y = old_view_y;
+    map_plane = old_map_plane;
+    return picked;
 }
 
 /*
@@ -760,44 +768,42 @@ void far Armageddon_Raise_Volcanoes(int player)
 }
 
 /*
- * Picks a place (Pick_Spell_Target for a == 0, re-asking with a message_buffer message unless
- * Square_Is_Sailable passes and its List_Square_Units list is empty or side a's and under 9, else
- * AI_Pick_Square_Spell_Target), animates it if shown (spell_animations == 1), then makes a unit_list record there
- * with Add_Unit.
+ * Casts Floating Island for player: makes the island on a water square that the human picks (not
+ * one held by another wizard's units or by 9 of their own) or the computer's picker gives.
  */
-void far FUN_AD52E(int arg)
+void far Cast_Floating_Island(int player_arg)
 {
-    register int a = arg;
+    register int player = player_arg;   /* not a register parameter: that takes other registers */
     int x;
     int y;
-    int z;
-    int sx;
-    int sy;
+    int plane;
+    int screen_x;
+    int screen_y;
     int ok;
-    int n;
-    int list[9];
-    register int r;
+    int count;
+    int units[9];
+    register int picked;
 
-    if (a == 0) {
+    if (player == 0) {
         ok = 0;
-        r = 1;
-        while (ok == 0 && r == 1) {
-            r = Pick_Spell_Target(4, &x, &y, &z, &sx, &sy, "Floating Island");
-            if (r != 1)
+        picked = 1;
+        while (ok == 0 && picked == 1) {
+            picked = Pick_Spell_Target(4, &x, &y, &plane, &screen_x, &screen_y, "Floating Island");
+            if (picked != 1)
                 continue;
             ok = 1;
-            if (Square_Is_Sailable(x, y, z) == 0) {
+            if (Square_Is_Sailable(x, y, plane) == 0) {
                 ok = 0;
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3A, 1, 0x96);
                 Show_Warning(message_buffer);
             }
-            List_Square_Units(x, y, z, &n, list);
-            if (n > 0) {
-                if (unit_list[list[0]].owner != a) {
+            List_Square_Units(x, y, plane, &count, units);
+            if (count > 0) {
+                if (unit_list[units[0]].owner != player) {
                     ok = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3B, 1, 0x96);
                     Show_Warning(message_buffer);
-                } else if (n == 9) {
+                } else if (count == 9) {
                     ok = 0;
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3C, 1, 0x96);
                     Show_Warning(message_buffer);
@@ -805,19 +811,19 @@ void far FUN_AD52E(int arg)
             }
         }
     } else
-        r = AI_Pick_Square_Spell_Target(4, &x, &y, &z, 0x2B, a);
-    if (r == 1) {
-        if ((a == 0 || Square_Is_Visible(x, y, z) != 0) && spell_animations == 1) {
+        picked = AI_Pick_Square_Spell_Target(4, &x, &y, &plane, 0x2B, player);
+    if (picked == 1) {
+        if ((player == 0 || Square_Is_Visible(x, y, plane) != 0) && spell_animations == 1) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
             Load_Spell_Animation(0x2B);
             Load_Spell_Sound(0x2B);
-            Play_Overland_Spell_Animation(x, y, z);
+            Play_Overland_Spell_Animation(x, y, plane);
             Redraw_And_Show_Main_Screen();
             Undo_Space_To_Mark(screen_space);
         }
-        Add_Unit(spell_data[43].f_20.w, a, x, y, z, -1);
+        Add_Unit(spell_data[43].f_20.w, player, x, y, plane, -1);     /* Floating Island's unit type */
     }
 }
 
@@ -848,39 +854,37 @@ void far Nightshade_Dispel_City_Spells(register int city)
 }
 
 /*
- * Picks a unit_list record (Pick_Spell_Target for a == 0, re-asking with a message_buffer message if its
- * f_05 is under 0x23, its unit_types f_1E has bit 0 or its f_17 has bits 0x3C, else AI_Pick_Unit_Spell_Target),
- * animates spell 0xAD there if shown, then sets f_05 to spell_data[173]'s and clears f_0E and
- * f_0C.
+ * Casts Lycanthropy for player: turns a normal unit (not a hero, fantastic, Chaos Channeled or
+ * undead unit) into Werewolves with no experience. Returns 1 if a unit was picked, else 0.
  */
-int far FUN_AD83C(register int a)
+int far Cast_Lycanthropy(register int player)
 {
-    int u;
-    int x;
-    int y;
-    int z;
-    int sx;
+    int unit;
+    int y;              /* the pick's other outputs, unused for a unit */
+    int plane;
+    int screen_x;
+    int screen_y;
     int ok;
-    register int r;
+    register int picked;
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (a == 0) {
-        r = 1;
+    if (player == 0) {
+        picked = 1;
         ok = 0;
-        while (r == 1 && ok == 0) {
-            r = Pick_Spell_Target(0, &u, &x, &y, &z, &sx, "Lycanthropy");
-            if (r != 1)
+        while (picked == 1 && ok == 0) {
+            picked = Pick_Spell_Target(0, &unit, &y, &plane, &screen_x, &screen_y, "Lycanthropy");
+            if (picked != 1)
                 continue;
-            if (unit_list[u].unit_type < 0x23) {
+            if (unit_list[unit].unit_type < 35) {                          /* a hero */
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3E, 1, 0x96);
                 Show_Warning(message_buffer);
-            } else if (unit_types[unit_list[u].unit_type].abilities & 1) {
+            } else if (unit_types[unit_list[unit].unit_type].abilities & 1) {  /* fantastic */
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x3F, 1, 0x96);
                 Show_Warning(message_buffer);
-            } else if (unit_list[u].mutations & 0x3C) {
+            } else if (unit_list[unit].mutations & 0x3C) {    /* Chaos Channeled or undead */
                 Redraw_And_Show_Main_Screen();
                 Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x40, 1, 0x96);
                 Show_Warning(message_buffer);
@@ -888,47 +892,46 @@ int far FUN_AD83C(register int a)
                 ok = 1;
         }
     } else
-        r = AI_Pick_Unit_Spell_Target(0, &u, 0xAD, a);
-    if (r == 1) {
-        if (a == 0 || Square_Is_Visible(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
+        picked = AI_Pick_Unit_Spell_Target(0, &unit, 0xAD, player);
+    if (picked == 1) {
+        if (player == 0 || Square_Is_Visible(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane) != 0) {
             Load_Spell_Sound(0xAD);
             Load_Spell_Animation(0xAD);
-            Play_Overland_Spell_Animation(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
+            Play_Overland_Spell_Animation(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             Redraw_And_Show_Main_Screen();
         }
-        unit_list[u].unit_type = spell_data[173].f_20.b;
-        unit_list[u].experience = 0;
-        unit_list[u].level = 0;
+        unit_list[unit].unit_type = spell_data[173].f_20.b;    /* Werewolves */
+        unit_list[unit].experience = 0;
+        unit_list[unit].level = 0;
     }
     Undo_Space_To_Mark(screen_space);
-    return r;
+    return picked;
 }
 
 /*
- * Picks a city_list entry (Pick_Spell_Target for a == 0, re-asking with a message_buffer message while its
- * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and Run_City_Spell_View, which run
- * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
- * wizard_records[0].f_482[22] > 0) place.
+ * Casts Wall of Stone for player: builds City Walls in a city without them, shown in the city
+ * spell view when the human casts it, owns the city, or has explored its square with Enemy Spells
+ * on and Detect Magic in effect. Returns 1 if a city was picked, else 0.
  */
-int far FUN_ADA97(register int a)
+int far Cast_Wall_Of_Stone(register int player)
 {
-    int u;
-    int x;
-    int y;
-    int z;
-    int sx;
-    int r;
+    int city;
+    int y;              /* the pick's other outputs, unused for a city */
+    int plane;
+    int screen_x;
+    int screen_y;
+    int picked;
     int ok;
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (a == 0) {
+    if (player == 0) {
         ok = 0;
-        r = 1;
-        while (ok == 0 && r == 1) {
-            r = Pick_Spell_Target(5, &u, &x, &y, &z, &sx, "Wall of Stone");
-            if (r == 1) {
-                if (city_list[u].buildings[0x42 - 0x1F] > 0) {
+        picked = 1;
+        while (ok == 0 && picked == 1) {
+            picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Wall of Stone");
+            if (picked == 1) {
+                if (city_list[city].buildings[35] > 0) {       /* City Walls */
                     Load_LBX_Records_To_Buffer("message", 0, message_buffer, 0x41, 1, 0x96);
                     Show_Warning(message_buffer);
                 } else
@@ -936,61 +939,61 @@ int far FUN_ADA97(register int a)
             }
         }
     } else
-        r = AI_Pick_City_Spell_Target(5, &u, 3, a);
-    if (r == 1) {
-        if (a == 0 || city_list[u].owner == 0
+        picked = AI_Pick_City_Spell_Target(5, &city, 3, player);
+    if (picked == 1) {
+        if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
-                && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
-                && wizard_records[0].enchantments[22] > 0))
-            Open_City_Spell_View(u, 3, a);
-        city_list[u].buildings[0x42 - 0x1F] = 1;
-        if (a == 0 || city_list[u].owner == 0
+                && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
+                && wizard_records[0].enchantments[22] > 0))     /* Detect Magic */
+            Open_City_Spell_View(city, 3, player);
+        city_list[city].buildings[35] = 1;
+        if (player == 0 || city_list[city].owner == 0
             || (enemy_spells == 1
-                && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
+                && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
-            Run_City_Spell_View(u, 3, a);
+            Run_City_Spell_View(city, 3, player);
     }
     Undo_Space_To_Mark(screen_space);
-    return r;
+    return picked;
 }
 
 /*
- * Picks a city_list entry (Pick_Spell_Target for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and
- * Run_City_Spell_View (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
- * and its f_0E to wizard_records[a].f_15; returns the pick's result.
+ * Casts the Spell of Return for a banished player: moves their fortress and summoning circle to
+ * one of their cities, whose race becomes their capital race. The human cannot cancel the pick;
+ * a computer wizard picks the city as for Move Fortress. Returns 1 if a city was picked.
  */
-int far FUN_ADCA5(int arg)
+int far Cast_Spell_Of_Return(int player_arg)
 {
-    register int a = arg;
-    int u;
-    int x;
-    int y;
-    int z;
-    int sx;
-    register int r;
+    register int player = player_arg;   /* not a register parameter: that takes other registers */
+    int city;
+    int y;              /* the pick's other outputs, unused for a city */
+    int plane;
+    int screen_x;
+    int screen_y;
+    register int picked;
 
     Reset_Screen_Space();
     Mark_Space(screen_space);
-    if (a == 0) {
+    if (player == 0) {
         do
-            r = Pick_Spell_Target(5, &u, &x, &y, &z, &sx, "Spell of Return");
-        while (r == 0);
+            picked = Pick_Spell_Target(5, &city, &y, &plane, &screen_x, &screen_y, "Spell of Return");
+        while (picked == 0);
     } else
-        r = AI_Pick_City_Spell_Target(5, &u, 0x1C, a);
-    if (r == 1) {
-        Open_City_Spell_View(u, 0xD6, a);
-        wizard_records[a].summoning_circle_x = city_list[u].x;
-        wizard_records[a].summoning_circle_y = city_list[u].y;
-        wizard_records[a].summoning_circle_plane = city_list[u].plane;
-        wizard_fortresses[a].x = city_list[u].x;
-        wizard_fortresses[a].y = city_list[u].y;
-        wizard_fortresses[a].plane = city_list[u].plane;
-        wizard_fortresses[a].active = 1;
-        wizard_records[a].capital_race = city_list[u].race;
-        Run_City_Spell_View(u, 0xD6, a);
+        picked = AI_Pick_City_Spell_Target(5, &city, 0x1C, player);
+    if (picked == 1) {
+        Open_City_Spell_View(city, 0xD6, player);
+        wizard_records[player].summoning_circle_x = city_list[city].x;
+        wizard_records[player].summoning_circle_y = city_list[city].y;
+        wizard_records[player].summoning_circle_plane = city_list[city].plane;
+        wizard_fortresses[player].x = city_list[city].x;
+        wizard_fortresses[player].y = city_list[city].y;
+        wizard_fortresses[player].plane = city_list[city].plane;
+        wizard_fortresses[player].active = 1;
+        wizard_records[player].capital_race = city_list[city].race;
+        Run_City_Spell_View(city, 0xD6, player);
     }
     Undo_Space_To_Mark(screen_space);
-    return r;
+    return picked;
 }
 
 

@@ -283,7 +283,7 @@ int far FUN_B29D4(int p)
                 if (unit_count < 0x3d4 && (p == 0 || unit_count < 0x3b6)) {
                     if (id == 0x2b) {
                         ai_refresh_needed = 1;
-                        FUN_AD52E(p);
+                        Cast_Floating_Island(p);
                     } else {
                         Add_Unit(spell_data[id].f_20.w, p, wizard_records[p].summoning_circle_x, wizard_records[p].summoning_circle_y, wizard_records[p].summoning_circle_plane, -1);
                         Make_Room_In_Group(unit_count - 1);
@@ -609,7 +609,7 @@ int far FUN_B29D4(int p)
             case 5:
                 ai_refresh_needed = 1;
                 if (id == 0xd6)
-                    FUN_ADCA5(p);
+                    Cast_Spell_Of_Return(p);
                 if (id == 0x55)
                     ok = FUN_A8017(p);
                 if (id == 0xa)
@@ -625,7 +625,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x12)
                     ok = FUN_A7AA2(p);
                 if (id == 3)
-                    ok = FUN_ADA97(p);
+                    ok = Cast_Wall_Of_Stone(p);
                 if (id == 0x1a)
                     ok = Cast_Earthquake(p);
                 if (id == 0x2f)
@@ -645,7 +645,7 @@ int far FUN_B29D4(int p)
                 if (id == 0x77)
                     ok = Cast_Call_The_Void(p);
                 if (id == 0x84)
-                    ok = FUN_ACA3D(p);
+                    ok = Cast_Plane_Shift(p);
                 if (id == 0x85)
                     ok = Cast_Resurrection(p);
                 if (id == 0x8e)
@@ -657,7 +657,7 @@ int far FUN_B29D4(int p)
                 if (id == 0xbb)
                     ok = FUN_A6BD1(p);
                 if (id == 0xad)
-                    ok = FUN_AD83C(p);
+                    ok = Cast_Lycanthropy(p);
                 if (id == 0xd0)
                     ok = Cast_Summon_Hero_Or_Champion(p, 1);
                 if (id == 0xd4)

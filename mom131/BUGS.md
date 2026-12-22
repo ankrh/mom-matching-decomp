@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (174)
+## Bugs (175)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -96,6 +96,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Meteor_Storm_Strike`](ROUTINES.md#meteor_storm_strike) in `SAB9F0.C`: passes the human (0) as the caster, not player, so a city's Nightshade stops a computer wizard's storm by the human's casting cost and retorts rather than the caster's.
 - [`Add_Hero`](ROUTINES.md#add_hero) in `SAB9F0.C`: Add_Unit's result goes unchecked, and the routine returns 1 all the same. Hero offers check only for 1000 units, so past Add_Unit's limit (over 950 units for a computer wizard, over 980 for the human) no unit is made: the last unit in unit_list, whoever's it is, becomes the hero instead. A computer wizard still pays for it; the human is offered it, and rejecting it removes that unit.
 - [`Cast_Resurrection`](ROUTINES.md#cast_resurrection) in `SAB9F0.C`: not only for the human: a computer wizard's Resurrection past 950 units shows the human its message on the unit limit too.
+- [`Cast_Plane_Shift`](ROUTINES.md#cast_plane_shift) in `SAB9F0.C`: map_plane is the plane the human is viewing, set to the group's plane only if the human saw the group fade out. When a computer wizard's group shifts from a square the human cannot see, while the human views that plane, to one they can see, the arrival below plays with sound and frame never set: it plays an unset sound and copies the picture to an unset place in memory, corrupting it.
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: should be x >= 60: for a city at x 58 or 59, column 60 stays unwrapped, so the blessing skips the square at x 0 and acts on the next row's x 0 instead (or, on the bottom row, past the end of the plane's map)
 - [`Gaias_Blessing_Restore_Land`](ROUTINES.md#gaias_blessing_restore_land) in `SAB9F0.C`: Square_Is_Volcano also counts a Chaos Node, so a Chaos Node near the city can turn into Hills
 - [`Apply_Wrack`](ROUTINES.md#apply_wrack) in `SAE020.C`: hit_units holds 36 hits, one per figure that fails, but an army of many-figure units can fail more often: the rest write past it over the other locals
