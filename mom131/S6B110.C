@@ -118,7 +118,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Set_Redraw_Routine(FUN_767A0, 1);
     first_attacker_enchantment_icon = 0;
     first_defender_enchantment_icon = 0;
-    combat_terrain = FUN_9E8C0(p0E, p10, p12, 0);
+    combat_terrain = Get_Combat_Terrain(p0E, p10, p12, 0);
     List_Combat_Enchantment_Icons();
     Find_Combat_Node_Aura();
     no_unit_can_move = 0;

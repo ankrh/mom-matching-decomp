@@ -88,7 +88,7 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     other_count = 0;
     num_battle_units = 0;
     FUN_7E920();
-    mode = FUN_9E8C0(x, y, plane, 1);
+    mode = Get_Combat_Terrain(x, y, plane, 1);
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
@@ -112,8 +112,8 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
         Apply_Combat_Effects(&battle_units[i]);
     }
     if (mode == 6) {
-        count -= FUN_9E979(combat_attacker);
-        other_count -= FUN_9E979(combat_defender);
+        count -= Keep_Units_Aboard_Ships(combat_attacker);
+        other_count -= Keep_Units_Aboard_Ships(combat_defender);
     }
     attack_a0 = 0;
     attack_b0 = 0;

@@ -513,7 +513,7 @@ int far Attack_Realm(int attack_type, int unit)
 /* Sets the combat's Darkness and True Light (combat_wide_enchantments 0-3) from Cloud of Shadow,
    Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with
    Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is
-   FUN_9E8C0's code: at 1, a city in strategic combat, the defender's units get +3 defense. */
+   Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense. */
 void far Calc_Combat_Bonuses(int terrain)
 {
     int i, owner;

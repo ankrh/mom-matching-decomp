@@ -58,11 +58,11 @@ int far FUN_886A0(int player)
             }
         }
     }
-    own += FUN_9E4E0(player);
+    own += Last_Ranged_Battle_Unit_Range(player);
     if (player == combat_attacker)
-        other += FUN_9E4E0(combat_defender);
+        other += Last_Ranged_Battle_Unit_Range(combat_defender);
     else
-        other += FUN_9E4E0(combat_attacker);
+        other += Last_Ranged_Battle_Unit_Range(combat_attacker);
     if (own_count == 0 || other_count == 0)
         return 0;
     mode = FUN_9EAAF(player);
@@ -312,11 +312,11 @@ void far FUN_8972C(int player)
                 battle_units[i].status = 4;
         }
     }
-    own += FUN_9E4E0(player);
+    own += Last_Ranged_Battle_Unit_Range(player);
     if (player == combat_attacker)
-        other += FUN_9E4E0(combat_defender);
+        other += Last_Ranged_Battle_Unit_Range(combat_defender);
     else
-        other += FUN_9E4E0(combat_attacker);
+        other += Last_Ranged_Battle_Unit_Range(combat_attacker);
     ai_wall_flags = 0;
     if (combat_map->city_walls == 1)
         ai_wall_flags = ai_wall_flags | 1;

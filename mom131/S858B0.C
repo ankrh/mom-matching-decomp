@@ -767,7 +767,7 @@ void far FUN_87823(int side)
     int i;
     int k;
 
-    FUN_9E979(side);
+    Keep_Units_Aboard_Ships(side);
     if (side == combat_defender) {
         xs[0] = 8;
         xs[1] = 8;

@@ -1,13 +1,4 @@
-/* FUN_9E4E0: returns field 0x01 of the last battle_units record with field 0x34 zero, field 0x35
-   equal to the given value and Battle_Unit_Has_Ranged_Attack true, or 0 if there is none.
-   FUN_9E8C0: returns a code for map square (x, y, plane): 6 if Square_Is_Sailable, 1 if combat_target_type is 1
-   and the flag is 1 (also setting combat_wide_enchantments bytes 1 and 3 from city_list fields 0x58 and 0x49),
-   2-4 for square_terrain terrain 0xA8-0xAA (mod 0x2FA), else 0.
-   FUN_9E979: if Square_Is_Sailable(combat_x, combat_y, combat_plane) is 1 and no battle_units record of the owner has
-   flag 0x1000 in field 0x1C, unit_list bit 0x10000 or unit_list field 0x05 equal to spell_data[43].f_20,
-   sets field 0x34 to 3 for the owner's records with field 0x12 zero and field 0x16 bits 8 and 4
-   clear, returning their count; else 0.
-   FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
+/* FUN_9EAAF: rates the owner's FUN_BB9DF strength against everyone else's over active battle_units
    records (0 = far weaker ... 5 = far stronger; 0 if the owner has none, 5 if no one else does).
    FUN_9EC30: returns FUN_08283 of the unit_types f_22 / 16 of a battle_units record's unit_list type
    ("soundfx" entry 0x6A if 0, "newsound" entry 0 if 13, else "soundfx" entry of that value).
@@ -48,18 +39,20 @@
    items', changed by Wind Mastery, Flight, Chaos Channels, Endurance and Haste; 0 while webbed. */
 #include "MOM.H"
 
-int far FUN_9E4E0(int owner)
+/* Returns the Range (ranged attack strength) of the player's last battle unit still in the combat
+   that has a ranged attack, or 0 if none has. */
+int far Last_Ranged_Battle_Unit_Range(int player)
 {
     int i;
-    int result;
+    int range;
 
-    result = 0;
+    range = 0;
     for (i = 0; i < num_battle_units; i++) {
-        if (battle_units[i].status == 0 && battle_units[i].owner == owner && Battle_Unit_Has_Ranged_Attack(i)) {
-            result = battle_units[i].range;
+        if (battle_units[i].status == 0 && battle_units[i].owner == player && Battle_Unit_Has_Ranged_Attack(i)) {
+            range = battle_units[i].range;
         }
     }
-    return result;
+    return range;
 }
 /* Makes the city walls impassable in combat_move_costs for a battle unit: always the standing corner
    sections, and square (6, 11) unless structure is 2 (a city without fortress); unless the unit flies,
@@ -185,39 +178,46 @@ void far Block_Ring_Around_City_Walls(void)
         }
     }
 }
-int far FUN_9E8C0(int x, int y, int plane, int flag)
+/* Returns the combat terrain of map square (x, y) on a plane, as combat_terrain holds it: 6 water,
+   1 a city in strategic combat, 2 a Sorcery, 3 a Nature, 4 a Chaos node, else 0. For a city it also
+   gives the defender True Light under Heavenly Light and Darkness under Cloud of Shadow. */
+int far Get_Combat_Terrain(int x, int y, int plane, int strategic)
 {
-    int result;
-    unsigned terrain;
+    int terrain;
+    unsigned tile;
 
-    result = 0;
+    terrain = 0;
     if (Square_Is_Sailable(x, y, plane)) {
-        result = 6;
+        terrain = 6;
     }
     if (combat_target_type == 1) {
-        if ((signed char)city_list[combat_target_idx].city_spells[0x58 - 0x43] > 0) {
+        /* the casts: city_spells is unsigned, the test a signed byte's */
+        if ((signed char)city_list[combat_target_idx].city_spells[0x15] > 0) {  /* Heavenly Light */
             combat_wide_enchantments[1] = 2;
         }
-        if ((signed char)city_list[combat_target_idx].city_spells[0x49 - 0x43] > 0) {
+        if ((signed char)city_list[combat_target_idx].city_spells[6] > 0) {  /* Cloud of Shadow */
             combat_wide_enchantments[3] = 2;
         }
-        if (flag == 1) {
-            result = 1;
+        if (strategic == 1) {
+            terrain = 1;
         }
     }
-    terrain = square_terrain[plane][y][x] % 0x2FA;
-    if (terrain == 0xA8) {
-        result = 2;
+    tile = square_terrain[plane][y][x] % 0x2FA;
+    if (tile == 0xA8) {  /* Sorcery node */
+        terrain = 2;
     }
-    if (terrain == 0xA9) {
-        result = 3;
+    if (tile == 0xA9) {  /* Nature node */
+        terrain = 3;
     }
-    if (terrain == 0xAA) {
-        result = 4;
+    if (tile == 0xAA) {  /* Chaos node */
+        terrain = 4;
     }
-    return result;
+    return terrain;
 }
-int far FUN_9E979(int owner)
+/* On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves
+   out of the combat (status 3) the player's units that neither sail, fly nor swim, as they stay
+   aboard ship; returns how many it left out. */
+int far Keep_Units_Aboard_Ships(int player)
 {
     int i;
     int count;
@@ -225,16 +225,17 @@ int far FUN_9E979(int owner)
     count = 0;
     if (Square_Is_Sailable(combat_x, combat_y, combat_plane) == 1) {
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].owner == owner) {
-                if ((battle_units[i].abilities & 0x1000)
+            if (battle_units[i].owner == player) {
+                if ((battle_units[i].abilities & 0x1000)  /* Wind Walking, its type's or cast */
                     || (unit_list[battle_units[i].unit_idx].enchantments & 0x10000L)
-                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].f_20.w) {
+                    || unit_list[battle_units[i].unit_idx].unit_type == spell_data[43].f_20.w) {  /* Floating Island */
                     return 0;
                 }
             }
         }
+        /* movement flags 8 fly, 4 swim */
         for (i = 0; i < num_battle_units; i++) {
-            if (battle_units[i].owner == owner && battle_units[i].transport_capacity == 0
+            if (battle_units[i].owner == player && battle_units[i].transport_capacity == 0
                 && (battle_units[i].movement_flags & 8) == 0 && (battle_units[i].movement_flags & 4) == 0) {
                 battle_units[i].status = 3;
                 count++;
