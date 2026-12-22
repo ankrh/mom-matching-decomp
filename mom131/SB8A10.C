@@ -106,7 +106,7 @@ void far FUN_B8F98(void)
     Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0x6F, music_buf);
     if (background_music == 1)
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     Fade_Out_4_Steps();
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
@@ -185,7 +185,7 @@ void far FUN_B9123(int p1)
     Fade_In_4_Steps();
     Set_Redraw_Routine(FUN_B90A3, 2);
     if (background_music == 1)
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     for (combat_x = 0; combat_x < 200 && FUN_1FC38() != key; ) {
@@ -287,7 +287,7 @@ void far FUN_B94AC(int p1)
     Draw_Controls_And_Flip();
     Fade_In_4_Steps();
     if (background_music == 1)
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     Clear_Controls();
     key = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
     end = (num_players - 1) * 0x3C + 0xC;

@@ -896,7 +896,7 @@ void far FUN_3C6F1(int p1, int p2, int p3, int p4)
     strcat(text_buf, ".");
     if (event_music == 1) {
         music = FUN_08266("MUSIC", 108, music_buf);
-        FUN_2467B(music);
+        Play_Music_Or_Sound(music);
     }
     x = 0;
     y = 8;

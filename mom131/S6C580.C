@@ -198,7 +198,7 @@ int far FUN_6CC78(int unit, int x, int y)
             battle_units[unit].facing_x = combat_path_x[step];
             battle_units[unit].facing_y = combat_path_y[step];
             if (sound_effects == 1)
-                FUN_2467B(saved);
+                Play_Music_Or_Sound(saved);
             if (movement_animations == 1) {
                 for (i = 0; i < 8; i++) {
                     battle_units[unit].move_step = battle_units[unit].move_step + 1;
@@ -211,7 +211,7 @@ int far FUN_6CC78(int unit, int x, int y)
                 FUN_06DC3();
             }
             if (sound_effects == 1)
-                FUN_2467B(silent_sound);
+                Play_Music_Or_Sound(silent_sound);
             FUN_9EDAA(unit);
             if (battle_units[unit].status > 0)
                 break;

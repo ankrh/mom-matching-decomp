@@ -1018,18 +1018,18 @@ void far Delete_Item(int item_idx)
 /* Plays the sound resource held in itemmake_button_click_sound. */
 void far FUN_I08D36(void)
 {
-    FUN_2467B(itemmake_button_click_sound);
+    Play_Music_Or_Sound(itemmake_button_click_sound);
 }
 
 void far FUN_07215(void)
 {
-    FUN_2467B(warning_sound);
+    Play_Music_Or_Sound(warning_sound);
 }
 
 /* Plays the sound resource held in itemmake_button_click_sound. */
 void far FUN_I08D54(void)
 {
-    FUN_2467B(itemmake_button_click_sound);
+    Play_Music_Or_Sound(itemmake_button_click_sound);
 }
 
 /* Performs the selected screen operation, resets it, and optionally displays elapsed time. */

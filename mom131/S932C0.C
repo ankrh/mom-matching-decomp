@@ -222,7 +222,7 @@ int far FUN_93B00(int spell, int mode)
         if (background_music == 1) {
             Fade_Music_And_Stop_Sound();
             spell_music = FUN_08266("music", 0x28, music_buf);
-            FUN_2467B(spell_music);
+            Play_Music_Or_Sound(spell_music);
         }
         Fade_Out_4_Steps();
         Set_Mouse_Regions(1, &standard_mouse_regions[1]);

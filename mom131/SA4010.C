@@ -725,7 +725,7 @@ void far FUN_A6061(int p)
     ai_refresh_needed = 1;
     Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266("music", 0x1B, music_buf);
-    if (background_music == 1) FUN_2467B(spell_music);
+    if (background_music == 1) Play_Music_Or_Sound(spell_music);
     strcpy(message_buffer, "Nature's Wrath strikes ");
     strcat(message_buffer, p == 0 ? "you" : wizard_records[p].name);
     FUN_4A5D0();
@@ -733,7 +733,7 @@ void far FUN_A6061(int p)
     spell_animation = FUN_08283("Specfx", 0x17, screen_space);
     portrait_frame_picture = FUN_08283("BACKGRND", 0x12, screen_space);
     FUN_B1D29(0x1A);
-    if (spell_sound != -1) FUN_2467B(spell_sound);
+    if (spell_sound != -1) Play_Music_Or_Sound(spell_sound);
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();
     FUN_44927();

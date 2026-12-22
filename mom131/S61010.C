@@ -37,7 +37,7 @@ int far FUN_61010(void)
         if (event_type == 14 && wizard_records[0].spell_books[3] > 0)
             song = 0x72;
         music = FUN_08266("MUSIC", song, music_buf);
-        FUN_2467B(music);
+        Play_Music_Or_Sound(music);
     }
     pic = FUN_08266("EVENTS", event_type - 1, screen_space);
     FUN_D0CC4(0xA0, 0x46, 2, event_message_text, 1, pic, 0, 8, 0, 0, 0, 1, 1);

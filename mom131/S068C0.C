@@ -486,21 +486,21 @@ void far FUN_071FA(void)
 void far FUN_071FF(void)
 {
     if (sound_effects == 1)
-        FUN_2467B(button_click_sound);
+        Play_Music_Or_Sound(button_click_sound);
 }
 
 /* Plays sound g_941A when sound_effects is 1. */
 void far FUN_07215(void)
 {
     if (sound_effects == 1)
-        FUN_2467B(g_941A);
+        Play_Music_Or_Sound(g_941A);
 }
 
 /* Plays sound button_click_sound when sound_effects is 1. */
 void far FUN_0722B(void)
 {
     if (sound_effects == 1)
-        FUN_2467B(button_click_sound);
+        Play_Music_Or_Sound(button_click_sound);
 }
 
 /* Empty: called each time WIZARDS.EXE is left, at the end of main and before running MAGIC.EXE

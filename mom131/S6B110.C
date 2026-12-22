@@ -134,7 +134,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         i = Roll_Die(2) + 101;
         combat_music = FUN_08283("MUSIC", i, world_data_space);
     }
-    if (background_music == 1) FUN_2467B(combat_music);
+    if (background_music == 1) Play_Music_Or_Sound(combat_music);
     units_immobilized = 0;
     ai_defend_walls = 1;
     mouse_battle_unit = -1;

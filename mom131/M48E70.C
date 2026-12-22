@@ -19,7 +19,7 @@ void far FUN_M48E70(void)
     music = FUN_08266("music.lbx", 0x70, screen_space);
     Mark_Space(screen_space);
     sound_a = FUN_08283("soundfx.lbx", 0x73, screen_space);
-    if (background_music == 1) FUN_2467B(music);
+    if (background_music == 1) Play_Music_Or_Sound(music);
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Clear_Controls();
     esc_field = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
@@ -45,38 +45,38 @@ void far FUN_M48E70(void)
                 Set_Font_Colors(0, colors);
                 Draw_String_Centered(0xA0, 0xC0, "Copyright  Simtex Software, 1995   V1.31");
             }
-            if (scene == 4 && frame == 0 && sound_effects == 1) FUN_2467B(sound_a);
+            if (scene == 4 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(sound_a);
             if (scene == 5 && frame == 10) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound_a = FUN_08283("soundfx.lbx", 4, screen_space);
                 sound_b = FUN_08283("soundfx.lbx", 0x74, screen_space);
-                if (sound_effects == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
-            if (scene == 6 && frame == 0 && sound_effects == 1) FUN_2467B(sound_b);
+            if (scene == 6 && frame == 0 && sound_effects == 1) Play_Music_Or_Sound(sound_b);
             if (scene == 7 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound_a = FUN_08283("soundfx.lbx", 1, screen_space);
                 sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
-                if (sound_effects == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 9 && frame == 0) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound_a = FUN_08283("soundfx.lbx", 0x76, screen_space);
                 sound_c = FUN_08283("soundfx.lbx", 0x1B, screen_space);
-                if (sound_effects == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
             if (scene == 11 && frame == 2) {
                 Undo_Space_To_Mark(screen_space);
                 Mark_Space(screen_space);
                 sound_a = FUN_08283("soundfx.lbx", 3, screen_space);
-                if (sound_effects == 1) FUN_2467B(sound_a);
+                if (sound_effects == 1) Play_Music_Or_Sound(sound_a);
             }
-            if (scene == 8 && frame == 3 && sound_effects == 1) FUN_2467B(sound_c);
-            if (scene == 8 && frame == 9 && sound_effects == 1) FUN_2467B(sound_c);
-            if (scene == 10 && frame == 2 && sound_effects == 1) FUN_2467B(sound_c);
+            if (scene == 8 && frame == 3 && sound_effects == 1) Play_Music_Or_Sound(sound_c);
+            if (scene == 8 && frame == 9 && sound_effects == 1) Play_Music_Or_Sound(sound_c);
+            if (scene == 10 && frame == 2 && sound_effects == 1) Play_Music_Or_Sound(sound_c);
             Draw_Controls_And_Flip();
             if (frame == 0 && scene > 2) {
                 Fade_In_3_Steps();

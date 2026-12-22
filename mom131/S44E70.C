@@ -86,7 +86,7 @@ int far Pick_Background_Music_Track(void)
 /*
  * Calls Fade_Music_And_Stop_Sound; when background_music is 1, also stores
  * Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry
- * (loaded into music_buf) via FUN_2467B.
+ * (loaded into music_buf) via Play_Music_Or_Sound.
  */
 void far FUN_45064(void)
 {
@@ -97,7 +97,7 @@ void far FUN_45064(void)
         track = Pick_Background_Music_Track();
         background_music_track = track;
         pic = FUN_08266("MUSIC", track, music_buf);
-        FUN_2467B(pic);
+        Play_Music_Or_Sound(pic);
     } else {
         Fade_Music_And_Stop_Sound();
     }

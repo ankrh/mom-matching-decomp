@@ -57,7 +57,7 @@ int far *far Load_Timbre(int file, int bank, int patch)
 /*
  * Starts the sound drivers (digital drv, music drv2, from SNDDRV.LBX; BLASTER picks types 4/5),
  * sets mode playback_mode, applies optional port/IRQ/DMA overrides, reports failures through
- * FUN_24D5D(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and
+ * Quit_With_Sound_Error(1..8), allocates the buffers, builds the FAT. file name in timbre_file_name and
  * returns 1.
  */
 int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, int y2,
@@ -132,7 +132,7 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (music_driver == 4 || music_driver == 5) {
         blaster = Read_Blaster_Settings();
         if (blaster == 0) {
-            FUN_24D5D(0);
+            Quit_With_Sound_Error(0);
         }
         switch (blaster) {
         case 1:
@@ -170,12 +170,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (music_driver_handle == -1 && music_driver > 1) {
         AIL_Shutdown(0L);
         playback_mode = 0;
-        FUN_24D5D(1);
+        Quit_With_Sound_Error(1);
     }
     if (digi_driver_handle == -1 && digi_driver > 0) {
         AIL_Shutdown(0L);
         playback_mode = 0;
-        FUN_24D5D(2);
+        Quit_With_Sound_Error(2);
     }
     if (music_driver > 1) {
         music_driver_description = AIL_Describe_Driver(music_driver_handle);
@@ -186,12 +186,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     if (music_driver_description->driver_type != 3 && music_driver > 1) {
         AIL_Shutdown(0L);
         playback_mode = 0;
-        FUN_24D5D(3);
+        Quit_With_Sound_Error(3);
     }
     if (digi_driver_description->driver_type != 2 && digi_driver > 0) {
         AIL_Shutdown(0L);
         playback_mode = 0;
-        FUN_24D5D(4);
+        Quit_With_Sound_Error(4);
     }
     if (set1) {
         if (z1 != -1) {
@@ -231,12 +231,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
                               music_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
                     playback_mode = 0;
-                    FUN_24D5D(5);
+                    Quit_With_Sound_Error(5);
                 }
             } else {
                 AIL_Shutdown(0L);
                 playback_mode = 0;
-                FUN_24D5D(6);
+                Quit_With_Sound_Error(6);
             }
         }
     }
@@ -250,12 +250,12 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
                               digi_driver_description->drq) == 0) {
                     AIL_Shutdown(0L);
                     playback_mode = 0;
-                    FUN_24D5D(7);
+                    Quit_With_Sound_Error(7);
                 }
             } else {
                 AIL_Shutdown(0L);
                 playback_mode = 0;
-                FUN_24D5D(8);
+                Quit_With_Sound_Error(8);
             }
         }
     }
@@ -285,61 +285,62 @@ int far FUN_23FD3(int drv, int mode, int x1, int y1, int z1, int drv2, int x2, i
     timbre_buffer = Segment_To_Far_Pointer(handle3);
     if (music_driver == 9) {
         pic1 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 20);
-        FUN_2467B(pic1);
+        Play_Music_Or_Sound(pic1);
         while (Get_Music_Status() != 2) {
         }
     }
     if (music_driver == 10) {
         pic2 = ((int (far *)(char *, int))FUN_0824A)("SNDDRV.LBX", 21);
-        FUN_2467B(pic2);
+        Play_Music_Or_Sound(pic2);
         while (Get_Music_Status() != 2) {
         }
     }
     return 1;
 }
 /*
- * Plays sound resource pic (checked for its 0xDEAF tag; FUN_24D5D reports errors 9..16): in mode 2
- * (playback_mode) its type 1 starts it through AIL_Register_Sequence and feeds it entries read
- * from file timbre_file_name, its type 2 goes through digi_driver_handle; mode 1 plays type 2
- * only; returns 1 if off.
+ * Plays the loaded LBX entry at segment entry_seg: music (type 1, XMIDI, with its
+ * timbres from the FAT. file) only in playback mode 2, a sound (type 2, VOC) in modes 1 and 2.
+ * A bad entry quits through Quit_With_Sound_Error (9..16); returns 1 when nothing is played (else no value).
  */
-int far FUN_2467B(int pic)
+int far Play_Music_Or_Sound(int entry_seg)
 {
     int type;
-    unsigned entry;
+    unsigned timbre;    /* bank in the high byte, patch in the low */
 
     if (sound_initialized == 0 || playback_mode == 0) {
         return 1;
     }
+    /* the entry's first paragraph is its header: the tag 0xDEAF, the type, and 0xDEAD once its
+       VOC data has been formatted; the data follows in the next paragraph */
     if (playback_mode == 2) {
-        if (Far_Peek_Word(pic, 0) != 0xDEAF) {
+        if (Far_Peek_Word(entry_seg, 0) != 0xDEAF) {
             AIL_Shutdown(0L);
-            FUN_24D5D(9);
+            Quit_With_Sound_Error(9);
         }
-        type = Far_Peek_Word(pic, 2);
-        pic++;
+        type = Far_Peek_Word(entry_seg, 2);
+        entry_seg++;
         if (type == 1) {
             if (music_driver < 2) {
                 return 1;
             }
             Stop_Music();
-            music_data = Segment_To_Far_Pointer(pic);
+            music_data = Segment_To_Far_Pointer(entry_seg);
             if (music_data == 0) {
                 AIL_Shutdown(0L);
-                FUN_24D5D(10);
+                Quit_With_Sound_Error(10);
             }
             if ((music_sequence = AIL_Register_Sequence(music_driver_handle, music_data, 0, sequence_state_table, 0L)) == -1) {
-                FUN_24D5D(11);
+                Quit_With_Sound_Error(11);
             }
             if (music_driver != 10) {
                 timbre_file = DOS_Open_File(timbre_file_name, "rb");
-                while ((entry = AIL_Timbre_Request(music_driver_handle, music_sequence)) != 0xFFFF) {
-                    cur_timbre = Load_Timbre(timbre_file, entry >> 8, entry & 0xFF);
+                while ((timbre = AIL_Timbre_Request(music_driver_handle, music_sequence)) != 0xFFFF) {
+                    cur_timbre = Load_Timbre(timbre_file, timbre >> 8, timbre & 0xFF);
                     if (cur_timbre != 0) {
-                        AIL_Install_Timbre(music_driver_handle, entry >> 8, entry & 0xFF, cur_timbre);
+                        AIL_Install_Timbre(music_driver_handle, timbre >> 8, timbre & 0xFF, cur_timbre);
                     } else {
                         AIL_Shutdown(0L);
-                        FUN_24D5D(12);
+                        Quit_With_Sound_Error(12);
                     }
                 }
                 if (timbre_file != 0) {
@@ -351,46 +352,46 @@ int far FUN_2467B(int pic)
             if (digi_driver == 0) {
                 return 1;
             }
-            sound_data = Segment_To_Far_Pointer(pic);
+            sound_data = Segment_To_Far_Pointer(entry_seg);
             if (sound_data == 0) {
                 AIL_Shutdown(0L);
-                FUN_24D5D(13);
+                Quit_With_Sound_Error(13);
             }
-            if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
+            if (Far_Peek_Word(entry_seg - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
                     AIL_Stop_Digital_Playback(digi_driver_handle);
                 }
-                Far_Poke_Word(pic - 1, 4, 0xDEAD);
+                Far_Poke_Word(entry_seg - 1, 4, 0xDEAD);
                 AIL_Format_VOC_File(digi_driver_handle, sound_data, -1);
             }
             AIL_Play_VOC_File(digi_driver_handle, sound_data, -1);
             AIL_Start_Digital_Playback(digi_driver_handle);
         } else {
-            FUN_24D5D(14);
+            Quit_With_Sound_Error(14);
         }
     }
     if (playback_mode == 1) {
         if (digi_driver == 0) {
             return 1;
         }
-        if (Far_Peek_Word(pic, 0) != 0xDEAF) {
+        if (Far_Peek_Word(entry_seg, 0) != 0xDEAF) {
             AIL_Shutdown(0L);
-            FUN_24D5D(15);
+            Quit_With_Sound_Error(15);
         }
-        type = Far_Peek_Word(pic, 2);
-        pic++;
+        type = Far_Peek_Word(entry_seg, 2);
+        entry_seg++;
         if (type == 2) {
-            sound_data = Segment_To_Far_Pointer(pic);
+            sound_data = Segment_To_Far_Pointer(entry_seg);
             if (sound_data == 0) {
                 AIL_Shutdown(0L);
-                FUN_24D5D(16);
+                Quit_With_Sound_Error(16);
             }
-            if (Far_Peek_Word(pic - 1, 4) != 0xDEAD) {
+            if (Far_Peek_Word(entry_seg - 1, 4) != 0xDEAD) {
                 if (digi_driver_handle != -1 && digi_driver > 0) {
                     AIL_Stop_Digital_Playback(digi_driver_handle);
                 }
                 AIL_Format_VOC_File(digi_driver_handle, sound_data, -1);
-                Far_Poke_Word(pic - 1, 4, 0xDEAD);
+                Far_Poke_Word(entry_seg - 1, 4, 0xDEAD);
             }
             AIL_Play_VOC_File(digi_driver_handle, sound_data, -1);
             AIL_Start_Digital_Playback(digi_driver_handle);
@@ -595,9 +596,11 @@ int far Read_Blaster_Settings(void)
 }
 
 #pragma option -a
-void far FUN_24D5D(int error)
+/* Quits the game with the message for sound error error: 0..8 from FUN_23FD3 starting the
+   drivers, 9..16 from Play_Music_Or_Sound playing an entry. */
+void far Quit_With_Sound_Error(int error)
 {
-    char msg[120];
+    char msg[120];    /* each strcpy overwrites the last: the original shows only the final part */
 
     switch (error) {
     case 0:

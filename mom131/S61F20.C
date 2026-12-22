@@ -87,7 +87,7 @@ int far FUN_62084(int p1, int p2)
     if (player == human_player) {
         if (event_music == 1) {
             h = FUN_08266("MUSIC", 0x69, music_buf);
-            FUN_2467B(h);
+            Play_Music_Or_Sound(h);
         }
         result = FUN_623EE(idx);
         Far_Set_Bit(1, &lair_sites[idx].flags);

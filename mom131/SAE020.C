@@ -344,7 +344,7 @@ int far FUN_AEA76(int value, int a, int b, int c)
 }
 
 /*
- * Calls FUN_2467B(spell_sound) unless it is -1, stores a, b and spell_animation in
+ * Calls Play_Music_Or_Sound(spell_sound) unless it is -1, stores a, b and spell_animation in
  * tile_spell_x/tile_spell_y/tile_spell_animation and, with tile_spell_animating set, plays one
  * frame of Draw_Spell_Cast_Message(arg, 11) per frame of spell_animation, counting in tile_spell_frame.
  */
@@ -353,7 +353,7 @@ void far FUN_AEAD6(int a, int b, int arg)
     int i;
 
     if (spell_sound != -1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     tile_spell_x = a;
     tile_spell_y = b;
@@ -429,7 +429,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     Mark_Space(screen_space);
     FUN_B1A03(spell);
     if (spell_sound != -1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     for (i = 0; i < count; i++) {
         Mark_Time();
@@ -480,7 +480,7 @@ void far FUN_AED48(int x, int y, int big, int a, int b)
         sy -= 30;
     }
     if (spell_sound != -1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     count = Get_Picture_Frame_Count(spell_animation);
     Reset_Picture_Frame(spell_animation);
@@ -526,9 +526,9 @@ void far FUN_AEDF4(int unit, int x, int y)
     old_y = battle_units[unit].y;
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         sound = FUN_08283("soundfx", 11, world_data_space);
-        FUN_2467B(sound);
+        Play_Music_Or_Sound(sound);
     }
     FUN_7A50E(unit);
     battle_units[unit].status = 4;
@@ -589,9 +589,9 @@ void far FUN_AF07F(int unit, int x, int y)
     old_y = battle_units[unit].y;
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         sound = FUN_08283("soundfx", 12, world_data_space);
-        FUN_2467B(sound);
+        Play_Music_Or_Sound(sound);
     }
     FUN_7A50E(unit);
     Undo_Space_To_Mark(world_data_space);
@@ -663,7 +663,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     tile_spell_animating = 1;
     Mark_Space(world_data_space);
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         spell_sound = FUN_08283("SOUNDFX", 0x6B, world_data_space);
     } else {
         spell_sound = -1;
@@ -677,7 +677,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     FUN_7A50E(unit);
     battle_units[unit].status = 4;
     if (spell_sound != -1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     for (i = 0; i < 16; i++) {
         tile_spell_frame = i;
@@ -734,7 +734,7 @@ void far FUN_AF5D2(int x, int y, int arg)
         }
         Combat_Square_To_Screen(x, y, 4, 4, &sx, &sy);
         if (i == 0 && sound_effects == 1) {
-            FUN_2467B(spell_sound);
+            Play_Music_Or_Sound(spell_sound);
         }
         Set_Picture_Frame(spell_animation, Roll_Die(4) - 1);
         Draw_Clipped_Picture(sx, sy - 0xC7, spell_animation);
@@ -865,7 +865,7 @@ void far FUN_AFA31(void)
     int tries;
 
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         spell_sound = FUN_08283("soundfx", 7, world_data_space);
         Undo_Space_To_Mark(world_data_space);
@@ -913,7 +913,7 @@ void far FUN_AFBDC(int index, int x, int y)
     vortexes[index].prev_x = x;
     vortexes[index].prev_y = y;
     if (sound_effects == 1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     for (i = 0; i < 8; i++) {
         vortexes[index].move_frame = i;
@@ -1008,7 +1008,7 @@ int far FUN_AFE51(int unit, int animate)
     if (sound_effects == 1) {
         FUN_9ED16(0x73);
         if (spell_sound != -1) {
-            FUN_2467B(spell_sound);
+            Play_Music_Or_Sound(spell_sound);
         }
     }
     for (frame = 0; frame < longest + 4; frame++) {

@@ -459,7 +459,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
         FUN_9ED16(spell);
         frames = Get_Picture_Frame_Count(spell_animation);
         if (spell_sound != -1) {
-            FUN_2467B(spell_sound);
+            Play_Music_Or_Sound(spell_sound);
         }
         for (i = 0; i < num_battle_units; i++) {
             if (((battle_units[i].owner != side && spell != 0x95) ||

@@ -436,7 +436,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     else
         step = 0x21;
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
     }
     switch (battle_units[unit].ranged_attack_type) {
@@ -512,7 +512,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
     missile_frame = 0;
     g_7084 = 0;
     if (width != -1)
-        FUN_2467B(width);
+        Play_Music_Or_Sound(width);
     for (i = 0; i < 100; i += step) {
         if (i + step > 99) {
             missile_frame = 4;
@@ -540,7 +540,7 @@ void far FUN_86989(int unit, int target, int arg, int x, int y)
 
 /*
  * Calls FUN_9EE85 on a unit and its target (unless 99), points each one's f_48/f_4A at the other's
- * square (or at x,y for target 99) and sets f_5E, calls FUN_2467B with silent_sound and
+ * square (or at x,y for target 99) and sets f_5E, calls Play_Music_Or_Sound with silent_sound and
  * FUN_9ECB2(unit) when sound_effects is 1, redraws the combat screen 5 or 1 times (by
  * movement_animations), then calls Clear_Figures_Hit on both and clears f_5E.
  */
@@ -568,10 +568,10 @@ void far FUN_86E69(int unit, int target, int arg, int arg2, int x, int y)
     }
     battle_units[unit].melee_animation = 1;
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         width = FUN_9ECB2(unit);
-        FUN_2467B(width);
+        Play_Music_Or_Sound(width);
     }
     for (i = 0; i < count; i++) {
         Mark_Time();

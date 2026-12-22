@@ -237,7 +237,7 @@ int far FUN_A6E16(int player)
         FUN_15BC0("specfx", 0x2D);
         FUN_B1D29(10);
         if (spell_sound != -1) {
-            FUN_2467B(spell_sound);
+            Play_Music_Or_Sound(spell_sound);
         }
         for (i = 0; i < 22; i++) {
             Mark_Time();
@@ -262,7 +262,7 @@ int far FUN_A6E16(int player)
             }
         }
     }
-    FUN_2467B(pic);
+    Play_Music_Or_Sound(pic);
     FUN_B16CC();
     Undo_Space_To_Mark(screen_space);
     return ok;
@@ -360,7 +360,7 @@ int far FUN_A70B8(int player)
                 FUN_06DC3();
             }
             if (spell_sound != -1) {
-                FUN_2467B(spell_sound);
+                Play_Music_Or_Sound(spell_sound);
             }
             frames = Get_Picture_Frame_Count(spell_animation);
             if (frames < 12) {
@@ -702,7 +702,7 @@ int far FUN_A8017(int player)
                 FUN_06DC3();
             }
             if (spell_sound != -1) {
-                FUN_2467B(spell_sound);
+                Play_Music_Or_Sound(spell_sound);
             }
             frames = Get_Picture_Frame_Count(spell_animation);
             if (frames < 12) {
@@ -834,7 +834,7 @@ int far FUN_A8690(int player)
                 FUN_06DC3();
                 Wait_Ticks_After_Mark(2);
             }
-            FUN_2467B(pic);
+            Play_Music_Or_Sound(pic);
         }
         for (tx = x - 2; tx <= x + 2; tx++) {
             if (tx < 0) {

@@ -24,7 +24,7 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 Fade_Music_And_Stop_Sound();
                 if (event_music == 1) {
                     music = FUN_08266("MUSIC", 0x6b, music_buf);
-                    FUN_2467B(music);
+                    Play_Music_Or_Sound(music);
                 }
                 FUN_5B593(1, -1, -1);
                 FUN_5BCC9(cur_city, owner);

@@ -795,7 +795,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         if (animate == 1) {
             if (!((battle_units[unit].movement_flags & 0x10) || (battle_units[unit].movement_flags & 0x80))) {
                 if (sound_effects == 1) {
-                    FUN_2467B(silent_sound);
+                    Play_Music_Or_Sound(silent_sound);
                     Mark_Space(world_data_space);
                     saved = FUN_9EC30(unit);
                     Undo_Space_To_Mark(world_data_space);
@@ -803,7 +803,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                     saved = -1;
                 battle_units[unit].move_step = 1;
                 if (saved != -1)
-                    FUN_2467B(saved);
+                    Play_Music_Or_Sound(saved);
                 if (movement_animations == 1) {
                     for (i = 0; i < 8; i += step) {
                         battle_units[unit].move_step = battle_units[unit].move_step + step;
@@ -816,7 +816,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
                     FUN_06DC3();
                 }
                 if (sound_effects == 1)
-                    FUN_2467B(silent_sound);
+                    Play_Music_Or_Sound(silent_sound);
             } else if (battle_units[unit].movement_flags & 0x10)
                 FUN_AEDF4(unit, combat_path_x[n], combat_path_y[n]);
             else

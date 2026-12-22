@@ -204,7 +204,7 @@ int far FUN_6E3DC(int winner, int loser)
             i = 0x6E;
         }
         h = FUN_08266("MUSIC", i, music_buf);
-        FUN_2467B(h);
+        Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6E80F, 6);
     scene_frame = 0;
@@ -276,7 +276,7 @@ void far FUN_6E80F(void)
                 FUN_6EBC1(1);
             } else if (scene_frame < 19) {
                 if (conquest_conqueror != 5 && scene_frame == 11 && sound_effects == 1) {
-                    FUN_2467B(conquest_sound);
+                    Play_Music_Or_Sound(conquest_sound);
                 }
                 FUN_6ED16();
             } else if (scene_frame < 23) {
@@ -554,7 +554,7 @@ void far FUN_6EE2F(int player)
     if (background_music == 1) {
         pic = 0x6D;
         h = FUN_08266("MUSIC", pic, music_buf);
-        FUN_2467B(h);
+        Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6F0F9, 4);
     done = 0;
@@ -652,7 +652,7 @@ void far FUN_6F208(int player)
     FUN_15BC0("LOSE", 0);
     if (background_music == 1) {
         h = FUN_08266("MUSIC", 0x6E, music_buf);
-        FUN_2467B(h);
+        Play_Music_Or_Sound(h);
     }
     Set_Redraw_Routine(FUN_6F3F4, 4);
     done = 0;

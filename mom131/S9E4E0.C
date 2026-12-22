@@ -301,7 +301,7 @@ int far FUN_9ECB2(int unit)
 void far FUN_9ED16(int wizard)
 {
     if (sound_effects == 1) {
-        FUN_2467B(silent_sound);
+        Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
         if (spell_data[wizard].sound > -1) {
             spell_sound = FUN_08283("SOUNDFX", spell_data[wizard].sound, world_data_space);

@@ -143,7 +143,7 @@ void far FUN_B6C92(int a, int b, int c)
     Fade_Music_And_Stop_Sound();
     spell_music = FUN_08266(music_lbx,b + 13, music_buf);
     if (background_music == 1) {
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     }
     animation_frame = 0;
     g_CA50 = c;
@@ -271,7 +271,7 @@ int far FUN_B7148(int a, int b, int c)
     }
     FUN_B1904(b, n);
     if (background_music == 1) {
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     }
     showing_prompt = 1;
     g_CA50 = a;
@@ -331,7 +331,7 @@ int far FUN_B7148(int a, int b, int c)
             FUN_B6F75();
             Save_Back_Page_To_Page_2();
             if (spell_sound != -1) {
-                FUN_2467B(spell_sound);
+                Play_Music_Or_Sound(spell_sound);
             }
             for (i = 35; i > 5; i--) {
                 Draw_Screen_Shake_Frame(Roll_Die(i) / 5, Roll_Die(i) / 5);
@@ -380,7 +380,7 @@ void far FUN_B73AF(int a, int b, int c)
     FUN_B6F75();
     FUN_06DC3();
     if (b != 0x1a && spell_sound > -1) {
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     }
     Set_Redraw_Routine(FUN_B6F75, 2);
     Clear_Controls();
@@ -548,7 +548,7 @@ void far FUN_B79D0(int a, int b)
         spell_music = FUN_08266(music_lbx, pic + 19, music_buf);
     }
     if (background_music == 1) {
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     }
     g_CA12 = 0;
     g_CA50 = a;
@@ -848,7 +848,7 @@ int far FUN_B8101(int a)
         FUN_B1A03(a);
         FUN_B1D29(a);
         if (spell_sound != -1) {
-            FUN_2467B(spell_sound);
+            Play_Music_Or_Sound(spell_sound);
         }
         Clear_Controls();
         done_key = Add_Click_Area(0, 0, 0x13f, 0xc7, no_hotkey, -1);

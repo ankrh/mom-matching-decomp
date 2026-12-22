@@ -489,7 +489,7 @@ int far FUN_ACA3D(register int a)
             sy = y;
             Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
             if (spell_sound != -1)
-                FUN_2467B(spell_sound);
+                Play_Music_Or_Sound(spell_sound);
             FUN_AC91B(x, y, z);
             if (a == 0 || Square_Is_Visible(x, y, z) != 0) {
                 for (i = 0; i < 0x65; i += 5) {
@@ -572,7 +572,7 @@ int far FUN_ACA3D(register int a)
             }
         }
         if (a == 0 || (kind == 0 && Square_Is_Visible(x, y, map_plane) != 0)) {
-            FUN_2467B(hdl);
+            Play_Music_Or_Sound(hdl);
             sx = x;
             sy = y;
             Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
@@ -580,7 +580,7 @@ int far FUN_ACA3D(register int a)
             Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
             FUN_AC91B(x, y, map_plane);
             if (spell_sound != -1)
-                FUN_2467B(spell_sound);
+                Play_Music_Or_Sound(spell_sound);
             for (i = 100; i >= 0; i -= 5) {
                 Copy_Bitmap(h, spell_animation);
                 Set_Draw_To_Back_Page();
@@ -591,7 +591,7 @@ int far FUN_ACA3D(register int a)
                 Apply_Palette();
                 FUN_06DC3();
             }
-            FUN_2467B(hdl);
+            Play_Music_Or_Sound(hdl);
         }
     }
     Undo_Space_To_Mark(screen_space);

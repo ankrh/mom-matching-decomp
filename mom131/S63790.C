@@ -548,13 +548,13 @@ int far FUN_64A7C(int mode)
     if (background_music == 1) {
         switch (mode) {
         case 0:
-            FUN_2467B(wizard_music_1);
+            Play_Music_Or_Sound(wizard_music_1);
             break;
         case 1:
-            FUN_2467B(wizard_music_1);
+            Play_Music_Or_Sound(wizard_music_1);
             break;
         case 2:
-            FUN_2467B(wizard_music_2);
+            Play_Music_Or_Sound(wizard_music_2);
             break;
         }
     }

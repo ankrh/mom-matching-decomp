@@ -222,7 +222,7 @@ void far main(int argc, char **argv)
     Stop_Music();
     music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
     if (background_music == 1)
-        FUN_2467B(music);
+        Play_Music_Or_Sound(music);
     FUN_0F19E(0, -1);
     Apply_Palette();
     FUN_M05E3F();

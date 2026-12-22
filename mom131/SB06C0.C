@@ -431,7 +431,7 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
     pic = FUN_08283("Specfx", 0x32, screen_space);
     spell_music = FUN_08283("MUSIC", 0x11, screen_space);
     if (background_music == 1)
-        FUN_2467B(spell_music);
+        Play_Music_Or_Sound(spell_music);
     if (target == 0) {
         strcpy(message_buffer, "Your ");
     } else {
@@ -603,7 +603,7 @@ void far FUN_B1D9F(int x, int y, int z)
     map_plane = z;
     Square_To_Map_View_Position(map_view_x, map_view_y, &sx, &sy);
     if (spell_sound != -1)
-        FUN_2467B(spell_sound);
+        Play_Music_Or_Sound(spell_sound);
     for (i = 0; i < frames + 3; i++) {
         Mark_Time();
         FUN_44927();
@@ -614,7 +614,7 @@ void far FUN_B1D9F(int x, int y, int z)
     }
     Mark_Time();
     Wait_Ticks_After_Mark(5);
-    FUN_2467B(pic);
+    Play_Music_Or_Sound(pic);
     map_view_x = save_8a;
     map_view_y = save_88;
     map_plane = save_86;
