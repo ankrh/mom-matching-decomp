@@ -7,8 +7,8 @@
  * Surveyor_Lair_At finds the standing tower or lair at x, y, plane, puts its name and its scouted guards' names (or "Unexplored") in the surveyor's texts, and returns its type + 100, or 0.
  * Surveyor_Node_At finds the node at x, y, plane, puts its name and "Warped" or its spirit (if owned) or its lair's scouted guards' names in the surveyor's texts, and returns its index + 200, or 0.
  * Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0.
- * FUN_70E12 sets color values and configures drawing with fixed arguments.
- * FUN_70E6B calls four setup routines with fixed arguments.
+ * Set_Surveyor_Title_Font sets the surveyor panel's title font (terrain, special, site and "City Resources").
+ * Set_Surveyor_Detail_Font sets the surveyor panel's detail font (bonuses, resources, guards).
  * Square_Next_To_Ocean_Or_Shore returns 1 if a square beside x, y is ocean or shore: the surveyor's river mouth test.
  */
 #include "MOM.H"
@@ -145,7 +145,7 @@ void far FUN_6FE21(void)
         prod = 0;
         gold = 0;
         if (square_explored[map_plane][y][x] != 0) {
-            FUN_70E12();
+            Set_Surveyor_Title_Font();
             kind = City_Site_Problem(x, y, map_plane);
             if (kind == 5) {
                 special = Surveyor_City_At(x, y, map_plane);
@@ -155,9 +155,9 @@ void far FUN_6FE21(void)
             switch (kind) {
             case 0:
                 FUN_C2746(x, y, map_plane, &pop, &prod, &gold, &v4, &v5, &v6, &v7, &v8, &v9, &v10, &v11);
-                FUN_70E12();
+                Set_Surveyor_Title_Font();
                 Draw_String_Centered(280, 143, "City Resources");
-                FUN_70E6B();
+                Set_Surveyor_Detail_Font();
                 Draw_String(245, 151, "Maximum Pop");
                 Draw_Number_Right(306, 151, pop);
                 Draw_String(245, 158, "Prod Bonus");
@@ -245,7 +245,7 @@ void far FUN_6FE21(void)
 
 void far FUN_703E4(int terrain, int special)
 {
-    FUN_70E12();
+    Set_Surveyor_Title_Font();
     strcpy(text_buf, "");
     strcpy(text_part_buf, "");
     switch (terrain) {
@@ -308,7 +308,7 @@ void far FUN_703E4(int terrain, int special)
         strcpy(text_buf, "");
         break;
     }
-    FUN_70E6B();
+    Set_Surveyor_Detail_Font();
     if (special == 32 || special > 1000) {
         strcpy(text_buf, "Corruption");
         strcpy(text_part_buf, "");
@@ -317,7 +317,7 @@ void far FUN_703E4(int terrain, int special)
     }
     Draw_String_Centered(280, 98, text_buf);
     Draw_String_Centered(280, 105, text_part_buf);
-    FUN_70E12();
+    Set_Surveyor_Title_Font();
     if (special >= 300) {
         special -= 300;
         strcpy(text_buf, city_size_names[city_list[special].size]);
@@ -382,19 +382,19 @@ void far FUN_703E4(int terrain, int special)
     case 109:
     case 110:
         Draw_String_Centered(280, 114, surveyor_site_name);
-        FUN_70E6B();
+        Set_Surveyor_Detail_Font();
         Draw_String_Centered(280, 121, surveyor_guard1_text);
         Draw_String_Centered(280, 128, surveyor_guard2_name);
-        FUN_70E12();
+        Set_Surveyor_Title_Font();
         break;
     }
     if (special >= 200) {
         Draw_String_Centered(280, 114, surveyor_site_name);
-        FUN_70E6B();
+        Set_Surveyor_Detail_Font();
         Draw_String_Centered(280, 121, surveyor_guard1_text);
         Draw_String_Centered(280, 128, surveyor_guard2_name);
     }
-    FUN_70E6B();
+    Set_Surveyor_Detail_Font();
     Draw_Wrapped_Text(247, 121, 66, text_buf, 2);
 }
 
@@ -517,7 +517,9 @@ int far Surveyor_City_At(int x, int y, int plane)
     return result;
 }
 
-void far FUN_70E12(void)
+/* Sets the surveyor panel's title font: font 1 in colours 8 and A1h (colour set 15) with a
+   shadow down-right. Set_Font_Colors reads sixteen colours; only the first three are set here. */
+void far Set_Surveyor_Title_Font(void)
 {
     char colors[4];
 
@@ -531,7 +533,8 @@ void far FUN_70E12(void)
     Set_Font_Line_Spacing(1);
 }
 
-void far FUN_70E6B(void)
+/* Sets the surveyor panel's detail font: font 1 in colour set 0 with a shadow down-right. */
+void far Set_Surveyor_Detail_Font(void)
 {
     Set_Font_Style_Shadow_Down(1, 0, 0, 0);
     Set_Text_Shadow_Color(0x94);
