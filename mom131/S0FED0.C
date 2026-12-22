@@ -6,8 +6,8 @@
  *
  * Beep(): beeps the PC speaker through the BIOS teletype bell.
  * Read_Key(): waits for a keystroke and returns it from the BIOS (scan code and character).
- * FUN_0FEF3(): calls Mark_Time, then Wait_Ticks_After_Mark with 30.
- * FUN_0FF07(): calls Set_Draw_To_Shown_Page and Set_Draw_To_Back_Page, after each filling the full 320x200 screen with VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0).
+ * Short_Pause(): pauses briefly: asks for 30 timer ticks, but the wait gives up after about 4.
+ * Clear_Both_Pages(): clears the shown and the back screen page to colour 0, leaving drawing on the back page.
  * Set_Random_Seed(seed): sets the random number generator's state random_seed to seed.
  * Get_Random_Seed(): returns random_seed, to be restored later with Set_Random_Seed.
  * Seed_Random_From_Timer(): seeds random_seed from the BIOS timer tick count.
@@ -72,28 +72,22 @@ int far Read_Key(void)
 }
 
 /*
- * FUN_0FEF3: game logic. Takes the timer mark (Mark_Time) and asks Wait_Ticks_After_Mark to wait 30 ticks
- * from it; Wait_Ticks_After_Mark gives up 4 ticks after the mark, so the pause is about 0.2 seconds.
- * No arguments. Returns nothing. Changes AX, BX, CX, DX, ES (C convention).
+ * Pauses briefly: asks for 30 timer ticks from a fresh mark, but Wait_Ticks_After_Mark gives up
+ * 4 ticks after the mark, so the pause is about 0.2 seconds.
  */
-void far FUN_0FEF3(void)
+void far Short_Pause(void)
 {
     Mark_Time();
     Wait_Ticks_After_Mark(30);
 }
 
-/*
- * FUN_0FF07: game logic. Clears both screen pages to colour 0: points drawing at the shown page
- * (Set_Draw_To_Shown_Page) and fills the whole 320x200 screen (VGA_Fill_Rectangle), then the same for the back page
- * (Set_Draw_To_Back_Page), where drawing is left pointing. No arguments. Returns nothing. Changes AX, BX, CX,
- * DX, ES (C convention).
- */
-void far FUN_0FF07(void)
+/* Clears the whole 320x200 screen to colour 0 on the shown page and on the back page, where drawing is left. */
+void far Clear_Both_Pages(void)
 {
     Set_Draw_To_Shown_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Set_Draw_To_Back_Page();
-    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
 }
 
 /* Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated. */

@@ -2381,7 +2381,7 @@ extern char apprentice_hotkey[];
 extern char historian_hotkey[];
 extern int music_check_turns;
 extern int debug_landmasses;
-void far FUN_0FF07(void);
+void far Clear_Both_Pages(void);
 void far getch(void);
 int far Get_Click_Y(void);
 extern int recorder_mode;

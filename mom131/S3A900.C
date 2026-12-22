@@ -295,7 +295,7 @@ void far FUN_3A900(void)
             }
         }
         if (input == esc) {
-            FUN_0FF07();
+            Clear_Both_Pages();
             row = 5;
             row++;
             FUN_0D0F5(0, row, city_list[cur_city].population, "population");
