@@ -135,20 +135,20 @@ void far FUN_B8F98(void)
 }
 
 /*
- * Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs Draw_EMM_Animation
- * Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2)
- * and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.
+ * Draws a frame of the screen announcing that a wizard has started casting the Spell of Mastery:
+ * the "spellscr" animation one frame on, under message_buffer and "Spell of Mastery"; counts the
+ * frames in combat_x. Each animation frame only changes the one before, so all of them are redrawn.
  */
-void far FUN_B90A3(void)
+void far Draw_Mastery_Started_Frame(void)
 {
-    int i;
-    int n;
+    int frame;
+    int frames_to_draw;
 
-    n = Get_EMM_Animation_Frame();
-    n = n + 1;
+    frames_to_draw = Get_EMM_Animation_Frame();
+    frames_to_draw = frames_to_draw + 1;  /* two statements, as the bytes need */
     Set_EMM_Animation_Frame(0);
     Set_Draw_To_Back_Page();
-    for (i = 0; i < n; i++)
+    for (frame = 0; frame < frames_to_draw; frame++)
         Draw_EMM_Animation();
     Set_Text_Shadow_Color(0);
     Set_Font_Style_Outline(5, 5, 0, 0);
@@ -180,10 +180,10 @@ void far FUN_B9123(int p1)
     Draw_Controls_And_Flip();
     FUN_0F19E(4, -1);
     Set_Draw_To_Back_Page();
-    FUN_B90A3();
+    Draw_Mastery_Started_Frame();
     Draw_Controls_And_Flip();
     Fade_In_4_Steps();
-    Set_Redraw_Routine(FUN_B90A3, 2);
+    Set_Redraw_Routine(Draw_Mastery_Started_Frame, 2);
     if (background_music == 1)
         Play_Music_Or_Sound(spell_music);
     Clear_Controls();
@@ -197,7 +197,7 @@ void far FUN_B9123(int p1)
             Open_EMM_Animation("spellscr", 0x46);
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B90A3();
+        Draw_Mastery_Started_Frame();
         Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(3);
     }
@@ -229,10 +229,11 @@ void far FUN_B931A(void)
 }
 
 /*
- * Draws the Spell of Mastery screen images and animates the wizard image according to
- * animation_frame.
+ * Draws frame animation_frame of the Spell of Mastery screen: the casting wizard animating in and
+ * out each 60 frames, while each wizard from wizard_records[1] on who is not banished is shown in
+ * turn in a "splmastr" animation.
  */
-void far FUN_B93AB(void)
+void far Draw_Spell_Of_Mastery_Frame(void)
 {
     Restore_Back_Page_From_Page_2();
     Draw_Picture(0x5A, 0, g_C96C);
@@ -244,7 +245,10 @@ void far FUN_B93AB(void)
         else
             Set_Picture_Frame(casting_wizard_picture, 4);
         Draw_Picture(0x45, 0x4B, casting_wizard_picture);
-        if ((num_players - 1) * 60 + 6 > animation_frame) {
+        /* BUG: this counts banished wizards too, which FUN_B94AC skips. With any banished, the last
+         * 6 frames, over the final picture, still play the animation FUN_B94AC opened for the
+         * wizard record after the players', a stray portrait, with its flash. */
+        if (animation_frame < (num_players - 1) * 60 + 6) {
             Draw_EMM_Animation();
             if ((animation_frame - 6) % 60 < 9)
                 Draw_Picture(0x5F, 0x37, mastery_transition_animation);
@@ -283,7 +287,7 @@ void far FUN_B94AC(int p1)
     Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
-    FUN_B93AB();
+    Draw_Spell_Of_Mastery_Frame();
     Draw_Controls_And_Flip();
     Fade_In_4_Steps();
     if (background_music == 1)
@@ -311,7 +315,7 @@ void far FUN_B94AC(int p1)
             g_C96C = Load_LBX_Entry_Into_Space("splmastr", 0x1E, screen_space);
         Mark_Time();
         Set_Draw_To_Back_Page();
-        FUN_B93AB();
+        Draw_Spell_Of_Mastery_Frame();
         Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(3);
     }

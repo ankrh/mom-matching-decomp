@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1775 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1777 of 2221 routines are named, 2123 described.
 
 ## Files
 
@@ -130,7 +130,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 3 named
 - [`SB6960.C`](#sb6960c): 13 routines, 3 named
-- [`SB8A10.C`](#sb8a10c): 11 routines, 2 named
+- [`SB8A10.C`](#sb8a10c): 11 routines, 4 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 4 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
 - [`SBFB20.C`](#sbfb20c): 1 routines, 1 named
@@ -1019,7 +1019,7 @@ The clip window is clip_left (left), clip_top (top), clip_right (right), clip_bo
   `void far Set_Font_Style_Outline(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC5D5, MAGIC.EXE 0xBAB1, ITEMMAKE.EXE 0x118FF  
   Calls [`Far_Poke_Byte`](#far_poke_byte), [`Set_Font`](#set_font).  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Group_List`](#draw_group_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906), [`FUN_A6061`](#fun_a6061) and 2 more.
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Group_List`](#draw_group_list), [`Draw_Hovered_Building_Label`](#draw_hovered_building_label), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Magic_Screen`](#draw_magic_screen), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Unit_Abilities`](#draw_unit_abilities), [`Draw_Unit_View`](#draw_unit_view), [`FUN_5A906`](#fun_5a906) and 2 more.
 - <a id="set_font_style_outline_heavy"></a>**`Set_Font_Style_Outline_Heavy`**: Set_Font_Style_Shadow_Down with style 5, the outline and a shadow two pixels down-right.  
   `void far Set_Font_Style_Outline_Heavy(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xC602, MAGIC.EXE 0xBADE, ITEMMAKE.EXE 0x1192C  
@@ -2024,7 +2024,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Reset_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13D92, MAGIC.EXE 0x122D4, ITEMMAKE.EXE 0x188BA  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f), [`FUN_B76DE`](#fun_b76de) and 6 more.
+  Called by [`Draw_City_Backdrop`](#draw_city_backdrop), [`Draw_City_Ground_And_Roads`](#draw_city_ground_and_roads), [`Draw_Controls`](#draw_controls), [`Draw_Embed_Spell_List`](#draw_embed_spell_list), [`Draw_Hero_Offer`](#draw_hero_offer), [`Draw_Main_Menu`](#draw_main_menu), [`Draw_Spell_Charges_Screen`](#draw_spell_charges_screen), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Draw_Wizlab_Frame`](#draw_wizlab_frame), [`FUN_AED48`](#fun_aed48), [`FUN_B753F`](#fun_b753f) and 6 more.
 - <a id="get_picture_frame"></a>**`Get_Picture_Frame`**: returns the frame picture draws next, from 0.  
   `int far Get_Picture_Frame(unsigned picture)`  
   WIZARDS.EXE 0x13DA9, MAGIC.EXE 0x122EB, ITEMMAKE.EXE 0x188D1  
@@ -2125,7 +2125,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_EMM_Animation(void)`  
   WIZARDS.EXE 0x15C35, MAGIC.EXE 0x14177, ITEMMAKE.EXE 0x1A75D  
   Calls [`Draw_EMM_Animation_Frame`](#draw_emm_animation_frame), [`EMM_Read`](#emm_read), [`EMM_Write`](#emm_write), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Load_EMM_Animation_Data`](#load_emm_animation_data), [`Load_Picture_Palette`](#load_picture_palette), [`Quit_With_LBX_Error`](#quit_with_lbx_error).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_932C0`](#fun_932c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_B90A3`](#fun_b90a3), [`FUN_B93AB`](#fun_b93ab), [`FUN_M48E70`](#fun_m48e70).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Conquest_Animation`](#draw_conquest_animation), [`Draw_Defeat_Scene_Frame`](#draw_defeat_scene_frame), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Draw_Victory_Scene_Frame`](#draw_victory_scene_frame), [`FUN_932C0`](#fun_932c0), [`FUN_A0A45`](#fun_a0a45), [`FUN_A6E16`](#fun_a6e16), [`FUN_A8690`](#fun_a8690), [`FUN_M48E70`](#fun_m48e70).
 - <a id="load_emm_animation_data"></a>**`Load_EMM_Animation_Data`**: reads up to max_size bytes, from offset skip on, of the animation Open_EMM_Animation opened into EMS handle vga_file_handle, 16K page by page from first_page.  
   `void far Load_EMM_Animation_Data(long skip, long max_size, int first_page)`  
   WIZARDS.EXE 0x15DA3, MAGIC.EXE 0x142E5, ITEMMAKE.EXE 0x1A8CB  
@@ -2135,12 +2135,12 @@ The routines are far and take their arguments in C order on the stack: after pus
   `int far Get_EMM_Animation_Frame(void)`  
   WIZARDS.EXE 0x15F16, MAGIC.EXE 0x14458, ITEMMAKE.EXE 0x1AA3E  
   Calls [`Far_Peek_Word`](#far_peek_word).  
-  Called by [`FUN_B90A3`](#fun_b90a3).
+  Called by [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame).
 - <a id="set_emm_animation_frame"></a>**`Set_EMM_Animation_Frame`**: sets the frame the EMS animation that Open_EMM_Animation opened draws next (word 4 of its header at emm_animation_seg).  
   `void far Set_EMM_Animation_Frame(int frame)`  
   WIZARDS.EXE 0x15F2C, MAGIC.EXE 0x1446E, ITEMMAKE.EXE 0x1AA54  
   Calls [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`FUN_932C0`](#fun_932c0), [`FUN_B90A3`](#fun_b90a3).
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`FUN_932C0`](#fun_932c0).
 - <a id="get_picture_full_frames_flag"></a>**`Get_Picture_Full_Frames_Flag`**: returns picture's byte 10h: nonzero if each frame is drawn whole, 0 if it only draws its changes over the one before.  
   `int far Get_Picture_Full_Frames_Flag(unsigned picture)`  
   WIZARDS.EXE 0x15F44, MAGIC.EXE 0x14486, ITEMMAKE.EXE 0x1AA6C  
@@ -8223,30 +8223,30 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   WIZARDS.EXE 0xB8F98  
   Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Loss_Frame`](#draw_spell_of_mastery_loss_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_6F208`](#fun_6f208), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B8A10`](#fun_b8a10), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Load_World_Data_Space`](#load_world_data_space) and 9 more.  
   Called by [`FUN_B94AC`](#fun_b94ac).
-- <a id="fun_b90a3"></a>**`FUN_B90A3`**: Calls Set_EMM_Animation_Frame(0) and Set_Draw_To_Back_Page, runs Draw_EMM_Animation Get_EMM_Animation_Frame() + 1 times, then draws message_buffer (passing an extra argument, 2) and "Spell of Mastery" centred at x 0xA0 (Draw_String_Centered) and increments combat_x.  
-  `void far FUN_B90A3(void)`  
+- <a id="draw_mastery_started_frame"></a>**`Draw_Mastery_Started_Frame`**: Draws a frame of the screen announcing that a wizard has started casting the Spell of Mastery: the "spellscr" animation one frame on, under message_buffer and "Spell of Mastery"; counts the frames in combat_x.  
+  `void far Draw_Mastery_Started_Frame(void)`  
   WIZARDS.EXE 0xB90A3  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_String_Centered`](#draw_string_centered), [`Get_EMM_Animation_Frame`](#get_emm_animation_frame), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_EMM_Animation_Frame`](#set_emm_animation_frame), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
   Called by [`FUN_B9123`](#fun_b9123).
 - <a id="fun_b9123"></a>**`FUN_B9123`**: Shows wizard p1's name + " has started casting the" Spell of Mastery, plays "music" entry 0xC and shows "spellscr" images 0x43-0x46 for up to 200 frames or until escape.  
   `void far FUN_B9123(int p1)`  
   WIZARDS.EXE 0xB9123  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927), [`FUN_45064`](#fun_45064) and 12 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Mastery_Started_Frame`](#draw_mastery_started_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_44927`](#fun_44927) and 12 more.  
   Called by [`FUN_B0F84`](#fun_b0f84).
 - <a id="fun_b931a"></a>**`FUN_B931A`**: Draws a wizlab image and loads splmastr images for the selected wizard.  
   `void far FUN_B931A(void)`  
   WIZARDS.EXE 0xB931A  
   Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Draw_To_Shown_Page`](#set_draw_to_shown_page).  
   Called by [`FUN_B94AC`](#fun_b94ac).
-- <a id="fun_b93ab"></a>**`FUN_B93AB`**: Draws the Spell of Mastery screen images and animates the wizard image according to animation_frame.  
-  `void far FUN_B93AB(void)`  
+- <a id="draw_spell_of_mastery_frame"></a>**`Draw_Spell_Of_Mastery_Frame`**: Draws frame animation_frame of the Spell of Mastery screen: the casting wizard animating in and out each 60 frames, while each wizard from wizard_records[1] on who is not banished is shown in turn in a "splmastr" animation.  
+  `void far Draw_Spell_Of_Mastery_Frame(void)`  
   WIZARDS.EXE 0xB93AB  
   Calls [`Draw_EMM_Animation`](#draw_emm_animation), [`Draw_Picture`](#draw_picture), [`Reset_Picture_Frame`](#reset_picture_frame), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Picture_Frame`](#set_picture_frame).  
   Called by [`FUN_B94AC`](#fun_b94ac).
 - <a id="fun_b94ac"></a>**`FUN_B94AC`**: Plays wizard p1's Spell of Mastery screen (after FUN_B8F98 if p1 is not 0): "splmastr" frames for each wizard not marked 0xD6 until escape, then starts MAGIC.EXE.  
   `void far FUN_B94AC(int p1)`  
   WIZARDS.EXE 0xB94AC  
-  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38), [`FUN_45064`](#fun_45064) and 19 more.  
+  Calls [`Add_Click_Area`](#add_click_area), [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Controls_And_Flip`](#draw_controls_and_flip), [`Draw_Spell_Of_Mastery_Frame`](#draw_spell_of_mastery_frame), [`Fade_In_4_Steps`](#fade_in_4_steps), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fade_Out_4_Steps`](#fade_out_4_steps), [`FUN_07241`](#fun_07241), [`FUN_0F19E`](#fun_0f19e), [`FUN_1FC38`](#fun_1fc38) and 19 more.  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="fun_b970e"></a>**`FUN_B970E`**: Resets the resource space and loads combat effects and a selected monster image.  
   `void far FUN_B970E(int p1)`  
