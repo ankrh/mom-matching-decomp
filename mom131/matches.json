@@ -334,7 +334,7 @@
       "AI_Trim_Settlers_And_Engineers", "AI_Disband_Units_In_Stasis", "Map_AI_Tables", "Build_Landmass_Square_Lists", "Build_Coastal_Square_Lists"],
     "SCDC30.C": ["FUN_CDC30", "FUN_CDC35", "FUN_CDC3A", "FUN_CDC3F", "FUN_CDC44", "FUN_CDC49"],
     "SCDC60.ASM": ["Find_Cheapest_Paths"],
-    "SCE470.C": ["FUN_CE470", "Get_Line_Path_Move_Costs", "FUN_CE51E", "Get_Path_Search_Box", "Trace_Cheapest_Path", "Set_Path_Map_Move_Costs",
+    "SCE470.C": ["FUN_CE470", "Get_Line_Path_Move_Costs", "Find_Group_Path", "Get_Path_Search_Box", "Trace_Cheapest_Path", "Set_Path_Map_Move_Costs",
       "Free_Cached_Path", "Cache_Group_Path"],
     "SCF300.C": ["FUN_CF300", "FUN_CF4F1", "FUN_CF622", "FUN_CF636", "FUN_CF64A", "FUN_CF752",
       "FUN_CF89D", "FUN_CFD81", "Center_List_Box", "FUN_D05B4", "FUN_D0744", "FUN_D0967", "FUN_D0CC4",

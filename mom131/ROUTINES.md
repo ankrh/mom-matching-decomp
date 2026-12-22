@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1410 of 2221 routines are named, 2056 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1411 of 2221 routines are named, 2056 described.
 
 ## Files
 
@@ -140,7 +140,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SCAAF0.C`](#scaaf0c): 18 routines, 13 named
 - [`SCDC30.C`](#scdc30c): 6 routines, 0 named
 - [`SCDC60.ASM`](#scdc60asm): 1 routines, 1 named
-- [`SCE470.C`](#sce470c): 8 routines, 6 named
+- [`SCE470.C`](#sce470c): 8 routines, 7 named
 - [`SCF300.C`](#scf300c): 22 routines, 5 named
 - [`SD24E0.C`](#sd24e0c): 18 routines, 8 named
 - [`SD4040.C`](#sd4040c): 5 routines, 5 named
@@ -1630,7 +1630,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="far_copy"></a>**`Far_Copy`**: Copies n bytes from the far pointer src to the far pointer dst (segment 0 in either means DS), by words when n is even.  
   `int far Far_Copy(void far *dst, void far *src, unsigned n)`  
   WIZARDS.EXE 0x10336, MAGIC.EXE 0xF812, ITEMMAKE.EXE 0x15660  
-  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b), [`FUN_B0F84`](#fun_b0f84), [`FUN_CE51E`](#fun_ce51e) and 14 more.
+  Called by [`Add_Item`](#add_item), [`Add_New_Item`](#add_new_item), [`Cache_Group_Path`](#cache_group_path), [`Copy_Bitmap`](#copy_bitmap), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Item_Editor`](#draw_item_editor), [`Draw_Picture`](#draw_picture), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Find_Group_Path`](#find_group_path), [`FUN_6B110`](#fun_6b110), [`FUN_8D69B`](#fun_8d69b), [`FUN_B0F84`](#fun_b0f84) and 14 more.
 - <a id="far_test_bit"></a>**`Far_Test_Bit`**: Returns 1 if bit number bit of the far bit array bits is set (mask bit_masks[bit & 7] of byte bit >> 3), else 0: a city known to a wizard, a road connection, a lair flag, a visible square.  
   `int far Far_Test_Bit(int bit, char far *bits)`  
   WIZARDS.EXE 0x103A4, MAGIC.EXE 0xF880, ITEMMAKE.EXE 0x156CE  
@@ -4307,10 +4307,10 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1, int *x2, int *y2)`  
   WIZARDS.EXE 0x4AC47  
   Called by [`Add_Group_Unit_Controls`](#add_group_unit_controls), [`FUN_42F20`](#fun_42f20), [`FUN_44E70`](#fun_44e70).
-- <a id="fun_4ac99"></a>**`FUN_4AC99`**: If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack into path_x/path_y (FUN_CE51E, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there is none.  
+- <a id="fun_4ac99"></a>**`FUN_4AC99`**: If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's stack into path_x/path_y (Find_Group_Path, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there is none.  
   `int far FUN_4AC99(int unit)`  
   WIZARDS.EXE 0x4AC99  
-  Calls [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Units_Needing_Transport`](#list_units_needing_transport).  
+  Calls [`Find_Group_Path`](#find_group_path), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Units_Needing_Transport`](#list_units_needing_transport).  
   Called by [`FUN_42F20`](#fun_42f20), [`FUN_485E9`](#fun_485e9).
 - <a id="draw_path_markers"></a>**`Draw_Path_Markers`**: Marks the group's path on the map view: a path marker on each of its num_steps squares that is in view.  
   `void far Draw_Path_Markers(int num_steps, signed char *steps_x, signed char *steps_y)`  
@@ -5809,7 +5809,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 - <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`FUN_CE51E`](#fun_ce51e), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at) and 10 more.  
+  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_46AAC`](#fun_46aac).
 - <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
   `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
@@ -5825,7 +5825,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,`  
   WIZARDS.EXE 0x723F5  
   Calls [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Water_Walking`](#items_give_water_walking), [`List_Owner_Units_At`](#list_owner_units_at), [`Unit_Can_Swim`](#unit_can_swim), [`Unit_Has_Wind_Walking`](#unit_has_wind_walking), [`Unit_Is_Flying`](#unit_is_flying).  
-  Called by [`FUN_CE51E`](#fun_ce51e).
+  Called by [`Find_Group_Path`](#find_group_path).
 - <a id="list_units_needing_transport"></a>**`List_Units_Needing_Transport`**: Lists into need_transport the units of a group that cannot fly or cross water on their own and returns their count; 0 if any unit has Wind Walking, which carries the whole group.  
   `int far List_Units_Needing_Transport(int num_units, int *units, int *need_transport)`  
   WIZARDS.EXE 0x72A63  
@@ -8897,7 +8897,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
 - <a id="find_cheapest_paths"></a>**`Find_Cheapest_Paths`**: (no description yet)  
   (no declaration found)  
   WIZARDS.EXE 0xCDC64  
-  Called by [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_CE51E`](#fun_ce51e), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
+  Called by [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`Update_Landmass_Road_Connections`](#update_landmass_road_connections), [`Update_Road_Connections`](#update_road_connections).
 
 ## SCE470.C
 
@@ -8908,15 +8908,15 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_y, int plane, signed char *step_x, signed char *step_y, signed char *step_move_cost, int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying)`  
   WIZARDS.EXE 0xCE47A  
   Calls [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).
-- <a id="fun_ce51e"></a>**`FUN_CE51E`**: Returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again over the whole map; returns its length (0 if the destination is blocked).  
-  `int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, signed char * p12, signed char * p13, signed char * p14, int p15, int p16, int p17, int p18, int p19)`  
+- <a id="find_group_path"></a>**`Find_Group_Path`**: Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them) from start to dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none.  
+  `int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)`  
   WIZARDS.EXE 0xCE51E  
   Calls [`Block_Path_Map_Squares`](#block_path_map_squares), [`Far_Copy`](#far_copy), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Get_Path_Search_Box`](#get_path_search_box), [`Map_EMM_Data`](#map_emm_data), [`Set_Path_Map_Move_Costs`](#set_path_map_move_costs).  
   Called by [`FUN_4AC99`](#fun_4ac99), [`FUN_710D0`](#fun_710d0), [`FUN_E7D99`](#fun_e7d99).
 - <a id="get_path_search_box"></a>**`Get_Path_Search_Box`**: Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter each way, or, over 30 columns apart, the short way round the wrapping world by 5; left > right when it wraps.  
   `void far Get_Path_Search_Box(int start_x, int start_y, int dest_x, int dest_y, int *left, int *top, int *right, int *bottom)`  
   WIZARDS.EXE 0xCEA78  
-  Called by [`FUN_CE51E`](#fun_ce51e).
+  Called by [`Find_Group_Path`](#find_group_path).
 - <a id="trace_cheapest_path"></a>**`Trace_Cheapest_Path`**: Lists the steps, with their movement costs, of the cheapest path Find_Cheapest_Paths found to (dest_x, dest_y), or for a flying group the straight line from (start_x, start_y) at 2 (one move) a step; returns the number of steps.  
   `int far Trace_Cheapest_Path(int flying, int start_x, int start_y, int dest_x, int dest_y, signed char *step_x, signed char *step_y, signed char *step_move_cost)`  
   WIZARDS.EXE 0xCEB6B  
@@ -8925,7 +8925,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Set_Path_Map_Move_Costs(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int plane)`  
   WIZARDS.EXE 0xCEC7F  
   Calls [`Far_Copy`](#far_copy), [`Far_Fill`](#far_fill), [`Far_Min_Bytes`](#far_min_bytes), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_CE51E`](#fun_ce51e), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs).
+  Called by [`Find_Group_Path`](#find_group_path), [`Get_Line_Path_Move_Costs`](#get_line_path_move_costs).
 - <a id="free_cached_path"></a>**`Free_Cached_Path`**: Frees the path_cache record path_cache_idx (called once a moved group has no orders left); record 0 is never freed here.  
   `void far Free_Cached_Path(void)`  
   WIZARDS.EXE 0xCF036  
@@ -9744,7 +9744,7 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
 - <a id="fun_e7d99"></a>**`FUN_E7D99`**: ai_target_x/ai_target_y in *outAoutB, clears its ai_target_value and returns 1, or returns 0 if none.  
   `int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)`  
   WIZARDS.EXE 0xE7D99  
-  Calls [`FUN_CE51E`](#fun_ce51e), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Wrapped_Distance`](#wrapped_distance).  
+  Calls [`Find_Group_Path`](#find_group_path), [`Map_AI_Tables`](#map_ai_tables), [`Unit_Rating`](#unit_rating), [`Wrapped_Distance`](#wrapped_distance).  
   Called by [`FUN_E6B00`](#fun_e6b00).
 - <a id="ai_list_landmass_groups"></a>**`AI_List_Landmass_Groups`**: Gathers the player's units on `landmass` of `plane` into AI groups by square (types: 1 in the open, 3 on a city or other site, 4 the fortress; 0 a lone unit), units under orders leaving an empty slot, and counts those at or bound for the landmass's target; an attacking group (order 16) goes on to the nearest enemy units, or with none left is released.  
   `void far AI_List_Landmass_Groups(int player, int landmass, int plane)`  

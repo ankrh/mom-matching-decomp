@@ -340,7 +340,7 @@ void far Flip_Screen_Pages(void);
 void far VGA_Banded_Slide_Shift(int, int);
 void far VGA_Banded_Slide_Fill(int, int, int);
 int far Get_Line_Path_Move_Costs(int, int, int, int, int, signed char *, signed char *, signed char *, int, int, int, int, int, int);
-int far FUN_CE51E(int, int, int, int, int, int, int, int, int, int, int, signed char *, signed char *, signed char *, int, int, int, int, int);
+int far Find_Group_Path(int, int, int, int, int, int, int, int, int, int, int, signed char *, signed char *, signed char *, int, int, int, int, int);
 void far Get_Path_Search_Box(int, int, int, int, int *, int *, int *, int *);
 int far Trace_Cheapest_Path(int, int, int, int, int, signed char *, signed char *, signed char *);
 void far Set_Path_Map_Move_Costs(int, int, int, int, int, int, int);

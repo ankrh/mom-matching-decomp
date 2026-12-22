@@ -1805,7 +1805,7 @@
   "Find_Cheapest_Paths": {"WIZARDS.EXE": "0xCDC64"},
   "FUN_CE470": {"WIZARDS.EXE": "0xCE470"},
   "Get_Line_Path_Move_Costs": {"WIZARDS.EXE": "0xCE47A"},
-  "FUN_CE51E": {"WIZARDS.EXE": "0xCE51E"},
+  "Find_Group_Path": {"WIZARDS.EXE": "0xCE51E"},
   "Get_Path_Search_Box": {"WIZARDS.EXE": "0xCEA78"},
   "Trace_Cheapest_Path": {"WIZARDS.EXE": "0xCEB6B"},
   "Set_Path_Map_Move_Costs": {"WIZARDS.EXE": "0xCEC7F"},

@@ -935,7 +935,7 @@ void far AI_Add_Target(int x, int y, int strength, int value)
  * Sums Unit_Rating(v) / 10 over the ai_group_sizes[idx] entries v of ai_group_units[idx]; among the
  * ai_num_targets targets with ai_target_value > 0 and ai_target_strength * 3 / 4 below that sum,
  * picks the one with the highest ai_target_value / (4 * Wrapped_Distance distance from (a, b)),
- * checking reachability by FUN_CE51E unless the last unit's f_10 is 0; stores its
+ * checking reachability by Find_Group_Path unless the last unit's f_10 is 0; stores its
  * ai_target_x/ai_target_y in *outA/*outB, clears its ai_target_value and returns 1, or returns 0
  * if none.
  */
@@ -975,7 +975,7 @@ int far FUN_E7D99(int a, int b, int *outA, int *outB, int idx, int n)
             ratio = ai_target_value[i] / (dist * 4);
             if (ratio < 1) ratio = 1;
             if (ratio > best) {
-                if (f10 == 0 || FUN_CE51E(0, 0, 0, 0, 0, 0, a, b, ai_target_x[i], ai_target_y[i], f2,
+                if (f10 == 0 || Find_Group_Path(0, 0, 0, 0, 0, 0, a, b, ai_target_x[i], ai_target_y[i], f2,
                         path_x, path_y, path_move_costs, 1, 4, count, count, f3) > 0) {
                     best = ratio;
                     bestIdx = i;

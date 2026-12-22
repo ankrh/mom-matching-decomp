@@ -22,54 +22,53 @@ int far Get_Line_Path_Move_Costs(int start_x, int start_y, int dest_x, int dest_
     return num_steps;
 }
 
-/*
- * Returns a cached path_cache path matching (p7, p8)->(p9, p10) on plane p11 when p19 is set; else
- * builds the movement map, marks reachable tiles, and traces the path from Find_Cheapest_Paths
- * into p12/p13/p14, first confined to the Get_Path_Search_Box box and, if that finds none, again
- * over the whole map; returns its length (0 if the destination is blocked).
- */
-int far FUN_CE51E(int p1, int p2, int p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11, signed char * p12, signed char * p13, signed char * p14, int p15, int p16, int p17, int p18, int p19)
+/* Finds the cheapest path for a player's group of the given move types (as Get_Group_Move_Types sets them) from start to
+   dest on plane, a computer wizard's from path_cache when there; returns its number of steps, 0 if there is none. */
+int far Find_Group_Path(int move_type_0, int forester, int mountaineer, int swimming, int sailing, int flying, int start_x, int start_y, int dest_x, int dest_y, int plane, signed char * step_x, signed char * step_y, signed char * step_move_cost, int in_search_box, int moves, int num_to_carry, int group_size, int player)
 {
-    int x, y, pos, left, top, right, bottom;
-    int i, n;
+    int x, y, square, left, top, right, bottom;
+    int i, num_steps;
 
     Map_EMM_Data();
-    p15 = 1;
-    p16 = 8;
+    in_search_box = 1;     /* both set here whatever the caller passed */
+    moves = 8;
     path_cache_idx = -1;
-    if (p19 == 0) {
-        p15 = 0;
+    if (player == 0) {
+        in_search_box = 0;
     } else {
         for (i = 0; i < 140 && path_cache[i].start_x != -1; i++) {
-            if (path_cache[i].start_x == p7 &&
-                path_cache[i].start_y == p8 &&
-                path_cache[i].dest_x == p9 &&
-                path_cache[i].dest_y == p10 &&
-                path_cache[i].plane == p11)
+            if (path_cache[i].start_x == start_x &&
+                path_cache[i].start_y == start_y &&
+                path_cache[i].dest_x == dest_x &&
+                path_cache[i].dest_y == dest_y &&
+                path_cache[i].plane == plane)
                 path_cache_idx = i;
         }
         if (path_cache_idx != -1) {
-            Far_Copy(p12, path_cache[path_cache_idx].step_x, path_cache[path_cache_idx].num_steps);
-            Far_Copy(p13, path_cache[path_cache_idx].step_y, path_cache[path_cache_idx].num_steps);
-            Far_Copy(p14, path_cache[path_cache_idx].step_move_cost, path_cache[path_cache_idx].num_steps);
+            Far_Copy(step_x, path_cache[path_cache_idx].step_x, path_cache[path_cache_idx].num_steps);
+            Far_Copy(step_y, path_cache[path_cache_idx].step_y, path_cache[path_cache_idx].num_steps);
+            Far_Copy(step_move_cost, path_cache[path_cache_idx].step_move_cost, path_cache[path_cache_idx].num_steps);
             path_cache_hits++;
             return path_cache[path_cache_idx].num_steps;
-        } else {
+        } else {     /* the else is needed for the bytes */
             path_cache_misses++;
         }
     }
+    /* A computer wizard's path is first searched for in the Get_Path_Search_Box box only, and,
+       if none is found there, again over the whole map; the human player's at once over the whole map. */
 retry:
-    Set_Path_Map_Move_Costs(p1, p2, p3, p4, p5, p6, p11);
-    if (p19 == 0 && p16 == 1) {
+    Set_Path_Map_Move_Costs(move_type_0, forester, mountaineer, swimming, sailing, flying, plane);
+    if (player == 0 && moves == 1) {     /* never: moves is 8 */
         for (y = 0; y < 40; y++)
             for (x = 0; x < 60; x++)
                 if (path_map->move_cost[y][x] != -1 && (unsigned char)path_map->move_cost[y][x] > 2)
                     path_map->move_cost[y][x] = 2;
     }
-    Block_Path_Map_Squares(path_map->move_cost, p17, p18, p11, p19, p9, p10, p7, p8);
-    if (path_map->move_cost[p10][p9] == -1) return 0;
-    if (p15 == 1) {
-        Get_Path_Search_Box(p7, p8, p9, p10, &left, &top, &right, &bottom);
+    Block_Path_Map_Squares(path_map->move_cost, num_to_carry, group_size, plane, player, dest_x, dest_y, start_x, start_y);
+    if (path_map->move_cost[dest_y][dest_x] == -1) return 0;
+    if (in_search_box == 1) {
+        Get_Path_Search_Box(start_x, start_y, dest_x, dest_y, &left, &top, &right, &bottom);
+        /* Every square outside the box cannot be entered. */
         for (y = 0; y < top; y++)
             for (x = 0; x < 60; x++)
                 path_map->move_cost[y][x] = -1;
@@ -88,44 +87,45 @@ retry:
                 for (x = right + 1; x < left; x++)
                     path_map->move_cost[y][x] = -1;
         }
-        Find_Cheapest_Paths(p7, p8, path_map);
-        n = 0;
-        pos = p9 + p10 * 60;
-        while (path_map->prev_square[pos] != pos) {
-            ((int far *)path_map[1].move_cost)[n] = pos;
-            pos = path_map->prev_square[pos];
-            n++;
+        Find_Cheapest_Paths(start_x, start_y, path_map);
+        /* The path is followed back from its end, its squares listed in the space after path_map. */
+        num_steps = 0;
+        square = dest_x + dest_y * 60;
+        while (path_map->prev_square[square] != square) {
+            ((int far *)path_map[1].move_cost)[num_steps] = square;
+            square = path_map->prev_square[square];
+            num_steps++;
         }
-        for (i = 0; i < n; i++) {
-            x = ((int far *)path_map[1].move_cost)[n - 1 - i] % 60;
-            y = ((int far *)path_map[1].move_cost)[n - 1 - i] / 60;
-            p12[i] = x;
-            p13[i] = y;
-            p14[i] = path_map->move_cost[y][x];
+        for (i = 0; i < num_steps; i++) {
+            x = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] % 60;
+            y = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] / 60;
+            step_x[i] = x;
+            step_y[i] = y;
+            step_move_cost[i] = path_map->move_cost[y][x];
         }
-        if (n == 0) {
-            p15 = 0;
-            goto retry;
-        }
-    }
-    if (p15 == 0) {
-        Find_Cheapest_Paths(p7, p8, path_map);
-        n = 0;
-        pos = p9 + p10 * 60;
-        while (path_map->prev_square[pos] != pos) {
-            ((int far *)path_map[1].move_cost)[n] = pos;
-            pos = path_map->prev_square[pos];
-            n++;
-        }
-        for (i = 0; i < n; i++) {
-            x = ((int far *)path_map[1].move_cost)[n - 1 - i] % 60;
-            y = ((int far *)path_map[1].move_cost)[n - 1 - i] / 60;
-            p12[i] = x;
-            p13[i] = y;
-            p14[i] = path_map->move_cost[y][x];
+        if (num_steps == 0) {
+            in_search_box = 0;
+            goto retry;     /* a loop's continue would jump through an extra jump at its end */
         }
     }
-    return n;
+    if (in_search_box == 0) {
+        Find_Cheapest_Paths(start_x, start_y, path_map);
+        num_steps = 0;
+        square = dest_x + dest_y * 60;
+        while (path_map->prev_square[square] != square) {
+            ((int far *)path_map[1].move_cost)[num_steps] = square;
+            square = path_map->prev_square[square];
+            num_steps++;
+        }
+        for (i = 0; i < num_steps; i++) {
+            x = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] % 60;
+            y = ((int far *)path_map[1].move_cost)[num_steps - 1 - i] / 60;
+            step_x[i] = x;
+            step_y[i] = y;
+            step_move_cost[i] = path_map->move_cost[y][x];
+        }
+    }
+    return num_steps;
 }
 
 /* Gives the box of squares a path from (start_x, start_y) to (dest_x, dest_y) is first searched in: the span widened by a quarter

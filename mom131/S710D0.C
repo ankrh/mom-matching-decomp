@@ -59,7 +59,7 @@ fail:
     switch (mode) {
     case 0:
     case 3:
-        n = FUN_CE51E(stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], ux, uy, x, y,
+        n = Find_Group_Path(stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], ux, uy, x, y,
                       plane, path_x, path_y, path_move_costs, 1, cnt, nmov, count, player);
         break;
     case 2:

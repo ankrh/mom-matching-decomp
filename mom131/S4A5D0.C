@@ -233,7 +233,7 @@ void far Get_Group_Unit_Box(register int idx, register int *x1, register int *y1
 
 /*
  * If any of the num_cur_group_units units in cur_group_units has f_0B 3, builds a path for unit's
- * stack into path_x/path_y (FUN_CE51E, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the
+ * stack into path_x/path_y (Find_Group_Path, or Get_Wrapped_Line_Path toward f_1D, f_1E), drops the
  * steps up to the unit's own position, and sets path_shown when steps remain; returns 0 when there
  * is none.
  */
@@ -264,7 +264,7 @@ int far FUN_4AC99(int unit)
     Get_Group_Move_Types(path, units, n);
     result = List_Units_Needing_Transport(n, units, buf);
     if (unit_list[unit].road_turns_left == -1) {
-        num_path_steps = FUN_CE51E(path[0], path[1], path[2], path[3], path[4], path[5],
+        num_path_steps = Find_Group_Path(path[0], path[1], path[2], path[3], path[4], path[5],
             x, y, f09, f0A, map_plane, path_x, path_y, path_move_costs, 1, 0x1e, result, n, f03);
     } else {
         f1D = unit_list[unit].road_from_x;
