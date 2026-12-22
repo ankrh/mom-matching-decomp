@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1907 of 2221 routines are named, 2163 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1908 of 2221 routines are named, 2163 described.
 
 ## Files
 
@@ -87,7 +87,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S6D960.C`](#s6d960c): 8 routines, 8 named
 - [`S6E000.C`](#s6e000c): 16 routines, 10 named
 - [`S6FA80.C`](#s6fa80c): 11 routines, 10 named
-- [`S710D0.C`](#s710d0c): 6 routines, 4 named
+- [`S710D0.C`](#s710d0c): 6 routines, 5 named
 - [`S72D60.C`](#s72d60c): 6 routines, 2 named
 - [`S73940.C`](#s73940c): 8 routines, 7 named
 - [`S744A0.C`](#s744a0c): 22 routines, 16 named
@@ -4006,7 +4006,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `int far Explore_Scouting_Range(int x, int y, int plane, int range)`  
   WIZARDS.EXE 0x45B1F  
   Calls [`Explore_Square`](#explore_square).  
-  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_Planes`](#change_planes), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_719EF`](#fun_719ef), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`Awareness_Reveal_Cities`](#awareness_reveal_cities), [`Change_Planes`](#change_planes), [`FUN_3E4F9`](#fun_3e4f9), [`FUN_5B320`](#fun_5b320), [`FUN_600E7`](#fun_600e7), [`FUN_B29D4`](#fun_b29d4), [`FUN_BC4F0`](#fun_bc4f0), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="change_planes"></a>**`Change_Planes`**: The Plane button: turns the map view to the other plane, *plane, taking player's selected units along if they can change planes; the view stays if they cannot cross at their square, or if Planar Seal is in effect and they could cross or stand on a Tower.  
   `void far Change_Planes(int player, int *view_x, int *view_y, int *plane)`  
   WIZARDS.EXE 0x45BD4  
@@ -4163,11 +4163,11 @@ FUN_485E0 does nothing for a player and returns zero. Select_Group_At_Square sel
   `void far Show_Square_In_Map_View(register int * view_x, register int * view_y, int x, int y, int plane)`  
   WIZARDS.EXE 0x489B8  
   Calls [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Scroll_Map_View_At_Edge`](#scroll_map_view_at_edge), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Select_Group_At_Square`](#select_group_at_square).
+  Called by [`FUN_73838`](#fun_73838), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Move_Group_Along_Path`](#move_group_along_path), [`Select_Group_At_Square`](#select_group_at_square).
 - <a id="scroll_map_view_at_edge"></a>**`Scroll_Map_View_At_Edge`**: Scrolls the map view (top left square *view_x, *view_y, width by height squares) one square wherever square x, y lies on its edge, the columns wrapping round; returns 1 if it scrolled.  
   `int far Scroll_Map_View_At_Edge(register int * view_x, register int * view_y, int x, int y, int width, int height)`  
   WIZARDS.EXE 0x48ACF  
-  Called by [`FUN_719EF`](#fun_719ef), [`Show_Square_In_Map_View`](#show_square_in_map_view).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path), [`Show_Square_In_Map_View`](#show_square_in_map_view).
 - <a id="fun_48b72"></a>**`FUN_48B72`**: Does nothing and returns 0; Select_Group_At_Square passes it the count and list of the group's selected units.  
   `int far FUN_48B72(int count, int * list)`  
   WIZARDS.EXE 0x48B72  
@@ -4201,7 +4201,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Main_Screen(int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4948F  
   Calls [`Draw_Disabled_Order_Buttons`](#draw_disabled_order_buttons), [`Draw_Gold_And_Mana`](#draw_gold_and_mana), [`Draw_Group_Order_Buttons`](#draw_group_order_buttons), [`Draw_Group_Units`](#draw_group_units), [`Draw_Income_Panel`](#draw_income_panel), [`Draw_Menu_Bar_Buttons`](#draw_menu_bar_buttons), [`Draw_Minimap`](#draw_minimap), [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Draw_Path_Markers`](#draw_path_markers), [`Draw_Picture`](#draw_picture), [`Draw_Selected_Units_Moves`](#draw_selected_units_moves), [`Reset_Map_Draw`](#reset_map_draw) and 2 more.  
-  Called by [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`Redraw_Main_Screen`](#redraw_main_screen).
+  Called by [`FUN_73838`](#fun_73838), [`Move_Group_Along_Path`](#move_group_along_path), [`Redraw_Main_Screen`](#redraw_main_screen).
 - <a id="add_unit_spell_glow"></a>**`Add_Unit_Spell_Glow`**: Outlines unit_picture_buf, the unit's figure, in the glow of its first unit spell in the order below, in that spell's realm's colors at glow_step; an invisible unit gets no glow.  
   `void far Add_Unit_Spell_Glow(int unit)`  
   WIZARDS.EXE 0x49568  
@@ -4215,7 +4215,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Draw_Unit_With_Banner(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x498CB  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_Unit_Picture`](#draw_unit_picture).  
-  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Group_List`](#draw_group_list), [`Draw_Group_Units`](#draw_group_units), [`Draw_Map_Units`](#draw_map_units), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Units`](#draw_city_units), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Group_List`](#draw_group_list), [`Draw_Group_Units`](#draw_group_units), [`Draw_Map_Units`](#draw_map_units), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="draw_unit_picture"></a>**`Draw_Unit_Picture`**: Draws a unit's picture at x, y in its owner's banner colors: invisible ones outlined, the human player's patrolling ones grey, with its spell glow; modes 0 and 1 (as Draw_Unit_With_Banner) add the human player's order letter: B build road, P purify, G go to (B if building a road), C casting.  
   `void far Draw_Unit_Picture(int x, int y, int unit, int mode)`  
   WIZARDS.EXE 0x49959  
@@ -4281,7 +4281,7 @@ The overland main screen's panels: the gold and mana totals, the group's units w
   `void far Build_Main_Screen_Minimap(void)`  
   WIZARDS.EXE 0x4A5FE  
   Calls [`Build_Minimap`](#build_minimap), [`Get_Minimap_Origin`](#get_minimap_origin), [`Set_Minimap_Size`](#set_minimap_size).  
-  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_719EF`](#fun_719ef), [`FUN_73838`](#fun_73838), [`Restore_Main_Screen`](#restore_main_screen).
+  Called by [`Continue_Unit_Move`](#continue_unit_move), [`FUN_42F20`](#fun_42f20), [`FUN_4F4F0`](#fun_4f4f0), [`FUN_50200`](#fun_50200), [`FUN_6FA80`](#fun_6fa80), [`FUN_73838`](#fun_73838), [`Move_Group_Along_Path`](#move_group_along_path), [`Restore_Main_Screen`](#restore_main_screen).
 - <a id="draw_income_panel"></a>**`Draw_Income_Panel`**: Draws the main screen's income panel when no group is selected: the human player's net Gold, Food and Mana a turn, a shortage flashing red, and the lasting conjunction, moon or Mana Short.  
   `void far Draw_Income_Panel(void)`  
   WIZARDS.EXE 0x4A662  
@@ -4429,7 +4429,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Scroll_And_Draw_Map_View(int left, int top, int width, int height, int *view_x, int *view_y, int plane, int target_x, int target_y, int player)`  
   WIZARDS.EXE 0x4D7A0  
   Calls [`Build_Minimap`](#build_minimap), [`Clear_Group_Draw_Priority`](#clear_group_draw_priority), [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Map_Window`](#draw_map_window), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Get_Minimap_Origin`](#get_minimap_origin), [`Reset_Window`](#reset_window), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).  
-  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_City_Screen`](#draw_city_screen), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Road_Building_Screen`](#draw_road_building_screen), [`Draw_Spell_Target_Screen`](#draw_spell_target_screen), [`Draw_Surveyor_Screen`](#draw_surveyor_screen), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="clamp_map_view_target"></a>**`Clamp_Map_View_Target`**: Keeps the map view's scroll target on the map: rows 0..30, columns wrapped to 0..59; a view at column 0 bound for the far east starts from column 60 instead.  
   `void far Clamp_Map_View_Target(void)`  
   WIZARDS.EXE 0x4D970  
@@ -4444,7 +4444,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
 - <a id="hide_active_group"></a>**`Hide_Active_Group`**: Hides the active group: neither the blink nor the map view draws it (group_blink_frame -2).  
   `void far Hide_Active_Group(void)`  
   WIZARDS.EXE 0x4D9E2  
-  Called by [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`FUN_719EF`](#fun_719ef).
+  Called by [`Draw_Next_Turn_Panel`](#draw_next_turn_panel), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="start_group_blink"></a>**`Start_Group_Blink`**: Starts the active group blinking (group_blink_frame 0) while it has units and some are left to move, and has the next map view draw redraw every square.  
   `void far Start_Group_Blink(void)`  
   WIZARDS.EXE 0x4D9ED  
@@ -4477,7 +4477,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Redraw_Map_Around_Square(int screen_x, int screen_y, int plane, int view_x, int view_y)`  
   WIZARDS.EXE 0x4E247  
   Calls [`Draw_Map_Window`](#draw_map_window), [`Reset_Map_Draw`](#reset_map_draw), [`Restore_Map_Draw_State`](#restore_map_draw_state), [`Save_Map_Draw_State`](#save_map_draw_state).  
-  Called by [`FUN_719EF`](#fun_719ef).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="set_unit_draw_priorities"></a>**`Set_Unit_Draw_Priorities`**: Sets each unit's draw priority, which decides the unit shown on a crowded square: its type's melee plus range (at least 1), 50 more for a transport, -1 for a dead unit or another wizard's invisible one.  
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
@@ -4513,12 +4513,12 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Draw_Unexplored_Squares(int left, int top, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0x4E66F  
   Calls [`Draw_Picture`](#draw_picture), [`Fill_Clipped_Rectangle`](#fill_clipped_rectangle).  
-  Called by [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`FUN_719EF`](#fun_719ef), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view).
+  Called by [`Draw_City_Map_Overlays`](#draw_city_map_overlays), [`Move_Group_Along_Path`](#move_group_along_path), [`Scroll_And_Draw_Map_View`](#scroll_and_draw_map_view).
 - <a id="draw_map_view_cities"></a>**`Draw_Map_View_Cities`**: Draws the cities on explored squares in or touching the overland map view, a width x height square map drawn at (left, top) from square (map_x, map_y) of a plane: walled or not, sized by population, in their owners' banner colours.  
   `void far Draw_Map_View_Cities(int left, int top, int width, int height, int map_x, int map_y, int plane)`  
   WIZARDS.EXE 0x4E759  
   Calls [`Draw_Bitmap_Clipped`](#draw_bitmap_clipped), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Replace_Bitmap_Color`](#replace_bitmap_color), [`Set_Picture_Frame`](#set_picture_frame), [`Set_Window`](#set_window).  
-  Called by [`FUN_719EF`](#fun_719ef).
+  Called by [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="explore_square"></a>**`Explore_Square`**: Explores square (x, y) of a plane.  
   `int far Explore_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0x4E9B0  
@@ -4606,7 +4606,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
   WIZARDS.EXE 0x50C2C  
-  Called by [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_719EF`](#fun_719ef), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148).
+  Called by [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="allocate_spell_target_buffers"></a>**`Allocate_Spell_Target_Buffers`**: Allocates the spell target screen's buffers anew: the main screen's minimap_picture first in screen_space, then near the map view's mouse regions and the casting prompt.  
   `void far Allocate_Spell_Target_Buffers(void)`  
   WIZARDS.EXE 0x50CC9  
@@ -4674,7 +4674,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="unit_has_wind_walking"></a>**`Unit_Has_Wind_Walking`**: 1 if the unit has Wind Walking, as an enchantment (0x10000) or its type's ability (0x1000); else 0.  
   `int far Unit_Has_Wind_Walking(int unit_idx)`  
   WIZARDS.EXE 0x51C3C  
-  Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers) and 7 more.
+  Called by [`AI_Survey_Cities_And_Groups`](#ai_survey_cities_and_groups), [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Listed_Units_Moves`](#listed_units_moves) and 7 more.
 - <a id="unit_can_cross_water"></a>**`Unit_Can_Cross_Water`**: 1 if the unit can cross water: its type sails or swims (movement flags 2, 4) or it has Water Walking (enchantment 0x100); else 0.  
   `int far Unit_Can_Cross_Water(register int unit)`  
   WIZARDS.EXE 0x51C9B  
@@ -4690,7 +4690,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="items_give_wind_walking"></a>**`Items_Give_Wind_Walking`**: Always 0: the hero-item check paired with Unit_Has_Wind_Walking, as Items_Give_Water_Walking is with Unit_Can_Cross_Water and Items_Give_Flight with Unit_Is_Flying; no item power gives Wind Walking.  
   `int far Items_Give_Wind_Walking(int unit)`  
   WIZARDS.EXE 0x51DAF  
-  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Update_Visible_Squares`](#update_visible_squares).
+  Called by [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Group_Along_Path`](#move_group_along_path), [`Update_Visible_Squares`](#update_visible_squares).
 - <a id="items_give_water_walking"></a>**`Items_Give_Water_Walking`**: 1 if the unit is a hero whose items give it Water Walking (0x100); else 0.  
   `int far Items_Give_Water_Walking(register int unit)`  
   WIZARDS.EXE 0x51DB8  
@@ -4700,12 +4700,12 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
   `int far Items_Give_Flight(register int unit)`  
   WIZARDS.EXE 0x51E11  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`FUN_719EF`](#fun_719ef), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square) and 2 more.
+  Called by [`Block_Path_Map_Squares`](#block_path_map_squares), [`Can_Remove_Item_Without_Drowning`](#can_remove_item_without_drowning), [`Cut_Group_Path`](#cut_group_path), [`Disband_Stranded_Unit`](#disband_stranded_unit), [`FUN_6A7C0`](#fun_6a7c0), [`Group_Can_Change_Planes_At`](#group_can_change_planes_at), [`List_Group_Units_To_Move`](#list_group_units_to_move), [`List_Units_Needing_Transport`](#list_units_needing_transport), [`List_Units_Ordered_To`](#list_units_ordered_to), [`List_Wind_Walking_Passengers`](#list_wind_walking_passengers), [`Move_Fleeing_Units_To_Square`](#move_fleeing_units_to_square), [`Move_Group_Along_Path`](#move_group_along_path) and 2 more.
 - <a id="unit_has_invisibility"></a>**`Unit_Has_Invisibility`**: 1 if the unit is invisible: its items or its enchantment give Invisibility (0x8000), or its type has the ability (0x40); else 0.  
   `int far Unit_Has_Invisibility(register int unit)`  
   WIZARDS.EXE 0x51E69  
   Calls [`Apply_Hero_Items`](#apply_hero_items).  
-  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3D460`](#fun_3d460), [`FUN_5EC80`](#fun_5ec80), [`FUN_719EF`](#fun_719ef), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).
+  Called by [`Add_Unit_Spell_Glow`](#add_unit_spell_glow), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Unit_Figures`](#draw_unit_figures), [`Draw_Unit_Picture`](#draw_unit_picture), [`FUN_3D460`](#fun_3d460), [`FUN_5EC80`](#fun_5ec80), [`Move_Group_Along_Path`](#move_group_along_path), [`Set_Unit_Draw_Priorities`](#set_unit_draw_priorities).
 - <a id="unit_has_endurance"></a>**`Unit_Has_Endurance`**: 1 if the unit has Endurance (enchantment 0x2000); else 0.  
   `int far Unit_Has_Endurance(int unit)`  
   WIZARDS.EXE 0x51F04  
@@ -5635,7 +5635,7 @@ The human player's sight on the overland map: which squares of each plane its un
   `int far Square_Is_Visible(register int x, register int y, int plane)`  
   WIZARDS.EXE 0x6D9A2  
   Calls [`Far_Test_Bit`](#far_test_bit), [`Square_Is_Explored`](#square_is_explored).  
-  Called by [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_719EF`](#fun_719ef), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A8518`](#fun_a8518), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c) and 2 more.
+  Called by [`Contact_Visible_Unit_Owner`](#contact_visible_unit_owner), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_City_View_Screen`](#draw_city_view_screen), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_A52C7`](#fun_a52c7), [`FUN_A5602`](#fun_a5602), [`FUN_A6BD1`](#fun_a6bd1), [`FUN_A8518`](#fun_a8518), [`FUN_ACA3D`](#fun_aca3d), [`FUN_AD52E`](#fun_ad52e), [`FUN_AD83C`](#fun_ad83c), [`FUN_B29D4`](#fun_b29d4) and 2 more.
 - <a id="set_square_visible"></a>**`Set_Square_Visible`**: Puts square (x, y) of a plane in the human player's sight.  
   `void far Set_Square_Visible(int x, int y, int plane)`  
   WIZARDS.EXE 0x6DA0F  
@@ -5808,13 +5808,13 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
 
 ## S710D0.C
 
-- <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
+- <a id="fun_710d0"></a>**`FUN_710D0`**: Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with Move_Group_Along_Path, settles any encounter at the destination, charges each unit the path's move costs (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.  
   `int far FUN_710D0(int player, int x, int y, int mode, int *px, int *py, int plane, int count,`  
   WIZARDS.EXE 0x710D0  
-  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_719EF`](#fun_719ef), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at) and 10 more.  
+  Calls [`Build_Road`](#build_road), [`Cut_Group_Path`](#cut_group_path), [`Enter_Or_Leave_Tower`](#enter_or_leave_tower), [`Find_Group_Path`](#find_group_path), [`Find_Road_Building_Path`](#find_road_building_path), [`FUN_62084`](#fun_62084), [`FUN_72D60`](#fun_72d60), [`FUN_7433F`](#fun_7433f), [`Get_Group_Move_Types`](#get_group_move_types), [`Get_Wrapped_Line_Path`](#get_wrapped_line_path), [`List_Owner_Units_At`](#list_owner_units_at), [`List_Units_Needing_Transport`](#list_units_needing_transport) and 10 more.  
   Called by [`Continue_Group_Move`](#continue_group_move), [`FUN_46AAC`](#fun_46aac).
-- <a id="fun_719ef"></a>**`FUN_719EF`**: Moves a player's stack of units along a path (path_x, path_y), animating each step on the map when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.  
-  `void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)`  
+- <a id="move_group_along_path"></a>**`Move_Group_Along_Path`**: Moves a player's group of num_units units along the first path_length squares of the path (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y) square by square when the human player can see it, exploring and making contacts on the way.  
+  `void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,`  
   WIZARDS.EXE 0x719EF  
   Calls [`Build_Main_Screen_Minimap`](#build_main_screen_minimap), [`Build_Road`](#build_road), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Main_Screen`](#draw_main_screen), [`Draw_Map_View_Cities`](#draw_map_view_cities), [`Draw_Unexplored_Squares`](#draw_unexplored_squares), [`Draw_Unit_With_Banner`](#draw_unit_with_banner), [`Explore_Scouting_Range`](#explore_scouting_range), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Hide_Active_Group`](#hide_active_group), [`Items_Give_Flight`](#items_give_flight), [`Items_Give_Wind_Walking`](#items_give_wind_walking) and 17 more.  
   Called by [`FUN_710D0`](#fun_710d0).
@@ -5822,7 +5822,7 @@ FUN_6FA80 runs the surveyor screen: allocates its buffers, then loops on input (
   `int far Make_Contacts_In_Scouting_Range(int player, int x, int y, int plane, int scouting_range)`  
   WIZARDS.EXE 0x7216E  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Wrapped_Distance`](#wrapped_distance).  
-  Called by [`Change_Planes`](#change_planes), [`FUN_719EF`](#fun_719ef), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
+  Called by [`Change_Planes`](#change_planes), [`FUN_ACA3D`](#fun_aca3d), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_Through_Earth_Gate`](#move_group_through_earth_gate).
 - <a id="block_path_map_squares"></a>**`Block_Path_Map_Squares`**: Marks on a path map's move costs the squares a player's group of group_size units moving from (from_x, from_y) to (dest_x, dest_y) cannot enter (-1): the neutral player's units, those of a wizard whose relations toward it are -40 or more or that outnumber it, own groups it would make larger than 9, standing lairs and other wizards' cities, all but the destination.  
   `void far Block_Path_Map_Squares(char (far *move_cost)[60], int num_to_carry, int group_size, int plane,`  
   WIZARDS.EXE 0x723F5  
@@ -8451,7 +8451,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Build_Road(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFB90  
   Calls [`Enchant_Road_Square`](#enchant_road_square), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_5B320`](#fun_5b320), [`FUN_710D0`](#fun_710d0), [`FUN_719EF`](#fun_719ef).
+  Called by [`FUN_5B320`](#fun_5b320), [`FUN_710D0`](#fun_710d0), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="enchant_road_square"></a>**`Enchant_Road_Square`**: Enchant Road on one square: a road there becomes an enchanted road, costing no movement.  
   `void far Enchant_Road_Square(int x, int y, int plane)`  
   WIZARDS.EXE 0xBFCC7  
@@ -8704,7 +8704,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Update_Landmass_Road_Connections(int x, int y, int plane)`  
   WIZARDS.EXE 0xC5A51  
   Calls [`Far_Set_Bit`](#far_set_bit), [`Find_Cheapest_Paths`](#find_cheapest_paths), [`Map_EMM_Data`](#map_emm_data).  
-  Called by [`FUN_710D0`](#fun_710d0), [`FUN_719EF`](#fun_719ef).
+  Called by [`FUN_710D0`](#fun_710d0), [`Move_Group_Along_Path`](#move_group_along_path).
 - <a id="find_road_building_path"></a>**`Find_Road_Building_Path`**: Finds the path along which a computer player's units build a road from one square to another of the same landmass, a square with a road costing half as much as one without.  
   `int far Find_Road_Building_Path(int from_x, int from_y, int to_x, int to_y, int plane, signed char *path_xs,`  
   WIZARDS.EXE 0xC5E36  

@@ -10,7 +10,7 @@ signed char path_y[120];
 signed char path_x[186]; /* [180..184]: 1 where each of the five Spell Wards barred entry */
 
 /*
- * Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with FUN_719EF,
+ * Plans a path (path_x, path_y) for a player's stack of units to (x, y), moves it with Move_Group_Along_Path,
  * settles any encounter at the destination, charges each unit the path's move costs
  * (path_move_costs) and updates its orders; returns 1 if the stack moved, else 0.
  */
@@ -137,7 +137,7 @@ fail:
         cost = cost + path_move_costs[i];
     attack_from_y = n > 1 ? (attack_from_x = path_x[n - 2], path_y[n - 2]) : (attack_from_x = ux, uy);
     if (n > 0)
-        FUN_719EF(player, plane, n, px, py, units, count);
+        Move_Group_Along_Path(player, plane, n, px, py, units, count);
     else {
         cost = 0;
         keep = 0;
@@ -221,33 +221,35 @@ fail:
     return 1;
 }
 /*
- * Moves a player's stack of units along a path (path_x, path_y), animating each step on the map
- * when it can be seen and calling Make_Contacts_In_Scouting_Range for contacts at each square.
+ * Moves a player's group of num_units units along the first path_length squares of the path
+ * (path_x, path_y), sliding its top unit across the map view (top left square *view_x, *view_y)
+ * square by square when the human player can see it, exploring and making contacts on the way.
  */
-void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, int count)
+void far Move_Group_Along_Path(int player, int plane, int path_length, int *view_x, int *view_y, int *units,
+                   int num_units)
 {
     int unit;
-    int dx;
-    int dy;
-    int k;
-    int ny;
+    int step_x;
+    int step_y;
+    int dest_x;
+    int dest_y;
     int j;
-    int cx;
-    int cy;
-    int sx;
-    int sy;
-    int tx;
-    int ty;
-    int fixed;
-    int moves;
-    int ox;
-    int oy;
-    int qx;
-    int qy;
-    int steps;
-    int lx;
-    int ly;
-    int best;
+    int cur_x;
+    int cur_y;
+    int screen_x;
+    int screen_y;
+    int next_x;
+    int next_y;
+    int builds_road;
+    int scouting_range;
+    int from_screen_x;
+    int from_screen_y;
+    int to_screen_x;
+    int to_screen_y;
+    int num_frames;
+    int last_x;
+    int last_y;
+    int top_priority;
     int visible;
     int i;
 
@@ -255,188 +257,194 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
     visible = 0;
     if (player == human_player)
         visible = 1;
+    /* a computer player's group is shown only with Enemy Moves on, when the human player sees a
+       square of its path and not all its units are invisible */
     if (player != human_player && enemy_moves == 1) {
-        for (i = 0; i < n && visible == 0; i++) {
+        for (i = 0; i < path_length && visible == 0; i++) {
             if (Square_Is_Visible(path_x[i], path_y[i], plane) == 1)
                 visible = 1;
         }
         if (visible == 1) {
-            k = 0;
-            for (i = 0; i < count; i++) {
+            dest_x = 0; /* reused, as the bytes need, to count invisible units */
+            for (i = 0; i < num_units; i++) {
                 if (Unit_Has_Invisibility(units[i]) == 1)
-                    k++;
+                    dest_x++;
             }
-            if (k == count)
+            if (dest_x == num_units)
                 visible = 0;
         }
     }
     if (visible == 1) {
-        Show_Square_In_Map_View(px, py, unit_list[unit].x, unit_list[unit].y, plane);
-        map_view_x = *px;
-        map_view_y = *py;
+        Show_Square_In_Map_View(view_x, view_y, unit_list[unit].x, unit_list[unit].y, plane);
+        map_view_x = *view_x;
+        map_view_y = *view_y;
         Set_Unit_Draw_Priorities();
-        Fill_Map_View_Squares(*px, *py, plane);
+        Fill_Map_View_Squares(*view_x, *view_y, plane);
         Reset_Map_Draw();
         Build_Main_Screen_Minimap();
-        Draw_Main_Screen(px, py, plane, *px, *py, player);
+        Draw_Main_Screen(view_x, view_y, plane, *view_x, *view_y, player);
         Show_Back_Page();
         Copy_Shown_Page_To_Back_Page();
         Reset_Map_Draw();
     }
-    moves = 1;
-    for (i = 0; i < count; i++) {
-        if (unit_list[units[i]].scouting > moves)
-            moves = unit_list[units[i]].scouting;
+    /* the group's longest scouting range, at least 2 if a unit flies */
+    scouting_range = 1;
+    for (i = 0; i < num_units; i++) {
+        if (unit_list[units[i]].scouting > scouting_range)
+            scouting_range = unit_list[units[i]].scouting;
     }
-    if (moves < 2) {
-        for (i = 0; i < count; i++) {
+    if (scouting_range < 2) {
+        for (i = 0; i < num_units; i++) {
             if (Unit_Is_Flying(units[i]) == 1 || Unit_Has_Wind_Walking(units[i]) == 1
                 || Items_Give_Wind_Walking(units[i]) == 1 || Items_Give_Flight(units[i]) == 1) {
-                moves = 2;
+                scouting_range = 2;
                 break;
             }
         }
     }
-    best = unit_list[units[0]].draw_priority;
+    /* the unit drawn moving is the one with the highest draw priority; all are cleared */
+    top_priority = unit_list[units[0]].draw_priority;
     j = 0;
     unit_list[units[0]].draw_priority = 0;
-    for (i = 1; i < count; i++) {
-        if (unit_list[units[i]].draw_priority > best) {
-            best = unit_list[units[i]].draw_priority;
+    for (i = 1; i < num_units; i++) {
+        if (unit_list[units[i]].draw_priority > top_priority) {
+            top_priority = unit_list[units[i]].draw_priority;
             j = i;
         }
         unit_list[units[i]].draw_priority = 0;
     }
     unit = units[j];
-    cx = unit_list[unit].x;
-    cy = unit_list[unit].y;
-    k = path_x[n - 1];
-    ny = path_y[n - 1];
-    for (i = 0; i < count; i++) {
-        unit_list[units[i]].x = k;
-        unit_list[units[i]].y = ny;
+    cur_x = unit_list[unit].x;
+    cur_y = unit_list[unit].y;
+    dest_x = path_x[path_length - 1];
+    dest_y = path_y[path_length - 1];
+    for (i = 0; i < num_units; i++) {
+        unit_list[units[i]].x = dest_x;
+        unit_list[units[i]].y = dest_y;
     }
-    fixed = 0;
+    builds_road = 0;
     if (unit_list[unit].road_turns_left != -1) {
         if (unit_list[unit].road_turns_left == 99)
             unit_list[unit].road_turns_left = -1;
-        fixed = 1;
+        builds_road = 1;
     }
     Reset_Window();
     Set_Draw_To_Back_Page();
     if (visible == 1) {
         Hide_Active_Group();
-        Fill_Map_View_Squares(*px, *py, plane);
+        Fill_Map_View_Squares(*view_x, *view_y, plane);
     }
-    lx = cx;
-    ly = cy;
-    if (fixed == 1) {
-        Build_Road(cx, cy, plane);
-        Update_Landmass_Road_Connections(cx, cy, plane);
+    last_x = cur_x;
+    last_y = cur_y;
+    if (builds_road == 1) {
+        Build_Road(cur_x, cur_y, plane);
+        Update_Landmass_Road_Connections(cur_x, cur_y, plane);
     }
-    for (i = 0; i < n; i++) {
-        tx = path_x[i];
-        ty = path_y[i];
-        dx = 0;
-        if (tx > cx) {
-            if (cx == 0 && tx == 59) {
-                dx = -4;
-                cx--;
-                if (cx < 0)
-                    cx = 59;
+    for (i = 0; i < path_length; i++) {
+        next_x = path_x[i];
+        next_y = path_y[i];
+        /* step one square toward the next, east-west across the map's wrap where that is shorter;
+           a frame moves the unit 4 pixels across or 3 down, a square being 20 by 18 */
+        step_x = 0;
+        if (next_x > cur_x) {
+            if (cur_x == 0 && next_x == 59) {
+                step_x = -4;
+                cur_x--;
+                if (cur_x < 0)
+                    cur_x = 59;
             } else {
-                dx = 4;
-                cx = cx + 1;
-                if (cx >= 60)
-                    cx = 0;
+                step_x = 4;
+                cur_x = cur_x + 1;
+                if (cur_x >= 60)
+                    cur_x = 0;
             }
-        } else if (tx < cx) {
-            if (cx == 59 && tx == 0) {
-                dx = 4;
-                cx = cx + 1;
-                if (cx >= 60)
-                    cx = 0;
+        } else if (next_x < cur_x) {
+            if (cur_x == 59 && next_x == 0) {
+                step_x = 4;
+                cur_x = cur_x + 1;
+                if (cur_x >= 60)
+                    cur_x = 0;
             } else {
-                dx = -4;
-                cx--;
-                if (cx < 0)
-                    cx = 59;
+                step_x = -4;
+                cur_x--;
+                if (cur_x < 0)
+                    cur_x = 59;
             }
         }
-        dy = 0;
-        if (ty > cy) {
-            dy = 3;
-            cy++;
-        } else if (ty < cy) {
-            dy = -3;
-            cy--;
+        step_y = 0;
+        if (next_y > cur_y) {
+            step_y = 3;
+            cur_y++;
+        } else if (next_y < cur_y) {
+            step_y = -3;
+            cur_y--;
         }
-        steps = 0;
-        if (dx == 0)
-            steps = 6;
-        if (dy == 0)
-            steps = 5;
-        if (steps == 0) {
-            if (dy > 0)
-                dy = 9;
+        num_frames = 0;
+        if (step_x == 0)
+            num_frames = 6;
+        if (step_y == 0)
+            num_frames = 5;
+        if (num_frames == 0) { /* a diagonal step takes two frames */
+            if (step_y > 0)
+                step_y = 9;
             else
-                dy = -9;
-            if (dx > 0)
-                dx = 10;
+                step_y = -9;
+            if (step_x > 0)
+                step_x = 10;
             else
-                dx = -10;
-            steps = 2;
+                step_x = -10;
+            num_frames = 2;
         }
         if (visible == 1) {
-            if (Scroll_Map_View_At_Edge(px, py, cx, cy, 12, 10) == 1) {
+            if (Scroll_Map_View_At_Edge(view_x, view_y, cur_x, cur_y, 12, 10) == 1) {
                 Reset_Map_Draw();
                 if (player != human_player) {
-                    map_view_x = *px;
-                    map_view_y = *py;
+                    map_view_x = *view_x;
+                    map_view_y = *view_y;
                 }
-                Fill_Map_View_Squares(*px, *py, plane);
-                sx = lx;
-                sy = ly;
-                Square_To_Map_View_Position(*px, *py, &sx, &sy);
+                Fill_Map_View_Squares(*view_x, *view_y, plane);
+                screen_x = last_x;
+                screen_y = last_y;
+                Square_To_Map_View_Position(*view_x, *view_y, &screen_x, &screen_y);
                 if (player == human_player)
-                    Explore_Scouting_Range(cx, cy, plane, moves);
+                    Explore_Scouting_Range(cur_x, cur_y, plane, scouting_range);
             } else {
-                sx = lx;
-                sy = ly;
-                Square_To_Map_View_Position(*px, *py, &sx, &sy);
+                screen_x = last_x;
+                screen_y = last_y;
+                Square_To_Map_View_Position(*view_x, *view_y, &screen_x, &screen_y);
             }
-            ox = lx;
-            oy = ly;
-            Square_To_Map_View_Position(*px, *py, &ox, &oy);
-            qx = tx;
-            qy = ty;
-            Square_To_Map_View_Position(*px, *py, &qx, &qy);
+            from_screen_x = last_x;
+            from_screen_y = last_y;
+            Square_To_Map_View_Position(*view_x, *view_y, &from_screen_x, &from_screen_y);
+            to_screen_x = next_x;
+            to_screen_y = next_y;
+            Square_To_Map_View_Position(*view_x, *view_y, &to_screen_x, &to_screen_y);
             Set_Window(0, 20, 239, 199);
-            for (j = 0; j < steps; j++) {
+            for (j = 0; j < num_frames; j++) {
                 Set_Draw_To_Back_Page();
-                sx = sx + dx;
-                sy = sy + dy;
+                screen_x = screen_x + step_x;
+                screen_y = screen_y + step_y;
                 if (j == 1 && player == human_player) {
                     Reset_Map_Draw();
-                    Explore_Scouting_Range(cx, cy, plane, moves);
+                    Explore_Scouting_Range(cur_x, cur_y, plane, scouting_range);
                     Build_Main_Screen_Minimap();
                 }
                 Set_Window(0, 20, 239, 199);
-                Scroll_And_Draw_Map_View(0, 20, 12, 10, px, py, plane, *px, *py, player);
+                Scroll_And_Draw_Map_View(0, 20, 12, 10, view_x, view_y, plane, *view_x, *view_y, player);
                 Set_Window(0, 20, 239, 199);
-                Redraw_Map_Around_Square(ox, oy, plane, *px, *py);
-                Redraw_Map_Around_Square(qx, qy, plane, *px, *py);
-                Draw_Map_View_Cities(0, 20, 12, 10, *px, *py, plane);
+                Redraw_Map_Around_Square(from_screen_x, from_screen_y, plane, *view_x, *view_y);
+                Redraw_Map_Around_Square(to_screen_x, to_screen_y, plane, *view_x, *view_y);
+                Draw_Map_View_Cities(0, 20, 12, 10, *view_x, *view_y, plane);
                 Set_Window(0, 20, 239, 199);
-                Draw_Unit_With_Banner(sx, sy, unit, 2);
+                Draw_Unit_With_Banner(screen_x, screen_y, unit, 2);
                 Set_Window(0, 20, 239, 199);
-                Draw_Unexplored_Squares(0, 20, 12, 10, *px, *py, plane);
+                Draw_Unexplored_Squares(0, 20, 12, 10, *view_x, *view_y, plane);
                 Show_Back_Page();
             }
         }
-        Make_Contacts_In_Scouting_Range(player, cx, cy, plane, moves);
-        lx = path_x[i];
-        ly = path_y[i];
+        Make_Contacts_In_Scouting_Range(player, cur_x, cur_y, plane, scouting_range);
+        last_x = path_x[i];
+        last_y = path_y[i];
     }
     Reset_Window();
     Reset_Map_Draw();

@@ -1189,7 +1189,7 @@
   "Set_Surveyor_Detail_Font": {"WIZARDS.EXE": "0x70E6B"},
   "Square_Next_To_Ocean_Or_Shore": {"WIZARDS.EXE": "0x70EA3"},
   "FUN_710D0": {"WIZARDS.EXE": "0x710D0"},
-  "FUN_719EF": {"WIZARDS.EXE": "0x719EF"},
+  "Move_Group_Along_Path": {"WIZARDS.EXE": "0x719EF"},
   "Make_Contacts_In_Scouting_Range": {"WIZARDS.EXE": "0x7216E"},
   "Block_Path_Map_Squares": {"WIZARDS.EXE": "0x723F5"},
   "List_Units_Needing_Transport": {"WIZARDS.EXE": "0x72A63"},
