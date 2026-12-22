@@ -2,7 +2,7 @@
 /*
  * Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair
  * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat
- * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
+ * (human player) or Resolve_Strategic_Combat, moves the winners, updates relations and city ownership, and
  * returns 1 if the attacker won. Create_Lair_Guards creates units from two unit types, up to a total of
  * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
  * on another unit's owner. Show_Combat_Square_Briefly temporarily centers the view on combat_x, combat_y,
@@ -116,7 +116,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
             (int)buf);
         Play_Background_Music();
     } else {
-        result = FUN_7E9E9(units, count, combat_x, combat_y, combat_plane, (int)&l8, (int)buf);
+        result = Resolve_Strategic_Combat(units, count, combat_x, combat_y, combat_plane, (int)&l8, (int)buf);
         l8 = 0;
     }
     if (result == 1) {

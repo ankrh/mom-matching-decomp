@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (210)
+## Bugs (216)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -47,6 +47,12 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
 - [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: redraw is not set before the loop: on the first pass, if nothing above set it, a stale stack value can skip drawing the combat screen and the move cursor once.
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood. With no combat summon's slot free, the summoned unit never enters the combat at all.
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: only the units in play get a weight; the winner's units left aboard ship keep stack garbage in weights, so the winner's hits below may fall on them, where Apply_Battle_Unit_Damage ignores them and they are lost, and a garbage weight skews which of the others are hit
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: "=" where the attacker's has "+=": the defender's spell damage is lost, only the percent boost to its ranged attack counts
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: unlike the ranged rounds, these go on when a side's defense has fallen to 0 or below: its melee then grows instead of shrinking, and at exactly 0 they divide by zero
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: the healing comes from the spell boost, not attacker_spell_healing, here and for the defender, and the boost below goes on the ranged attack, not the melee
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: "=" again: the defender's spell damage is lost
+- [`Resolve_Strategic_Combat`](ROUTINES.md#resolve_strategic_combat) in `S7E920.C`: when both sides' melee is spent at once, or neither side had any, winner and the hit points are never set: the stack garbage decides who wins and how badly it is hurt
 - [`Apply_Combat_Spell`](ROUTINES.md#apply_combat_spell) in `S80330.C`: the combat and item enchantments are read from battle unit i, which is not yet set, not from unit, so Spell Lock or Righteousness cast on the target in combat, or from its items, need not stop Banish, Dispel Evil or a Chaos or Death curse, while another unit's may
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: the base cost is not taken off the casting skill left, as it is off the mana just below, so a computer wizard may spend up to the spell's cost beyond its skill
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: n, the Counter Magic slot, now holds the wizard's cost multiplier (5 to 30), so the 5 strength Counter Magic should lose below comes off another combat enchantment, which may end it, or at 30 off the byte past the table's end; Counter Magic keeps its strength

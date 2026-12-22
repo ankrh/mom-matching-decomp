@@ -22,63 +22,67 @@ void far Allocate_Strategic_Combat_Tables(void)
 }
 
 /*
- * Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their
- * strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee
- * rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4),
- * deals hits to the winner's units by weighted pick, reports via Settle_Combat_Results and returns 1 if side
- * combat_attacker won.
+ * Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane
+ * without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then
+ * hurts the winner's units and settles the combat; returns 1 if the attacker won. num_items and items
+ * are the int * Settle_Combat_Results fills with the slain heroes' items, passed as int.
  */
-int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)
+int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)
 {
     register int i;
-    register int level;
+    register int books;
     int winner;
-    int other_count;
+    int num_defenders;
     int unit;
-    int last;
+    int last_hit;           /* the unit hit last, while still alive; later the combat report's heading */
     int pick;
-    int args[3];
-    int mode;
-    long attack_a;
-    long attack_b;
-    long melee_a;
-    long ranged_a;
-    long attack_a0;
-    long melee_b;
-    long ranged_b;
-    long attack_b0;
-    long damage_b;
-    long damage_a;
-    int hp_a;
-    int hp_b;
-    int budget;
-    int limit;
-    int percent;
-    int tmp;
-    int mana_a;
-    int mana_b;
-    int spell_a1;
-    int spell_b1;
-    int spell_a2;
-    int spell_b2;
-    int spell_a3;
-    int spell_b3;
-    int spend_a;
-    int spend_b;
-    int bonus_a2;
-    int bonus_b2;
-    int bonus_a3;
-    int bonus_b3;
-    int bonus_a1;
-    int bonus_b1;
-    int weights[36];
+    int damage[3];
+    int terrain;
+    /* a side's defense is the sum of its units' Defense_Rating: its staying power, which damage
+       wears down; ranged and melee are its Ranged_ and Melee_Attack_Rating */
+    long attacker_defense;
+    long defender_defense;
+    long attacker_melee;
+    long attacker_ranged;
+    long attacker_start_defense;
+    long defender_melee;
+    long defender_ranged;
+    long defender_start_defense;
+    long defender_damage;
+    long attacker_damage;
+    int attacker_hit_points;
+    int defender_hit_points;
+    int hit_points_left;
+    int hit_points_kept;
+    int defense_percent;
+    int value;
+    /* a side's spells: the mana its wizard can spend at combat cost, at most its casting skill; the
+       share spent each round; and, from the spell books, damage, a percent boost to its ranged
+       attack's damage, and healing of its defense */
+    int attacker_mana;
+    int defender_mana;
+    int attacker_spell_damage;
+    int defender_spell_damage;
+    int attacker_spell_boost;
+    int defender_spell_boost;
+    int attacker_spell_healing;
+    int defender_spell_healing;
+    int attacker_spend;
+    int defender_spend;
+    int attacker_boost;
+    int defender_boost;
+    int attacker_healing;
+    int defender_healing;
+    int attacker_bonus_damage;
+    int defender_bonus_damage;
+    int weights[36];        /* each battle unit's chance to take the winner's hits */
 
-    bonus_a2 = 0;
-    bonus_a1 = 0;
-    bonus_a3 = 0;
-    bonus_b2 = 0;
-    bonus_b1 = 0;
-    bonus_b3 = 0;
+    attacker_boost = 0;
+    attacker_bonus_damage = 0;
+    attacker_healing = 0;
+    defender_boost = 0;
+    defender_bonus_damage = 0;
+    defender_healing = 0;
     Set_Draw_To_Back_Page();
     Reset_Screen_Space();
     Redraw_Main_Screen();
@@ -86,14 +90,14 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
     combat_x = x;
     combat_y = y;
     combat_plane = plane;
-    other_count = 0;
+    num_defenders = 0;
     num_battle_units = 0;
     Allocate_Strategic_Combat_Tables();
-    mode = Get_Combat_Terrain(x, y, plane, 1);
+    terrain = Get_Combat_Terrain(x, y, plane, 1);
     for (i = unit_count - 1; i >= 0; i--) {
         if (unit_list[i].x == x && unit_list[i].y == y && unit_list[i].plane == plane
             && unit_list[i].owner != unit_list[units[0]].owner) {
-            other_count++;
+            num_defenders++;
             combat_defender = unit_list[i].owner;
             Load_Battle_Unit(i, &battle_units[num_battle_units]);
             if (battle_units[num_battle_units].owner == -1) {
@@ -102,30 +106,30 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             num_battle_units++;
         }
     }
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < num_attackers; i++) {
         unit = units[i];
         combat_attacker = unit_list[unit].owner;
         Load_Battle_Unit(unit, &battle_units[num_battle_units]);
         num_battle_units++;
     }
-    Calc_Combat_Bonuses(mode);
+    Calc_Combat_Bonuses(terrain);
     for (i = 0; i < num_battle_units; i++) {
         Apply_Combat_Effects(&battle_units[i]);
     }
-    if (mode == 6) {
-        count -= Keep_Units_Aboard_Ships(combat_attacker);
-        other_count -= Keep_Units_Aboard_Ships(combat_defender);
+    if (terrain == 6) {  /* on water */
+        num_attackers -= Keep_Units_Aboard_Ships(combat_attacker);
+        num_defenders -= Keep_Units_Aboard_Ships(combat_defender);
     }
-    attack_a0 = 0;
-    attack_b0 = 0;
-    attack_a = 0;
-    attack_b = 0;
-    melee_a = 0;
-    melee_b = 0;
-    ranged_a = 0;
-    ranged_b = 0;
-    hp_a = 0;
-    hp_b = 0;
+    attacker_start_defense = 0;
+    defender_start_defense = 0;
+    attacker_defense = 0;
+    defender_defense = 0;
+    attacker_melee = 0;
+    defender_melee = 0;
+    attacker_ranged = 0;
+    defender_ranged = 0;
+    attacker_hit_points = 0;
+    defender_hit_points = 0;
     if (combat_attacker < 0 || combat_attacker > 5) {
         for (i = 0; i < num_battle_units; i++) {
             if (battle_units[i].owner == combat_attacker) {
@@ -140,302 +144,321 @@ int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int 
             }
         }
     }
+    /* BUG: only the units in play get a weight; the winner's units left aboard ship keep stack
+       garbage in weights, so the winner's hits below may fall on them, where Apply_Battle_Unit_Damage
+       ignores them and they are lost, and a garbage weight skews which of the others are hit */
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].status == 0) {
             weights[i] = 30 - battle_units[i].defense;
             if (battle_units[i].owner == combat_attacker) {
-                tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
-                attack_a += Defense_Rating(tmp, battle_units[i].defense);
+                value = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                attacker_defense += Defense_Rating(value, battle_units[i].defense);
                 if (Battle_Unit_Has_Ranged_Attack(i)) {
-                    ranged_a += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
+                    attacker_ranged += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
-                if (battle_units[i].ranged_attack_type >= 100) {
-                    tmp = battle_units[i].range;
+                if (battle_units[i].ranged_attack_type >= 100) {  /* Thrown, Breath or Gaze */
+                    value = battle_units[i].range;
                 } else {
-                    tmp = 0;
+                    value = 0;
                 }
-                melee_a += Melee_Attack_Rating(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
-                hp_a += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                attacker_melee += Melee_Attack_Rating(battle_units[i].melee, value, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                attacker_hit_points += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             } else {
-                tmp = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
-                attack_b += Defense_Rating(tmp, battle_units[i].defense);
+                value = battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                defender_defense += Defense_Rating(value, battle_units[i].defense);
                 if (Battle_Unit_Has_Ranged_Attack(i)) {
-                    ranged_b += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
+                    defender_ranged += Ranged_Attack_Rating(battle_units[i].range, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].ranged_attack_flags);
                 }
                 if (battle_units[i].ranged_attack_type >= 100) {
-                    tmp = battle_units[i].range;
+                    value = battle_units[i].range;
                 } else {
-                    tmp = 0;
+                    value = 0;
                 }
-                melee_b += Melee_Attack_Rating(battle_units[i].melee, tmp, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
-                hp_b += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
+                defender_melee += Melee_Attack_Rating(battle_units[i].melee, value, battle_units[i].figures, battle_units[i].attack_flags | battle_units[i].melee_attack_flags, battle_units[i].ranged_attack_type);
+                defender_hit_points += battle_units[i].hit_points * battle_units[i].figures - battle_units[i].front_figure_damage;
             }
         }
     }
+    /* the spell books by realm: Nature, Sorcery, Chaos, Life, Death; the last realm with books sets
+       the spells. A node (terrain 2 Sorcery, 3 Nature, 4 Chaos) bars the attacker's other realms. */
     if (combat_attacker < num_players) {
-        mana_a = 10L * wizard_records[combat_attacker].mana / Combat_Cost_Multiplier(combat_attacker);
-        if (wizard_records[combat_attacker].skill < mana_a) {
-            mana_a = wizard_records[combat_attacker].skill;
+        attacker_mana = 10L * wizard_records[combat_attacker].mana / Combat_Cost_Multiplier(combat_attacker);
+        if (wizard_records[combat_attacker].skill < attacker_mana) {
+            attacker_mana = wizard_records[combat_attacker].skill;
         }
-        spend_a = wizard_records[combat_attacker].skill / 3;
-        if (spend_a > mana_a) {
-            spend_a = mana_a;
+        attacker_spend = wizard_records[combat_attacker].skill / 3;
+        if (attacker_spend > attacker_mana) {
+            attacker_spend = attacker_mana;
         }
-        spell_a1 = 0;
-        spell_a2 = 0;
-        spell_a3 = 0;
-        if (mana_a >= 10) {
-            level = wizard_records[combat_attacker].spell_books[0];
-            if (mode == 2 || mode == 4) {
-                level = 0;
+        attacker_spell_damage = 0;
+        attacker_spell_boost = 0;
+        attacker_spell_healing = 0;
+        if (attacker_mana >= 10) {
+            books = wizard_records[combat_attacker].spell_books[0];
+            if (terrain == 2 || terrain == 4) {
+                books = 0;
             }
-            if (level > 0) {
-                spell_a1 = level * 50;
-                spell_a2 = level * 10;
-                spell_a3 = level * 25;
+            if (books > 0) {
+                attacker_spell_damage = books * 50;
+                attacker_spell_boost = books * 10;
+                attacker_spell_healing = books * 25;
             }
-            level = wizard_records[combat_attacker].spell_books[1];
-            if (mode == 3 || mode == 4) {
-                level = 0;
+            books = wizard_records[combat_attacker].spell_books[1];
+            if (terrain == 3 || terrain == 4) {
+                books = 0;
             }
-            if (level > 0) {
-                spell_a1 = level * 75;
-                spell_a3 = level * 25;
+            if (books > 0) {
+                attacker_spell_damage = books * 75;
+                attacker_spell_healing = books * 25;
             }
-            level = wizard_records[combat_attacker].spell_books[2];
-            if (mode == 2 || mode == 3) {
-                level = 0;
+            books = wizard_records[combat_attacker].spell_books[2];
+            if (terrain == 2 || terrain == 3) {
+                books = 0;
             }
-            if (level > 0) {
-                spell_a1 = level * 100;
-                spell_a2 = level * 30;
+            if (books > 0) {
+                attacker_spell_damage = books * 100;
+                attacker_spell_boost = books * 30;
             }
-            level = wizard_records[combat_attacker].spell_books[3];
-            if (mode == 2 || mode == 4 || mode == 3) {
-                level = 0;
+            books = wizard_records[combat_attacker].spell_books[3];
+            if (terrain == 2 || terrain == 4 || terrain == 3) {
+                books = 0;
             }
-            if (level > 0) {
-                spell_a2 = level * 15;
-                spell_a3 = level * 40;
+            if (books > 0) {
+                attacker_spell_boost = books * 15;
+                attacker_spell_healing = books * 40;
             }
-            level = wizard_records[combat_attacker].spell_books[4];
-            if (mode == 2 || mode == 4 || mode == 3) {
-                level = 0;
+            books = wizard_records[combat_attacker].spell_books[4];
+            if (terrain == 2 || terrain == 4 || terrain == 3) {
+                books = 0;
             }
-            if (level > 0) {
-                spell_a1 = level * 75;
-                spell_a3 = level * 15;
+            if (books > 0) {
+                attacker_spell_damage = books * 75;
+                attacker_spell_healing = books * 15;
             }
-            spell_a1 /= 10;
-            spell_a2 /= 10;
-            spell_a3 /= 20;
+            attacker_spell_damage /= 10;
+            attacker_spell_boost /= 10;
+            attacker_spell_healing /= 20;
         }
     } else {
-        mana_a = 0;
+        attacker_mana = 0;
     }
     if (combat_defender < num_players) {
-        mana_b = 10L * wizard_records[combat_defender].mana / Combat_Cost_Multiplier(combat_defender);
-        if (wizard_records[combat_defender].skill < mana_b) {
-            mana_b = wizard_records[combat_defender].skill;
+        defender_mana = 10L * wizard_records[combat_defender].mana / Combat_Cost_Multiplier(combat_defender);
+        if (wizard_records[combat_defender].skill < defender_mana) {
+            defender_mana = wizard_records[combat_defender].skill;
         }
-        spend_b = wizard_records[combat_defender].skill / 3;
-        if (spend_b > mana_b) {
-            spend_b = mana_b;
+        defender_spend = wizard_records[combat_defender].skill / 3;
+        if (defender_spend > defender_mana) {
+            defender_spend = defender_mana;
         }
-        spell_b1 = 0;
-        spell_b2 = 0;
-        spell_b3 = 0;
-        if (mana_b >= 10) {
-            level = wizard_records[combat_defender].spell_books[0];
-            if (level > 0) {
-                spell_b1 = level * 50;
-                spell_b2 = level * 10;
-                spell_b3 = level * 25;
+        defender_spell_damage = 0;
+        defender_spell_boost = 0;
+        defender_spell_healing = 0;
+        if (defender_mana >= 10) {
+            books = wizard_records[combat_defender].spell_books[0];
+            if (books > 0) {
+                defender_spell_damage = books * 50;
+                defender_spell_boost = books * 10;
+                defender_spell_healing = books * 25;
             }
-            level = wizard_records[combat_defender].spell_books[1];
-            if (level > 0) {
-                spell_b1 = level * 75;
-                spell_b3 = level * 25;
+            books = wizard_records[combat_defender].spell_books[1];
+            if (books > 0) {
+                defender_spell_damage = books * 75;
+                defender_spell_healing = books * 25;
             }
-            level = wizard_records[combat_defender].spell_books[2];
-            if (level > 0) {
-                spell_b1 = level * 100;
-                spell_b2 = level * 30;
+            books = wizard_records[combat_defender].spell_books[2];
+            if (books > 0) {
+                defender_spell_damage = books * 100;
+                defender_spell_boost = books * 30;
             }
-            level = wizard_records[combat_defender].spell_books[3];
-            if (level > 0) {
-                spell_b2 = level * 15;
-                spell_b3 = level * 40;
+            books = wizard_records[combat_defender].spell_books[3];
+            if (books > 0) {
+                defender_spell_boost = books * 15;
+                defender_spell_healing = books * 40;
             }
-            level = wizard_records[combat_defender].spell_books[4];
-            if (level > 0) {
-                spell_b1 = level * 75;
-                spell_b3 = level * 15;
+            books = wizard_records[combat_defender].spell_books[4];
+            if (books > 0) {
+                defender_spell_damage = books * 75;
+                defender_spell_healing = books * 15;
             }
-            spell_b1 /= 10;
-            spell_b2 /= 10;
-            spell_b3 /= 20;
+            defender_spell_damage /= 10;
+            defender_spell_boost /= 10;
+            defender_spell_healing /= 20;
         }
     } else {
-        mana_b = 0;
+        defender_mana = 0;
     }
-    attack_a0 = attack_a;
-    attack_b0 = attack_b;
+    attacker_start_defense = attacker_defense;
+    defender_start_defense = defender_defense;
+    /* with the human player (0) not in the combat, a computer wizard's side counts half again */
     if (combat_attacker != 0 && combat_defender != 0) {
         if (combat_attacker != 5) {
-            bonus_a2 += bonus_a2 / 2;
-            bonus_a1 += bonus_a1 / 2;
-            bonus_a3 += bonus_a3 / 2;
-            attack_a0 += attack_a0 / 2;
-            attack_a += attack_a / 2;
-            melee_a += melee_a / 2;
-            ranged_a += ranged_a / 2;
-            spell_a1 += spell_a1 / 2;
-            spell_a2 += spell_a2 / 2;
-            spell_a3 += spell_a3 / 2;
+            attacker_boost += attacker_boost / 2;
+            attacker_bonus_damage += attacker_bonus_damage / 2;
+            attacker_healing += attacker_healing / 2;
+            attacker_start_defense += attacker_start_defense / 2;
+            attacker_defense += attacker_defense / 2;
+            attacker_melee += attacker_melee / 2;
+            attacker_ranged += attacker_ranged / 2;
+            attacker_spell_damage += attacker_spell_damage / 2;
+            attacker_spell_boost += attacker_spell_boost / 2;
+            attacker_spell_healing += attacker_spell_healing / 2;
         }
         if (combat_defender != 5) {
-            bonus_b2 += bonus_b2 / 2;
-            bonus_b1 += bonus_b1 / 2;
-            bonus_b3 += bonus_b3 / 2;
-            attack_b0 += attack_b0 / 2;
-            attack_b += attack_b / 2;
-            melee_b += melee_b / 2;
-            ranged_b += ranged_b / 2;
-            spell_b1 += spell_b1 / 2;
-            spell_b2 += spell_b2 / 2;
-            spell_b3 += spell_b3 / 2;
+            defender_boost += defender_boost / 2;
+            defender_bonus_damage += defender_bonus_damage / 2;
+            defender_healing += defender_healing / 2;
+            defender_start_defense += defender_start_defense / 2;
+            defender_defense += defender_defense / 2;
+            defender_melee += defender_melee / 2;
+            defender_ranged += defender_ranged / 2;
+            defender_spell_damage += defender_spell_damage / 2;
+            defender_spell_boost += defender_spell_boost / 2;
+            defender_spell_healing += defender_spell_healing / 2;
         }
     }
-    for (i = 0; i < 3 && (ranged_a > 10 || ranged_b > 10) && attack_a > 0 && attack_b > 0; i++) {
-        if (mana_a > 10) {
-            bonus_a1 = spell_a1 * spend_a / 5;
-            bonus_a2 = spell_a2 * spend_a / 5;
-            bonus_a3 = spell_a3 * spend_a / 5;
-            bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
-            spell_a3 = spell_a3 / 2;
-            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * spend_a / 10;
-            mana_a -= spend_a;
-            if (spend_a > mana_a) {
-                spend_a = mana_a;
+    /* up to three rounds of ranged fire */
+    for (i = 0; i < 3 && (attacker_ranged > 10 || defender_ranged > 10) && attacker_defense > 0 && defender_defense > 0; i++) {
+        if (attacker_mana > 10) {
+            attacker_bonus_damage = attacker_spell_damage * attacker_spend / 5;
+            attacker_boost = attacker_spell_boost * attacker_spend / 5;
+            attacker_healing = attacker_spell_healing * attacker_spend / 5;
+            attacker_bonus_damage += (int)(attacker_ranged * attacker_boost / 100);
+            attacker_spell_healing = attacker_spell_healing / 2;
+            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * attacker_spend / 10;
+            attacker_mana -= attacker_spend;
+            if (attacker_spend > attacker_mana) {
+                attacker_spend = attacker_mana;
             }
         } else {
-            bonus_a2 = 0;
-            bonus_a1 = 0;
-            bonus_a3 = 0;
+            attacker_boost = 0;
+            attacker_bonus_damage = 0;
+            attacker_healing = 0;
         }
-        if (mana_b > 10) {
-            bonus_b1 = spell_b1 * spend_b / 5;
-            bonus_b2 = spell_b2 * spend_b / 5;
-            bonus_b3 = spell_b3 * spend_b / 5;
-            bonus_b1 = ranged_b * bonus_b2 / 100;
-            spell_b3 = spell_b3 / 2;
-            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * spend_b / 10;
-            mana_b -= spend_b;
-            if (spend_b > mana_b) {
-                spend_b = mana_b;
+        if (defender_mana > 10) {
+            defender_bonus_damage = defender_spell_damage * defender_spend / 5;
+            defender_boost = defender_spell_boost * defender_spend / 5;
+            defender_healing = defender_spell_healing * defender_spend / 5;
+            /* BUG: "=" where the attacker's has "+=": the defender's spell damage is lost, only
+               the percent boost to its ranged attack counts */
+            defender_bonus_damage = defender_ranged * defender_boost / 100;
+            defender_spell_healing = defender_spell_healing / 2;
+            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * defender_spend / 10;
+            defender_mana -= defender_spend;
+            if (defender_spend > defender_mana) {
+                defender_spend = defender_mana;
             }
         } else {
-            bonus_b2 = 0;
-            bonus_b1 = 0;
-            bonus_b3 = 0;
+            defender_boost = 0;
+            defender_bonus_damage = 0;
+            defender_healing = 0;
         }
-        damage_b = Roll_Die(10) * (ranged_a + bonus_a1) / 100;
-        damage_a = Roll_Die(10) * (ranged_b + bonus_b1) / 100;
-        attack_a += bonus_a3;
-        attack_b += bonus_b3;
-        ranged_a -= ranged_a * damage_a / attack_a;
-        ranged_b -= ranged_b * damage_b / attack_b;
-        melee_a -= melee_a * damage_a / attack_a;
-        melee_b -= melee_b * damage_b / attack_b;
-        attack_a -= damage_a;
-        attack_b -= damage_b;
-        if (ranged_a < 0) {
-            ranged_a = 0;
+        defender_damage = Roll_Die(10) * (attacker_ranged + attacker_bonus_damage) / 100;
+        attacker_damage = Roll_Die(10) * (defender_ranged + defender_bonus_damage) / 100;
+        attacker_defense += attacker_healing;
+        defender_defense += defender_healing;
+        attacker_ranged -= attacker_ranged * attacker_damage / attacker_defense;
+        defender_ranged -= defender_ranged * defender_damage / defender_defense;
+        attacker_melee -= attacker_melee * attacker_damage / attacker_defense;
+        defender_melee -= defender_melee * defender_damage / defender_defense;
+        attacker_defense -= attacker_damage;
+        defender_defense -= defender_damage;
+        if (attacker_ranged < 0) {
+            attacker_ranged = 0;
         }
-        if (ranged_b < 0) {
-            ranged_b = 0;
+        if (defender_ranged < 0) {
+            defender_ranged = 0;
         }
     }
-    while (melee_a > 10 && melee_b > 10) {
-        if (mana_a > 10) {
-            bonus_a1 = spell_a1 * spend_a / 5;
-            bonus_a2 = spell_a2 * spend_a / 5;
-            bonus_a3 = spell_a2 * spend_a / 5;
-            bonus_a1 += (int)(ranged_a * bonus_a2 / 100);
-            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * spend_a / 10;
-            mana_a -= spend_a / 2;
-            if (mana_a / 2 < spend_a) {
-                spend_a = mana_a / 2;
+    /* melee rounds until one side's melee is spent */
+    /* BUG: unlike the ranged rounds, these go on when a side's defense has fallen to 0 or below:
+       its melee then grows instead of shrinking, and at exactly 0 they divide by zero */
+    while (attacker_melee > 10 && defender_melee > 10) {
+        if (attacker_mana > 10) {
+            attacker_bonus_damage = attacker_spell_damage * attacker_spend / 5;
+            attacker_boost = attacker_spell_boost * attacker_spend / 5;
+            /* BUG: the healing comes from the spell boost, not attacker_spell_healing, here and
+               for the defender, and the boost below goes on the ranged attack, not the melee */
+            attacker_healing = attacker_spell_boost * attacker_spend / 5;
+            attacker_bonus_damage += (int)(attacker_ranged * attacker_boost / 100);
+            wizard_records[combat_attacker].mana -= Combat_Cost_Multiplier(combat_attacker) * attacker_spend / 10;
+            attacker_mana -= attacker_spend / 2;
+            if (attacker_mana / 2 < attacker_spend) {
+                attacker_spend = attacker_mana / 2;
             }
         } else {
-            bonus_a2 = 0;
-            bonus_a1 = 0;
-            bonus_a3 = 0;
+            attacker_boost = 0;
+            attacker_bonus_damage = 0;
+            attacker_healing = 0;
         }
-        if (mana_b > 10) {
-            bonus_b1 = spell_b1 * spend_b / 5;
-            bonus_b2 = spell_b2 * spend_b / 5;
-            bonus_b3 = spell_b2 * spend_b / 5;
-            bonus_b1 = ranged_b * bonus_b2 / 100;
-            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * spend_b / 10;
-            mana_b -= spend_b / 2;
-            if (mana_b / 2 < spend_b) {
-                spend_b = mana_b / 2;
+        if (defender_mana > 10) {
+            defender_bonus_damage = defender_spell_damage * defender_spend / 5;
+            defender_boost = defender_spell_boost * defender_spend / 5;
+            defender_healing = defender_spell_boost * defender_spend / 5;
+            /* BUG: "=" again: the defender's spell damage is lost */
+            defender_bonus_damage = defender_ranged * defender_boost / 100;
+            wizard_records[combat_defender].mana -= Combat_Cost_Multiplier(combat_defender) * defender_spend / 10;
+            defender_mana -= defender_spend / 2;
+            if (defender_mana / 2 < defender_spend) {
+                defender_spend = defender_mana / 2;
             }
         } else {
-            bonus_b2 = 0;
-            bonus_b1 = 0;
-            bonus_b3 = 0;
+            defender_boost = 0;
+            defender_bonus_damage = 0;
+            defender_healing = 0;
         }
-        damage_b = Roll_Die(10) * (melee_a + bonus_a1) / 100;
-        damage_a = Roll_Die(10) * (melee_b + bonus_b1) / 100;
-        attack_a += bonus_a3;
-        attack_b += bonus_b3;
-        melee_a -= melee_a * damage_a / attack_a;
-        melee_b -= melee_b * damage_b / attack_b;
-        attack_a -= damage_a;
-        attack_b -= damage_b;
+        defender_damage = Roll_Die(10) * (attacker_melee + attacker_bonus_damage) / 100;
+        attacker_damage = Roll_Die(10) * (defender_melee + defender_bonus_damage) / 100;
+        attacker_defense += attacker_healing;
+        defender_defense += defender_healing;
+        attacker_melee -= attacker_melee * attacker_damage / attacker_defense;
+        defender_melee -= defender_melee * defender_damage / defender_defense;
+        attacker_defense -= attacker_damage;
+        defender_defense -= defender_damage;
     }
-    if (melee_a > 10) {
+    /* the winner keeps the share of its hit points that its defense kept */
+    /* BUG: when both sides' melee is spent at once, or neither side had any, winner and the hit
+       points are never set: the stack garbage decides who wins and how badly it is hurt */
+    if (attacker_melee > 10) {
         winner = combat_attacker;
-        percent = attack_a * 100 / attack_a0;
-        limit = (long)hp_a * percent / 100;
-        budget = hp_a;
-    } else if (melee_b > 10) {
+        defense_percent = attacker_defense * 100 / attacker_start_defense;
+        hit_points_kept = (long)attacker_hit_points * defense_percent / 100;
+        hit_points_left = attacker_hit_points;
+    } else if (defender_melee > 10) {
         winner = combat_defender;
-        percent = attack_b * 100 / attack_b0;
-        limit = (long)hp_b * percent / 100;
-        budget = hp_b;
+        defense_percent = defender_defense * 100 / defender_start_defense;
+        hit_points_kept = (long)defender_hit_points * defense_percent / 100;
+        hit_points_left = defender_hit_points;
     }
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner != winner) {
-            battle_units[i].status = 4;
+            battle_units[i].status = 4;  /* dead */
             weights[i] = 0;
         }
     }
-    args[0] = 3;
-    args[1] = 0;
-    args[2] = 0;
+    /* 3 normal damage a hit, on a unit picked by weight, again on it while it lives */
+    damage[0] = 3;
+    damage[1] = 0;
+    damage[2] = 0;
     if (winner != -1) {
-        for (last = -1; budget > limit; budget -= 3) {
-            pick = last > -1 ? last : Pick_By_Weight(weights, num_battle_units);
+        for (last_hit = -1; hit_points_left > hit_points_kept; hit_points_left -= 3) {
+            pick = last_hit > -1 ? last_hit : Pick_By_Weight(weights, num_battle_units);
             weights[pick] += 50;
-            Apply_Battle_Unit_Damage(pick, args);
+            Apply_Battle_Unit_Damage(pick, damage);
             if (battle_units[pick].status > 0) {
                 weights[pick] = 0;
-                last = -1;
+                last_hit = -1;
             } else {
-                last = pick;
+                last_hit = pick;
             }
         }
     }
     if (winner == 0) {
-        last = 6;
+        last_hit = 6;
     } else {
-        last = 7;
+        last_hit = 7;
     }
-    Settle_Combat_Results(winner, arg5, arg6, last);
+    Settle_Combat_Results(winner, num_items, items, last_hit);
     if (winner == combat_attacker) {
         return 1;
     } else {

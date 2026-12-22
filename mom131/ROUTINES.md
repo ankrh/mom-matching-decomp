@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2153 of 2221 routines are named, 2211 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2154 of 2221 routines are named, 2211 described.
 
 ## Files
 
@@ -102,7 +102,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7CDC0.C`](#s7cdc0c): 2 routines, 2 named
 - [`S7DAD0.C`](#s7dad0c): 3 routines, 0 named
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 5 named
-- [`S7E920.C`](#s7e920c): 6 routines, 5 named
+- [`S7E920.C`](#s7e920c): 6 routines, 6 named
 - [`S80330.C`](#s80330c): 9 routines, 9 named
 - [`S83180.C`](#s83180c): 12 routines, 11 named
 - [`S858B0.C`](#s858b0c): 16 routines, 16 named
@@ -207,7 +207,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_By_Weight(int *weight_list, int count)`  
   WIZARDS.EXE 0x6F96, MAGIC.EXE 0x488B5; also in `M45880.C`  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9) and 1 more.
+  Called by [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Spell_Kind`](#ai_pick_spell_kind), [`AI_Pick_Summoning_Spell`](#ai_pick_summoning_spell), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production) and 1 more.
 - <a id="pick_by_long_weight"></a>**`Pick_By_Long_Weight`**: Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Long_Weight(long *weight_list, int count)`  
   WIZARDS.EXE 0x702B  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Banish_Wizard`](#banish_wizard), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_7E9E9`](#fun_7e9e9) and 44 more.
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Apply_Raise_Dead`](#apply_raise_dead), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Banish_Wizard`](#banish_wizard), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Research_Spell`](#choose_research_spell), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Draw_Cartographer_Map`](#draw_cartographer_map), [`Draw_Combat_Background`](#draw_combat_background), [`Init_Item_Editor`](#init_item_editor) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -5841,10 +5841,10 @@ The Surveyor advisor's screen: the map with a panel describing the square under 
 
 ## S72D60.C
 
-- <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
+- <a id="fun_72d60"></a>**`FUN_72D60`**: Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat (human player) or Resolve_Strategic_Combat, moves the winners, updates relations and city ownership, and returns 1 if the attacker won.  
   `int far FUN_72D60(int p1, int p2, int count, int *units)`  
   WIZARDS.EXE 0x72D60  
-  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_D887C`](#fun_d887c) and 8 more.  
+  Calls [`Break_Treaty`](#break_treaty), [`Change_City_Owner`](#change_city_owner), [`Change_Relations`](#change_relations), [`Conquer_Undefended_City`](#conquer_undefended_city), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Create_Lair_Guards`](#create_lair_guards), [`Declare_War`](#declare_war), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`Find_Fortress_City`](#find_fortress_city), [`FUN_D887C`](#fun_d887c), [`Give_Slain_Hero_Items`](#give_slain_hero_items) and 8 more.  
   Called by [`Attack_Lair`](#attack_lair), [`FUN_73718`](#fun_73718), [`Move_Group_Toward`](#move_group_toward).
 - <a id="create_lair_guards"></a>**`Create_Lair_Guards`**: Puts the guards left in lair_sites[lair] on the map as the neutral player's units for a combat, first guards then second, at most nine; guards of a normal unit type (below 154) are undead.  
   `void far Create_Lair_Guards(int lair)`  
@@ -6479,9 +6479,9 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Allocate_Strategic_Combat_Tables(void)`  
   WIZARDS.EXE 0x7E920  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_7E9E9`](#fun_7e9e9).
-- <a id="fun_7e9e9"></a>**`FUN_7E9E9`**: Auto-resolves a battle at x/y/plane: loads both sides' units into battle_units, sums their strength (Defense_Rating, Ranged_Attack_Rating, Melee_Attack_Rating), trades ranged then melee rounds with random damage and mana-funded spell bonuses, marks the losers' units (f_34 = 4), deals hits to the winner's units by weighted pick, reports via Settle_Combat_Results and returns 1 if side combat_attacke  
-  `int far FUN_7E9E9(int *units, int count, int x, int y, int plane, int arg5, int arg6)`  
+  Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat).
+- <a id="resolve_strategic_combat"></a>**`Resolve_Strategic_Combat`**: Strategic combat: fights the attack of the stack units[num_attackers] on the square x, y, plane without the combat map, by each side's strength ratings and the spells its wizard's mana buys, then hurts the winner's units and settles the combat; returns 1 if the attacker won. num_items and items are the int * Settle_Combat_Results fills with the slain heroes' items, passed as int.  
+  `int far Resolve_Strategic_Combat(int *units, int num_attackers, int x, int y, int plane, int num_items, int items)`  
   WIZARDS.EXE 0x7E9E9  
   Calls [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Battle_Unit_Has_Ranged_Attack`](#battle_unit_has_ranged_attack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Defense_Rating`](#defense_rating), [`Get_Combat_Terrain`](#get_combat_terrain), [`Keep_Units_Aboard_Ships`](#keep_units_aboard_ships), [`Load_Battle_Unit`](#load_battle_unit), [`Melee_Attack_Rating`](#melee_attack_rating), [`Pick_By_Weight`](#pick_by_weight) and 7 more.  
   Called by [`FUN_72D60`](#fun_72d60).
@@ -6493,15 +6493,15 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 - <a id="defense_rating"></a>**`Defense_Rating`**: A unit's defensive worth for Strategic Combat and the AI's ratings: its hit points * 3, scaled by its defense (x1/2 to x4/5 for 0-3, x(defense-2)^2/2 above).  
   `int far Defense_Rating(int hit_points, int defense)`  
   WIZARDS.EXE 0x7FF43  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="ranged_attack_rating"></a>**`Ranged_Attack_Rating`**: A unit's ranged attack worth for Strategic Combat and the AI's ratings: from its range and figures, raised by its attack_flags bits; 0 with no range.  
   `int far Ranged_Attack_Rating(int range, int figures, int attack_flags)`  
   WIZARDS.EXE 0x7FFC2  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 - <a id="melee_attack_rating"></a>**`Melee_Attack_Rating`**: A unit's melee attack worth for Strategic Combat and the AI's ratings: from its melee, figures and Thrown, Breath or Gaze range (0 if none), raised by its attack_flags bits and Gazes.  
   `int far Melee_Attack_Rating(int melee, int thrown_range, int figures, int attack_flags, int ranged_attack_type)`  
   WIZARDS.EXE 0x800CA  
-  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`FUN_7E9E9`](#fun_7e9e9), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
+  Called by [`Battle_Unit_Rating`](#battle_unit_rating), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Unit_Rating`](#unit_rating), [`Unit_Type_Rating`](#unit_type_rating).
 
 ## S80330.C
 
@@ -6583,7 +6583,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
-  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`Run_Combat_Additional_Power`](#run_combat_additional_power).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat_Additional_Power`](#run_combat_additional_power).
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
@@ -6643,7 +6643,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Apply_Battle_Unit_Damage(int unit, int *new_damage)`  
   WIZARDS.EXE 0x87389  
   Calls [`Battle_Unit_Is_Combat_Summon`](#battle_unit_is_combat_summon), [`Get_Combat_Winner`](#get_combat_winner), [`Set_Sees_Invisible`](#set_sees_invisible).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Apply_Wrack`](#apply_wrack), [`Battle_Unit_Attack`](#battle_unit_attack), [`FUN_7E9E9`](#fun_7e9e9) and 1 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Call_Chaos`](#apply_call_chaos), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Death_Spell`](#apply_death_spell), [`Apply_Flame_Strike`](#apply_flame_strike), [`Apply_Holy_Word`](#apply_holy_word), [`Apply_Wall_Of_Fire_Damage`](#apply_wall_of_fire_damage), [`Apply_Wrack`](#apply_wrack), [`Battle_Unit_Attack`](#battle_unit_attack), [`Move_Vortex`](#move_vortex) and 1 more.
 - <a id="target_hidden_from_attacker"></a>**`Target_Hidden_From_Attacker`**: Whether an attacker can see its target to shoot at it: 0 it can, 1 the target is invisible (Invisibility, unless the attacker has True Sight or Illusions Immunity), 2 the target stands behind a Wall of Darkness, seen from outside without True Sight.  
   `int far Target_Hidden_From_Attacker(int attacker, int target)`  
   WIZARDS.EXE 0x876C0  
@@ -6842,7 +6842,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Load_Battle_Unit(int unit_idx, struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EAB9  
   Calls [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Far_Copy`](#far_copy), [`Unit_Gold_Upkeep`](#unit_gold_upkeep).  
-  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Draw_Group_List`](#draw_group_list), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`FUN_7E9E9`](#fun_7e9e9), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
+  Called by [`Apply_Black_Wind`](#apply_black_wind), [`Apply_Earthquake`](#apply_earthquake), [`Apply_Natures_Wrath`](#apply_natures_wrath), [`Cast_Death_Wish`](#cast_death_wish), [`Cast_Great_Unsummoning`](#cast_great_unsummoning), [`Draw_Group_List`](#draw_group_list), [`End_Of_Turn_Unit_Effects`](#end_of_turn_unit_effects), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus), [`Load_Summoned_Battle_Unit`](#load_summoned_battle_unit), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Unit_View`](#run_unit_view), [`Set_Up_Battle_Units`](#set_up_battle_units) and 7 more.
 - <a id="calculate_battle_unit_stats"></a>**`Calculate_Battle_Unit_Stats`**: Calculates the battle unit's stats afresh from its unit type: Caster, level, Lucky, hero abilities and items, weapon quality, Chaos Surge, Holy Arms, unit enchantments, movement and hit points.  
   `void far Calculate_Battle_Unit_Stats(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8EDFD  
@@ -6864,7 +6864,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `void far Apply_Combat_Effects(struct Battle_Unit far *unit)`  
   WIZARDS.EXE 0x8FF09  
   Calls [`Apply_Unit_Enchantments`](#apply_unit_enchantments), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points).  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Raise_Dead`](#apply_raise_dead), [`FUN_7E9E9`](#fun_7e9e9), [`Heal_Battle_Unit`](#heal_battle_unit), [`Start_Combat_Turn`](#start_combat_turn).
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Combat_Spell`](#apply_combat_spell), [`Apply_Raise_Dead`](#apply_raise_dead), [`Heal_Battle_Unit`](#heal_battle_unit), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Start_Combat_Turn`](#start_combat_turn).
 - <a id="unit_has_spell_enchantment"></a>**`Unit_Has_Spell_Enchantment`**: Returns 1 if unit_list[unit_idx], with its hero items (loaded into battle_unit by Load_Battle_Unit), already has the unit enchantment that spell_data[spell] gives, else 0.  
   `int far Unit_Has_Spell_Enchantment(int unit_idx, int spell)`  
   WIZARDS.EXE 0x90B8E  
@@ -7238,7 +7238,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="calc_combat_bonuses"></a>**`Calc_Combat_Bonuses`**: Sets the combat's Darkness and True Light (combat_wide_enchantments 0-3) from Cloud of Shadow, Heavenly Light and Eternal Night, and each player's best Holy Bonus, Resistance To All (with Prayermaster, then plus Holy Bonus) and Leadership bonus among its battle units. terrain is Get_Combat_Terrain's code: at 1, a city in strategic combat, the defender's units get +3 defense.  
   `void far Calc_Combat_Bonuses(int terrain)`  
   WIZARDS.EXE 0x9A8AB  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`Run_Combat`](#run_combat), [`Start_Combat_Turn`](#start_combat_turn).
+  Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat`](#run_combat), [`Start_Combat_Turn`](#start_combat_turn).
 - <a id="battle_unit_attack"></a>**`Battle_Unit_Attack`**: Battle unit attacker attacks battle unit target, or the city wall on square (x, y) when target is 99: shows it, deals the damage, pays the moves, mana or ammo, and lets a Wall Crusher break the wall it strikes.  
   `int far Battle_Unit_Attack(int attacker, int target, int x, int y)`  
   WIZARDS.EXE 0x9AD04  
@@ -7256,7 +7256,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="battle_unit_has_ranged_attack"></a>**`Battle_Unit_Has_Ranged_Attack`**: 1 when battle unit unit has a missile or magical ranged attack (type 1 to 99; Thrown, breath and gaze are 100 and up), else 0.  
   `int far Battle_Unit_Has_Ranged_Attack(int unit)`  
   WIZARDS.EXE 0x9BB03  
-  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Roll_Attack_Damage`](#roll_attack_damage).
+  Called by [`AI_Rate_Attack_Target`](#ai_rate_attack_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`AI_Set_Battle_Unit_Orders`](#ai_set_battle_unit_orders), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Rating`](#battle_unit_rating), [`Deploy_Battle_Units`](#deploy_battle_units), [`Last_Ranged_Battle_Unit_Range`](#last_ranged_battle_unit_range), [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Roll_Attack_Damage`](#roll_attack_damage).
 - <a id="count_feared_figures"></a>**`Count_Feared_Figures`**: The figures of battle unit target that Fear stops from attacking: when battle unit unit causes fear (Cause Fear Spell or Cloak of Fear) and target lacks Death Immunity, each figure that fails a Resist roll against Death.  
   `int far Count_Feared_Figures(int unit, int target)`  
   WIZARDS.EXE 0x9BB3E  
@@ -7269,7 +7269,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `void far Settle_Combat_Results(int winner, int num_items, int items, int outcome)`  
   WIZARDS.EXE 0x9BCE0  
   Calls [`Add_Gold`](#add_gold), [`Ask_Raze_City`](#ask_raze_city), [`Battle_Unit_Hit_Points`](#battle_unit_hit_points), [`Change_Relations`](#change_relations), [`Computer_Should_Raze_City`](#computer_should_raze_city), [`Damage_City`](#damage_city), [`Destroy_Item`](#destroy_item), [`Find_Undead_Creator`](#find_undead_creator), [`Get_City_Loot_Gold`](#get_city_loot_gold), [`Make_Room_In_Group`](#make_room_in_group), [`Remove_Unit`](#remove_unit), [`Resolve_Fleeing_Units`](#resolve_fleeing_units) and 5 more.  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`Run_Combat`](#run_combat).
+  Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat`](#run_combat).
 - <a id="find_undead_creator"></a>**`Find_Undead_Creator`**: Returns the unit type whose picture shows with "units rise from the dead": player's highest-upkeep non-hero unit with Life Steal or Create Undead, else 10 (with or without a hero's Vampiric item).  
   `int far Find_Undead_Creator(int player)`  
   WIZARDS.EXE 0x9D535  
@@ -7320,12 +7320,12 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Get_Combat_Terrain(int x, int y, int plane, int strategic)`  
   WIZARDS.EXE 0x9E8C0  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
-  Called by [`FUN_7E9E9`](#fun_7e9e9), [`Run_Combat`](#run_combat).
+  Called by [`Resolve_Strategic_Combat`](#resolve_strategic_combat), [`Run_Combat`](#run_combat).
 - <a id="keep_units_aboard_ships"></a>**`Keep_Units_Aboard_Ships`**: On water, unless one of the player's battle units has Wind Walking or is a Floating Island, leaves out of the combat (status 3) the player's units that neither sail, fly nor swim, as they stay aboard ship; returns how many it left out.  
   `int far Keep_Units_Aboard_Ships(int player)`  
   WIZARDS.EXE 0x9E979  
   Calls [`Square_Is_Sailable`](#square_is_sailable).  
-  Called by [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_7E9E9`](#fun_7e9e9).
+  Called by [`Deploy_Battle_Units`](#deploy_battle_units), [`Resolve_Strategic_Combat`](#resolve_strategic_combat).
 - <a id="rate_combat_odds"></a>**`Rate_Combat_Odds`**: Rates a player's side in combat against the other by its units' Battle_Unit_Rating, from 0 (the enemy at least four times as strong) to 5 (the player at least four times as strong); 0 if the player's units have no Melee or Range, 5 if the enemy's have none.  
   `int far Rate_Combat_Odds(int player)`  
   WIZARDS.EXE 0x9EAAF  

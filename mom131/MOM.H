@@ -1679,7 +1679,7 @@ void far Allocate_Combat_Tables_And_Icons(void);
 void far Allocate_Combat_Near_Buffers(void);
 void far Cast_Spell_As_Wizard_Or_Unit(int);
 void far Allocate_Strategic_Combat_Tables(void);
-int far FUN_7E9E9(int *, int, int, int, int, int, int);
+int far Resolve_Strategic_Combat(int *, int, int, int, int, int, int);
 void far Heal_Battle_Unit(int, int, int);
 int far Defense_Rating(int, int);
 int far Ranged_Attack_Rating(int, int, int);
