@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1928 of 2221 routines are named, 2172 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1929 of 2221 routines are named, 2172 described.
 
 ## Files
 
@@ -129,7 +129,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SB06C0.C`](#sb06c0c): 12 routines, 4 named
 - [`SB2010.C`](#sb2010c): 6 routines, 4 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
-- [`SB6960.C`](#sb6960c): 13 routines, 5 named
+- [`SB6960.C`](#sb6960c): 13 routines, 6 named
 - [`SB8A10.C`](#sb8a10c): 11 routines, 7 named
 - [`SB9B60.C`](#sb9b60c): 6 routines, 5 named
 - [`SBC4A0.C`](#sbc4a0c): 28 routines, 21 named
@@ -430,7 +430,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="near_allocate_undo"></a>**`Near_Allocate_Undo`**: Frees every near allocation made since the mark (set by Near_Allocate_Mark or Near_Allocate_First).  
   `void far Near_Allocate_Undo(void)`  
   WIZARDS.EXE 0x7AB6, MAGIC.EXE 0x6F92, ITEMMAKE.EXE 0xCF7E; also in `I0CF70.C`  
-  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Show_Help`](#show_help).
+  Called by [`Apply_Dispel_Magic`](#apply_dispel_magic), [`FUN_83F12`](#fun_83f12), [`FUN_A27A1`](#fun_a27a1), [`FUN_B5DC0`](#fun_b5dc0), [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Help`](#show_help).
 - <a id="near_allocate_reset"></a>**`Near_Allocate_Reset`**: Frees every near allocation and the mark; the near buffer's first 0x100 bytes stay reserved.  
   `void far Near_Allocate_Reset(void)`  
   WIZARDS.EXE 0x7AC1, MAGIC.EXE 0x6F9D, ITEMMAKE.EXE 0xCF89; also in `I0CF70.C`  
@@ -484,7 +484,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void far Reset_Space(register unsigned space)`  
   WIZARDS.EXE 0x7DE7, MAGIC.EXE 0x72C3, ITEMMAKE.EXE 0xD2AF; also in `I0CF70.C`  
   Calls [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101), [`Load_Hire_Screen`](#load_hire_screen).
+  Called by [`FUN_93B00`](#fun_93b00), [`FUN_946DC`](#fun_946dc), [`FUN_95103`](#fun_95103), [`FUN_B73AF`](#fun_b73af), [`FUN_B79D0`](#fun_b79d0), [`FUN_B8101`](#fun_b8101), [`Load_Hire_Screen`](#load_hire_screen), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="allocate_next_space_block"></a>**`Allocate_Next_Space_Block`**: Allocates the space's next free num_blocks blocks after a header of their own, quitting if the space is corrupted or too small; returns the block's segment.  
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
@@ -1825,7 +1825,7 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
   `void far Draw_Screen_Shake_Frame(register int shift_x, register int shift_y)`  
   WIZARDS.EXE 0x124D9  
   Calls [`Copy_Stored_Screen_Shifted`](#copy_stored_screen_shifted), [`VGA_Fill_Rectangle`](#vga_fill_rectangle).  
-  Called by [`FUN_A6061`](#fun_a6061), [`FUN_B7148`](#fun_b7148).
+  Called by [`FUN_A6061`](#fun_a6061), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="blinds_wipe_to_back_page"></a>**`Blinds_Wipe_To_Back_Page`**: Venetian-blind wipe: shows the back page in bands of 20 rows, each band revealed from its bottom row up, one row of every band at a time.  
   `void far Blinds_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x1252B  
@@ -1905,11 +1905,11 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_3"></a>**`Save_Back_Page_To_Page_3`**: Stores the back page in page 3 (AC00h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_3(void)`  
   WIZARDS.EXE 0x129A0, MAGIC.EXE 0x10EE2, ITEMMAKE.EXE 0x174C8  
-  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_616D0`](#fun_616d0), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`FUN_B7148`](#fun_b7148).
+  Called by [`Draw_Cartographer_Map`](#draw_cartographer_map), [`FUN_616D0`](#fun_616d0), [`FUN_6B110`](#fun_6b110), [`FUN_6E3DC`](#fun_6e3dc), [`FUN_6EE2F`](#fun_6ee2f), [`FUN_7C8F0`](#fun_7c8f0), [`FUN_7CDC0`](#fun_7cdc0), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="restore_back_page_from_page_3"></a>**`Restore_Back_Page_From_Page_3`**: Restores the back page from page 3 (AC00h), where Save_Back_Page_To_Page_3 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_3(void)`  
   WIZARDS.EXE 0x129E3, MAGIC.EXE 0x10F25, ITEMMAKE.EXE 0x1750B  
-  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`FUN_6B110`](#fun_6b110), [`FUN_B7148`](#fun_b7148).
+  Called by [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Growing_Item_Popup`](#draw_growing_item_popup), [`FUN_6B110`](#fun_6b110), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="copy_planar_image_to_draw_page"></a>**`Copy_Planar_Image_To_Draw_Page`**: Copies a full-screen image held plane by plane in ordinary memory, at src_seg:0 ([bp+6]), to the page draw_page_seg: 16000 bytes for plane 0, then plane 1, 2 and 3, 64000 bytes in all.  
   `void far Copy_Planar_Image_To_Draw_Page(unsigned src_seg)`  
   WIZARDS.EXE 0x12A26, MAGIC.EXE 0x10F68, ITEMMAKE.EXE 0x1754E
@@ -4606,7 +4606,7 @@ FUN_50200 runs the map view's spell target picker for one selection kind (unit, 
 - <a id="square_to_map_view_position"></a>**`Square_To_Map_View_Position`**: Turns the map square *x, *y into the screen position of its cell in the 12 by 10 map view whose top left square is view_x, view_y (the view may wrap past x 59); 1 if it is in view, else 0 and 0, 0.  
   `int far Square_To_Map_View_Position(int view_x, int view_y, int *x, int *y)`  
   WIZARDS.EXE 0x50C2C  
-  Called by [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`FUN_B7148`](#fun_b7148), [`Move_Group_Along_Path`](#move_group_along_path).
+  Called by [`Draw_Group_Blink`](#draw_group_blink), [`Draw_Path_Markers`](#draw_path_markers), [`FUN_A70B8`](#fun_a70b8), [`FUN_A8017`](#fun_a8017), [`FUN_AC91B`](#fun_ac91b), [`FUN_ACA3D`](#fun_aca3d), [`FUN_B1D9F`](#fun_b1d9f), [`Move_Group_Along_Path`](#move_group_along_path), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="allocate_spell_target_buffers"></a>**`Allocate_Spell_Target_Buffers`**: Allocates the spell target screen's buffers anew: the main screen's minimap_picture first in screen_space, then near the map view's mouse regions and the casting prompt.  
   `void far Allocate_Spell_Target_Buffers(void)`  
   WIZARDS.EXE 0x50CC9  
@@ -7622,12 +7622,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a57ce"></a>**`FUN_A57CE`**: Picks a city for spell 0x1C (FUN_50200 for player 0, re-asking with message 0x21 at the wizard_fortresses spot; else AI_Pick_City_Spell_Target), moves p's wizard_fortresses spot (and wizard_records f_2E..f_32 if equal) there.  
   `int far FUN_A57CE(int p)`  
   WIZARDS.EXE 0xA57CE  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Open_City_Spell_View`](#open_city_spell_view), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.  
+- <a id="fun_a5b60"></a>**`FUN_A5B60`**: Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.  
   `int far FUN_A5B60(int p)`  
   WIZARDS.EXE 0xA5B60  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`FUN_7DAF0`](#fun_7daf0), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`Apply_Earthquake`](#apply_earthquake), [`City_Attack_Spell_Relations`](#city_attack_spell_relations), [`FUN_50200`](#fun_50200), [`FUN_7DAF0`](#fun_7daf0), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="apply_earthquake"></a>**`Apply_Earthquake`**: Earthquake strikes a city: each garrison unit that neither flies nor is Non-Corporeal dies on a 1-in-4 roll, its hero's items going into items[*item_count]; each building falls on a 15% roll, listed in destroyed_buildings for the report if the city is the human player's.  
   `int far Apply_Earthquake(int city, int *item_count, int *items)`  
@@ -7709,7 +7709,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_a889c"></a>**`FUN_A889C`**: Spell 0x48: picks a city (player 0 via FUN_50200(5), re-asking until FUN_CF89D picks one of the five kinds whose city_list f_43[9+kind] is 0, else AI_Pick_Spell_Ward_Target); if ok, shows the effect (player 0, unowned city, or enemy_spells 1, square_explored set and wizard_records[0].f_482[22] > 0) around setting f_43[9+kind] to player + 1.  
   `int far FUN_A889C(int player)`  
   WIZARDS.EXE 0xA889C  
-  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`FUN_CF89D`](#fun_cf89d), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
+  Calls [`AI_Pick_Spell_Ward_Target`](#ai_pick_spell_ward_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`FUN_CF89D`](#fun_cf89d), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 - <a id="remove_holy_weapon_enchantments"></a>**`Remove_Holy_Weapon_Enchantments`**: Holy Arms: removes the Holy Weapon enchantment (0x800000) from every unit of the player, since Holy Arms now gives it to them all.  
   `void far Remove_Holy_Weapon_Enchantments(int player)`  
@@ -7865,15 +7865,15 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAD83C  
   Calls [`AI_Pick_Unit_Spell_Target`](#ai_pick_unit_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B16B3`](#fun_b16b3), [`FUN_B1D9F`](#fun_b1d9f), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Load_Spell_Animation`](#load_spell_animation), [`Load_Spell_Sound`](#load_spell_sound), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Square_Is_Visible`](#square_is_visible), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_ada97"></a>**`FUN_ADA97`**: Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF, which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.  
+- <a id="fun_ada97"></a>**`FUN_ADA97`**: Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and FUN_B73AF, which run for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set, wizard_records[0].f_482[22] > 0) place.  
   `int far FUN_ADA97(register int a)`  
   WIZARDS.EXE 0xADA97  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Show_Warning`](#show_warning), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
-- <a id="fun_adca5"></a>**`FUN_ADCA5`**: Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between FUN_B7148 and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1) and its f_0E to wizard_records[a].f_15; returns the pick's result.  
+- <a id="fun_adca5"></a>**`FUN_ADCA5`**: Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1) and its f_0E to wizard_records[a].f_15; returns the pick's result.  
   `int far FUN_ADCA5(int arg)`  
   WIZARDS.EXE 0xADCA5  
-  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`AI_Pick_City_Spell_Target`](#ai_pick_city_spell_target), [`FUN_50200`](#fun_50200), [`FUN_B73AF`](#fun_b73af), [`Mark_Space`](#mark_space), [`Open_City_Spell_View`](#open_city_spell_view), [`Reset_Screen_Space`](#reset_screen_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_B29D4`](#fun_b29d4).
 
 ## SAE020.C
@@ -8029,7 +8029,7 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   `void far Load_Spell_Music(int spell, int first_entry)`  
   WIZARDS.EXE 0xB1904  
   Calls [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space).  
-  Called by [`FUN_B7148`](#fun_b7148).
+  Called by [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="load_spell_animation"></a>**`Load_Spell_Animation`**: Loads spell's animation into spell_animation from CMBTFX.LBX or SPECFX.LBX: a set one for many spells, else the summoning one or its realm's.  
   `int far Load_Spell_Animation(int spell)`  
   WIZARDS.EXE 0xB1A03  
@@ -8161,14 +8161,14 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Load_City_Spell_View(int spell, int player)`  
   WIZARDS.EXE 0xB6DD9  
   Calls [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Picture`](#draw_picture), [`Draw_String_Centered`](#draw_string_centered), [`Far_String_Copy`](#far_string_copy), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Mark`](#near_allocate_mark), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font_Style_Shadow_Down`](#set_font_style_shadow_down), [`Set_Text_Background_Color`](#set_text_background_color), [`Set_Text_Shadow_Color`](#set_text_shadow_color).  
-  Called by [`FUN_B7148`](#fun_b7148).
+  Called by [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="draw_city_spell_view"></a>**`Draw_City_Spell_View`**: Redraws the view of a city a spell is cast on: city g_CA50's city view (g_CA52's building or feature dissolving in) and the name of the building or feature pointed at, "Destroyed" above a building that is gone.  
   `void far Draw_City_Spell_View(void)`  
   WIZARDS.EXE 0xB6F75  
   Calls [`Draw_City_View`](#draw_city_view), [`Draw_Far_String_Centered`](#draw_far_string_centered), [`Draw_String_Centered`](#draw_string_centered), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2), [`Set_Font_Style_Outline`](#set_font_style_outline), [`Set_Text_Background_Color`](#set_text_background_color).  
-  Called by [`FUN_B7148`](#fun_b7148), [`FUN_B73AF`](#fun_b73af).
-- <a id="fun_b7148"></a>**`FUN_B7148`**: Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the Load_City_Spell_View/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.  
-  `int far FUN_B7148(int a, int b, int c)`  
+  Called by [`FUN_B73AF`](#fun_b73af), [`Open_City_Spell_View`](#open_city_spell_view).
+- <a id="open_city_spell_view"></a>**`Open_City_Spell_View`**: Opens the view of a city that player casts spell on: plays the spell's music, draws the city without the feature the spell creates, zooms the view out of the city's map square (if spell animations are on) and shakes it for Earthquake; FUN_B73AF then shows the result.  
+  `int far Open_City_Spell_View(int city, int spell, int player)`  
   WIZARDS.EXE 0xB7148  
   Calls [`Clear_Controls`](#clear_controls), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_City_Spell_View`](#draw_city_spell_view), [`Draw_Screen_Shake_Frame`](#draw_screen_shake_frame), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Load_City_Spell_View`](#load_city_spell_view), [`Load_Spell_Music`](#load_spell_music), [`Load_Spell_Sound`](#load_spell_sound), [`Near_Allocate_Undo`](#near_allocate_undo), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Reset_Space`](#reset_space), [`Restore_Back_Page_From_Page_3`](#restore_back_page_from_page_3) and 9 more.  
   Called by [`FUN_A57CE`](#fun_a57ce), [`FUN_A5B60`](#fun_a5b60), [`FUN_A889C`](#fun_a889c), [`FUN_ADA97`](#fun_ada97), [`FUN_ADCA5`](#fun_adca5), [`FUN_B29D4`](#fun_b29d4).
@@ -8716,7 +8716,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="start_building_dissolve"></a>**`Start_Building_Dissolve`**: Starts new_building dissolving into the city view: each draw shows 10 percent more of it.  
   `void far Start_Building_Dissolve(void)`  
   WIZARDS.EXE 0xC60E0  
-  Called by [`FUN_3C6F1`](#fun_3c6f1), [`FUN_B7148`](#fun_b7148).
+  Called by [`FUN_3C6F1`](#fun_3c6f1), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="draw_city_view"></a>**`Draw_City_View`**: Draws the city view of city at (x, y), its layout the same each time from the random numbers seeded by its square. reserved_building (a building_data index, or 100 and up for a feature; else none) gets a lot even before the city has it, and as a feature is not drawn; dissolve_building dissolves in, -1 none.  
   `void far Draw_City_View(int city, int x, int y, int reserved_building, int dissolve_building)`  
   WIZARDS.EXE 0xC60EB  
@@ -9014,7 +9014,7 @@ Segment at file offset 0xCDC60, written in assembly (ASSEMBLY.md: TASM segments)
   `void far Zoom_Window(int left, int top, int right, int bottom, int start_left, int start_top,`  
   WIZARDS.EXE 0xD1167, MAGIC.EXE 0x425F7, ITEMMAKE.EXE 0xB1A2; also in `M40790.C`  
   Calls [`Zoom_Window_To`](#zoom_window_to).  
-  Called by [`FUN_56D20`](#fun_56d20), [`FUN_5EC80`](#fun_5ec80), [`FUN_B7148`](#fun_b7148).
+  Called by [`FUN_56D20`](#fun_56d20), [`FUN_5EC80`](#fun_5ec80), [`Open_City_Spell_View`](#open_city_spell_view).
 - <a id="zoom_window_to"></a>**`Zoom_Window_To`**: Expanding Help: grabs the window just drawn at left..bottom and zooms it in 5 steps out of the start rectangle towards the end one, with Draw_Zoom_Beam's beam between if hatch; returns 0 if the option is off.  
   `int far Zoom_Window_To(int end_left, int end_top, int end_right, int end_bottom,`  
   WIZARDS.EXE 0xD119D, MAGIC.EXE 0x4262D, ITEMMAKE.EXE 0xB1D8; also in `M40790.C`  

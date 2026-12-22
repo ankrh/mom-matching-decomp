@@ -877,7 +877,7 @@ int far FUN_AD83C(register int a)
 
 /*
  * Picks a city_list entry (FUN_50200 for a == 0, re-asking with a message_buffer message while its
- * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between FUN_B7148 and FUN_B73AF, which run
+ * f_42 is positive, else AI_Pick_City_Spell_Target), sets its f_42 to 1 between Open_City_Spell_View and FUN_B73AF, which run
  * for a == 0, f_12 == 0, or a shown (enemy_spells == 1, square_explored set,
  * wizard_records[0].f_482[22] > 0) place.
  */
@@ -913,7 +913,7 @@ int far FUN_ADA97(register int a)
             || (enemy_spells == 1
                 && square_explored[city_list[u].plane][city_list[u].y][city_list[u].x] != 0
                 && wizard_records[0].enchantments[22] > 0))
-            FUN_B7148(u, 3, a);
+            Open_City_Spell_View(u, 3, a);
         city_list[u].buildings[0x42 - 0x1F] = 1;
         if (a == 0 || city_list[u].owner == 0
             || (enemy_spells == 1
@@ -926,7 +926,7 @@ int far FUN_ADA97(register int a)
 }
 
 /*
- * Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between FUN_B7148 and
+ * Picks a city_list entry (FUN_50200 for a == 0, else AI_Pick_City_Spell_Target) and, between Open_City_Spell_View and
  * FUN_B73AF (0xD6), copies its f_0F/10/11 to wizard_records[a] and wizard_fortresses[a] (f_03 = 1)
  * and its f_0E to wizard_records[a].f_15; returns the pick's result.
  */
@@ -949,7 +949,7 @@ int far FUN_ADCA5(int arg)
     } else
         r = AI_Pick_City_Spell_Target(5, &u, 0x1C, a);
     if (r == 1) {
-        FUN_B7148(u, 0xD6, a);
+        Open_City_Spell_View(u, 0xD6, a);
         wizard_records[a].summoning_circle_x = city_list[u].x;
         wizard_records[a].summoning_circle_y = city_list[u].y;
         wizard_records[a].summoning_circle_plane = city_list[u].plane;

@@ -251,58 +251,59 @@ void far Draw_City_Spell_View(void)
 }
 
 /*
- * Shows spell b cast on city a by player c: picks g_CA52's picture by the spell, draws the
- * Load_City_Spell_View/Draw_City_Spell_View screen, returns 0 if spell_animations is 0, else calls Zoom_Window at city a's
- * map position and redraws 8 frames, or for spell 0x1A 30 frames offset by Roll_Die(i) / 5.
+ * Opens the view of a city that player casts spell on: plays the spell's music, draws the city
+ * without the feature the spell creates, zooms the view out of the city's map square (if spell
+ * animations are on) and shakes it for Earthquake; FUN_B73AF then shows the result. Returns 0
+ * when spell animations are off, else nothing; no caller uses it.
  */
-int far FUN_B7148(int a, int b, int c)
+int far Open_City_Spell_View(int city, int spell, int player)
 {
-    int x;
+    int x;              /* the city's map square, then its position in the map view */
     int y;
-    int n;
-    register int i;
+    int music_entry;    /* Load_Spell_Music's first realm piece: 6 for a city curse (type 3), else 0 */
+    register int frame; /* for Earthquake the shake's size, falling */
 
     Fade_Music_And_Stop_Sound();
-    if (spell_data[b].type == 3) {
-        n = 6;
+    if (spell_data[spell].type == 3) {
+        music_entry = 6;
     } else {
-        n = 0;
+        music_entry = 0;
     }
-    Load_Spell_Music(b, n);
+    Load_Spell_Music(spell, music_entry);
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
     showing_prompt = 1;
-    g_CA50 = a;
+    g_CA50 = city;
     g_CA2C = -1000;
-    switch (b) {
-    case 0x1c:
-    case 0xd6:
-        g_CA52 = 0x68;
+    switch (spell) {    /* the feature the spell creates (100-106): its lot kept, the feature not drawn */
+    case 28:            /* Move Fortress */
+    case 214:           /* Spell of Return */
+        g_CA52 = 104;   /* Fortress */
         break;
-    case 0x25:
-        g_CA52 = 0x65;
+    case 37:            /* Earth Gate */
+        g_CA52 = 101;
         break;
-    case 0x94:
-        g_CA52 = 0x66;
+    case 148:           /* Stream of Life */
+        g_CA52 = 102;
         break;
-    case 0x99:
-        g_CA52 = 0x67;
+    case 153:           /* Astral Gate */
+        g_CA52 = 103;
         break;
-    case 0xcb:
-        g_CA52 = 0x64;
+    case 203:           /* Summoning Circle */
+        g_CA52 = 100;
         break;
-    case 0xa3:
-        g_CA52 = 0x69;
+    case 163:           /* Dark Rituals */
+        g_CA52 = 105;
         break;
-    case 0x92:
-        g_CA52 = 0x6a;
+    case 146:           /* Altar of Battle */
+        g_CA52 = 106;
         break;
     default:
         g_CA52 = 0;
         break;
     }
-    Load_City_Spell_View(b, c);
+    Load_City_Spell_View(spell, player);
     Reset_Space(screen_space);
     Set_Redraw_Routine(Draw_City_Spell_View, 2);
     showing_prompt = 0;
@@ -315,25 +316,25 @@ int far FUN_B7148(int a, int b, int c)
     showing_prompt = 0;
     if (spell_animations == 0) {
         return 0;
-    } else {
-        x = city_list[a].x;
-        y = city_list[a].y;
+    } else {    /* this else, needless after the return, is needed for the bytes */
+        x = city_list[city].x;
+        y = city_list[city].y;
         Square_To_Map_View_Position(map_view_x, map_view_y, &x, &y);
-        Zoom_Window(0x35, 0x26, 0x10c, 0xa2, x, y, x + 0x14, y + 0x12, 0);
+        Zoom_Window(53, 38, 268, 162, x, y, x + 20, y + 18, 0);
         Set_Draw_To_Back_Page();
         Restore_Back_Page_From_Page_3();
         Save_Back_Page_To_Page_2();
         Show_Back_Page();
-        if (b == 0x1a) {
-            Load_Spell_Sound(b);
+        if (spell == 26) {  /* Earthquake */
+            Load_Spell_Sound(spell);
             Set_Draw_To_Back_Page();
             Draw_City_Spell_View();
             Save_Back_Page_To_Page_2();
             if (spell_sound != -1) {
                 Play_Music_Or_Sound(spell_sound);
             }
-            for (i = 35; i > 5; i--) {
-                Draw_Screen_Shake_Frame(Roll_Die(i) / 5, Roll_Die(i) / 5);
+            for (frame = 35; frame > 5; frame--) {
+                Draw_Screen_Shake_Frame(Roll_Die(frame) / 5, Roll_Die(frame) / 5);
                 Show_Back_Page();
             }
             Set_Draw_To_Back_Page();
@@ -341,7 +342,7 @@ int far FUN_B7148(int a, int b, int c)
             Show_Back_Page();
             spell_sound = -1;
         } else {
-            for (i = 0; i < 8; i++) {
+            for (frame = 0; frame < 8; frame++) {
                 Set_Draw_To_Back_Page();
                 Draw_City_Spell_View();
                 Show_Back_Page();

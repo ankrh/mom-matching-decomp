@@ -945,7 +945,7 @@ int far FUN_A889C(int player)
     if (ok == 1) {
         if (player == 0 || city_list[city].owner == 0 ||
             (enemy_spells == 1 && square_explored[city_list[city].plane][city_list[city].y][city_list[city].x] && wizard_records[0].enchantments[22] > 0)) {
-            FUN_B7148(city, 0x48, player);
+            Open_City_Spell_View(city, 0x48, player);
         }
         fp = city_list[city].city_spells;
         fp[choice] = player + 1;

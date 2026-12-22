@@ -581,7 +581,7 @@ int far FUN_A57CE(int p)
              square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0 &&
              wizard_records[0].enchantments[22] > 0)) {
             ai_refresh_needed = 1;
-            FUN_B7148(c, 0x1C, p);
+            Open_City_Spell_View(c, 0x1C, p);
         }
         if (wizard_fortresses[p].x == wizard_records[p].summoning_circle_x && wizard_fortresses[p].y == wizard_records[p].summoning_circle_y &&
             wizard_fortresses[p].plane == wizard_records[p].summoning_circle_plane) {
@@ -606,7 +606,7 @@ int far FUN_A57CE(int p)
 
 /*
  * Picks a city for spell 0x1A (FUN_50200 for player 0, else AI_Pick_City_Spell_Target), runs Apply_Earthquake on it
- * between FUN_B7148/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
+ * between Open_City_Spell_View/FUN_B73AF where seen (f_14 held at its old value meanwhile), then FUN_7DAF0.
  */
 int far FUN_A5B60(int p)
 {
@@ -631,7 +631,7 @@ int far FUN_A5B60(int p)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B7148(c, 0x1A, p);
+            Open_City_Spell_View(c, 0x1A, p);
         }
         pop = city_list[c].population;
         Apply_Earthquake(c, &count, list);

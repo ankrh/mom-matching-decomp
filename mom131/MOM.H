@@ -2091,7 +2091,7 @@ void far Draw_Summoning_Screen(void);
 void far FUN_B6C92(int, int, int);
 void far Load_City_Spell_View(int, int);
 void far Draw_City_Spell_View(void);
-int far FUN_B7148(int, int, int);
+int far Open_City_Spell_View(int, int, int);
 void far FUN_B73AF(int, int, int);
 void far Load_Global_Spell_Pictures(int, int);
 void far FUN_B76DE(void);

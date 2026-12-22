@@ -500,7 +500,7 @@ int far FUN_B29D4(int p)
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
                         ai_refresh_needed = 1;
-                        FUN_B7148(v1, id, p);
+                        Open_City_Spell_View(v1, id, p);
                     }
                     if (id == 0xcb) {
                         wizard_records[p].summoning_circle_x = city_list[v1].x;
@@ -564,7 +564,7 @@ int far FUN_B29D4(int p)
                         ai_refresh_needed = 1;
                         Reset_Screen_Space();
                         Mark_Space(screen_space);
-                        FUN_B7148(v1, id, p);
+                        Open_City_Spell_View(v1, id, p);
                     }
                     fp = city_list[v1].city_spells;
                     tmp = spell_data[id].f_20.w;
