@@ -12,7 +12,7 @@ _DATA   ENDS
 
 S074B0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S074B0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_074B0, _FUN_07530
+        PUBLIC  _FUN_074B0, _Get_Free_Disk_Space
 
 ; int far FUN_074B0(char *pattern, char *found)
 ;
@@ -122,14 +122,14 @@ L07516:
         ret
 _FUN_074B0 ENDP
 
-; long far FUN_07530(void)
+; long far Get_Free_Disk_Space(void)
 ;
-; Returns in DX:AX the free space, in bytes, on the current drive: free clusters x sectors per
-; cluster x bytes per sector, from DOS. The first product (the cluster size) is taken to fit in
-; 16 bits. Returns -1 (0FFFFFFFFh) if DOS reports the drive invalid.
+; Returns in DX:AX the free disk space, in bytes, on the current drive, or -1 (0FFFFFFFFh) if
+; DOS reports the drive invalid. Quirk: the cluster size (sectors x bytes per sector) is taken
+; to fit in 16 bits. No routine of the three executables calls it.
 ;
-; Takes no arguments. Changes BX, CX and flags; saves SI, DI, DS and ES.
-_FUN_07530 PROC FAR
+; Changes BX, CX and flags; saves SI, DI, DS and ES.
+_Get_Free_Disk_Space PROC FAR
         push    es
         push    di
         push    ds
@@ -157,7 +157,7 @@ L0754D:
         pop     di
         pop     es
         ret
-_FUN_07530 ENDP
+_Get_Free_Disk_Space ENDP
 
 S074B0_TEXT ENDS
         END
