@@ -166,7 +166,7 @@ void far FUN_A44A0(int x, int y, int plane, int e)
 }
 
 /*
- * Picks a city (FUN_50200 for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if FUN_A4AEA allows it,
+ * Picks a city (FUN_50200 for player 0, else AI_Pick_City_Spell_Target) for spell 0x77; if Spell_Passes_City_Defenses allows it,
  * shows Play_Overland_Spell_Animation at the city where seen, runs FUN_A48A2, City_Attack_Spell_Relations.
  */
 int far FUN_A471B(int p)
@@ -183,7 +183,7 @@ int far FUN_A471B(int p)
     Mark_Space(screen_space);
     if (p == 0) r = FUN_50200(6, &c, &a, &b, &d, &e, "Call the Void");
     else r = AI_Pick_City_Spell_Target(6, &c, 0x77, p);
-    if (r == 1) r = FUN_A4AEA(0x77, c, p, 1);
+    if (r == 1) r = Spell_Passes_City_Defenses(0x77, c, p, 1);
     if (r == 1) {
         if (p == 0 || city_list[c].owner == 0 ||
             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
@@ -251,51 +251,53 @@ int far FUN_A48A2(int c)
 }
 
 /*
- * Returns 0 if city c's ward bytes (f_43 entries 0x4C-0x50, 0x59) block the spell's spell_data
- * realm, or its 0x5C entry wins a Roll_Die(250) roll against Cost_Against_Dispel; each
- * FUN_B16E5s.
+ * Whether caster's overland spell gets through city's defences: Consecration bars Death and Chaos,
+ * each Spell Ward its realm, and Nightshade (100 strength each) may dispel it. Returns 1 if it gets
+ * through, else 0; with show_message, Show_Overland_Fizzle_Message tells of each defence that stops it.
  */
-int far FUN_A4AEA(int spell, int c, int p, int show)
+int far Spell_Passes_City_Defenses(int spell, int city, int caster, int show_message)
 {
-    int ok;
+    int passes;
     int chance;
 
-    ok = 1;
-    if ((signed char)city_list[c].city_spells[0x59 - 0x43] > 0 &&
+    /* realms: 0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death */
+    passes = 1;
+    if ((signed char)city_list[city].city_spells[0x59 - 0x43] > 0 &&
         (spell_data[spell].realm == 4 || spell_data[spell].realm == 2)) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Consecration");
-        ok = 0;
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Consecration");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Death Ward");
-        ok = 0;
+    if ((signed char)city_list[city].city_spells[0x50 - 0x43] > 0 && spell_data[spell].realm == 4) {
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Death Ward");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Life Ward");
-        ok = 0;
+    if ((signed char)city_list[city].city_spells[0x4F - 0x43] > 0 && spell_data[spell].realm == 3) {
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Life Ward");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Nature Ward");
-        ok = 0;
+    if ((signed char)city_list[city].city_spells[0x4C - 0x43] > 0 && spell_data[spell].realm == 0) {
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Nature Ward");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Chaos Ward");
-        ok = 0;
+    if ((signed char)city_list[city].city_spells[0x4E - 0x43] > 0 && spell_data[spell].realm == 2) {
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Chaos Ward");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
-        if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Sorcery Ward");
-        ok = 0;
+    if ((signed char)city_list[city].city_spells[0x4D - 0x43] > 0 && spell_data[spell].realm == 1) {
+        if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Sorcery Ward");
+        passes = 0;
     }
-    if ((signed char)city_list[c].city_spells[0x5C - 0x43] > 0) {
-        chance = Cost_Against_Dispel(wizard_records[p].casting_cost, p, spell_data[spell].realm) +
-                 (signed char)city_list[c].city_spells[0x5C - 0x43] * 100;
-        chance = 25000L * (signed char)city_list[c].city_spells[0x5C - 0x43] / chance;
+    /* the city's Nightshades, counted in this byte, dispel at 250 * strength / (cost + strength) in 250 */
+    if ((signed char)city_list[city].city_spells[0x5C - 0x43] > 0) {
+        chance = Cost_Against_Dispel(wizard_records[caster].casting_cost, caster, spell_data[spell].realm) +
+                 (signed char)city_list[city].city_spells[0x5C - 0x43] * 100;
+        chance = 25000L * (signed char)city_list[city].city_spells[0x5C - 0x43] / chance;
         if (Roll_Die(250) <= chance) {
-            if (show) Show_Overland_Fizzle_Message(p, city_list[c].owner, spell, "Nightshade");
-            ok = 0;
+            if (show_message) Show_Overland_Fizzle_Message(caster, city_list[city].owner, spell, "Nightshade");
+            passes = 0;
         }
     }
-    return ok;
+    return passes;
 }
 
 /*
@@ -430,7 +432,7 @@ int far FUN_A5052(int p)
 
 /*
  * Picks a stack for spell 0x44 (FUN_50200 for player 0, until one unit lacks f_17 0xC0; else
- * AI_Pick_Square_Spell_Target); if no city there blocks it via FUN_A4AEA, sets f_17 0x40, f_08 = 0, f_07 = 1.
+ * AI_Pick_Square_Spell_Target); if no city there blocks it via Spell_Passes_City_Defenses, sets f_17 0x40, f_08 = 0, f_07 = 1.
  */
 int far FUN_A52C7(int p)
 {
@@ -476,7 +478,7 @@ int far FUN_A52C7(int p)
     if (r == 1) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == plane)
-                r = FUN_A4AEA(0x44, i, p, 1);
+                r = Spell_Passes_City_Defenses(0x44, i, p, 1);
         }
         if (r == 1) {
             Reset_Screen_Space();

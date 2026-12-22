@@ -287,7 +287,7 @@
     "SA2C70.C": ["FUN_A2C70", "List_Research_Candidates", "Random_Treasure_Spell", "Wizard_Research_Cost", "List_Exchange_Spells", "City_Attack_Spell_Relations",
       "Enchantment_Spell_Relations", "Sort_Research_Spells", "FUN_A3B11", "FUN_A3CFC", "FUN_A3D26"],
     "SA4010.C": ["Apply_Cruel_Unminding", "FUN_A40CE", "Strike_Unit_With_Spell", "FUN_A44A0", "FUN_A471B", "FUN_A48A2",
-      "FUN_A4AEA", "Apply_Chaos_Channels", "FUN_A4EEE", "FUN_A5052", "FUN_A52C7", "FUN_A5602", "FUN_A57CE",
+      "Spell_Passes_City_Defenses", "Apply_Chaos_Channels", "FUN_A4EEE", "FUN_A5052", "FUN_A52C7", "FUN_A5602", "FUN_A57CE",
       "FUN_A5B60", "Apply_Earthquake", "FUN_A6061"],
     "SA66D0.C": ["Set_Hero_Item_Slots", "FUN_A6741", "FUN_A697D", "FUN_A6BD1", "Apply_Drain_Power", "FUN_A6E16",
       "FUN_A6F8F", "FUN_A70B8", "FUN_A7607", "FUN_A7AA2", "FUN_A8017", "FUN_A8518", "FUN_A8690",

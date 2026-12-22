@@ -1941,7 +1941,7 @@ void far Strike_Unit_With_Spell(int, int, int *, int *, int);
 void far FUN_A44A0(int, int, int, int);
 int far FUN_A471B(int);
 int far FUN_A48A2(int);
-int far FUN_A4AEA(int, int, int, int);
+int far Spell_Passes_City_Defenses(int, int, int, int);
 void far Apply_Chaos_Channels(int);
 int far FUN_A4EEE(int);
 int far FUN_A5052(int);

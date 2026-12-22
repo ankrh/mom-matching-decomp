@@ -46,7 +46,7 @@ int far FUN_A6741(int player)
         flags[j] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        r = FUN_A4AEA(0xC7, i, player, 0);
+        r = Spell_Passes_City_Defenses(0xC7, i, player, 0);
         if (r == 0) {
             List_City_Garrison(i, &count, list);
             for (j = 0; j < count; j++) {
@@ -103,7 +103,7 @@ int far FUN_A697D(int player)
         flags[j] = 1;
     }
     for (i = 0; i < city_count; i++) {
-        r = FUN_A4AEA(0x4B, i, player, 0);
+        r = Spell_Passes_City_Defenses(0x4B, i, player, 0);
         if (r == 0) {
             List_City_Garrison(i, &count, list);
             for (j = 0; j < count; j++) {
@@ -141,7 +141,7 @@ int far FUN_A697D(int player)
 
 /*
  * Spell 0xBB: picks a location (player 0 via FUN_50200 and the chosen city's unit_list
- * coordinates, else AI_Pick_Square_Spell_Target), runs FUN_A4AEA on each city_list unit there, and on success shows
+ * coordinates, else AI_Pick_Square_Spell_Target), runs Spell_Passes_City_Defenses on each city_list unit there, and on success shows
  * the effect (if visible) and applies it via FUN_A44A0 and Change_Relations.
  */
 int far FUN_A6BD1(int player)
@@ -165,7 +165,7 @@ int far FUN_A6BD1(int player)
     if (ok == 1) {
         for (i = 0; i < city_count; i++) {
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
-                ok = FUN_A4AEA(0xBB, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                ok = Spell_Passes_City_Defenses(0xBB, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
             }
         }
     }
@@ -424,7 +424,7 @@ int far FUN_A70B8(int player)
 /*
  * Spell 0x62: picks a tile (player 0 via FUN_50200(4), re-asking while
  * Square_Is_Sailable/ED904/ED8B7/ECC94 reject it or its square_terrain terrain % 0x2FA is
- * 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs FUN_A4AEA on units on
+ * 0xA8-0xAA, else AI_Pick_Square_Spell_Target); notes up to two city_list units nearby, runs Spell_Passes_City_Defenses on units on
  * the tile and logs their Damage_City results in destroyed_buildings; if ok, shows the effect when
  * visible, applies Change_Square_To_Volcano, bumps the player's wizard_records f_28 and calls
  * City_Attack_Spell_Relations on the noted units; returns ok.
@@ -496,7 +496,7 @@ int far FUN_A7607(int player)
                 count++;
             }
             if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
-                ok = FUN_A4AEA(0x62, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+                ok = Spell_Passes_City_Defenses(0x62, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
                 if (ok == 1) {
                     Damage_City(i, 0, 0xF, found);
                     if (city_list[i].owner == 0) {
@@ -620,7 +620,7 @@ int far FUN_A7AA2(int player)
 /*
  * Spell 0x55: picks a tile (player 0 via FUN_50200(4), re-asking while its square_terrain terrain
  * % 0x2FA is 0xA8-0xAA, its square_flags bit 0x20 is set or Square_Is_Sailable rejects it, else
- * AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs FUN_A4AEA on units on the tile; if
+ * AI_Pick_Square_Spell_Target); notes up to two city_list units nearby and runs Spell_Passes_City_Defenses on units on the tile; if
  * ok, sets the tile's square_flags bit 0x20 (at frame 11 of a Get_Picture_Frame_Count-long, at least 12,
  * animation when visible) and calls City_Attack_Spell_Relations on the noted units; restores
  * map_view_x/map_view_y/map_plane; returns ok.
@@ -687,7 +687,7 @@ int far FUN_A8017(int player)
             count++;
         }
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
-            ok = FUN_A4AEA(0x55, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
+            ok = Spell_Passes_City_Defenses(0x55, i, player, (city_list[i].owner == 0 || player == 0) ? 1 : 0);
         }
     }
     if (ok == 1) {

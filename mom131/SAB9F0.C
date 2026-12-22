@@ -178,7 +178,7 @@ void far FUN_ABD91(int arg)
     }
 }
 /*
- * Appends Damage_City's positive counts for the city_list entries passing FUN_A4AEA(0x71) with f_12
+ * Appends Damage_City's positive counts for the city_list entries passing Spell_Passes_City_Defenses(0x71) with f_12
  * == 0 to destroyed_buildings, then the unit_list records no entry lists that Give_Slain_Hero_Items leaves at
  * 0 and have f_03 == -1 to killed_units.
  */
@@ -201,7 +201,7 @@ void far FUN_ABFDD(int arg)
         List_City_Garrison(i, &count, items);
         for (j = 0; j < count; j++)
             flags[items[j]] = 1;
-        if (FUN_A4AEA(0x71, i, 0, 0) == 0)
+        if (Spell_Passes_City_Defenses(0x71, i, 0, 0) == 0)
             continue;
         if (city_list[i].owner == arg)
             continue;

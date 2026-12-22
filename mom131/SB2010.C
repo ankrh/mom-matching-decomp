@@ -317,7 +317,7 @@ int far FUN_B29D4(int p)
                 if (ok == 1) {
                     for (i = 0; i < city_count; i++) {
                         if (city_list[i].x == unit_list[v1].x && city_list[i].y == unit_list[v1].y && city_list[i].plane == unit_list[v1].plane)
-                            ok = FUN_A4AEA(id, i, p, me);
+                            ok = Spell_Passes_City_Defenses(id, i, p, me);
                     }
                 }
                 if (ok == 1) {
@@ -565,7 +565,7 @@ int far FUN_B29D4(int p)
                 } else
                     ok = AI_Pick_City_Spell_Target(6, &v1, id, p);
                 if (ok == 1)
-                    ok = FUN_A4AEA(id, v1, p, me);
+                    ok = Spell_Passes_City_Defenses(id, v1, p, me);
                 if (ok == 1) {
                     if (p == 0 || city_list[v1].owner == 0 ||
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0)) {
