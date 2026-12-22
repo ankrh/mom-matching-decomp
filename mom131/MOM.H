@@ -1644,7 +1644,7 @@ void far Build_Flee_Losses_Message(int, int *);
 void far FUN_767A0(void);
 void far FUN_76D57(void);
 void far FUN_77093(void);
-void far FUN_7724C(void);
+void far Draw_Combat_Casting_Stats(void);
 void far FUN_77379(void);
 void far FUN_774FB(void);
 void far Draw_Damage_Bar(int, int, int);

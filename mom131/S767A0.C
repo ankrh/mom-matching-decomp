@@ -5,7 +5,7 @@ char banner_font_colors[24] = "abcdBCDE!\"#$\311\312\313\246\240\241\242\243\034
  * Redraws the combat status bar: the two sides'
  * attacker_enchantment_icons/defender_enchantment_icons pictures, the attacker's name (or
  * combat_target_idx's text, or "Monsters"/"Raiders") and wizard human_player's name in their
- * colors, then FUN_7724C and the unit box (or "All units are immobilized..."), and steps four
+ * colors, then Draw_Combat_Casting_Stats and the unit box (or "All units are immobilized..."), and steps four
  * animation counters.
  */
 void far FUN_767A0(void)
@@ -134,7 +134,7 @@ void far FUN_767A0(void)
     Set_Font_Style_Shadow_Down(4, 0x0F, 0, 0);
     Set_Text_Shadow_Color(0xF1);
     Draw_String_Centered(0x116, 0xA7, wizard_records[human_player].name);
-    FUN_7724C();
+    Draw_Combat_Casting_Stats();
     if (auto_unit_information == 1) {
         FUN_7C326();
     }
@@ -287,16 +287,15 @@ void far FUN_77093(void)
 }
 
 /*
- * Prints wizard human_player's f_4C and f_25C with three labels, then
- * Combat_Cost_Multiplier(human_player) in tenths as "N.Nx", labeled "Skill:", "Mana:" and
- * "Range:".
+ * Draws the human wizard's combat casting stats in the status bar: Skill left this combat, Mana,
+ * and "Range:", the casting cost multiplier for the distance from their fortress ("0.5x", "2x").
  */
-void far FUN_7724C(void)
+void far Draw_Combat_Casting_Stats(void)
 {
-    char num[6];
-    char text[6];
+    char digits[6];
+    char multiplier_text[6];
     char colors[4];
-    int value;
+    int cost_multiplier;
 
     colors[0] = 0xE3;
     colors[1] = 0xF3;
@@ -307,27 +306,28 @@ void far FUN_7724C(void)
     Draw_String(0xC8, 0xAC, "Skill:");
     Draw_Number_Right(0xEC, 0xB5, wizard_records[human_player].mana);
     Draw_String(0xC8, 0xB5, "Mana:");
-    value = Combat_Cost_Multiplier(human_player);
-    itoa(value, num, 10);
+    /* in tenths: 5 is 0.5x, 15 is 1.5x */
+    cost_multiplier = Combat_Cost_Multiplier(human_player);
+    itoa(cost_multiplier, digits, 10);
     Draw_String(0xC8, 0xBE, "Range:");
-    if (value < 10) {
-        text[0] = '0';
-        text[1] = '.';
-        text[2] = num[0];
-        text[3] = 'x';
-        text[4] = 0;
+    if (cost_multiplier < 10) {
+        multiplier_text[0] = '0';
+        multiplier_text[1] = '.';
+        multiplier_text[2] = digits[0];
+        multiplier_text[3] = 'x';
+        multiplier_text[4] = 0;
     } else {
-        text[0] = num[0];
-        text[1] = 'x';
-        text[2] = 0;
-        if (num[1] != '0') {
-            text[1] = '.';
-            text[2] = num[1];
-            text[3] = 'x';
-            text[4] = 0;
+        multiplier_text[0] = digits[0];
+        multiplier_text[1] = 'x';
+        multiplier_text[2] = 0;
+        if (digits[1] != '0') {
+            multiplier_text[1] = '.';
+            multiplier_text[2] = digits[1];
+            multiplier_text[3] = 'x';
+            multiplier_text[4] = 0;
         }
     }
-    Draw_String_Right(0xEC, 0xBE, text);
+    Draw_String_Right(0xEC, 0xBE, multiplier_text);
 }
 
 /*
