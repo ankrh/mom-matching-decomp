@@ -32,7 +32,7 @@ int far FUN_78920(int p1)
         Mark_Time(); Clear_Controls();
         x = level_up_x + 13; y = level_up_y + 48;
         for (i = 0; i < num_abilities; i++) {
-            ability_picture_controls[i] = FUN_1D6C7(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
+            ability_picture_controls[i] = Add_Picture_Area(x, y, unit_abilities->pictures[i], "", unit_abilities->help_entries[i]);
             help_regions[i].help_entry = unit_abilities->help_entries[i];
             ability_name_controls[i] = Add_Click_Area(x + 19, y + 5, x + 93, y + 13, "", unit_abilities->help_entries[i]);
             x = level_up_x + 13;

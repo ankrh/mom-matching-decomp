@@ -813,7 +813,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
             h3 = Add_Click_Area(0x78, 0xAA, 0xC8, 0xB9, "", (int)"NO_HELP");
         }
         h0 = Add_Click_Area(0, 0, 0x13F, 0xC7, "", -1);
-        FUN_225C1();
+        Draw_Controls_And_Flip();
     }
 }
 
@@ -824,7 +824,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
  * 32000-byte halves through vga_file_handle (EMM_Write). Then for each of steps frames it restores the
  * picture (EMM_Read), scales it to (i + 1) * 100 / steps percent (Scale_Bitmap), draws it on the
  * back page with its top left moved from (x, y) toward (0, 0) and kept on the screen, shows the
- * frame (FUN_225C1) and paces it to one timer tick (Mark_Time, Wait_Ticks_After_Mark).
+ * frame (Draw_Controls_And_Flip) and paces it to one timer tick (Mark_Time, Wait_Ticks_After_Mark).
  * Arguments on the stack: x at [bp+6], y at [bp+8], steps at [bp+0Ah], page at [bp+0Ch] (the
  * segment before the picture's). Locals: a, b, the picture's top left; c, d, its bottom right;
  * scale, the percent; seg (SI), the picture's segment; i (DI), the frame. Returns nothing.
@@ -858,7 +858,7 @@ void far FUN_10731(int x, int y, int steps, int page)
         Replace_Bitmap_Color(seg, 0, 1);
         Set_Draw_To_Back_Page();
         Draw_Bitmap(a, b, seg);
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(1);
     }
 }

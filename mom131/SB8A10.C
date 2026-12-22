@@ -111,7 +111,7 @@ void far FUN_B8F98(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[1]);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     FUN_B8A10(wizard_records[0].portrait);
     Set_Redraw_Routine(FUN_B8AF2, 2);
@@ -177,11 +177,11 @@ void far FUN_B9123(int p1)
     Set_Draw_To_Shown_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Copy_Shown_Page_To_Back_Page();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     FUN_0F19E(4, -1);
     Set_Draw_To_Back_Page();
     FUN_B90A3();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Fade_In_4_Steps();
     Set_Redraw_Routine(FUN_B90A3, 2);
     if (background_music == 1)
@@ -198,7 +198,7 @@ void far FUN_B9123(int p1)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B90A3();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(3);
     }
     Fade_Music_And_Stop_Sound();
@@ -210,7 +210,7 @@ void far FUN_B9123(int p1)
     Set_Mouse_Regions(1, p1 ? &standard_mouse_regions[2] : &standard_mouse_regions[0]);
     Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();
 }
@@ -280,11 +280,11 @@ void far FUN_B94AC(int p1)
     FUN_B931A();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Set_Draw_To_Back_Page();
     FUN_B93AB();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Fade_In_4_Steps();
     if (background_music == 1)
         FUN_2467B(spell_music);
@@ -312,7 +312,7 @@ void far FUN_B94AC(int p1)
         Mark_Time();
         Set_Draw_To_Back_Page();
         FUN_B93AB();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(3);
     }
     Fade_Music_And_Stop_Sound();
@@ -321,7 +321,7 @@ void far FUN_B94AC(int p1)
     FUN_0F19E(0, -1);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Fade_In_4_Steps();
     Load_World_Data_Space();

@@ -243,9 +243,9 @@ void far FUN_41DEC(void)
     }
     Set_Font(4, 4, 0, 0);
     Set_Text_Background_Color(0xcb);
-    build_cancel_control = FUN_1DB79(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
+    build_cancel_control = Add_Button(build_screen_x + 0x63, build_screen_y + 0xb5, "Cancel", blank_button_picture, "C", -1);
     build_ok_control = -1000;
-    build_ok_control = FUN_1DB79(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
+    build_ok_control = Add_Button(build_screen_x + 0xac, build_screen_y + 0xb5, "Ok", blank_button_picture, "O", -1);
 }
 
 void far FUN_41F9F(void)

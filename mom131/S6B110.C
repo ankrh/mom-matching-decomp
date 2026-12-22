@@ -98,7 +98,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     screen_transition = 0;
     if (combat_target_type == 1) {
         Far_String_Copy(combat_city_name, 0, &city_list[combat_target_idx]);
@@ -211,19 +211,19 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         } else {
             if ((battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
                     || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
-                h14 = FUN_1DB79(0x90, 0xA8, "", combat_spell_button, "S", -1);
+                h14 = Add_Button(0x90, 0xA8, "", combat_spell_button, "S", -1);
             } else {
                 h14 = -1000;
             }
-            h16 = FUN_1DB79(0xAA, 0xA8, "", combat_wait_button, "W", -1);
-            h18 = FUN_1DB79(0xAA, 0xBC, "", combat_done_button, "D", -1);
+            h16 = Add_Button(0xAA, 0xA8, "", combat_wait_button, "W", -1);
+            h18 = Add_Button(0xAA, 0xBC, "", combat_done_button, "D", -1);
             if (num_combat_effects > 0) {
-                h1E = FUN_1DB79(0x90, 0xB2, "", combat_info_button, "U", -1);
+                h1E = Add_Button(0x90, 0xB2, "", combat_info_button, "U", -1);
             } else {
                 h1E = -1000;
             }
-            h1A = FUN_1DB79(0xAA, 0xB2, "", combat_auto_button, "A", -1);
-            h1C = FUN_1DB79(0x90, 0xBC, "", combat_flee_button, "F", -1);
+            h1A = Add_Button(0xAA, 0xB2, "", combat_auto_button, "A", -1);
+            h1C = Add_Button(0x90, 0xBC, "", combat_flee_button, "F", -1);
             h22 = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
             FUN_75A81();
             h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);

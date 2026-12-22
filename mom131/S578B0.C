@@ -466,8 +466,8 @@ void far FUN_58B3D(void)
     hero_items_alchemy_button = -1000;
     hero_items_ok_button = -1000;
     if (held_item == -1) {
-        hero_items_alchemy_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
-        hero_items_ok_button = FUN_1DB79(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
+        hero_items_alchemy_button = Add_Button(hero_items_x + 219, hero_items_y + 155, "", hero_alchemy_button_picture, "A", -1);
+        hero_items_ok_button = Add_Button(hero_items_x + 219, hero_items_y + 175, "", hero_items_ok_button_picture, "O", -1);
     }
     destroy_item_field = Add_Click_Area(hero_items_x + 9, hero_items_y + 155, hero_items_x + 48, hero_items_y + 189, "", -1);
     hero_items_window_field = Add_Click_Area(hero_items_x, hero_items_y, hero_items_x + 283, hero_items_y + 195, "", -1);

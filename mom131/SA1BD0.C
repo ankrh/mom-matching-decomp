@@ -70,8 +70,8 @@ void far FUN_A1D62(void)
     hire_price = item_list[merchant_item].cost;
     if (wizard_records[0].charismatic > 0) hire_price /= 2;
     Set_Font(4, 4, 0, 0);
-    buy = FUN_1DB79(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
-    reject = FUN_1DB79(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
+    buy = Add_Button(x + 0xfc, y + 0x79, "Buy", merchant_button, "HIRE" + 4, -1);
+    reject = Add_Button(x + 0xfc, y + 0x8c, "Reject", merchant_button, (char *)-1, -1);
     Set_Redraw_Routine(FUN_A1C40, 2);
     done = 0;
     Set_Input_Delay(2);
@@ -204,10 +204,10 @@ int far FUN_A2144(int p1, int p2, int p3)
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
     if (hero_offer_type == 0)
-        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
+        accept = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "H", -1);
     else
-        accept = FUN_1DB79(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
-    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
+        accept = Add_Button(x + 0xdd, y + 0x8f, "Accept", blank_button_picture, "A", -1);
+    reject = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     FUN_54033(x + 8, y + 0x6c, unit_abilities, num_abilities, first_shown_ability);
     Set_Font(0, 0, 2, 0);
     Set_Draw_To_Back_Page();
@@ -258,7 +258,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     }
     if (result == 1) {
         Set_Font(4, 4, 4, 4);
-        FUN_1C841(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
+        Edit_Text(x + 0x2d, y + 0x4b, 0x78, wizard_records[0].heroes[p1].name, 0xd, 0, 0, 0, buf, "HIRE" + 4, -1);
         Far_String_Copy(&player_heroes[unit], wizard_records[0].heroes[p1].name, 0);
     }
     Clear_Controls();
@@ -320,8 +320,8 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     Set_Redraw_Routine(FUN_A26A2, 2);
     Clear_Controls();
     Set_Font(4, 4, 0, 0);
-    hire = FUN_1DB79(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
-    reject = FUN_1DB79(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
+    hire = Add_Button(x + 0xdd, y + 0x8f, "Hire", blank_button_picture, "HIRE" + 4, -1);
+    reject = Add_Button(x + 0xdd, y + 0xa2, "Reject", blank_button_picture, (char *)-1, -1);
     Set_Font(0, 0, 2, 0);
     screen_transition = 3;
     Set_Draw_To_Back_Page();

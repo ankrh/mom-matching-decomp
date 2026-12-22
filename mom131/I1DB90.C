@@ -127,7 +127,7 @@ int far FUN_1906C(void)
                     if (*(int *)control_table[field].f_1A == 0) {
                         *(int *)control_table[field].f_1A = 1;
                     } else {
-                        FUN_2253B();
+                        Redraw_Screen_Quick();
                         highlighted_control = -1;
                         return 0;
                     }
@@ -146,7 +146,7 @@ int far FUN_1906C(void)
                     break;
                 }
             }
-            FUN_2253B();
+            Redraw_Screen_Quick();
             highlighted_control = -1;
             return field;
         } else {
@@ -155,7 +155,7 @@ int far FUN_1906C(void)
                     i = text_field_control;
                     strcpy((char *)control_table[i].f_16, text_field_buffer);
                     if (return_on_press == 0) {
-                        FUN_2253B();
+                        Redraw_Screen_Quick();
                     }
                     highlighted_control = -1;
                     return i;
@@ -229,7 +229,7 @@ int far FUN_1906C(void)
                         break;
                     }
                     if (return_on_press == 0) {
-                        FUN_2253B();
+                        Redraw_Screen_Quick();
                     }
                     highlighted_control = -1;
                     return i;
@@ -336,7 +336,7 @@ int far FUN_1906C(void)
             if (field != 0 && control_table[field].type != 11) {
                 pressed_control = field;
                 FUN_222C8(field, mx, my);
-                FUN_2253B();
+                Redraw_Screen_Quick();
             }
             if (field != 0) {
                 if (control_table[field].type == 11) {
@@ -403,7 +403,7 @@ int far FUN_1906C(void)
             }
             if (cancel_disabled == 0) {
                 while (Mouse_Buttons() == 2) {
-                    FUN_2253B();
+                    Redraw_Screen_Quick();
                 }
                 Take_Click();
                 Take_Click_Point();
@@ -476,7 +476,7 @@ int far FUN_1906C(void)
                 break;
             }
             if (Mouse_Buttons() != 0) {
-                FUN_22575();
+                Redraw_Screen();
             }
         }
         if (control_table[pressed_control].type == 6) {
@@ -794,7 +794,7 @@ int far FUN_1A2E4(void)
                         break;
                     default: break;
                     }
-                    if (return_on_press == 0) FUN_2253B();
+                    if (return_on_press == 0) Redraw_Screen_Quick();
                     return i;
                 }
                 if (list_active != 0) {
@@ -1290,11 +1290,9 @@ int far Wait_For_Key(void)
     }
     return Read_Game_Key();
 }
-/*
- * Clears pressed_control, drains input, and when mouse_input is set waits for release and clears
- * state.
- */
-void far FUN_1BF42(void)
+/* Throws away pending input: forgets the pressed control, reads away every waiting key and, with a
+   mouse, redraws the screen until the buttons are released and drops the click. */
+void far Flush_Input(void)
 {
     pressed_control = 0;
     while (Key_Waiting()) {
@@ -1302,7 +1300,7 @@ void far FUN_1BF42(void)
     }
     if (mouse_input != 0) {
         while (Mouse_Buttons()) {
-            FUN_22575();
+            Redraw_Screen();
         }
         Take_Click();
         Take_Click_Point();
@@ -1316,7 +1314,7 @@ int far FUN_1BF7E(void)
     register int done;
     register int release;
 
-    FUN_1BF42();
+    Flush_Input();
     done = 0;
     release = 0;
     saved_control_count = control_count;
@@ -1370,12 +1368,12 @@ int far FUN_1BF7E(void)
             }
         }
         Mouse_Moves_And_Clicks();
-        FUN_22575();
+        Redraw_Screen();
     }
     if (release) {
         Mouse_Moves_Only();
         while (Mouse_Buttons()) {
-            FUN_22575();
+            Redraw_Screen();
         }
     }
     control_count = saved_control_count;
@@ -1487,67 +1485,64 @@ int far Move_To_Control_In_Direction(char direction)
     }
     return control;
 }
-/*
- * Runs the text-entry edit loop for field n of control_table (cursor keys, delete, backspace,
- * typed chars up to f_20 chars and the field's width) until Enter, Esc or a click, then stores the
- * text.
- */
-void far FUN_1C3FF(int n)
+/* Lets the player edit text entry control `control` in place (arrows, Backspace, Del, typing up to
+   its f_20 characters and its width) until Enter, Esc or a click, and stores the text back. */
+void far Edit_Text_Entry(int control)
 {
-    int ok;
-    int maxlen;
+    int typable;
+    int max_len;
     int edited;
     int width;
-    int h;
-    int done;
-    int tries;
+    int font_height;
+    int done;          /* 1 ended by a click, 2 by Esc */
+    int polls_left;    /* only counted while the recorder plays back (recorder_mode -1) */
     char key;
     char buf[62];
     register int len;
-    register int j;
+    register int i;
 
-    tries = 4;
+    polls_left = 4;
     if (mouse_input != 0) {
         while (Mouse_Buttons() != 0) Call_Redraw_Routine();
     }
     text_entry_cursor = 0;
     cursor_blink_count = 0;
-    maxlen = control_table[n].f_20;
-    width = control_table[n].x2 - control_table[n].x1;
+    max_len = control_table[control].f_20;
+    width = control_table[control].x2 - control_table[control].x1;
     edited = 0;
     Hold_Cursor_Drawing();
     len = 0;
     key = 0;
-    Set_Font(control_table[n].font, control_table[n].color_set, control_table[n].color_set_2);
-    strcpy(buf, (char *)control_table[n].f_16);
+    Set_Font(control_table[control].font, control_table[control].color_set, control_table[control].color_set_2);
+    strcpy(buf, (char *)control_table[control].f_16);
     while (buf[len] != 0) len++;
     while (Get_String_Width(buf) > width && len > 0) {
-        len -= len;
+        len -= len;  /* the original's: empties a text too wide, rather than shortening it */
         buf[len] = 0;
     }
     text_entry_cursor = len;
-    if (text_entry_cursor >= maxlen) text_entry_cursor = maxlen;
-    strcpy((char *)control_table[n].f_16, buf);
-    h = Get_Font_Height();
-    FUN_1CC21(n, buf);
+    if (text_entry_cursor >= max_len) text_entry_cursor = max_len;
+    strcpy((char *)control_table[control].f_16, buf);
+    font_height = Get_Font_Height();
+    Draw_Text_Entry(control, buf);
     done = 0;
-    while (key != 12 && done == 0) {
+    while (key != 12 && done == 0) {  /* 12: Enter (Read_Game_Key) */
         while (Key_Waiting() == 0 && done == 0) {
-            if (recorder_mode == -1) tries--;
-            if (tries == 0) break;
+            if (recorder_mode == -1) polls_left--;
+            if (polls_left == 0) break;
             if (mouse_input != 0 && (Mouse_Buttons() != 0 || Take_Click() != 0)) {
                 done = 1;
                 break;
             }
             cursor_blink_count++;
-            if (cursor_blink_count > h * 2 - 1) cursor_blink_count = 0;
-            FUN_1CC21(n, buf);
+            if (cursor_blink_count > font_height * 2 - 1) cursor_blink_count = 0;
+            Draw_Text_Entry(control, buf);
         }
-        if (tries == 0) break;
+        if (polls_left == 0) break;
         if (done != 0) break;
         key = Read_Game_Key();
         switch (key) {
-        case 11:
+        case 11:  /* Backspace; the first, before any typing or Left, clears the whole text */
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
@@ -1561,7 +1556,7 @@ void far FUN_1C3FF(int n)
                     text_entry_cursor--;
                     cursor_blink_count = 0;
                 } else if (text_entry_cursor > 0) {
-                    for (j = text_entry_cursor; j < len; j++) buf[j - 1] = buf[j];
+                    for (i = text_entry_cursor; i < len; i++) buf[i - 1] = buf[i];
                     len--;
                     text_entry_cursor--;
                     cursor_blink_count = 0;
@@ -1569,50 +1564,50 @@ void far FUN_1C3FF(int n)
                 }
             }
             break;
-        case 10:
+        case 10:  /* Del */
             if (len > 0 && text_entry_cursor < len) {
-                for (j = text_entry_cursor; j < len; j++) buf[j] = buf[j + 1];
+                for (i = text_entry_cursor; i < len; i++) buf[i] = buf[i + 1];
                 len--;
                 cursor_blink_count = 0;
                 buf[len] = 0;
             }
             break;
-        case 1:
+        case 1:  /* Left */
             edited = 1;
             if (text_entry_cursor > 0) {
                 text_entry_cursor--;
                 cursor_blink_count = 0;
             }
             break;
-        case 2:
-            if (text_entry_cursor < maxlen && text_entry_cursor < len) {
+        case 2:  /* Right */
+            if (text_entry_cursor < max_len && text_entry_cursor < len) {
                 text_entry_cursor++;
                 cursor_blink_count = 0;
                 if (text_entry_cursor >= len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (text_entry_cursor >= maxlen || Get_String_Width(buf) > width) text_entry_cursor--;
+                    if (text_entry_cursor >= max_len || Get_String_Width(buf) > width) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
             break;
         default:
-            ok = 0;
-            if (key == 27) {
+            typable = 0;
+            if (key == 27) {  /* Esc */
                 done = 2;
-                ok = 0;
+                typable = 0;
             } else if ((key > 64 && key < 93) || (key > 45 && key < 59) || key == ' ' ||
                        key == '-' || (key > 96 && key < 123)) {
-                ok = 1;
+                typable = 1;
             }
-            if (ok == 1) {
+            if (typable == 1) {
                 edited = 1;
                 buf[len] = key;
                 buf[len + 1] = 0;
-                if (len < maxlen && Get_String_Width(buf) <= width) {
+                if (len < max_len && Get_String_Width(buf) <= width) {
                     buf[len] = 0;
                     if (text_entry_cursor < len) {
-                        for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
+                        for (i = len; i > text_entry_cursor; i--) buf[i] = buf[i - 1];
                         len++;
                         buf[text_entry_cursor] = key;
                         text_entry_cursor++;
@@ -1621,7 +1616,7 @@ void far FUN_1C3FF(int n)
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && Get_String_Width(buf) <= width) text_entry_cursor++;
+                        if (len < max_len && Get_String_Width(buf) <= width) text_entry_cursor++;
                     }
                     buf[len] = 0;
                     cursor_blink_count = 0;
@@ -1631,9 +1626,9 @@ void far FUN_1C3FF(int n)
             }
             break;
         }
-        FUN_1CC21(n, buf);
+        Draw_Text_Entry(control, buf);
     }
-    strcpy((char *)control_table[n].f_16, buf);
+    strcpy((char *)control_table[control].f_16, buf);
     if (done != 0 && mouse_input != 0) {
         while (Mouse_Buttons() != 0) ;
     }
@@ -1644,23 +1639,23 @@ void far FUN_1C3FF(int n)
     cursor_blink_count = 0;
 }
 
-/* The '-' key on slider control n: lowers its value by 5 percent of the slider's range, not below
-   its minimum (f_16). */
-int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, int a8,
-                  char *colors, int a10)
+/* Lets the player type or edit `text` in a text entry box at x, y, the only control (as Edit_Text_Entry,
+   the box added by Add_Text_Entry with these arguments). Returns -1 if left with Esc, else 0. */
+int far Edit_Text(int x, int y, int width, char *text, int max_len, int background, int right_align,
+                  int cursor_style, char *cursor_colors, int help_entry)
 {
-    int ok;
+    int typable;
     int edited;
-    int h;
-    int tries;
-    int done;
-    int n;
+    int font_height;
+    int polls_left;    /* only counted while the recorder plays back (recorder_mode -1) */
+    int done;          /* 1 ended by a click, 2 by Esc */
+    int control;
     char key;
     char buf[62];
     register int len;
-    register int j;
+    register int i;
 
-    tries = 4;
+    polls_left = 4;
     Clear_Controls();
     if (mouse_input != 0) {
         while (Mouse_Buttons() != 0) ;
@@ -1668,42 +1663,43 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
         Take_Click_Point();
     }
     Set_Input_Delay(1);
-    n = FUN_1D008(x, y, w, text, maxlen, a6, a7, a8, colors, "", a10);
-    highlighted_control = n;
+    control = Add_Text_Entry(x, y, width, text, max_len, background, right_align, cursor_style, cursor_colors,
+                        "", help_entry);
+    highlighted_control = control;
     text_entry_cursor = 0;
     cursor_blink_count = 0;
     cursor_shown = 0;
     edited = 0;
     len = 0;
     key = 0;
-    h = Get_Font_Height();
+    font_height = Get_Font_Height();
     strcpy(buf, text);
     while (buf[len] != 0) len++;
-    while (Get_String_Width(buf) > w && len > 0) {
-        len -= len;
+    while (Get_String_Width(buf) > width && len > 0) {
+        len -= len;  /* the original's: empties a text too wide, rather than shortening it */
         buf[len] = 0;
     }
     text_entry_cursor = len;
-    if (text_entry_cursor >= maxlen) text_entry_cursor = maxlen;
-    FUN_1CC21(n, buf);
+    if (text_entry_cursor >= max_len) text_entry_cursor = max_len;
+    Draw_Text_Entry(control, buf);
     done = 0;
-    while (key != 12 && done == 0) {
+    while (key != 12 && done == 0) {  /* 12: Enter (Read_Game_Key) */
         while (Key_Waiting() == 0 && done == 0) {
-            if (recorder_mode == -1) tries--;
-            if (tries == 0) break;
+            if (recorder_mode == -1) polls_left--;
+            if (polls_left == 0) break;
             if (mouse_input != 0 && (Mouse_Buttons() != 0 || Take_Click() != 0)) {
                 done = 1;
                 break;
             }
             cursor_blink_count++;
-            if (cursor_blink_count > h * 2 - 1) cursor_blink_count = 0;
-            FUN_1CC21(n, buf);
+            if (cursor_blink_count > font_height * 2 - 1) cursor_blink_count = 0;
+            Draw_Text_Entry(control, buf);
         }
-        if (tries == 0) break;
+        if (polls_left == 0) break;
         if (done != 0) break;
         key = Read_Game_Key();
         switch (key) {
-        case 11:
+        case 11:  /* Backspace; the first, before any typing or Left, clears the whole text */
             if (edited == 0) {
                 buf[0] = 0;
                 len = 0;
@@ -1717,7 +1713,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                     text_entry_cursor--;
                     cursor_blink_count = 0;
                 } else if (text_entry_cursor > 0) {
-                    for (j = text_entry_cursor; j < len; j++) buf[j - 1] = buf[j];
+                    for (i = text_entry_cursor; i < len; i++) buf[i - 1] = buf[i];
                     len--;
                     text_entry_cursor--;
                     cursor_blink_count = 0;
@@ -1725,50 +1721,50 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                 }
             }
             break;
-        case 10:
+        case 10:  /* Del */
             if (len > 0 && text_entry_cursor < len) {
-                for (j = text_entry_cursor; j < len; j++) buf[j] = buf[j + 1];
+                for (i = text_entry_cursor; i < len; i++) buf[i] = buf[i + 1];
                 len--;
                 cursor_blink_count = 0;
                 buf[len] = 0;
             }
             break;
-        case 1:
+        case 1:  /* Left */
             edited = 1;
             if (text_entry_cursor > 0) {
                 text_entry_cursor--;
                 cursor_blink_count = 0;
             }
             break;
-        case 2:
-            if (text_entry_cursor < maxlen && text_entry_cursor < len) {
+        case 2:  /* Right */
+            if (text_entry_cursor < max_len && text_entry_cursor < len) {
                 text_entry_cursor++;
                 cursor_blink_count = 0;
                 if (text_entry_cursor == len) {
                     buf[len] = ' ';
                     buf[len + 1] = 0;
-                    if (Get_String_Width(buf) > w) text_entry_cursor--;
+                    if (Get_String_Width(buf) > width) text_entry_cursor--;
                     buf[len] = 0;
                 }
             }
             break;
         default:
-            ok = 0;
-            if (key == 27) {
+            typable = 0;
+            if (key == 27) {  /* Esc */
                 done = 2;
-                ok = 0;
+                typable = 0;
             } else if ((key > 64 && key < 93) || (key > 45 && key < 59) || key == ' ' ||
                        key == '-' || (key > 96 && key < 123)) {
-                ok = 1;
+                typable = 1;
             }
-            if (ok == 1) {
+            if (typable == 1) {
                 edited = 1;
                 buf[len] = key;
                 buf[len + 1] = 0;
-                if (len < maxlen && Get_String_Width(buf) <= w) {
+                if (len < max_len && Get_String_Width(buf) <= width) {
                     buf[len] = 0;
                     if (text_entry_cursor < len) {
-                        for (j = len; j > text_entry_cursor; j--) buf[j] = buf[j - 1];
+                        for (i = len; i > text_entry_cursor; i--) buf[i] = buf[i - 1];
                         len++;
                         buf[text_entry_cursor] = key;
                         text_entry_cursor++;
@@ -1777,7 +1773,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
                         len = len + 1;
                         buf[len] = ' ';
                         buf[len + 1] = 0;
-                        if (len < maxlen && Get_String_Width(buf) <= w) text_entry_cursor++;
+                        if (len < max_len && Get_String_Width(buf) <= width) text_entry_cursor++;
                     }
                     buf[len] = 0;
                     cursor_blink_count = 0;
@@ -1787,7 +1783,7 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
             }
             break;
         }
-        FUN_1CC21(n, buf);
+        Draw_Text_Entry(control, buf);
     }
     strcpy(text, buf);
     if (done != 0 && mouse_input != 0) {
@@ -1803,137 +1799,137 @@ int far FUN_1C841(int x, int y, int w, char *text, int maxlen, int a6, int a7, i
     return 0;
 }
 
-/*
- * Redraws text-entry field n of control_table with text: its background (f_1A), the text, and the
- * cursor at char text_entry_cursor (f_1E 0: lines of the f_22 pattern by cursor_blink_count; 1:
- * blinking by cursor_blink_count % 3).
- */
-void far FUN_1CC21(int n, char *text)
+/* Draws a frame of the screen with text entry control `control` showing `text`: its background colour
+   (f_1A, 0 none), the cursor at text_entry_cursor in the style f_1E and colours f_22, and the text. */
+void far Draw_Text_Entry(int control, char *text)
 {
-    char ch[2];
-    int k;
-    int cw;
-    int x;
-    int h;
-    int y;
-    int w;
+    char cursor_char[2];
+    int line;
+    int char_width;
+    int cursor_x;
+    int bottom;        /* the font's last line, from the top of the box */
+    int cursor_y;
+    int width;         /* worked out but never used */
     char buf[62];
-    unsigned char cur[16];
-    register int i;
-    register int j;
+    unsigned char cursor_colors[16];
+    register int c;
+    register int count;
 
     Mark_Time();
     Set_Draw_To_Back_Page();
-    Near_Copy(cur, control_table[n].f_22, Get_Font_Height());
+    Near_Copy(cursor_colors, control_table[control].f_22, Get_Font_Height());
     strcpy(buf, text);
     Call_Redraw_Routine();
-    w = control_table[n].x2 - control_table[n].x1;
-    i = n;
-    Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
-    h = Get_Font_Height() - 1;
-    if (control_table[i].f_1A != 0) {
-        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
-                  control_table[i].f_1A);
+    width = control_table[control].x2 - control_table[control].x1;
+    c = control;
+    Set_Font(control_table[c].font, control_table[c].color_set, control_table[c].color_set_2);
+    bottom = Get_Font_Height() - 1;
+    if (control_table[c].f_1A != 0) {
+        VGA_Fill_Rectangle(control_table[c].x1 - 1, control_table[c].y1, control_table[c].x2, control_table[c].y2,
+                  control_table[c].f_1A);
     }
-    ch[1] = 0;
-    switch ((int)control_table[i].f_1E) {
+    cursor_char[1] = 0;
+    switch ((int)control_table[c].f_1E) {
     case 0:
-        ch[0] = buf[text_entry_cursor];
+        /* A block over the character at the cursor that fills line by line from the bottom up as
+           cursor_blink_count rises, then drains away upwards, a colour of f_22 for each line. */
+        cursor_char[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
-        x = control_table[i].x1 + Get_String_Width(buf);
-        buf[text_entry_cursor] = ch[0];
-        if (ch[0] == 0) ch[0] = ' ';
-        cw = Get_String_Width(ch);
-        if (cursor_blink_count > 0 && cursor_blink_count <= h) {
-            j = cursor_blink_count;
-            y = control_table[i].y1 + h;
-            for (k = 0; j > 0; k++, j--) {
-                VGA_Draw_Line(x, y - j + 1, x + cw + 1, y - j + 1, cur[k]);
+        cursor_x = control_table[c].x1 + Get_String_Width(buf);
+        buf[text_entry_cursor] = cursor_char[0];
+        if (cursor_char[0] == 0) cursor_char[0] = ' ';
+        char_width = Get_String_Width(cursor_char);
+        if (cursor_blink_count > 0 && cursor_blink_count <= bottom) {
+            count = cursor_blink_count;
+            cursor_y = control_table[c].y1 + bottom;
+            for (line = 0; count > 0; line++, count--) {
+                VGA_Draw_Line(cursor_x, cursor_y - count + 1, cursor_x + char_width + 1, cursor_y - count + 1,
+                          cursor_colors[line]);
             }
         } else if (cursor_blink_count != 0) {
-            j = h - (cursor_blink_count - h);
-            for (k = 0; j > 0; k++, j--) {
-                VGA_Draw_Line(x, control_table[i].y1 + j - 1, x + cw + 1, control_table[i].y1 + j - 1,
-                          cur[h - k - 1]);
+            count = bottom - (cursor_blink_count - bottom);
+            for (line = 0; count > 0; line++, count--) {
+                VGA_Draw_Line(cursor_x, control_table[c].y1 + count - 1, cursor_x + char_width + 1,
+                          control_table[c].y1 + count - 1, cursor_colors[bottom - line - 1]);
             }
         }
         break;
     case 1:
-        ch[0] = buf[text_entry_cursor];
+        /* An underline in f_22's first colour, blinking every third cursor_blink_count. */
+        cursor_char[0] = buf[text_entry_cursor];
         buf[text_entry_cursor] = 0;
-        x = control_table[i].x1 + Get_String_Width(buf);
-        buf[text_entry_cursor] = ch[0];
-        if (ch[0] == 0) ch[0] = ' ';
-        cw = Get_String_Width(ch);
-        j = cursor_blink_count % 3;
-        if (j == 0 && cursor_shown == 0) {
+        cursor_x = control_table[c].x1 + Get_String_Width(buf);
+        buf[text_entry_cursor] = cursor_char[0];
+        if (cursor_char[0] == 0) cursor_char[0] = ' ';
+        char_width = Get_String_Width(cursor_char);
+        count = cursor_blink_count % 3;
+        if (count == 0 && cursor_shown == 0) {
             cursor_shown = 1;
-        } else if (j == 0 && cursor_shown == 1) {
+        } else if (count == 0 && cursor_shown == 1) {
             cursor_shown = 0;
         }
-        y = control_table[i].y1 + h;
+        cursor_y = control_table[c].y1 + bottom;
         if (cursor_shown != 0) {
-            VGA_Draw_Line(x, y + 1, x + cw + 1, y + 1, cur[0]);
+            VGA_Draw_Line(cursor_x, cursor_y + 1, cursor_x + char_width + 1, cursor_y + 1, cursor_colors[0]);
         }
         break;
     default:
         break;
     }
-    Set_Font(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
+    Set_Font(control_table[c].font, control_table[c].color_set, control_table[c].color_set_2);
     Toggle_Color_Block_1();
-    Draw_String(control_table[n].x1, control_table[n].y1, buf);
+    Draw_String(control_table[control].x1, control_table[control].y1, buf);
     Apply_Palette();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Wait_Ticks_After_Mark(redraw_ticks);
 }
 
-/* Stops the next list (FUN_1F4B7, FUN_1EA13) selecting the entry under the pointer as it moves; the
-   list sets list_hover_selects back when it returns. */
-int far FUN_1D008(int x, int y, int w, char *a4, int a5, int a6, int a7, int a8, char *a9,
-                  char *key, int a11)
+/* Adds a text entry control (type 4) for `text`, width wide and a line of the current font high, edited
+   in place (Edit_Text_Entry) when picked. Returns its index. */
+int far Add_Text_Entry(int x, int y, int width, char *text, int max_len, int background, int right_align,
+                  int cursor_style, char *cursor_colors, char *key, int help_entry)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
     control_table[control_count].font = Get_Current_Font();
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
-    control_table[control_count].x2 = x + w;
+    control_table[control_count].x2 = x + width;
     control_table[control_count].y2 = y + Get_Font_Height();
-    control_table[control_count].f_20 = a5;
+    control_table[control_count].f_20 = max_len;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    control_table[control_count].help_entry = a11;
-    control_table[control_count].f_16 = (int)a4;
-    control_table[control_count].f_1A = a6;
-    control_table[control_count].f_1C = (int *)a7;
-    control_table[control_count].f_1E = (int *)a8;
-    control_table[control_count].f_22 = a9;
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_16 = (int)text;
+    control_table[control_count].f_1A = background;    /* fill colour behind the text, 0 for none */
+    control_table[control_count].f_1C = (int *)right_align;  /* nonzero: drawn right-aligned (FUN_1FCFF) */
+    control_table[control_count].f_1E = (int *)cursor_style; /* Draw_Text_Entry: 0 rising block, 1 underline */
+    control_table[control_count].f_22 = cursor_colors;  /* the cursor's colour on each line */
     control_table[control_count].type = 4;
     control_count = control_count + 1;
     return control_count - 1;
 }
-/*
- * Appends a type 11 entry with no key to control_table (rectangle x, y to x+w,
- * y+Get_Font_Height(), its arguments) and returns its index.
- */
-int far FUN_1D1D7(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, char *a9)
+/* Adds a text field control (type 11) for `text`, typed into while picked (FUN_1906C), with no key.
+   Returns its index. The save slots (SEBF00.C) pass no font_style, so MOM.H lists no parameters. */
+int far Add_Text_Field(int x, int y, int width, char *text, int max_len, int background, int active_picture,
+                  int help_entry, int font_style)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
     control_table[control_count].font = Get_Current_Font();
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
-    control_table[control_count].x2 = x + w;
+    control_table[control_count].x2 = x + width;
     control_table[control_count].y2 = y + Get_Font_Height();
-    control_table[control_count].f_20 = a5;
+    control_table[control_count].f_20 = max_len;
     control_table[control_count].hotkey = 0;
-    control_table[control_count].help_entry = a8;
-    control_table[control_count].f_16 = a4;
-    control_table[control_count].f_18 = a7;
-    control_table[control_count].f_1A = a6;
-    control_table[control_count].f_22 = a9;
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_16 = (int)text;
+    control_table[control_count].f_18 = active_picture;  /* drawn under the field while typed into, 0 none */
+    control_table[control_count].f_1A = background;      /* fill colour behind the text, 0 for none */
+    control_table[control_count].f_22 = (char *)font_style;  /* 0 plain, 1 shadow up, -1 shadow down */
     control_table[control_count].type = 11;
     control_count = control_count + 1;
     return control_count - 1;
@@ -1943,34 +1939,33 @@ void far Shorten_Control(int control)
 {
     control_table[control].y2 = control_table[control].y2 - 1;
 }
-/*
- * Appends a type 10 entry to control_table (rectangle x, y-1 to x+w, y+Get_Font_Height()+1, its
- * arguments, upper-cased key char) and returns its index.
- */
-int far FUN_1D367(int x, int y, int w, int a4, int a5, int a6, int a7, int a8, int *a9,
-                  int *a10, int a11, char *a12, char *key, int a14)
+/* Adds a list entry control (type 10) for the string at `text`, shown selected (boxed by Draw_Rectangle_Effect
+   with the highlight arguments) while the int at `selection` holds `value`. Returns its index. */
+int far Add_List_Entry(int x, int y, int width, int text, int enabled, int selection, int value, int highlight_mode,
+                  int *highlight_arg1, int *highlight_arg2, int highlight_arg3, char *highlight_arg4, char *key,
+                  int help_entry)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y - 1;
     control_table[control_count].font = Get_Current_Font();
     control_table[control_count].color_set = Get_Font_Color_Set_0();
     control_table[control_count].color_set_2 = Get_Font_Color_Set_1();
-    control_table[control_count].x2 = x + w;
+    control_table[control_count].x2 = x + width;
     control_table[control_count].y2 = y + Get_Font_Height() + 1;
-    control_table[control_count].f_18 = a7;
+    control_table[control_count].f_18 = value;
     control_table[control_count].hotkey = *key;
-    control_table[control_count].enabled = a5;
+    control_table[control_count].enabled = enabled;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
-    control_table[control_count].help_entry = a14;
-    control_table[control_count].f_16 = a4;
-    control_table[control_count].f_1A = a6;
-    control_table[control_count].highlight_mode = a8;
-    control_table[control_count].f_1C = a9;
-    control_table[control_count].f_1E = a10;
-    control_table[control_count].f_20 = a11;
-    control_table[control_count].f_22 = a12;
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_16 = text;
+    control_table[control_count].f_1A = selection;
+    control_table[control_count].highlight_mode = highlight_mode;
+    control_table[control_count].f_1C = highlight_arg1;
+    control_table[control_count].f_1E = highlight_arg2;
+    control_table[control_count].f_20 = highlight_arg3;
+    control_table[control_count].f_22 = highlight_arg4;
     control_table[control_count].type = 10;
     control_count = control_count + 1;
     return control_count - 1;
@@ -2001,18 +1996,16 @@ int far Add_Key_String(char *keys)
     control_count = control_count + 1;
     return control_count - 1;
 }
-/*
- * Appends a type 5 picture entry to control_table (rectangle x, y sized by Get_Bitmap_Width and Get_Bitmap_Height
- * of pic, f_0A and pic, upper-cased key char) and returns its index.
- */
-int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
+/* Adds a picture area control (type 5): a click area at x, y the size of `picture`, which it does not
+   draw, also picked by the key *key. Returns its index. */
+int far Add_Picture_Area(int x, int y, int picture, char *key, int help_entry)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
-    control_table[control_count].x2 = control_table[control_count].x1 + Get_Bitmap_Width(pic);
-    control_table[control_count].y2 = control_table[control_count].y1 + Get_Bitmap_Height(pic);
-    control_table[control_count].help_entry = a5;
-    control_table[control_count].f_20 = pic;
+    control_table[control_count].x2 = control_table[control_count].x1 + Get_Bitmap_Width(picture);
+    control_table[control_count].y2 = control_table[control_count].y1 + Get_Bitmap_Height(picture);
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_20 = picture;
     control_table[control_count].type = 5;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
@@ -2021,17 +2014,15 @@ int far FUN_1D6C7(int x, int y, int pic, char *key, int a5)
     control_count = control_count + 1;
     return control_count - 1;
 }
-/*
- * Like FUN_1D6C7 but clips the rectangle to the clip box clip_left..clip_bottom, returning -10000
- * without adding an entry if the picture lies wholly outside it.
- */
-int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
+/* Add_Picture_Area with the area clipped to the clip window; -10000, and no control, if the picture lies wholly
+   outside it. */
+int far Add_Clipped_Picture_Area(int x, int y, int picture, char *key, int help_entry)
 {
     int x2;
     int y2;
 
-    x2 = x + Get_Bitmap_Width(pic);
-    y2 = y + Get_Bitmap_Height(pic);
+    x2 = x + Get_Bitmap_Width(picture);
+    y2 = y + Get_Bitmap_Height(picture);
     if (x2 < clip_left || x > clip_right) {
         return -10000;
     }
@@ -2058,8 +2049,8 @@ int far FUN_1D80E(int x, int y, int pic, char *key, int a5)
     } else {
         control_table[control_count].y2 = clip_bottom;
     }
-    control_table[control_count].help_entry = a5;
-    control_table[control_count].f_20 = pic;
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_20 = picture;
     control_table[control_count].type = 5;
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
@@ -2074,68 +2065,62 @@ void far Set_Pressed_Text_Offset(int x_offset, int y_offset)
     pressed_text_x_offset = x_offset;
     pressed_text_y_offset = y_offset;
 }
-/*
- * Fills entry control_count of control_table (without appending it) with a picture rectangle x, y
- * to x+Get_Bitmap_Width(pic)-1, y+Get_Bitmap_Height(pic)-1, f_16, f_0C/f_0E from
- * Get_Current_Font/Get_Font_Color_Set_0, f_0A, pic, f_1C from Get_Picture_Full_Frames_Flag(pic)
- * and the upper-cased key char.
- */
-void far FUN_1D9EF(int x, int y, int a3, int pic, char *key, int a6)
+/* Fills in the next control, without adding it, as a button at x, y: the size of `picture` (its first
+   frame drawn up, its second pressed), with `label` centred on it in the current font. */
+void far Init_Button_Control(int x, int y, char *label, int picture, char *key, int help_entry)
 {
     control_table[control_count].x1 = x;
     control_table[control_count].y1 = y;
-    control_table[control_count].f_16 = a3;
-    control_table[control_count].x2 = control_table[control_count].x1 + Get_Bitmap_Width(pic) - 1;
-    control_table[control_count].y2 = control_table[control_count].y1 + Get_Bitmap_Height(pic) - 1;
+    control_table[control_count].f_16 = (int)label;
+    control_table[control_count].x2 = control_table[control_count].x1 + Get_Bitmap_Width(picture) - 1;
+    control_table[control_count].y2 = control_table[control_count].y1 + Get_Bitmap_Height(picture) - 1;
     control_table[control_count].font = Get_Current_Font();
     control_table[control_count].color_set = Get_Font_Color_Set_0();
-    control_table[control_count].help_entry = a6;
-    control_table[control_count].f_20 = pic;
-    control_table[control_count].f_1C = (int *)Get_Picture_Full_Frames_Flag(pic);
+    control_table[control_count].help_entry = help_entry;
+    control_table[control_count].f_20 = picture;
+    /* zero if the pressed frame only draws its changes, so the first frame goes under it */
+    control_table[control_count].f_1C = (int *)Get_Picture_Full_Frames_Flag(picture);
     control_table[control_count].hotkey = *key;
     if (control_table[control_count].hotkey > 96 && control_table[control_count].hotkey < 123) {
         control_table[control_count].hotkey = control_table[control_count].hotkey - 32;
     }
 }
-/*
- * Fills entry control_count of control_table with FUN_1D9EF, sets its type f_08 to 0, appends it
- * and returns its index.
- */
-int far FUN_1DB79(int x, int y, char *a3, int pic, char *key, int a6)
+/* Adds a button (type 0), drawn pressed while it is highlighted. Returns its index. */
+int far Add_Button(int x, int y, char *label, int picture, char *key, int help_entry)
 {
-    FUN_1D9EF(x, y, (int)a3, pic, key, a6);
+    Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 0;
     control_count = control_count + 1;
     return control_count - 1;
 }
-/* Like FUN_1DB79 but sets the type f_08 to 1 and f_1A to its fifth argument. */
-int far FUN_1DBB8(int x, int y, char *a3, int pic, int a5, char *key, int a6)
+/* Adds a toggle button (type 1): picking it flips the int at address `variable` between 0 and 1, and it
+   is drawn pressed while that is 1. Returns its index. */
+int far Add_Toggle_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)
 {
-    FUN_1D9EF(x, y, (int)a3, pic, key, a6);
+    Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 1;
-    control_table[control_count].f_1A = a5;
+    control_table[control_count].f_1A = variable;
     control_count = control_count + 1;
     return control_count - 1;
 }
-/* Like FUN_1DBB8 but sets the type f_08 to 2. */
-int far FUN_1DC0C(int x, int y, char *a3, int pic, int a5, char *key, int a6)
+/* Adds a latching button (type 2): picking it sets the int at address `variable` to 1; while that is
+   nonzero it is drawn pressed and picking it does nothing. Returns its index. */
+int far Add_Latching_Button(int x, int y, char *label, int picture, int variable, char *key, int help_entry)
 {
-    FUN_1D9EF(x, y, (int)a3, pic, key, a6);
+    Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 2;
-    control_table[control_count].f_1A = a5;
+    control_table[control_count].f_1A = variable;
     control_count = control_count + 1;
     return control_count - 1;
 }
-/*
- * Like FUN_1DBB8 but sets the type f_08 to 3 and also f_18 to its sixth argument. key, uppercased
- * if a lowercase letter) and returns its index.
- */
-int far FUN_1DC60(int x, int y, char *a3, int pic, int a5, int a6, char *key, int a8)
+/* Adds a radio button (type 3): highlighting it stores `value` in the int at address `variable`, and
+   it is drawn pressed while that holds its value. Returns its index. */
+int far Add_Radio_Button(int x, int y, char *label, int picture, int variable, int value, char *key, int help_entry)
 {
-    FUN_1D9EF(x, y, (int)a3, pic, key, a8);
+    Init_Button_Control(x, y, label, picture, key, help_entry);
     control_table[control_count].type = 3;
-    control_table[control_count].f_1A = a5;
-    control_table[control_count].f_18 = a6;
+    control_table[control_count].f_1A = variable;
+    control_table[control_count].f_18 = value;
     control_count = control_count + 1;
     return control_count - 1;
 }
@@ -2531,7 +2516,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     for (j = 0; i < cnt && j < vis; i++, j++) {
         if (flags == 0) val = 1;
         else val = flags[i];
-        FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+        Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
         yy += lineh;
         p += stride;
     }
@@ -2542,13 +2527,13 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
     }
     Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
     dummy = 0;
-    ctl = FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+    ctl = Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (top == 0) upf = 1;
     else upf = 0;
     if (i >= cnt) downf = 1;
     else downf = 0;
-    up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
-    down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+    up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
+    down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
     done = 0;
     flag = 0;
     r = 0;
@@ -2582,20 +2567,20 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             for (; i < cnt && j < vis; i++, j++) {
                 if (flags == 0) val = 1;
                 else val = flags[i];
-                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
                 yy += lineh;
                 p += stride;
             }
             shown = j;
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
             else downf = 0;
-            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
         } else if (r == down) {
             Clear_Controls();
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c2);
@@ -2624,20 +2609,20 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             for (; i < cnt && j < vis; i++, j++) {
                 if (flags == 0) val = 1;
                 else val = flags[i];
-                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
                 yy += lineh;
                 p += stride;
             }
             shown = j;
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
             else downf = 0;
-            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         if (list_hover_selects != 0) {
             hit = Get_Hovered_Control();
@@ -2661,7 +2646,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             for (; i < cnt && j < vis; i++, j++) {
                 if (flags == 0) val = 1;
                 else val = flags[i];
-                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
                 yy += lineh;
                 p += stride;
             }
@@ -2671,13 +2656,13 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             }
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
             else downf = 0;
-            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         if (list_scroll == -1) {
             Clear_Controls();
@@ -2693,7 +2678,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             for (; i < cnt && j < vis; i++, j++) {
                 if (flags == 0) val = 1;
                 else val = flags[i];
-                FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
+                Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a24, a26, a28, a2A, a2C, "", a2E);
                 yy += lineh;
                 p += stride;
             }
@@ -2701,18 +2686,18 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
             *sel = control_table[1].f_18;
             Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), c1);
             dummy = 0;
-            FUN_1D367(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+            Add_List_Entry(x, y, w, a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
             if (top == 0) upf = 1;
             else upf = 0;
             if (i >= cnt) downf = 1;
             else downf = 0;
-            up = FUN_1DC0C(ux, uy, "", upic, (int)&upf, "\005", -1);
-            down = FUN_1DC0C(dx, dy, "", dpic, (int)&downf, "\006", -1);
+            up = Add_Latching_Button(ux, uy, "", upic, (int)&upf, "\005", -1);
+            down = Add_Latching_Button(dx, dy, "", dpic, (int)&downf, "\006", -1);
         }
         list_scroll = 0;
         Call_Redraw_Routine();
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         if (flag == 0) {
             Copy_Shown_Page_To_Back_Page();
             flag = 1;
@@ -2737,7 +2722,7 @@ int far FUN_1EA13(int x, int y, int w, int a0C, char *list, int stride, int *sel
  * for a click on an enabled entry and returns its index (-1 if cancelled). FUN_21202(n, state):
  * redraws control n of control_table by its type f_08 and the given state: picture and centred
  * text (types 0-3), text with highlight (10), grid cell from the mouse position (12), or calls
- * FUN_1C3FF/Set_Slider_From_Pointer. FUN_222C8(n, x, y): for an on-screen point, makes control n
+ * Edit_Text_Entry/Set_Slider_From_Pointer. FUN_222C8(n, x, y): for an on-screen point, makes control n
  * of control_table the highlighted one (highlighted_control), redrawing the old one unhighlighted
  * and the new one highlighted, and redraws the pointer at (x, y) (the current point for type 4);
  * with mouse_input clear, draws n highlighted once between Set_Draw_To_Shown_Page and
@@ -2784,7 +2769,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
             yy += lineh;
             if (flags == 0) val = 1;
             else val = flags[i];
-            FUN_1D367(x, yy, w, (int)p, val, (int)sel, i, a16, (int *)a18, (int *)a1A, a1C,
+            Add_List_Entry(x, yy, w, (int)p, val, (int)sel, i, a16, (int *)a18, (int *)a1A, a1C,
                       (char *)a1E, "", a20);
             i++;
         } else {
@@ -2795,7 +2780,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
     cnt = i;
     Set_Font(Get_Current_Font(), Get_Font_Color_Set_0(), Get_Font_Color_Set_2());
     dummy = 0;
-    ctl = FUN_1D367(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
+    ctl = Add_List_Entry(x, y, w, (int)a0C, 0, (int)&dummy, 1, 0, 0, 0, 0, 0, "", list_title_help_entry);
     if (*sel < 0 || *sel >= cnt || *sel < r) {
         if (r >= 0 && r < cnt) *sel = control_table[r + 1].f_18;
         else *sel = -1;
@@ -2815,7 +2800,7 @@ int far FUN_1F4B7(int x, int y, int w, char *a0C, char *list, int stride, int *s
             if (hit > 0) *sel = control_table[hit].f_18;
         }
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         if (flag == 0) {
             Copy_Shown_Page_To_Back_Page();
             flag = 1;
@@ -3485,7 +3470,7 @@ void far FUN_21202(int n, int state)
         }
         break;
     case 4:
-        FUN_1C3FF(n);
+        Edit_Text_Entry(n);
         break;
     default:
         break;
@@ -3556,7 +3541,7 @@ void far Clear_List_Title_Help(void)
 {
     list_title_help_entry = -1;
 }
-/* Makes draw the screen's redraw routine, which FUN_2253B and FUN_22575 call before each frame, and
+/* Makes draw the screen's redraw routine, which Redraw_Screen_Quick and Redraw_Screen call before each frame, and
    turns it on; a frame then lasts ticks timer ticks (1 to 9, else 2). */
 void far Set_Redraw_Routine(void (far *draw)(void), int ticks)
 {
@@ -3601,38 +3586,37 @@ void far Call_Redraw_Routine(void)
         (*(void (far **)(void))&redraw_routine)();  /* redraw_routine is held as a long */
 }
 
-/* Calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set. */
-void far FUN_2253B(void)
+/* Redraw_Screen for a frame of one timer tick: redraws the screen (its redraw routine, if on) with the
+   controls and shows it. */
+void far Redraw_Screen_Quick(void)
 {
     if (redraw_on) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Call_Redraw_Routine();
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(1);
     } else {
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
     }
 }
 
-/*
- * Calls Apply_Palette and FUN_225C1, with additional calls when redraw_on is set, using
- * redraw_ticks.
- */
-void far FUN_22575(void)
+/* Draws a frame of the screen: its redraw routine (if on), the palette, the controls and the pointer,
+   shown by a page flip; with the redraw routine on, the frame lasts redraw_ticks timer ticks. */
+void far Redraw_Screen(void)
 {
     if (redraw_on) {
         Mark_Time();
         Set_Draw_To_Back_Page();
         Call_Redraw_Routine();
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Wait_Ticks_After_Mark(redraw_ticks);
     } else {
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
     }
 }
 
@@ -3643,8 +3627,9 @@ void far Reset_Controls(void)
     Set_Input_Delay(1);
 }
 
-/* Reads two coordinates and passes them through three routines, then calls cleanup routines. */
-void far FUN_225C1(void)
+/* Draws the controls (FUN_1FCFF) and the pointer on the back page and flips the pages to show it,
+   then takes the pointer off the page now behind. */
+void far Draw_Controls_And_Flip(void)
 {
     int x, y;
     Hold_Cursor_Drawing();

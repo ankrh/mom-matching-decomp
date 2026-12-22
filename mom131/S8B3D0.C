@@ -402,17 +402,17 @@ void far FUN_8C1E5(void)
     /* called with four arguments; MOM.H's prototype, which another file uses, has three */
     ((void (far *)(int, int, int, int))Set_Font)(1, 0xF, 4, 4);
     Set_Text_Background_Color(0x11);
-    item_name_field = FUN_1D008(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
+    item_name_field = Add_Text_Entry(0x1E, 0xD, 0x76, message_buffer, 0x1A, 0, 0, 0, item_name_field_colors, "", -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == item_type_bit) {
-            item_type_buttons[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", chosen_item_type_pictures[i], "", -1);
+            item_type_buttons[i] = Add_Button(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", chosen_item_type_pictures[i], "", -1);
         } else {
-            item_type_buttons[i] = FUN_1DB79(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", item_type_pictures[i], "", -1);
+            item_type_buttons[i] = Add_Button(i % 5 * 0x21 + 0x9C, i / 5 * 0xF + 3, "", item_type_pictures[i], "", -1);
         }
     }
-    item_screen_done_button = FUN_1DB79(0x119, 0xB4, "", item_done_button_picture, "\x1B", -1);
-    prev_item_picture_button = FUN_1DB79(4, 0x18, "", g_CA42, "", -1);
-    next_item_picture_button = FUN_1DB79(0x11, 0x18, "", g_CA40, "", -1);
+    item_screen_done_button = Add_Button(0x119, 0xB4, "", item_done_button_picture, "\x1B", -1);
+    prev_item_picture_button = Add_Button(4, 0x18, "", g_CA42, "", -1);
+    next_item_picture_button = Add_Button(0x11, 0x18, "", g_CA40, "", -1);
     for (row = 0; row < 3; row++) {
         base = 0;
         for (k = 0; k < row; k++) {
@@ -933,7 +933,7 @@ char far FUN_8D364(void)
                     }
                 }
                 for (k = 0; k < 4; k++) {
-                    ctrls[k] = FUN_1DB79(left + 0x9E - done * 0x8C + k * 0x17,
+                    ctrls[k] = Add_Button(left + 0x9E - done * 0x8C + k * 0x17,
                                          top + done * 10 + i * 10 + 0xB, "", charges_choice_pictures[k], "", -1);
                 }
                 i = g_C926;

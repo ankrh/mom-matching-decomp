@@ -114,7 +114,7 @@ void far FUN_EB900(int entry)
         else y += Get_Wrapped_Text_Height(0xb4, help_record->text) + 6;
     }
     y -= 5;
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     Save_Redraw_Routine();
     Set_Redraw_Routine(Help_Redraw_Nothing, 1);

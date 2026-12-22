@@ -59,7 +59,7 @@ void far FUN_EBF00(void)
     settings_control = Add_Click_Area(0xac, y, 0xe5, y + 0xd, "", -1);
     Set_Font(3, 1, 3);
     for (i = 0; i < 8; i++)
-        fields[i] = FUN_1D1D7(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
+        fields[i] = Add_Text_Field(x, i * 15 + 0x2f, 0x104, saved_game_names[i], 0x13, 0, save_slot_highlight, -1);
     selected_saved_game = -1;
     done = 0;
     Set_Redraw_Routine(FUN_EC474, 1);
@@ -105,7 +105,7 @@ void far FUN_EBF00(void)
         }
         if (done == 0) {
             FUN_EC474();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (load_screen_fade_in != 0 && drawn == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 if (settings_screen_state != 3) Fade_In_4_Steps();

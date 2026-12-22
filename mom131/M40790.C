@@ -113,8 +113,8 @@ int far FUN_CF300(char *msg)
     message_box_x = confirm_box_x_offset + 0x44;
     message_box_y = (200 - height) / 2 + confirm_box_y_offset;
     Clear_Controls();
-    yes = FUN_1DB79(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
-    no = FUN_1DB79(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
+    yes = Add_Button(message_box_x + 0x65, message_box_y + width + 15, "", confirm_yes_button, "Y", -1);
+    no = Add_Button(message_box_x + 0x12, message_box_y + width + 15, "", confirm_no_button, "N", -1);
     box = Add_Click_Area(message_box_x, message_box_y, message_box_x + 0xB9, message_box_y + 0x3F, "", -1);
     anywhere = Add_Click_Area(0, 0, 0x13F, 0xC7, "\x1B", -1);
     Set_Redraw_Routine(FUN_CF4F1, 1);
@@ -335,10 +335,10 @@ int far FUN_CF89D(int rows, char **items, int mode, char *title)
         }
         if (list_box_scrolling == 1) {
             if (list_box_first_item > 0)
-                up = FUN_1DB79(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
+                up = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4, list_box_top + Get_Bitmap_Height(list_box_top_picture) + 3,
                                "", list_box_up_button, "", -1);
             if (list_box_first_item + rows < list_box_num_items)
-                down = FUN_1DB79(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
+                down = Add_Button(list_box_left + Get_Bitmap_Width(list_box_left_picture) + 4,
                                  list_box_bottom - Get_Bitmap_Height(list_box_bottom_picture) - 2 - Get_Bitmap_Height(list_box_down_button),
                                  "", list_box_down_button, "", -1);
         }
@@ -889,7 +889,7 @@ int far FUN_D119D(int ex1, int ey1, int ex2, int ey2, int x1, int y1, int x2, in
             FUN_D1558(sx1, sy1, sx2, sy2, cx1, cy1, cx2, cy2,
                       0xB4, 0xB5, 0xB9, 0xBA, 0xBB, 0xBA);
         Draw_Bitmap(cx1, cy1, pic);
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         if (i != 4)
             Far_Copy((void _seg *)pic + (void near *)0, (void _seg *)screenSeg + (void near *)0,
                       size);

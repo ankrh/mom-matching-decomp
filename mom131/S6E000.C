@@ -151,7 +151,7 @@ int far FUN_6E3DC(int winner, int loser)
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     count = 0;
     for (i = 0; i < city_count && count < 2; i++) {
         if (city_list[i].owner == conquest_defeated) {
@@ -248,7 +248,7 @@ int far FUN_6E3DC(int winner, int loser)
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
 }
@@ -516,7 +516,7 @@ void far FUN_6EE2F(int player)
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     FUN_0F19E(5, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -590,7 +590,7 @@ void far FUN_6EE2F(int player)
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
     Load_World_Data_Space();
@@ -642,7 +642,7 @@ void far FUN_6F208(int player)
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     FUN_0F19E(6, -1);
     Apply_Palette();
     Set_Draw_To_Back_Page();
@@ -688,7 +688,7 @@ void far FUN_6F208(int player)
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     FUN_45064();
 }

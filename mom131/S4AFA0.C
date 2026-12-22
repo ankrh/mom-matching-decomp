@@ -54,7 +54,7 @@ void far FUN_4AFA0(void)
         Clear_Controls();
         Add_City_Row_Controls();
         Set_Font(0, 0, 6, 0xF);
-        ok = FUN_1DB79(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
+        ok = Add_Button(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
         esc = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
@@ -66,8 +66,8 @@ void far FUN_4AFA0(void)
             help_regions[0].help_entry = 0xF4;
             help_regions[2].help_entry = 0xF4;
             up_key = Add_Hotkey("U");
-            up_l = FUN_1DB79(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
-            up_r = FUN_1DB79(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_l = Add_Button(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_r = Add_Button(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = -1;
@@ -79,8 +79,8 @@ void far FUN_4AFA0(void)
             help_regions[1].help_entry = 0xF5;
             help_regions[3].help_entry = 0xF5;
             dn_key = Add_Hotkey("D");
-            dn_l = FUN_1DB79(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
-            dn_r = FUN_1DB79(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            dn_l = Add_Button(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            dn_r = Add_Button(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
         sel = Get_Hovered_Control();

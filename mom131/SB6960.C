@@ -759,14 +759,14 @@ int far FUN_B8101(int a)
                               x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
     }
     if (a != 0x3a) {
-        done_key = FUN_1DB79(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+        done_key = Add_Button(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
         help_regions[1].help_entry = -1;
         help_regions[2].help_entry = -1;
         for (i = 0; i < 4; i++) {
             help_regions[i + 3].help_entry = 0x10f;
         }
     } else {
-        done_key = FUN_1DB79(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+        done_key = Add_Button(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
         help_regions[0].help_entry = -1;
         for (i = 0; i < 4; i++) {
             if (wizard_records[i + 1].casting_spell == 0) {
@@ -814,14 +814,14 @@ int far FUN_B8101(int a)
                                           x + i % 2 * 0x4d + 0x3e, y + i / 2 * 0x3d + 0x48, no_hotkey, -1);
                 }
                 if (a != 0x3a) {
-                    done_key = FUN_1DB79(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+                    done_key = Add_Button(x + 0x28, y + 0x91, no_hotkey, cancel_button, "\033", -1);
                     help_regions[1].help_entry = -1;
                     help_regions[2].help_entry = -1;
                     for (i = 0; i < 4; i++) {
                         help_regions[i + 3].help_entry = 0x10f;
                     }
                 } else {
-                    done_key = FUN_1DB79(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
+                    done_key = Add_Button(x + 0x4e, y + 0x91, no_hotkey, cancel_button, "\033", -1);
                     help_regions[0].help_entry = -1;
                     for (i = 0; i < 4; i++) {
                         if (wizard_records[i + 1].casting_spell == 0) {

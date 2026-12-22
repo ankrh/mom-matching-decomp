@@ -833,9 +833,9 @@ void far FUN_3C5A6(void)
 {
     city_buy_control = -1000;
     if (city_buy_disabled == 0)
-        city_buy_control = FUN_1DB79(214, 188, "", city_buy_button_picture, "B", -1);
-    city_change_control = FUN_1DB79(247, 188, "", city_change_button_picture, "C", -1);
-    city_ok_control = FUN_1DB79(286, 188, "", city_ok_button_picture, "O", -1);
+        city_buy_control = Add_Button(214, 188, "", city_buy_button_picture, "B", -1);
+    city_change_control = Add_Button(247, 188, "", city_change_button_picture, "C", -1);
+    city_ok_control = Add_Button(286, 188, "", city_ok_button_picture, "O", -1);
     city_escape_control = Add_Hotkey("\033");
 }
 
@@ -941,7 +941,7 @@ void far FUN_3C94E(int p1)
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(103);
-    result = FUN_1C841(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
+    result = Edit_Text(x + 16, y + 21, 75, name, 12, 0, 0, 0, colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, oldname);

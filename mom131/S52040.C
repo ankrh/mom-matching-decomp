@@ -123,11 +123,11 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         Set_Text_Background_Color(0xcb);
         unit_view_ok_control = -1000;
         if (mode != 2)
-            unit_view_ok_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0xa2,
+            unit_view_ok_control = Add_Button(unit_view_x + 0xde, unit_view_y + 0xa2,
                                "Ok", blank_button_picture, "O", -1);
         unit_dismiss_control = -1000;
         if (mode == 1)
-            unit_dismiss_control = FUN_1DB79(unit_view_x + 0xde, unit_view_y + 0x8f,
+            unit_dismiss_control = Add_Button(unit_view_x + 0xde, unit_view_y + 0x8f,
                                "Dismiss", blank_button_picture, "D", -1);
         unit_view_panel_control = Add_Click_Area(unit_view_x, unit_view_y, unit_view_x + 0xd9,
                            unit_view_y + 0xb8, "", -1);
@@ -832,11 +832,11 @@ void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start
                 py = y;
         }
         if (list->enchantments[i + start] == -99L) {
-            item_picture_controls[k] = FUN_1D6C7(px, py, list->pictures[i + start], "", -1);
+            item_picture_controls[k] = Add_Picture_Area(px, py, list->pictures[i + start], "", -1);
             item_name_controls[k] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "", -1);
             k++;
         } else {
-            ability_picture_controls[i] = FUN_1D6C7(px, py, list->pictures[i + start], "",
+            ability_picture_controls[i] = Add_Picture_Area(px, py, list->pictures[i + start], "",
                 list->help_entries[i + start]);
             ability_name_controls[i] = Add_Click_Area(px + 0x13, py + 5, px + 0x5d, py + 0xd, "",
                 list->help_entries[i + start]);
@@ -882,8 +882,8 @@ void far FUN_54314(register int x, register int y)
     ability_up_control = -1000;
     ability_down_control = -1000;
     if (abilities_scroll == 1) {
-        ability_up_control = FUN_1DB79(x, y, "", ability_up_arrow_picture, "U", -1);
-        ability_down_control = FUN_1DB79(x, y + 0x3f, "", ability_down_arrow_picture, "D", -1);
+        ability_up_control = Add_Button(x, y, "", ability_up_arrow_picture, "U", -1);
+        ability_down_control = Add_Button(x, y + 0x3f, "", ability_down_arrow_picture, "D", -1);
     }
 }
 

@@ -186,7 +186,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     }
     Clear_Controls();
     cancel = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &x, &y, -1);
-    click = FUN_1DB79(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
+    click = Add_Button(0x107, 0xBA, "", combat_cancel_button, "\x1b", -1);
     done = 0;
     while (done == 0) {
         strcpy(message_buffer, "Select a target for a ");

@@ -442,7 +442,7 @@ int far FUN_M05FEA(void)
             done = 0;
         if (done == 0) {
             FUN_M064BA();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && first == 0) {
                 Fade_In_4_Steps();
                 Copy_Shown_Page_To_Back_Page();

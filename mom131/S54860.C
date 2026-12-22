@@ -552,8 +552,8 @@ void far FUN_55E9C(void)
     Add_Slider_Control(0x20, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &mana_slider, "M", -1);
     Add_Slider_Control(0x4f, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &research_slider, "PWR" + 2, -1);
     Add_Slider_Control(0x7e, 0x66, 0, 0x32, 0, 0x32, 5, 0x32, &skill_slider, "S", -1);
-    magic_ok_control = FUN_1DB79(0x123, 0xb5, "RVL" + 3, magic_ok_button_picture, "O", -1);
-    alchemy_control = FUN_1DB79(0xe8, 0xb5, "RVL" + 3, magic_alchemy_button_picture, "A", -1);
+    magic_ok_control = Add_Button(0x123, 0xb5, "RVL" + 3, magic_ok_button_picture, "O", -1);
+    alchemy_control = Add_Button(0xe8, 0xb5, "RVL" + 3, magic_alchemy_button_picture, "A", -1);
     mana_lock_control = Add_Click_Area(0x1c, 0x52, 0x29, 0x65, "RVL" + 3, -1);
     research_lock_control = Add_Click_Area(0x4b, 0x52, 0x58, 0x65, "RVL" + 3, -1);
     skill_lock_control = Add_Click_Area(0x7a, 0x52, 0x87, 0x65, "RVL" + 3, -1);
@@ -775,12 +775,12 @@ void far FUN_56668(void)
 void far FUN_569CB(void)
 {
     Add_Slider_Control(alchemy_x + 0x32, alchemy_y + 0x19, 0, 0x37, 3, 0x35, 0x37, 7, &alchemy_slider, "A", -1);
-    alchemy_cancel_control = FUN_1DB79(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, alchemy_cancel_button_picture, "MAGIC" + 4, -1);
-    alchemy_ok_control = FUN_1DB79(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, alchemy_ok_button_picture, "O", -1);
+    alchemy_cancel_control = Add_Button(alchemy_x + 0x0d, alchemy_y + 0x27, "RVL" + 3, alchemy_cancel_button_picture, "MAGIC" + 4, -1);
+    alchemy_ok_control = Add_Button(alchemy_x + 0x60, alchemy_y + 0x27, "RVL" + 3, alchemy_ok_button_picture, "O", -1);
     if (alchemy_gold_to_mana == 1)
-        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_mana_button_picture, " ", -1);
+        alchemy_direction_control = Add_Button(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_mana_button_picture, " ", -1);
     else
-        alchemy_direction_control = FUN_1DB79(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_gold_button_picture, " ", -1);
+        alchemy_direction_control = Add_Button(alchemy_x + 0x42, alchemy_y + 0x27, "RVL" + 3, alchemy_to_gold_button_picture, " ", -1);
     alchemy_panel_control = Add_Click_Area(alchemy_x, alchemy_y, alchemy_x + 0x9d, alchemy_y + 0x41, "RVL" + 3, -1);
     alchemy_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "RVL" + 3, -1);
 }

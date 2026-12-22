@@ -750,27 +750,27 @@ void far FUN_44287(void)
 }
 
 /*
- * Sets done_control..special_action_control from FUN_1DB79 calls while num_cur_group_units > 0
+ * Sets done_control..special_action_control from Add_Button calls while num_cur_group_units > 0
  * (special_action_control's by special_action), else sets them to -1000 and, if all_units_moved is
- * 0, sets wait_control again from FUN_1DB79.
+ * 0, sets wait_control again from Add_Button.
  */
 void far FUN_443D1(void)
 {
     if (num_cur_group_units > 0) {
-        done_control = FUN_1DB79(0xF6, 0xB0, no_label, group_done_button_picture, "D", -1);
-        patrol_control = FUN_1DB79(0x118, 0xB0, no_label, group_patrol_button_picture, no_label, -1);
-        wait_control = FUN_1DB79(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
+        done_control = Add_Button(0xF6, 0xB0, no_label, group_done_button_picture, "D", -1);
+        patrol_control = Add_Button(0x118, 0xB0, no_label, group_patrol_button_picture, no_label, -1);
+        wait_control = Add_Button(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
         special_action_control = -1000;
         if (special_action != -1) {
             switch (special_action) {
             case 2:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_purify_button_picture, no_label, -1);
+                special_action_control = Add_Button(0x118, 0xBA, no_label, group_purify_button_picture, no_label, -1);
                 break;
             case 9:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_meld_button_picture, no_label, -1);
+                special_action_control = Add_Button(0x118, 0xBA, no_label, group_meld_button_picture, no_label, -1);
                 break;
             default:
-                special_action_control = FUN_1DB79(0x118, 0xBA, no_label, group_build_button_picture, "B", -1);
+                special_action_control = Add_Button(0x118, 0xBA, no_label, group_build_button_picture, "B", -1);
                 break;
             }
         }
@@ -781,7 +781,7 @@ void far FUN_443D1(void)
         wait_control = -1000;
         special_action_control = -1000;
         if (all_units_moved == 0) {
-            wait_control = FUN_1DB79(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
+            wait_control = Add_Button(0xF6, 0xBA, no_label, group_wait_button_picture, "W", -1);
         }
     }
 }
@@ -841,16 +841,16 @@ void far FUN_444EF(void)
     }
 }
 
-/* Sets game_control..plane_control from seven FUN_1DB79 calls along the row y = 4. */
+/* Sets game_control..plane_control from seven Add_Button calls along the row y = 4. */
 void far FUN_446DA(void)
 {
-    game_control = FUN_1DB79(7, 4, no_label, game_button_picture, "G", -1);
-    spells_control = FUN_1DB79(0x2F, 4, no_label, spells_button_picture, "S", -1);
-    armies_control = FUN_1DB79(0x59, 4, no_label, armies_button_picture, "A", -1);
-    cities_control = FUN_1DB79(0x8C, 4, no_label, cities_button_picture, no_label, -1);
-    magic_control = FUN_1DB79(0xB8, 4, no_label, magic_button_picture, "M", -1);
-    info_control = FUN_1DB79(0xE2, 4, no_label, info_button_picture, "I", -1);
-    plane_control = FUN_1DB79(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
+    game_control = Add_Button(7, 4, no_label, game_button_picture, "G", -1);
+    spells_control = Add_Button(0x2F, 4, no_label, spells_button_picture, "S", -1);
+    armies_control = Add_Button(0x59, 4, no_label, armies_button_picture, "A", -1);
+    cities_control = Add_Button(0x8C, 4, no_label, cities_button_picture, no_label, -1);
+    magic_control = Add_Button(0xB8, 4, no_label, magic_button_picture, "M", -1);
+    info_control = Add_Button(0xE2, 4, no_label, info_button_picture, "I", -1);
+    plane_control = Add_Button(0x10E, 4, no_label, plane_button_picture, plane_hotkey, -1);
 }
 
 /*

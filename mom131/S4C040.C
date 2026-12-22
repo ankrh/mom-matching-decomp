@@ -81,8 +81,8 @@ void far FUN_4C040(void)
         Mark_Time();
         Clear_Controls();
         Army_List_Add_Controls();
-        info = FUN_1DB79(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
-        ok = FUN_1DB79(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
+        info = Add_Button(0x111, 0xA3, "", army_list_info_button_picture, "I", -1);
+        ok = Add_Button(0x111, 0xB6, "", army_list_ok_button_picture, "O", -1);
         esc = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             upKey = -1000;
@@ -90,8 +90,8 @@ void far FUN_4C040(void)
             upL = -1000;
         } else {
             upKey = Add_Hotkey("U");
-            upR = FUN_1DB79(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
-            upL = FUN_1DB79(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            upR = Add_Button(0xFA, 0x1A, "", army_list_up_arrow_picture, "", -1);
+            upL = Add_Button(0x3C, 0x1A, "", army_list_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 6 == army_num_groups || num_shown_rows == army_num_groups) {
             downKey = -1000;
@@ -99,8 +99,8 @@ void far FUN_4C040(void)
             downL = -1000;
         } else {
             downKey = Add_Hotkey("D");
-            downR = FUN_1DB79(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
-            downL = FUN_1DB79(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            downR = Add_Button(0xFA, 0x8B, "", army_list_down_arrow_picture, "", -1);
+            downL = Add_Button(0x3C, 0x8B, "", army_list_down_arrow_picture, "", -1);
         }
         input = FUN_1FC38();
         hover = Get_Hovered_Control();

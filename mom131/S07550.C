@@ -88,12 +88,12 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
     char msg[80];
 
     /* Stop the sound; while drawing goes to page 0 (Get_Draw_Page), copy the shown page to the
-       back page (Copy_Shown_Page_To_Back_Page) and call FUN_225C1. Then shut the mouse driver and the sound
+       back page (Copy_Shown_Page_To_Back_Page) and call Draw_Controls_And_Flip. Then shut the mouse driver and the sound
        drivers down. */
     Stop_Music();
     if (!Get_Draw_Page()) {
         Copy_Shown_Page_To_Back_Page();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
     }
     Shutdown_Mouse();
     Shutdown_Sound_Drivers();

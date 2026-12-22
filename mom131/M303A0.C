@@ -248,7 +248,7 @@ void far FUN_M30516(void)
         }
         if (done == 0) {
             FUN_M308FC();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 Fade_In_4_Steps();
@@ -294,7 +294,7 @@ void far FUN_M30516(void)
  * empty; called by the help box's zoom before its steps. FUN_071F5 is empty; called by the help
  * box's zoom when expanding_help is off. FUN_M30B4E runs the game-options screen: loads
  * NEWGAME.LBX images and MAGIC.SET (or defaults), clamps the four settings, cycles them on clicks,
- * and on OK saves MAGIC.SET and returns 1 (-1 on Esc). FUN_06DC3 calls FUN_225C1. FUN_M31D36 runs
+ * and on OK saves MAGIC.SET and returns 1 (-1 on Esc). FUN_06DC3 calls Draw_Controls_And_Flip. FUN_M31D36 runs
  * the select-wizard screen: loads NEWGAME.LBX images, makes 14 preset-wizard fields, and loops
  * until Esc (returns 1) or a pick, which sets player 0's preset and name (returns 3). FUN_M31510
  * runs the wizard-select screen: 14 preset fields, plus a custom field when setup_difficulty >= 1;
@@ -427,8 +427,8 @@ int far FUN_M30B4E(void)
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
-    new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
-    quit_control = FUN_1DB79(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
+    new_game_ok_control = Add_Button(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
+    quit_control = Add_Button(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
     difficulty_setting_control = Add_Click_Area(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
     opponents_setting_control = Add_Click_Area(0xFA, 0x41, 0x13B, 0x51, wizards_exe_name + 11, -1);
     land_size_setting_control = Add_Click_Area(0xFA, 0x5C, 0x13B, 0x6C, wizards_exe_name + 11, -1);
@@ -480,7 +480,7 @@ int far FUN_M30B4E(void)
         }
         if (done == 0) {
             FUN_M30F7E();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (fade_in_pending != 0 && faded == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 Fade_In_4_Steps();
@@ -637,7 +637,7 @@ int far FUN_M31510(void)
         if (done == 0) {
             FUN_M31741();
             Apply_Palette();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (faded == 0) {
                 faded = 1;
                 Copy_Shown_Page_To_Back_Page();
@@ -783,7 +783,7 @@ int far FUN_M31D36(void)
         if (done == 0) {
             FUN_M31741();
             Apply_Palette();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (faded == 0) {
                 faded = 1;
                 Copy_Shown_Page_To_Back_Page();
@@ -806,10 +806,10 @@ int far FUN_M31F20(void)
     Set_Redraw_Routine(FUN_M3202F, 1);
     FUN_M3202F();
     Apply_Palette();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Font(3, 8, 8);
     strcpy(name, wizard_records[0].name);
-    result = FUN_1C841(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
+    result = Edit_Text(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, wizard_records[0].name);
@@ -900,7 +900,7 @@ int far FUN_M32148(void)
         if (done == 0) {
             FUN_M3237C();
             Apply_Palette();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (faded == 0) {
                 faded = 1;
                 Copy_Shown_Page_To_Back_Page();
@@ -1016,7 +1016,7 @@ int far FUN_M32550(void)
         if (done == 0) {
             FUN_M329A7();
             Apply_Palette();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (faded == 0) {
                 faded = 1;
                 Copy_Shown_Page_To_Back_Page();
@@ -1051,7 +1051,7 @@ int far FUN_M32550(void)
             }
         }
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         if (faded == 0) {
             faded = 1;
             Copy_Shown_Page_To_Back_Page();
@@ -1409,7 +1409,7 @@ int far FUN_M32FED(void)
         if (done == 0) {
             FUN_M33830();
             Apply_Palette();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (faded == 0) {
                 faded = 1;
                 Copy_Shown_Page_To_Back_Page();
@@ -1895,7 +1895,7 @@ int far FUN_M343CF(void)
             if (done == 0) {
                 FUN_M34E2B();
                 Apply_Palette();
-                FUN_225C1();
+                Draw_Controls_And_Flip();
                 if (faded == 0) {
                     faded = 1;
                     Copy_Shown_Page_To_Back_Page();
@@ -2420,6 +2420,6 @@ void far FUN_071F5(void)
 
 void far FUN_06DC3(void)
 {
-    FUN_225C1();
+    Draw_Controls_And_Flip();
 }
 

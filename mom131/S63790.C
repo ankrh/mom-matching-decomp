@@ -655,7 +655,7 @@ void far FUN_64C83(void)
     FUN_64FAD();
     Clear_Controls();
     Apply_Palette();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     Draw_Picture(0, 0, diplomacy_background);

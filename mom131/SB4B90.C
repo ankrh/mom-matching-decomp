@@ -172,7 +172,7 @@ void far FUN_B4FCD(int spell, int slot)
     cur_spell = spell;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     Set_Redraw_Routine(FUN_B4D64, 2);
     leave_screen = 0;
     g_CA12 = (additional_power_slider - 3L) * ((long)spell_data[cur_spell].cost << 2) / 100;
@@ -319,7 +319,7 @@ int far FUN_B54BD(int spell, int slot, int unit)
     additional_power_slider = 3;
     Clear_Controls();
     Add_Slider_Control(x + 0xC, y + 0x16, 0, 0x6A, 3, 0x67, 0x6A, 7, &additional_power_slider, blank_text, -1);
-    done_key = FUN_1DB79(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
+    done_key = Add_Button(x + 0x7B, y + 0x12, blank_text, g_CA30, ok_hotkey, -1);
     Set_Redraw_Routine(FUN_B525C, 2);
     leave_screen = 0;
     while (leave_screen == 0) {
@@ -521,12 +521,12 @@ int far FUN_B5DC0(int spell, int player)
         }
         for (i = 0; i < num_players - 1; i++) {
             if (enchantment_list_scroll[i] > 0) {
-                down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
+                down[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
             } else {
                 down[i] = -1000;
             }
             if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
+                up[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
             } else {
                 up[i] = -1000;
             }
@@ -565,12 +565,12 @@ int far FUN_B5DC0(int spell, int player)
             }
             for (i = 0; i < num_players - 1; i++) {
                 if (enchantment_list_scroll[i] > 0) {
-                    down[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
+                    down[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x13, blank_text, list_box_up_button, blank_text, -1);
                 } else {
                     down[i] = -1000;
                 }
                 if (enchantment_list_scroll[i] + 3 < num_wizard_enchantments[i + 1]) {
-                    up[i] = FUN_1DB79(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
+                    up[i] = Add_Button(x + 0x3D, y + i * 0x2E + 0x2B, blank_text, list_box_down_button, blank_text, -1);
                 } else {
                     up[i] = -1000;
                 }

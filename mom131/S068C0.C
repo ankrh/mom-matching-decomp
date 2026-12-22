@@ -288,7 +288,7 @@ void far FUN_06DC3(void)
         Left_To_Right_Wipe_To_Back_Page();
         break;
     case 2:
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         Fade_In_4_Steps();
         break;
     case 3:
@@ -303,7 +303,7 @@ void far FUN_06DC3(void)
         break;
     default:
         Apply_Palette();
-        FUN_225C1();
+        Draw_Controls_And_Flip();
         break;
     }
     screen_transition = 0;

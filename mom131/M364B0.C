@@ -47,7 +47,7 @@ void far FUN_M364B0(void)
     Draw_String(88, 76, "Building The Worlds...");
     Clear_Controls();
     Disable_Redraw_Routine();
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Copy_Shown_Page_To_Back_Page();
     FUN_M45880();
     FUN_M3FA23(5);
@@ -2857,7 +2857,7 @@ int far FUN_M3FA23(int p1)
         width = (p1 * 0x88) / 100;
         VGA_Fill_Rectangle(0x5a, 0x59, width + 0x5a, 0x5e, 0xac);
     }
-    FUN_225C1();
+    Draw_Controls_And_Flip();
 }
 
 /* Adds a unit of unit_type at square (x, y) of the plane for the owner, with magic weapons if the owner

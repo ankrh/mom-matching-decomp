@@ -305,7 +305,7 @@ void far FUN_5BCC9(int idx)
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
     Set_Text_Background_Color(0x67);
-    result = FUN_1C841(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
+    result = Edit_Text(x + 16, y + 21, 0x4b, name, 12, 0, 0, 0, colors, -1);
     Trim_String(name);
     if (strlen(name) < 1) {
         strcpy(name, old);

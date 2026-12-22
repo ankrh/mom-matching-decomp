@@ -504,20 +504,20 @@ void far FUN_I07364(void)
     Set_Font_Colors(1, item_editor_text_colors);
     Set_Font(1, 15, 4, 4);
     Set_Text_Background_Color(17);
-    name_field = FUN_1D008(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
+    name_field = Add_Text_Entry(30, 13, 118, item_name, 26, 0, 0, 0, item_name_cursor_colors, item_picture_ranges + 0x2F, -1);
     for (i = 0; i < 10; i++) {
         if ((1 << i) == itemmake_item_type_bit)
-            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, selected_type_pictures[i], item_picture_ranges + 0x2F, -1);
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, selected_type_pictures[i], item_picture_ranges + 0x2F, -1);
         else
-            type_buttons[i] = FUN_1DB79(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, type_pictures[i], item_picture_ranges + 0x2F, -1);
+            type_buttons[i] = Add_Button(156 + (i % 5) * 33, 3 + (i / 5) * 15, item_picture_ranges + 0x2F, type_pictures[i], item_picture_ranges + 0x2F, -1);
     }
-    done_button = FUN_1DB79(281, 180, item_picture_ranges + 0x2F, done_button_picture, "\033", -1);
-    prev_picture_button = FUN_1DB79(4, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
-    next_picture_button = FUN_1DB79(17, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
-    prev_item_button = FUN_1DB79(45, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
-    next_item_button = FUN_1DB79(117, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
-    scroll_up_button = FUN_1DB79(305, 40, item_picture_ranges + 0x2F, up_arrow_picture, item_picture_ranges + 0x2F, -1);
-    scroll_down_button = FUN_1DB79(305, 165, item_picture_ranges + 0x2F, down_arrow_picture, item_picture_ranges + 0x2F, -1);
+    done_button = Add_Button(281, 180, item_picture_ranges + 0x2F, done_button_picture, "\033", -1);
+    prev_picture_button = Add_Button(4, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
+    next_picture_button = Add_Button(17, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
+    prev_item_button = Add_Button(45, 24, item_picture_ranges + 0x2F, left_arrow_picture, item_picture_ranges + 0x2F, -1);
+    next_item_button = Add_Button(117, 24, item_picture_ranges + 0x2F, right_arrow_picture, item_picture_ranges + 0x2F, -1);
+    scroll_up_button = Add_Button(305, 40, item_picture_ranges + 0x2F, up_arrow_picture, item_picture_ranges + 0x2F, -1);
+    scroll_down_button = Add_Button(305, 165, item_picture_ranges + 0x2F, down_arrow_picture, item_picture_ranges + 0x2F, -1);
     for (j = 0; j < 67; j++) power_fields[j] = -1000;
     for (group = 0; group < 3; group++) {
         base = 0;
@@ -923,7 +923,7 @@ char far FUN_I08875(void)
                 if (i > 12) done = 1; else done = 0;
                 if (i == 0) i = 1;
                 for (j = 0; j < 4; j++)
-                    fields[j] = FUN_1DB79(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
+                    fields[j] = Add_Button(x + j * 23 + 158 - done * 140, y + i % 13 * 10 + 11, item_picture_ranges + 0x2F, charges_button_pictures[j], item_picture_ranges + 0x2F, -1);
                 while (item_data[cur_item].charges == 0) {
                     input = FUN_1FC38();
                     for (j = 0; j < 4; j++)
@@ -1021,9 +1021,9 @@ void far FUN_I08D54(void)
 void far FUN_06DC3(void)
 {
     switch (itemmake_screen_transition) {
-    case 0: Apply_Palette(); FUN_225C1(); break;
+    case 0: Apply_Palette(); Draw_Controls_And_Flip(); break;
     case 1: Left_To_Right_Wipe_To_Back_Page(); break;
-    case 2: FUN_225C1(); Fade_In_4_Steps(); break;
+    case 2: Draw_Controls_And_Flip(); Fade_In_4_Steps(); break;
     case 3: Apply_Palette(); Dissolve_To_Back_Page(); break;
     case 4: FUN_10731(itemmake_transition_zoom_x, itemmake_transition_zoom_y, itemmake_transition_zoom_steps, screen_space); break;
     }

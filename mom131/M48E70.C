@@ -77,7 +77,7 @@ void far FUN_M48E70(void)
             if (scene == 8 && frame == 3 && sound_effects == 1) FUN_2467B(sound_c);
             if (scene == 8 && frame == 9 && sound_effects == 1) FUN_2467B(sound_c);
             if (scene == 10 && frame == 2 && sound_effects == 1) FUN_2467B(sound_c);
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (frame == 0 && scene > 2) {
                 Fade_In_3_Steps();
             } else if (frame == 0 && (scene == 2 || scene == 0 || scene == 1)) {

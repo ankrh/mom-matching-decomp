@@ -1155,7 +1155,7 @@ void far Draw_City_Spell_List(int left, int top)
 
 /*
  * Sets up the list's click areas at (a, b): scroll-up/down areas
- * city_spells_up_control/city_spells_down_control (FUN_1DB79 with
+ * city_spells_up_control/city_spells_down_control (Add_Button with
  * city_spells_up_arrow_picture/city_spells_down_arrow_picture) when city_spells_scroll, else
  * -1000; clamps num_shown_city_spells = num_city_spells - first_shown_city_spell to 6 (resetting
  * first_shown_city_spell when empty) and stores one Add_Click_Area row area per name in
@@ -1168,8 +1168,8 @@ void far FUN_3FEF6(int a, int b)
     city_spells_up_control = -1000;
     city_spells_down_control = -1000;
     if (city_spells_scroll == 1) {
-        city_spells_up_control = FUN_1DB79(a + 0x3E, b - 1, "", city_spells_up_arrow_picture, "", -1);
-        city_spells_down_control = FUN_1DB79(a + 0x3E, b + 0x22, "", city_spells_down_arrow_picture, "", -1);
+        city_spells_up_control = Add_Button(a + 0x3E, b - 1, "", city_spells_up_arrow_picture, "", -1);
+        city_spells_down_control = Add_Button(a + 0x3E, b + 0x22, "", city_spells_down_arrow_picture, "", -1);
     }
     num_shown_city_spells = 0;
     num_shown_city_spells = num_city_spells - first_shown_city_spell;

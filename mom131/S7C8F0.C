@@ -14,7 +14,7 @@ void far FUN_7C8F0(void)
     Fade_Out_4_Steps();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Set_Draw_To_Back_Page();
     picture = FUN_08266("HALOFAM", 0, screen_space);
     Draw_Picture(0, 0, picture);
@@ -52,7 +52,7 @@ void far FUN_7C8F0(void)
     Build_Remap_Tables();
     Set_Draw_To_Back_Page();
     VGA_Fill_Rectangle(0, 0, 319, 199, 0);
-    FUN_225C1();
+    Draw_Controls_And_Flip();
     Apply_Palette();
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }

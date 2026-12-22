@@ -365,7 +365,7 @@ void far FUN_50AB2(void)
         map_grid_control = Add_Grid_Control(0, 20, 20, 18, 12, 10, &map_grid_col, &map_grid_row, -1);
     if (map_view_x == map_view_target_x && map_view_y == map_view_target_y)
         minimap_control = Add_Grid_Control(251, 21, 1, 1, 58, 30, &minimap_grid_col, &minimap_grid_row, -1);
-    spell_target_cancel_control = FUN_1DB79(263, 181, "", panel_cancel_button_picture, "C", -1);
+    spell_target_cancel_control = Add_Button(263, 181, "", panel_cancel_button_picture, "C", -1);
 }
 
 void far FUN_50B84(void)

@@ -109,7 +109,7 @@ void far FUN_9FE90(void)
             movement_animations = 1 - movement_animations;
         if (done == 0) {
             FUN_A0248();
-            FUN_225C1();
+            Draw_Controls_And_Flip();
             if (drawn == 0) {
                 Copy_Shown_Page_To_Back_Page();
                 drawn = 1;
