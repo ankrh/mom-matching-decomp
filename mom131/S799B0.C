@@ -492,8 +492,8 @@ void far FUN_7A50E(int unit)
         frames = 1;
     }
     Set_Enchantment_Outline(unit);
-    FUN_7C12F(unit);
-    FUN_7BE3B(unit);
+    Set_Battle_Unit_Animation(unit);
+    Set_Invisibility_Effect(unit);
     f0E = battle_units[unit].figure_pictures_idx;
     f35 = battle_units[unit].owner;
     f50 = battle_units[unit].enchantment_outline;
@@ -546,7 +546,7 @@ void far FUN_7A50E(int unit)
     dir = 7;
     FUN_13D2C(table[dir], mode);
     FUN_13BBB(table[dir], work_picture_buf);
-    FUN_7B8A0(f35);
+    Set_Banner_Colors(f35);
     FUN_7BD5E(f50);
     FUN_7B90E(f60);
     for (i = 0; i < count; i++) {

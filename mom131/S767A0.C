@@ -13,7 +13,7 @@
    FUN_77379: prints unit active_battle_unit's f_00, f_01 and f_07 with icons picked from active_unit_attack_icons by
               Battle_Unit_Melee_Icon/Battle_Unit_Range_Icon, and a movement_icons icon picked by Get_Move_Kind's state.
    FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the Set_Enchantment_Outline/
-              FUN_7C12F/Set_Combat_Spell_Effect/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
+              Set_Battle_Unit_Animation/Set_Combat_Spell_Effect/Set_Invisibility_Effect updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
  */
 #include "MOM.H"
@@ -390,9 +390,9 @@ void far FUN_774FB(void)
         }
         battle_units[unit].picture_effect = 0;
         Set_Enchantment_Outline(unit);
-        FUN_7C12F(unit);
+        Set_Battle_Unit_Animation(unit);
         extra = Set_Combat_Spell_Effect(unit);
-        FUN_7BE3B(unit);
+        Set_Invisibility_Effect(unit);
         for (n = 0; n < count; n++) {
             FUN_D79CA(battle_units[unit].figure_pictures_idx, battle_units[unit].x, battle_units[unit].y,
                       battle_units[unit].facing_x, battle_units[unit].facing_y, battle_units[unit].move_step, n, frames,

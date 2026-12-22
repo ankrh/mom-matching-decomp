@@ -1,10 +1,6 @@
 /* FUN_7B750: counts the units still in play on the combat_attacker and combat_defender sides and returns the side that won, or the side that retreats (it sets the field at 0x54 of each of that side's units and marks them retreating), or -1 if the battle goes on.
-   FUN_7B8A0: takes the player's wizard_records f_16 and passes its five banner_colors bytes, one at a time, to Replace_Bitmap_Color for entries 0xD6-0xDA of work_picture_buf.
-   FUN_7B8ED: if the side it is given is mouse_battle_unit, passes 0xC6 to Replace_Bitmap_Color for entry 1 of work_picture_buf.
    FUN_7B90E: calls Set_Bitmap_Remap_Flag on work_picture_buf, then for modes 1-5 calls FUN_15708 on it with (0xE8, 0xE8), followed by Greyscale_Bitmap(1), Tint_Bitmap(0x68), Tint_Bitmap(0x28) or FUN_1387D(0xE9); mode 5 calls FUN_15708 with (1, 0xE4) before the (0xE8, 0xE8) call. Built with -a, which word-aligns its jump table.
    FUN_7BD5E: unless the row it is given is -1, calls Outline_Bitmap_Skip_Remaps(work_picture_buf, 0xFF), then passes Replace_Bitmap_Color_Scattered the 8-byte realm_glow_colors entry for that row and column glow_step, with 0xFF.
-   FUN_7BE3B: if the unit has flag 0x8000 (its own long flags at 0x3A ORed with its unit_list type's f_18) or bit 0x40 of 0x1C, sets its field at 0x60 to 4 when its side is combat_defender with attacker_sees_invisible set, combat_attacker with defender_sees_invisible set, or human_side, or when Battle_Unit_Distance gives under 2 for some enemy unit still in play; otherwise to 5.
-   FUN_7C12F: if bit 0x200 of the unit's f_18 flags is set, sets its field at 0x62 to 1 and its field at 0x5C to Battle_Unit_Has_Flying_Movement(unit, 0), else both to 0; the field at 0x5C becomes 1 instead if the f_05 byte of its unit_list type equals the f_20 word of spell_data record 39 or 90.
    FUN_7C326: unless mouse_battle_unit is -1 or 36 or more, draws that unit's info box at (0xFA, 4)-(0x13E, 0x2B): the name of its type's hero (wizard_records f_76 slot) or of its unit_types kind, the f_00 and f_01 bytes with the combat_stat_icons icons that Battle_Unit_Melee_Icon and Battle_Unit_Range_Icon pick, the f_07 byte, an icon for Get_Move_Kind's result, Draw_Damage_Bar's bar, the f_05 and f_06 bytes, f_40 or f_03 with a label, and one combat_stat_icons icon per point of its type's f_0C past 0, 3 or 6.
    Set_Enchantment_Outline: sets a battle unit's enchantment_outline to the realm_glow_colors row of its first unit enchantment (or Haste) in a fixed order, or -1 if it has none or is invisible.
    Set_Sees_Invisible: sets attacker_sees_invisible or defender_sees_invisible when a unit of that side still in play has Illusions Immunity.
@@ -62,20 +58,24 @@ int far FUN_7B750(void)
     return -1;
 }
 
-void far FUN_7B8A0(int player)
+/* Recolours the figure picture in work_picture_buf to the player's banner: its colours 0xD6-0xDA
+   become the five banner_colors of that wizard's banner. */
+void far Set_Banner_Colors(int player)
 {
-    int k;
+    int banner;
     int i;
 
-    k = wizard_records[player].banner;
+    banner = wizard_records[player].banner;
     for (i = 0; i < 5; i++) {
-        Replace_Bitmap_Color(work_picture_buf, i + 0xD6, banner_colors[k][i]);
+        Replace_Bitmap_Color(work_picture_buf, 0xD6 + i, banner_colors[banner][i]);
     }
 }
 
-void far FUN_7B8ED(int side)
+/* Highlights the figure picture in work_picture_buf (colour 1 becomes 0xC6) when the battle unit
+   it shows is the one under the mouse. */
+void far Highlight_Mouse_Battle_Unit(int unit)
 {
-    if (mouse_battle_unit == side) {
+    if (mouse_battle_unit == unit) {
         Replace_Bitmap_Color(work_picture_buf, 1, 0xC6);
     }
 }
@@ -224,38 +224,41 @@ void far Set_Sees_Invisible(void)
     }
 }
 
-void far FUN_7BE3B(int unit)
+/* Sets an invisible battle unit's picture_effect: 4 (a silhouette) when the human player owns it, the
+   other side sees invisible units or an enemy unit stands next to it; else 5 (hidden). */
+void far Set_Invisibility_Effect(int unit)
 {
     int i;
-    unsigned long flags;
-    int side;
-    int r;
-    int found;
+    unsigned long enchantments;
+    int owner;
+    int distance;
+    int seen;
 
-    side = battle_units[unit].owner;
-    flags = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-    found = 1;
-    if ((flags & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
-        found = 0;
-        if (side == combat_defender && attacker_sees_invisible == 1) {
-            found = 1;
+    owner = battle_units[unit].owner;
+    enchantments = battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
+    seen = 1;
+    /* Invisibility, as an enchantment or an ability */
+    if ((enchantments & 0x8000L) != 0 || (battle_units[unit].abilities & 0x40) != 0) {
+        seen = 0;
+        if (owner == combat_defender && attacker_sees_invisible == 1) {
+            seen = 1;
             battle_units[unit].picture_effect = 4;
         }
-        if (side == combat_attacker && defender_sees_invisible == 1) {
-            found = 1;
+        if (owner == combat_attacker && defender_sees_invisible == 1) {
+            seen = 1;
             battle_units[unit].picture_effect = 4;
         }
-        if (side == human_side) {
-            found = 1;
+        if (owner == human_side) {
+            seen = 1;
             battle_units[unit].picture_effect = 4;
         }
-        if (found == 0) {
+        if (seen == 0) {
             battle_units[unit].picture_effect = 5;
             for (i = 0; i < num_battle_units; i++) {
-                if (battle_units[i].status == 0 && battle_units[i].owner != side) {
-                    r = Battle_Unit_Distance(unit, i);
-                    if (r < 2) {
-                        found = 1;
+                if (battle_units[i].status == 0 && battle_units[i].owner != owner) {
+                    distance = Battle_Unit_Distance(unit, i);
+                    if (distance < 2) {
+                        seen = 1;
                         battle_units[unit].picture_effect = 4;
                     }
                 }
@@ -303,23 +306,27 @@ int far Set_Combat_Spell_Effect(int unit)
     return -1;
 }
 
-void far FUN_7C12F(int unit)
+/* Sets a battle unit's always_animated (a unit of immunities flag 0x200 while it flies, a Great Wyrm
+   or a Fire Elemental) and f_62 (a unit of flag 0x200 shows that animation, not walking, as it moves). */
+void far Set_Battle_Unit_Animation(int unit)
 {
-    int flag;
-    int value;
+    int animated_moving;
+    int always_animated;
 
-    flag = 0;
-    value = 0;
+    animated_moving = 0;
+    always_animated = 0;
     if ((battle_units[unit].immunities & 0x200) != 0) {
-        flag = 1;
-        value = ((int (far *)(int, int))Battle_Unit_Has_Flying_Movement)(unit, 0);
+        animated_moving = 1;
+        /* called with an extra 0 argument, as the original pushes it */
+        always_animated = ((int (far *)(int, int))Battle_Unit_Has_Flying_Movement)(unit, 0);
     }
+    /* the units of Great Wyrm and Fire Elemental */
     if (unit_list[battle_units[unit].unit_idx].unit_type == spell_data[39].f_20.w ||
         unit_list[battle_units[unit].unit_idx].unit_type == spell_data[90].f_20.w) {
-        value = 1;
+        always_animated = 1;
     }
-    battle_units[unit].always_animated = value;
-    battle_units[unit].f_62 = flag;
+    battle_units[unit].always_animated = always_animated;
+    battle_units[unit].f_62 = animated_moving;
 }
 
 /* Returns the combat_stat_icons index of the battle unit's Melee icon, as Get_Melee_Icon picks it from

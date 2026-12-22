@@ -23,7 +23,7 @@
  *   from one tile to another.
  * Clear_Combat_Draw_List: empties the combat draw list, resetting combat_draw_order to 0..255.
  * FUN_D7E43: calls FUN_D84F1(n), loads entry 2 of emm_page_frame + n * 0x38 (+0x200 if n is odd), and
- *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then FUN_7B8A0/FUN_7BD5E.
+ *   draws its picture [frame] with FUN_13D2C(c) and FUN_13BBB into work_picture_buf, then Set_Banner_Colors/FUN_7BD5E.
  * FUN_D7ED5: adds an FUN_D82A8 entry of picture missile_pictures[f_08][f_0C] for each of the num_combat_missiles combat_missiles
  *   records, f_0A% of the way from f_00/f_02 to f_04/f_06, plus |f_0A - 50| / 4 on y if f_08 is 1/4/5.
  * Get_Combat_Figure_Position: stores in *x and *y where figure figure_idx of a unit of num_figures (1..8) figures stands on its square.
@@ -986,7 +986,7 @@ void far FUN_D7E43(int n, int frame, int a, int b, int c)
     pictures = Segment_To_Far_Pointer(handle);
     FUN_13D2C(pictures[frame], c);
     FUN_13BBB(pictures[frame], work_picture_buf);
-    FUN_7B8A0(a);
+    Set_Banner_Colors(a);
     FUN_7BD5E(b);
 }
 void far FUN_D7ED5(void)
@@ -1313,10 +1313,10 @@ void far FUN_D85F5(void)
         FUN_13D2C(pictures[dir], color);
         work_picture_buf = figure_pictures[battle_units[i].figure_pictures_idx];
         FUN_13BBB(pictures[dir], work_picture_buf);
-        FUN_7B8A0(a);
+        Set_Banner_Colors(a);
         FUN_7BD5E(b);
         FUN_7B90E(c);
-        FUN_7B8ED(i);
+        Highlight_Mouse_Battle_Unit(i);
     }
     work_picture_buf = saved;
 }

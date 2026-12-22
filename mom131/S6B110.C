@@ -325,7 +325,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 mouse_tile_x = Screen_To_Combat_Square_X(x + 4, y + 4);
                 mouse_tile_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
                 FUN_6D1AB(active_battle_unit, mouse_tile_x, mouse_tile_y);
-                for (i = 0; i < num_battle_units; i++) FUN_7BE3B(i);
+                for (i = 0; i < num_battle_units; i++) Set_Invisibility_Effect(i);
                 Fill_Combat_Grid();
                 g_C79C = 1;
                 winner = FUN_7B750();
