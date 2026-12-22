@@ -2,7 +2,7 @@
 ; Picture drawing from expanded memory: one frame of a picture kept in EMS, already clipped,
 ; onto the off-screen page of the unchained 256-colour screen, column by column, one plane per
 ; column. The frame format and the drawing loops are those of S16440.ASM (Draw_Clipped_Frame and
-; FUN_16687), which draw a picture in conventional memory; these read the frame through the
+; Draw_Clipped_Remap_Frame), which draw a picture in conventional memory; these read the frame through the
 ; EMS page frame (segment emm_page_frame) instead, mapping four 16K pages of the picture at a time.
 ;
 ; A picture in EMS has a header in conventional memory whose byte 0Ah is its EMS handle, byte
@@ -596,7 +596,7 @@ _FUN_16C78 ENDP
 
 ; void far Draw_Clipped_EMM_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows)
 ;
-; Draws a clipped frame of a picture in EMM that has remap colours, as FUN_16687 does. The
+; Draws a clipped frame of a picture in EMM that has remap colours, as Draw_Clipped_Remap_Frame does. The
 ; frame's first column is at DS:SI, which FUN_16980 has mapped into the EMS page frame. It
 ; goes at screen column x ([bp+6]), row y ([bp+8]) of the page at
 ; segment draw_page_seg, width ([bp+0Ah]) columns of height ([bp+0Ch]) rows, starting skip_columns
@@ -707,7 +707,7 @@ L16D25:
         out     dx, al
 
         ; Past offset FC00h, meant to move DS on by FC0h paragraphs and SI back by FC00h (as
-        ; FUN_16687 does); the first and last moves are the wrong way round, so DS gets CX
+        ; Draw_Clipped_Remap_Frame does); the first and last moves are the wrong way round, so DS gets CX
         cmp     si, 0FC00h
         jb      L16D56
         mov     ds, cx

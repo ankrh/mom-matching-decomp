@@ -1,7 +1,7 @@
 ; Segment at file offset 0x16440, written in assembly (ASSEMBLY.md: TASM segments).
 ; Picture drawing: one frame of a picture, already clipped, onto the off-screen page of the
 ; unchained 256-colour screen (Set_Graphics_Mode's mode), column by column, one plane per column.
-; FUN_16687 also draws colours E8h-FFh as remaps of the pixels beneath (shadows, tints).
+; Draw_Clipped_Remap_Frame also draws colours E8h-FFh as remaps of the pixels beneath (shadows, tints).
 ;
 ; A frame is a run of columns, left to right. A column is either the one byte FFh (nothing to
 ; draw), or a big-endian word, bit 15 set if the column uses repeat codes and bits 0-14 the
@@ -22,7 +22,7 @@ _DATA   ENDS
 
 S16440_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S16440_TEXT, DS:DGROUP
-        PUBLIC  _Draw_Clipped_Frame, _FUN_16687
+        PUBLIC  _Draw_Clipped_Frame, _Draw_Clipped_Remap_Frame
 
 ; Variables in the code segment, which both routines use while DS points at the picture
 L1644A LABEL BYTE
@@ -35,7 +35,7 @@ cs_skip_rows    EQU     <word ptr cs:L1644A>
 cs_height       EQU     <word ptr cs:L1644E>
 cs_columns_left EQU     <word ptr cs:L16450>
 
-; Stack slots of Draw_Clipped_Frame and FUN_16687, after their push bp; mov bp, sp
+; Stack slots of Draw_Clipped_Frame and Draw_Clipped_Remap_Frame, after their push bp; mov bp, sp
 ; (far call: [bp+2] return offset, [bp+4] return segment)
 pic_x           EQU     <word ptr [bp+6]>       ; screen column of the first column drawn
 pic_y           EQU     <word ptr [bp+8]>       ; screen row of the first row drawn
@@ -436,19 +436,21 @@ L1667D:
         jmp     near ptr column_done
 _Draw_Clipped_Frame ENDP
 
-; void far FUN_16687(int x, int y, int width, int height, int skip_columns, int skip_rows,
+; void far Draw_Clipped_Remap_Frame(int x, int y, int width, int height, int skip_columns, int skip_rows,
 ;                    unsigned frame_off, unsigned frame_seg)
 ;
+; Draws a clipped frame of a picture with remap colours, as FUN_16452 draws one without, with the
+; same arguments ([bp+6] to [bp+14h]). A pixel of colour E8h-FFh (in a column with repeat
+; codes, only a repeated one) is not drawn as itself: it recolours the pixel already on the page
+; through colour-remap table (colour - E8h), the 256-byte table at segment remap_tables_seg +
+; 16 * that number. So each column also selects its plane for reading, in the graphics
+; controller. FUN_13A01 clips and calls it.
 ; Draws a frame as Draw_Clipped_Frame does, with the same arguments ([bp+6] to [bp+14h]), but a pixel
-; of colour E8h-FFh (in a column with repeat codes, only a repeated one) is not drawn as itself:
-; it recolours the pixel already on the page through colour-remap table (colour - E8h), the
-; 256-byte table at segment remap_tables_seg + 16 * that number. So each column also selects its plane
-; for reading, in the graphics controller. FUN_13A01 calls it for pictures with remap colours.
 ;
 ; Returns nothing. Changes AX, BX, CX, DX and the flags; saves SI, DI, ES and DS. Expects the
 ; direction flag clear. Leaves the sequencer's index at SC_MAP_MASK, the graphics controller's
 ; at GC_READ_MAP, and both registers at the last column's plane.
-_FUN_16687 PROC FAR
+_Draw_Clipped_Remap_Frame PROC FAR
         push    bp
         mov     bp, sp
         push    si
@@ -931,7 +933,7 @@ L1695B:
         pop     ds
         pop     si
         jmp     short L168F8
-_FUN_16687 ENDP
+_Draw_Clipped_Remap_Frame ENDP
 
 S16440_TEXT ENDS
         END
