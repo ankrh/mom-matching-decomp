@@ -260,7 +260,7 @@ void far FUN_M05E3F(void)
         switch (choice) {
         case 0: Stop_Music(); Start_Game_From_Save(8); settings_screen_state = -1; break;
         case 1: FUN_M30516(); break;
-        case 2: FUN_M303A0(); settings_screen_state = -1; break;
+        case 2: Run_New_Game_Screens(); settings_screen_state = -1; break;
         case 3: done = 1; settings_screen_state = -1; break;
         case 4: FUN_7C8F0(); Init_Credits(); break;
         }

@@ -68,11 +68,13 @@ struct Starting_Spells default_starting_spells = {{6, 7, 9, 8, 4, 5, 1, 3, 2, 10
 /* per retort: picks needed in any realm, realms they span, then picks needed in Life, Death, Chaos, Nature, Sorcery */
 int retort_requirements[18][7] = {{0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 1, 0, 0, 4, 0, 0}, {0, 1, 0, 0, 0, 4, 0}, {0, 1, 0, 0, 0, 0, 4}, {0, 1, 0, 4, 0, 0, 0}, {0, 1, 4, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {4, 1, 0, 0, 0, 0, 0}, {0, 3, 0, 0, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, {2, 3, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0}};
 int retort_screen_order[18] = {0, 1, 8, 10, 17, 15, 7, 9, 6, 13, 14, 16, 2, 3, 4, 5, 11, 12}; /* retort at each place on the picks screen, three columns of six */
-int far FUN_M303A0(void)
+/* Runs the new-game screens in turn (options, Select Wizard or Select Picture, Wizard's Name, custom
+   picks and spells, race, banner), then builds the worlds and starts the game; returns 0 if cancelled. */
+int far Run_New_Game_Screens(void)
 {
     int done;
-    register int screen;
-    register int flag;
+    register int screen; /* 0 options, 1 Select Wizard, 2 Select Picture, 3 Wizard's Name, 4 picks, 5 spells, 6 race, 7 banner, 99 done, -1 cancelled */
+    register int custom_wizard;
 
     land_size = 1;
     game_magic = 1;
@@ -91,16 +93,16 @@ int far FUN_M303A0(void)
         case 1:
             screen = FUN_M31510();
             if (screen == 2)
-                flag = 1;
+                custom_wizard = 1;
             else
-                flag = 0;
+                custom_wizard = 0;
             break;
         case 2:
             screen = FUN_M31D36();
             break;
         case 3:
-            screen = FUN_M31F20();
-            if (flag) {
+            screen = Enter_Wizards_Name();
+            if (custom_wizard) {
                 if (screen == -1)
                     screen = 2;
                 else
@@ -121,7 +123,7 @@ int far FUN_M303A0(void)
         case 6:
             screen = FUN_M32550();
             if (screen == -1) {
-                if (flag)
+                if (custom_wizard)
                     screen = 5;
                 else
                     screen = 3;
@@ -746,9 +748,11 @@ int far FUN_M31D36(void)
     return 3;
 }
 
-int far FUN_M31F20(void)
+/* The Wizard's Name screen: lets the player type player 0's name (up to 10 letters; left empty, the
+   name stays as it was). Returns -1 if left with Esc, to go back a screen, else 0. */
+int far Enter_Wizards_Name(void)
 {
-    int result;
+    int edit_result;
     char name[16];
 
     screen_background = Load_LBX_Entry_Into_Space("NEWGAME.LBX", 0, screen_space);
@@ -761,20 +765,20 @@ int far FUN_M31F20(void)
     Draw_Controls_And_Flip();
     Set_Font(3, 8, 8);
     strcpy(name, wizard_records[0].name);
-    result = Edit_Text(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
+    edit_result = Edit_Text(0xC3, 0x24, 0x50, name, 10, 0, 0, 1, name_cursor_colors, -1);
     Trim_String(name);
     if (strlen(name) < 1)
         strcpy(name, wizard_records[0].name);
     strcpy(wizard_records[0].name, name);
     Disable_Redraw_Routine();
-    if (result == -1)
+    if (edit_result == -1)
         return -1;
     else
         return 0;
 }
 
 /*
- * Draws the Wizard's Name screen (FUN_M31F20's redraw routine): player 0's portrait and name and,
+ * Draws the Wizard's Name screen (Enter_Wizards_Name's redraw routine): player 0's portrait and name and,
  * for a preset wizard rather than a Custom one, its spell books and retorts.
  */
 void far Draw_Wizards_Name_Screen(void)
