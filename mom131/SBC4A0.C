@@ -113,7 +113,7 @@ void far FUN_BC4F0(int unit)
             }
         }
         if (city_list[unit].owner == 0 && grand_vizier == 1 && city_list[unit].producing == -4) {
-            FUN_E4ACD(unit);
+            Grand_Vizier_Choose_Production(unit);
         }
     }
 }

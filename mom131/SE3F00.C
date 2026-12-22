@@ -1,9 +1,6 @@
 /*
    FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders.
-   FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (Pick_By_Weight) among List_Build_Choices's candidates.
-   FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold.
    FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it.
-   FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing Roll_Die(15) against Count_Units_At's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
  */
 #include "MOM.H"
 void far FUN_E3F00(int player)
@@ -21,210 +18,223 @@ void far FUN_E3F00(int player)
                 choose = 1;
             if (choose == 1) {
                 if (p == 5)
-                    FUN_E475C(i);
+                    AI_Choose_Neutral_Production(i);
                 else
-                    FUN_E3FE8(p, i);
+                    AI_Choose_City_Production(p, i);
             } else if (city_list[i].producing != 2 && city_list[i].producing != 1 && p != 5)
                 FUN_E4A28(p, i);
         }
     }
 }
 
-int far FUN_E3FE8(int player, int unit)
+/* Chooses what computer wizard `player`'s city `city` produces: off the human player's landmass a
+   building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick. */
+int far AI_Choose_City_Production(int player, int city)
 {
-    int a2;
-    int a4;
-    int count;
+    int num_supported;
+    int num_units;
+    int num_choices;
     int pick;
-    int lucky;
-    int noA;
-    int tile;
-    int val;
-    int t12;
-    int noB;
-    int t16;
-    int chance;
+    int build_units;  /* 1: weigh only units, 0: only buildings (and settlers, engineers, ships) */
+    int need_settlers;
+    int landmass;
+    int garrison;
+    int unit_type;
+    int need_engineers;
+    int producing;
+    int trade_goods_chance;
     int plane;
     int x;
     int y;
-    int total;
-    int busy;
-    int owner;
-    int targets[50];
+    int num_cities;
+    int num_trade_goods;
+    int human_landmass;
+    int choices[50];
     int weights[50];
     register int i;
 
-    busy = 0;
-    total = 0;
+    num_trade_goods = 0;
+    num_cities = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].owner == player) {
-            if (city_list[unit].producing == 1)
-                busy++;
-            total++;
+            /* BUG: tests `city`, not city `i`: every city of the wizard's counts as making Trade
+               Goods when this one does and none otherwise, so the chance of Trade Goods below
+               does not fall as more of its cities make them */
+            if (city_list[city].producing == 1)  /* Trade Goods */
+                num_trade_goods++;
+            num_cities++;
         }
     }
-    chance = (total / 8 - busy) * 10 + 40;
+    trade_goods_chance = (num_cities / 8 - num_trade_goods) * 10 + 40;
     if (player == 0)
-        chance = 0;
+        trade_goods_chance = 0;
+    /* the human player's fortress is the first */
     if (game_turn > 200)
-        owner = -1;
+        human_landmass = -1;
     else
-        owner = square_landmass[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
-    plane = city_list[unit].plane;
-    x = city_list[unit].x;
-    y = city_list[unit].y;
-    List_Build_Choices(unit, &count, &a2, &a4, targets);
-    tile = square_landmass[plane][y][x];
-    noA = 1;
-    noB = 1;
+        human_landmass = square_landmass[wizard_fortresses->plane][wizard_fortresses->y][wizard_fortresses->x];
+    plane = city_list[city].plane;
+    x = city_list[city].x;
+    y = city_list[city].y;
+    List_Build_Choices(city, &num_choices, &num_supported, &num_units, choices);
+    landmass = square_landmass[plane][y][x];
+    /* settlers or engineers only where the wizard has none on the landmass nor under way */
+    need_settlers = 1;
+    need_engineers = 1;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
-            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
-                noA = 0;
+            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20)  /* Create Outpost */
+                need_settlers = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)
-                noB = 0;
+                need_engineers = 0;
         }
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == player && i != unit) {
-            t16 = city_list[i].producing;
-            if (t16 >= 100) {
-                t16 = t16 - 100;
-                if (unit_types[t16].abilities & 0x20)
-                    noA = 0;
-                if (unit_types[t16].construction > 0)
-                    noB = 0;
+        if (city_list[i].owner == player && i != city) {
+            producing = city_list[i].producing;
+            if (producing >= 100) {
+                producing = producing - 100;
+                if (unit_types[producing].abilities & 0x20)  /* Create Outpost */
+                    need_settlers = 0;
+                if (unit_types[producing].construction > 0)
+                    need_engineers = 0;
             }
         }
     }
-    val = Count_Units_At(x, y, plane);
-    if (tile == owner) {
-        if (Roll_Die(30) > val)
-            lucky = 1;
+    garrison = Count_Units_At(x, y, plane);
+    if (landmass == human_landmass) {
+        if (Roll_Die(30) > garrison)
+            build_units = 1;
         else
-            lucky = 0;
+            build_units = 0;
     } else {
-        if (Roll_Die(15) > val)
-            lucky = 1;
+        if (Roll_Die(15) > garrison)
+            build_units = 1;
         else
-            lucky = 0;
-        if (val > 0 && city_list[unit].buildings[0x22 - 0x1F] == -1) {
-            city_list[unit].producing = 3;
+            build_units = 0;
+        if (garrison > 0 && city_list[city].buildings[3] == -1) {  /* Barracks */
+            city_list[city].producing = 3;
             return 0;
         }
-        if (val > 1 && city_list[unit].buildings[0x3F - 0x1F] == -1) {
-            city_list[unit].producing = 0x20;
+        if (garrison > 1 && city_list[city].buildings[32] == -1) {  /* Builders Hall */
+            city_list[city].producing = 32;
             return 0;
         }
-        if (val > 2 && city_list[unit].buildings[0x35 - 0x1F] == -1) {
-            city_list[unit].producing = 0x16;
+        if (garrison > 2 && city_list[city].buildings[22] == -1) {  /* Shrine */
+            city_list[city].producing = 22;
             return 0;
         }
-        if (val > 3 && city_list[unit].buildings[0x27 - 0x1F] == -1) {
-            city_list[unit].producing = 8;
+        if (garrison > 3 && city_list[city].buildings[8] == -1) {  /* Smithy */
+            city_list[city].producing = 8;
             return 0;
         }
-        if (val > 4 && city_list[unit].buildings[0x3C - 0x1F] == -1) {
-            city_list[unit].producing = 0x1D;
+        if (garrison > 4 && city_list[city].buildings[29] == -1) {  /* Granary */
+            city_list[city].producing = 29;
             return 0;
         }
     }
-    if (Roll_Die(100) <= chance) {
-        city_list[unit].producing = 1;
+    if (Roll_Die(100) <= trade_goods_chance) {
+        city_list[city].producing = 1;  /* Trade Goods */
         return 0;
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            weights[i] = unit_types[targets[i] - 100].cost / 10;
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            weights[i] = unit_types[choices[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = ai_building_category_weight[building_data[targets[i]].category]
-                + ai_building_objective_bonus[building_data[targets[i]].category][wizard_records[player].objective];
+            weights[i] = ai_building_category_weight[building_data[choices[i]].category]
+                + ai_building_objective_bonus[building_data[choices[i]].category][wizard_records[player].objective];
         }
     }
+    /* BUG: `i` is num_choices here, not `city`: Housing is weighed double by the population of
+       whichever city has that index, not this one's */
     if (city_list[i].population < 5) {
-        for (i = 0; i < count; i++) {
-            if (targets[i] == 2)
+        for (i = 0; i < num_choices; i++) {
+            if (choices[i] == 2)  /* Housing */
                 weights[i] *= 2;
         }
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            t12 = targets[i] - 100;
-            if (unit_types[t12].abilities & 0x20) {
-                if (noA == 1 && city_list[unit].population > 2) {
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            unit_type = choices[i] - 100;
+            if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost */
+                if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
-            } else if (unit_types[t12].construction > 0) {
-                if (noB == 1) {
+            } else if (unit_types[unit_type].construction > 0) {
+                if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
-            } else if (unit_types[t12].transport_capacity > 0) {
+            } else if (unit_types[unit_type].transport_capacity > 0) {
+                /* one ship more allowed each 40 turns, at most 9 */
                 if (game_turn / 40 >= ai_num_transports && ai_num_transports <= 8)
                     weights[i] = weights[i] * (game_turn / 40 - ai_num_transports);
                 else
                     weights[i] = 0;
-            } else if (lucky == 0) {
+            } else if (build_units == 0) {
                 weights[i] = 0;
             } else {
                 weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
-        } else if (lucky == 1) {
+        } else if (build_units == 1) {
             weights[i] = 0;
         }
     }
-    pick = Pick_By_Weight(weights, count);
-    city_list[unit].producing = targets[pick];
+    pick = Pick_By_Weight(weights, num_choices);
+    city_list[city].producing = choices[pick];
 }
 
-void far FUN_E475C(int unit)
+/* Chooses what neutral city `city` produces: Barracks until it has them, else a weighted pick of
+   its build choices, fighting units while its garrison is under a random 6 to 20, else buildings. */
+void far AI_Choose_Neutral_Production(int city)
 {
-    int a2, a4, count, pick, lucky, tile;
-    int targets[50];
+    int num_supported, num_units, num_choices, pick, build_units, landmass;  /* landmass is never read */
+    int choices[50];
     int weights[50];
     register int i;
 
-    List_Build_Choices(unit, &count, &a2, &a4, targets);
-    tile = square_landmass[city_list[unit].plane][city_list[unit].y][city_list[unit].x];
-    if (Count_Units_At(city_list[unit].x, city_list[unit].y, city_list[unit].plane) < Roll_Die(15) + 5)
-        lucky = 1;
+    List_Build_Choices(city, &num_choices, &num_supported, &num_units, choices);
+    landmass = square_landmass[city_list[city].plane][city_list[city].y][city_list[city].x];
+    if (Count_Units_At(city_list[city].x, city_list[city].y, city_list[city].plane) < Roll_Die(15) + 5)
+        build_units = 1;
     else
-        lucky = 0;
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            weights[i] = unit_types[targets[i] - 100].cost / 10;
+        build_units = 0;
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            weights[i] = unit_types[choices[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = ai_building_category_weight[building_data[targets[i]].category];
+            weights[i] = ai_building_category_weight[building_data[choices[i]].category];
         }
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            if ((unit_types[targets[i] - 100].abilities & 0x20) || unit_types[targets[i] - 100].transport_capacity != 0 || unit_types[targets[i] - 100].construction != 0)
+    /* no settlers (Create Outpost), ships or engineers */
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            if ((unit_types[choices[i] - 100].abilities & 0x20) || unit_types[choices[i] - 100].transport_capacity != 0 || unit_types[choices[i] - 100].construction != 0)
                 weights[i] = 0;
-            else if (lucky == 0)
+            else if (build_units == 0)
                 weights[i] = 0;
-        } else if (lucky == 1)
+        } else if (build_units == 1)
             weights[i] = 0;
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] == 12) weights[i] = 0;
-        if (targets[i] == 14) weights[i] = 0;
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] == 12) weights[i] = 0;  /* Ship Wrights Guild */
+        if (choices[i] == 14) weights[i] = 0;  /* Maritime Guild */
     }
-    if (city_list[unit].buildings[0x22 - 0x1F] == -1)
-        city_list[unit].producing = 3;
+    if (city_list[city].buildings[3] == -1)  /* Barracks */
+        city_list[city].producing = 3;
     else {
-        pick = Pick_By_Weight(weights, count);
-        city_list[unit].producing = targets[pick];
+        pick = Pick_By_Weight(weights, num_choices);
+        city_list[city].producing = choices[pick];
     }
 }
 
@@ -244,137 +254,144 @@ void far FUN_E4A28(int player, int unit)
         Buy_Production(player, u);
 }
 
-int far FUN_E4ACD(int unit)
+/* Grand Vizier: chooses what the human player's city `city` produces, as AI_Choose_City_Production does for a
+   computer wizard's, but never Trade Goods; an outpost is left as it is. */
+int far Grand_Vizier_Choose_Production(int city)
 {
-    int a2;
-    int a4;
-    int count;
+    int num_supported;
+    int num_units;
+    int num_choices;
     int pick;
-    int lucky;
-    int noA;
-    int tile;
-    int val;
-    int t12;
-    int noB;
-    int t16;
+    int build_units;  /* 1: weigh only units, 0: only buildings (and settlers, engineers, ships) */
+    int need_settlers;
+    int landmass;
+    int garrison;
+    int unit_type;
+    int need_engineers;
+    int producing;
     int plane;
     int x;
     int y;
     int player;
-    int targets[50];
+    int choices[50];
     int weights[50];
     register int i;
 
-    if (city_list[unit].population == 0)
+    if (city_list[city].population == 0)
         return 0;
     player = 0;
-    plane = city_list[unit].plane;
-    x = city_list[unit].x;
-    y = city_list[unit].y;
-    List_Build_Choices(unit, &count, &a2, &a4, targets);
-    tile = square_landmass[plane][y][x];
-    noA = 1;
-    noB = 1;
+    plane = city_list[city].plane;
+    x = city_list[city].x;
+    y = city_list[city].y;
+    List_Build_Choices(city, &num_choices, &num_supported, &num_units, choices);
+    landmass = square_landmass[plane][y][x];
+    /* settlers or engineers only where the player has none on the landmass nor under way; ships
+       are counted on the landmass alone */
+    need_settlers = 1;
+    need_engineers = 1;
     ai_num_transports = 0;
     for (i = 0; i < unit_count; i++) {
         if (unit_list[i].owner == player && unit_list[i].plane == plane
-            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == tile) {
-            if (unit_types[unit_list[i].unit_type].abilities & 0x20)
-                noA = 0;
+            && square_landmass[unit_list[i].plane][unit_list[i].y][unit_list[i].x] == landmass) {
+            if (unit_types[unit_list[i].unit_type].abilities & 0x20)  /* Create Outpost */
+                need_settlers = 0;
             if (unit_types[unit_list[i].unit_type].construction > 0)
-                noB = 0;
+                need_engineers = 0;
             if (unit_types[unit_list[i].unit_type].transport_capacity > 0)
                 ai_num_transports++;
         }
     }
     for (i = 0; i < city_count; i++) {
-        if (city_list[i].owner == player && i != unit) {
-            t16 = city_list[i].producing;
-            if (t16 >= 100) {
-                t16 = t16 - 100;
-                if (unit_types[t16].abilities & 0x20)
-                    noA = 0;
-                if (unit_types[t16].construction > 0)
-                    noB = 0;
+        if (city_list[i].owner == player && i != city) {
+            producing = city_list[i].producing;
+            if (producing >= 100) {
+                producing = producing - 100;
+                if (unit_types[producing].abilities & 0x20)  /* Create Outpost */
+                    need_settlers = 0;
+                if (unit_types[producing].construction > 0)
+                    need_engineers = 0;
             }
         }
     }
-    val = Count_Units_At(x, y, plane);
-    if (Roll_Die(15) > val)
-        lucky = 1;
+    garrison = Count_Units_At(x, y, plane);
+    if (Roll_Die(15) > garrison)
+        build_units = 1;
     else
-        lucky = 0;
-    if (game_turn < 20 && val > 1)
-        lucky = 0;
-    if (val > 0 && city_list[unit].buildings[0x22 - 0x1F] == -1) {
-        city_list[unit].producing = 3;
+        build_units = 0;
+    if (game_turn < 20 && garrison > 1)
+        build_units = 0;
+    if (garrison > 0 && city_list[city].buildings[3] == -1) {  /* Barracks */
+        city_list[city].producing = 3;
         return 0;
     }
-    if (val > 1 && city_list[unit].buildings[0x3F - 0x1F] == -1) {
-        city_list[unit].producing = 0x20;
+    if (garrison > 1 && city_list[city].buildings[32] == -1) {  /* Builders Hall */
+        city_list[city].producing = 32;
         return 0;
     }
-    if (val > 2 && city_list[unit].buildings[0x35 - 0x1F] == -1) {
-        city_list[unit].producing = 0x16;
+    if (garrison > 2 && city_list[city].buildings[22] == -1) {  /* Shrine */
+        city_list[city].producing = 22;
         return 0;
     }
-    if (val > 3 && city_list[unit].buildings[0x27 - 0x1F] == -1) {
-        city_list[unit].producing = 8;
+    if (garrison > 3 && city_list[city].buildings[8] == -1) {  /* Smithy */
+        city_list[city].producing = 8;
         return 0;
     }
-    if (val > 4 && city_list[unit].buildings[0x3C - 0x1F] == -1) {
-        city_list[unit].producing = 0x1D;
+    if (garrison > 4 && city_list[city].buildings[29] == -1) {  /* Granary */
+        city_list[city].producing = 29;
         return 0;
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            weights[i] = unit_types[targets[i] - 100].cost / 10;
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            weights[i] = unit_types[choices[i] - 100].cost / 10;
             weights[i] *= weights[i];
         } else {
-            weights[i] = ai_building_category_weight[building_data[targets[i]].category]
-                + ai_building_objective_bonus[building_data[targets[i]].category][wizard_records[player].objective];
+            weights[i] = ai_building_category_weight[building_data[choices[i]].category]
+                + ai_building_objective_bonus[building_data[choices[i]].category][wizard_records[player].objective];
         }
     }
+    /* BUG: `i` is num_choices here, not `city`: Housing is weighed double by the population of
+       whichever city has that index, not this one's */
     if (city_list[i].population < 5) {
-        for (i = 0; i < count; i++) {
-            if (targets[i] == 2)
+        for (i = 0; i < num_choices; i++) {
+            if (choices[i] == 2)  /* Housing */
                 weights[i] *= 2;
         }
     }
-    for (i = 0; i < count; i++) {
-        if (targets[i] >= 100) {
-            t12 = targets[i] - 100;
-            if (unit_types[t12].abilities & 0x20) {
-                if (noA == 1 && city_list[unit].population > 2) {
+    for (i = 0; i < num_choices; i++) {
+        if (choices[i] >= 100) {
+            unit_type = choices[i] - 100;
+            if (unit_types[unit_type].abilities & 0x20) {  /* Create Outpost */
+                if (need_settlers == 1 && city_list[city].population > 2) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
-            } else if (unit_types[t12].construction > 0) {
-                if (noB == 1) {
+            } else if (unit_types[unit_type].construction > 0) {
+                if (need_engineers == 1) {
                     if (game_turn < 50)
                         weights[i] = weights[i] * 3 / 2;
                     weights[i] = (ai_building_objective_bonus[9][wizard_records[player].objective] + 10) * weights[i] / 10;
                 } else {
                     weights[i] = 0;
                 }
-            } else if (unit_types[t12].transport_capacity > 0) {
+            } else if (unit_types[unit_type].transport_capacity > 0) {
+                /* one ship more allowed each 30 turns, at most 11 */
                 if (game_turn / 30 >= ai_num_transports && ai_num_transports <= 10)
                     weights[i] = weights[i] * (game_turn / 30 - ai_num_transports);
                 else
                     weights[i] = 0;
-            } else if (lucky == 0) {
+            } else if (build_units == 0) {
                 weights[i] = 0;
             } else {
                 weights[i] = (ai_building_objective_bonus[8][wizard_records[player].objective] + 10) * weights[i] / 10;
             }
-        } else if (lucky == 1) {
+        } else if (build_units == 1) {
             weights[i] = 0;
         }
     }
-    pick = Pick_By_Weight(weights, count);
-    city_list[unit].producing = targets[pick];
+    pick = Pick_By_Weight(weights, num_choices);
+    city_list[city].producing = choices[pick];
 }
 

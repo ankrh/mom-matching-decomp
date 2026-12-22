@@ -362,7 +362,7 @@
       "AI_Pick_Unit_Enchantment_Target", "AI_Pick_Warp_Node_Target", "AI_Pick_Enemy_Enchantment", "AI_Pick_Square_Spell_Target", "AI_Pick_Enemy_Group_Square", "AI_Pick_Floating_Island_Square", "AI_Pick_Enchant_Road_Square",
       "AI_Pick_Disenchant_Square", "AI_Pick_Enemy_Land_Square", "AI_Pick_Enemy_Flat_Land_Square", "AI_Pick_Plane_Shift_Square", "AI_Pick_Natures_Cures_Square", "AI_Pick_Wizard_Spell_Target", "AI_Pick_Spell_Ward_Target",
       "More_Myrror_Cities_Than_Human", "Square_Takes_Floating_Island", "AI_Pick_Summoning_Circle_City", "Summoning_Circle_At_Fortress"],
-    "SE3F00.C": ["FUN_E3F00", "FUN_E3FE8", "FUN_E475C", "FUN_E4A28", "FUN_E4ACD"],
+    "SE3F00.C": ["FUN_E3F00", "AI_Choose_City_Production", "AI_Choose_Neutral_Production", "FUN_E4A28", "Grand_Vizier_Choose_Production"],
     "SE51D0.C": ["AI_Give_Unit_Orders", "AI_Send_Strongest_To_Target", "AI_Send_Garrisons", "AI_Move_Units_At_Sea", "AI_Move_Transports_At_Sea", "AI_Send_Groups_To_Targets",
       "AI_Gather_Groups_At_Target", "AI_Send_Water_Crossers", "AI_Group_Gather_And_Embark", "AI_List_Landmass_Targets", "AI_Add_Target", "AI_Pick_Group_Target", "AI_List_Landmass_Groups",
       "AI_Nearest_Enemy_Group_Square", "AI_Halt_Near_Weak_Cities", "AI_Disband_Unaffordable_Units", "AI_Move_Groups_Off_Home_Plane", "AI_Send_Transports_To_Sea", "AI_Send_Noncombat_Units_Out", "AI_List_Strongest_Units",

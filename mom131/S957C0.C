@@ -41,7 +41,7 @@ void far FUN_957C0(void)
                             flag = 1;
                     }
                     if (flag == 1)
-                        FUN_E4ACD(i);
+                        Grand_Vizier_Choose_Production(i);
                 }
             }
         }

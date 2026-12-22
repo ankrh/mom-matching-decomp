@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1784 of 2221 routines are named, 2123 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1787 of 2221 routines are named, 2126 described.
 
 ## Files
 
@@ -149,7 +149,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SD89F0.C`](#sd89f0c): 19 routines, 18 named
 - [`SDBC80.C`](#sdbc80c): 2 routines, 2 named
 - [`SDC440.C`](#sdc440c): 59 routines, 55 named
-- [`SE3F00.C`](#se3f00c): 5 routines, 0 named
+- [`SE3F00.C`](#se3f00c): 5 routines, 3 named
 - [`SE51D0.C`](#se51d0c): 38 routines, 38 named
 - [`SEB900.C`](#seb900c): 3 routines, 2 named
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
@@ -207,7 +207,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
   `int far Pick_By_Weight(int *weight_list, int count)`  
   WIZARDS.EXE 0x6F96, MAGIC.EXE 0x488B5; also in `M45880.C`  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c) and 1 more.
+  Called by [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Pick_City_Spell`](#ai_pick_city_spell), [`AI_Pick_Enchantment`](#ai_pick_enchantment), [`AI_Pick_Hostile_Spell`](#ai_pick_hostile_spell), [`AI_Pick_Opposing_Enchantment`](#ai_pick_opposing_enchantment), [`AI_Pick_Unit_Spell`](#ai_pick_unit_spell), [`Create_Computer_Wizards`](#create_computer_wizards), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_DCE25`](#fun_dce25), [`FUN_DDDD5`](#fun_dddd5) and 1 more.
 - <a id="pick_by_long_weight"></a>**`Pick_By_Long_Weight`**: Pick_By_Weight for long weights: picks one of count choices at random, each as likely as its weight; returns 0 if all weigh nothing.  
   `int far Pick_By_Long_Weight(long *weight_list, int count)`  
   WIZARDS.EXE 0x702B  
@@ -1578,7 +1578,7 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
   `int far Roll_Die(int faces)`  
   WIZARDS.EXE 0xFFA8, MAGIC.EXE 0xF484, ITEMMAKE.EXE 0x152D2  
   Calls [`Quit_With_Message`](#quit_with_message).  
-  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city), [`AI_Pick_Summoning_Circle_City`](#ai_pick_summoning_circle_city), [`AI_Pick_Warp_Node_Target`](#ai_pick_warp_node_target) and 173 more.
+  Called by [`Add_Land_Around_Island_Sites`](#add_land_around_island_sites), [`Add_Random_Terrain_Special`](#add_random_terrain_special), [`Add_Tundra_Desert_And_Swamp`](#add_tundra_desert_and_swamp), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Pick_Consecration_City`](#ai_pick_consecration_city), [`AI_Pick_Disenchant_Square`](#ai_pick_disenchant_square), [`AI_Pick_Enemy_Flat_Land_Square`](#ai_pick_enemy_flat_land_square), [`AI_Pick_Enemy_Land_Square`](#ai_pick_enemy_land_square), [`AI_Pick_Floating_Island_Square`](#ai_pick_floating_island_square), [`AI_Pick_Spell_Ward_City`](#ai_pick_spell_ward_city) and 173 more.
 - <a id="string_to_upper"></a>**`String_To_Upper`**: Upper-cases the string str in place, ASCII letters only.  
   `void far String_To_Upper(char *str)`  
   WIZARDS.EXE 0x10038, MAGIC.EXE 0xF514, ITEMMAKE.EXE 0x15362  
@@ -3810,7 +3810,7 @@ FUN_418B0 runs the city cur_city build-selection screen: lists what it can build
   `void far List_Build_Choices(int city, int *num_choices, int *num_supported, int *num_units, int *list)`  
   WIZARDS.EXE 0x424B4  
   Calls [`City_Has_Building_Terrain`](#city_has_building_terrain).  
-  Called by [`FUN_418B0`](#fun_418b0), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd).
+  Called by [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`FUN_418B0`](#fun_418b0), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production).
 - <a id="city_has_building_terrain"></a>**`City_Has_Building_Terrain`**: Returns 1 if the city has the terrain a building needs (building_1_or_terrain over 100): for 110, ocean or shore on or next to its square; else that terrain on an uncorrupted square of its area.  
   `int far City_Has_Building_Terrain(register int city, int terrain)`  
   WIZARDS.EXE 0x42A30  
@@ -8310,7 +8310,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="fun_bc4f0"></a>**`FUN_BC4F0`**: Adds a city_list record's f_5D to its progress f_5E and, once that reaches the City_Production_Cost threshold, completes its task f_1C (below 100) or item f_1C - 100.  
   `void far FUN_BC4F0(int unit)`  
   WIZARDS.EXE 0xBC4F0  
-  Calls [`City_Production_Cost`](#city_production_cost), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_97B30`](#fun_97b30), [`FUN_CF636`](#fun_cf636), [`FUN_E4ACD`](#fun_e4acd), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
+  Calls [`City_Production_Cost`](#city_production_cost), [`Explore_Scouting_Range`](#explore_scouting_range), [`Far_String_Copy`](#far_string_copy), [`FUN_97B30`](#fun_97b30), [`FUN_CF636`](#fun_cf636), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production), [`List_City_Garrison`](#list_city_garrison), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Make_Room_In_Group`](#make_room_in_group).  
   Called by [`FUN_BD98D`](#fun_bd98d).
 - <a id="collect_gold_income"></a>**`Collect_Gold_Income`**: Adds each wizard's gold income for the turn to its gold (0 to 32000): 10 per Noble hero, its cities' gold less maintenance, and half the surplus food its units do not eat.  
   `void far Collect_Gold_Income(void)`  
@@ -8823,7 +8823,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
 - <a id="count_units_at"></a>**`Count_Units_At`**: Returns how many units, of any owner, stand on square `x`, `y` of `plane`.  
   `int far Count_Units_At(int x, int y, int plane)`  
   WIZARDS.EXE 0xCCB59  
-  Called by [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4ACD`](#fun_e4acd).
+  Called by [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`AI_Set_Neutral_City_Farmers`](#ai_set_neutral_city_farmers), [`Grand_Vizier_Choose_Production`](#grand_vizier_choose_production).
 - <a id="ai_balance_gold_and_mana"></a>**`AI_Balance_Gold_And_Mana`**: Computer wizard `player`'s alchemy: banished, its gold becomes its mana; with the Alchemy retort, gold and mana split 90/10 (30/70 from turn 150); else, with no mana, half its gold at half rate, and 1 turn in 10 half the richer at half rate to the poorer (mana to gold before turn 100).  
   `void far AI_Balance_Gold_And_Mana(int player)`  
   WIZARDS.EXE 0xCCBB3  
@@ -9659,20 +9659,20 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 
 ## SE3F00.C
 
-FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders. FUN_E3FE8 picks a new city_list f_1C order for `player`'s unit `unit`: a fixed order by Count_Units_At's value or chance, else a weighted pick (Pick_By_Weight) among List_Build_Choices's candidates. FUN_E475C selects a unit's order from weighted candidates, filtering by their properties and a random threshold. FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it. FUN_E4ACD picks a new city_list f_1C order for player 0's unit `unit` (none if its f_14 is 0) like FUN_E3FE8, with no random fixed order, testing Roll_Die(15) against Count_Units_At's value (never when game_turn < 20 and the value is over 1), and weighing unit_types f_14 candidates by game_turn / 30 against ai_num_transports, the count of such units on its tile.
+FUN_E3F00 visits a player's units, choosing new orders or considering their costs based on their current orders. FUN_E4A28 compares a randomized unit cost with a player's funds and calls Buy_Production when funds exceed it.
 
 - <a id="fun_e3f00"></a>**`FUN_E3F00`**: (no description yet)  
   `void far FUN_E3F00(int player)`  
   WIZARDS.EXE 0xE3F00  
-  Calls [`FUN_E3FE8`](#fun_e3fe8), [`FUN_E475C`](#fun_e475c), [`FUN_E4A28`](#fun_e4a28), [`Roll_Die`](#roll_die).  
+  Calls [`AI_Choose_City_Production`](#ai_choose_city_production), [`AI_Choose_Neutral_Production`](#ai_choose_neutral_production), [`FUN_E4A28`](#fun_e4a28), [`Roll_Die`](#roll_die).  
   Called by [`FUN_CAB1F`](#fun_cab1f).
-- <a id="fun_e3fe8"></a>**`FUN_E3FE8`**: (no description yet)  
-  `int far FUN_E3FE8(int player, int unit)`  
+- <a id="ai_choose_city_production"></a>**`AI_Choose_City_Production`**: Chooses what computer wizard `player`'s city `city` produces: off the human player's landmass a building it lacks as its garrison grows, else Trade Goods by chance, else a weighted pick.  
+  `int far AI_Choose_City_Production(int player, int city)`  
   WIZARDS.EXE 0xE3FE8  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
   Called by [`FUN_E3F00`](#fun_e3f00).
-- <a id="fun_e475c"></a>**`FUN_E475C`**: (no description yet)  
-  `void far FUN_E475C(int unit)`  
+- <a id="ai_choose_neutral_production"></a>**`AI_Choose_Neutral_Production`**: Chooses what neutral city `city` produces: Barracks until it has them, else a weighted pick of its build choices, fighting units while its garrison is under a random 6 to 20, else buildings.  
+  `void far AI_Choose_Neutral_Production(int city)`  
   WIZARDS.EXE 0xE475C  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
   Called by [`FUN_E3F00`](#fun_e3f00).
@@ -9681,8 +9681,8 @@ FUN_E3F00 visits a player's units, choosing new orders or considering their cost
   WIZARDS.EXE 0xE4A28  
   Calls [`Buy_Production`](#buy_production), [`Get_Buy_Price`](#get_buy_price), [`Roll_Die`](#roll_die).  
   Called by [`FUN_E3F00`](#fun_e3f00).
-- <a id="fun_e4acd"></a>**`FUN_E4ACD`**: (no description yet)  
-  `int far FUN_E4ACD(int unit)`  
+- <a id="grand_vizier_choose_production"></a>**`Grand_Vizier_Choose_Production`**: Grand Vizier: chooses what the human player's city `city` produces, as AI_Choose_City_Production does for a computer wizard's, but never Trade Goods; an outpost is left as it is.  
+  `int far Grand_Vizier_Choose_Production(int city)`  
   WIZARDS.EXE 0xE4ACD  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
   Called by [`FUN_957C0`](#fun_957c0), [`FUN_BC4F0`](#fun_bc4f0).

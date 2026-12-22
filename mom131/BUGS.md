@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (49)
+## Bugs (52)
 
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
@@ -28,6 +28,9 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`AI_Pick_Floating_Island_Square`](ROUTINES.md#ai_pick_floating_island_square) in `SDC440.C`: x +- r is not wrapped round the map and y +- r is not kept within it, so from a city near the map's edge the test reads squares of another row or plane and may place the island off the map (x below 0 or above 59, y outside 0-39).
 - [`AI_Pick_Disenchant_Square`](ROUTINES.md#ai_pick_disenchant_square) in `SDC440.C`: reads unit_list at best_city, which is -1 here, not at best_unit, so the square comes from the bytes before the first unit and the Disenchant is cast at a square that has nothing to do with the unit chosen.
 - [`AI_Pick_Enemy_Land_Square`](ROUTINES.md#ai_pick_enemy_land_square) in `SDC440.C`: plane, not best_plane: the plane of the last city tried, so when a later, more valuable city on the other plane gave no square, the spell lands on the other plane.
+- [`AI_Choose_City_Production`](ROUTINES.md#ai_choose_city_production) in `SE3F00.C`: tests `city`, not city `i`: every city of the wizard's counts as making Trade Goods when this one does and none otherwise, so the chance of Trade Goods below does not fall as more of its cities make them
+- [`AI_Choose_City_Production`](ROUTINES.md#ai_choose_city_production) in `SE3F00.C`: `i` is num_choices here, not `city`: Housing is weighed double by the population of whichever city has that index, not this one's
+- [`Grand_Vizier_Choose_Production`](ROUTINES.md#grand_vizier_choose_production) in `SE3F00.C`: `i` is num_choices here, not `city`: Housing is weighed double by the population of whichever city has that index, not this one's
 - [`AI_Give_Unit_Orders`](ROUTINES.md#ai_give_unit_orders) in `SE51D0.C`: `plane` is not yet set here, so only weak cities on whatever plane the stack leaves in it halt the groups beside them, and none if it holds neither 0 nor 1
 - [`AI_Send_Settlers`](ROUTINES.md#ai_send_settlers) in `SE51D0.C`: survey_plane is never set, so the site is surveyed on whatever plane the stack holds, not `plane`: the settlers' choice of site goes by the wrong map
 - [`AI_Replan_Landmass`](ROUTINES.md#ai_replan_landmass) in `SE51D0.C`: the landmass number is matched on each unit's own plane, so the player's units on the other plane's landmass of that number lose their orders too
