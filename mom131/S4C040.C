@@ -8,7 +8,7 @@
  * Army_List_Find_Groups counts the human player's units and lists the map squares of their groups.
  * Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there.
  * Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups.
- * FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
+ * Army_List_Allocate_And_Load allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture.
  * Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
  */
 #include "MOM.H"
@@ -47,7 +47,7 @@ void far FUN_4C040(void)
     int done, hover, upR, downR, upL, downL, upKey, downKey, ok, info, redraw;
     int x1, y1, x2, y2, first, esc;
     register int i, input;
-    FUN_4D351();
+    Army_List_Allocate_And_Load();
     army_grid_left = 0x4D;
     army_grid_top = 0x18;
     army_hero_slots_left = 0xC;
@@ -156,7 +156,7 @@ void far FUN_4C040(void)
                 Army_List_Unit_Rect(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(army_list_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(Army_List_Draw, 1);
-                FUN_4D351();
+                Army_List_Allocate_And_Load();
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
                 Army_List_Draw_Minimap();
@@ -202,7 +202,7 @@ void far FUN_4C040(void)
                 Army_List_Hero_Rect(i, &x1, &y1, &x2, &y2);
                 Show_Overland_Unit_View(army_hero_units[i], x1, y1, x2, y2);
                 Set_Redraw_Routine(Army_List_Draw, 1);
-                FUN_4D351();
+                Army_List_Allocate_And_Load();
                 Army_List_Find_Groups();
                 Army_List_Fill_Rows();
                 Army_List_Draw_Minimap();
@@ -548,9 +548,12 @@ void far Army_List_Set_Shown_Rows(void)
         num_shown_rows = army_num_groups;
 }
 
-void far FUN_4D351(void)
+/* Allocates the Army List's buffers anew and loads its pictures: the background (drawn and kept
+   on page 2), the arrows and buttons, the portraits of the human player's living heroes, and the
+   minimap's bitmap. */
+void far Army_List_Allocate_And_Load(void)
 {
-    register int i, unit;
+    register int i, hero_unit;
     army_group_x = Near_Allocate_First(1000);
     army_group_y = Near_Allocate_Next(1000);
     army_group_plane = Near_Allocate_Next(1000);
@@ -564,6 +567,7 @@ void far FUN_4D351(void)
     army_hero_units = Near_Allocate_Next(12);
     army_row_controls = Near_Allocate_Next(12);
     Set_Draw_To_Back_Page();
+    /* the background goes through item_slot_pictures[0], borrowed only until it is drawn */
     item_slot_pictures[0] = Load_LBX_Entry_Into_Space("ARMYLIST", 0, screen_space);
     Draw_Picture(0, 0, item_slot_pictures[0]);
     Save_Back_Page_To_Page_2();
@@ -572,9 +576,9 @@ void far FUN_4D351(void)
     army_list_info_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 3, screen_space);
     army_list_ok_button_picture = Append_LBX_Entry_To_Space("ARMYLIST", 4, screen_space);
     for (i = 0; i < 6; i++) {
-        unit = wizard_records[human_player].heroes[i].unit_idx;
-        if (unit > -1 && unit_list[unit].owner != -1)
-            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[unit].unit_type].building_1_or_portrait, screen_space);
+        hero_unit = wizard_records[human_player].heroes[i].unit_idx;
+        if (hero_unit > -1 && unit_list[hero_unit].owner != -1)
+            hero_portrait_pictures[i] = Append_LBX_Entry_To_Space("PORTRAIT", unit_types[unit_list[hero_unit].unit_type].building_1_or_portrait, screen_space);
     }
     minimap_picture = Allocate_Next_Space_Block(screen_space, 0x99);
 }

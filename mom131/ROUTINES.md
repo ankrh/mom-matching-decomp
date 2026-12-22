@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1824 of 2221 routines are named, 2147 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1825 of 2221 routines are named, 2148 described.
 
 ## Files
 
@@ -58,7 +58,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S493B0.C`](#s493b0c): 15 routines, 15 named
 - [`S4A5D0.C`](#s4a5d0c): 11 routines, 11 named
 - [`S4AFA0.C`](#s4afa0c): 8 routines, 7 named
-- [`S4C040.C`](#s4c040c): 12 routines, 10 named
+- [`S4C040.C`](#s4c040c): 12 routines, 11 named
 - [`S4D7A0.C`](#s4d7a0c): 15 routines, 14 named
 - [`S4E4C0.C`](#s4e4c0c): 9 routines, 9 named
 - [`S4F4F0.C`](#s4f4f0c): 9 routines, 7 named
@@ -439,12 +439,12 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `void *far Near_Allocate_First(register unsigned size)`  
   WIZARDS.EXE 0x7AD2, MAGIC.EXE 0x6FAE, ITEMMAKE.EXE 0xCF9A; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item), [`Disband_Cheap_Units`](#disband_cheap_units) and 39 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Build_Random_Item`](#build_random_item) and 39 more.
 - <a id="near_allocate_next"></a>**`Near_Allocate_Next`**: Allocates the next size bytes of the near buffer and returns them.  
   `void *far Near_Allocate_Next(register unsigned size)`  
   WIZARDS.EXE 0x7B09, MAGIC.EXE 0x6FE5, ITEMMAKE.EXE 0xCFD1; also in `I0CF70.C`  
   Calls [`Near_Allocation_Error`](#near_allocation_error).  
-  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_4065A`](#fun_4065a) and 26 more.
+  Called by [`AI_Allocate_Tables`](#ai_allocate_tables), [`Allocate_Build_Screen_Buffers`](#allocate_build_screen_buffers), [`Allocate_City_Screen_Buffers`](#allocate_city_screen_buffers), [`Allocate_City_View_Buffers`](#allocate_city_view_buffers), [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Combat_Near_Buffers`](#allocate_combat_near_buffers), [`Allocate_Outpost_Screen_Buffers`](#allocate_outpost_screen_buffers), [`Allocate_Spell_Target_Buffers`](#allocate_spell_target_buffers), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_3C6F1`](#fun_3c6f1) and 26 more.
 - <a id="near_allocation_error"></a>**`Near_Allocation_Error`**: Quits with "Near Allocation too large by" the given number of bytes.  
   `void far Near_Allocation_Error(int excess_bytes)`  
   WIZARDS.EXE 0x7B45, MAGIC.EXE 0x7021, ITEMMAKE.EXE 0xD00D; also in `I0CF70.C`  
@@ -489,7 +489,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Next_Space_Block(unsigned space_seg, unsigned num_blocks)`  
   WIZARDS.EXE 0x7E1C, MAGIC.EXE 0x72F8, ITEMMAKE.EXE 0xD2E4; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Check_Space_Signature`](#check_space_signature), [`Far_Peek_Word`](#far_peek_word), [`Far_Poke_Word`](#far_poke_word), [`Space_Free_Blocks`](#space_free_blocks).  
-  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Draw_Unit_View`](#draw_unit_view) and 29 more.
+  Called by [`Allocate_Combat_Buffers`](#allocate_combat_buffers), [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Strategic_Combat_Tables`](#allocate_strategic_combat_tables), [`Allocate_Unit_View_Buffers`](#allocate_unit_view_buffers), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Apply_Earthquake`](#apply_earthquake), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_City_Screen_Details`](#draw_city_screen_details), [`Draw_City_View`](#draw_city_view), [`Draw_Overland_Spell_Book`](#draw_overland_spell_book), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture) and 29 more.
 - <a id="space_free_blocks"></a>**`Space_Free_Blocks`**: Returns how many blocks (paragraphs) of the space are still free: its size less those used.  
   `unsigned far Space_Free_Blocks(register unsigned space)`  
   WIZARDS.EXE 0x7EED, MAGIC.EXE 0x73C9, ITEMMAKE.EXE 0xD3B5; also in `I0CF70.C`  
@@ -556,12 +556,12 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_4D351`](#fun_4d351), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010) and 49 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_3C6F1`](#fun_3c6f1), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_561EE`](#fun_561ee), [`FUN_576CB`](#fun_576cb), [`FUN_599B1`](#fun_599b1), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B320`](#fun_5b320), [`FUN_61010`](#fun_61010) and 49 more.
 - <a id="append_lbx_entry_to_space"></a>**`Append_LBX_Entry_To_Space`**: Loads an LBX entry into the given space after the blocks it already uses; returns the entry's segment.  
   `int far Append_LBX_Entry_To_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8283, MAGIC.EXE 0x775F, ITEMMAKE.EXE 0xD6F5; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_4D351`](#fun_4d351), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906) and 83 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_4065A`](#fun_4065a), [`FUN_52040`](#fun_52040), [`FUN_520E4`](#fun_520e4), [`FUN_5219F`](#fun_5219f), [`FUN_5458B`](#fun_5458b), [`FUN_561EE`](#fun_561ee), [`FUN_56437`](#fun_56437), [`FUN_576CB`](#fun_576cb), [`FUN_58266`](#fun_58266), [`FUN_5A906`](#fun_5a906) and 83 more.
 - <a id="load_lbx_records"></a>**`Load_LBX_Records`**: Loads count records, from record first, of an LBX data entry into newly allocated memory; returns its segment.  
   `int far Load_LBX_Records(char *name, int entry, unsigned first, unsigned count, unsigned record_size)`  
   WIZARDS.EXE 0x82A0, MAGIC.EXE 0x777C, ITEMMAKE.EXE 0xD712; also in `I0D6B0.C`  
@@ -1869,7 +1869,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="set_draw_to_back_page"></a>**`Set_Draw_To_Back_Page`**: Points drawing at the back page: draw_page_seg = segment of page 1 - shown_page, the one not shown.  
   `void far Set_Draw_To_Back_Page(void)`  
   WIZARDS.EXE 0x1278A, MAGIC.EXE 0x10CCC, ITEMMAKE.EXE 0x172B2  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Build_Screen`](#draw_build_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Cities_Screen`](#draw_cities_screen), [`Draw_City_Screen`](#draw_city_screen) and 165 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Clear_Both_Pages`](#clear_both_pages), [`Copy_Screen_Rectangle_To_Bitmap`](#copy_screen_rectangle_to_bitmap), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Build_Screen`](#draw_build_screen), [`Draw_Building_Worlds_Progress`](#draw_building_worlds_progress), [`Draw_Cartographer_Screen`](#draw_cartographer_screen), [`Draw_Cities_Screen`](#draw_cities_screen) and 165 more.
 - <a id="get_draw_page"></a>**`Get_Draw_Page`**: Returns in AX the screen page drawing goes to: 0 if draw_page_seg is page 0's segment, else 1.  
   `int far Get_Draw_Page(void)`  
   WIZARDS.EXE 0x127A0, MAGIC.EXE 0x10CE2, ITEMMAKE.EXE 0x172C8  
@@ -1897,7 +1897,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
 - <a id="save_back_page_to_page_2"></a>**`Save_Back_Page_To_Page_2`**: Stores the back page in page 2 (A800h), off screen: a whole-screen copy through the latches, four pixels per byte.  
   `void far Save_Back_Page_To_Page_2(void)`  
   WIZARDS.EXE 0x1291A, MAGIC.EXE 0x10E5C, ITEMMAKE.EXE 0x17442  
-  Called by [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_4D351`](#fun_4d351), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B593`](#fun_5b593) and 44 more.
+  Called by [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_3D460`](#fun_3d460), [`FUN_4065A`](#fun_4065a), [`FUN_418B0`](#fun_418b0), [`FUN_5219F`](#fun_5219f), [`FUN_56437`](#fun_56437), [`FUN_56D20`](#fun_56d20), [`FUN_578B0`](#fun_578b0), [`FUN_5A0F5`](#fun_5a0f5), [`FUN_5A906`](#fun_5a906), [`FUN_5B593`](#fun_5b593) and 44 more.
 - <a id="restore_back_page_from_page_2"></a>**`Restore_Back_Page_From_Page_2`**: Restores the back page from page 2 (A800h), where Save_Back_Page_To_Page_2 stored it: a whole-screen copy through the latches, four pixels per byte.  
   `void far Restore_Back_Page_From_Page_2(void)`  
   WIZARDS.EXE 0x1295D, MAGIC.EXE 0x10E9F, ITEMMAKE.EXE 0x17485  
@@ -2004,7 +2004,7 @@ The routines are far and take their arguments in C order on the stack: after pus
   `void far Draw_Picture(register int x, register int y, unsigned picture)`  
   WIZARDS.EXE 0x13913, MAGIC.EXE 0x11E55, ITEMMAKE.EXE 0x1843B  
   Calls [`Draw_Unclipped_EMM_Frame`](#draw_unclipped_emm_frame), [`Draw_Unclipped_Frame`](#draw_unclipped_frame), [`Draw_Unclipped_Remap_Frame`](#draw_unclipped_remap_frame), [`Far_Copy`](#far_copy), [`Far_Poke_Word`](#far_poke_word), [`Load_Picture_Palette`](#load_picture_palette).  
-  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel), [`Draw_Cities_Screen`](#draw_cities_screen) and 134 more.
+  Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Build_The_Worlds`](#build_the_worlds), [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Draw_Active_Unit_Stats`](#draw_active_unit_stats), [`Draw_Alchemy_Panel`](#draw_alchemy_panel), [`Draw_Astrologer_Screen`](#draw_astrologer_screen), [`Draw_Auto_Unit_Information`](#draw_auto_unit_information), [`Draw_Breakdown_Icons`](#draw_breakdown_icons), [`Draw_Build_Screen_Contents`](#draw_build_screen_contents), [`Draw_Casting_Panel`](#draw_casting_panel) and 134 more.
 - <a id="draw_clipped_picture"></a>**`Draw_Clipped_Picture`**: as Draw_Picture, draws picture's next frame at screen (x, y), but clipped to the window clip_left, clip_top to clip_right, clip_bottom; returns 0, drawing nothing and not moving the frame on, when the picture lies wholly outside it (no value otherwise).  
   `int far Draw_Clipped_Picture(int x, int y, unsigned picture)`  
   WIZARDS.EXE 0x13A01, MAGIC.EXE 0x11F43, ITEMMAKE.EXE 0x18529  
@@ -4363,12 +4363,12 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 
 ## S4C040.C
 
-FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave. Army_List_Draw draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments. Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive. Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid. Army_List_Draw_Minimap passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle. Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not. Army_List_Find_Groups counts the human player's units and lists the map squares of their groups. Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there. Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups. FUN_4D351 allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture. Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
+FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loops on input to scroll the list, select or inspect a unit or hero, open the info screen, or leave. Army_List_Draw draws the armies screen: "The Armies Of " title, upkeep values, scroll arrows, the six hero slots, the unit grid with the selected unit framed, and the selected unit's name and enchantments. Army_List_Add_Controls adds the armies screen's click areas: one per unit in the grid, one per grid row, and one per hero slot whose hero is alive. Army_List_Unit_Rect gives the rectangle of the unit at a position in the unit grid. Army_List_Draw_Minimap passes the selected record's first three fields to Draw_Minimap_Marking_Square with a fixed rectangle. Army_List_Scroll_To_Unit returns a unit's position in the grid, first scrolling the list from its top until the unit is shown if it is not. Army_List_Find_Groups counts the human player's units and lists the map squares of their groups. Army_List_Fill_Rows fills the shown rows, one group each, with the human player's units there. Army_List_Set_Shown_Rows sets how many rows are shown: six at most, and no more than there are groups. Army_List_Allocate_And_Load allocates the armies screen's work buffers, loads its ARMYLIST pictures and the portraits of the current player's six heroes, and sets minimap_picture. Army_List_Hero_Rect gives the 32 by 32 rectangle of one of the six hero portraits, three down each side.
 
 - <a id="fun_4c040"></a>**`FUN_4C040`**: (no description yet)  
   `void far FUN_4C040(void)`  
   WIZARDS.EXE 0x4C040  
-  Calls [`Add_Button`](#add_button), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_List_Add_Controls`](#army_list_add_controls), [`Army_List_Draw`](#army_list_draw), [`Army_List_Draw_Minimap`](#army_list_draw_minimap), [`Army_List_Fill_Rows`](#army_list_fill_rows), [`Army_List_Find_Groups`](#army_list_find_groups), [`Army_List_Hero_Rect`](#army_list_hero_rect), [`Army_List_Scroll_To_Unit`](#army_list_scroll_to_unit) and 25 more.  
+  Calls [`Add_Button`](#add_button), [`Add_Hotkey`](#add_hotkey), [`Apply_Palette`](#apply_palette), [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Army_List_Add_Controls`](#army_list_add_controls), [`Army_List_Allocate_And_Load`](#army_list_allocate_and_load), [`Army_List_Draw`](#army_list_draw), [`Army_List_Draw_Minimap`](#army_list_draw_minimap), [`Army_List_Fill_Rows`](#army_list_fill_rows), [`Army_List_Find_Groups`](#army_list_find_groups), [`Army_List_Hero_Rect`](#army_list_hero_rect) and 25 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="army_list_draw"></a>**`Army_List_Draw`**: Draws the Army List: the "The Armies Of" title, the gold, mana and food upkeep, the scroll arrows, the hero portraits, the grid of groups with the selected unit framed, and that unit's name, enchantments and minimap.  
   `void far Army_List_Draw(void)`  
@@ -4407,8 +4407,8 @@ FUN_4C040 runs the armies screen: sets up the unit grid and hero slots, then loo
   `void far Army_List_Set_Shown_Rows(void)`  
   WIZARDS.EXE 0x4D327  
   Called by [`Army_List_Add_Controls`](#army_list_add_controls), [`Army_List_Draw`](#army_list_draw), [`Army_List_Fill_Rows`](#army_list_fill_rows), [`FUN_4C040`](#fun_4c040).
-- <a id="fun_4d351"></a>**`FUN_4D351`**: (no description yet)  
-  `void far FUN_4D351(void)`  
+- <a id="army_list_allocate_and_load"></a>**`Army_List_Allocate_And_Load`**: Allocates the Army List's buffers anew and loads its pictures: the background (drawn and kept on page 2), the arrows and buttons, the portraits of the human player's living heroes, and the minimap's bitmap.  
+  `void far Army_List_Allocate_And_Load(void)`  
   WIZARDS.EXE 0x4D351  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Picture`](#draw_picture), [`Load_LBX_Entry_Into_Space`](#load_lbx_entry_into_space), [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_4C040`](#fun_4c040).
