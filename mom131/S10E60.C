@@ -15,24 +15,18 @@ int far FUN_10E66(void)
 }
 
 /*
- * FUN_10E7B: screen capture. Writes the displayed screen and the VGA palette to the first free
- * file of SCRDMP00.FLI, SCRDMP01.FLI, ...: an Autodesk FLI animation of one 320x200 frame
- * (a FLI_COLOR chunk of 256 colours and a FLI_COPY chunk of the raw pixels) and the ring frame
- * that loops back to it. Does nothing, and returns 0, while the debug keys are disabled
- * (debug_disabled == 1).
- * No arguments. Returns nothing useful otherwise. Changes AX, BX, CX, DX, ES (C convention).
- * Reads video memory through Read_Screen_Row and the DAC through Read_Palette_Quarter; writes the file with the
- * C library's stdio.
+ * Save_Screen_Dump: debug key: saves the shown screen and its palette as a one-frame FLI animation in
+ * the first free SCRDMP00.FLI, SCRDMP01.FLI, ... Does nothing, and returns 0, with debug off.
  */
-int far FUN_10E7B(void)
+int far Save_Screen_Dump(void)
 {
-    long length;
+    long dword;
     int word;
-    unsigned number;
+    unsigned dump_number;
     char buffer[350];
-    char name[16];
+    char file_name[16];
     char digits[16];
-    register int file;
+    register int file;    /* a FILE *, as MOM.H declares fopen */
     register unsigned i;
 
     if (debug_disabled == 1) return 0;
@@ -40,26 +34,26 @@ int far FUN_10E7B(void)
     Set_Draw_To_Shown_Page();
     Hold_Cursor_Drawing();
     /* Find the first SCRDMPnn.FLI that does not exist yet (Find_File: DOS find first). */
-    number = 0;
-    strcpy(name, "SCRDMP00.FLI");
-    while (Find_File(name, buffer)) {
-        number++;
-        if (number < 10) {
+    dump_number = 0;
+    strcpy(file_name, "SCRDMP00.FLI");
+    while (Find_File(file_name, buffer)) {
+        dump_number++;
+        if (dump_number < 10) {
             strcpy(buffer, "0");
-            itoa(number, digits, 10);
+            itoa(dump_number, digits, 10);
             strcat(buffer, digits);
         } else {
-            itoa(number, buffer, 10);
+            itoa(dump_number, buffer, 10);
         }
-        strcpy(name, "SCRDMP");
-        strcat(name, buffer);
-        strcat(name, ".FLI");
+        strcpy(file_name, "SCRDMP");
+        strcat(file_name, buffer);
+        strcat(file_name, ".FLI");
     }
-    file = fopen(name, "wb");
+    file = fopen(file_name, "wb");
     /* FLI file header, 128 bytes: file size, magic AF11h, 1 frame, 320x200, 8 bits per pixel,
        no flags, 5 ticks per frame, then 110 reserved bytes. */
-    length = 0xfdb0L;
-    fwrite(&length, 4, 1, file);
+    dword = 0xfdb0L;
+    fwrite(&dword, 4, 1, file);
     word = 0xaf11; fwrite(&word, 2, 1, file);
     word = 1; fwrite(&word, 2, 1, file);
     word = 320; fwrite(&word, 2, 1, file);
@@ -70,14 +64,14 @@ int far FUN_10E7B(void)
     word = 0;
     for (i = 0; i < 55; i++) fwrite(&word, 2, 1, file);
     /* Frame header: frame size, magic F1FAh, 2 chunks, 8 reserved bytes. */
-    length = 0xfd20L; fwrite(&length, 4, 1, file);
+    dword = 0xfd20L; fwrite(&dword, 4, 1, file);
     word = 0xf1fa; fwrite(&word, 2, 1, file);
     word = 2; fwrite(&word, 2, 1, file);
-    length = 0; fwrite(&length, 4, 1, file);
-    fwrite(&length, 4, 1, file);
+    dword = 0; fwrite(&dword, 4, 1, file);
+    fwrite(&dword, 4, 1, file);
     /* FLI_COLOR (11) chunk: one packet, skip 0, count 0 (= all 256), then the DAC's 768 bytes
        of 0-63 levels, read 64 entries (192 bytes) at a time. */
-    length = 0x30aL; fwrite(&length, 4, 1, file);
+    dword = 0x30aL; fwrite(&dword, 4, 1, file);
     word = 11; fwrite(&word, 2, 1, file);
     word = 1; fwrite(&word, 2, 1, file);
     word = 0; fwrite(&word, 2, 1, file);
@@ -86,19 +80,19 @@ int far FUN_10E7B(void)
         fwrite(buffer, 0xc0, 1, file);
     }
     /* FLI_COPY (16) chunk: the 64000 pixels, row by row out of the four planes. */
-    length = 0xfa06L; fwrite(&length, 4, 1, file);
+    dword = 0xfa06L; fwrite(&dword, 4, 1, file);
     word = 16; fwrite(&word, 2, 1, file);
     for (i = 0; i < 200; i++) {
         Read_Screen_Row(i, (int)buffer);
         fwrite(buffer, 320, 1, file);
     }
     /* Ring frame: a 16-byte frame header with no chunks. */
-    length = 16; fwrite(&length, 4, 1, file);
+    dword = 16; fwrite(&dword, 4, 1, file);
     word = 0xf1fa; fwrite(&word, 2, 1, file);
-    length = 0;
+    dword = 0;
     word = 0; fwrite(&word, 2, 1, file);
-    fwrite(&length, 4, 1, file);
-    fwrite(&length, 4, 1, file);
+    fwrite(&dword, 4, 1, file);
+    fwrite(&dword, 4, 1, file);
     fclose(file);
     /* Let the mouse handler redraw again, and draw to the back page again. */
     Resume_Cursor_Drawing();
@@ -212,22 +206,20 @@ int far Is_Debug_Disabled(void)
 }
 
 /*
- * FUN_11317: game logic. Grabs the rectangle (p1, p2)-(p3, p4) of the back page into a picture
- * at segment p5: draws to the back page (Set_Draw_To_Back_Page), writes the picture's header for the
- * rectangle's width and height (Create_Blank_Bitmap), and copies the pixels into the paragraph after the
- * header (Read_Screen_Rectangle).
+ * Copy_Screen_Rectangle_To_Bitmap: copies the rectangle (left, top)-(right, bottom) of the back page into a new bitmap
+ * at segment bitmap, its pixels in the paragraph after the bitmap's header.
  */
-void far FUN_11317(int p1, int p2, int p3, int p4, int p5)
+void far Copy_Screen_Rectangle_To_Bitmap(int left, int top, int right, int bottom, unsigned bitmap)
 {
     register int width, height;
 
     Set_Draw_To_Back_Page();
-    width = p3 - p1 + 1;
-    height = p4 - p2 + 1;
+    width = right - left + 1;
+    height = bottom - top + 1;
     if (width < 0) width = -width;
     if (height < 0) height = -height;
-    Create_Blank_Bitmap(width, height, p5);
-    Read_Screen_Rectangle(p5 + 1, p1, p2, p3, p4);
+    Create_Blank_Bitmap(width, height, bitmap);
+    Read_Screen_Rectangle(bitmap + 1, left, top, right, bottom);
 }
 
 /*

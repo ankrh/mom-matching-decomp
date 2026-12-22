@@ -401,7 +401,7 @@ int far FUN_AC84E(register int a, int b, int c)
 
 /*
  * Flips f_02 of the unit_list records List_Square_Units lists at (a, b) for side c, redraws
- * (FUN_4DCE7, FUN_11317 at Square_To_Map_View_Position's screen position), then flips them back.
+ * (FUN_4DCE7, Copy_Screen_Rectangle_To_Bitmap at Square_To_Map_View_Position's screen position), then flips them back.
  */
 void far FUN_AC91B(register int a, int b, int c)
 {
@@ -420,7 +420,7 @@ void far FUN_AC91B(register int a, int b, int c)
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     Set_Draw_To_Back_Page();
     FUN_44927();
-    FUN_11317(x, y, x + 0x14, y + 0x12, spell_animation);
+    Copy_Screen_Rectangle_To_Bitmap(x, y, x + 0x14, y + 0x12, spell_animation);
     for (i = 0; i < n; i++)
         unit_list[list[i]].plane = (unit_list[list[i]].plane + 1) % 2;
     FUN_4DCE7(map_view_x, map_view_y, map_plane);

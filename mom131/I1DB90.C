@@ -85,7 +85,7 @@ int far FUN_1906C(void)
         if (key == (char)0x92) {
             Hold_Cursor_Drawing();
             Restore_Under_Cursor();
-            FUN_10E7B();
+            Save_Screen_Dump();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
             Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
@@ -729,7 +729,7 @@ int far FUN_1A2E4(void)
         if (key == (char)0x91) FUN_10E66();
         if (key == (char)0x92) {
             Restore_Under_Cursor();
-            FUN_10E7B();
+            Save_Screen_Dump();
             Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
             Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
             Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
@@ -1337,7 +1337,7 @@ int far FUN_1BF7E(void)
                 case (char)0x92:
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
-                    FUN_10E7B();
+                    Save_Screen_Dump();
                     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
                     Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
                     Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());
@@ -1358,7 +1358,7 @@ int far FUN_1BF7E(void)
                 case (char)0x92:
                     Hold_Cursor_Drawing();
                     Restore_Under_Cursor();
-                    FUN_10E7B();
+                    Save_Screen_Dump();
                     Save_Under_Cursor(Get_Pointer_X(), Get_Pointer_Y());
                     Draw_Cursor_Shown_Page(Get_Pointer_X(), Get_Pointer_Y());
                     Set_Pointer_Position(Get_Pointer_X(), Get_Pointer_Y());

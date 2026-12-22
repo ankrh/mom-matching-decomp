@@ -499,7 +499,7 @@ void far FUN_D2E21(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                 Set_Picture_Frame(warped_node_picture, 0);
                 FUN_13BBB(warped_node_picture, scratch_picture);
                 Set_Picture_Frame(warped_node_picture, 0);
-                FUN_11317(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
+                Copy_Screen_Rectangle_To_Bitmap(sx, sy, sx + 0x13, sy + 0x11, warped_node_buf);
                 if (terrain_frame >= 0) {
                     warped_node_seed = Get_Random_Seed();
                     for (k = 0; k < 20; k++) {
