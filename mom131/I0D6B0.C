@@ -18,7 +18,7 @@
  *   its header if needed) into new memory, a given block or the end of a given block (mode 0, 1,
  *   2), checking record size and count; returns the segment, or FUN_0A46A's result if nonzero.
  * FUN_08C3F: like FUN_08777, but reads records first..first+count-1 of an LBX entry into the
- *   given near buffer (count * record size, modulo 60000 bytes), unless FUN_0A72C handles it;
+ *   given near buffer (count * record size, modulo 60000 bytes), unless Read_EMM_LBX_Records handles it;
  *   checks record size and count, and exits via FUN_0919A on any error.
  * FUN_08F6E: opens NAME.LBX (reading its header at offset 0, or 0x200 when flag is set and
  *   g_7392 is not 2) if needed, stores an entry's file offset and size in *start and *size, and
@@ -337,7 +337,7 @@ void far FUN_08C3F(char *name, int entry, char *buf, int first, int count, int r
         lbx_header_seg = FUN_07C2E(32);
     }
     Normalize_LBX_Name(name);
-    result = FUN_0A72C((int)name, entry, (int)buf, first, count, recsize);
+    result = Read_EMM_LBX_Records((int)name, entry, (int)buf, first, count, recsize);
     hdr = 0;
     if (result == 0) {
         if (lbx_file_handle == -1 || stricmp(name, lbx_open_name) != 0 || lbx_second_header != hdr) {

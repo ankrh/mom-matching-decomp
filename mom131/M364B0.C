@@ -2497,7 +2497,7 @@ void far Build_Neutral_City_Roads(int plane)
 
 void far FUN_M3EE54(int plane)
 {
-    FUN_0AD61();
+    Map_EMM_Data();
     Build_Block_Exits((unsigned char far *)square_movement_costs[plane][1], (unsigned char far *)(g_9CD8 + plane * 96));
     Build_Block_Exits((unsigned char far *)square_movement_costs[plane][5], (unsigned char far *)(g_9CD4 + plane * 96));
 }
@@ -2712,7 +2712,7 @@ void far FUN_M3F6CC(int plane)
     int tile;
     register int x;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (y = 0; y < 40; y++) {
         for (x = 0; x < 60; x++) {
             tile = square_terrain[plane][y][x];

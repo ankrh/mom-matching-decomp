@@ -158,7 +158,7 @@ void far FUN_F3877(void)
     int units[18];
     register int j;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     FUN_F4477(5);
     for (i = 0; i < ai_num_own_groups; i++) {
         x = ai_own_groups[i].x;

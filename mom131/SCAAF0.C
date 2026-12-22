@@ -15,8 +15,8 @@
  * FUN_CD376: for wizard p1's units, counts per square_landmass map cell (plane/y/x) those whose type has f_1E & 0x20 and, once game_turn exceeds 200, those whose type's f_16 > 0, calling FUN_96984(i, 0) on each unit beyond the first in a cell (cell values 1..59).
  * FUN_CD52A: calls FUN_96984 for active flagged entries whose type's f_08 is below 7.
  * FUN_CD58D: calls EMM_Map_Four_Pages_Multiple(0, contxxx_emm_handle), then points the AI work tables (landmass_square_x, landmass_square_y, landmass_square_next, landmass_square_heads, ai_group_x..ai_group_sizes, ai_square_threats, coastal_square_x, coastal_square_y, coastal_square_next, coastal_square_heads and the 80 ai_group_units rows) at Segment_To_Far_Pointer of fixed offsets from the base emm_page_frame.
- * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with FUN_0AD61.
- * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with FUN_0AD61.
+ * FUN_CD798: calls FUN_CD58D, then for each plane links the square_landmass map squares of each nonzero type into lists: landmass_square_heads[plane][type] heads each list, landmass_square_next chains the entries (-1 ends a list), and landmass_square_x/landmass_square_y hold each entry's x/y; ends with Map_EMM_Data.
+ * FUN_CD965: like FUN_CD798, but links only the square_landmass squares of each nonzero type for which Square_Is_Sea(x+dx, y+dy, plane) returns 1 on some square of the 3x3 around them: coastal_square_heads heads each list, coastal_square_next chains the entries, coastal_square_x/coastal_square_y hold each entry's x/y; ends with Map_EMM_Data.
  */
 #include "MOM.H"
 int g_6F60 = 0;
@@ -48,7 +48,7 @@ void far FUN_CAB1F(void)
             unit_list[i].owner = -1;
         }
     }
-    FUN_0AD61();
+    Map_EMM_Data();
     FUN_F3E70();
     for (p = 1; p < num_players; p++) {
         if (time_stop_player != 0 && time_stop_player - 1 != p) continue;
@@ -63,7 +63,7 @@ void far FUN_CAB1F(void)
         FUN_F1EA4(p);
         if (wizard_records[p].casting_cost_left <= 0 && wizard_records[p].casting_spell != 0) {
             FUN_B29D4(p);
-            FUN_0AD61();
+            Map_EMM_Data();
             wizard_records[p].casting_spell = 0;
             if (ai_refresh_needed == 1) {
                 FUN_F3E70();
@@ -73,7 +73,7 @@ void far FUN_CAB1F(void)
             if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
         }
         if (wizard_records[p].casting_spell == 0) FUN_DCD26(p);
-        FUN_0AD61();
+        Map_EMM_Data();
         FUN_CB353(p);
         AI_Cancel_Harmful_Enchantments(p);
         FUN_CCBB3(p);
@@ -87,17 +87,17 @@ void far FUN_CAB1F(void)
         FUN_F1A3B(p);
         FUN_F0AB2(p);
         FUN_E51D0(p);
-        FUN_0AD61();
+        Map_EMM_Data();
         FUN_CD376(p);
     }
-    FUN_0AD61();
+    Map_EMM_Data();
     for (i = 0; i < unit_count; i++)
         if (unit_list[i].owner != 0) unit_list[i].f_10 = 0;
     for (p = 1; p < num_players; p++)
         if (time_stop_player == 0 || time_stop_player - 1 == p)
             if (wizard_fortresses[p].active == 1 || wizard_records[p].casting_spell == 0xD6)
                 FUN_77930(p);
-    FUN_0AD61();
+    Map_EMM_Data();
     FUN_E3F00(5);
     FUN_CD1DD();
     FUN_F3877();
@@ -807,7 +807,7 @@ void far FUN_CD798(void)
             }
         }
     }
-    FUN_0AD61();
+    Map_EMM_Data();
 }
 
 void far FUN_CD965(void)
@@ -863,6 +863,6 @@ void far FUN_CD965(void)
             }
         }
     }
-    FUN_0AD61();
+    Map_EMM_Data();
 }
 

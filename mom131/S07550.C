@@ -51,7 +51,7 @@ void far FUN_07552(void)
 /*
  * FUN_07689: game logic. Leaves the game with a message (p1, near pointer, with five bytes of
  * room after its NUL for Exit_With_Message): stops the sound (FUN_24AEF, FUN_24B6C), shuts the mouse
- * driver down (Shutdown_Mouse), releases the EMS handles (FUN_0A92A), puts the screen back in text
+ * driver down (Shutdown_Mouse), releases the EMS handles (Release_EMM_Handles), puts the screen back in text
  * mode (Shutdown_Hook, Set_Text_Mode), prints the message and ends the program (Exit_With_Message). Does not
  * return.
  */
@@ -60,7 +60,7 @@ void far FUN_07689(char * p1)
     FUN_24AEF();
     Shutdown_Mouse();
     FUN_24B6C();
-    FUN_0A92A();
+    Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
     Exit_With_Message(p1);
@@ -78,7 +78,7 @@ void far FUN_076B5(int value)
     FUN_24AEF();
     Shutdown_Mouse();
     FUN_24B6C();
-    FUN_0A92A();
+    Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
     Exit_With_Message(num);
@@ -119,9 +119,9 @@ void far FUN_076FA(char *name, char *arg1, char *arg2, char *arg3)
         asm mov bx, i
         asm int INT_DOS
     }
-    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (FUN_0A960); FUN_07689's
-       FUN_0A92A frees them all. */
-    FUN_0A960();
+    /* Free the EMS handles of the emm_handles records whose f_09 is 1 (Release_Reserved_EMM); FUN_07689's
+       Release_EMM_Handles frees them all. */
+    Release_Reserved_EMM();
     execl(name, name, arg1, arg2, arg3, 0);
     strcpy(msg, "Error- game file ");
     strcat(msg, name);
@@ -160,7 +160,7 @@ void far FUN_077AD(char *name)
     FUN_24AEF();
     Shutdown_Mouse();
     FUN_24B6C();
-    FUN_0A92A();
+    Release_EMM_Handles();
     Shutdown_Hook();
     Set_Text_Mode();
     length = Get_File_Size(name);

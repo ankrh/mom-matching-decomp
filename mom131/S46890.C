@@ -154,11 +154,11 @@ int far FUN_46C43(int player, int stack, int x, int y, int *px, int *py, int pla
     for (i = 0; i < count; i++) {
         if (unit_list[list[i]].owner != -1 && unit_list[list[i]].road_turns_left == -1) {
             if (unit_list[list[i]].order == 0) {
-                FUN_0AD61();
+                Map_EMM_Data();
                 Free_Cached_Path();
                 break;
             } else {
-                FUN_0AD61();
+                Map_EMM_Data();
                 FUN_CF05D(player, unit_list[list[i]].x, unit_list[list[i]].y,
                           unit_list[list[i]].dest_x, unit_list[list[i]].dest_y, plane,
                           path_x, path_y, path_move_costs);

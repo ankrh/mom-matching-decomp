@@ -28,7 +28,7 @@ void far FUN_957C0(void)
             FUN_5F7A0();
         FUN_600E7();
         FUN_BCE47();
-        FUN_0AD61();
+        Map_EMM_Data();
         FUN_C1C0B();
         FUN_BD98D();
         FUN_BEE1F();

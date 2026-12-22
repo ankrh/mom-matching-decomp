@@ -48,7 +48,7 @@ void far FUN_37F90(int p1)
     DOS_Write_File(unit_list, 0x20, 0x3f1, handle);
     DOS_Write_File(square_terrain_specials, 0x960, 2, handle);
     DOS_Write_File(square_explored, 0x960, 2, handle);
-    FUN_0AD61();
+    Map_EMM_Data();
     DOS_Write_File(square_movement_costs, 0x3840, 2, handle);
     DOS_Write_File(random_events, 100, 1, handle);
     DOS_Write_File(square_flags, 0x960, 2, handle);
@@ -106,7 +106,7 @@ void far FUN_38388(int p1)
     DOS_Read_File(unit_list, 0x20, 0x3f1, handle);
     DOS_Read_File(square_terrain_specials, 0x960, 2, handle);
     DOS_Read_File(square_explored, 0x960, 2, handle);
-    FUN_0AD61();
+    Map_EMM_Data();
     DOS_Read_File(square_movement_costs, 0x3840, 2, handle);
     DOS_Read_File(random_events, 100, 1, handle);
     DOS_Read_File(square_flags, 0x960, 2, handle);

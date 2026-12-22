@@ -1245,7 +1245,7 @@ int far FUN_F0AB2(int n)
             }
         }
     }
-    FUN_0AD61();
+    Map_EMM_Data();
 }
 
 void far FUN_F1A3B(int p)

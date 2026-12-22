@@ -705,7 +705,7 @@ void far FUN_3BE07(void)
     }
     strcat(text_buf, text_part_buf);
     strcat(text_buf, " (");
-    FUN_0AD61();
+    Map_EMM_Data();
     n = FUN_C0EF0(cur_city) * 10;
     itoa(n, text_part_buf, 10);
     if (n > -1)
@@ -1108,7 +1108,7 @@ void far FUN_3D00C(void)
                 skip = 1;
             }
             if (skip == 0) {
-                FUN_0AD61();
+                Map_EMM_Data();
                 if (FUN_C2F24(worldx, worldy, plane) == 1)
                     FUN_13913(x + 7, y + 4, shared_square_picture);
             }

@@ -19,19 +19,18 @@
    remainder in it; returns the segment.
    FUN_0A46A: reads records e..e+f-1 (each g bytes long, as the header says) of entry b of file a
    into memory allocated by mode d, in 32K chunks; returns the segment, or 0.
-   FUN_0A72C: reads records d..d+e-1 (each f bytes long, as the header says) of entry b of file a
-   into the buffer at c in one read; returns -1, or 0 on failure.
-   FUN_0A92A: passes f_0A of each of the num_emm_handles 12-byte emm_handles records, then
-   emm_overlay_handle if it is nonzero, to EMM_Release_Handle.
-   FUN_0A960: calls EMM_Release_Handle with f_0A of each of the num_emm_handles emm_handles records whose f_09 is 1.
+   Read_EMM_LBX_Records: reads records first..first+count-1 of an LBX entry loaded into EMM into a near
+   buffer in one read; returns -1, or 0 if it is not in EMM or the record size or count is wrong.
+   Release_EMM_Handles: releases every EMM handle in emm_handles, then emm_overlay_handle, as the game exits.
+   Release_Reserved_EMM: releases the reserved EMM handles, before another of the game's programs runs.
    FUN_0A995: looks name a up with Find_EMM_Handle; if found and Find_File(a".LBX", a) is nonzero,
    adds EMM_Get_Handle_Pages(h) to reserved_emm_left when found_emm_reserved is 1, passes h to EMM_Release_Handle, and shifts the emm_handles
    records down from index h (the handle, as the code has it), dropping one from num_emm_handles.
    FUN_0AA8A: registers LBX name b of size a and kind c in the emm_handles table via EMM_Allocate_Named_Handle (or
    finds it there), reporting EMM overruns or a too-small reload through FUN_07689; returns the handle.
-   FUN_0ACC7: calls EMM_Write(0, a, 0x10000L, 0x4000, vga_file_handle).
-   FUN_0ACE9: calls EMM_Read(0, a, 0x10000L, 0x4000, vga_file_handle).
-   FUN_0AD61: calls EMM_Map_Four_Pages(emm_data_handle, 0), mapping page 0 of EMM handle emm_data_handle.
+   Save_Segment_To_VGA_File: saves the 16K at seg:0 into VGAFILEH's fifth 16K page.
+   Load_Segment_From_VGA_File: restores the 16K at seg:0 from VGAFILEH's fifth 16K page.
+   Map_EMM_Data: maps EMMDATAH's four 16K pages into the page frame.
    FUN_0AD74: resets emm_data_used, maps EMM page 0, reports via FUN_07F93(4, ...) when n+1 paragraphs
    exceed the 0xFFA left, writes a header (0x12FA, 0x4ECF, n, 1, 1) at segment emm_page_frame and
    advances emm_data_used by n+2; returns the segment after the header.
@@ -41,8 +40,8 @@
    Release_EMM_Data: restores the allocation offset emm_data_used from saved_emm_data_used, freeing what was added since.
    FUN_0AEDC: reloads LBX file a into existing EMM handle b page by page, after checking the
    handle's page count with EMS function 4Ch ("EMM 2long" if the file is bigger).
-   FUN_0AD0B: calls EMM_Write(a, DS, 0x10000L, b, vga_file_handle), passing ds:a as the far address.
-   FUN_0AD36: calls EMM_Read(buf, DS, 0x10000L, len, vga_file_handle), reading into the near buffer buf.
+   Save_Buffer_To_VGA_File: saves count bytes of a near buffer into VGAFILEH's fifth 16K page.
+   Load_Buffer_From_VGA_File: restores count bytes of a near buffer from VGAFILEH's fifth 16K page.
    Load_LBX_To_EMM: loads LBX file name into EMM, not reserved (kind 0), via FUN_0992F, discarding the handle.
    Find_EMM_Handle: looks name up among the num_emm_handles emm_handles records; on a match sets found_emm_reserved
    to the record's reserved flag and returns its EMM handle, else returns 0.
@@ -541,44 +540,46 @@ fail:
     }
     return result;
 }
-int far FUN_0A72C(int a, int b, int c, int d, int e, int f)
+/* Reads records first..first+count-1 of entry of LBX file name, if it is loaded into EMM, into
+   the near buffer buf in one read; returns -1, or 0 if it is not in EMM or the entry, record size
+   or count does not fit. name and buf are near addresses as ints, as the callers pass them. */
+int far Read_EMM_LBX_Records(int name, int entry, int buf, int first, int count, int record_size)
 {
-    int unused = 0;
-    int n;
+    int unused = 0;   /* set and never read, as the code has it */
+    int num_entries;
     int chunk;
-    int paras;
-    unsigned recsize;
-    unsigned nrecs;
+    int paras;   /* computed and never used, as the code has it */
+    unsigned entry_record_size;
+    unsigned num_records;
     long start;
-    long len;
+    long size;
     long pos;
-    register int h;
+    register int handle;
 
-    h = Find_EMM_Handle(a);
-    if (h != 0) {
-        EMM_Read(&n, 0, 0, 0, 2, h);
-        if (b >= n) {
+    handle = Find_EMM_Handle(name);
+    /* The test for a found handle comes first and the not-found return last, for the bytes. */
+    if (handle != 0) {
+        EMM_Read(&num_entries, 0, 0, 0, 2, handle);
+        if (entry >= num_entries)
             return 0;
-        }
-        pos = ((long)b << 2) + 8;
-        EMM_Read(&start, 0, pos, 4, h);
-        EMM_Read(&len, 0, pos + 4, 4, h);
-        len -= start;
-        if (len > 0) {
+        pos = ((long)entry << 2) + 8;
+        EMM_Read(&start, 0, pos, 4, handle);
+        EMM_Read(&size, 0, pos + 4, 4, handle);
+        size -= start;
+        if (size > 0) {
+            /* The entry starts with its record count and record size. */
             pos = start;
-            EMM_Read(&nrecs, 0, pos, 2, h);
-            EMM_Read(&recsize, 0, pos + 2, 2, h);
-            if (recsize == 0 || f != recsize) {
+            EMM_Read(&num_records, 0, pos, 2, handle);
+            EMM_Read(&entry_record_size, 0, pos + 2, 2, handle);
+            if (entry_record_size == 0 || record_size != entry_record_size)
                 return 0;
-            }
-            if (d + e > nrecs) {
+            if (first + count > num_records)
                 return 0;
-            }
-            start += (long)d * recsize + 4;
-            len = (long)e * recsize;
-            paras = len / 16 + 1;
-            chunk = len % 0x8000;
-            EMM_Read(c, 0, start, chunk, h);
+            start += (long)first * entry_record_size + 4;
+            size = (long)count * entry_record_size;
+            paras = size / 16 + 1;
+            chunk = size % 0x8000;
+            EMM_Read(buf, 0, start, chunk, handle);
         }
     } else {
         return 0;
@@ -602,7 +603,8 @@ int far Find_EMM_Handle(int name)
     }
     return handle;
 }
-void far FUN_0A92A(void)
+/* Releases every EMM handle the game holds, and the overlay's, as the game exits. */
+void far Release_EMM_Handles(void)
 {
     int i;
 
@@ -613,7 +615,9 @@ void far FUN_0A92A(void)
         EMM_Release_Handle(emm_overlay_handle);
     }
 }
-void far FUN_0A960(void)
+/* Releases the reserved EMM handles, before another of the game's programs runs; the LBX files
+   loaded unreserved stay in EMM for it. */
+void far Release_Reserved_EMM(void)
 {
     int i;
 
@@ -718,35 +722,40 @@ int far FUN_0AA8A(int size, register char *name, int kind)
     return handle;
 }
 
-void far FUN_0ACC7(int a)
+/* Saves the 16K at seg:0 into VGAFILEH's fifth 16K page, past its first 64K (which save a screen). */
+void far Save_Segment_To_VGA_File(unsigned seg)
 {
-    EMM_Write(0, a, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Write(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
-void far FUN_0ACE9(int a)
+/* Restores the 16K at seg:0 from VGAFILEH's fifth 16K page, as Save_Segment_To_VGA_File saved it. */
+void far Load_Segment_From_VGA_File(unsigned seg)
 {
-    EMM_Read(0, a, 0x10000L, 0x4000, vga_file_handle);
+    EMM_Read(0, seg, 0x10000L, 0x4000, vga_file_handle);
 }
 
-void far FUN_0AD0B(char *buf, int page)
-{
-    int data_seg;
-
-    /* Assembly: the DS copy (ASSEMBLY.md). */
-    asm mov ax, ds
-    asm mov data_seg, ax
-    EMM_Write((int)buf, data_seg, 0x10000L, page, vga_file_handle);
-}
-void far FUN_0AD36(char *buf, int len)
+/* Saves count bytes of the near buffer buf into VGAFILEH's fifth 16K page. */
+void far Save_Buffer_To_VGA_File(char *buf, unsigned count)
 {
     unsigned data_seg;
 
     /* Assembly: the DS copy (ASSEMBLY.md). */
     asm mov ax, ds
     asm mov data_seg, ax
-    EMM_Read(buf, data_seg, 0x10000L, len, vga_file_handle);
+    EMM_Write((unsigned)buf, data_seg, 0x10000L, count, vga_file_handle);
 }
-void far FUN_0AD61(void)
+/* Restores count bytes of the near buffer buf from VGAFILEH's fifth 16K page, as Save_Buffer_To_VGA_File saved them. */
+void far Load_Buffer_From_VGA_File(char *buf, unsigned count)
+{
+    unsigned data_seg;
+
+    /* Assembly: the DS copy (ASSEMBLY.md). */
+    asm mov ax, ds
+    asm mov data_seg, ax
+    EMM_Read(buf, data_seg, 0x10000L, count, vga_file_handle);
+}
+/* Maps EMMDATAH's four 16K pages into the page frame, where the blocks FUN_0AD74 allocates live. */
+void far Map_EMM_Data(void)
 {
     EMM_Map_Four_Pages(emm_data_handle, 0);
 }
@@ -758,7 +767,7 @@ int far FUN_0AD74(int n)
 
     emm_data_used = 0;
     seg = emm_page_frame + emm_data_used;
-    FUN_0AD61();
+    Map_EMM_Data();
     n = n + 1;
     room = 0xFFA - emm_data_used;
     if (room < n)
@@ -777,9 +786,9 @@ int far FUN_0AE1E(int n)
     int seg;
     int room;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     seg = emm_page_frame + emm_data_used;
-    FUN_0AD61();
+    Map_EMM_Data();
     n = n + 1;
     room = 0xFFA - emm_data_used;
     if (room < n)

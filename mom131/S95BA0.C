@@ -39,7 +39,7 @@ void far FUN_95BA0(int city)
 {
     int level;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     city_list[city].food = FUN_C0162(city);
     city_list[city].production = FUN_C039E(city);
     city_list[city].gold = FUN_C066D(city);

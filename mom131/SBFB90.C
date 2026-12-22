@@ -1,5 +1,5 @@
-/* FUN_BFB90: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 1, sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
-   FUN_BFCC7: after FUN_0AD61, if tile (x, y) of plane p has square_flags bit 0x8, sets its bit 0x10 and clears its five square_movement_costs layers.
+/* FUN_BFB90: after Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 1, sets its square_flags bit 0x8 and clears bit 0x10, then calls FUN_BFCC7 on plane 1.
+   FUN_BFCC7: after Map_EMM_Data, if tile (x, y) of plane p has square_flags bit 0x8, sets its bit 0x10 and clears its five square_movement_costs layers.
    FUN_BFEDE: sums FUN_EC8B1 over the List_Uncorrupted_City_Squares tiles around city_list record i, times 3/2 if its byte at 0x54 (f_43[0x11]) is positive, and returns a quarter of it.
    FUN_BFF9C: over the List_Uncorrupted_City_Squares tiles around city_list record i, counts 1 for each with square_terrain_specials bit 0x40 that Far_Test_Bit finds set in plane p of shared_city_area_squares, 2 for each it finds clear, and returns the count.
    FUN_C0162: returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14, takes f_15 times 3 (if f_0E is 6 or byte 0x29 is 0 or 1) or times 2, adds 2 if byte 0x3E is 0 or 1, halves it if byte 0x4A is positive, halves any excess over FUN_BFEDE(i), adds 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is 0 or 1, and returns that plus FUN_BFF9C(i).
@@ -8,22 +8,22 @@
    FUN_C066D: returns 0 if city_list record i has f_14 zero; else takes a percentage FUN_ECB6F(i) + Square_Gold_Bonus(f_0F, f_10, f_11), +50 if f_0E is 11, capped at 3 * f_14, +100 if byte 0x3B is 0 or 1, +50 each for bytes 0x3A and 0x39, +100 if byte 0x56 is positive; takes f_14 - City_Rebels(i) (times the owner's wizard_records f_58 / 2 unless the owner is 5), doubled if f_0E is 4, plus FUN_ECD1F over the List_Uncorrupted_City_Squares tiles, scales it by 100 percent plus that percentage, adds half of byte 0x5D if f_1C is 1, caps it at 255 and returns it.
    FUN_C0A7B: returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else sums 1, 2, 3, 4 for bytes 0x35..0x38 that are 0 or 1, scaled by 100% (150% if the owner's wizard_records f_69 or f_6A is set, doubled if byte 0x45 is set), adds 3 for byte 0x32, subtracts 3 for byte 0x34, adds f_14 if f_0E is 2 or half of it if f_0E is 7, 1 or 3, adds the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) if the city is at the owner's wizard_fortresses location, adds FUN_ECF38 over the List_Uncorrupted_City_Squares tiles, adjusts by the scaled sum per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], floors at 0 and returns it.
    FUN_C0EF0: returns 0 if city_list record i has f_14 zero or equal to its FUN_C030B maximum (or f_14 reaches 25), -f_14 if that maximum is 0, (byte 0x64 - f_14) * 5 if byte 0x64 is below f_14; else takes (maximum - f_14 + 1) / 2 plus race_types[f_0E].f_14, +2/+3 for bytes 0x3C/0x3D that are 0 or 1, doubled if byte 0x53 is positive and again if random_events f_44 is set with f_46 = i, scales it by 100 percent (-25 if byte 0x45 is positive; if f_1C is 2, +50 for f_14 1 or else the free share of f_14 after City_Rebels and f_15, +10/+15 for bytes 0x2E/0x3F that are 0 or 1), halves it for owner 5 (0 once f_14 reaches 2 * (game_difficulty + 1)) or scales it by ai_difficulty_percent[game_difficulty][0] percent for owners other than 0, floors it at 0 and returns it.
-   FUN_C1257: after FUN_0AD61, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the List_Uncorrupted_City_Squares tiles, floored at 50%.
+   FUN_C1257: after Map_EMM_Data, returns for city_list record i the f_2C of building_data[f_1C] if f_1C < 100, else the f_0A of unit_types[f_1C - 100], cut (unless its f_1E bit 0x4000, f_14 or unit_types f_1C bits 2/4 are set) to the percentage left after subtracting FUN_ED20B over the List_Uncorrupted_City_Squares tiles, floored at 50%.
    FUN_C143B: returns 0 unless player's wizard_fortresses f_03 is set and a city_list city stands at its f_00/f_01; counts the unit_list units (of unit_count, f_03 not 5) on the 3x3 tiles around that city on its plane, own units 1 each and others 1000; if the city tile has under 9, stores its x, y, p and returns 1; else stores each tile with under 9 for which Square_Is_Sailable is 0 (any such tile if unit_types[k] f_18 is 8, 4 or 2) and returns 0.
    FUN_C173B: notes on which planes the player has units, cities or a tower_sites entry, rolls a tier (1-3) from Wizard_Fame plus d100, then makes up to 20 tries (while game_turn >= 30) to pick a random spell 1..198 that passes the unit_types filters and the plane check (it compares game_turn/2 against cost before cost is set); sets cost to f_0A times (tier+3)/2 times a second roll's tier, zeroes the second tier if it reaches the player's wizard_records f_356 or AI_Will_Hire_Mercenary rejects it, halves cost if the player's f_74 is set, and stores the second tier, spell, cost and tier (or 0 in the first if no spell is found).
-   FUN_C1A99: after FUN_0AD61, takes city_list record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
-   FUN_C1C0B: after FUN_0AD61, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
+   FUN_C1A99: after Map_EMM_Data, takes city_list record i's f_14 minus FUN_BFF9C(i), less 2 if byte 0x3C is 0 or 1 and 3 if byte 0x3D is, returns 0 if that is not positive; else counts k up from 0 (to at most f_14) until FUN_C0162's food formula for k (k times 3 or 2, +2, halved, excess over FUN_BFEDE(i) halved) reaches it, and returns k.
+   FUN_C1C0B: after Map_EMM_Data, for each city_list record i with f_14 zero, sums FUN_BFEDE(i), race_types[f_0E].f_12, 20 if byte 0x54 is set, 10 if byte 0x53 is, and per List_Uncorrupted_City_Squares tile 5 or 10 by the low nibble of square_terrain_specials (it reads tile i, not k); scales that by ai_difficulty_percent[game_difficulty][1] percent and adds d3 to f_18 if d100 is at most it, then subtracts d2 if d100 is at most 5 plus 5/10/10/10 for bytes 0x46/0x48/0x4A/0x44.
    FUN_C1E32: for each of the num_players players stores Magic_Power_Rating/C21C1/C2229/C2273 in wizard_records f_35A/f_35E/f_35C/f_360, scales the first three to at most 200 by their maxima, sums the four (before scaling) over 7, scales the sums to at most 160 by their maximum, and records each in f_362[game_turn] (or appends it after shifting f_362 left once game_turn reaches 0x120).
    FUN_C21C1: sums Unit_Gold_Upkeep(u) plus twice Unit_Mana_Upkeep(u) over the player's unit_list units (of unit_count, f_03 the player) as a long, and returns a fifth of it.
-   FUN_C2746: after FUN_0AD61, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, Square_Has_Mithril_Ore and Square_Has_Adamantium_Ore (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which Square_Is_Sailable is nonzero.
-   FUN_C2D99: after FUN_0AD61, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
+   FUN_C2746: after Map_EMM_Data, finds the city_list city at (x, y, p), zeroes eleven outputs, sets gold to Square_Gold_Bonus(x, y, p), and over the 5x5 tiles (corners cut, x wrapping at 60, y in 1..39) with square_explored set sums FUN_EC8B1 (+2 for square_terrain_specials bit 0x40), FUN_EC9EA, FUN_ED20B (capped at 50), FUN_ECD1F and FUN_ECF38 (halved, food with carry, if no city and Far_Test_Bit finds the tile set in plane p of city_area_squares), flags square_terrain_specials bit 0x80, Square_Has_Mithril_Ore and Square_Has_Adamantium_Ore (the latter clearing the former), and flags tiles with square_explored clear; quarters food, or for a city takes FUN_C030B and its building bonuses to production and gold (gold capped at 3 * f_14 before the later bonuses); caps food at 25 and flags any 3x3 tile with square_explored set for which Square_Is_Sailable is nonzero.
+   FUN_C2D99: after Map_EMM_Data, clears the first 300 bytes of both planes of city_area_squares and shared_city_area_squares, then for each city_list record (of city_count) and each tile of the 5x5 around (f_0F, f_10) on plane f_11 (corners cut, x in 0..59, y in 0..39) sets the tile in shared_city_area_squares via FUN_103D1 if Far_Test_Bit finds it already set in city_area_squares, then sets it in city_area_squares.
    FUN_C2F24: returns 1 if Far_Test_Bit finds tile (x, y) set in plane p of shared_city_area_squares, else 0.
-   FUN_C2F67: after FUN_0AD61, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
-   FUN_C308C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
-   FUN_C33BD: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the List_Uncorrupted_City_Squares tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + Square_Gold_Bonus percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
-   FUN_C38C0: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
-   FUN_C3CF3: after FUN_0AD61, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down City_Research's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
-   FUN_C3E0C: after FUN_0AD61, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the List_Uncorrupted_City_Squares tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
+   FUN_C2F67: after Map_EMM_Data, sets the five square_movement_costs layers of tile (x, y) of plane p to 2 and clears its square_flags bits 0x8 and 0x10.
+   FUN_C308C: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C0162's food: out[0] the f_15 farmers' part (times 3 if f_0E is 6, else 2, excess over FUN_BFEDE(i) halved), out[1] the extra from byte 0x29 against 2/3 of FUN_BFEDE(i) if byte 0x54 is set, out[4] 1 or 2 if byte 0x3E is 0 or 1, out[6] the byte 0x54 share, out[7] half if byte 0x4A is positive, out[2] 2 and out[3] 3 for bytes 0x3C/0x3D that are 0 or 1, and out[5] FUN_BFF9C(i).
+   FUN_C33BD: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else breaks down FUN_C066D's production: out[0] the workers' part (f_14 - City_Rebels(i), times the owner's wizard_records f_58 / 2 unless the owner is 5), out[2]/out[3]/out[4] the FUN_ECDAC/FUN_ECE30/FUN_ECEB4 sums over the List_Uncorrupted_City_Squares tiles, out[5] half their total if byte 0x41 is 0 or 1, doubles out[0] if f_0E is 4, out[6] the FUN_ECB6F + Square_Gold_Bonus percentage (+50 if f_0E is 11, capped at 3 * f_14) of the total, out[7]/out[8] half of it for bytes 0x39/0x3A that are 0 or 1, out[9] out[0] for byte 0x3B, out[10] the sum (plus out[0] again if f_0E is 4) if byte 0x56 is positive, and out[1] half of byte 0x5D if f_1C is 1.
+   FUN_C38C0: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero; else caps f_15 at f_14 and breaks down FUN_C039E's production v: out[0] the workers' part, out[1] the f_15 part, out[2] v times the FUN_EC9EA percentage over the List_Uncorrupted_City_Squares tiles, out[7] the extra from passing 1 to FUN_EC9EA if byte 0x54 is positive, out[4]/out[3] 25% for bytes 0x3E/0x2E and out[5]/out[6] 50% for bytes 0x41/0x40 that are 0 or 1, out[8] out[0] + out[1] if byte 0x55 is positive (+100%), out[9] half of out[0..8] if byte 0x47 is positive, and returns v scaled by the percentage.
+   FUN_C3CF3: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if city_list record i has f_14 zero or f_12 (owner) 5; else breaks down City_Research's sum: out[0] 2, out[1] 3, out[2] 5 and out[3] 8 for bytes 0x2F/0x30/0x33/0x34 that are 0 or 1 (no return value then).
+   FUN_C3E0C: after Map_EMM_Data, zeroes 15 ints of out and returns 0 if random_events f_60 is 2, or city_list record i has f_14 zero or owner 5; else breaks down FUN_C0A7B's gold: out[2..5] the 1/2/3/4 for bytes 0x35..0x38 that are 0 or 1 (the last three scaled by the 100/150% factor), out[13] the scaled sum if byte 0x45 is set, those halved (rounding up) or doubled per random_events f_4C/f_50 and the owner's f_5A[3]/f_5A[4], out[14] their total if byte 0x46 and the owner's f_5A[4] are set, out[6]/out[7] 3 for bytes 0x32/0x34, out[1] the f_0E share of f_14, out[0] the owner's wizard_records f_5A[0..4] (plus 5 off plane 0) at the owner's wizard_fortresses location, out[8..11] FUN_ECFCD/FUN_ED03D/FUN_ED0AD/FUN_ED11D over the List_Uncorrupted_City_Squares tiles, and out[12] the extra FUN_ECF38 gives there when byte 0x41 is 0 or 1 (no return value then).
    FUN_BFDD2: does nothing (an empty stub taking a square's x, y and plane).
    FUN_BFDD7: calls FUN_BFDD2 on every square within 2 of each of the human player's cities, x wrapping at 60, y kept in 0..39.
    Outpost_Population: returns a city's population_tens, which the outpost screen draws as full houses.
@@ -39,7 +39,7 @@ int tax_rate_unrest[6] = {0, 10, 20, 30, 45, 60}; /* unrest percent, indexed by 
 
 void far FUN_BFB90(int x, int y, int p)
 {
-    FUN_0AD61();
+    Map_EMM_Data();
     square_movement_costs[p][0][y][x] = 1;
     square_movement_costs[p][1][y][x] = 1;
     square_movement_costs[p][2][y][x] = 1;
@@ -53,7 +53,7 @@ void far FUN_BFB90(int x, int y, int p)
 }
 void far FUN_BFCC7(int x, int y, int p)
 {
-    FUN_0AD61();
+    Map_EMM_Data();
     if (square_flags[p][y][x] & 8) {
         square_flags[p][y][x] = square_flags[p][y][x] | 0x10;
         square_movement_costs[p][0][y][x] = 0;
@@ -584,7 +584,7 @@ int far FUN_C1257(int i)
     int ys[25];
     int t;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     t = city_list[i].producing;
     if (city_list[i].race == 4) {
         f1 = 1;
@@ -858,7 +858,7 @@ int far FUN_C1A99(int i)
     int mult;
     int n;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     pop = city_list[i].population;
     surplus = pop - FUN_BFF9C(i);
     if (city_list[i].buildings[0x1D] == 1 || city_list[i].buildings[0x1D] == 0) {
@@ -903,7 +903,7 @@ void far FUN_C1C0B(void)
     int i;
     int growth;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (i = 0; i < city_count; i++) {
         if (city_list[i].population == 0) {
             growth = FUN_BFEDE(i);
@@ -1202,7 +1202,7 @@ void far FUN_C2746(int x, int y, int p, int *food, int *prod, int *gold, int *po
     int wx;
     int ty;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     found = 0;
     for (i = 0; i < city_count; i++) {
         if (city_list[i].x == x && city_list[i].y == y && city_list[i].plane == p) {
@@ -1353,7 +1353,7 @@ void far FUN_C2D99(void)
     int ty;
     int t;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (p = 0; p < 2; p++) {
         for (i = 0; i < 300; i++) {
             (city_area_squares + p * 2400)[i] = 0;
@@ -1404,7 +1404,7 @@ int far FUN_C2F24(int x, int y, int p)
 }
 void far FUN_C2F67(int x, int y, int p)
 {
-    FUN_0AD61();
+    Map_EMM_Data();
     square_movement_costs[p][0][y][x] = 2;
     square_movement_costs[p][1][y][x] = 2;
     square_movement_costs[p][2][y][x] = 2;
@@ -1420,7 +1420,7 @@ int far FUN_C308C(int i, int *out)
     int food;
     int total;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (k = 0; k < 15; k++) {
         out[k] = 0;
     }
@@ -1491,7 +1491,7 @@ int far FUN_C33BD(int i, int *out)
     int xs[25];
     int ys[25];
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (k = 0; k < 15; k++) {
         out[k] = 0;
     }
@@ -1587,7 +1587,7 @@ int far FUN_C38C0(int i, int *out)
     int xs[25];
     int ys[25];
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (k = 0; k < 15; k++) {
         out[k] = 0;
     }
@@ -1652,7 +1652,7 @@ int far FUN_C3CF3(int i, int *out)
     int k;
     int owner;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (k = 0; k < 15; k++) {
         out[k] = 0;
     }
@@ -1689,7 +1689,7 @@ int far FUN_C3E0C(int i, int *out)
     int xs[25];
     int ys[25];
 
-    FUN_0AD61();
+    Map_EMM_Data();
     for (k = 0; k < 15; k++) {
         out[k] = 0;
     }

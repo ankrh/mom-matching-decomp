@@ -177,7 +177,7 @@ int far FUN_C4A65(int x, int y, int plane)
             square_terrain[plane][y][x] = 0xA4;
         }
     }
-    FUN_0AD61();
+    Map_EMM_Data();
     if (Terrain_Class(x, y, plane) == 4) {
         mask = 0;
         if (Terrain_Class(x - 1, y - 1, plane) == 4) mask += 1;
@@ -442,7 +442,7 @@ void far FUN_C56FA(void)
     int list[100];
     register int n;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     unused = 0;
     stride = 0x960;
     for (n = 0; n < city_count; n++) {
@@ -517,7 +517,7 @@ void far FUN_C5A51(int x, int y, int plane)
     int list[100];
     register int n;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     stride = 0x960;
     want = square_landmass[plane][y][x];
     for (n = 0; n < city_count; n++) {
@@ -591,7 +591,7 @@ int far FUN_C5E36(int x1, int y1, int x2, int y2, int plane, signed char *xs, si
     register int i;
     register int n;
 
-    FUN_0AD61();
+    Map_EMM_Data();
     type = square_landmass[plane][y1][x1];
     if (type == 0) {
         return 0;

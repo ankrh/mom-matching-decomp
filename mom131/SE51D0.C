@@ -103,7 +103,7 @@ void far FUN_E51D0(int p)
         FUN_E5C84(p, plane);
         FUN_E60B6(p, plane);
     }
-    FUN_0AD61();
+    Map_EMM_Data();
 }
 
 int far FUN_E53DD(int region, int plane, int player)
