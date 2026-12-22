@@ -1,7 +1,7 @@
 /*
  * FUN_0B091 initializes resources and sound, then starts the selected music and display setup.
  * FUN_0B12E initializes resources and display settings, then starts the selected music.
- * FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables.
+ * Load_Font_File loads two resources, allocates graphics buffers, and initializes palette tables.
  * Set_Window sets the clip window, kept on the screen and put in order.
  * Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199).
  * Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window.
@@ -38,11 +38,11 @@ void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int
     Init_EMM();
     Set_Graphics_Mode();
     if (p1 == -1) {
-        FUN_0B188("FONTS.LBX");
+        Load_Font_File("FONTS.LBX");
         ((int (far *)())FUN_23FD3)(0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1);
         Init_Input(1);
     } else {
-        FUN_0B188(p3);
+        Load_Font_File(p3);
         FUN_23FD3(p4, p2, p5, p6, p7, p8, p9, p10, p11);
         Init_Input(p1);
     }
@@ -55,29 +55,32 @@ void far FUN_0B12E(int p1, int p2, int p3, char *p4)
     Startup_Hook();
     Init_EMM();
     if (p1 == -1) {
-        FUN_0B188("FONTS.LBX");
+        Load_Font_File("FONTS.LBX");
         ((int (far *)(int, int))FUN_23FD3)(2, 2);
         Init_Input(1);
     } else {
-        FUN_0B188(p4);
+        Load_Font_File(p4);
         ((int (far *)(int, int))FUN_23FD3)(p2, p3);
         Init_Input(p1);
     }
     Seed_Random_From_Timer();
 }
 
-void far FUN_0B188(char *name)
+/* Loads the fonts from font_file (FONTS.LBX), keeping its name for the palettes later loaded from it, allocates the
+   palette, remap and text-line tables, and sets the shadow palette all black with every colour flagged as changed. */
+void far Load_Font_File(char *font_file)
 {
     int i;
-    strcpy(font_file_name, name);
-    fonts_seg = ((int (far *)(char *, int))Load_LBX_Entry)(name, 0);
-    (&fonts_seg)[1] = ((int (far *)(char *, int))Load_LBX_Entry)(name, 1);
-    palette_buffer_seg = Allocate_Far_Space(0x15c);
-    palette_seg = Allocate_Far_Space(0x40);
+    strcpy(font_file_name, font_file);
+    fonts_seg = Load_LBX_Entry(font_file, 0);
+    (&fonts_seg)[1] = Load_LBX_Entry(font_file, 1);    /* entry 1 into g_E822, the word after fonts_seg */
+    /* Sizes in paragraphs of 16 bytes. */
+    palette_buffer_seg = Allocate_Far_Space(0x15c);     /* a palette entry: colours, colour sets, cursors, remap specs */
+    palette_seg = Allocate_Far_Space(0x40);             /* 300h colour bytes, then 100h flags */
     palette_flags_seg = palette_seg + 0x30;
     saved_palette_seg = Allocate_Far_Space(0x30);
-    remap_tables_seg = Allocate_Far_Space(0x180);
-    (&emm_required_kb)[1] = Allocate_Far_Space(2);
+    remap_tables_seg = Allocate_Far_Space(0x180);       /* 24 remap tables of 256 bytes */
+    emm_animation_seg = Allocate_Far_Space(2);          /* an EMS animation's header */
     grey_remap_seg = Allocate_Far_Space(0x60);
     Allocate_Text_Line_Tables();
     for (i = 0; i < 0x300; i++)

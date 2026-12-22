@@ -1061,7 +1061,7 @@ int far Find_Local_Map_Path(int, int, int, int, char *, char *, unsigned char fa
 int far Find_Block_Route(int, int, int, int, char *, char *, unsigned char far *);
 int far Get_Block_Edge_Squares(int, int, int, int, int *, int *, unsigned char far *);
 void far Build_Block_Exits(unsigned char far *, unsigned char far *);
-void far FUN_0B188(char *);
+void far Load_Font_File(char *);
 extern int num_wrap_boxes;
 extern int color_cycle_dir;
 void far Step_Color_Cycle(int *, int *);

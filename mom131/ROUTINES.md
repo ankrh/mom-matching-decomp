@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1792 of 2221 routines are named, 2127 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1793 of 2221 routines are named, 2128 described.
 
 ## Files
 
@@ -17,7 +17,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S093A0.C`](#s093a0c): 5 routines, 5 named
 - [`S09490.ASM`](#s09490asm): 12 routines, 12 named
 - [`S09750.C`](#s09750c): 32 routines, 32 named
-- [`S0B090.C`](#s0b090c): 16 routines, 13 named
+- [`S0B090.C`](#s0b090c): 16 routines, 14 named
 - [`S0B980.ASM`](#s0b980asm): 1 routines, 1 named
 - [`S0B9C0.ASM`](#s0b9c0asm): 11 routines, 11 named
 - [`S0C540.C`](#s0c540c): 69 routines, 69 named
@@ -412,7 +412,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
 - <a id="far_poke_byte"></a>**`Far_Poke_Byte`**: Writes the low byte of far_value at far_seg:far_off.  
   `void far Far_Poke_Byte(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A68, MAGIC.EXE 0x6F44, ITEMMAKE.EXE 0xCF30  
-  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_0B188`](#fun_0b188), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width) and 7 more.
+  Called by [`Draw_Clipped_String`](#draw_clipped_string), [`Draw_Styled_String`](#draw_styled_string), [`Draw_Styled_String_To_Bitmap`](#draw_styled_string_to_bitmap), [`Fill_Palette_Gradient`](#fill_palette_gradient), [`Flag_Palette_Range`](#flag_palette_range), [`Load_Font_File`](#load_font_file), [`Load_Reserved_EMM_Picture`](#load_reserved_emm_picture), [`Restore_Text_Background_Colors`](#restore_text_background_colors), [`Select_Color_Block`](#select_color_block), [`Set_Bitmap_Remap_Flag`](#set_bitmap_remap_flag), [`Set_Font_Colors`](#set_font_colors), [`Set_Font_Space_Width`](#set_font_space_width) and 7 more.
 - <a id="far_poke_word"></a>**`Far_Poke_Word`**: Writes the word far_value at far_seg:far_off.  
   `void far Far_Poke_Word(unsigned far_seg, unsigned far_off, int far_value)`  
   WIZARDS.EXE 0x7A7D, MAGIC.EXE 0x6F59, ITEMMAKE.EXE 0xCF45  
@@ -454,7 +454,7 @@ Segment at file offset 0x7980, written in assembly (ASSEMBLY.md: TASM segments).
   `int far Allocate_Far_Space(register unsigned num_blocks)`  
   WIZARDS.EXE 0x7B8F, MAGIC.EXE 0x706B, ITEMMAKE.EXE 0xD057; also in `I0CF70.C`  
   Calls [`Allocation_Error`](#allocation_error), [`Far_Poke_Word`](#far_poke_word), [`Update_Worst_Free`](#update_worst_free).  
-  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder).
+  Called by [`Allocate_Game_Data`](#allocate_game_data), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`FUN_23FD3`](#fun_23fd3), [`FUN_38BEE`](#fun_38bee), [`Init_Input`](#init_input), [`Init_Recorder`](#init_recorder), [`Load_Font_File`](#load_font_file).
 - <a id="allocate_space_no_header"></a>**`Allocate_Space_No_Header`**: Allocates a space of num_blocks paragraphs with no space header (the LBX loaders' header buffer); returns its segment, or 0 if there is not enough memory.  
   `int far Allocate_Space_No_Header(unsigned num_blocks)`  
   WIZARDS.EXE 0x7C2E, MAGIC.EXE 0x710A, ITEMMAKE.EXE 0xD0F6; also in `I0CF70.C`  
@@ -551,7 +551,7 @@ Every routine is far, takes its arguments on the stack in C's order and saves SI
   `int far Load_LBX_Entry(char *name, int entry)`  
   WIZARDS.EXE 0x824A, MAGIC.EXE 0x7726, ITEMMAKE.EXE 0xD6BC; also in `I0D6B0.C`  
   Calls [`Load_LBX_Entry_By_Mode`](#load_lbx_entry_by_mode).  
-  Called by [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
+  Called by [`FUN_23FD3`](#fun_23fd3), [`FUN_I06559`](#fun_i06559), [`FUN_I08E5D`](#fun_i08e5d), [`Load_Font_File`](#load_font_file), [`Load_Main_Menu_And_Portraits`](#load_main_menu_and_portraits), [`Set_Unit_Type_Upkeep`](#set_unit_type_upkeep).
 - <a id="load_lbx_entry_into_space"></a>**`Load_LBX_Entry_Into_Space`**: Loads an LBX entry into the start of the given space, replacing what it held; returns the entry's segment.  
   `int far Load_LBX_Entry_Into_Space(char *name, int entry, unsigned space)`  
   WIZARDS.EXE 0x8266, MAGIC.EXE 0x7742, ITEMMAKE.EXE 0xD6D8; also in `I0D6B0.C`  
@@ -847,19 +847,19 @@ Every routine is far and takes its arguments on the stack in C's order. All but 
 
 ## S0B090.C
 
-FUN_0B091 initializes resources and sound, then starts the selected music and display setup. FUN_0B12E initializes resources and display settings, then starts the selected music. FUN_0B188 loads two resources, allocates graphics buffers, and initializes palette tables. Set_Window sets the clip window, kept on the screen and put in order. Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199). Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window. Draw_Clipped_Pixel draws a pixel if it lies in the clip window. Draw_Clipped_Line draws a line in one colour, clipped to the clip window. Draw_Clipped_Pattern_Line draws a line in a repeating pattern of colours, clipped to the clip window. Clip_And_Draw_Line clips a line to the clip window, then draws it in one colour or in a pattern. Draw_Two_Color_Outline draws a rectangle's outline, its top and left edges in one colour, bottom and right in another. Draw_Sized_Outline draws a rectangle's outline in one colour, from its corner and size. Draw_Clipped_Sized_Outline draws a rectangle's outline in one colour, from its corner and size, clipped to the clip window. Draw_Double_Outline draws a two-pixel outline: two nested outlines, each two-coloured as Draw_Two_Color_Outline draws one. Draw_Rectangle_Effect fills, darkens, recolours or greys a rectangle, by mode. DOS_Print_String prints a '$'-terminated message to the DOS console.
+FUN_0B091 initializes resources and sound, then starts the selected music and display setup. FUN_0B12E initializes resources and display settings, then starts the selected music. Load_Font_File loads two resources, allocates graphics buffers, and initializes palette tables. Set_Window sets the clip window, kept on the screen and put in order. Reset_Window resets the clip window to the whole screen, (0, 0) through (319, 199). Fill_Clipped_Rectangle fills a rectangle in one colour, clipped to the clip window. Draw_Clipped_Pixel draws a pixel if it lies in the clip window. Draw_Clipped_Line draws a line in one colour, clipped to the clip window. Draw_Clipped_Pattern_Line draws a line in a repeating pattern of colours, clipped to the clip window. Clip_And_Draw_Line clips a line to the clip window, then draws it in one colour or in a pattern. Draw_Two_Color_Outline draws a rectangle's outline, its top and left edges in one colour, bottom and right in another. Draw_Sized_Outline draws a rectangle's outline in one colour, from its corner and size. Draw_Clipped_Sized_Outline draws a rectangle's outline in one colour, from its corner and size, clipped to the clip window. Draw_Double_Outline draws a two-pixel outline: two nested outlines, each two-coloured as Draw_Two_Color_Outline draws one. Draw_Rectangle_Effect fills, darkens, recolours or greys a rectangle, by mode. DOS_Print_String prints a '$'-terminated message to the DOS console.
 
 - <a id="fun_0b091"></a>**`FUN_0B091`**: (no description yet)  
   `void far FUN_0B091(int p1, int p2, char *p3, int p4, int p5, int p6, int p7, int p8, int p9, int p10, int p11)`  
   WIZARDS.EXE 0xB091, MAGIC.EXE 0xA56D, ITEMMAKE.EXE 0x103BB  
-  Calls [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
+  Calls [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Graphics_Mode`](#set_graphics_mode), [`Startup_Hook`](#startup_hook).  
   Called by [`main`](#main).
 - <a id="fun_0b12e"></a>**`FUN_0B12E`**: (no description yet)  
   `void far FUN_0B12E(int p1, int p2, int p3, char *p4)`  
   WIZARDS.EXE 0xB12E, MAGIC.EXE 0xA60A, ITEMMAKE.EXE 0x10458  
-  Calls [`FUN_0B188`](#fun_0b188), [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
-- <a id="fun_0b188"></a>**`FUN_0B188`**: (no description yet)  
-  `void far FUN_0B188(char *name)`  
+  Calls [`FUN_23FD3`](#fun_23fd3), [`Init_EMM`](#init_emm), [`Init_Input`](#init_input), [`Load_Font_File`](#load_font_file), [`Seed_Random_From_Timer`](#seed_random_from_timer), [`Startup_Hook`](#startup_hook).
+- <a id="load_font_file"></a>**`Load_Font_File`**: Loads the fonts from font_file (FONTS.LBX), keeping its name for the palettes later loaded from it, allocates the palette, remap and text-line tables, and sets the shadow palette all black with every colour flagged as changed.  
+  `void far Load_Font_File(char *font_file)`  
   WIZARDS.EXE 0xB188, MAGIC.EXE 0xA664, ITEMMAKE.EXE 0x104B2  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Allocate_Text_Line_Tables`](#allocate_text_line_tables), [`Far_Poke_Byte`](#far_poke_byte), [`Load_LBX_Entry`](#load_lbx_entry).  
   Called by [`FUN_0B091`](#fun_0b091), [`FUN_0B12E`](#fun_0b12e).
@@ -1434,7 +1434,7 @@ The screen routines address video memory a row at a time: row y of the page that
   `void far Allocate_Text_Line_Tables(void)`  
   WIZARDS.EXE 0xF129, MAGIC.EXE 0xE605, ITEMMAKE.EXE 0x14453  
   Calls [`Allocate_Far_Space`](#allocate_far_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_0B188`](#fun_0b188).
+  Called by [`Load_Font_File`](#load_font_file).
 
 ## S0F190.C
 
