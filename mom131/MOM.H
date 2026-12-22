@@ -49,7 +49,7 @@ void far FUN_6FE21(void);
 void far FUN_703E4(int, int);
 int far FUN_7090B(int, int, int);
 int far FUN_70B11(int, int, int);
-int far FUN_70DAA(int, int, int);
+int far Surveyor_City_At(int, int, int);
 void far FUN_70E12(void);
 void far FUN_70E6B(void);
 void far FUN_6E000(int, int, int);

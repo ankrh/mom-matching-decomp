@@ -6,7 +6,7 @@
  * FUN_703E4 draws a map square's terrain name and bonuses, then corruption, a city_list record's name (special >= 300) or the special and its bonus.
  * FUN_7090B finds a lair_sites site with f_03 == 1 and type 0 or > 3 at x, y, plane, copies its site name and its unit_types unit names (or "Unexplored") into surveyor_site_name/surveyor_guard1_text/surveyor_guard2_name, and returns its type + 100, or 0.
  * FUN_70B11 finds a magic_nodes magic node at x, y, plane, copies its realm name and its warped/guardian state, or its lair_sites site's unit names (or "Unexplored"), into surveyor_site_name/surveyor_guard1_text/surveyor_guard2_name, and returns its index + 200, or 0.
- * FUN_70DAA finds the first record at the given coordinates and plane, returning its index plus 300.
+ * Surveyor_City_At finds the city at x, y, plane and returns its city_list index + 300 (the surveyor's special code for a city), or 0.
  * FUN_70E12 sets color values and configures drawing with fixed arguments.
  * FUN_70E6B calls four setup routines with fixed arguments.
  * FUN_70EA3 checks the four neighboring coordinates for a matching tile.
@@ -148,7 +148,7 @@ void far FUN_6FE21(void)
             FUN_70E12();
             kind = FUN_5BEBE(x, y, map_plane);
             if (kind == 5) {
-                special = FUN_70DAA(x, y, map_plane);
+                special = Surveyor_City_At(x, y, map_plane);
                 if (special > 0)
                     kind = 0;
             }
@@ -196,7 +196,7 @@ void far FUN_6FE21(void)
             }
         }
         if (square_explored[map_plane][y][x] != 0) {
-            special = FUN_70DAA(x, y, map_plane);
+            special = Surveyor_City_At(x, y, map_plane);
             if (special == 0)
                 special = (unsigned char)square_flags[map_plane][y][x] & 0x20;
             else if (square_flags[map_plane][y][x] & 0x20)
@@ -501,7 +501,8 @@ int far FUN_70B11(int x, int y, int plane)
     return result;
 }
 
-int far FUN_70DAA(int x, int y, int plane)
+/* Returns the city_list index + 300 of the city at x, y on plane (the surveyor's special code for a city), or 0 if there is none. */
+int far Surveyor_City_At(int x, int y, int plane)
 {
     int result = 0;
     int i;
