@@ -684,7 +684,7 @@ extern unsigned char neutral_banner_color;
 extern int g_00CE[];
 extern struct Mouse_Region standard_mouse_regions[];
 extern struct Mouse_Region new_game_mouse_region[];
-void far FUN_54860(void);
+void far Run_Magic_Screen(void);
 void far Draw_Magic_Screen(void);
 void far Add_Magic_Screen_Controls(void);
 void far List_Active_Enchantments(void);

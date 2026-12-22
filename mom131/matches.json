@@ -177,7 +177,7 @@
     "S52040.C": ["Run_Combat_Unit_View", "Run_Overland_Unit_View", "FUN_5219F", "Draw_Unit_View_Screen", "Draw_Unit_View", "Draw_Unit_Upkeep",
       "Draw_Stat_Icons", "Draw_Hit_Points_Icons", "Get_Movement_Icon", "Draw_Unit_Abilities", "Add_Ability_Controls", "Set_Ability_Help", "Add_Ability_Arrow_Buttons",
       "Clear_Ability_Controls", "Scroll_Unit_Abilities", "Get_Melee_Icon", "Get_Range_Icon", "Init_Hire_View_Abilities", "Init_Build_View_Abilities"],
-    "S54860.C": ["FUN_54860", "Draw_Magic_Screen", "Add_Magic_Screen_Controls", "List_Active_Enchantments", "Load_Magic_Screen", "Run_Alchemy_Panel",
+    "S54860.C": ["Run_Magic_Screen", "Draw_Magic_Screen", "Add_Magic_Screen_Controls", "List_Active_Enchantments", "Load_Magic_Screen", "Run_Alchemy_Panel",
       "Draw_Alchemy_Panel", "Add_Alchemy_Panel_Controls"],
     "S56D20.C": ["Run_Mirror_Screen", "Draw_Mirror_Page", "Load_Mirror_Pictures"],
     "S578B0.C": ["FUN_578B0", "Hero_Items_Redraw", "Hero_Items_Draw", "Hero_Items_Allocate_And_Load", "Same_Location_As_Item_Source", "Hero_Items_Draw_Held_Item",

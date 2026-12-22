@@ -1,8 +1,6 @@
 /*
- * FUN_54860 runs the magic screen: sets up the wizard columns and power split, then loops on input
- *   (power locks, alchemy, cancelling a spell, wizard diplomacy, "More..." paging) until OK or a contact.
- * List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen.
- * Load_Magic_Screen allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
+ * The magic screen: the power distribution among mana, research and skill, the other wizards and
+ * their treaties, the active enchantments, and the alchemy panel that converts gold and mana.
  */
 #include "MOM.H"
 int treaty_pictures[15]; /* MAGIC.LBX 60..74: banner * 3 + treaty - 1 */
@@ -42,19 +40,21 @@ int mana_slider; /* half the percent of power, 0..50 */
 int research_slider; /* half the percent of power, 0..50 */
 int skill_slider; /* half the percent of power, 0..50 */
 int alchemy_gold_to_mana = 1; /* 1 gold to mana, 0 mana to gold */
-void far FUN_54860(void)
+/* Runs the magic screen until OK or Escape (back to the main screen) or a click on a contacted wizard
+   (on to diplomacy): the power locks, alchemy, cancelling an enchantment, the mirror and "More...". */
+void far Run_Magic_Screen(void)
 {
     register int i;
     register int input;
-    int quit;
-    signed char *spells;
-    int redraw;
-    int hk_x;
-    int x1, y1, x2, y2;
-    int hk_esc;
-    int hk_dest;
-    int hk_ok;
-    int hk_alch;
+    int quit;               /* 0 on, -1 OK or Escape, 2 diplomacy */
+    signed char *enchantments;
+    int redraw;             /* 1 skips drawing the screen this time round */
+    int x_key;              /* added, but nothing tests for it */
+    int left, top, right, bottom;
+    int escape_key;
+    int destin_key;         /* the typed cheat keys stay added; the other controls follow them */
+    int reveal_key;
+    int power_key;
 
     Clear_Help_Regions();
     Set_Magic_Screen_Help();
@@ -96,25 +96,25 @@ void far FUN_54860(void)
     summoning_circle_city = Find_Summoning_Circle_City(human_player);
     Set_Input_Delay(1);
     quit = 0;
-    hk_ok = Add_Key_String("RVL");
-    hk_alch = Add_Key_String("PWR");
-    hk_dest = Add_Key_String("DESTIN");
+    reveal_key = Add_Key_String("RVL");
+    power_key = Add_Key_String("PWR");
+    destin_key = Add_Key_String("DESTIN");
     while (quit == 0) {
         Mark_Time();
-        Clear_Controls_After(hk_dest);
+        Clear_Controls_After(destin_key);
         Add_Magic_Screen_Controls();
-        hk_x = Add_Hotkey("X");
-        hk_esc = Add_Hotkey("\033");
+        x_key = Add_Hotkey("X");
+        escape_key = Add_Hotkey("\033");
         input = Get_Input();
-        if (input == hk_ok) {
+        if (input == reveal_key) {
             Apply_Nature_Awareness();
             redraw = 1;
         }
-        if (input == hk_alch) {
+        if (input == power_key) {
             Power_Cheat();
             redraw = 1;
         }
-        if (input == hk_dest) {
+        if (input == destin_key) {  /* a note to the testers */
             Show_Alt_Warning("Write it up, give me a save game.");
             Set_Redraw_Routine(Draw_Magic_Screen, 1);
             Clear_Help_Regions();
@@ -133,7 +133,7 @@ void far FUN_54860(void)
             Play_Click_Sound();
             research_locked = !research_locked;
         }
-        if (input == magic_ok_control || input == hk_esc) {
+        if (input == magic_ok_control || input == escape_key) {
             Play_Click_Sound();
             quit = -1;
         }
@@ -145,9 +145,11 @@ void far FUN_54860(void)
                 strcat(text_buf, text_part_buf);
                 strcat(text_buf, "\001 spell.");
                 if (Show_Confirm_Box(text_buf) == 1) {
-                    spells = wizard_records[0].enchantments;
-                    spells[spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w] = 0;
+                    enchantments = wizard_records[0].enchantments;
+                    enchantments[spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w] = 0;
+                    /* Nature Awareness */
                     if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 7) Update_Visible_Squares();
+                    /* Time Stop */
                     if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) time_stop_player = 0;
                     first_shown_enchantment = 0;
                     List_Active_Enchantments();
@@ -159,9 +161,9 @@ void far FUN_54860(void)
                 Set_Magic_Screen_Help();
                 redraw = 1;
                 Clear_Controls();
-                hk_ok = Add_Key_String("RVL");
-                hk_alch = Add_Key_String("PWR");
-                hk_dest = Add_Key_String("DESTIN");
+                reveal_key = Add_Key_String("RVL");
+                power_key = Add_Key_String("PWR");
+                destin_key = Add_Key_String("DESTIN");
                 break;
             }
         }
@@ -182,35 +184,37 @@ void far FUN_54860(void)
             Set_Magic_Screen_Help();
             screen_transition = 3;
             Clear_Controls();
-            hk_ok = Add_Key_String("RVL");
-            hk_alch = Add_Key_String("PWR");
-            hk_dest = Add_Key_String("DESTIN");
+            reveal_key = Add_Key_String("RVL");
+            power_key = Add_Key_String("PWR");
+            destin_key = Add_Key_String("DESTIN");
             redraw = 1;
         }
+        /* a right click (the control negated) on a contacted wizard's portrait opens their mirror */
         for (i = 0; i < num_opponent_wizards; i++) {
             if (-opponent_controls[i] == input && opponent_wizards[i] > 0) {
                 Play_Click_Sound();
-                x1 = i * 0x4d + 0x1d;
-                y1 = 10;
-                x2 = x1 + 0x1e;
-                y2 = y1 + 0x1e;
-                Run_Mirror_Screen(opponent_wizards[i], x1, y1, x2, y2);
+                left = i * 0x4d + 0x1d;
+                top = 10;
+                right = left + 0x1e;
+                bottom = top + 0x1e;
+                Run_Mirror_Screen(opponent_wizards[i], left, top, right, bottom);
                 Load_Magic_Screen();
                 List_Active_Enchantments();
                 Set_Redraw_Routine(Draw_Magic_Screen, 1);
                 Clear_Help_Regions();
                 Set_Magic_Screen_Help();
                 Clear_Controls();
-                hk_ok = Add_Key_String("RVL");
-                hk_alch = Add_Key_String("PWR");
-                hk_dest = Add_Key_String("DESTIN");
+                reveal_key = Add_Key_String("RVL");
+                power_key = Add_Key_String("PWR");
+                destin_key = Add_Key_String("DESTIN");
                 redraw = 1;
                 break;
             }
         }
+        /* a left click on one opens diplomacy with them, unless the player is banished */
         for (i = 0; i < num_opponent_wizards; i++) {
             if (opponent_controls[i] == input && opponent_wizards[i] > 0) {
-                if (wizard_records[human_player].casting_spell == 0xd6) {
+                if (wizard_records[human_player].casting_spell == 214) {  /* Spell of Return */
                     Show_Alt_Warning("You may not contact other wizards while you are banished.");
                 } else {
                     Play_Click_Sound();

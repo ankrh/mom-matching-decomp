@@ -253,7 +253,7 @@ void far FUN_06CCF(void)
             FUN_4AFA0();
             break;
         case 6:
-            FUN_54860();
+            Run_Magic_Screen();
             break;
         case 7:
             Run_Road_Building_Screen();

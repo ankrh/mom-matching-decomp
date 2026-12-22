@@ -998,7 +998,7 @@
   "Get_Range_Icon": {"WIZARDS.EXE": "0x544FB"},
   "Init_Hire_View_Abilities": {"WIZARDS.EXE": "0x5458B"},
   "Init_Build_View_Abilities": {"WIZARDS.EXE": "0x54626"},
-  "FUN_54860": {"WIZARDS.EXE": "0x54860"},
+  "Run_Magic_Screen": {"WIZARDS.EXE": "0x54860"},
   "Draw_Magic_Screen": {"WIZARDS.EXE": "0x54EF3"},
   "Add_Magic_Screen_Controls": {"WIZARDS.EXE": "0x55E9C"},
   "List_Active_Enchantments": {"WIZARDS.EXE": "0x56155"},
