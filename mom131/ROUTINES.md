@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2158 of 2221 routines are named, 2212 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2159 of 2221 routines are named, 2212 described.
 
 ## Files
 
@@ -111,7 +111,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S8DBD0.C`](#s8dbd0c): 12 routines, 12 named
 - [`S90C20.C`](#s90c20c): 13 routines, 13 named
 - [`S932C0.C`](#s932c0c): 12 routines, 12 named
-- [`S957C0.C`](#s957c0c): 3 routines, 2 named
+- [`S957C0.C`](#s957c0c): 3 routines, 3 named
 - [`S95BA0.C`](#s95ba0c): 26 routines, 25 named
 - [`S97B30.C`](#s97b30c): 14 routines, 14 named
 - [`S98F60.C`](#s98f60c): 15 routines, 15 named
@@ -1565,11 +1565,11 @@ Beep(): beeps the PC speaker through the BIOS teletype bell. Read_Key(): waits f
 - <a id="set_random_seed"></a>**`Set_Random_Seed`**: Sets the random number generator's state random_seed to seed, so that a run of rolls can be repeated.  
   `void far Set_Random_Seed(long seed)`  
   WIZARDS.EXE 0xFF48, MAGIC.EXE 0xF424, ITEMMAKE.EXE 0x15272  
-  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Init_Loaded_Game`](#init_loaded_game), [`Process_End_Of_Turn`](#process_end_of_turn), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="get_random_seed"></a>**`Get_Random_Seed`**: Returns the random number generator's state random_seed, to be restored later with Set_Random_Seed.  
   `long far Get_Random_Seed(void)`  
   WIZARDS.EXE 0xFF59, MAGIC.EXE 0xF435, ITEMMAKE.EXE 0x15283  
-  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`FUN_957C0`](#fun_957c0), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Build_Combat_Map`](#build_combat_map), [`Draw_City_View`](#draw_city_view), [`Draw_Map_Node_Auras`](#draw_map_node_auras), [`Draw_Outpost_View`](#draw_outpost_view), [`Draw_Zoom_Beam`](#draw_zoom_beam), [`Process_End_Of_Turn`](#process_end_of_turn), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="seed_random_from_timer"></a>**`Seed_Random_From_Timer`**: Seeds the random number generator: random_seed = the BIOS timer's tick count (ticks since midnight, 18.2 a second), read from the BIOS data area.  
   `void far Seed_Random_From_Timer(void)`  
   WIZARDS.EXE 0xFF7D, MAGIC.EXE 0xF459, ITEMMAKE.EXE 0x152A7  
@@ -2337,7 +2337,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_mouse_regions"></a>**`Set_Mouse_Regions`**: Sets the screen's cursor regions: count records at regions (mouse_region_count, cur_mouse_regions), each a shape, a hotspot and a rectangle; region 0 is the default.  
   `void far Set_Mouse_Regions(int count, struct Mouse_Region *regions)`  
   WIZARDS.EXE 0x181FC, MAGIC.EXE 0x1673E, ITEMMAKE.EXE 0x1CD24  
-  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`End_Combat_Turn`](#end_combat_turn), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`FUN_957C0`](#fun_957c0), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot) and 44 more.
+  Called by [`Ask_Enter_Lair`](#ask_enter_lair), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Build_The_Worlds`](#build_the_worlds), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Choose_Research_Spell`](#choose_research_spell), [`End_Combat_Turn`](#end_combat_turn), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery), [`Enter_Wizards_Name`](#enter_wizards_name), [`FUN_06CCF`](#fun_06ccf), [`Hero_Items_Click_Item_Slot`](#hero_items_click_item_slot), [`Hero_Items_Destroy_Held_Item`](#hero_items_destroy_held_item) and 44 more.
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
@@ -3736,7 +3736,7 @@ FUN_3A8F0 returns without doing anything; nothing calls it. FUN_3A8F5 returns wi
 - <a id="clear_sold_buildings"></a>**`Clear_Sold_Buildings`**: At a turn's end: lets the human player's cities sell again, and takes away every building sold or destroyed this turn, giving back the building it replaced.  
   `void far Clear_Sold_Buildings(void)`  
   WIZARDS.EXE 0x403C7  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="add_gold"></a>**`Add_Gold`**: Adds amount (or takes away, when negative) to the player's gold, up to 30000.  
   `void far Add_Gold(int player, int amount)`  
   WIZARDS.EXE 0x40478  
@@ -3909,7 +3909,7 @@ The city's build screen, where the player chooses what a city is producing, and 
   `void far Check_Background_Music(void)`  
   WIZARDS.EXE 0x44F3E  
   Calls [`Pick_Background_Music_Track`](#pick_background_music_track), [`Play_Background_Music`](#play_background_music).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="pick_background_music_track"></a>**`Pick_Background_Music_Track`**: The MUSIC.LBX background track for the human player's last Historian score against the AI wizards': 99 within a tenth of the highest, 101 within a tenth of a nonzero lowest (taking precedence), else 100.  
   `int far Pick_Background_Music_Track(void)`  
   WIZARDS.EXE 0x44F71  
@@ -4026,7 +4026,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
   `void far Delete_Dead_Units(void)`  
   WIZARDS.EXE 0x46070  
   Calls [`Far_Delete_Record`](#far_delete_record).  
-  Called by [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game).
+  Called by [`FUN_46209`](#fun_46209), [`Init_Game_After_Load`](#init_game_after_load), [`Init_Resumed_Game`](#init_resumed_game), [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="group_scouting_range"></a>**`Group_Scouting_Range`**: Returns the longest scouting range among the player's units on the square (x, y, plane), counting units in a tower on either plane; at least 1.  
   `int far Group_Scouting_Range(int player, int x, int y, int plane)`  
   WIZARDS.EXE 0x4614F  
@@ -4037,7 +4037,7 @@ Delete_Dead_Units deletes the dead units (owner outside 0..5) from unit_list and
 - <a id="fun_46209"></a>**`FUN_46209`**: (no description yet)  
   `void far FUN_46209(void)`  
   WIZARDS.EXE 0x46209  
-  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Cast_Overland_Spell`](#cast_overland_spell), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`FUN_957C0`](#fun_957c0), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Reset_Map_Draw`](#reset_map_draw) and 9 more.  
+  Calls [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Cast_Overland_Spell`](#cast_overland_spell), [`Center_Map_View`](#center_map_view), [`Delete_Dead_Units`](#delete_dead_units), [`Far_String_Copy`](#far_string_copy), [`Fill_Map_View_Squares`](#fill_map_view_squares), [`FUN_45798`](#fun_45798), [`FUN_485E0`](#fun_485e0), [`Indefinite_Article`](#indefinite_article), [`Load_Pictures_For_Overland`](#load_pictures_for_overland), [`Process_End_Of_Turn`](#process_end_of_turn), [`Reset_Map_Draw`](#reset_map_draw) and 9 more.  
   Called by [`FUN_06CCF`](#fun_06ccf).
 - <a id="reset_computer_unit_turns"></a>**`Reset_Computer_Unit_Turns`**: Starts the turn of every unit but the human player's (a loaded game keeps theirs as saved), as Reset_Unit_Turns does for all, then runs Update_Wizard_Contacts.  
   `void far Reset_Computer_Unit_Turns(void)`  
@@ -4131,7 +4131,7 @@ Moving groups on the overland map: selecting a group's units, sending them off o
   `void far Advance_Purify_Orders(void)`  
   WIZARDS.EXE 0x481ED  
   Calls [`List_Owner_Units_At`](#list_owner_units_at), [`Remove_Corruption`](#remove_corruption).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="any_unit_without_standing_order"></a>**`Any_Unit_Without_Standing_Order`**: Returns 1 if human_player has a unit without a standing order (patrol 1, go to 3 or purify 8), 0 if all of them have one; the turn then ends by itself only in the first case.  
   `int far Any_Unit_Without_Standing_Order(void)`  
   WIZARDS.EXE 0x484DF  
@@ -4295,11 +4295,11 @@ The overland main screen's panels: the gold and mana totals, the group's units w
 - <a id="stop_shortage_flash"></a>**`Stop_Shortage_Flash`**: Stops negative gold, food and mana flashing red in the main screen's panel (end of turn, hire screens, spell book).  
   `void far Stop_Shortage_Flash(void)`  
   WIZARDS.EXE 0x4AB89  
-  Called by [`FUN_957C0`](#fun_957c0), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Show_Merchant_Offer`](#show_merchant_offer).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer), [`Show_Merchant_Offer`](#show_merchant_offer).
 - <a id="start_shortage_flash"></a>**`Start_Shortage_Flash`**: Lets negative gold, food and mana flash red in the main screen's panel again.  
   `void far Start_Shortage_Flash(void)`  
   WIZARDS.EXE 0x4AB94  
-  Called by [`FUN_957C0`](#fun_957c0), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn), [`Run_Overland_Spell_Book`](#run_overland_spell_book), [`Show_Hero_Offer`](#show_hero_offer), [`Show_Mercenary_Offer`](#show_mercenary_offer).
 - <a id="draw_disabled_order_buttons"></a>**`Draw_Disabled_Order_Buttons`**: Draws the main screen's group order buttons disabled, when no group is selected or a spell's target is being chosen: Done, Patrol, Wait and the special action, blank when there is none.  
   `void far Draw_Disabled_Order_Buttons(void)`  
   WIZARDS.EXE 0x4AB9F  
@@ -4468,7 +4468,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Fill_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4DCE7  
   Calls [`Square_Is_Visible`](#square_is_visible).  
-  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path) and 19 more.
+  Called by [`Advance_To_Next_Unit`](#advance_to_next_unit), [`Capture_Square_Without_Units`](#capture_square_without_units), [`Cast_Change_Terrain`](#cast_change_terrain), [`Cast_Plane_Shift`](#cast_plane_shift), [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square) and 19 more.
 - <a id="add_nodes_to_map_view_squares"></a>**`Add_Nodes_To_Map_View_Squares`**: Marks each explored node on the plane within the 12x10 map view at (view_x, view_y) in map_view_squares, as 1100 + its node index; x wraps round the 60 columns.  
   `void far Add_Nodes_To_Map_View_Squares(int view_x, int view_y, int plane)`  
   WIZARDS.EXE 0x4E10C  
@@ -4482,7 +4482,7 @@ The overland map view: scrolling and drawing it with its minimap, the active gro
   `void far Set_Unit_Draw_Priorities(void)`  
   WIZARDS.EXE 0x4E310  
   Calls [`Unit_Has_Invisibility`](#unit_has_invisibility).  
-  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square), [`Pick_Spell_Target`](#pick_spell_target), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen) and 10 more.
+  Called by [`Center_City_Map`](#center_city_map), [`Center_Map_View`](#center_map_view), [`Change_Planes`](#change_planes), [`Continue_Group_Move`](#continue_group_move), [`FUN_46209`](#fun_46209), [`Init_Loaded_Game`](#init_loaded_game), [`Move_Group_Along_Path`](#move_group_along_path), [`Move_Group_To_Square`](#move_group_to_square), [`Pick_Spell_Target`](#pick_spell_target), [`Process_End_Of_Turn`](#process_end_of_turn), [`Restore_Main_Screen`](#restore_main_screen), [`Run_Cartographer_Screen`](#run_cartographer_screen) and 10 more.
 - <a id="clear_group_draw_priority"></a>**`Clear_Group_Draw_Priority`**: Gives the active group's units draw priority 0, so the map view leaves them to the group blink.  
   `void far Clear_Group_Draw_Priority(void)`  
   WIZARDS.EXE 0x4E3F2  
@@ -5084,12 +5084,12 @@ Random events: rolling for a new one at the end of a turn, carrying out the new 
   `int far Roll_Random_Event(void)`  
   WIZARDS.EXE 0x5F7A0  
   Calls [`Any_Enchantment_Active`](#any_enchantment_active), [`Create_Random_Item`](#create_random_item), [`Find_Depletion_Square`](#find_depletion_square), [`Find_Fortress_City`](#find_fortress_city), [`Find_New_Mine_Square`](#find_new_mine_square), [`List_City_Garrison`](#list_city_garrison), [`Pick_Event_City`](#pick_event_city), [`Pick_Event_Wizard`](#pick_event_wizard), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="apply_random_events"></a>**`Apply_Random_Events`**: Carries out the random events at the end of a turn and shows them: a new one (status 1) strikes; Plague, Population Boom, the moons, conjunctions and Mana Short last, ending by chance.  
   `void far Apply_Random_Events(void)`  
   WIZARDS.EXE 0x600E7  
   Calls [`Apply_Call_The_Void`](#apply_call_the_void), [`Apply_Earthquake`](#apply_earthquake), [`Build_Shade_Remap_Table`](#build_shade_remap_table), [`Change_City_Owner`](#change_city_owner), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disband_Unit`](#disband_unit), [`Draw_Rectangle_Effect`](#draw_rectangle_effect), [`Explore_Scouting_Range`](#explore_scouting_range), [`Find_Depletion_Square`](#find_depletion_square), [`Find_New_Mine_Square`](#find_new_mine_square), [`Flag_Palette_Range`](#flag_palette_range), [`FUN_BFDD7`](#fun_bfdd7) and 16 more.  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="any_enchantment_active"></a>**`Any_Enchantment_Active`**: Returns 1 if any wizard has an Enchantment in play, else 0: a Disjunction event needs one.  
   `int far Any_Enchantment_Active(void)`  
   WIZARDS.EXE 0x60F20  
@@ -5333,7 +5333,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `void far Update_Relations(void)`  
   WIZARDS.EXE 0x6551B  
   Calls [`Change_Relations`](#change_relations), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="ask_break_alliance_with_enemy"></a>**`Ask_Break_Alliance_With_Enemy`**: Before diplomacy_wizard's proposal: if the player has an Alliance with a wizard it is at war with, it asks (message 47, Agree or Forget It) that the player break it.  
   `int far Ask_Break_Alliance_With_Enemy(void)`  
   WIZARDS.EXE 0x6593A  
@@ -5422,7 +5422,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Computer_Wizard_Diplomacy(void)`  
   WIZARDS.EXE 0x67A20  
   Calls [`Break_Conflicting_Alliances`](#break_conflicting_alliances), [`Change_Relations`](#change_relations), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Declare_War`](#declare_war), [`Learn_Diplomacy_Spell`](#learn_diplomacy_spell), [`List_Exchange_Spells`](#list_exchange_spells), [`Lower_Diplomacy_Interest`](#lower_diplomacy_interest), [`Make_Peace_Treaty`](#make_peace_treaty), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die), [`Set_Treaty`](#set_treaty).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="get_proposal_reply"></a>**`Get_Proposal_Reply`**: Shows diplomacy_wizard's proposal cur_message to the human player (a treaty, peace, a war on another wizard or a spell exchange) and asks for the reply, offering the wizard's incentive once if the player refuses.  
   `int far Get_Proposal_Reply(void)`  
   WIZARDS.EXE 0x67DB6  
@@ -5444,12 +5444,12 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="queue_new_contact_greetings"></a>**`Queue_New_Contact_Greetings`**: Marks each wizard the human player has newly contacted as due a greeting, with no treaty either way.  
   `void far Queue_New_Contact_Greetings(void)`  
   WIZARDS.EXE 0x687F0  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="choose_diplomacy_messages"></a>**`Choose_Diplomacy_Messages`**: At each turn's end, picks the DIPLOMSG message each computer wizard whose fortress stands opens its next talk with the human by: a greeting once met, a declaration of war, a complaint, a peace or treaty proposal or a war request; with none, it may still turn on the human or react to the human's units near its cities.  
   `int far Choose_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x6885B  
   Calls [`Choose_War_Request_Target`](#choose_war_request_target), [`Clamp_Treaty_Interest`](#clamp_treaty_interest), [`Consider_Treaty_Break_Or_War`](#consider_treaty_break_or_war), [`Consider_War_Or_Propose_Peace`](#consider_war_or_propose_peace), [`Lowest_Diplomacy_Interest`](#lowest_diplomacy_interest), [`Propose_Treaty_Or_Exchange`](#propose_treaty_or_exchange), [`React_To_Units_Near_Cities`](#react_to_units_near_cities), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="consider_treaty_break_or_war"></a>**`Consider_Treaty_Break_Or_War`**: wizard weighs turning on target (met, not at war, the human not before turn 100): a Chaotic wizard may declare war outright, else its army against target's on its fortress's landmass may decide; then an ally at war with the human or a low mood may also make it break its treaty or declare war (Break_Treaty_Or_Declare_War).  
   `int far Consider_Treaty_Break_Or_War(int target, int wizard)`  
   WIZARDS.EXE 0x68A41  
@@ -5469,7 +5469,7 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
   `int far Deliver_Diplomacy_Messages(void)`  
   WIZARDS.EXE 0x690DF  
   Calls [`Run_Wizard_Initiated_Diplomacy`](#run_wizard_initiated_diplomacy).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="react_to_units_near_cities"></a>**`React_To_Units_Near_Cities`**: wizard reacts to intruder's units, other than settlers and engineers, within 2 squares of one of its cities, unless at war: under a treaty it warns (DIPLOMSG 73), and the third time running breaks the treaty (message 5); with none its mood falls a little 1 time in 20.  
   `int far React_To_Units_Near_Cities(int wizard, int intruder)`  
   WIZARDS.EXE 0x6911D  
@@ -5478,11 +5478,11 @@ Lairs: finding and clearing them, entering one, asking the human player first, a
 - <a id="count_down_peace_turns"></a>**`Count_Down_Peace_Turns`**: Each turn, counts down every wizard's peace treaty turns toward each other wizard, to no less than 0.  
   `void far Count_Down_Peace_Turns(void)`  
   WIZARDS.EXE 0x6942A  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="raise_diplomacy_interests"></a>**`Raise_Diplomacy_Interests`**: Each turn, raises every wizard's treaty, spell exchange and peace interest toward each other wizard by 10 while below 100.  
   `void far Raise_Diplomacy_Interests(void)`  
   WIZARDS.EXE 0x6948F  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 
 ## S695A0.C
 
@@ -5502,7 +5502,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
   `void far Recover_Interests_Clear_Messages(void)`  
   WIZARDS.EXE 0x69CE8  
   Calls [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="fun_69faf"></a>**`FUN_69FAF`**: A stub that never answers yes: Propose_Treaty_Or_Exchange, lacking contact, also drops its offer to a player for whom this returns 1.  
   `int far FUN_69FAF(int player)`  
   WIZARDS.EXE 0x69FAF  
@@ -7000,8 +7000,8 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
 
 The end of a turn, and recomputing the cities' economy and farmers.
 
-- <a id="fun_957c0"></a>**`FUN_957C0`**: long turn_random_seed = 0x2A57; random number state kept from one turn's end to the next  
-  `void far FUN_957C0(void)`  
+- <a id="process_end_of_turn"></a>**`Process_End_Of_Turn`**: Ends the overland turn: the computer wizards move, then income, research, events, upkeep, city growth, diplomacy and healing; under Time Stop the economy, cities and diplomacy stand still.  
+  `void far Process_End_Of_Turn(void)`  
   WIZARDS.EXE 0x957C0  
   Calls [`Advance_Cities`](#advance_cities), [`Advance_Purify_Orders`](#advance_purify_orders), [`Advance_Spell_Casting`](#advance_spell_casting), [`AI_Take_Overland_Turn`](#ai_take_overland_turn), [`Apply_Enchantment_Turn_Effects`](#apply_enchantment_turn_effects), [`Apply_Random_Events`](#apply_random_events), [`Autosave_Every_Fourth_Turn`](#autosave_every_fourth_turn), [`Check_Background_Music`](#check_background_music), [`Choose_Diplomacy_Messages`](#choose_diplomacy_messages), [`Clear_End_Of_Turn_Summary`](#clear_end_of_turn_summary), [`Clear_Sold_Buildings`](#clear_sold_buildings), [`Collect_Gold_Income`](#collect_gold_income) and 32 more.  
   Called by [`FUN_46209`](#fun_46209).
@@ -7025,7 +7025,7 @@ The end of a turn, and recomputing the cities' economy and farmers.
 - <a id="compute_wizards_power"></a>**`Compute_Wizards_Power`**: Sets every wizard's power for the turn: each node's power (a Warp Node's -5), by the magic setting, conjunctions, masteries and Node Mastery, scaled by difficulty for the computer wizards, plus its cities' power and its volcanoes; 0 under Mana Short or while banished.  
   `void far Compute_Wizards_Power(void)`  
   WIZARDS.EXE 0x95E3B  
-  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`FUN_957C0`](#fun_957c0), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
+  Called by [`Build_Overland_Spell_Book`](#build_overland_spell_book), [`Mana_Upkeep_Shortfall`](#mana_upkeep_shortfall), [`Process_End_Of_Turn`](#process_end_of_turn), [`Recompute_Loaded_Game_Values`](#recompute_loaded_game_values), [`Run_Magic_Screen`](#run_magic_screen), [`Run_Mirror_Screen`](#run_mirror_screen), [`Sort_Research_Spells`](#sort_research_spells).
 - <a id="unit_gold_upkeep"></a>**`Unit_Gold_Upkeep`**: A unit's gold upkeep per turn: its unit type's, for a normal unit or a hero (types up to 0x22) other than a Noble one or the Chosen (0x22); none for a fantastic or undead unit.  
   `int far Unit_Gold_Upkeep(int unit)`  
   WIZARDS.EXE 0x961F3  
@@ -8304,11 +8304,11 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Update_All_City_Economies(void)`  
   WIZARDS.EXE 0xBC4A0  
   Calls [`Update_City_Economy`](#update_city_economy).  
-  Called by [`FUN_957C0`](#fun_957c0), [`Init_Loaded_Game`](#init_loaded_game), [`Run_Tax_Collector`](#run_tax_collector).
+  Called by [`Init_Loaded_Game`](#init_loaded_game), [`Process_End_Of_Turn`](#process_end_of_turn), [`Run_Tax_Collector`](#run_tax_collector).
 - <a id="clear_end_of_turn_summary"></a>**`Clear_End_Of_Turn_Summary`**: Empties the End of Turn Summary's logs, ready for the events of a new turn.  
   `void far Clear_End_Of_Turn_Summary(void)`  
   WIZARDS.EXE 0xBC4B9, MAGIC.EXE 0x48369; also in `M45880.C`  
-  Called by [`FUN_957C0`](#fun_957c0), [`Init_New_Game`](#init_new_game).
+  Called by [`Init_New_Game`](#init_new_game), [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="advance_city_production"></a>**`Advance_City_Production`**: Adds a city's production for the turn to what it is producing and, once that reaches its cost, finishes the building or unit and sets the next (-4: the computer or Grand Vizier chooses).  
   `void far Advance_City_Production(int city)`  
   WIZARDS.EXE 0xBC4F0  
@@ -8318,17 +8318,17 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Collect_Gold_Income(void)`  
   WIZARDS.EXE 0xBCA91  
   Calls [`All_Armies_Food_Upkeep`](#all_armies_food_upkeep).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="collect_mana_research_skill"></a>**`Collect_Mana_Research_Skill`**: Gives each wizard not banished (casting Spell of Return, 0xD6) its turn's power income: research toward its spell, mana (up to 32000) and casting skill points, half again for Archmage.  
   `void far Collect_Mana_Research_Skill(void)`  
   WIZARDS.EXE 0xBCD27  
   Calls [`Mana_Research_Skill_Income`](#mana_research_skill_income).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="pay_upkeep"></a>**`Pay_Upkeep`**: Pays each wizard's gold and mana upkeep for the turn (down to 0); the human wizard first disbands the units it cannot feed or pay, and dissipates the spells and fantastic units it cannot sustain.  
   `void far Pay_Upkeep(void)`  
   WIZARDS.EXE 0xBCE47  
   Calls [`Army_Food_Upkeep`](#army_food_upkeep), [`Army_Gold_Upkeep`](#army_gold_upkeep), [`Disband_Units_For_Food`](#disband_units_for_food), [`Disband_Units_For_Gold`](#disband_units_for_gold), [`Dissipate_For_Mana_Upkeep`](#dissipate_for_mana_upkeep), [`Total_Mana_Upkeep`](#total_mana_upkeep).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="disband_units_for_food"></a>**`Disband_Units_For_Food`**: Disbands a wizard's normal units (not fantastic, heroes or ships), newest first, until its cities' food surplus feeds the rest; a Wind Walking unit's passengers drown with it.  
   `void far Disband_Units_For_Food(int player, int food_surplus, int food_upkeep)`  
   WIZARDS.EXE 0xBD06D  
@@ -8376,7 +8376,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Advance_Cities(void)`  
   WIZARDS.EXE 0xBD98D  
   Calls [`Advance_City_Production`](#advance_city_production), [`Apply_Consecration`](#apply_consecration), [`Chaos_Rift_Strike_City`](#chaos_rift_strike_city), [`City_Minimum_Farmers`](#city_minimum_farmers), [`City_Population_Growth`](#city_population_growth), [`Count_Volcanoes`](#count_volcanoes), [`Far_String_Copy`](#far_string_copy), [`Gaias_Blessing_Restore_Land`](#gaias_blessing_restore_land), [`Nightshade_Dispel_City_Spells`](#nightshade_dispel_city_spells), [`Remove_City`](#remove_city), [`Roll_Die`](#roll_die), [`Stream_Of_Life_Heal_Garrison`](#stream_of_life_heal_garrison) and 1 more.  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="hero_caster_skill_bonus"></a>**`Hero_Caster_Skill_Bonus`**: Returns the casting skill the player's heroes add this turn: half the Caster mana of each hero standing at the player's fortress.  
   `int far Hero_Caster_Skill_Bonus(int player)`  
   WIZARDS.EXE 0xBDED6  
@@ -8386,17 +8386,17 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Advance_Spell_Casting(void)`  
   WIZARDS.EXE 0xBE001  
   Calls [`Calculate_Wizard_Skill`](#calculate_wizard_skill), [`Hero_Caster_Skill_Bonus`](#hero_caster_skill_bonus).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="roll_merchant_and_hire_offers"></a>**`Roll_Merchant_And_Hire_Offers`**: At turn's end rolls, by Fame, each wizard with a fortress and not banished for the merchant's item (the human only), for mercenaries to hire and for a hero to hire; computer wizards decide themselves.  
   `void far Roll_Merchant_And_Hire_Offers(void)`  
   WIZARDS.EXE 0xBE267  
   Calls [`Add_Unit`](#add_unit), [`AI_Hire_Hero`](#ai_hire_hero), [`Count_Wizard_Heroes`](#count_wizard_heroes), [`Create_Random_Item`](#create_random_item), [`Destroy_Item`](#destroy_item), [`First_Empty_Hero_Slot`](#first_empty_hero_slot), [`FUN_485E0`](#fun_485e0), [`Make_Room_In_Group`](#make_room_in_group), [`Pick_Mercenary_Offer`](#pick_mercenary_offer), [`Pick_Random_Hero`](#pick_random_hero), [`Roll_Die`](#roll_die), [`Set_Mouse_Regions`](#set_mouse_regions) and 4 more.  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="learn_researched_spells"></a>**`Learn_Researched_Spells`**: Each wizard learns the spell it has finished researching and then, or at the game's start, chooses the next spell to research (the human on the research screen), owing its research cost.  
   `void far Learn_Researched_Spells(void)`  
   WIZARDS.EXE 0xBE657  
   Calls [`AI_Pick_Research_Spell`](#ai_pick_research_spell), [`Choose_Research_Spell`](#choose_research_spell), [`Fade_Music_And_Stop_Sound`](#fade_music_and_stop_sound), [`Learn_Spell`](#learn_spell), [`Play_Background_Music`](#play_background_music), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="learn_spell"></a>**`Learn_Spell`**: The wizard learns a spell (researched, found or traded), which takes half its research cost off the Spell of Mastery's and leaves the research choices.  
   `void far Learn_Spell(int player, int spell, int notify)`  
   WIZARDS.EXE 0xBE765  
@@ -8411,27 +8411,27 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Heal_All_Units(void)`  
   WIZARDS.EXE 0xBEAC2  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Heal_Unit`](#heal_unit), [`List_City_Garrison`](#list_city_garrison), [`List_Square_Units`](#list_square_units), [`Remove_Unit`](#remove_unit), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="apply_enchantment_turn_effects"></a>**`Apply_Enchantment_Turn_Effects`**: At turn's end each wizard's Enchantments, and a Spell of Mastery under way, change the other wizards' relations toward it, and Great Wasting, Meteor Storm and Armageddon strike; a wizard casting nothing has its casting cost cleared.  
   `void far Apply_Enchantment_Turn_Effects(void)`  
   WIZARDS.EXE 0xBEE1F  
   Calls [`Armageddon_Raise_Volcanoes`](#armageddon_raise_volcanoes), [`Enchantment_Spell_Relations`](#enchantment_spell_relations), [`Great_Wasting_Corrupt_Land`](#great_wasting_corrupt_land), [`Meteor_Storm_Strike`](#meteor_storm_strike).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="end_of_turn_unit_effects"></a>**`End_Of_Turn_Unit_Effects`**: At turn's end Herb Mastery heals its wizard's units, units in Stasis try to break free, every unit but fantastic and undead ones gains a point of experience, and units grouped with an Armsmaster more.  
   `void far End_Of_Turn_Unit_Effects(void)`  
   WIZARDS.EXE 0xBF11F  
   Calls [`Calc_Unit_Level`](#calc_unit_level), [`List_Square_Units`](#list_square_units), [`Load_Battle_Unit`](#load_battle_unit), [`Roll_Resist`](#roll_resist), [`Show_Hero_Level_Up`](#show_hero_level_up).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="volcanoes_to_mountains"></a>**`Volcanoes_To_Mountains`**: At the end of a turn each Volcano on both planes has a 2-in-100 chance (Roll_Die(100) below 3) of cooling into a Mountain; the wizards' volcano counts are then taken again.  
   `void far Volcanoes_To_Mountains(void)`  
   WIZARDS.EXE 0xBF5BF  
   Calls [`Change_Square_To_Mountain`](#change_square_to_mountain), [`Count_Volcanoes`](#count_volcanoes), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="disband_cheap_units"></a>**`Disband_Cheap_Units`**: From turn 100 disbands the computer wizards' units costing under half their average_unit_cost, sparing their garrisons, though every 25th turn each of their cities disbands its first such unit.  
   `int far Disband_Cheap_Units(void)`  
   WIZARDS.EXE 0xBF643  
   Calls [`Compute_Average_Unit_Costs`](#compute_average_unit_costs), [`List_City_Garrison`](#list_city_garrison), [`Near_Allocate_First`](#near_allocate_first), [`Remove_Unit`](#remove_unit).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="compute_average_unit_costs"></a>**`Compute_Average_Unit_Costs`**: Sets each computer wizard's average_unit_cost to the mean cost of its units, leaving out types with abilities 0x20 or 0x400, construction or transport_capacity; Disband_Cheap_Units disbands those below half.  
   `void far Compute_Average_Unit_Costs(void)`  
   WIZARDS.EXE 0xBF8B1  
@@ -8443,7 +8443,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `int far Autosave_Every_Fourth_Turn(void)`  
   WIZARDS.EXE 0xBFB20, MAGIC.EXE 0x40720; also in `M40720.C`  
   Calls [`Save_Game`](#save_game), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 
 ## SBFB90.C
 
@@ -8545,12 +8545,12 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far Update_Outpost_Growth(void)`  
   WIZARDS.EXE 0xC1C0B  
   Calls [`City_Terrain_Food`](#city_terrain_food), [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares), [`Map_EMM_Data`](#map_emm_data), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="update_astrologer_and_historian"></a>**`Update_Astrologer_And_Historian`**: At each turn's end, sets every wizard's Astrologer ratings (magic power, army strength and spell research scaled to at most 200) and population rating, and records their sum / 7, scaled to at most 160, as the turn's score on the Historian graph (scrolling it once full).  
   `void far Update_Astrologer_And_Historian(void)`  
   WIZARDS.EXE 0xC1E32  
   Calls [`Army_Strength_Rating`](#army_strength_rating), [`Magic_Power_Rating`](#magic_power_rating), [`Population_Rating`](#population_rating), [`Spell_Research_Rating`](#spell_research_rating).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="magic_power_rating"></a>**`Magic_Power_Rating`**: Returns the wizard's Magic Power rating for the Astrologer: power less 10, at least 0.  
   `int far Magic_Power_Rating(int player)`  
   WIZARDS.EXE 0xC219F  
@@ -8792,7 +8792,7 @@ Casting a finished overland spell: its counters (Suppress Magic, Tranquility, Li
   `void far AI_Take_Overland_Turn(void)`  
   WIZARDS.EXE 0xCAB1F  
   Calls [`AI_Allocate_Tables`](#ai_allocate_tables), [`AI_Balance_Gold_And_Mana`](#ai_balance_gold_and_mana), [`AI_Build_Square_Threats`](#ai_build_square_threats), [`AI_Cancel_Harmful_Enchantments`](#ai_cancel_harmful_enchantments), [`AI_Choose_Target_Landmass`](#ai_choose_target_landmass), [`AI_Disband_Units_In_Stasis`](#ai_disband_units_in_stasis), [`AI_Evaluate_Landmasses`](#ai_evaluate_landmasses), [`AI_Give_Unit_Orders`](#ai_give_unit_orders), [`AI_List_Hostile_Wizards`](#ai_list_hostile_wizards), [`AI_Manage_City_Production`](#ai_manage_city_production), [`AI_Pick_Overland_Spell`](#ai_pick_overland_spell), [`AI_Send_Neutral_Groups`](#ai_send_neutral_groups) and 14 more.  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="ai_evaluate_landmasses"></a>**`AI_Evaluate_Landmasses`**: Rates each landmass of both planes for wizard `player`: own and enemy strength (groups, lair guards), own and enemy value (cities, nodes), and the surplus of own strength over enemy strength and a tenth of own value, less a margin of 25.  
   `void far AI_Evaluate_Landmasses(int player)`  
   WIZARDS.EXE 0xCAE63  
@@ -9687,7 +9687,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `int far Grand_Vizier_Choose_Production(int city)`  
   WIZARDS.EXE 0xE4ACD  
   Calls [`Count_Units_At`](#count_units_at), [`List_Build_Choices`](#list_build_choices), [`Pick_By_Weight`](#pick_by_weight), [`Roll_Die`](#roll_die).  
-  Called by [`Advance_City_Production`](#advance_city_production), [`FUN_957C0`](#fun_957c0).
+  Called by [`Advance_City_Production`](#advance_city_production), [`Process_End_Of_Turn`](#process_end_of_turn).
 
 ## SE51D0.C
 
@@ -10077,7 +10077,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Count_Nightshade_In_Cities(void)`  
   WIZARDS.EXE 0xEDB58  
   Calls [`List_Uncorrupted_City_Squares`](#list_uncorrupted_city_squares).  
-  Called by [`FUN_957C0`](#fun_957c0).
+  Called by [`Process_End_Of_Turn`](#process_end_of_turn).
 - <a id="square_is_land"></a>**`Square_Is_Land`**: Returns 1 if square (x, y) of a plane is land: any tile but ocean and shore (tile 1 counts as land).  
   `int far Square_Is_Land(int x, int y, int plane)`  
   WIZARDS.EXE 0xEDD57  

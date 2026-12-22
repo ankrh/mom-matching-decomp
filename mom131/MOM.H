@@ -163,7 +163,7 @@ void far Reset_Computer_Unit_Turns(void);
 void far Reset_Unit_Turns(void);
 void far Update_Wizard_Contacts(void);
 void far Reset_Overland_View(void);
-void far FUN_957C0(void);
+void far Process_End_Of_Turn(void);
 void far Update_All_Cities(void);
 void far Update_Wizard_Cities(int);
 int far List_Uncorrupted_City_Squares(int, int, int, int *, int *);

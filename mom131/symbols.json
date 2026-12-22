@@ -1422,7 +1422,7 @@
   "Draw_Spell_Book_Page": {"WIZARDS.EXE": "0x94AA1"},
   "Choose_Research_Spell": {"WIZARDS.EXE": "0x95103"},
   "Replace_Known_Research_Spell": {"WIZARDS.EXE": "0x9545B"},
-  "FUN_957C0": {"WIZARDS.EXE": "0x957C0"},
+  "Process_End_Of_Turn": {"WIZARDS.EXE": "0x957C0"},
   "Update_All_Cities": {"WIZARDS.EXE": "0x95A5C"},
   "Update_Wizard_Cities": {"WIZARDS.EXE": "0x95AB6"},
   "Update_City_Economy": {"WIZARDS.EXE": "0x95BA0"},

@@ -65,7 +65,7 @@ void far FUN_46209(void)
     Set_Unit_Draw_Priorities();
     Fill_Map_View_Squares(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
-    FUN_957C0();
+    Process_End_Of_Turn();
     Load_Pictures_For_Overland();
     Delete_Dead_Units();
     Update_Units_In_Towers();
