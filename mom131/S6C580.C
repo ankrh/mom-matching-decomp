@@ -5,7 +5,7 @@
    FUN_6CB64: picks a kind from Get_Move_Kind(unit), or Get_Teleporting_Or_Merging(unit) if positive, and fills
    combat_move_costs with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
-   path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
+   path from Find_Combat_Path (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
    FUN_6D74C: returns 0 if the unit has flag 0x8000 (own or type flags) or f_1C bit 0x40, its
    owner is not combat_defender/combat_attacker with attacker_sees_invisible/defender_sees_invisible set, and no other-owner unit with f_34 zero
    has Battle_Unit_Distance(unit, other) below 2; else 1.
@@ -16,7 +16,7 @@
    FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
    FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where Square_Has_Standing_City_Wall says so, unit
-   indices, -1 where FUN_DC12F's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
+   indices, -1 where Mark_Combat_Reach's combat_path_from_cells reach map is 1 (range f_07, or 20 for kinds 6/7). */
 #include "MOM.H"
 
 void far FUN_6C580(int unit)
@@ -188,7 +188,7 @@ int far FUN_6CC78(int unit, int x, int y)
         combat_path_length = 0;
         special = 1;
     } else {
-        FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
+        Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
         if (combat_path_length == 0)
             return 0;
     }
@@ -373,7 +373,7 @@ void far FUN_6D3EE(void)
     else if (battle_units[active_battle_unit].moves > 0)
         range = 20;
     count = 0;
-    FUN_DC12F(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, range);
+    Mark_Combat_Reach(battle_units[active_battle_unit].x, battle_units[active_battle_unit].y, range);
     for (i = 0; i < 22; i++) {
         row = i * 21;
         for (j = 0; j < 21; j++) {

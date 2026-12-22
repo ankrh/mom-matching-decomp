@@ -5,7 +5,7 @@
  *   f_43 target while f_07 lasts, retargeting (FUN_89AED) when the target dies, or casts a special.
  * Sort_Battle_Units_By_Moves: insertion-sorts a list of battle unit indices by their moves left, fewest first.
  * FUN_89505: picks a unit's move destination: its own square if its f_54 order is 0x65/0x67,
- *   else the furthest step toward its f_43 target along the FUN_DBC80 path that f_07 reaches.
+ *   else the furthest step toward its f_43 target along the Find_Combat_Path path that f_07 reaches.
  * FUN_8972C: runs a player's turn: sets ai_wall_flags flags, orders units (FUN_886A0), then targets
  *   (FUN_89AED) and acts (FUN_889E4) with each ready unit, then again with its unit_list f_06 units.
  * FUN_89AED: sets a unit's f_54 order and f_43 target via FUN_89ED6, then retargets to a
@@ -13,8 +13,8 @@
  * FUN_89ED6: picks a unit's action: a special order (0x68-0x6E) from its f_18/f_1A abilities
  *   via FUN_80330, else the opposing unit with the best FUN_9B590 score (ties by f_0D*f_10-f_39).
  * FUN_8A6F6: moves a unit via FUN_8A90D, first (for player combat_attacker, if the destination is blocked
- *   or there is no target) to the nearest reachable square of x 5-8, y 10-13 by FUN_DBC80 path.
- * FUN_8A90D: moves a unit step by step along the FUN_DBC80 path while its f_07 lasts, animating
+ *   or there is no target) to the nearest reachable square of x 5-8, y 10-13 by Find_Combat_Path path.
+ * FUN_8A90D: moves a unit step by step along the Find_Combat_Path path while its f_07 lasts, animating
  *   each step, attacking (FUN_9AD04) the target if it reaches it; returns 0 if there is no path.
  */
 #include "MOM.H"
@@ -287,7 +287,7 @@ int far FUN_89505(int unit, int *x, int *y)
     }
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
-    FUN_DBC80(battle_units[unit].x, battle_units[unit].y,
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y,
               battle_units[battle_units[unit].target_idx].x, battle_units[battle_units[unit].target_idx].y);
     for (i = 0; i < combat_path_length && (i == 0 || battle_units[unit].moves - combat_path_costs[combat_path_y[i - 1] * 21 + combat_path_x[i - 1]] > 0); i++)
         ;
@@ -616,13 +616,13 @@ void far FUN_8A6F6(int unit, int x, int y, int target, int max_x, int max_y)
         Block_Ring_Around_City_Walls();
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
-    FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
     if (((target > -1 && combat_move_costs[y * 21 + x] == 0xFF) || target == -1)
         && battle_units[unit].owner == combat_attacker) {
         best = 999;
         for (try_x = 5; try_x < 9; try_x++) {
             for (try_y = 10; try_y < 14; try_y++) {
-                FUN_DBC80(battle_units[unit].x, battle_units[unit].y, try_x, try_y);
+                Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, try_x, try_y);
                 if (combat_path_length > 0 && combat_path_length < best) {
                     best_x = try_x;
                     best_y = try_y;
@@ -674,7 +674,7 @@ int far FUN_8A90D(int unit, int x, int y, int target, int max_x, int max_y)
         Block_Ring_Around_City_Walls();
     for (i = 0; i < num_vortexes; i++)
         combat_move_costs[vortexes[i].y * 21 + vortexes[i].x] = 0xFF;
-    FUN_DBC80(battle_units[unit].x, battle_units[unit].y, x, y);
+    Find_Combat_Path(battle_units[unit].x, battle_units[unit].y, x, y);
     if (combat_path_length == 0)
         return 0;
     if (battle_units[unit].owner != 0)

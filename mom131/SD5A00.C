@@ -81,7 +81,7 @@ int vortex_picture;
 int *combat_path_y; /* square y of each step */
 int *combat_path_x; /* square x of each step */
 int combat_path_length; /* steps, 0 if no path */
-int *combat_path_from_cells; /* [y * 21 + x] cell the cheapest path comes from; after FUN_DC12F 1 in reach, else 0 */
+int *combat_path_from_cells; /* [y * 21 + x] cell the cheapest path comes from; after Mark_Combat_Reach 1 in reach, else 0 */
 unsigned char *combat_path_costs; /* [y * 21 + x] cheapest path cost so far, 0xFF unreached */
 unsigned char *combat_move_costs; /* [y * 21 + x] move cost of each square for the moving unit, 0xFF blocked */
 int tile_spell_y;
