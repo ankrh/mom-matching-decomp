@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1336 of 2221 routines are named, 2043 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1337 of 2221 routines are named, 2043 described.
 
 ## Files
 
@@ -69,7 +69,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S56D20.C`](#s56d20c): 3 routines, 0 named
 - [`S578B0.C`](#s578b0c): 12 routines, 4 named
 - [`S59350.C`](#s59350c): 11 routines, 2 named
-- [`S5B320.C`](#s5b320c): 9 routines, 3 named
+- [`S5B320.C`](#s5b320c): 9 routines, 4 named
 - [`S5C1E0.C`](#s5c1e0c): 3 routines, 3 named
 - [`S5EC80.C`](#s5ec80c): 3 routines, 1 named
 - [`S5F7A0.C`](#s5f7a0c): 3 routines, 1 named
@@ -1333,7 +1333,7 @@ The screen routines address video memory a row at a time: row y of the page that
 - <a id="set_font"></a>**`Set_Font`**: Makes font (0-7) the current one, with its colour blocks 0-2 from colour sets color_set_0-2 (0-15; any other value, or a missing argument's garbage, becomes 0).  
   `void far Set_Font(int font, int color_set_0, int color_set_1, int color_set_2)`  
   WIZARDS.EXE 0xDE88, MAGIC.EXE 0xD364, ITEMMAKE.EXE 0x131B2  
-  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Controls`](#draw_controls), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen), [`Draw_Select_Race_Screen`](#draw_select_race_screen) and 62 more.
+  Called by [`Add_Item_Editor_Controls`](#add_item_editor_controls), [`Center_List_Box`](#center_list_box), [`Draw_City_Spell_Columns`](#draw_city_spell_columns), [`Draw_Controls`](#draw_controls), [`Draw_Debug_Labeled_Number`](#draw_debug_labeled_number), [`Draw_Debug_String_Box`](#draw_debug_string_box), [`Draw_Map_Terrain`](#draw_map_terrain), [`Draw_Name_Starting_City_Dialog`](#draw_name_starting_city_dialog), [`Draw_New_Game_Screen`](#draw_new_game_screen), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Draw_Retort_List`](#draw_retort_list), [`Draw_Select_Banner_Screen`](#draw_select_banner_screen) and 62 more.
 - <a id="draw_char"></a>**`Draw_Char`**: Draws character c of the current font on the page that draw_page_seg points at, its top left at (x, y), opaque: the glyph's colour index 0 is drawn too, in current colour 0.  
   `int far Draw_Char(int x, int y, int c)`  
   WIZARDS.EXE 0xDFCE, MAGIC.EXE 0xD4AA, ITEMMAKE.EXE 0x132F8  
@@ -5021,10 +5021,10 @@ FUN_54860 runs the magic screen: sets up the wizard columns and power split, the
 - <a id="fun_5bcc9"></a>**`FUN_5BCC9`**: Lets the player type a name for record idx of city_list, keeping the old name if the new one is empty.  
   `void far FUN_5BCC9(int idx)`  
   WIZARDS.EXE 0x5BCC9  
-  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_5BE73`](#fun_5be73), [`FUN_C5229`](#fun_c5229), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions) and 3 more.  
+  Calls [`Clear_Controls`](#clear_controls), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_New_Outpost_Dialog`](#draw_new_outpost_dialog), [`Edit_Text`](#edit_text), [`Far_String_Copy`](#far_string_copy), [`FUN_06DC3`](#fun_06dc3), [`FUN_C5229`](#fun_c5229), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Set_Font`](#set_font), [`Set_Font_Space_Width`](#set_font_space_width), [`Set_Mouse_Regions`](#set_mouse_regions) and 3 more.  
   Called by [`FUN_5B320`](#fun_5b320).
-- <a id="fun_5be73"></a>**`FUN_5BE73`**: Draws the New Outpost label over its background.  
-  `void far FUN_5BE73(void)`  
+- <a id="draw_new_outpost_dialog"></a>**`Draw_New_Outpost_Dialog`**: Redraws the New Outpost dialog, in which the player names a newly founded outpost: the dialog's picture and its title.  
+  `void far Draw_New_Outpost_Dialog(void)`  
   WIZARDS.EXE 0x5BE73  
   Calls [`Draw_Picture`](#draw_picture), [`Draw_String`](#draw_string), [`Set_Font`](#set_font).  
   Called by [`FUN_5BCC9`](#fun_5bcc9).

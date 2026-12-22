@@ -1038,7 +1038,7 @@
   "FUN_5BC07": {"WIZARDS.EXE": "0x5BC07"},
   "Get_Outpost_Unit_Box": {"WIZARDS.EXE": "0x5BC64"},
   "FUN_5BCC9": {"WIZARDS.EXE": "0x5BCC9"},
-  "FUN_5BE73": {"WIZARDS.EXE": "0x5BE73"},
+  "Draw_New_Outpost_Dialog": {"WIZARDS.EXE": "0x5BE73"},
   "City_Site_Problem": {"WIZARDS.EXE": "0x5BEBE"},
   "Awareness_Reveal_Cities": {"WIZARDS.EXE": "0x5C048"},
   "List_Unit_Abilities": {"WIZARDS.EXE": "0x5C1E0"},

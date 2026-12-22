@@ -300,7 +300,7 @@ void far FUN_5BCC9(int idx)
     Far_String_Copy(name, 0, &city_list[idx]);
     strcpy(old, name);
     Disable_Redraw_Routine();
-    Set_Redraw_Routine(FUN_5BE73, 1);
+    Set_Redraw_Routine(Draw_New_Outpost_Dialog, 1);
     Clear_Controls();
     Set_Font(4, 4, 3, 3);
     Set_Font_Space_Width(1);
@@ -315,8 +315,9 @@ void far FUN_5BCC9(int idx)
     Clear_Controls();
 }
 
-/* Draws the New Outpost label over its background. */
-void far FUN_5BE73(void)
+/* Redraws the New Outpost dialog, in which the player names a newly founded outpost: the dialog's
+   picture and its title. */
+void far Draw_New_Outpost_Dialog(void)
 {
     int x, y;
     x = 85;

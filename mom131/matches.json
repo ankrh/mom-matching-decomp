@@ -185,7 +185,7 @@
     "S59350.C": ["FUN_59350", "FUN_596A8", "FUN_599B1", "FUN_59AA4", "Draw_Historian_Graph_Line", "FUN_5A0F5",
       "FUN_5A213", "FUN_5A539", "Draw_Cartographer_Screen", "FUN_5A906", "FUN_5B0A0"],
     "S5B320.C": ["FUN_5B320", "FUN_5B593", "FUN_5B9BC", "FUN_5BC07", "Get_Outpost_Unit_Box", "FUN_5BCC9",
-      "FUN_5BE73", "City_Site_Problem", "Awareness_Reveal_Cities"],
+      "Draw_New_Outpost_Dialog", "City_Site_Problem", "Awareness_Reveal_Cities"],
     "S5C1E0.C": ["List_Unit_Abilities", "List_Unit_Type_Abilities", "List_Item_Popup_Powers"],
     "S5EC80.C": ["FUN_5EC80", "FUN_5EF82", "Add_Group_List_Controls"],
     "S5F7A0.C": ["FUN_5F7A0", "FUN_600E7", "Any_Enchantment_Active"],
