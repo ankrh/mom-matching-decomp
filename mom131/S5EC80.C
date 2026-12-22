@@ -180,12 +180,12 @@ void far FUN_5EF82(void)
                 switch (j) {
                 case 0:
                     help_regions[i * 5 + j].help_entry = 383;
-                    FUN_544B9(battle_unit->weapon_quality, &a);
+                    Get_Melee_Icon(battle_unit->weapon_quality, &a);
                     image = stat_icon_pictures[a];
                     break;
                 case 1:
                     help_regions[i * 5 + j].help_entry = 387;
-                    FUN_544FB(battle_unit->ranged_attack_type, &a);
+                    Get_Range_Icon(battle_unit->ranged_attack_type, &a);
                     image = stat_icon_pictures[a];
                     break;
                 case 2:
@@ -198,7 +198,7 @@ void far FUN_5EF82(void)
                     break;
                 case 4:
                     help_regions[i * 5 + j].help_entry = 382;
-                    FUN_53E02((signed char)battle_unit->movement_flags, &a);
+                    Get_Movement_Icon((signed char)battle_unit->movement_flags, &a);
                     image = stat_icon_pictures[a];
                     break;
                 }

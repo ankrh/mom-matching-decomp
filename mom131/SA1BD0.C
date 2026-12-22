@@ -220,7 +220,7 @@ int far FUN_A2144(int p1, int p2, int p3)
     done = 0;
     FUN_1FC82(2);
     while (!done) {
-        FUN_541D9(unit_abilities, num_abilities, 0);
+        Set_Ability_Help(unit_abilities, num_abilities, 0);
         Mark_Time();
         input = FUN_1FC38();
         FUN_543D4(input, &i);
@@ -334,7 +334,7 @@ int far FUN_A27A1(int p1, int p2, int p3, int p4)
     FUN_08C3F("hlpentry", 0x17, (char *)help_regions, 0, 0x17, 10);
     Set_Help_Regions(help_regions, 0x17);
     while (!done) {
-        FUN_541D9(unit_abilities, num_abilities, 0);
+        Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = FUN_1FC38();
         if (input == reject) {
             done = 1;

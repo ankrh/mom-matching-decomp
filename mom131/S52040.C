@@ -7,17 +7,17 @@
  * FUN_538A9: draws three components of a unit's upkeep using their combined total.
  * FUN_539B1: draws a row of stat icons (base plus bonus, wrapping into a second offset row past the width), with lost ones in the alternate icon and bonus ones boxed.
  * FUN_53B82: draws a row of stat icons (total capped at twice the width, overflow drawn in a second offset row), the last `lost` in the alternate icon and the last `marked` boxed.
- * FUN_53E02: selects an output value from the first matching bit in a flag word.
+ * Get_Movement_Icon: gives the Moves icon (walking, flying or water) for a unit's movement flags.
  * FUN_53E75: draws up to 8 entries (4 on the first page when unit_view_is_hero is 1) of an Ability_List list from start in two columns of four: each entry's ability_frame_pictures frame and icon (an item picture via FUN_61AD4/FUN_1530B for -99 entries) and its name.
  * FUN_54033: creates the click areas for the Ability_List list entries FUN_53E75 draws (same paging and two-column layout) and the up/down controls: icon and name areas in item_picture_controls/item_name_controls for -99 entries, else in ability_picture_controls/ability_name_controls with the entry's f_4B0 kept in shown_ability_enchantments.
- * FUN_541D9: initializes and fills help_regions entries from the current page of the list.
+ * Set_Ability_Help: sets the help regions of the abilities page shown and of its up/down arrows.
  * FUN_54314: initializes and, when enabled, creates the up and down controls.
- * FUN_54375: resets the screen's control and ability entries to their sentinel values.
+ * Clear_Ability_Controls: clears the abilities list's controls (ability and item click areas, arrows) to none.
  * FUN_543D4: handles list navigation and determines the number of entries to display.
- * FUN_544B9: maps values 2, 3 and 4 to 3, 2 and 4, and all others to zero.
- * FUN_544FB: maps unit type values to an output category.
+ * Get_Melee_Icon: gives the Melee icon for a unit's weapon quality (normal, magic, mithril, adamantium).
+ * Get_Range_Icon: gives the Range icon for a unit's ranged attack type.
  * FUN_5458B: initializes unit information state and loads a portrait when the unit has one.
- * FUN_54626: resets the unit information screen's selection state and sets its ability count.
+ * Init_Build_View_Abilities: sets up the unit view's abilities list for a build choice (no unit, no hero), first page.
  */
 #include "MOM.H"
 int unit_view_no_zoom;     /* 1 opened in place (combat); 0 zoomed out from a rectangle, its hatching redrawn */
@@ -126,7 +126,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                   unit_view_x, unit_view_y, unit_view_x + 0x11a, unit_view_y + 0xb8,
                   a, b, c, d, 1);
     unit_view_first_draw = 0;
-    FUN_541D9(unit_abilities, num_abilities, 0);
+    Set_Ability_Help(unit_abilities, num_abilities, 0);
     done = 0;
     while (done == 0) {
         Mark_Time();
@@ -151,7 +151,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
         unit_view_screen_control = Add_Click_Area(0, 0, 0x13f, 0xc7, "", -1);
         key1 = Add_Hotkey("\x1b");
         key2 = Add_Hotkey("X");
-        FUN_541D9(unit_abilities, num_abilities, 0);
+        Set_Ability_Help(unit_abilities, num_abilities, 0);
         input = FUN_1FC38();
         secondary = FUN_1BDB9();
         if (input == key2) {}
@@ -183,7 +183,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (num_abilities > 8)
                         abilities_scroll = 1;
                     FUN_7B484(mode);
-                    FUN_541D9(unit_abilities, num_abilities, 0);
+                    Set_Ability_Help(unit_abilities, num_abilities, 0);
                 }
                 break;
             }
@@ -218,7 +218,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                     if (num_abilities > 8)
                         abilities_scroll = 1;
                     FUN_7B484(mode);
-                    FUN_541D9(unit_abilities, num_abilities, 0);
+                    Set_Ability_Help(unit_abilities, num_abilities, 0);
                 }
                 break;
                 }
@@ -248,7 +248,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
             Disable_Redraw_Routine();
             Set_Redraw_Routine(FUN_529D6, 1);
             FUN_7B484(mode);
-            FUN_541D9(unit_abilities, num_abilities, 0);
+            Set_Ability_Help(unit_abilities, num_abilities, 0);
             redraw = 1;
         }
         if (input == unit_view_screen_control || input == unit_view_ok_control || input == key1) {
@@ -405,7 +405,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         if (m == 0)
             off = -7;
         FUN_0CC63(xoff + unit_view_x + 0x33, unit_view_y + off + 0x1b, "Moves");
-        FUN_53E02((signed char)battle_unit->movement_flags, &w);
+        Get_Movement_Icon((signed char)battle_unit->movement_flags, &w);
         t = 0;
         for (i = 0; i < battle_unit->moves / 2; i++) {
             FUN_13913(xoff + unit_view_x + t + 0x54, unit_view_y + off + 0x19, stat_icon_pictures[w]);
@@ -444,7 +444,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0C5D5(4, 0xf, 0, 0);
         FUN_0C62F(0xfb);
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x2f, "Melee");
-        FUN_544B9(battle_unit->weapon_quality, &icon);
+        Get_Melee_Icon(battle_unit->weapon_quality, &icon);
         color = 0xf;
         if (m == 0)
             color = 10;
@@ -453,7 +453,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
         FUN_0CC63(xoff + unit_view_x + 8, unit_view_y + 0x3a, "Range");
         if (battle_unit->ranged_attack_type != -1 && (battle_unit->ranged_attack_type / 10 == 1 ||
             battle_unit->ranged_attack_type / 10 == 2 || battle_unit->ranged_attack_type / 10 == 3)) {
-            FUN_544FB(battle_unit->ranged_attack_type, &icon);
+            Get_Range_Icon(battle_unit->ranged_attack_type, &icon);
             FUN_539B1(xoff + unit_view_x + 0x31, unit_view_y + 0x3a, icon, battle_unit->range, color,
                       battle_unit->range_bonus, battle_unit->range_penalty);
         }
@@ -728,19 +728,22 @@ int far FUN_53B82(int x0, int y0, int icon, int total, int marked, int width, in
     }
 }
 
-void far FUN_53E02(int flags, register int *out)
+/* Sets *icon to the stat_icon_pictures index of the Moves icon for a unit's movement_flags:
+   12 for flying (8), 13 for sailing (2) or swimming (4), else 11 for walking. */
+void far Get_Movement_Icon(int movement_flags, register int *icon)
 {
-    int value = 11;
-    if (flags & 0) value = 11;
-    else if (flags & 1) value = 11;
-    else if (flags & 2) value = 13;
-    else if (flags & 8) value = 12;
-    else if (flags & 4) value = 13;
-    else if (flags & 16) value = 11;
-    else if (flags & 32) value = 11;
-    else if (flags & 64) value = 11;
-    else if (flags & 128) value = 11;
-    *out = value;
+    int move_icon = 11;
+    /* one test per flag bit, even those that keep the walking icon: the game's code has each */
+    if (movement_flags & 0) move_icon = 11;
+    else if (movement_flags & 1) move_icon = 11;
+    else if (movement_flags & 2) move_icon = 13;
+    else if (movement_flags & 8) move_icon = 12;
+    else if (movement_flags & 4) move_icon = 13;
+    else if (movement_flags & 16) move_icon = 11;
+    else if (movement_flags & 32) move_icon = 11;
+    else if (movement_flags & 64) move_icon = 11;
+    else if (movement_flags & 128) move_icon = 11;
+    *icon = move_icon;
 }
 
 void far FUN_53E75(int x, int y, struct Ability_List *list, int count, int start, int p6)
@@ -799,7 +802,7 @@ void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start
     register int i;
     register int py;
 
-    FUN_54375();
+    Clear_Ability_Controls();
     n = 8;
     if (start + n > count)
         n = count - start;
@@ -830,30 +833,33 @@ void far FUN_54033(int x, int y, struct Ability_List *list, int count, int start
     }
 }
 
-void far FUN_541D9(struct Ability_List *list, int count, int start)
+/* Sets the help of the unit view's abilities page shown, in help_regions counted from first_region:
+   its entries at +15 (+11 on a hero's first page), and none for the up/down arrows (+7, +8) unless it scrolls. */
+void far Set_Ability_Help(struct Ability_List *list, int count, int first_region)
 {
-    int n;
+    int num_shown;
     register int i;
-    register int base = start;
+    register int region = first_region;
     if (abilities_scroll != 1) {
-        help_regions[base + 7].help_entry = -1;
-        help_regions[base + 8].help_entry = -1;
+        help_regions[region + 7].help_entry = -1;
+        help_regions[region + 8].help_entry = -1;
     }
-    n = 8;
-    if (first_shown_ability + n > count)
-        n = count - first_shown_ability;
+    num_shown = 8;
+    if (first_shown_ability + num_shown > count)
+        num_shown = count - first_shown_ability;
     if (first_shown_ability == 0 && unit_view_is_hero == 1)
-        n = 4;
+        num_shown = 4;
     for (i = 0; i < 12; i++)
-        help_regions[base + i + 11].help_entry = -1;
-    for (i = 0; i < n; i++) {
+        help_regions[region + i + 11].help_entry = -1;
+    for (i = 0; i < num_shown; i++) {
         if (list->enchantments[i + first_shown_ability] == -99L) {
+            /* an item slot: only an empty one, its help entry negated, gets help here */
             if (list->help_entries[i + first_shown_ability] < 0)
-                help_regions[base + i + 11].help_entry = abs(list->help_entries[i + first_shown_ability]);
+                help_regions[region + i + 11].help_entry = abs(list->help_entries[i + first_shown_ability]);
         } else if (first_shown_ability == 0 && unit_view_is_hero == 1)
-            help_regions[base + i + 11].help_entry = list->help_entries[i + first_shown_ability];
+            help_regions[region + i + 11].help_entry = list->help_entries[i + first_shown_ability];
         else
-            help_regions[base + i + 15].help_entry = list->help_entries[i + first_shown_ability];
+            help_regions[region + i + 15].help_entry = list->help_entries[i + first_shown_ability];
     }
 }
 
@@ -867,7 +873,8 @@ void far FUN_54314(register int x, register int y)
     }
 }
 
-void far FUN_54375(void)
+/* Clears the abilities list's controls (ability and item click areas, up/down arrows) to -1000, none. */
+void far Clear_Ability_Controls(void)
 {
     register int i;
     for (i = 0; i < 8; i++) {
@@ -916,28 +923,33 @@ void far FUN_543D4(register int input, register int *count)
         *count = 4;
 }
 
-void far FUN_544B9(int value, register int *out)
+/* Sets *icon to the stat_icon_pictures index of the Melee icon for a unit's weapon_quality:
+   2 magic weapon 3, 3 mithril 2, 4 adamantium 4, else 0 (0 normal, 1 a hero's, fantastic or enchanted weapon). */
+void far Get_Melee_Icon(int weapon_quality, register int *icon)
 {
-    int v = value;
-    if (v > 0) {
-        switch (v) {
-        case 2: *out = 3; break;
-        case 3: *out = 2; break;
-        case 4: *out = 4; break;
-        default: *out = 0; break;
+    int quality = weapon_quality;  /* the copy is in the game's code */
+    if (quality > 0) {
+        switch (quality) {
+        case 2: *icon = 3; break;
+        case 3: *icon = 2; break;
+        case 4: *icon = 4; break;
+        default: *icon = 0; break;
         }
     } else
-        *out = 0;
+        *icon = 0;
 }
 
-void far FUN_544FB(int value, int *out)
+/* Sets *icon to the stat_icon_pictures index of the Range icon for a unit's ranged_attack_type:
+   1 a magical attack (30-38), 6 rocks (10, 11) or bullets (21, 22), else 5 (arrows, 20); also
+   8 Thrown (100) and 7 Fire Breath, Lightning Breath or Stoning Gaze (101-103), which no caller passes. */
+void far Get_Range_Icon(int ranged_attack_type, int *icon)
 {
-      switch (value) {
-      case 100: *out = 8; break;
-      case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *out = 1; break;
-      case 101: case 102: case 103: *out = 7; break;
-      case 10: case 11: case 21: case 22: *out = 6; break;
-      default: *out = 5; break;
+      switch (ranged_attack_type) {
+      case 100: *icon = 8; break;
+      case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: *icon = 1; break;
+      case 101: case 102: case 103: *icon = 7; break;
+      case 10: case 11: case 21: case 22: *icon = 6; break;
+      default: *icon = 5; break;
       }
 }
 
@@ -960,11 +972,13 @@ void far FUN_5458B(int unit, int count)
     unit_view_first_draw = 0;
 }
 
-void far FUN_54626(int count)
+/* Sets up the unit view's abilities list for a build choice, no unit (so no hero): count abilities,
+   first page, no scrolling; FUN_5458B does it for a unit. */
+void far Init_Build_View_Abilities(int ability_count)
 {
     first_shown_ability = 0;
     abilities_scroll = 0;
-    num_abilities = count;
+    num_abilities = ability_count;
     unit_view_is_hero = 0;
     unit_view_first_draw = 0;
 }

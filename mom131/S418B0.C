@@ -231,7 +231,7 @@ void far FUN_41DEC(void)
         y2 = build_row_height + y - 1;
         ((int *)build_choice_controls)[i] = Add_Click_Area(x, y, x2, y2, "", -1);
     }
-    FUN_54375();
+    Clear_Ability_Controls();
     if (((int *)build_choices)[build_choice_idx] >= 100) {
         FUN_54033(build_screen_x + 0x55, build_screen_y + 0x6c, build_abilities, num_abilities, first_shown_ability);
         help_regions[38].help_entry = -1;
@@ -287,7 +287,7 @@ void far FUN_41FAE(void)
         n = value - 100;
         FUN_6A210(n, battle_unit);
         FUN_5DDD5(n, build_abilities, &num_abilities);
-        FUN_54626(num_abilities);
+        Init_Build_View_Abilities(num_abilities);
     } else {
         help_regions[28].help_entry = 0x17a;
         help_regions[29].help_entry = 0x17b;
@@ -303,7 +303,7 @@ void far FUN_41FAE(void)
         help_regions[40].help_entry = -1;
         help_regions[41].help_entry = -1;
         help_regions[42].help_entry = -1;
-        FUN_54626(0);
+        Init_Build_View_Abilities(0);
     }
     FUN_52AB9(build_screen_x + build_row_width, build_screen_y, 0, value, build_abilities, num_abilities, build_item_picture_buf);
     m = 0;
