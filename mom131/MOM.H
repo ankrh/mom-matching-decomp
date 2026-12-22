@@ -1499,7 +1499,7 @@ void far Disable_Return_On_Press(void);
 void far Set_Help_Regions(struct Help_Region *, int);
 void far Clear_Help_Regions(void);
 int far Show_Help_At_Pointer(void);
-void far FUN_4AFA0(void);
+void far Run_Cities_Screen(void);
 void far Draw_City_List_Minimap(void);
 void far Load_Cities_Screen(void);
 void far Draw_Cities_Screen(void);

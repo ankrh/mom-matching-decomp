@@ -149,7 +149,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (50)
+## Latent bugs (52)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -162,6 +162,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Load_City_View_Pictures`](ROUTINES.md#load_city_view_pictures) in `S38AB0.C`: the house, tree and rock tables are filled and drawn from 1 but declared one short, so each last entry lands on the unused [0] of the table after it, and the last house row's on g_9342. The city view draws right; a variable kept in g_9342 would be lost.
 - [`Draw_City_View_Screen`](ROUTINES.md#draw_city_view_screen) in `S3D460.C`: "Units" and the hovered unit's name are drawn at a fixed row, not below city_view_y like the rest; they would be misplaced if Run_City_View_Screen set city_view_y other than 0.
 - [`Run_Resource_Breakdown`](ROUTINES.md#run_resource_breakdown) in `S3D460.C`: each 200-byte LISTDAT record is read into the 80-byte text_buf, running over text_part_buf and the first 20 breakdown_amounts; harmless only because the breakdown routine called next rewrites those amounts and nothing reads text_part_buf before it
+- [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: passes a row number as a city index, listing the garrison of whichever city has that index; the list is never used, so nothing shows.
+- [`Run_Cities_Screen`](ROUTINES.md#run_cities_screen) in `S4AFA0.C`: as above
 - [`Run_Road_Building_Screen`](ROUTINES.md#run_road_building_screen) in `S4F4F0.C`: this leaves cur_screen at 7, so FUN_06CCF would reopen the screen without end and the game would hang; Check_Build_Road_Action offers Build Road only off sailable squares.
 - [`Show_Lair_Treasure`](ROUTINES.md#show_lair_treasure) in `S61F20.C`: > 1 as for gold; a lair's mana is a multiple of 10, so 1 mana, which would be given but not listed, never comes
 - [`Consider_Treaty_Break_Or_War`](ROUTINES.md#consider_treaty_break_or_war) in `S687F0.C`: target_cost is zeroed twice and wizard_cost not at all; harmless while Fortress_Landmass_Unit_Costs zeroes both before anything else

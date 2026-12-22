@@ -897,7 +897,7 @@
   "Get_Group_Unit_Box": {"WIZARDS.EXE": "0x4AC47"},
   "Find_Go_To_Path": {"WIZARDS.EXE": "0x4AC99"},
   "Draw_Path_Markers": {"WIZARDS.EXE": "0x4AEA5"},
-  "FUN_4AFA0": {"WIZARDS.EXE": "0x4AFA0"},
+  "Run_Cities_Screen": {"WIZARDS.EXE": "0x4AFA0"},
   "Draw_City_List_Minimap": {"WIZARDS.EXE": "0x4B4E3"},
   "Load_Cities_Screen": {"WIZARDS.EXE": "0x4B56E"},
   "Draw_Cities_Screen": {"WIZARDS.EXE": "0x4B622"},

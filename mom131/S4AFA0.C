@@ -8,21 +8,23 @@ int g_C0B2;
 int g_C0B4;
 int *cities_screen_cities; /* city_list indices of the player's cities */
 int *cities_screen_shown_cities; /* city_list indices of the shown rows' cities */
-void far FUN_4AFA0(void)
+/* Runs the cities screen (cur_screen 3): lists the player's cities, scrolls them; a click on a row
+   goes to that city (an outpost on the map), a right-click to its build screen or outpost screen. */
+void far Run_Cities_Screen(void)
 {
     int done;
-    int sel;
-    int up_l;
-    int dn_l;
-    int up_r;
-    int dn_r;
+    int hovered;
+    int up_left_button;
+    int down_left_button;
+    int up_right_button;
+    int down_right_button;
     int up_key;
-    int dn_key;
-    int ok;
+    int down_key;
+    int ok_button;
     int redraw;
-    int esc;
-    int count;
-    int units[9];
+    int escape_key;
+    int num_garrison;
+    int garrison[9];
     int i;
     int input;
 
@@ -37,7 +39,9 @@ void far FUN_4AFA0(void)
     List_Player_Cities();
     first_shown_row = cities_screen_first_row;
     List_Shown_Cities();
-    List_City_Garrison(first_shown_row, &count, units);
+    /* LATENT BUG: passes a row number as a city index, listing the garrison of whichever city
+       has that index; the list is never used, so nothing shows. */
+    List_City_Garrison(first_shown_row, &num_garrison, garrison);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Cities_Screen, 1);
     Set_Input_Delay(1);
@@ -54,42 +58,42 @@ void far FUN_4AFA0(void)
         Clear_Controls();
         Add_City_Row_Controls();
         Set_Font(0, 0, 6, 0xF);
-        ok = Add_Button(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
-        esc = Add_Hotkey("\033");
+        ok_button = Add_Button(0xEF, 0xB6, "", cities_screen_ok_button_picture, "O", -1);
+        escape_key = Add_Hotkey("\033");
         if (first_shown_row == 0) {
             help_regions[0].help_entry = -1;
             help_regions[2].help_entry = -1;
             up_key = -1000;
-            up_l = -1000;
-            up_r = -1000;
+            up_left_button = -1000;
+            up_right_button = -1000;
         } else {
             help_regions[0].help_entry = 0xF4;
             help_regions[2].help_entry = 0xF4;
             up_key = Add_Hotkey("U");
-            up_l = Add_Button(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
-            up_r = Add_Button(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_left_button = Add_Button(0xB, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
+            up_right_button = Add_Button(0x12B, 0x1A, "", cities_screen_up_arrow_picture, "", -1);
         }
         if (first_shown_row + 9 == cities_screen_num_cities || num_shown_rows == cities_screen_num_cities) {
             help_regions[1].help_entry = -1;
             help_regions[3].help_entry = -1;
-            dn_key = -1000;
-            dn_l = -1000;
-            dn_r = -1000;
+            down_key = -1000;
+            down_left_button = -1000;
+            down_right_button = -1000;
         } else {
             help_regions[1].help_entry = 0xF5;
             help_regions[3].help_entry = 0xF5;
-            dn_key = Add_Hotkey("D");
-            dn_l = Add_Button(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
-            dn_r = Add_Button(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            down_key = Add_Hotkey("D");
+            down_left_button = Add_Button(0xB, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
+            down_right_button = Add_Button(0x12B, 0x8B, "", cities_screen_down_arrow_picture, "", -1);
         }
         input = Get_Input();
-        sel = Get_Hovered_Control();
-        if (input == -1 || input == ok || input == esc) {
+        hovered = Get_Hovered_Control();
+        if (input == -1 || input == ok_button || input == escape_key) {
             Play_Click_Sound();
             done = 1;
             cur_screen = 5;
         }
-        if (input == up_l || input == up_r || input == up_key) {
+        if (input == up_left_button || input == up_right_button || input == up_key) {
             Play_Click_Sound();
             if (first_shown_row != 0) {
                 if (first_shown_row - 5 >= 0)
@@ -100,7 +104,7 @@ void far FUN_4AFA0(void)
                 redraw = 1;
             }
         }
-        if (input == dn_l || input == dn_r || input == dn_key) {
+        if (input == down_left_button || input == down_right_button || input == down_key) {
             Play_Click_Sound();
             if (first_shown_row + 9 < cities_screen_num_cities) {
                 if (first_shown_row + 14 < cities_screen_num_cities)
@@ -141,7 +145,7 @@ void far FUN_4AFA0(void)
                     Load_Cities_Screen();
                     List_Player_Cities();
                     List_Shown_Cities();
-                    List_City_Garrison(first_shown_row, &count, units);
+                    List_City_Garrison(first_shown_row, &num_garrison, garrison);  /* LATENT BUG: as above */
                     Draw_City_List_Minimap();
                     redraw = 1;
                 } else {
@@ -153,7 +157,7 @@ void far FUN_4AFA0(void)
             }
         }
         for (i = 0; i < num_cities_screen_row_controls; i++) {
-            if (cities_screen_row_controls[i] == sel) {
+            if (cities_screen_row_controls[i] == hovered) {
                 cities_screen_cur_row = i;
                 break;
             }

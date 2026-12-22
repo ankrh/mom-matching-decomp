@@ -250,7 +250,7 @@ void far FUN_06CCF(void)
             Run_Army_List_Screen();
             break;
         case 3:
-            FUN_4AFA0();
+            Run_Cities_Screen();
             break;
         case 6:
             Run_Magic_Screen();
