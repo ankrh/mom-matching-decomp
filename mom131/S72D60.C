@@ -1,7 +1,7 @@
 #include "MOM.H"
 /*
  * Resolves an attack by player p1's units on p2 (a stack, city combat_target_idx or lair
- * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via FUN_6B110
+ * combat_target_idx by combat_target_type): asks before breaking a treaty, fights via Run_Combat
  * (human player) or FUN_7E9E9, moves the winners, updates relations and city ownership, and
  * returns 1 if the attacker won. Create_Lair_Guards creates units from two unit types, up to a total of
  * nine. FUN_73718 gathers the human player's units at a unit's location and resolves their attack
@@ -112,7 +112,7 @@ int far FUN_72D60(int p1, int p2, int count, int *units)
         Conquer_Undefended_City(count, units);
     } else if ((attacker == human_player || defender == human_player) && strategic_combat_only == 0) {
         Fade_Music_And_Stop_Sound();
-        result = FUN_6B110(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
+        result = Run_Combat(attacker, defender, units, count, combat_x, combat_y, combat_plane, (int)&l8,
             (int)buf);
         Play_Background_Music();
     } else {

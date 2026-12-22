@@ -2,7 +2,7 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (208)
+## Bugs (210)
 
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: with no control under the pointer Enter returns here, and the list code below, which only i 0 can reach, never runs: with a mouse, Enter does not pick a list's selected entry, as it does without one (Get_Keyboard_Input).
 - [`Get_Mouse_Input`](ROUTINES.md#get_mouse_input) in `S19060.C`: clicking the text field being typed in ends its typing but leaves text_field_active set with text_field_control -1, a control read from far past the control table's end: keys typed next go by its length, and Enter copies the text to where its f_16 points and returns -1, as Esc does.
@@ -44,6 +44,8 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: [0] where [wizard] is meant, and && where || is: the human's reaction to itself is always 0, so this only stops a wizard it and the human have not both met, never one at war with the human, which may then still propose a spell exchange; the treaty test and FUN_69FAF never run
 - [`Propose_Treaty_Or_Exchange`](ROUTINES.md#propose_treaty_or_exchange) in `S695A0.C`: interest - 125 is already in mood and is added again, so the roll falls at least 70 short and the wizard values the human's spell far below its worth
 - [`Consider_War_Or_Propose_Peace`](ROUTINES.md#consider_war_or_propose_peace) in `S695A0.C`: divides by the human's population rating unchecked: a human whose cities hold fewer than 10,000 people stops the game with a divide error when wizard offers peace
+- [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: while an attacker's Wall Crusher is active, a standing city wall is 99 in combat_grid, which passes this test: right-clicking an empty wall square reads battle unit 99, far past the 36 there are, and by whatever lies there may open the unit view on a stray unit or make that "unit" the active one.
+- [`Run_Combat`](ROUTINES.md#run_combat) in `S6B110.C`: redraw is not set before the loop: on the first pass, if nothing above set it, a stale stack value can skip drawing the combat screen and the move cursor once.
 - [`Add_Summoned_Battle_Unit`](ROUTINES.md#add_summoned_battle_unit) in `S744A0.C`: the callers then play the arrival of battle unit num_battle_units - 1, not of slot i, and put it back in play: a dead or fled last battle unit returns to the combat where it stood. With no combat summon's slot free, the summoned unit never enters the combat at all.
 - [`Apply_Combat_Spell`](ROUTINES.md#apply_combat_spell) in `S80330.C`: the combat and item enchantments are read from battle unit i, which is not yet set, not from unit, so Spell Lock or Righteousness cast on the target in combat, or from its items, need not stop Banish, Dispel Evil or a Chaos or Death curse, while another unit's may
 - [`Cast_Combat_Spell`](ROUTINES.md#cast_combat_spell) in `S83180.C`: the base cost is not taken off the casting skill left, as it is off the mana just below, so a computer wizard may spend up to the spell's cost beyond its skill

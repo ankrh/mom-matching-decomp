@@ -1142,7 +1142,7 @@
   "Toggle_Unit_Enchantment": {"WIZARDS.EXE": "0x6AB74"},
   "Disband_Stranded_Unit": {"WIZARDS.EXE": "0x6ABAE"},
   "List_Wind_Walking_Passengers": {"WIZARDS.EXE": "0x6AEA4"},
-  "FUN_6B110": {"WIZARDS.EXE": "0x6B110"},
+  "Run_Combat": {"WIZARDS.EXE": "0x6B110"},
   "Load_Battle_Unit_Figures": {"WIZARDS.EXE": "0x6C580"},
   "Start_Combat_Turn": {"WIZARDS.EXE": "0x6C5C7"},
   "Load_Combat_Move_Costs": {"WIZARDS.EXE": "0x6CB64"},

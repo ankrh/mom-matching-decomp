@@ -2320,7 +2320,7 @@ int far fcloseall(void);
 int far execl(char *, char *, ...);
 void far Build_Remap_Tables(void);
 void far Build_Remap_Table(int, int, int, int, int);
-int far FUN_6B110(int, int, int *, int, int, int, int, int, int);
+int far Run_Combat(int, int, int *, int, int, int, int, int, int);
 int far Add_Key_String(char *);
 void far Run_Advisor(int);
 void far Run_Tax_Collector(void);

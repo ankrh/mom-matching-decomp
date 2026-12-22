@@ -207,7 +207,7 @@
     "S695A0.C": ["Propose_Treaty_Or_Exchange", "Consider_War_Or_Propose_Peace", "Recover_Interests_Clear_Messages", "FUN_69FAF", "Roll_Army_Strength_Advantage", "Roll_Population_Advantage"],
     "S6A210.C": ["Load_Battle_Unit_From_Unit_Type", "Allocate_Unit_View_Buffers", "Load_Unit_Figure_Picture", "Get_Unit_Enchantment_Names", "Draw_Unit_Figures", "Get_Figure_Position",
       "Ask_Turn_Off_Unit_Enchantment", "Toggle_Unit_Enchantment", "Disband_Stranded_Unit", "List_Wind_Walking_Passengers"],
-    "S6B110.C": ["FUN_6B110"],
+    "S6B110.C": ["Run_Combat"],
     "S6C580.C": ["Load_Battle_Unit_Figures", "Start_Combat_Turn", "Load_Combat_Move_Costs", "Move_Battle_Unit", "Set_Active_Battle_Unit", "Battle_Unit_Move_Or_Attack",
       "Fill_Combat_Grid", "Battle_Unit_Is_Visible", "Add_Collateral_Damage", "Get_Teleporting_Or_Merging"],
     "S6D960.C": ["Clear_Visible_Squares", "Square_Is_Visible", "Set_Square_Visible", "Clear_Square_Visible", "Update_Visible_Squares", "Set_Squares_Visible_In_Range",

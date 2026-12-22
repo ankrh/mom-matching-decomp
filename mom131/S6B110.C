@@ -53,44 +53,45 @@ int mouse_battle_unit;
 int combat_enchantment_icon_table[15][2] = {{0, 0x258}, {1, 0x259}, {2, 0x25A}, {3, 0x25B}, {4, 0x25C}, {5, 0x25D}, {6, 0x25E}, {7, 0x25F}, {8, 0x260}, {9, 0x261}, {10, 0x262}, {11, 0x263}, {12, 0x278}, {13, 0x2FF}, {14, 0x31D}};
 
 /*
- * Runs a battle: sets up the combat screen, loops on the player's input (map clicks, buttons, unit
- * info) until a side wins or flees, then reports the outcome; returns 1 if the side in
- * combat_attacker won.
+ * Fights a combat the human player is in on the combat map at x, y, plane: attacker's num_attackers
+ * units (unit_list indices) against defender's, the human giving orders until a side wins, flees or
+ * the turns run out, then settles it with Settle_Combat_Results, which fills num_items and items (an
+ * int * each, passed as int) with slain heroes' items. Returns 1 if the attacker won.
  */
-int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12, int p14,
-    int p16)
+int far Run_Combat(int attacker, int defender, int *attacker_units, int num_attackers, int x, int y,
+    int plane, int num_items, int items)
 {
-    int key;
+    int input;
     int done;
     int redraw;
-    int h08;
-    int x;
-    int y;
-    int hMap;
-    int col;
-    int row;
-    int h14;
-    int h16;
-    int h18;
-    int h1A;
-    int h1C;
-    int h1E;
-    int h20;
-    int h22;
-    long savedL;
-    int saved;
-    int sel;
-    int h2C;
+    int panel_area;     /* the panel below the map, or Esc: nothing done with it */
+    int mouse_x;
+    int mouse_y;
+    int map_grid;       /* the map's squares: a left click moves or attacks, a right click shows a unit */
+    int square_x;
+    int square_y;
+    int spell_control;
+    int wait_control;
+    int done_control;
+    int auto_control;
+    int flee_control;
+    int info_control;
+    int space_hotkey;
+    int unit_panel_area;    /* the active unit's figure in the panel: a right click shows the unit */
+    long saved_enchantments;
+    int saved_moves;
+    int cast_result;
+    int stop_auto_area;
     int winner;
     int fled;
-    int n32;
+    int num_defenders;
     int outcome;
     int i;
-    int unit;
+    int clicked_unit;
 
     ai_idle_turns = 0;
     wizard_city_combat = 0;
-    if (combat_target_type == 1 && p08 != 5) wizard_city_combat = 1;
+    if (combat_target_type == 1 && defender != 5) wizard_city_combat = 1;
     opponent_fled = 0;
     fled = 0;
     Disable_Redraw_Routine();
@@ -105,20 +106,20 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     }
     Allocate_Combat_Buffers();
     Allocate_Combat_Tables_And_Icons();
-    combat_x = p0E;
-    combat_y = p10;
-    combat_plane = p12;
-    combat_attacker = p06;
-    combat_defender = p08;
+    combat_x = x;
+    combat_y = y;
+    combat_plane = plane;
+    combat_attacker = attacker;
+    combat_defender = defender;
     Load_Pictures_For_Combat();
-    Set_Up_Combat_Map(p0E, p10, p12);
-    n32 = Set_Up_Battle_Units(p0C, p0A);
+    Set_Up_Combat_Map(x, y, plane);
+    num_defenders = Set_Up_Battle_Units(num_attackers, attacker_units);
     Clear_Controls();
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Combat_Screen, 1);
     first_attacker_enchantment_icon = 0;
     first_defender_enchantment_icon = 0;
-    combat_terrain = Get_Combat_Terrain(p0E, p10, p12, 0);
+    combat_terrain = Get_Combat_Terrain(x, y, plane, 0);
     List_Combat_Enchantment_Icons();
     Find_Combat_Node_Aura();
     no_unit_can_move = 0;
@@ -144,7 +145,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     Flag_Palette_Range(0, 0xF3);
     Build_Remap_Tables();
-    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
+    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - num_defenders);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -156,7 +157,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     auto_combat = 0;
     Start_Combat_Turn();
     units_immobilized = 0;
-    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
+    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - num_defenders);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -174,7 +175,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     if (combat_attacker == human_player) {
         Activate_Next_Battle_Unit(human_player);
     } else {
-        Set_Active_Battle_Unit(num_battle_units - n32);
+        Set_Active_Battle_Unit(num_battle_units - num_defenders);
     }
     Draw_Combat_Screen();
     Show_Back_Page();
@@ -189,9 +190,9 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
         Mark_Time();
         Clear_Controls();
         if (auto_combat == 1) {
-            h2C = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
-            key = Get_Input();
-            if (key == h2C) {
+            stop_auto_area = Add_Click_Area(0, 0, 0x13F, 0xC7, "\033", -1);
+            input = Get_Input();
+            if (input == stop_auto_area) {
                 Play_Click_Sound();
                 auto_combat = 0;
                 computer_side_moved = 0;
@@ -206,31 +207,31 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
             winner = Check_Combat_End();
             if (winner != -1) {
                 done = -1;
-                key = -1;
+                input = -1;
             }
         } else {
             if ((battle_units[active_battle_unit].moves > 0 && (battle_units[active_battle_unit].mana >= 3
                     || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) || wizard_can_cast == 1) {
-                h14 = Add_Button(0x90, 0xA8, "", combat_spell_button, "S", -1);
+                spell_control = Add_Button(0x90, 0xA8, "", combat_spell_button, "S", -1);
             } else {
-                h14 = -1000;
+                spell_control = -1000;
             }
-            h16 = Add_Button(0xAA, 0xA8, "", combat_wait_button, "W", -1);
-            h18 = Add_Button(0xAA, 0xBC, "", combat_done_button, "D", -1);
+            wait_control = Add_Button(0xAA, 0xA8, "", combat_wait_button, "W", -1);
+            done_control = Add_Button(0xAA, 0xBC, "", combat_done_button, "D", -1);
             if (num_combat_effects > 0) {
-                h1E = Add_Button(0x90, 0xB2, "", combat_info_button, "U", -1);
+                info_control = Add_Button(0x90, 0xB2, "", combat_info_button, "U", -1);
             } else {
-                h1E = -1000;
+                info_control = -1000;
             }
-            h1A = Add_Button(0xAA, 0xB2, "", combat_auto_button, "A", -1);
-            h1C = Add_Button(0x90, 0xBC, "", combat_flee_button, "F", -1);
-            h22 = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
+            auto_control = Add_Button(0xAA, 0xB2, "", combat_auto_button, "A", -1);
+            flee_control = Add_Button(0x90, 0xBC, "", combat_flee_button, "F", -1);
+            unit_panel_area = Add_Click_Area(0x53, 0xAD, 0x74, 0xC6, "", -1);
             Add_Combat_Enchantment_Controls();
-            h08 = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
-            hMap = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &x, &y, -1);
-            h20 = Add_Hotkey(" ");
-            key = Get_Input();
-            if (key == h1A) {
+            panel_area = Add_Click_Area(0, 0xA4, 0x13F, 0xC7, "\033", -1);
+            map_grid = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA4, &mouse_x, &mouse_y, -1);
+            space_hotkey = Add_Hotkey(" ");
+            input = Get_Input();
+            if (input == auto_control) {
                 Play_Click_Sound();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
                 active_tile_shown = 0;
@@ -238,12 +239,12 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 auto_combat = 1 - auto_combat;
                 no_unit_can_move = 0;
                 Clear_Controls();
-                key = 0;
+                input = 0;
                 AI_Cast_Then_Take_Combat_Turn(human_side);
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
             if ((battle_units[active_battle_unit].moves < 1 && battle_units[active_battle_unit].action != 4)
@@ -260,30 +261,35 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
-                key = -1;
+                input = -1;
                 redraw = 1;
                 g_C79C = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
             if (battle_units[active_battle_unit].confusion == 1 && battle_units[active_battle_unit].moves > 0) {
                 Move_Confused_Unit_Randomly(active_battle_unit);
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
-                key = -1;
+                input = -1;
                 redraw = 1;
                 g_C79C = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
+            /* a click on a side's combat enchantment icons, when it has more than 4, shows the next 4.
+               BUG: the test is i < the count, not i + the first shown < it: on a later page with
+               fewer than 4 icons, the controls past those shown are an earlier screen's, which may
+               now be another control's (an icon, the panel, the map), so a click on that one turns
+               the page too. */
             for (i = 0; i < num_attacker_enchantment_icons && i < 4 && num_attacker_enchantment_icons > 4; i++) {
-                if (attacker_enchantment_controls[i] == key) {
+                if (attacker_enchantment_controls[i] == input) {
                     Play_Click_Sound();
                     first_attacker_enchantment_icon += 4;
                     if (first_attacker_enchantment_icon > 8) first_attacker_enchantment_icon = 0;
@@ -292,7 +298,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 }
             }
             for (i = 0; i < num_defender_enchantment_icons && i < 4 && num_defender_enchantment_icons > 4; i++) {
-                if (defender_enchantment_controls[i] == key) {
+                if (defender_enchantment_controls[i] == input) {
                     Play_Click_Sound();
                     first_defender_enchantment_icon += 4;
                     if (first_defender_enchantment_icon > 8) first_defender_enchantment_icon = 0;
@@ -300,7 +306,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     break;
                 }
             }
-            if (key == h1C) {
+            if (input == flee_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
                 Set_Mouse_Regions(1, &standard_mouse_regions[0]);
@@ -320,10 +326,10 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Fill_Combat_Grid();
                 redraw = 1;
             }
-            if (key == hMap) {
+            if (input == map_grid) {
                 units_immobilized = 0;
-                mouse_tile_x = Screen_To_Combat_Square_X(x + 4, y + 4);
-                mouse_tile_y = Screen_To_Combat_Square_Y(x + 4, y + 4);
+                mouse_tile_x = Screen_To_Combat_Square_X(mouse_x + 4, mouse_y + 4);
+                mouse_tile_y = Screen_To_Combat_Square_Y(mouse_x + 4, mouse_y + 4);
                 Battle_Unit_Move_Or_Attack(active_battle_unit, mouse_tile_x, mouse_tile_y);
                 for (i = 0; i < num_battle_units; i++) Set_Invisibility_Effect(i);
                 Fill_Combat_Grid();
@@ -331,28 +337,33 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
-            if (key == -hMap) {
-                col = Screen_To_Combat_Square_X(x + 4, y + 4);
-                row = Screen_To_Combat_Square_Y(x + 4, y + 4);
-                unit = combat_grid[row][col];
-                if (unit >= 0 && battle_units[unit].status == 0) {
-                    if (battle_units[unit].owner == human_player) {
-                        if (active_battle_unit == unit) {
+            if (input == -map_grid) {   /* a right click: the unit on the square */
+                square_x = Screen_To_Combat_Square_X(mouse_x + 4, mouse_y + 4);
+                square_y = Screen_To_Combat_Square_Y(mouse_x + 4, mouse_y + 4);
+                clicked_unit = combat_grid[square_y][square_x];
+                /* BUG: while an attacker's Wall Crusher is active, a standing city wall is 99 in
+                   combat_grid, which passes this test: right-clicking an empty wall square reads
+                   battle unit 99, far past the 36 there are, and by whatever lies there may open the
+                   unit view on a stray unit or make that "unit" the active one. */
+                if (clicked_unit >= 0 && battle_units[clicked_unit].status == 0) {
+                    if (battle_units[clicked_unit].owner == human_player) {
+                        if (active_battle_unit == clicked_unit) {
+                            /* the unit view shows its full movement and its combat enchantments too */
                             Play_Click_Sound();
                             Clear_Help_Regions();
                             Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                            saved = battle_units[unit].moves;
-                            battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
-                            savedL = unit_list[battle_units[unit].unit_idx].enchantments;
-                            unit_list[battle_units[unit].unit_idx].enchantments =
-                                battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-                            Far_Copy(battle_unit, &battle_units[unit], 0x6E);
-                            Run_Combat_Unit_View(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
-                            battle_units[unit].moves = saved;
-                            unit_list[battle_units[unit].unit_idx].enchantments = savedL;
+                            saved_moves = battle_units[clicked_unit].moves;
+                            battle_units[clicked_unit].moves = Calculate_Battle_Unit_Movement(clicked_unit);
+                            saved_enchantments = unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                            unit_list[battle_units[clicked_unit].unit_idx].enchantments =
+                                battle_units[clicked_unit].combat_enchantments | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                            Far_Copy(battle_unit, &battle_units[clicked_unit], 0x6E);
+                            Run_Combat_Unit_View(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[clicked_unit].unit_idx);
+                            battle_units[clicked_unit].moves = saved_moves;
+                            unit_list[battle_units[clicked_unit].unit_idx].enchantments = saved_enchantments;
                             Allocate_Combat_Near_Buffers();
                             Fill_Combat_Grid();
                             Set_Redraw_Routine(Draw_Combat_Screen, 1);
@@ -362,7 +373,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             Set_Combat_Help();
                             g_C79C = 1;
                         } else {
-                            Set_Active_Battle_Unit(unit);
+                            Set_Active_Battle_Unit(clicked_unit);
                             Fill_Combat_Grid();
                             g_C79C = 1;
                         }
@@ -370,15 +381,15 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         Play_Click_Sound();
                         Clear_Help_Regions();
                         Set_Mouse_Regions(1, &standard_mouse_regions[0]);
-                        saved = battle_units[unit].moves;
-                        battle_units[unit].moves = Calculate_Battle_Unit_Movement(unit);
-                        savedL = unit_list[battle_units[unit].unit_idx].enchantments;
-                        unit_list[battle_units[unit].unit_idx].enchantments =
-                            battle_units[unit].combat_enchantments | unit_list[battle_units[unit].unit_idx].enchantments;
-                        Far_Copy(battle_unit, &battle_units[unit], 0x6E);
-                        Run_Combat_Unit_View(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[unit].unit_idx);
-                        battle_units[unit].moves = saved;
-                        unit_list[battle_units[unit].unit_idx].enchantments = savedL;
+                        saved_moves = battle_units[clicked_unit].moves;
+                        battle_units[clicked_unit].moves = Calculate_Battle_Unit_Movement(clicked_unit);
+                        saved_enchantments = unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                        unit_list[battle_units[clicked_unit].unit_idx].enchantments =
+                            battle_units[clicked_unit].combat_enchantments | unit_list[battle_units[clicked_unit].unit_idx].enchantments;
+                        Far_Copy(battle_unit, &battle_units[clicked_unit], 0x6E);
+                        Run_Combat_Unit_View(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[clicked_unit].unit_idx);
+                        battle_units[clicked_unit].moves = saved_moves;
+                        unit_list[battle_units[clicked_unit].unit_idx].enchantments = saved_enchantments;
                         Allocate_Combat_Near_Buffers();
                         Fill_Combat_Grid();
                         Set_Redraw_Routine(Draw_Combat_Screen, 1);
@@ -390,7 +401,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                     }
                 }
             }
-            if (key == h14) {
+            if (input == spell_control) {
                 Play_Click_Sound();
                 redraw = 1;
                 Clear_Help_Regions();
@@ -398,9 +409,10 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     Cast_Spell_As_Wizard_Or_Unit(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
-                    sel = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x,
+                    /* Cast_Combat_Spell takes only the caster; the original passes the combat square too */
+                    cast_result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x,
                         combat_y, combat_plane);
-                    switch (sel) {
+                    switch (cast_result) {
                     case 0:
                         Show_Combat_Cast_Warning(2);
                         break;
@@ -425,10 +437,10 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
-            if (key == h16) {
+            if (input == wait_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
                 battle_units[active_battle_unit].action = 5;
@@ -436,7 +448,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Fill_Combat_Grid();
                 g_C79C = 1;
             }
-            if (key == h1E) {
+            if (input == info_control) {
                 units_immobilized = 0;
                 Play_Click_Sound();
                 Clear_Help_Regions();
@@ -450,7 +462,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 Set_Combat_Help();
                 g_C79C = 1;
             }
-            if (key == h18 || key == h20) {
+            if (input == done_control || input == space_hotkey) {
                 units_immobilized = 0;
                 Play_Click_Sound();
                 battle_units[active_battle_unit].action = 4;
@@ -462,21 +474,21 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
-            if (key == -h22) {
+            if (input == -unit_panel_area) {
                 Play_Click_Sound();
                 Clear_Help_Regions();
-                saved = battle_units[active_battle_unit].moves;
+                saved_moves = battle_units[active_battle_unit].moves;
                 battle_units[active_battle_unit].moves = Calculate_Battle_Unit_Movement(active_battle_unit);
-                savedL = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
+                saved_enchantments = unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 unit_list[battle_units[active_battle_unit].unit_idx].enchantments =
                     battle_units[active_battle_unit].combat_enchantments | unit_list[battle_units[active_battle_unit].unit_idx].enchantments;
                 Far_Copy(battle_unit, &battle_units[active_battle_unit], 0x6E);
                 Run_Combat_Unit_View(0x3D, 6, 0x59, 0xAE, 0x75, 0xC2, 2, battle_units[active_battle_unit].unit_idx);
-                battle_units[active_battle_unit].moves = saved;
-                unit_list[battle_units[active_battle_unit].unit_idx].enchantments = savedL;
+                battle_units[active_battle_unit].moves = saved_moves;
+                unit_list[battle_units[active_battle_unit].unit_idx].enchantments = saved_enchantments;
                 Allocate_Combat_Near_Buffers();
                 Fill_Combat_Grid();
                 Set_Redraw_Routine(Draw_Combat_Screen, 1);
@@ -495,15 +507,17 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                 End_Combat_Turn();
                 Activate_Next_Battle_Unit(human_player);
                 Fill_Combat_Grid();
-                key = -1;
+                input = -1;
                 redraw = 1;
                 g_C79C = 1;
                 winner = Check_Combat_End();
                 if (winner != -1) {
                     done = -1;
-                    key = 0;
+                    input = 0;
                 }
             }
+            /* BUG: redraw is not set before the loop: on the first pass, if nothing above set it, a
+               stale stack value can skip drawing the combat screen and the move cursor once. */
             if (done == 0 && redraw == 0) {
                 Draw_Combat_Screen();
                 Set_Combat_Move_Cursor();
@@ -542,7 +556,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Mark_Time();
     Wait_Ticks_After_Mark(1);
     Play_Background_Music();
-    Settle_Combat_Results(winner, p14, p16, outcome);
+    Settle_Combat_Results(winner, num_items, items, outcome);
     if (winner == combat_attacker) {
         return 1;
     } else {
