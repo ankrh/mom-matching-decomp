@@ -29,7 +29,7 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
         PUBLIC  _transition_dgroup, _transition_plane_masks
-_transition_dgroup dw      0                               ; DS (DGROUP) saved by Begin_Screen_Transition for FUN_1229E
+_transition_dgroup dw      0                               ; DS (DGROUP) saved by Begin_Screen_Transition for End_Screen_Transition
 _transition_plane_masks db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
 _DATA   ENDS
 
@@ -37,7 +37,7 @@ S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S117D0_TEXT, DS:DGROUP
         PUBLIC  _Dissolve_To_Back_Page, _Dissolve_To_Back_Page_4_Steps, _Left_To_Right_Wipe_To_Back_Page, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
         PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _Middle_Out_Wipe_To_Back_Page, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
-        PUBLIC  _FUN_1229E, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
+        PUBLIC  _End_Screen_Transition, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
 ; The dissolve's plane table (Dissolve_To_Back_Page, Dissolve_To_Back_Page_4_Steps): 256 plane numbers, 0 to 3. A spot's entries
 ; 64 apart are four different planes, so the dissolve's four passes copy all four at each spot.
@@ -148,10 +148,10 @@ dz_y1           EQU     <word ptr [bp-12h]>     ; 49
 ; row, in the shuffled orders of L118DE and L11910, it copies one plane of each of the pair's
 ; two bytes, the plane taken from L117DE, which gives each byte a different plane in each pass.
 ; Holds off the mouse handler's cursor redraw meanwhile, and ends by showing the result with
-; the cursor through a page flip (Begin_Screen_Transition, FUN_1229E).
+; the cursor through a page flip (Begin_Screen_Transition, End_Screen_Transition).
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
-; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
+; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at one plane.
 _Dissolve_To_Back_Page PROC FAR
         push    bp
@@ -339,7 +339,7 @@ L11AD4:
 
         ; Show the result with the mouse cursor
 L11ADE:
-        call    far ptr _FUN_1229E
+        call    far ptr _End_Screen_Transition
         pop     ds
         pop     si
         pop     di
@@ -358,7 +358,7 @@ _Dissolve_To_Back_Page ENDP
 ; and writing; both use the same place, so the pause works.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
-; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
+; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at one plane.
 _Dissolve_To_Back_Page_4_Steps PROC FAR
         push    bp
@@ -569,7 +569,7 @@ L11C5B:
 
         ; Show the result with the mouse cursor
 L11C86:
-        call    far ptr _FUN_1229E
+        call    far ptr _End_Screen_Transition
         pop     ds
         pop     si
         pop     di
@@ -585,10 +585,10 @@ _Dissolve_To_Back_Page_4_Steps ENDP
 ; each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with
 ; a busy wait of 1000 LOOPs after each pixel column, so the speed depends on the CPU. Holds off
 ; the mouse handler's cursor redraw meanwhile, and ends by showing the result with the cursor
-; through a page flip (Begin_Screen_Transition, FUN_1229E).
+; through a page flip (Begin_Screen_Transition, End_Screen_Transition).
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
-; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
+; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at plane 3. The word at [bp-2] is reserved but never used.
 _Left_To_Right_Wipe_To_Back_Page PROC FAR
         push    bp
@@ -672,7 +672,7 @@ L11D12:
         jne     short L11CD5
 
         ; Show the result with the mouse cursor
-        call    far ptr _FUN_1229E
+        call    far ptr _End_Screen_Transition
         pop     ds
         pop     si
         pop     di
@@ -1106,10 +1106,10 @@ _VGA_Banded_Slide_Fill ENDP
 ; left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000
 ; LOOPs after each, so the speed depends on the CPU. Holds off the mouse handler's cursor
 ; redraw meanwhile, and ends by showing the result with the cursor through a page flip
-; (Begin_Screen_Transition, FUN_1229E). Has no caller.
+; (Begin_Screen_Transition, End_Screen_Transition). Has no caller.
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
-; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
+; DX, and what End_Screen_Transition's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
 ; and read map at plane 3. The word at [bp-2] is reserved but never used.
 _Middle_Out_Wipe_To_Back_Page PROC FAR
         push    bp
@@ -1219,7 +1219,7 @@ L120B7:
 
         ; Show the result with the mouse cursor
 L120DD:
-        call    far ptr _FUN_1229E
+        call    far ptr _End_Screen_Transition
         pop     ds
         pop     si
         pop     di
@@ -1464,7 +1464,7 @@ _VGA_Copy_Back_Page_Line ENDP
 
 ; void far Begin_Screen_Transition(void)
 ;
-; Begins a transition: saves DS (DGROUP) in transition_dgroup for FUN_1229E, which may be called with DS
+; Begins a transition: saves DS (DGROUP) in transition_dgroup for End_Screen_Transition, which may be called with DS
 ; elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the
 ; VGA's registers in mid-copy.
 ;
@@ -1478,7 +1478,7 @@ _Begin_Screen_Transition PROC FAR
         ret
 _Begin_Screen_Transition ENDP
 
-; void far FUN_1229E(void)
+; void far End_Screen_Transition(void)
 ;
 ; Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture:
 ; draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown
@@ -1487,7 +1487,7 @@ _Begin_Screen_Transition ENDP
 ;
 ; Takes no arguments, returns nothing. DS may be anything on entry. Changes AX, BX, CX and DX,
 ; and what the mouse routines change; saves DS.
-_FUN_1229E PROC FAR
+_End_Screen_Transition PROC FAR
         push    ds
 
         ; DS = the DGROUP that Begin_Screen_Transition saved
@@ -1515,7 +1515,7 @@ _FUN_1229E PROC FAR
         call    _Resume_Cursor_Drawing
         pop     ds
         ret
-_FUN_1229E ENDP
+_End_Screen_Transition ENDP
 
 ; Stack slots of Scroll_Screen_Left_Step (far call: [bp+2] return offset, [bp+4] return segment)
 sl_step         EQU     <word ptr [bp+6]>       ; step of the scroll, 0 to 39; doubled in place

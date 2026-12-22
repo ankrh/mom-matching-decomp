@@ -366,7 +366,7 @@
   "Middle_Out_Wipe_To_Back_Page": {"WIZARDS.EXE": "0x12010", "ITEMMAKE.EXE": "0x16DD6"},
   "VGA_Copy_Back_Page_Line": {"WIZARDS.EXE": "0x120EA", "ITEMMAKE.EXE": "0x16EB0"},
   "Begin_Screen_Transition": {"WIZARDS.EXE": "0x12291", "ITEMMAKE.EXE": "0x17057"},
-  "FUN_1229E": {"WIZARDS.EXE": "0x1229E", "ITEMMAKE.EXE": "0x17064"},
+  "End_Screen_Transition": {"WIZARDS.EXE": "0x1229E", "ITEMMAKE.EXE": "0x17064"},
   "Scroll_Screen_Left_Step": {"WIZARDS.EXE": "0x122DD", "ITEMMAKE.EXE": "0x170A3"},
   "Scroll_Screen_Right_Step": {"WIZARDS.EXE": "0x1238D", "ITEMMAKE.EXE": "0x17153"},
   "Copy_Stored_Screen_Shifted": {"WIZARDS.EXE": "0x12446", "ITEMMAKE.EXE": "0x1720C"},

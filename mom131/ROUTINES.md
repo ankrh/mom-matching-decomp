@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1155 of 2221 routines are named, 1996 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1156 of 2221 routines are named, 1996 described.
 
 ## Files
 
@@ -29,7 +29,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S10900.C`](#s10900c): 5 routines, 5 named
 - [`S10E60.C`](#s10e60c): 8 routines, 7 named
 - [`S113F0.ASM`](#s113f0asm): 3 routines, 3 named
-- [`S117D0.ASM`](#s117d0asm): 14 routines, 13 named
+- [`S117D0.ASM`](#s117d0asm): 14 routines, 14 named
 - [`S124D0.C`](#s124d0c): 8 routines, 4 named
 - [`S12770.ASM`](#s12770asm): 12 routines, 12 named
 - [`S12A60.ASM`](#s12a60asm): 5 routines, 5 named
@@ -1761,16 +1761,16 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
 - <a id="dissolve_to_back_page"></a>**`Dissolve_To_Back_Page`**: Dissolves the back page onto the shown page, pixel by pixel in a scattered order.  
   `void far Dissolve_To_Back_Page(void)`  
   WIZARDS.EXE 0x11964, ITEMMAKE.EXE 0x1672A  
-  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).  
+  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).  
   Called by [`FUN_06DC3`](#fun_06dc3), [`FUN_A0A45`](#fun_a0a45), [`FUN_A2144`](#fun_a2144), [`FUN_B16CC`](#fun_b16cc).
 - <a id="dissolve_to_back_page_4_steps"></a>**`Dissolve_To_Back_Page_4_Steps`**: Dissolves the back page onto the shown page in four visible steps: Dissolve_To_Back_Page's dissolve, with a pause of about 3 timer ticks (Mark_Time, Wait_Ticks_After_Mark) between its four passes.  
   `void far Dissolve_To_Back_Page_4_Steps(void)`  
   WIZARDS.EXE 0x11AEB, ITEMMAKE.EXE 0x168B1  
-  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
+  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition), [`Mark_Time`](#mark_time), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).
 - <a id="left_to_right_wipe_to_back_page"></a>**`Left_To_Right_Wipe_To_Back_Page`**: Wipes the back page onto the shown page from left to right, one pixel column at a time: for each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with a busy wait of 1000 LOOPs after each pixel column, so the speed depends on the CPU.  
   `void far Left_To_Right_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x11C93, ITEMMAKE.EXE 0x16A59  
-  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).  
+  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).  
   Called by [`FUN_06DC3`](#fun_06dc3).
 - <a id="vga_interlaced_slide_shift"></a>**`VGA_Interlaced_Slide_Shift`**: One step of the interlaced slide (FUN_12658): on the shown page, moves the odd rows 8 pixels (2 bytes per plane) left and the even rows 8 pixels right, in place.  
   `void far VGA_Interlaced_Slide_Shift(void)`  
@@ -1791,18 +1791,18 @@ Pages 0 and 1 are the screens (HARDWARE.INC: VGA_PAGE_PARAS): shown_page is the 
 - <a id="middle_out_wipe_to_back_page"></a>**`Middle_Out_Wipe_To_Back_Page`**: Wipes the back page onto the shown page from the middle outward, one pixel column at a time on each side: byte columns 40 to 79 on the right and, with each, its mirror 39 to 0 on the left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000 LOOPs after each, so the speed depends on the CPU.  
   `void far Middle_Out_Wipe_To_Back_Page(void)`  
   WIZARDS.EXE 0x12010, ITEMMAKE.EXE 0x16DD6  
-  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`FUN_1229E`](#fun_1229e).
+  Calls [`Begin_Screen_Transition`](#begin_screen_transition), [`End_Screen_Transition`](#end_screen_transition).
 - <a id="vga_copy_back_page_line"></a>**`VGA_Copy_Back_Page_Line`**: Copies the pixels of the line from (x1, y1) to (x2, y2) ([bp+6] to [bp+0Ch]) from the back page to the shown page; the wipes of Blinds_Wipe_To_Back_Page and Squares_Wipe_To_Back_Page are made of such lines.  
   `void far VGA_Copy_Back_Page_Line(int x1, int y1, int x2, int y2, int dense)`  
   WIZARDS.EXE 0x120EA, ITEMMAKE.EXE 0x16EB0  
   Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Back_Page_Square_Ring`](#copy_back_page_square_ring).
-- <a id="begin_screen_transition"></a>**`Begin_Screen_Transition`**: Begins a transition: saves DS (DGROUP) in transition_dgroup for FUN_1229E, which may be called with DS elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the VGA's registers in mid-copy.  
+- <a id="begin_screen_transition"></a>**`Begin_Screen_Transition`**: Begins a transition: saves DS (DGROUP) in transition_dgroup for End_Screen_Transition, which may be called with DS elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the VGA's registers in mid-copy.  
   `void far Begin_Screen_Transition(void)`  
   WIZARDS.EXE 0x12291, ITEMMAKE.EXE 0x17057  
   Calls [`Hold_Cursor_Drawing`](#hold_cursor_drawing).  
   Called by [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Middle_Out_Wipe_To_Back_Page`](#middle_out_wipe_to_back_page).
-- <a id="fun_1229e"></a>**`FUN_1229E`**: Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture: draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown (Flip_Screen_Pages), rubs the old cursor off the page now at the back, makes the background saved under the new cursor the shown page's, and restores the handler's cursor redraw.  
-  `void far FUN_1229E(void)`  
+- <a id="end_screen_transition"></a>**`End_Screen_Transition`**: Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture: draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown (Flip_Screen_Pages), rubs the old cursor off the page now at the back, makes the background saved under the new cursor the shown page's, and restores the handler's cursor redraw.  
+  `void far End_Screen_Transition(void)`  
   WIZARDS.EXE 0x1229E, ITEMMAKE.EXE 0x17064  
   Calls [`Copy_Back_Page_Under_Cursor`](#copy_back_page_under_cursor), [`Draw_Cursor_Back_Page`](#draw_cursor_back_page), [`Flip_Screen_Pages`](#flip_screen_pages), [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Restore_Back_Page_Under_Cursor`](#restore_back_page_under_cursor), [`Resume_Cursor_Drawing`](#resume_cursor_drawing), [`Save_Back_Page_Under_Cursor`](#save_back_page_under_cursor), [`Set_Cursor_For_Point`](#set_cursor_for_point).  
   Called by [`Dissolve_To_Back_Page`](#dissolve_to_back_page), [`Dissolve_To_Back_Page_4_Steps`](#dissolve_to_back_page_4_steps), [`Left_To_Right_Wipe_To_Back_Page`](#left_to_right_wipe_to_back_page), [`Middle_Out_Wipe_To_Back_Page`](#middle_out_wipe_to_back_page).
@@ -1878,7 +1878,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Flip_Screen_Pages(void)`  
   WIZARDS.EXE 0x127AF, MAGIC.EXE 0x10CF1, ITEMMAKE.EXE 0x172D7  
   Calls [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Wait_For_Vertical_Retrace`](#wait_for_vertical_retrace).  
-  Called by [`FUN_1229E`](#fun_1229e), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_225C1`](#fun_225c1).
+  Called by [`End_Screen_Transition`](#end_screen_transition), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_225C1`](#fun_225c1).
 - <a id="copy_shown_page_to_back_page"></a>**`Copy_Shown_Page_To_Back_Page`**: Copies the shown page to the back page: while a mouse cursor is shown, a slice at a time that keeps the cursor moving and out of the copy (Copy_Shown_Page_In_Slices), else in one move (Copy_Shown_Page_In_One_Move).  
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
@@ -2341,7 +2341,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="set_cursor_for_point"></a>**`Set_Cursor_For_Point`**: Picks the cursor for the point (x, y): keeps the old shape in prev_cursor_shape, then takes the shape and hotspot (cursor_shape, region_hotspot) of the last region whose rectangle holds the point (compared unsigned, edges included), or of region 0.  
   `void far Set_Cursor_For_Point(unsigned x, unsigned y)`  
   WIZARDS.EXE 0x18240, MAGIC.EXE 0x16782, ITEMMAKE.EXE 0x1CD68  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1229E`](#fun_1229e), [`FUN_1906C`](#fun_1906c), [`FUN_225C1`](#fun_225c1), [`Get_Hovered_Control`](#get_hovered_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1906C`](#fun_1906c), [`FUN_225C1`](#fun_225c1), [`Get_Hovered_Control`](#get_hovered_control), [`Mouse_Event_Handler`](#mouse_event_handler), [`Move_Pointer_To_Control`](#move_pointer_to_control), [`Move_To_Adjacent_List_Entry`](#move_to_adjacent_list_entry), [`Move_To_Control_In_Direction`](#move_to_control_in_direction), [`Play_Back_Mouse_Entry`](#play_back_mouse_entry), [`Read_Control_Key`](#read_control_key).
 - <a id="get_cursor_shape"></a>**`Get_Cursor_Shape`**: Returns the cursor shape (cursor_shape) in AX, 0 for none.  
   `int far Get_Cursor_Shape(void)`  
   WIZARDS.EXE 0x1829A, MAGIC.EXE 0x167DC, ITEMMAKE.EXE 0x1CDC2  
@@ -2394,7 +2394,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="resume_cursor_drawing"></a>**`Resume_Cursor_Drawing`**: Gives the mouse handler's cursor drawing back the state Hold_Cursor_Drawing kept (kept_cursor_drawing_on to cursor_drawing_on).  
   `void far Resume_Cursor_Drawing(void)`  
   WIZARDS.EXE 0x18544, MAGIC.EXE 0x16A86, ITEMMAKE.EXE 0x1D06C  
-  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Find_File`](#find_file), [`FUN_1229E`](#fun_1229e), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1C3FF`](#fun_1c3ff), [`FUN_222C8`](#fun_222c8), [`FUN_225C1`](#fun_225c1), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Key_Waiting`](#key_waiting) and 4 more.
+  Called by [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`End_Screen_Transition`](#end_screen_transition), [`Find_File`](#find_file), [`FUN_1906C`](#fun_1906c), [`FUN_1BF7E`](#fun_1bf7e), [`FUN_1C3FF`](#fun_1c3ff), [`FUN_222C8`](#fun_222c8), [`FUN_225C1`](#fun_225c1), [`Get_File_Size`](#get_file_size), [`Get_File_Time_Stamp`](#get_file_time_stamp), [`Key_Waiting`](#key_waiting) and 4 more.
 - <a id="mouse_present"></a>**`Mouse_Present`**: Returns in AX whether there is a mouse: mouse_installed if set, else mouse_assumed (Assume_Mouse).  
   `int far Mouse_Present(void)`  
   WIZARDS.EXE 0x18556, MAGIC.EXE 0x16A98, ITEMMAKE.EXE 0x1D07E
@@ -2410,11 +2410,11 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="get_pointer_x"></a>**`Get_Pointer_X`**: Game logic: returns the pointer's x (pointer_x), 0-319, in AX.  
   `int far Get_Pointer_X(void)`  
   WIZARDS.EXE 0x187EA, MAGIC.EXE 0x16D2C, ITEMMAKE.EXE 0x1D312  
-  Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1229E`](#fun_1229e), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
+  Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
 - <a id="get_pointer_y"></a>**`Get_Pointer_Y`**: Game logic: returns the pointer's y (pointer_y), 0-199, in AX.  
   `int far Get_Pointer_Y(void)`  
   WIZARDS.EXE 0x187F5, MAGIC.EXE 0x16D37, ITEMMAKE.EXE 0x1D31D  
-  Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_1229E`](#fun_1229e), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
+  Called by [`Blinds_Wipe_To_Back_Page`](#blinds_wipe_to_back_page), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`End_Screen_Transition`](#end_screen_transition), [`Find_Control_At_Pointer`](#find_control_at_pointer), [`FUN_12658`](#fun_12658), [`FUN_1268D`](#fun_1268d), [`FUN_12718`](#fun_12718), [`FUN_12748`](#fun_12748), [`FUN_1906C`](#fun_1906c), [`FUN_1A15E`](#fun_1a15e), [`FUN_1A2E4`](#fun_1a2e4), [`FUN_1BF7E`](#fun_1bf7e) and 17 more.
 - <a id="set_pointer_position"></a>**`Set_Pointer_Position`**: Moves the pointer: stores its position (pointer_x, pointer_y) and, with a mouse, moves the driver's pointer there too (Set_Mouse_Driver_Position).  
   `void far Set_Pointer_Position(int x, int y)`  
   WIZARDS.EXE 0x18800, MAGIC.EXE 0x16D42, ITEMMAKE.EXE 0x1D328  
@@ -2463,7 +2463,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="save_back_page_under_cursor"></a>**`Save_Back_Page_Under_Cursor`**: As Save_Under_Cursor, but from the back page (1 - shown_page) into back_page_cursor_background, and with no cursor shape it saves only the first time if neither the shape (cursor_shape) nor the one before (prev_cursor_shape) is set.  
   `void far Save_Back_Page_Under_Cursor(int x, int y)`  
   WIZARDS.EXE 0x189D9, MAGIC.EXE 0x16F1B, ITEMMAKE.EXE 0x1D501  
-  Called by [`FUN_1229E`](#fun_1229e), [`FUN_225C1`](#fun_225c1).
+  Called by [`End_Screen_Transition`](#end_screen_transition), [`FUN_225C1`](#fun_225c1).
 - <a id="save_under_cursor_always"></a>**`Save_Under_Cursor_Always`**: As Save_Under_Cursor, saving the shown page under a cursor at (x, y) into cursor_background, but always, whatever the cursor shape: the first save, before the handler draws anything.  
   `void far Save_Under_Cursor_Always(int x, int y)`  
   WIZARDS.EXE 0x18AB7, MAGIC.EXE 0x16FF9, ITEMMAKE.EXE 0x1D5DF  
@@ -2471,7 +2471,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="copy_back_page_under_cursor"></a>**`Copy_Back_Page_Under_Cursor`**: Copies the back page's saved background (back_page_cursor_background, from Save_Back_Page_Under_Cursor) over the shown page's (cursor_background), after a page flip has made the back page the shown one.  
   `void far Copy_Back_Page_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B6E, MAGIC.EXE 0x170B0, ITEMMAKE.EXE 0x1D696  
-  Called by [`FUN_1229E`](#fun_1229e), [`FUN_225C1`](#fun_225c1).
+  Called by [`End_Screen_Transition`](#end_screen_transition), [`FUN_225C1`](#fun_225c1).
 - <a id="restore_under_cursor"></a>**`Restore_Under_Cursor`**: Takes no arguments, returns nothing.  
   `void far Restore_Under_Cursor(void)`  
   WIZARDS.EXE 0x18B89, MAGIC.EXE 0x170CB, ITEMMAKE.EXE 0x1D6B1  
@@ -2479,7 +2479,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="restore_back_page_under_cursor"></a>**`Restore_Back_Page_Under_Cursor`**: As Restore_Under_Cursor, but puts the background saved in cursor_background back on the back page (1 - shown_page): the page that was shown when it was saved, after a page flip.  
   `void far Restore_Back_Page_Under_Cursor(void)`  
   WIZARDS.EXE 0x18C19, MAGIC.EXE 0x1715B, ITEMMAKE.EXE 0x1D741  
-  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`FUN_1229E`](#fun_1229e), [`FUN_225C1`](#fun_225c1).
+  Called by [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`End_Screen_Transition`](#end_screen_transition), [`FUN_225C1`](#fun_225c1).
 - <a id="restore_cursor_background_page_2"></a>**`Restore_Cursor_Background_Page_2`**: off-screen store, where a copy of the shown page has taken the cursor with it.  
   `void far Restore_Cursor_Background_Page_2(void)`  
   WIZARDS.EXE 0x18CAD, MAGIC.EXE 0x171EF, ITEMMAKE.EXE 0x1D7D5
@@ -2492,7 +2492,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
   `void far Draw_Cursor_Back_Page(int x, int y)`  
   WIZARDS.EXE 0x18D58, MAGIC.EXE 0x1729A, ITEMMAKE.EXE 0x1D880  
   Calls [`Draw_Cursor_Shape_Back_Page`](#draw_cursor_shape_back_page).  
-  Called by [`FUN_1229E`](#fun_1229e), [`FUN_225C1`](#fun_225c1).
+  Called by [`End_Screen_Transition`](#end_screen_transition), [`FUN_225C1`](#fun_225c1).
 - <a id="draw_cursor_shape_shown_page"></a>**`Draw_Cursor_Shape_Shown_Page`**: Draws a cursor shape on the shown page, skipping its pixels of colour 0, clipped at the right and bottom edges of the screen.  
   `void far Draw_Cursor_Shape_Shown_Page(void), with its arguments in registers`  
   WIZARDS.EXE 0x18D7E, MAGIC.EXE 0x172C0, ITEMMAKE.EXE 0x1D8A6  
