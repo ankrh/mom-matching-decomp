@@ -2,7 +2,7 @@
    FUN_6C5C7: starts a combat turn: sets turn globals, runs per-side spell effects, then for
    each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner
    swap on FUN_0FFA8(4) == 3) and calls FUN_7FCBA for units with flag 0x40 or f_1C 0x2000.
-   FUN_6CB64: picks a kind from FUN_75B58(unit), or FUN_6D8B4(unit) if positive, and fills
+   FUN_6CB64: picks a kind from FUN_75B58(unit), or Get_Teleporting_Or_Merging(unit) if positive, and fills
    combat_move_costs with combat_map's 22x21 byte map f_738/f_906/f_AD4/f_CA2 for it (kind 5: their minimum).
    FUN_6CC78: moves a unit to (x, y): blocks occupied squares in combat_move_costs, walks the combat_path_x/combat_path_y
    path from FUN_DBC80 (kinds 6/7 use FUN_AEDF4/FUN_AF07F) and deducts the cost from f_07.
@@ -11,8 +11,8 @@
    has FUN_9B50C(unit, other) below 2; else 1.
    FUN_6D85B: returns 0 unless combat_target_type is 1; then adds to collateral_damage one for each combat_attacker-owned unit
    with f_34 zero for which FUN_9EFE3 returns 1 (falls off the end, no return value).
-   FUN_6D8B4: returns 6 if the unit's f_16 has bit 0x10, else 7 if it has bit 0x80, else 0.
-   FUN_6D18C: clears f_52 of the unit active_battle_unit names, then sets active_battle_unit to the given unit.
+   Get_Teleporting_Or_Merging: returns the unit's move kind if it moves by Teleporting (6) or Merging (7), else 0.
+   Set_Active_Battle_Unit: makes a unit the active battle unit, clearing the old one's moving flag.
    FUN_6D1AB: acts on square (x, y) from combat_grid: attacks via FUN_9AD04 a target (99 or a live
    enemy unit) if adjacent or the unit's f_02 / 10 is 1-3, else moves there via FUN_6CC78 if empty.
    FUN_6D3EE: builds combat_grid for unit active_battle_unit: -2 everywhere, 99 where FUN_9F046 says so, unit
@@ -123,7 +123,7 @@ void far FUN_6CB64(int unit)
     int j;
 
     kind = FUN_75B58(unit);
-    i = FUN_6D8B4(unit);
+    i = Get_Teleporting_Or_Merging(unit);
     if (i > 0)
         kind = i;
     switch (kind) {
@@ -183,7 +183,7 @@ int far FUN_6CC78(int unit, int x, int y)
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         FUN_9E544(unit);
     special = 0;
-    kind = FUN_6D8B4(unit);
+    kind = Get_Teleporting_Or_Merging(unit);
     if (kind == 6 || kind == 7) {
         combat_path_length = 0;
         special = 1;
@@ -257,7 +257,9 @@ int far FUN_6CC78(int unit, int x, int y)
     if (battle_units[unit].moves < 0)
         battle_units[unit].moves = 0;
 }
-void far FUN_6D18C(int unit)
+
+/* Makes battle unit `unit` the active battle unit; the old one stops moving. */
+void far Set_Active_Battle_Unit(int unit)
 {
     battle_units[active_battle_unit].moving = 0;
     active_battle_unit = unit;
@@ -341,7 +343,7 @@ void far FUN_6D3EE(void)
     if (combat_map->city_walls == 1 || combat_map->city_enchantments[8] > 0)
         FUN_9E544(active_battle_unit);
     special = 0;
-    kind = FUN_6D8B4(active_battle_unit);
+    kind = Get_Teleporting_Or_Merging(active_battle_unit);
     if (kind == 6 || kind == 7)
         special = 1;
     moves = battle_units[active_battle_unit].moves;
@@ -426,11 +428,14 @@ int far FUN_6D85B(void)
         }
     }
 }
-int far FUN_6D8B4(int unit)
+
+/* Returns the battle unit's move kind (as FUN_6CB64 uses it) when it moves by Teleporting (6)
+   or Merging (7), which skip pathing; else 0. */
+int far Get_Teleporting_Or_Merging(int unit)
 {
-    if (battle_units[unit].movement_flags & 0x10)
+    if (battle_units[unit].movement_flags & 0x10)   /* Teleporting */
         return 6;
-    if (battle_units[unit].movement_flags & 0x80)
+    if (battle_units[unit].movement_flags & 0x80)   /* Merging */
         return 7;
     return 0;
 }

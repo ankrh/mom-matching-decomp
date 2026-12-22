@@ -144,7 +144,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     Cycle_Palette_Color(0xC6, 0, 0, 0, 0x37, 0, 0, 8);
     FUN_0F3BB(0, 0xF3);
     FUN_0F29D();
-    FUN_6D18C(combat_attacker == human_player ? 0 : num_battle_units - n32);
+    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -156,7 +156,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     auto_combat = 0;
     FUN_6C5C7();
     units_immobilized = 0;
-    FUN_6D18C(combat_attacker == human_player ? 0 : num_battle_units - n32);
+    Set_Active_Battle_Unit(combat_attacker == human_player ? 0 : num_battle_units - n32);
     active_tile_shown = 0;
     mouse_tile_shown = 0;
     g_C79C = 1;
@@ -174,7 +174,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
     if (combat_attacker == human_player) {
         FUN_7A80A(human_player);
     } else {
-        FUN_6D18C(num_battle_units - n32);
+        Set_Active_Battle_Unit(num_battle_units - n32);
     }
     FUN_767A0();
     FUN_06DC3();
@@ -362,7 +362,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                             FUN_7B617();
                             g_C79C = 1;
                         } else {
-                            FUN_6D18C(unit);
+                            Set_Active_Battle_Unit(unit);
                             FUN_6D3EE();
                             g_C79C = 1;
                         }

@@ -113,7 +113,7 @@ void far FUN_889E4(int unit, int x, int y)
         x = battle_units[battle_units[unit].target_idx].x;
         y = battle_units[battle_units[unit].target_idx].y;
     }
-    FUN_6D18C(unit);
+    Set_Active_Battle_Unit(unit);
     active_battle_unit = unit;
     switch (battle_units[unit].action) {
     case 0x64:
@@ -365,7 +365,7 @@ void far FUN_8972C(int player)
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
             && !(battle_units[i].combat_spells & 0x40)) {
-            FUN_6D18C(i);
+            Set_Active_Battle_Unit(i);
             FUN_6D3EE();
             FUN_89AED(i, 0);
             if (battle_units[i].owner == combat_defender && ai_wall_flags > 0 && FUN_9EFE3(i) == 0)
@@ -381,7 +381,7 @@ void far FUN_8972C(int player)
     for (i = 0; i < num_battle_units; i++) {
         if (battle_units[i].owner == player && battle_units[i].status == 0 && battle_units[i].moves > 0
             && unit_list[battle_units[i].unit_idx].hero_idx > -1 && !(battle_units[i].combat_spells & 0x40)) {
-            FUN_6D18C(i);
+            Set_Active_Battle_Unit(i);
             FUN_6D3EE();
             FUN_89AED(i, 0);
             FUN_889E4(i, x, y);
