@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2096 of 2221 routines are named, 2202 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2097 of 2221 routines are named, 2203 described.
 
 ## Files
 
@@ -104,7 +104,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`S7DAF0.C`](#s7daf0c): 5 routines, 5 named
 - [`S7E920.C`](#s7e920c): 6 routines, 5 named
 - [`S80330.C`](#s80330c): 9 routines, 9 named
-- [`S83180.C`](#s83180c): 12 routines, 10 named
+- [`S83180.C`](#s83180c): 12 routines, 11 named
 - [`S858B0.C`](#s858b0c): 16 routines, 16 named
 - [`S886A0.C`](#s886a0c): 9 routines, 7 named
 - [`S8B3D0.C`](#s8b3d0c): 16 routines, 16 named
@@ -1883,7 +1883,7 @@ Video memory holds four 16 KB pages per plane (HARDWARE.INC: VGA_PAGE_PARAS). Pa
   `void far Copy_Shown_Page_To_Back_Page(void)`  
   WIZARDS.EXE 0x127E3, MAGIC.EXE 0x10D25, ITEMMAKE.EXE 0x1730B  
   Calls [`Copy_Shown_Page_In_One_Move`](#copy_shown_page_in_one_move), [`Copy_Shown_Page_In_Slices`](#copy_shown_page_in_slices), [`Get_Cursor_Shape`](#get_cursor_shape).  
-  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows), [`End_Game_By_Spell_Of_Mastery`](#end_game_by_spell_of_mastery) and 57 more.
+  Called by [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Ask_Raze_City`](#ask_raze_city), [`Build_The_Worlds`](#build_the_worlds), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`Choose_Custom_Picks`](#choose_custom_picks), [`Choose_New_Game_Options`](#choose_new_game_options), [`Debug_List_Known_Spells`](#debug_list_known_spells), [`Draw_Event_Report_Arrows`](#draw_event_report_arrows) and 57 more.
 - <a id="copy_shown_page_in_slices"></a>**`Copy_Shown_Page_In_Slices`**: Copies the shown page to the back page through the latches, in four slices of 50 rows, while a mouse cursor is shown.  
   `void far Copy_Shown_Page_In_Slices(void)`  
   WIZARDS.EXE 0x12805, MAGIC.EXE 0x10D47, ITEMMAKE.EXE 0x1732D  
@@ -5913,12 +5913,12 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
 
 ## S744A0.C
 
-Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
+Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. Add_Summoned_Battle_Unit(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with Load_Summoned_Battle_Unit and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. Load_Summoned_Battle_Unit(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. Set_Up_Battle_Units(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. Get_Battle_Unit_Move_Sound(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
 
 - <a id="list_combat_enchantment_icons"></a>**`List_Combat_Enchantment_Icons`**: Lists the combat enchantments in effect as icon and help-entry pairs: the attacker's (even combat_wide_enchantments entries) and the defender's (odd ones), for the combat screen.  
   `void far List_Combat_Enchantment_Icons(void)`  
   WIZARDS.EXE 0x744A0  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f).
 - <a id="battle_unit_can_cast_spells"></a>**`Battle_Unit_Can_Cast_Spells`**: 1 if the battle unit can cast spells of its own in combat: Healing, Fire Ball, Doombolt or Web Spell, Summon Demons (immunities 0x1800) or Caster (0x4000, one of its two bits); else 0.  
   `int far Battle_Unit_Can_Cast_Spells(int battle_unit_idx)`  
   WIZARDS.EXE 0x7458C  
@@ -5929,7 +5929,7 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_7464f"></a>**`FUN_7464F`**: (no description yet)  
   `void far FUN_7464F(int player_idx)`  
   WIZARDS.EXE 0x7464F  
-  Calls [`Check_Combat_End`](#check_combat_end), [`FUN_831CB`](#fun_831cb), [`FUN_8972C`](#fun_8972c), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons).  
+  Calls [`Cast_Combat_Spell`](#cast_combat_spell), [`Check_Combat_End`](#check_combat_end), [`FUN_8972C`](#fun_8972c), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699).
 - <a id="fun_74699"></a>**`FUN_74699`**: (no description yet)  
   `void far FUN_74699(void)`  
@@ -6210,10 +6210,10 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
   WIZARDS.EXE 0x7AF70  
   Calls [`Near_Allocate_First`](#near_allocate_first), [`Near_Allocate_Next`](#near_allocate_next).  
   Called by [`Allocate_Combat_Tables_And_Icons`](#allocate_combat_tables_and_icons), [`FUN_6B110`](#fun_6b110).
-- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
+- <a id="fun_7afee"></a>**`FUN_7AFEE`**: If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run Cast_Combat_Spell for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.  
   `void far FUN_7AFEE(int unit)`  
   WIZARDS.EXE 0x7AFEE  
-  Calls [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_831CB`](#fun_831cb), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_List_Box`](#show_list_box).  
+  Calls [`Cast_Combat_Spell`](#cast_combat_spell), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Background`](#draw_combat_background), [`Show_Combat_Cast_Warning`](#show_combat_cast_warning), [`Show_List_Box`](#show_list_box).  
   Called by [`FUN_6B110`](#fun_6b110).
 
 ## S7B220.C
@@ -6509,7 +6509,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `int far Pick_Combat_Spell_Target(int spell, int player, int *x, int *y)`  
   WIZARDS.EXE 0x80330  
   Calls [`Battle_Unit_Distance`](#battle_unit_distance), [`Battle_Unit_Is_Visible`](#battle_unit_is_visible), [`Battle_Unit_Rating`](#battle_unit_rating), [`Battle_Unit_Resistance`](#battle_unit_resistance), [`Pick_Cracks_Call_Target`](#pick_cracks_call_target), [`Pick_Dispel_Magic_Target`](#pick_dispel_magic_target), [`Pick_Disrupt_Target`](#pick_disrupt_target), [`Pick_Earth_To_Mud_Target`](#pick_earth_to_mud_target), [`Pick_Healing_Target`](#pick_healing_target), [`Pick_Holy_Word_Target`](#pick_holy_word_target), [`Pick_Recall_Hero_Target`](#pick_recall_hero_target), [`Pick_True_Light_Darkness_Target`](#pick_true_light_darkness_target) and 5 more.  
-  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`FUN_831CB`](#fun_831cb).
+  Called by [`AI_Pick_Battle_Unit_Target`](#ai_pick_battle_unit_target), [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="pick_true_light_darkness_target"></a>**`Pick_True_Light_Darkness_Target`**: The computer's target for True Light (spell 0x80) or Darkness: 0x63, cast with no unit target, if any live battle unit is a Life (race 19) or Death (race 20) creature, else -1.  
   `int far Pick_True_Light_Darkness_Target(int spell)`  
   WIZARDS.EXE 0x81353  
@@ -6541,7 +6541,7 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
   `void far Apply_Combat_Spell(register int spell, register int unit, int caster, int x, int y,`  
   WIZARDS.EXE 0x81DBE  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Add_Vortex`](#add_vortex), [`Animate_Combat_Spell`](#animate_combat_spell), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Cracks_Call`](#apply_cracks_call), [`Apply_Disenchant_Area`](#apply_disenchant_area), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Earth_To_Mud`](#apply_earth_to_mud) and 14 more.  
-  Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_889E4`](#fun_889e4).
 - <a id="pick_holy_word_target"></a>**`Pick_Holy_Word_Target`**: The computer's test for Holy Word: looks for a fantastic unit not of wizard owner and without the 0x4000 enchantment.  
   `int far Pick_Holy_Word_Target(int owner)`  
   WIZARDS.EXE 0x82FA1  
@@ -6549,20 +6549,20 @@ FUN_7DAD0 is an empty stub; nothing calls it. FUN_7DAD5 is an empty stub, called
 
 ## S83180.C
 
-Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). FUN_831CB(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
+Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls Draw_Combat_Spell_Book(16, 10, combat_caster). Cast_Combat_Spell(caster): casts a combat spell for battle unit caster (below 20) or player caster - 20: picks the spell, works out its cost, lets Counter Magic and a node try to stop it, then casts it. Warn_Combat_Spell_Not_Castable(spell): returns 1 and shows the matching warning message when spell cannot be cast in this combat (no valid target, wrong place, already in effect, too many units), else 0. Spell_Resistance_Modifier(spell): returns the modifier a combat curse puts on its target's Resistance roll, 0 for none. Combat_Cost_Multiplier(player): returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress (5 there, 10 to 30 farther, 1 for the neutral player). Pick_Earth_To_Mud_Target(player, x, y): picks the combat square for player's Earth to Mud, most enemy and fewest own units within 2 squares; stores it in *x, *y and returns 99, else -1. Pick_Disrupt_Target(player, x, y): meant to pick the first standing city wall square of five for the attacker's Disrupt; stores it in *x, *y and returns 99, else -1. Pick_Cracks_Call_Target(player, x, y): picks the enemy battle unit for player's Cracks Call, storing its square in *x, *y; failing one, the wall square Pick_Disrupt_Target would, returning 99; else -1. FUN_854F9(player): returns player's best-rated, most wounded live battle unit of cost 200 or more, else -1. Pick_Recall_Hero_Target(player): returns player's best-rated, most wounded live hero for Recall Hero, -1 at player's fortress.
 
 - <a id="save_combat_spell_book_screen"></a>**`Save_Combat_Spell_Book_Screen`**: Draws the battlefield with the open spell book over it on the back page and saves it in page 2, for Draw_Combat_Spell_Book_Screen to restore while the combat spell book is open.  
   `void far Save_Combat_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0x83180  
   Calls [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Picture`](#draw_picture), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="draw_combat_spell_book_screen"></a>**`Draw_Combat_Spell_Book_Screen`**: Redraws the combat spell book screen: the battlefield Save_Combat_Spell_Book_Screen saved in page 2, under the open spell book of combat_caster; the spell book's redraw routine.  
   `void far Draw_Combat_Spell_Book_Screen(void)`  
   WIZARDS.EXE 0x831AD  
   Calls [`Draw_Combat_Spell_Book`](#draw_combat_spell_book), [`Restore_Back_Page_From_Page_2`](#restore_back_page_from_page_2).  
   Called by [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Run_Combat_Spell_Book`](#run_combat_spell_book).
-- <a id="fun_831cb"></a>**`FUN_831CB`**: (no description yet)  
-  `int far FUN_831CB(int unit)`  
+- <a id="cast_combat_spell"></a>**`Cast_Combat_Spell`**: Casts a combat spell for caster (a battle unit below 20, else wizard caster - 20): the player's from the spell book, or the computer's choice; prices it with any additional power, lets Counter Magic and a node try to fizzle it, then aims and casts it and charges its mana; a unit with Summon Demons summons instead.  
+  `int far Cast_Combat_Spell(int caster)`  
   WIZARDS.EXE 0x831CB  
   Calls [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Apply_Combat_Spell`](#apply_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`List_Combat_Enchantment_Icons`](#list_combat_enchantment_icons), [`Pick_Combat_Spell_Target`](#pick_combat_spell_target), [`Roll_Die`](#roll_die) and 11 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7464F`](#fun_7464f), [`FUN_7AFEE`](#fun_7afee), [`FUN_889E4`](#fun_889e4).
@@ -6570,12 +6570,12 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Run_Combat_Spell_Book(int caster, int *slot)`  
   WIZARDS.EXE 0x83F12  
   Calls [`Add_Click_Area`](#add_click_area), [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Animate_Casting_Book_Page_Turn`](#animate_casting_book_page_turn), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Clear_Help_Regions`](#clear_help_regions), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Spell_Book_Screen`](#draw_combat_spell_book_screen), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer) and 13 more.  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="warn_combat_spell_not_castable"></a>**`Warn_Combat_Spell_Not_Castable`**: Checks the spell the player picked from the combat spell book: shows the MESSAGE.LBX warning and returns 1 when it cannot be cast in this combat (no target, banished, at the Summoning Circle, too many units or vortexes, already in effect), else 0.  
   `int far Warn_Combat_Spell_Not_Castable(int spell)`  
   WIZARDS.EXE 0x846C8  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Show_Alt_Warning`](#show_alt_warning).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="spell_resistance_modifier"></a>**`Spell_Resistance_Modifier`**: Returns the modifier a combat curse puts on its target's Resistance roll (negative makes it harder to resist), 0 for a spell with none.  
   `int far Spell_Resistance_Modifier(int spell)`  
   WIZARDS.EXE 0x84DF8  
@@ -6583,7 +6583,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="combat_cost_multiplier"></a>**`Combat_Cost_Multiplier`**: Returns the multiplier, in tenths, on player's combat casting cost by the combat's distance from their fortress: 5 there, 10 to 30 farther (30 on the other plane; Channeler counts as near), 1 for the neutral player 5.  
   `int far Combat_Cost_Multiplier(int player)`  
   WIZARDS.EXE 0x84EAD  
-  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`FUN_831CB`](#fun_831cb), [`Run_Combat_Additional_Power`](#run_combat_additional_power).
+  Called by [`AI_Choose_Combat_Spell`](#ai_choose_combat_spell), [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Calculate_Realm_Threats`](#calculate_realm_threats), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Casting_Stats`](#draw_combat_casting_stats), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`FUN_7E9E9`](#fun_7e9e9), [`Run_Combat_Additional_Power`](#run_combat_additional_power).
 - <a id="pick_earth_to_mud_target"></a>**`Pick_Earth_To_Mud_Target`**: Picks the combat square for player's Earth to Mud: the one with the most enemy and fewest own units (of those without movement flags 8, 0x10, 0x80 or ability 0x800) within 2 squares, nearer counting more.  
   `int far Pick_Earth_To_Mud_Target(int player, int *target_x, int *target_y)`  
   WIZARDS.EXE 0x84F81  
@@ -6623,7 +6623,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `int far Select_Combat_Spell_Target(int spell, int *square_x, int *square_y)`  
   WIZARDS.EXE 0x85BF7  
   Calls [`Add_Button`](#add_button), [`Add_Grid_Control`](#add_grid_control), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Combat_Spell_Target_Screen`](#draw_combat_spell_target_screen), [`Far_String_Copy`](#far_string_copy), [`Get_Input`](#get_input), [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Mark_Time`](#mark_time), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Redraw_Routine`](#set_redraw_routine) and 4 more.  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="animate_ranged_attack"></a>**`Animate_Ranged_Attack`**: Animates a battle unit's ranged attack on target, or on square (x, y) when target is 99: turns the shooter, plays its missiles' flight and sound, and shows the target's hit with damage.  
   `void far Animate_Ranged_Attack(int unit, int target, int damage, int x, int y)`  
   WIZARDS.EXE 0x86989  
@@ -6658,7 +6658,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
   `void far Use_Summon_Demons(int unit)`  
   WIZARDS.EXE 0x87BAA  
   Calls [`Add_Summoned_Battle_Unit`](#add_summoned_battle_unit), [`Add_Unit`](#add_unit), [`Animate_Unit_Appearing`](#animate_unit_appearing), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_831CB`](#fun_831cb), [`FUN_889E4`](#fun_889e4).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_889E4`](#fun_889e4).
 - <a id="city_walls_allow_melee"></a>**`City_Walls_Allow_Melee`**: Returns 1 if an attacker may melee a target next to it, 0 if the City Walls stand between them: the target inside on a standing wall section other than the gate (8,12), the attacker outside and not flying, teleporting, merging or non corporeal.  
   `int far City_Walls_Allow_Melee(int attacker, int target)`  
   WIZARDS.EXE 0x87D2D  
@@ -6697,7 +6697,7 @@ Draw_Combat_Spell_Book_Screen(): runs Restore_Back_Page_From_Page_2, then calls 
 - <a id="fun_889e4"></a>**`FUN_889E4`**: Carries out a unit's f_54 order: moves (AI_Move_Battle_Unit) and/or attacks (Battle_Unit_Attack) its f_43 target while f_07 lasts, retargeting (AI_Set_Battle_Unit_Target) when the target dies, or casts a special.  
   `void far FUN_889E4(int unit, int x, int y)`  
   WIZARDS.EXE 0x889E4  
-  Calls [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Apply_Combat_Spell`](#apply_combat_spell), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Distance`](#battle_unit_distance), [`FUN_831CB`](#fun_831cb), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
+  Calls [`AI_Move_Battle_Unit`](#ai_move_battle_unit), [`AI_Set_Battle_Unit_Target`](#ai_set_battle_unit_target), [`Apply_Combat_Spell`](#apply_combat_spell), [`Battle_Unit_Attack`](#battle_unit_attack), [`Battle_Unit_Distance`](#battle_unit_distance), [`Cast_Combat_Spell`](#cast_combat_spell), [`Set_Active_Battle_Unit`](#set_active_battle_unit), [`Use_Summon_Demons`](#use_summon_demons).  
   Called by [`FUN_8972C`](#fun_8972c).
 - <a id="sort_battle_units_by_moves"></a>**`Sort_Battle_Units_By_Moves`**: Insertion-sorts count battle unit indices in list by the units' moves left, fewest first.  
   `void far Sort_Battle_Units_By_Moves(int *list, int count)`  
@@ -6897,7 +6897,7 @@ Battle unit stats: loading a battle unit from a unit and calculating its stats f
   `int far Build_Combat_Spell_Book(int caster)`  
   WIZARDS.EXE 0x9122D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Build_Spell_Book_Pages`](#build_spell_book_pages), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Count_Spell_Book_Groups`](#count_spell_book_groups), [`List_Realm_Combat_Spells`](#list_realm_combat_spells), [`List_Wizard_Spells`](#list_wizard_spells), [`Mark_Space`](#mark_space), [`Near_Allocate_Mark`](#near_allocate_mark), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="draw_overland_spell_book_page"></a>**`Draw_Overland_Spell_Book_Page`**: Draws a page of the overland spell book into bitmap: for each of its spells the name, the casting cost in MP (left to pay for the spell being cast) and a bar of the turns it takes, "Instant" (or "Special") if castable now.  
   `void far Draw_Overland_Spell_Book_Page(struct Spell_Book_Page page, int bitmap)`  
   WIZARDS.EXE 0x917E0  
@@ -7142,11 +7142,11 @@ The end of a turn, and recomputing the cities' economy and farmers.
   `int far Calculate_Spell_Cost(int player, int spell, int in_combat)`  
   WIZARDS.EXE 0x9807C  
   Calls [`Spell_Cost_Reduction`](#spell_cost_reduction).  
-  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_831CB`](#fun_831cb), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
+  Called by [`Build_Combat_Spell_Book`](#build_combat_spell_book), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Spell_Book_Page`](#draw_combat_spell_book_page), [`Draw_Overland_Spell_Book_Page`](#draw_overland_spell_book_page), [`Draw_Spell_Book_Page`](#draw_spell_book_page), [`FUN_6F48A`](#fun_6f48a), [`FUN_B0F84`](#fun_b0f84), [`FUN_B29D4`](#fun_b29d4), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Run_Target_Wizard_Screen`](#run_target_wizard_screen) and 2 more.
 - <a id="spell_cost_reduction"></a>**`Spell_Cost_Reduction`**: Returns the percent the wizard's spell books above 7 in spell's realm, its masteries and Artificer (item creation), Conjurer (summoning) and Runemaster (Arcane) take off its cost.  
   `int far Spell_Cost_Reduction(int player, int spell)`  
   WIZARDS.EXE 0x98189  
-  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`FUN_831CB`](#fun_831cb), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_New_Item_Screen`](#run_new_item_screen), [`Run_Overland_Additional_Power`](#run_overland_additional_power).
+  Called by [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Cast_Combat_Spell`](#cast_combat_spell), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_New_Item_Screen`](#draw_new_item_screen), [`Draw_Overland_Additional_Power`](#draw_overland_additional_power), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_New_Item_Screen`](#run_new_item_screen), [`Run_Overland_Additional_Power`](#run_overland_additional_power).
 - <a id="count_wizard_heroes"></a>**`Count_Wizard_Heroes`**: Returns how many of its six hero places the wizard has filled.  
   `int far Count_Wizard_Heroes(int player)`  
   WIZARDS.EXE 0x982E9  
@@ -7907,12 +7907,12 @@ The offers on the HIRE screens: a merchant's magic item, a hero for hire, summon
   `void far Show_Spell_Fizzle_Message(int caster, int counter_player, int spell, char *counter_spell)`  
   WIZARDS.EXE 0xAE73A  
   Calls [`Draw_Combat_Message`](#draw_combat_message), [`Draw_Combat_Screen`](#draw_combat_screen), [`Far_String_Copy`](#far_string_copy), [`Mark_Time`](#mark_time), [`Play_Warning_Sound`](#play_warning_sound), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Alt_Warning`](#show_alt_warning), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="roll_spell_fizzle"></a>**`Roll_Spell_Fizzle`**: Rolls whether a combat spell of cost and realm, cast by wizard, fizzles against a counter of strength (Counter Magic, or a node's 50): 1 with chance strength / (strength + its dispel cost).  
   `int far Roll_Spell_Fizzle(int strength, int cost, int wizard, int realm)`  
   WIZARDS.EXE 0xAEA76  
   Calls [`Cost_Against_Dispel`](#cost_against_dispel), [`Roll_Die`](#roll_die).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="animate_cracks_call"></a>**`Animate_Cracks_Call`**: Plays Cracks Call's animation in the ground of combat square (x, y), under the units, with the spell's sound and its cast message; caster is a battle unit or 20 + the casting wizard.  
   `void far Animate_Cracks_Call(int x, int y, int caster)`  
   WIZARDS.EXE 0xAEAD6  
@@ -8113,7 +8113,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far Run_Combat_Additional_Power(int spell, int slot, int caster)`  
   WIZARDS.EXE 0xB54BD  
   Calls [`Add_Button`](#add_button), [`Add_Slider_Control`](#add_slider_control), [`Calculate_Spell_Cost`](#calculate_spell_cost), [`Clear_Controls`](#clear_controls), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Disable_Redraw_Routine`](#disable_redraw_routine), [`Draw_Combat_Additional_Power`](#draw_combat_additional_power), [`Draw_Combat_Background`](#draw_combat_background), [`Get_Input`](#get_input), [`Load_Combat_Additional_Power`](#load_combat_additional_power), [`Mark_Time`](#mark_time) and 7 more.  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="load_disjunction_screen"></a>**`Load_Disjunction_Screen`**: Sets up the Disjunction or Spell Binding screen for spell: draws its frame, one row per rival wizard, over the main screen into page 2, loads its pictures, and lists each wizard's global enchantments.  
   `void far Load_Disjunction_Screen(int spell)`  
   WIZARDS.EXE 0xB57C8  
@@ -8272,7 +8272,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `int far AI_Choose_Combat_Spell(int caster)`  
   WIZARDS.EXE 0xB9B60  
   Calls [`AI_Score_Combat_Spell`](#ai_score_combat_spell), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`List_Castable_Combat_Spells`](#list_castable_combat_spells), [`Rate_Combat_Odds`](#rate_combat_odds).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="ai_score_combat_spell"></a>**`AI_Score_Combat_Spell`**: The computer's score for wizard player casting spell in combat, at odds (Rate_Combat_Odds, 0 hopeless to 5 sure to win): by the spell's kind and the battle units, plus half its Spell_Cost_Reduction and a roll; -100 with no enemy left, -1 with no target.  
   `int far AI_Score_Combat_Spell(int player, int spell, int odds)`  
   WIZARDS.EXE 0xB9C1D  
@@ -8287,7 +8287,7 @@ FUN_B29D4 resolves the overland spell a wizard has finished casting: another wiz
   `void far Calculate_Realm_Threats(void)`  
   WIZARDS.EXE 0xBBB4E  
   Calls [`Calculate_Realm_Strength`](#calculate_realm_strength), [`Combat_Cost_Multiplier`](#combat_cost_multiplier), [`List_Castable_Combat_Spells`](#list_castable_combat_spells).  
-  Called by [`FUN_831CB`](#fun_831cb).
+  Called by [`Cast_Combat_Spell`](#cast_combat_spell).
 - <a id="calculate_realm_strength"></a>**`Calculate_Realm_Strength`**: Fills realm_strength[realm] (0 Nature, 1 Sorcery, 2 Chaos, 3 Life, 4 Death) with the percent of the player's combat units' strength (melee, range, abilities) that its realm's breaths, gazes, touches and spells give.  
   `void far Calculate_Realm_Strength(int player, int *realm_strength)`  
   WIZARDS.EXE 0xBBCCC  
@@ -10257,7 +10257,7 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   `void far Draw_Combat_Background(void)`  
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
-  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Call_Chaos`](#cast_call_chaos), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
+  Called by [`Animate_Bolt_Spell`](#animate_bolt_spell), [`Apply_Animate_Dead`](#apply_animate_dead), [`Apply_Dispel_Magic`](#apply_dispel_magic), [`Apply_Raise_Dead`](#apply_raise_dead), [`Cast_Call_Chaos`](#cast_call_chaos), [`Cast_Combat_Spell`](#cast_combat_spell), [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`Run_Combat_Additional_Power`](#run_combat_additional_power), [`Run_Combat_Spell_Book`](#run_combat_spell_book), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen), [`Set_Up_Combat_Map`](#set_up_combat_map).
 - <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
   `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  

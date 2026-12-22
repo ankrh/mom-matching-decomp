@@ -214,7 +214,7 @@ void far FUN_889E4(int unit, int x, int y)
         break;
     case 0x6B:
     case 0x6C:
-        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
+        result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
         if (result == 1) {
             AI_Set_Battle_Unit_Target(unit, 1);
             if (battle_units[unit].target_idx >= 0) {

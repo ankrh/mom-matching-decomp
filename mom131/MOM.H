@@ -1702,7 +1702,7 @@ int far FUN_854F9(int);
 int far Pick_Recall_Hero_Target(int);
 void far Save_Combat_Spell_Book_Screen(void);
 void far Draw_Combat_Spell_Book_Screen(void);
-int far FUN_831CB(int);
+int far Cast_Combat_Spell(int);
 int far Run_Combat_Spell_Book(int, int *);
 int far Warn_Combat_Spell_Not_Castable(int);
 void far Apply_Disenchant_Area(int, int);

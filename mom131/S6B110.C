@@ -398,7 +398,7 @@ int far FUN_6B110(int p06, int p08, int *p0A, int p0C, int p0E, int p10, int p12
                         || Battle_Unit_Can_Cast_Spells(active_battle_unit) == 1 || battle_units[active_battle_unit].charges > 0)) {
                     FUN_7AFEE(active_battle_unit);
                 } else if (wizard_can_cast == 1) {
-                    sel = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 20, combat_x,
+                    sel = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 20, combat_x,
                         combat_y, combat_plane);
                     switch (sel) {
                     case 0:

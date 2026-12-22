@@ -787,7 +787,7 @@ void far Allocate_Combat_Near_Buffers(void)
 }
 /*
  * If wizard_can_cast is 1, asks with Show_List_Box (naming the unit's unit_types entry) whether to run
- * FUN_831CB for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
+ * Cast_Combat_Spell for human_player + 20 (clearing wizard_can_cast on 2) or for the unit, else runs it
  * for the unit; reports a 0 result with Show_Combat_Cast_Warning(2), then calls Draw_Combat_Background.
  */
 void far FUN_7AFEE(int unit)
@@ -805,7 +805,7 @@ void far FUN_7AFEE(int unit)
         choice = Show_List_Box(3, list, 0, "Who Will Cast");
         switch (choice) {
         case 0:
-            result = ((int (far *)(int, int, int, int))FUN_831CB)(human_player + 0x14, combat_x, combat_y, combat_plane);
+            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(human_player + 0x14, combat_x, combat_y, combat_plane);
             switch (result) {
             case 2:
                 wizard_can_cast = 0;
@@ -813,13 +813,13 @@ void far FUN_7AFEE(int unit)
             }
             break;
         case 1:
-            result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
+            result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
             break;
         default:
             result = 1;
         }
     } else {
-        result = ((int (far *)(int, int, int, int))FUN_831CB)(unit, combat_x, combat_y, combat_plane);
+        result = ((int (far *)(int, int, int, int))Cast_Combat_Spell)(unit, combat_x, combat_y, combat_plane);
     }
     if (result == 0) {
         Show_Combat_Cast_Warning(2);

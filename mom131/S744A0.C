@@ -1,7 +1,7 @@
 /* Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell,
    Summon Demons or Caster); else 0.
    Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender.
-   FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if
+   FUN_7464F(idx): unless idx is human_side, calls Cast_Combat_Spell(idx + 20, combat_x, combat_y, combat_plane); then if
    Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx).
    FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if
    computer_side_moved is 0; if Check_Combat_End() is -1, calls Start_Combat_Turn, FUN_7464F for combat_defender (setting computer_side_moved) and human_side.
@@ -89,7 +89,7 @@ void far FUN_7464F(int player_idx)
 
     if (player_idx == human_side) {
     } else
-        ((int (far *)(int, int, int, int))FUN_831CB)(player_idx + 20, combat_x, combat_y, combat_plane);
+        ((int (far *)(int, int, int, int))Cast_Combat_Spell)(player_idx + 20, combat_x, combat_y, combat_plane);
     r = Check_Combat_End();
     if (r == -1) {
         List_Combat_Enchantment_Icons();
