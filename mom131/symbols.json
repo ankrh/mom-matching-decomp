@@ -1044,7 +1044,7 @@
   "List_Unit_Abilities": {"WIZARDS.EXE": "0x5C1E0"},
   "List_Unit_Type_Abilities": {"WIZARDS.EXE": "0x5DDD5"},
   "List_Item_Popup_Powers": {"WIZARDS.EXE": "0x5E5CF"},
-  "FUN_5EC80": {"WIZARDS.EXE": "0x5EC80"},
+  "Show_Group_List": {"WIZARDS.EXE": "0x5EC80"},
   "Draw_Group_List": {"WIZARDS.EXE": "0x5EF82"},
   "Add_Group_List_Controls": {"WIZARDS.EXE": "0x5F637"},
   "Roll_Random_Event": {"WIZARDS.EXE": "0x5F7A0"},

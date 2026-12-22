@@ -2333,7 +2333,7 @@ void far Run_Cartographer_Screen(void);
 int far Draw_Cartographer_Screen(void);
 void far Draw_Cartographer_Map(int);
 void far FUN_5B0A0(void);
-int far FUN_5EC80(int, int, int, int);
+int far Show_Group_List(int, int, int, int);
 void far Draw_Group_List(void);
 void far Add_Group_List_Controls(int);
 int far Edit_Text();  /* no parameter list: SA1BD0.C passes a key as well, as to Add_Text_Entry */

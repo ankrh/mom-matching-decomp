@@ -180,7 +180,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         case 0:
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
-                            spell_target = FUN_5EC80(id, 1, sx, sy);
+                            spell_target = Show_Group_List(id, 1, sx, sy);
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
@@ -204,7 +204,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                         case 2:
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
-                            spell_target = FUN_5EC80(id, 1, sx, sy);
+                            spell_target = Show_Group_List(id, 1, sx, sy);
                             if (spell_target != -1) {
                                 done = 1;
                             } else {
@@ -259,7 +259,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
-                            FUN_5EC80(id, 0, sx, sy);
+                            Show_Group_List(id, 0, sx, sy);
                             Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                             Allocate_Spell_Target_Buffers();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);
@@ -275,7 +275,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
                             sx = map_grid_col * 20;
                             sy = map_grid_row * 18 + 20;
                             Clear_Help_Regions();
-                            FUN_5EC80(id, 0, sx, sy);
+                            Show_Group_List(id, 0, sx, sy);
                             Set_Redraw_Routine(Draw_Spell_Target_Screen, 1);
                             Allocate_Spell_Target_Buffers();
                             Build_Spell_Target_Prompt(spell_target_kind, spell);

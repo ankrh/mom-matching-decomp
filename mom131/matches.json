@@ -187,7 +187,7 @@
     "S5B320.C": ["FUN_5B320", "FUN_5B593", "Draw_Outpost_Screen", "Allocate_Outpost_Screen_Buffers", "Get_Outpost_Unit_Box", "Name_New_Outpost",
       "Draw_New_Outpost_Dialog", "City_Site_Problem", "Awareness_Reveal_Cities"],
     "S5C1E0.C": ["List_Unit_Abilities", "List_Unit_Type_Abilities", "List_Item_Popup_Powers"],
-    "S5EC80.C": ["FUN_5EC80", "Draw_Group_List", "Add_Group_List_Controls"],
+    "S5EC80.C": ["Show_Group_List", "Draw_Group_List", "Add_Group_List_Controls"],
     "S5F7A0.C": ["Roll_Random_Event", "FUN_600E7", "Any_Enchantment_Active"],
     "S61010.C": ["FUN_61010", "Build_Event_Message", "Pick_Event_Wizard", "Pick_Event_City"],
     "S616D0.C": ["FUN_616D0", "Draw_Growing_Item_Popup", "Draw_Item_Popup", "FUN_619C5", "Draw_Pending_Item_Popup", "Draw_Glowing_Item",

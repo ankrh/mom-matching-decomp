@@ -11,19 +11,20 @@ int group_list_rows_left;   /* pixels right of the window's left */
 int group_list_top;   /* screen y */
 int group_list_left;   /* screen x */
 char g_C2D6[2];
-/* Shows a list of units at the selected unit's location and returns the chosen unit. */
-int far FUN_5EC80(int p1, int p2, int p3, int p4)
+/* Shows the group on unit's square in a window zoomed out of that square, drawn at screen
+   (square_x, square_y); when pick_unit is 1 returns the unit clicked as a spell's target, else -1. */
+int far Show_Group_List(int unit, int pick_unit, int square_x, int square_y)
 {
-    int click, other, flag, result, saved, key;
-    register int i, done;
+    int input, hovered, skip_draw, chosen_unit, block, x_hotkey;
+    register int i, done;   /* done: 1 on Esc, -1 when a unit is picked */
     Load_Pictures_For_Group_List();
     Load_Picture_Base_Palette(group_list_top_picture);
     Apply_Palette();
     Set_Draw_To_Back_Page();
     Copy_Shown_Page_To_Back_Page();
     Save_Back_Page_To_Page_2();
-    result = -1;
-    group_list_unit = p1;
+    chosen_unit = -1;
+    group_list_unit = unit;
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
     text_buf = Near_Allocate_First(100);
     text_part_buf = Near_Allocate_Next(100);
@@ -49,10 +50,11 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     group_list_bottom = group_list_rows_top + group_list_count * 19;
     group_list_top = 97 - group_list_bottom / 2;
     group_list_bottom = group_list_top + group_list_bottom;
-    saved = Allocate_First_Space_Block(screen_space, 1);
+    block = Allocate_First_Space_Block(screen_space, 1);   /* never used */
     Set_Draw_To_Back_Page();
     Draw_Group_List();
-    Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5, p3, p4, p3 + 19, p4 + 16, 1);
+    Zoom_Window(group_list_left, group_list_top, group_list_left + 238, group_list_bottom + 5,
+                square_x, square_y, square_x + 19, square_y + 16, 1);
     Disable_Redraw_Routine();
     Set_Redraw_Routine(Draw_Group_List, 1);
     Set_Input_Delay(1);
@@ -62,24 +64,26 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     while (!done) {
         Mark_Time();
         Clear_Controls();
-        Add_Group_List_Controls(p2);
-        key = Add_Hotkey("X");
-        click = Get_Input();
-        other = Get_Hovered_Control();
-        if (click == group_list_escape_control) done = 1;
+        Add_Group_List_Controls(pick_unit);
+        x_hotkey = Add_Hotkey("X");
+        input = Get_Input();
+        hovered = Get_Hovered_Control();
+        if (input == group_list_escape_control) done = 1;
         for (i = 0; i < group_list_count; i++) {
-            if (group_list_row_controls[i] == click) {
-                result = group_list_units[i];
+            if (group_list_row_controls[i] == input) {
+                chosen_unit = group_list_units[i];
                 done = -1;
             }
         }
-        if (!done && !flag) {
+        /* BUG: skip_draw is read before it is ever set, so whether the first frame is redrawn
+           depends on what the stack held; the zoom has already shown the window, so it hardly shows. */
+        if (!done && !skip_draw) {
             Restore_Back_Page_From_Page_2();
             Draw_Group_List();
             Show_Back_Page();
             Wait_Ticks_After_Mark(1);
         }
-        flag = 0;
+        skip_draw = 0;
     }
     screen_transition = 3;
     Disable_Redraw_Routine();
@@ -87,7 +91,7 @@ int far FUN_5EC80(int p1, int p2, int p3, int p4)
     Clear_Controls();
     Clear_Help_Regions();
     Load_Pictures_For_Overland();
-    return result;
+    return chosen_unit;
 }
 
 /* Draws the group list window: the owner's title in its banner colour, then per unit its picture,
