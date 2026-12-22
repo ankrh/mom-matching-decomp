@@ -1,6 +1,6 @@
 /* * FUN_EC8B1: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
    * FUN_EC9EA: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
-   * FUN_ECB6F: sums selected other records' f_14 values, halving those with matching f_0E, capped at three times its own f_14.
+   * Road_Gold_Bonus: returns a city's gold bonus in percent from the cities joined to it by road.
    * FUN_ECD1F: returns a modified cost based on the tile's square_terrain_specials low nibble.
    * FUN_ECDAC: returns a modified cost for tiles with square_terrain_specials low nibble 3.
    * FUN_ECE30: returns a modified cost for tiles with square_terrain_specials low nibble 4.
@@ -11,11 +11,11 @@
    * FUN_ED0AD: returns a modified cost for tiles with square_terrain_specials low nibble 8.
    * FUN_ED11D: returns a modified cost for tiles with square_terrain_specials low nibble 9.
    * FUN_ED20B: returns a modified cost for tiles with square_terrain_specials low nibble 1 or 2.
-   * FUN_ED297: classifies a record by the low nibbles of its surrounding tiles.
+   * City_Weapon_Quality: returns the weapon quality a normal unit built in a city gets from its Alchemists Guild and ores.
    * Square_Is_Volcano: returns whether the square shows a volcano: a Volcano or a Chaos Node (tiles 0xB3, 0xAA).
    * Square_Has_Corruption: returns whether the square has Corruption (square_flags bit 0x20).
    * FUN_EDB27: returns whether bit 0x40 is set for the square in square_flags.
-   * FUN_EDB58: for each populated city_list entry, stores in f_5C how many of its List_Uncorrupted_City_Squares tiles have bit 0x80 set in square_terrain_specials.
+   * Count_Nightshade_In_Cities: counts the Nightshade around each city into its city_spells[0x19].
    * Square_Is_Land: returns whether the square is land, not ocean or shore.
    * Wrapped_Square_Is_Ocean_Or_Shore: returns whether the square, x wrapping and off-map rows giving 0, is ocean or shore (not tile 0x12).
    * FUN_EDE68: returns a tile-dependent cost, halved when Square_Is_Shared succeeds.
@@ -145,26 +145,28 @@ int far Square_Gold_Bonus(int x, int y, int plane)
     return bonus;
 }
 
-int far FUN_ECB6F(register int p1)
+/* A city's gold bonus in percent from the cities joined to it by road: 1 per thousand people of each,
+   half that for one of its own race, at most three times its own population. */
+int far Road_Gold_Bonus(register int city)
 {
-    int i, j, n;
-    register int total = 0;
-    for (i = 0; i < 13; i++) {
-        if (city_list[p1].road_connections[i]) {
-            for (j = 0; j < 8; j++) {
-                n = i * 8 + j;
-                if (n < city_count && n != p1 && Far_Test_Bit(n, city_list[p1].road_connections)) {
-                    if (city_list[p1].race == city_list[n].race)
-                        total += city_list[n].population / 2;
+    int byte_idx, bit, other;
+    register int bonus = 0;
+    for (byte_idx = 0; byte_idx < 13; byte_idx++) {
+        if (city_list[city].road_connections[byte_idx]) {
+            for (bit = 0; bit < 8; bit++) {
+                other = byte_idx * 8 + bit;
+                if (other < city_count && other != city && Far_Test_Bit(other, city_list[city].road_connections)) {
+                    if (city_list[city].race == city_list[other].race)
+                        bonus += city_list[other].population / 2;
                     else
-                        total += city_list[n].population;
+                        bonus += city_list[other].population;
                 }
             }
         }
     }
-    if (city_list[p1].population * 3 < total)
-        total = city_list[p1].population * 3;
-    return total;
+    if (city_list[city].population * 3 < bonus)
+        bonus = city_list[city].population * 3;
+    return bonus;
 }
 
 /* Returns 1 if the square is a river (tiles 0xB9-0xC4, 0xE9-0x102 and 0x1D4-0x1D8), else 0;
@@ -346,24 +348,26 @@ int far FUN_ED20B(register int p1, int p2, int p3, int p4, int p5)
     return cost;
 }
 
-int far FUN_ED297(int arg)
+/* The weapon quality (unit_list mutations) a normal unit built in a city gets: 0 without an Alchemists
+   Guild (building 0x13), else 1 Magic Weapon, 2 Mithril with Mithril Ore, 3 Adamantium with Adamantium Ore. */
+int far City_Weapon_Quality(int city_arg)
 {
-    int value, n, p, result;
-    int xs[25], ys[25];
-    register int p1, i;
-    p1 = arg;
-    result = 0;
-    if (city_list[p1].buildings[0x13] == 1 || city_list[p1].buildings[0x13] == 0) {
-        result = 1;
-        p = city_list[p1].plane;
-        n = List_Uncorrupted_City_Squares(city_list[p1].x, city_list[p1].y, p, xs, ys);
-        for (i = 0; i < n; i++) {
-            value = square_terrain_specials[p][ys[i]][xs[i]] & 15;
-            if (value == 7) result = 3;
-            if (value == 6 && result != 3) result = 2;
+    int special, num_squares, plane, quality;
+    int square_x[25], square_y[25];
+    register int city, i;
+    city = city_arg;
+    quality = 0;
+    if (city_list[city].buildings[0x13] == 1 || city_list[city].buildings[0x13] == 0) {
+        quality = 1;
+        plane = city_list[city].plane;
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, plane, square_x, square_y);
+        for (i = 0; i < num_squares; i++) {
+            special = square_terrain_specials[plane][square_y[i]][square_x[i]] & 15;
+            if (special == 7) quality = 3;
+            if (special == 6 && quality != 3) quality = 2;
         }
     }
-    return result;
+    return quality;
 }
 
 /* Turns Engineers take to build a road on the square: 0 where it has one (square_flags bit 8),
@@ -624,43 +628,48 @@ int far FUN_EDB27(int x, int y, int plane)
         return 0;
 }
 
-void far FUN_EDB58(void)
+/* Stores in each city's city_spells[0x19] the Nightshade (square_terrain_specials bit 0x80) in its
+   uncorrupted squares, which help dispel curses on it; skips (leaving its count as it was) an outpost
+   or a city with none of the Animists, Sages, Alchemists and Wizards Guilds, Oracle, Shrine, Temple,
+   Parthenon and Cathedral. */
+void far Count_Nightshade_In_Cities(void)
 {
-    int x;
+    int x;           /* x, y, plane and two: set but unused, as written */
     int y;
-    int count;
+    int nightshade;
     int two;
-    int pop;
+    int population;
     int plane;
-    int n;
-    int p;
-    int xs[25];
-    int ys[25];
+    int num_squares;
+    int city_plane;
+    int square_x[25];
+    int square_y[25];
+    register int city;
     register int i;
-    register int j;
 
-    for (i = 0; i < city_count; i++) {
-        x = city_list[i].x;
-        y = city_list[i].y;
-        plane = city_list[i].plane;
-        pop = city_list[i].population;
+    for (city = 0; city < city_count; city++) {
+        x = city_list[city].x;
+        y = city_list[city].y;
+        plane = city_list[city].plane;
+        population = city_list[city].population;
         two = 2;
-        count = 0;
-        if (pop == 0)
+        nightshade = 0;
+        if (population == 0)
             continue;
-        if (city_list[i].buildings[0x16] == -1 && city_list[i].buildings[0x16] == -1 &&
-            city_list[i].buildings[0x17] == -1 && city_list[i].buildings[0x18] == -1 &&
-            city_list[i].buildings[0x19] == -1 && city_list[i].buildings[0x11] == -1 &&
-            city_list[i].buildings[0x12] == -1 && city_list[i].buildings[0x13] == -1 &&
-            city_list[i].buildings[0x15] == -1 && city_list[i].buildings[0x0A] == -1)
+        /* the Shrine (0x16) is tested twice, as written */
+        if (city_list[city].buildings[0x16] == -1 && city_list[city].buildings[0x16] == -1 &&
+            city_list[city].buildings[0x17] == -1 && city_list[city].buildings[0x18] == -1 &&
+            city_list[city].buildings[0x19] == -1 && city_list[city].buildings[0x11] == -1 &&
+            city_list[city].buildings[0x12] == -1 && city_list[city].buildings[0x13] == -1 &&
+            city_list[city].buildings[0x15] == -1 && city_list[city].buildings[0x0A] == -1)
             continue;
-        p = city_list[i].plane;
-        n = List_Uncorrupted_City_Squares(city_list[i].x, city_list[i].y, p, xs, ys);
-        for (j = 0; j < n; j++) {
-            if (square_terrain_specials[p][ys[j]][xs[j]] & 0x80)
-                count++;
+        city_plane = city_list[city].plane;
+        num_squares = List_Uncorrupted_City_Squares(city_list[city].x, city_list[city].y, city_plane, square_x, square_y);
+        for (i = 0; i < num_squares; i++) {
+            if (square_terrain_specials[city_plane][square_y[i]][square_x[i]] & 0x80)
+                nightshade++;
         }
-        city_list[i].city_spells[0x19] = count;
+        city_list[city].city_spells[0x19] = nightshade;
     }
 }
 

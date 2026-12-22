@@ -1,4 +1,4 @@
-/* FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by FUN_ED297, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src) - 1]; on success counts unit_count up and returns 1.
+/* FUN_97B30: adds record unit_count to unit_list (type, side, x, y, z; type traits from unit_types), returning 0 when the table is full (950 for side != 0 / 980 unless src is 2000, or 1000); for a source 0..1999 in city_list it sets f_0E from its f_24/f_26/f_5B, f_17 by City_Weapon_Quality, uses up a charge (f_14) for types with unit_types f_1E bit 0x20 (returning 0 with a message if the source's square matches a wizard_fortresses entry), then applies the side's wizard_records f_64/f_482[11] and sets f_0C by Calc_Unit_Level; for src < -1 f_0E is level_experience[abs(src) - 1]; on success counts unit_count up and returns 1.
    FUN_98369: picks a random type for player p (kind 0: 1..0x22, 1: 1..0x18, 2: 0x18..0x21, falling back to kind 0) whose hero_stats f_00 is not negative, whose wizard_records f_5A[3]/f_5A[4] is positive for types 0x1B/0x1C/0x1D/0x20, and whose (unit_types f_0A - 100) / 10 is at most Wizard_Fame(p) (200 for mode 1), trying 10 times (100 for mode > 0) while unit_count + 1 < 1000; returns the type or -1.
    FUN_98918: returns 0 unless 0 <= n <= unit_count; else loads record n into *battle_unit by Load_Battle_Unit and returns its rating: Defense_Rating(f_0D * f_10 - f_39, f_05), plus twice Ranged_Attack_Rating(f_01, f_0D, f_1E | f_2A) when f_02 / 10 is at most 3 and f_02 is not -1, plus Melee_Attack_Rating(f_00, f_01 or 0, f_0D, f_1E | f_28, f_02 or -1), taking f_01/f_02 only when f_02 is at least 100.
    Calculate_Wizard_Skill: returns a wizard's casting skill from its skill points (the least n for which 2 + 4 + ... + 2n reaches them), plus 10 for Archmage.
@@ -49,7 +49,7 @@ int far FUN_97B30(int type, int side, int x, int y, int z, int src)
             unit_list[unit_count].experience = level_experience[2];
         if ((signed char)city_list[src].city_spells[0x18] > 0)
             unit_list[unit_count].experience = level_experience[3];
-        unit_list[unit_count].mutations = FUN_ED297(src);
+        unit_list[unit_count].mutations = City_Weapon_Quality(src);
         if (unit_types[type].abilities & 0x20) {
             city_list[src].population = city_list[src].population - 1;
             if (city_list[src].population == 0) {
