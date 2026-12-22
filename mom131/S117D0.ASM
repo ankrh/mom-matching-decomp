@@ -29,14 +29,14 @@ DGROUP  GROUP   _DATA
 _DATA   SEGMENT WORD PUBLIC USE16 'DATA'
         EXTRN   _shown_page:WORD                    ; screen page shown, 0 or 1
         PUBLIC  _transition_dgroup, _transition_plane_masks
-_transition_dgroup dw      0                               ; DS (DGROUP) saved by FUN_12291 for FUN_1229E
+_transition_dgroup dw      0                               ; DS (DGROUP) saved by Begin_Screen_Transition for FUN_1229E
 _transition_plane_masks db      1, 2, 4, 8                      ; map mask bit of each plane, SC_MAP_PLANE0 to 3
 _DATA   ENDS
 
 S117D0_TEXT SEGMENT WORD PUBLIC USE16 'CODE'
         ASSUME  CS:S117D0_TEXT, DS:DGROUP
         PUBLIC  _FUN_11964, _FUN_11AEB, _FUN_11C93, _VGA_Interlaced_Slide_Shift, _VGA_Interlaced_Slide_Fill
-        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _FUN_12010, _VGA_Copy_Back_Page_Line, _FUN_12291
+        PUBLIC  _VGA_Banded_Slide_Shift, _VGA_Banded_Slide_Fill, _FUN_12010, _VGA_Copy_Back_Page_Line, _Begin_Screen_Transition
         PUBLIC  _FUN_1229E, _Scroll_Screen_Left_Step, _Scroll_Screen_Right_Step, _Copy_Stored_Screen_Shifted
 
 ; The dissolve's plane table (FUN_11964, FUN_11AEB): 256 plane numbers, 0 to 3. A spot's entries
@@ -148,7 +148,7 @@ dz_y1           EQU     <word ptr [bp-12h]>     ; 49
 ; row, in the shuffled orders of L118DE and L11910, it copies one plane of each of the pair's
 ; two bytes, the plane taken from L117DE, which gives each byte a different plane in each pass.
 ; Holds off the mouse handler's cursor redraw meanwhile, and ends by showing the result with
-; the cursor through a page flip (FUN_12291, FUN_1229E).
+; the cursor through a page flip (Begin_Screen_Transition, FUN_1229E).
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
@@ -161,7 +161,7 @@ _FUN_11964 PROC FAR
         push    di
         push    si
         push    ds
-        call    far ptr _FUN_12291
+        call    far ptr _Begin_Screen_Transition
         mov     dz_x0, 0
         mov     dz_x1, 13Fh
         mov     dz_y0, 0
@@ -367,7 +367,7 @@ _FUN_11AEB PROC FAR
         push    di
         push    si
         push    ds
-        call    far ptr _FUN_12291
+        call    far ptr _Begin_Screen_Transition
         mov     dz_x0, 0
         mov     dz_x1, 13Fh
         mov     dz_y0, 0
@@ -584,7 +584,7 @@ _FUN_11AEB ENDP
 ; each byte column 0 to 79, each of its four planes (pixels 4c to 4c+3) down all 200 rows, with
 ; a busy wait of 1000 LOOPs after each pixel column, so the speed depends on the CPU. Holds off
 ; the mouse handler's cursor redraw meanwhile, and ends by showing the result with the cursor
-; through a page flip (FUN_12291, FUN_1229E).
+; through a page flip (Begin_Screen_Transition, FUN_1229E).
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
@@ -597,7 +597,7 @@ _FUN_11C93 PROC FAR
         push    di
         push    si
         push    ds
-        call    far ptr _FUN_12291
+        call    far ptr _Begin_Screen_Transition
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
@@ -1105,7 +1105,7 @@ _VGA_Banded_Slide_Fill ENDP
 ; left, each plane (pixel) of the pair in turn down all 200 rows, with a busy wait of 2000
 ; LOOPs after each, so the speed depends on the CPU. Holds off the mouse handler's cursor
 ; redraw meanwhile, and ends by showing the result with the cursor through a page flip
-; (FUN_12291, FUN_1229E).
+; (Begin_Screen_Transition, FUN_1229E).
 ;
 ; Takes no arguments, returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and
 ; DX, and what FUN_1229E's mouse routines change; saves ES, DS, SI and DI. Leaves the map mask
@@ -1118,7 +1118,7 @@ _FUN_12010 PROC FAR
         push    di
         push    si
         push    ds
-        call    far ptr _FUN_12291
+        call    far ptr _Begin_Screen_Transition
 
         ; Shown page: VGA_SEGMENT + shown_page * VGA_PAGE_PARAS
         mov     ax, word ptr _shown_page
@@ -1461,25 +1461,25 @@ L12289:
         ret
 _VGA_Copy_Back_Page_Line ENDP
 
-; void far FUN_12291(void)
+; void far Begin_Screen_Transition(void)
 ;
 ; Begins a transition: saves DS (DGROUP) in transition_dgroup for FUN_1229E, which may be called with DS
 ; elsewhere, and holds off the mouse handler's cursor redraw (Hold_Cursor_Drawing), which would change the
 ; VGA's registers in mid-copy.
 ;
 ; Takes no arguments, returns nothing. Must be called with DS = DGROUP. Changes AX; saves DS.
-_FUN_12291 PROC FAR
+_Begin_Screen_Transition PROC FAR
         push    ds
         mov     ax, ds
         mov     word ptr _transition_dgroup, ax
         call    _Hold_Cursor_Drawing
         pop     ds
         ret
-_FUN_12291 ENDP
+_Begin_Screen_Transition ENDP
 
 ; void far FUN_1229E(void)
 ;
-; Ends a transition begun with FUN_12291, once the shown page holds the back page's picture:
+; Ends a transition begun with Begin_Screen_Transition, once the shown page holds the back page's picture:
 ; draws the mouse cursor on the back page at the pointer, flips the pages so that it is shown
 ; (FUN_127AF), rubs the old cursor off the page now at the back, makes the background saved
 ; under the new cursor the shown page's, and restores the handler's cursor redraw.
@@ -1489,7 +1489,7 @@ _FUN_12291 ENDP
 _FUN_1229E PROC FAR
         push    ds
 
-        ; DS = the DGROUP that FUN_12291 saved
+        ; DS = the DGROUP that Begin_Screen_Transition saved
         mov     ax, DGROUP
         mov     ds, ax
         mov     ax, word ptr _transition_dgroup
