@@ -622,7 +622,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             sB += arrB[i];
         }
         if (r2 == 1) {
-            FUN_86989(a, b, sB, x, y);
+            Animate_Ranged_Attack(a, b, sB, x, y);
             battle_units[a].moves = battle_units[a].moves - 20;
             if (battle_units[a].moves < 0)
                 battle_units[a].moves = 0;
@@ -658,7 +658,7 @@ int far FUN_9AD04(int a, int b, int x, int y)
             if (abs(battle_units[a].x - x) > 1 || abs(battle_units[a].y - y) > 1) {
                 if (Roll_Die(100) <= 25)
                     flag = 1;
-                FUN_86989(a, b, sB, x, y);
+                Animate_Ranged_Attack(a, b, sB, x, y);
                 battle_units[a].moves = battle_units[a].moves - 20;
                 if (unit_list[battle_units[a].unit_idx].hero_idx > -1 && battle_units[a].ranged_attack_type / 10 == 3) {
                     if (battle_units[a].mana > 3)

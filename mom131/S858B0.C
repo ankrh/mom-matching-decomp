@@ -88,20 +88,17 @@ void far Set_Spell_Target_Cursor(void)
     Set_Mouse_Regions(1, combat_mouse_region);
 }
 
-/*
- * Builds a value from a string of this file's data with screen_space and passes it to Draw_Picture at
- * (0xEE,0xA4), sets up drawing state, draws message_buffer at (0xF1,0xA8), then refreshes the
- * combat cursor (Set_Spell_Target_Cursor).
- */
-void far FUN_85B59(void)
+/* Redraws the combat screen while a combat spell's target is picked: the battlefield, the prompt
+   box (CMBTFX 28) at the panel's right with message_buffer in it, and the target cursor. */
+void far Draw_Combat_Spell_Target_Screen(void)
 {
-    int width;
+    int prompt_box;
 
     Draw_Combat_Screen();
     Mark_Space(screen_space);
-    width = Append_LBX_Entry_To_Space("cmbtfx",0x1C, screen_space);
-    Undo_Space_To_Mark(screen_space);
-    Draw_Picture(0xEE, 0xA4, width);
+    prompt_box = Append_LBX_Entry_To_Space("cmbtfx", 0x1C, screen_space);
+    Undo_Space_To_Mark(screen_space);  /* released at once: nothing is loaded before it is drawn */
+    Draw_Picture(0xEE, 0xA4, prompt_box);
     Set_Text_Shadow_Color(0xF0);
     Set_Text_Background_Color(0xE3);
     Set_Font_Style_Shadow_Down(0, 0, 0, 0);
@@ -129,7 +126,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
     char name[20];
     int done;
 
-    Set_Redraw_Routine(FUN_85B59, 2);
+    Set_Redraw_Routine(Draw_Combat_Spell_Target_Screen, 2);
     anim_frame = 0;
     if (spell == 0) {
         spell_target_mode = 1;
@@ -394,7 +391,7 @@ int far FUN_85BF7(int spell, int *px, int *py)
             Far_String_Copy(name, 0, &spell_data[spell]);
             strcat(message_buffer, name);
             strcat(message_buffer, " spell.");
-            FUN_85B59();
+            Draw_Combat_Spell_Target_Screen();
             Show_Back_Page();
             Wait_Ticks_After_Mark(2);
         }
@@ -404,121 +401,119 @@ int far FUN_85BF7(int spell, int *px, int *py)
     return unit;
 }
 
-/*
- * Aims a unit's spell/missile at a target unit (or square, target 99), picks its figure and
- * caption by the unit's type, starts the animation (Start_Ranged_Attack_Missiles), then steps it
- * to 100 in strides by distance, advancing the effect records combat_missiles, and applies the hit
- * (Start_Battle_Unit_Hit_Animation, Clear_Figures_Hit).
- */
-void far FUN_86989(int unit, int target, int arg, int x, int y)
+/* Animates a battle unit's ranged attack on target, or on square (x, y) when target is 99: turns
+   the shooter, plays its missiles' flight and sound, and shows the target's hit with damage. */
+void far Animate_Ranged_Attack(int unit, int target, int damage, int x, int y)
 {
-    int width;
+    int sound;
     int i;
     int j;
-    int fig;
-    int dist;
-    int step;
+    int picture;
+    int distance;
+    int step;  /* the missiles' advance per frame, in percent of the way */
 
     if (target != 99) {
-        dist = Battle_Unit_Distance(unit, target);
+        distance = Battle_Unit_Distance(unit, target);
         battle_units[unit].facing_x = battle_units[target].x;
         battle_units[unit].facing_y = battle_units[target].y;
     } else {
         battle_units[unit].facing_x = x;
         battle_units[unit].facing_y = y;
-        step = abs(battle_units[unit].x - x);
-        dist = abs(battle_units[unit].y - y);
-        if (step > dist)
-            dist = step;
+        step = abs(battle_units[unit].x - x);  /* step holds the column distance for now */
+        distance = abs(battle_units[unit].y - y);
+        if (step > distance)
+            distance = step;
     }
-    if (dist < 3 || movement_animations == 0)
-        step = 0x31;
+    /* 3 frames close by or without Movement Animations, else 4 */
+    if (distance < 3 || movement_animations == 0)
+        step = 49;
     else
-        step = 0x21;
+        step = 33;
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
     }
+    /* the missile picture and SOUNDFX sound of each ranged attack type */
     switch (battle_units[unit].ranged_attack_type) {
     case 10:
-        fig = 4;
+        picture = 4;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x0F, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 15, world_data_space);
         break;
     case 11:
-        fig = 0x0E;
+        picture = 14;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x10, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 16, world_data_space);
         break;
     case 20:
-        fig = 1;
+        picture = 1;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x11, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 17, world_data_space);
         break;
     case 21:
-        fig = 5;
+        picture = 5;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x12, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 18, world_data_space);
         break;
     case 30:
-        fig = 0;
+        picture = 0;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x13, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 19, world_data_space);
         break;
     case 31:
-        fig = 2;
+        picture = 2;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x14, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 20, world_data_space);
         break;
     case 32:
-        fig = 3;
+        picture = 3;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x15, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 21, world_data_space);
         break;
     case 33:
-        fig = 6;
+        picture = 6;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x16, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 22, world_data_space);
         break;
     case 34:
-        fig = 7;
+        picture = 7;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x17, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 23, world_data_space);
         break;
     case 35:
-        fig = 9;
+        picture = 9;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x18, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 24, world_data_space);
         break;
     case 36:
-        fig = 0x0A;
+        picture = 10;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x19, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 25, world_data_space);
         break;
     case 37:
     case 38:
-        fig = 0x0B;
+        picture = 11;
         if (sound_effects == 1)
-            width = Append_LBX_Entry_To_Space("soundfx", 0x1A, world_data_space);
+            sound = Append_LBX_Entry_To_Space("soundfx", 26, world_data_space);
         break;
     }
     if (sound_effects == 0)
-        width = -1;
+        sound = -1;
     if (target != 99)
         Start_Ranged_Attack_Missiles(battle_units[unit].figures, battle_units[target].figures, battle_units[unit].x, battle_units[unit].y,
-                  battle_units[target].x, battle_units[target].y, fig);
+                  battle_units[target].x, battle_units[target].y, picture);
     else
-        Start_Ranged_Attack_Missiles(battle_units[unit].figures, 1, battle_units[unit].x, battle_units[unit].y, x, y, fig);
+        Start_Ranged_Attack_Missiles(battle_units[unit].figures, 1, battle_units[unit].x, battle_units[unit].y, x, y, picture);
     missile_frame = 0;
     g_7084 = 0;
-    if (width != -1)
-        Play_Music_Or_Sound(width);
+    if (sound != -1)
+        Play_Music_Or_Sound(sound);
     for (i = 0; i < 100; i += step) {
-        if (i + step > 99) {
+        if (i + step > 99) {  /* the last frame: the missiles arrive */
             missile_frame = 4;
             g_7084 = 4;
             if (target != 99)
-                Start_Battle_Unit_Hit_Animation(target, arg);
+                Start_Battle_Unit_Hit_Animation(target, damage);
         } else {
             missile_frame = (missile_frame + 1) % 3;
             g_7084 = (g_7084 + 1) % 3;
