@@ -40,14 +40,14 @@ int far FUN_5B320(int x, int y, int plane, int race, int owner, int unit)
                 FUN_5B593(1, -1, -1);
                 FUN_5BCC9(cur_city, owner);
                 FUN_45064();
-                FUN_45B1F(x, y, plane, 2);
+                Explore_Scouting_Range(x, y, plane, 2);
             } else {
                 FUN_C5229(city_list[city].race, &city_list[city]);
             }
             for (i = 0; i < num_players; i++) {
                 if (wizard_records[i].enchantments[23] > 0) {
                     if (i == human_player)
-                        FUN_45B1F(x, y, plane, 1);
+                        Explore_Scouting_Range(x, y, plane, 1);
                     else
                         Far_Set_Bit(i, &city_list[city].known_to_wizards);
                 }
@@ -351,7 +351,7 @@ void far FUN_5C048(int p1)
     int i;
     for (i = 0; i < city_count; i++) {
         if (p1 == human_player)
-            FUN_45B1F(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
+            Explore_Scouting_Range(city_list[i].x, city_list[i].y, city_list[i].plane, 1);
         else
             Far_Set_Bit(p1, &city_list[i].known_to_wizards);
     }

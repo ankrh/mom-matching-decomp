@@ -44,7 +44,7 @@ int far FUN_485E9(int p1, int * p2, int * p3, int p4, int p5, int p6)
     FUN_473EA();
     List_Selected_Group_Units(&count, list);
     FUN_48B72(count, list);
-    FUN_45805(count, list, p4);
+    Enter_Or_Leave_Tower(count, list, p4);
     if (num_cur_group_units < 1) path_shown = 0;
 }
 
@@ -347,7 +347,7 @@ int far FUN_49009(int p1, int p2, int p3)
             v8 = city_list[city2].owner;
             va = Group_Scouting_Range(v8, p1, p2, p3);
             FUN_7216E(v8, p1, p2, p3, va);
-            FUN_45B1F(p1, p2, p3, va);
+            Explore_Scouting_Range(p1, p2, p3, va);
             map_focus_x = city_list[city1].x;
             map_focus_y = city_list[city1].y;
             FUN_46F75(v8, &map_view_x, &map_view_y, &p3);

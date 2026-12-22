@@ -4,7 +4,7 @@
  * FUN_3DD5A: allocates the segment's work buffers (text_buf, text_part_buf, city_spell_list, ...) via FUN_07AD2/FUN_07B09.
  * FUN_3DDE0: returns 0 if a is -1; otherwise for each of the num_city_view_area_controls entries i with city_view_area_controls[i] equal to a, draws label city_view_areas[i] at (f_0A + 1, f_0C), highlighted unless f_0A is in (lo, hi] (from b): f_00 >= 100 draws name city_size_names[f_00 - 94] (for 0x68 under player c's name with its possessive suffix), else building_data[f_00] via Draw_Far_String_Centered, with "Destroyed" beside it when city_list[cur_city].f_1F[f_00] is 2.
  * Add_City: adds a blank city at the end of city_list; returns 1, or 0 if there are already 99.
- * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/FUN_45B1F/FUN_95BA0.
+ * FUN_3E4F9: moves city_list[a] from its owner f_12 to owner b, clearing its f_43 marks for the old owner, updating the old owner's wizard_records record and refreshing via FUN_6E000/Explore_Scouting_Range/FUN_95BA0.
  * FUN_3E6F2: if c > 0, for each i (1..0x23) with positive city_list[a].f_1F[i] and FUN_0FFA8(100) <= c, appends i to out when Destroy_Building(i, a) is 1; subtracts b (if > 0) from f_14, sets f_13 to (f_14 + 3) / 4 capped at 5, calls Check_Producing_Buildings(a), and removes the record via FUN_3E82A if f_14 or f_13 drops below 1.
  * FUN_3E82A: removes record a from city_list: calls FUN_C2F67 on its f_0F/f_10/f_11, deletes it through Far_Delete_Record and Remove_City_Production_Reports, decrements city_count and refreshes via FUN_C2D99/FUN_C56FA.
  * FUN_3E8CB: draws n names city_spell_names[names[i]] in two columns of four from (a, b), each in a 6-color palette chosen by the wizard_records f_16 of owners[i] (all 6 for owner 10).
@@ -442,7 +442,7 @@ void far FUN_3E4F9(int a, int b)
         wizard_records[old].summoning_circle_y = city_list[x].y;
     }
     if (b == human_player) {
-        FUN_45B1F(city_list[a].x, city_list[a].y, city_list[a].plane, 2);
+        Explore_Scouting_Range(city_list[a].x, city_list[a].y, city_list[a].plane, 2);
     }
     city_list[a].owner = b;
     city_list[a].producing = 1;

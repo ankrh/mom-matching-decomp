@@ -129,7 +129,7 @@ void far FUN_BC4F0(int unit)
                             city_list[unit].buildings[city_list[unit].producing] + 1;
                     }
                     if (city_list[unit].producing == 18 && city_list[unit].owner == 0) {
-                        FUN_45B1F(city_list[unit].x, city_list[unit].y,
+                        Explore_Scouting_Range(city_list[unit].x, city_list[unit].y,
                                   city_list[unit].plane, 6);
                     }
                     city_list[unit].num_buildings++;

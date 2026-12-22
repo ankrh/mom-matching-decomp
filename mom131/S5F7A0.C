@@ -299,7 +299,7 @@ void far FUN_600E7(void)
         city_list[p].production_accumulated = 0;
         city_list[p].sold_building = 0;
         if (player == human_player)
-            FUN_45B1F(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
+            Explore_Scouting_Range(city_list[p].x, city_list[p].y, city_list[p].plane, 3);
         FUN_BFDD7();
         FUN_95BA0(p);
         FUN_C2D99();

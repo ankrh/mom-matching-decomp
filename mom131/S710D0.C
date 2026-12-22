@@ -187,7 +187,7 @@ fail:
     }
     combat_x = -1;
     combat_y = -1;
-    FUN_45805(count, units, plane);
+    Enter_Or_Leave_Tower(count, units, plane);
     for (i = 0; i < count; i++) {
         unit = units[i];
         if (unit_list[unit].road_turns_left == 99)
@@ -408,7 +408,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 sy = ly;
                 Square_To_Map_View_Position(*px, *py, &sx, &sy);
                 if (player == human_player)
-                    FUN_45B1F(cx, cy, plane, moves);
+                    Explore_Scouting_Range(cx, cy, plane, moves);
             } else {
                 sx = lx;
                 sy = ly;
@@ -427,7 +427,7 @@ void far FUN_719EF(int player, int plane, int n, int *px, int *py, int *units, i
                 sy = sy + dy;
                 if (j == 1 && player == human_player) {
                     Reset_Map_Draw();
-                    FUN_45B1F(cx, cy, plane, moves);
+                    Explore_Scouting_Range(cx, cy, plane, moves);
                     FUN_4A5FE();
                 }
                 Set_Window(0, 20, 239, 199);

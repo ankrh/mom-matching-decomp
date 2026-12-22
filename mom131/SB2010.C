@@ -515,7 +515,7 @@ int far FUN_B29D4(int p)
                         (enemy_spells == 1 && square_explored[city_list[v1].plane][city_list[v1].y][city_list[v1].x] && wizard_records[0].enchantments[22] > 0))
                         FUN_B73AF(v1, id, p);
                     if (p == 0 && id == 0xc)
-                        FUN_45B1F(city_list[v1].x, city_list[v1].y, city_list[v1].plane, 5);
+                        Explore_Scouting_Range(city_list[v1].x, city_list[v1].y, city_list[v1].plane, 5);
                     if (id == 0x9b)
                         FUN_A8CC9(v1);
                 }

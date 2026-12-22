@@ -10,12 +10,12 @@
    FUN_45798: returns without doing anything.
    FUN_4579D: returns without doing anything.
    Find_Node_At: the node on a square of a plane, or -1.
-   FUN_45805: if the first of p1 units in p2 stands on one of the six tower_sites records (and Planar_Seal_In_Effect() != 1), flags the units (f_14 = 1) and gives the record the unit's owner, revealing it via Explore_Square for human_player; otherwise moves flagged units to plane p3 and clears their flag.
-   FUN_459C4: updates unit plane flags for coordinates matching the six tower_sites records.
+   Enter_Or_Leave_Tower: puts a stack that moved onto a tower's square into the tower, or one that left a tower onto a plane.
+   Update_Units_In_Towers: sets every unit's in_tower by whether it stands on a tower's square (none under Planar Seal).
    FUN_45A73: removes the specified battle unit via FUN_96984 with mode 1.
    FUN_45A86: fills both maps with 15, initializes player flags, and refreshes the display.
    FUN_45B1A: returns without doing anything.
-   FUN_45B1F: calls Explore_Square for a square around the given coordinates, wrapping horizontally and clipping vertically.
+   Explore_Scouting_Range: explores the squares within a scouting range of a square, wrapping east-west.
    FUN_45BD4: changes planes, handles selected units and planar seal restrictions, and refreshes the map.
    FUN_45E34: checks whether unit p1's stack can travel to plane p2 at its location, returning -1 if it can and -2 if it is blocked (by an enemy city or units there, an own city's rules, or more than 9 units).
  */
@@ -213,32 +213,36 @@ int far Find_Node_At(int x, int y, int plane)
     return node;
 }
 
-int far FUN_45805(int count, int *units, int plane)
+/* After a stack of count units (unit_list indices in units[]) moves to a square of plane: on a
+   tower's square, unless Planar Seal is in effect, they enter the tower, its owner becomes theirs
+   and the human player explores it on both planes; elsewhere those that were in a tower leave it
+   for plane. Returns 0 for no units, else no value, though declared int. */
+int far Enter_Or_Leave_Tower(int count, int *units, int plane)
 {
-    int unit, found, idx, x, y;
+    int unit, on_tower, tower, x, y;
     register int i;
 
     if (count < 1) return 0;
     x = unit_list[units[0]].x;
     y = unit_list[units[0]].y;
-    found = 0;
-    for (i = 0; i < 6 && found == 0; i++) {
+    on_tower = 0;
+    for (i = 0; i < 6 && on_tower == 0; i++) {
         if (tower_sites[i].x == x && tower_sites[i].y == y) {
-            found = 1;
-            idx = i;
+            on_tower = 1;
+            tower = i;
         }
     }
-    if (found == 1 && Planar_Seal_In_Effect() == 1) found = 0;
-    if (found == 1) {
+    if (on_tower == 1 && Planar_Seal_In_Effect() == 1) on_tower = 0;
+    if (on_tower == 1) {
         for (i = 0; i < count; i++) {
             unit = units[i];
             unit_list[unit].in_tower = 1;
         }
         unit = units[0];
-        tower_sites[idx].owner = unit_list[unit].owner;
+        tower_sites[tower].owner = unit_list[unit].owner;
         if (unit_list[unit].owner == human_player) {
-            Explore_Square(tower_sites[idx].x, tower_sites[idx].y, 0);
-            Explore_Square(tower_sites[idx].x, tower_sites[idx].y, 1);
+            Explore_Square(tower_sites[tower].x, tower_sites[tower].y, 0);
+            Explore_Square(tower_sites[tower].x, tower_sites[tower].y, 1);
         }
     } else {
         for (i = 0; i < count; i++) {
@@ -251,20 +255,22 @@ int far FUN_45805(int count, int *units, int plane)
     }
 }
 
-void far FUN_459C4(void)
+/* Sets in_tower for every unit: 1 on a tower's square (on either plane), 0 elsewhere, and 0
+   everywhere while Planar Seal is in effect. */
+void far Update_Units_In_Towers(void)
 {
-    int status;
-    register int i, j;
-    status = Planar_Seal_In_Effect();
-    for (i = 0; i < unit_count; i++) {
-        unit_list[i].in_tower = 0;
-        for (j = 0; j < 6; j++) {
-            if (unit_list[i].x == tower_sites[j].x &&
-                unit_list[i].y == tower_sites[j].y) {
-                if (status == 1)
-                    unit_list[i].in_tower = 0;
+    int sealed;
+    register int unit, tower;
+    sealed = Planar_Seal_In_Effect();
+    for (unit = 0; unit < unit_count; unit++) {
+        unit_list[unit].in_tower = 0;
+        for (tower = 0; tower < 6; tower++) {
+            if (unit_list[unit].x == tower_sites[tower].x &&
+                unit_list[unit].y == tower_sites[tower].y) {
+                if (sealed == 1)
+                    unit_list[unit].in_tower = 0;
                 else
-                    unit_list[i].in_tower = 1;
+                    unit_list[unit].in_tower = 1;
             }
         }
     }
@@ -298,28 +304,31 @@ void far FUN_45B1A(void)
 {
 }
 
-int far FUN_45B1F(int p1, int p2, int p3, int p4)
+/* Explores for the human player the squares of plane within scouting range of square (x, y):
+   range 1 the square alone, range r the (2r-1)-square block around it, wrapping east-west (at the
+   north edge the block moves south rather than shrinking). Returns no value, though declared int. */
+int far Explore_Scouting_Range(int x, int y, int plane, int range)
 {
-    int y, x, startx, starty;
-    register int radius, i;
-    radius = p4;
-    if (radius == 0) return 0;
-    if (radius == 1) {
-        Explore_Square(p1, p2, p3);
+    int row, column, left, top;
+    register int size, i;    /* size: range, then range - 1, then the block's side */
+    size = range;
+    if (size == 0) return 0;
+    if (size == 1) {
+        Explore_Square(x, y, plane);
         return 0;
     }
-    radius = radius - 1;
-    starty = p2 - radius;
-    if (starty < 0) starty = 0;
-    startx = p1 - radius;
-    if (startx < 0) startx = startx + 60;
-    radius = radius * 2 + 1;
-    for (y = starty; y < starty + radius; y++) {
-        if (y < 40) {
-            for (i = startx; i < startx + radius; i++) {
-                if (i >= 60) x = i - 60;
-                else x = i;
-                Explore_Square(x, y, p3);
+    size = size - 1;
+    top = y - size;
+    if (top < 0) top = 0;
+    left = x - size;
+    if (left < 0) left = left + 60;
+    size = size * 2 + 1;
+    for (row = top; row < top + size; row++) {
+        if (row < 40) {
+            for (i = left; i < left + size; i++) {
+                if (i >= 60) column = i - 60;
+                else column = i;
+                Explore_Square(column, row, plane);
             }
         }
     }
@@ -360,7 +369,7 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             y = unit_list[unit].y;
             FUN_485E9(p1, p2, p3, *p4, x, y);
             result = Group_Scouting_Range(p1, x, y, *p4);
-            FUN_45B1F(x, y, *p4, result);
+            Explore_Scouting_Range(x, y, *p4, result);
             FUN_7216E(p1, x, y, *p4, result);
             FUN_6DA79();
             Reset_Map_Draw();

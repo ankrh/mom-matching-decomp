@@ -64,14 +64,14 @@ void far FUN_46209(void)
     char name[20];
     int saved;
     Delete_Dead_Units();
-    FUN_459C4();
+    Update_Units_In_Towers();
     FUN_4E310();
     FUN_4DCE7(map_view_x, map_view_y, map_plane);
     Reset_Map_Draw();
     FUN_957C0();
     FUN_3A631();
     Delete_Dead_Units();
-    FUN_459C4();
+    Update_Units_In_Towers();
     if (end_of_turn_summary == 1)
         FUN_A0A45(0);
     if (num_production_reports > 0) {
