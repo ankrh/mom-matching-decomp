@@ -34,7 +34,7 @@ void far FUN_6C5C7(void)
     if (combat_wide_enchantments[0x09])
         Apply_Wrack(combat_defender);
     saved = active_battle_unit;
-    FUN_AFA31();
+    Move_Vortexes();
     active_battle_unit = saved;
     Calc_Combat_Bonuses(combat_terrain);
     Add_Collateral_Damage();

@@ -299,7 +299,7 @@
       "FUN_AD52E", "Nightshade_Dispel_City_Spells", "FUN_AD83C", "FUN_ADA97", "FUN_ADCA5"],
     "SAE020.C": ["Apply_Warp_Creature", "Apply_Wrack", "Apply_Call_Lightning", "Apply_Life_Drain", "Cast_Wall_Spell", "Show_Spell_Fizzle_Message",
       "Roll_Spell_Fizzle", "Animate_Cracks_Call", "Animate_Bolt_Spell", "Animate_Spell_On_Square", "Move_By_Teleporting", "Move_By_Merging", "Animate_Unit_Appearing",
-      "Animate_Lightning_Bolt", "Add_Vortex", "Set_Vortex_Move_Cursor", "FUN_AF8BF", "FUN_AFA31", "Move_Vortex", "Cast_Call_Chaos",
+      "Animate_Lightning_Bolt", "Add_Vortex", "Set_Vortex_Move_Cursor", "Player_Move_Vortex", "Move_Vortexes", "Move_Vortex", "Cast_Call_Chaos",
       "Apply_Call_Chaos"],
     "SB06C0.C": ["Save_Overland_Spell_Book_Screen", "Draw_Overland_Spell_Book_Screen", "FUN_B0748", "FUN_B0F84", "FUN_B1427", "Redraw_And_Show_Main_Screen",
       "Dissolve_To_Main_Screen", "Show_Overland_Fizzle_Message", "Load_Spell_Music", "Load_Spell_Animation", "Load_Spell_Sound", "Play_Overland_Spell_Animation"],

@@ -814,91 +814,91 @@ void far Set_Vortex_Move_Cursor(int vortex)
 }
 
 /*
- * Unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via
- * Set_Vortex_Move_Cursor each frame until a click on a valid tile next to vortexes[index]'s moves
- * it there with Move_Vortex.
+ * Lets the human player move their own Magic Vortex vortex one square more, unless in auto combat:
+ * waits until they click a square next to it on the map and moves it there.
  */
-void far FUN_AF8BF(int index)
+void far Player_Move_Vortex(int vortex)
 {
-    int tx;
+    int x;
     int done;
-    int key;
-    int field;
-    int mx;
-    int my;
-    int ty;
+    int input;
+    int map_control;
+    int pointer_x;
+    int pointer_y;
+    int y;
 
-    if (vortexes[index].owner == 0 && auto_combat == 0) {
+    if (vortexes[vortex].owner == 0 && auto_combat == 0) {
         Clear_Controls();
-        field = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &mx, &my, -1);
+        map_control = Add_Grid_Control(0, 0, 1, 1, 0x13F, 0xA8, &pointer_x, &pointer_y, -1);
         done = 0;
         active_battle_unit = -1;
-        while (done == 0) {
+        while (!done) {
             Mark_Time();
-            key = Get_Input();
-            if (key == field) {
-                tx = Screen_To_Combat_Square_X(mx + 4, my + 4);
-                ty = Screen_To_Combat_Square_Y(mx + 4, my + 4);
-                if (vortexes[index].x != tx || vortexes[index].y != ty) {
-                    if (combat_map->flying_costs[ty][tx] != 0xFF) {
-                        if (abs(tx - vortexes[index].x) <= 1) {
-                            if (abs(ty - vortexes[index].y) <= 1) {
-                                Move_Vortex(index, tx, ty);
-                                done = 1;
-                            }
-                        }
-                    }
+            input = Get_Input();
+            if (input == map_control) {
+                x = Screen_To_Combat_Square_X(pointer_x + 4, pointer_y + 4);
+                y = Screen_To_Combat_Square_Y(pointer_x + 4, pointer_y + 4);
+                if ((vortexes[vortex].x != x || vortexes[vortex].y != y)
+                    && combat_map->flying_costs[y][x] != 0xFF
+                    && abs(x - vortexes[vortex].x) <= 1 && abs(y - vortexes[vortex].y) <= 1) {
+                    Move_Vortex(vortex, x, y);
+                    done = 1;
                 }
             }
-            if (done == 0) {
+            if (!done) {
                 Draw_Combat_Screen();
-                Set_Vortex_Move_Cursor(index);
+                Set_Vortex_Move_Cursor(vortex);
                 Show_Back_Page();
                 Wait_Ticks_After_Mark(2);
             }
         }
     }
 }
+
 /*
- * Loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times
- * with Move_Vortex to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries)
- * and calls FUN_AF8BF.
+ * At the start of a combat turn moves each Magic Vortex 3 squares, each to a random square next to
+ * it that is not by the one it just left, then lets the human player move their own one more.
  */
-void far FUN_AFA31(void)
+void far Move_Vortexes(void)
 {
     int i;
-    int nx;
-    int j;
-    int ny;
-    int x0;
-    int y0;
+    int x;
+    int step;
+    int y;
+    int vortex_x;
+    int vortex_y;
     int tries;
 
     if (sound_effects == 1) {
         Play_Music_Or_Sound(silent_sound);
         Mark_Space(world_data_space);
-        spell_sound = Append_LBX_Entry_To_Space("soundfx", 7, world_data_space);
+        spell_sound = Append_LBX_Entry_To_Space("soundfx", 7, world_data_space);    /* the vortex's sound */
         Undo_Space_To_Mark(world_data_space);
     }
     for (i = 0; i < num_vortexes; i++) {
-        for (j = 0; j < 3; j++) {
-            x0 = vortexes[i].x;
-            y0 = vortexes[i].y;
-            nx = x0;
-            ny = y0;
+        for (step = 0; step < 3; step++) {
+            vortex_x = vortexes[i].x;
+            vortex_y = vortexes[i].y;
+            x = vortex_x;
+            y = vortex_y;
             tries = 0;
-            while ((nx == x0 && ny == y0) || combat_map->flying_costs[ny][nx] == 0xFF ||
-                   nx < 0 || nx > 21 || ny < 0 || ny > 22 ||
-                   (abs(nx - vortexes[i].prev_x) + abs(ny - vortexes[i].prev_y) <= 1 && tries < 50)) {
+            /* not onto or beside the square it last left (on a turn's first step, unless the player
+               moved it, the one it stands on, so diagonally), unless 50 tries find no such square */
+            /* LATENT BUG: the bounds let x reach 21 and y 22, one past the map, and flying_costs is
+               read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no
+               vortex reaches the off-map bottom row, so no step leaves the map */
+            while ((x == vortex_x && y == vortex_y) || combat_map->flying_costs[y][x] == 0xFF ||
+                   x < 0 || x > 21 || y < 0 || y > 22 ||
+                   (abs(x - vortexes[i].prev_x) + abs(y - vortexes[i].prev_y) <= 1 && tries < 50)) {
                 tries++;
-                nx = x0 + Roll_Die(3) - 2;
-                ny = y0 + Roll_Die(3) - 2;
+                x = vortex_x + Roll_Die(3) - 2;
+                y = vortex_y + Roll_Die(3) - 2;
             }
-            Move_Vortex(i, nx, ny);
+            Move_Vortex(i, x, y);
         }
         vortexes[i].prev_x = vortexes[i].x;
         vortexes[i].prev_y = vortexes[i].y;
-        FUN_AF8BF(i);
+        Player_Move_Vortex(i);
     }
 }
 

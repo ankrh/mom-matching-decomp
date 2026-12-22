@@ -124,7 +124,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: the click areas are laid out once, for the page shown first, and not again when the page turns: on a shorter page an empty row still embeds the stale byte past the list, and rows the first page lacked cannot be clicked
 - [`Choose_Spell_To_Embed`](ROUTINES.md#choose_spell_to_embed) in `I060B0.C`: a page holds 26 but the page turns only with more than 33 left, so when 27 to 33 are left the last 1 to 7 spells cannot be reached
 
-## Latent bugs (42)
+## Latent bugs (43)
 
 - [`Init_Graphics_Sound_And_Input`](ROUTINES.md#init_graphics_sound_and_input) in `S0B090.C`: eleven arguments for Init_Sound_Drivers' nine, so the digi driver is -1, not 0 (none): no driver loads, yet the sound is set to digitised sound only. Every caller passes input_mode 1.
 - [`Init_Sound_And_Input`](ROUTINES.md#init_sound_and_input) in `S0B090.C`: here and below, two arguments for Init_Sound_Drivers' nine, so the drivers' settings and the digi driver are whatever lies on the stack. Nothing calls this routine.
@@ -152,6 +152,7 @@ Made by `tools/matching/overview_dos.py` from the comments in the source that be
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: unlike a shot at a unit, a Caster's magical attack costs ammo here, not mana, and a hero loses its magical attack below 5 mana, not below 3; would show only if a hero or a Caster were a Wall Crusher, and none is
 - [`Battle_Unit_Attack`](ROUTINES.md#battle_unit_attack) in `S98F60.C`: returns no value here; no caller reads it, but one that did would get whatever the last call left
 - [`Cast_Spell_On_All_Units`](ROUTINES.md#cast_spell_on_all_units) in `SA90F0.C`: frame and num_frames are read here before they are set, so unseen, the spell takes effect only if their leftover values happen to agree; every caller animates
+- [`Move_Vortexes`](ROUTINES.md#move_vortexes) in `SAE020.C`: the bounds let x reach 21 and y 22, one past the map, and flying_costs is read before them; x 21 reads the next row's x 0, always off the map (0xFF), and no vortex reaches the off-map bottom row, so no step leaves the map
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: effects[] is not yet rolled here, so the units would get whatever effects the stack held; every caller animates
 - [`Cast_Call_Chaos`](ROUTINES.md#cast_call_chaos) in `SAE020.C`: falls off the end with no return value, though it returns 0 above; no caller reads it, but one that did would get whatever the last call left
 - [`Show_Overland_Fizzle_Message`](ROUTINES.md#show_overland_fizzle_message) in `SB06C0.C`: ends without a return value, so whatever AX holds is returned; harmless while every caller ignores the result.

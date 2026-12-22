@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2000 of 2221 routines are named, 2191 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 2002 of 2221 routines are named, 2191 described.
 
 ## Files
 
@@ -125,7 +125,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SA66D0.C`](#sa66d0c): 18 routines, 6 named
 - [`SA90F0.C`](#sa90f0c): 10 routines, 8 named
 - [`SAB9F0.C`](#sab9f0c): 18 routines, 8 named
-- [`SAE020.C`](#sae020c): 21 routines, 19 named
+- [`SAE020.C`](#sae020c): 21 routines, 21 named
 - [`SB06C0.C`](#sb06c0c): 12 routines, 9 named
 - [`SB2010.C`](#sb2010c): 6 routines, 5 named
 - [`SB4B90.C`](#sb4b90c): 12 routines, 5 named
@@ -2745,7 +2745,7 @@ The driver does not draw the cursor (none is shown in a mode it knows nothing of
 - <a id="add_grid_control"></a>**`Add_Grid_Control`**: Adds a grid control of cols x rows cells at x, y (type 12), whose click stores the cell's column and row at *col and *row, and returns its index.  
   `int far Add_Grid_Control(int x, int y, int cell_width, int cell_height, int cols, int rows, int *col, int *row,`  
   WIZARDS.EXE 0x1E187, MAGIC.EXE 0x1C6C9, ITEMMAKE.EXE 0x22BDD; also in `I1DB90.C`  
-  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target).
+  Called by [`Add_Main_Screen_Controls`](#add_main_screen_controls), [`Add_Road_Building_Controls`](#add_road_building_controls), [`Add_Spell_Target_Controls`](#add_spell_target_controls), [`Add_Surveyor_Controls`](#add_surveyor_controls), [`FUN_6B110`](#fun_6b110), [`Player_Move_Vortex`](#player_move_vortex), [`Run_Cartographer_Screen`](#run_cartographer_screen), [`Select_Combat_Spell_Target`](#select_combat_spell_target).
 - <a id="add_slider_control"></a>**`Add_Slider_Control`**: Adds a slider control for the int *value in the data segment (Add_Far_Slider_Control with segment 0).  
   `void far Add_Slider_Control(int x, int y, int range_min, int range_max, int min_value, int max_value, int w,`  
   WIZARDS.EXE 0x1E2E5, MAGIC.EXE 0x1C827, ITEMMAKE.EXE 0x22D3B; also in `I1DB90.C`  
@@ -5582,7 +5582,7 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 - <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) == 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.  
   `void far FUN_6C5C7(void)`  
   WIZARDS.EXE 0x6C5C7  
-  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Apply_Wrack`](#apply_wrack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`FUN_AFA31`](#fun_afa31), [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist).  
+  Calls [`Add_Collateral_Damage`](#add_collateral_damage), [`Apply_Call_Lightning`](#apply_call_lightning), [`Apply_Combat_Effects`](#apply_combat_effects), [`Apply_Mana_Leak`](#apply_mana_leak), [`Apply_Wrack`](#apply_wrack), [`Calc_Combat_Bonuses`](#calc_combat_bonuses), [`Calculate_Battle_Unit_Movement`](#calculate_battle_unit_movement), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Heal_Battle_Unit`](#heal_battle_unit), [`Move_Vortexes`](#move_vortexes), [`Roll_Die`](#roll_die), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_74699`](#fun_74699).
 - <a id="load_combat_move_costs"></a>**`Load_Combat_Move_Costs`**: Fills combat_move_costs with the combat map's costs for how the battle unit moves: walking, flying (also Teleporting and Merging), sailing, or for swimming the cheaper of walking and sailing.  
   `void far Load_Combat_Move_Costs(int unit)`  
@@ -7956,22 +7956,22 @@ Load_Merchant_Screen initializes resources for the HIRE screen. Draw_Merchant_Of
   `void far Set_Vortex_Move_Cursor(int vortex)`  
   WIZARDS.EXE 0xAF74B  
   Calls [`Get_Pointer_X`](#get_pointer_x), [`Get_Pointer_Y`](#get_pointer_y), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Mouse_Regions`](#set_mouse_regions).  
-  Called by [`FUN_AF8BF`](#fun_af8bf).
-- <a id="fun_af8bf"></a>**`FUN_AF8BF`**: Unless vortexes[index].f_0A or auto_combat is set, adds a map click field and redraws via Set_Vortex_Move_Cursor each frame until a click on a valid tile next to vortexes[index]'s moves it there with Move_Vortex.  
-  `void far FUN_AF8BF(int index)`  
+  Called by [`Player_Move_Vortex`](#player_move_vortex).
+- <a id="player_move_vortex"></a>**`Player_Move_Vortex`**: Lets the human player move their own Magic Vortex vortex one square more, unless in auto combat: waits until they click a square next to it on the map and moves it there.  
+  `void far Player_Move_Vortex(int vortex)`  
   WIZARDS.EXE 0xAF8BF  
   Calls [`Add_Grid_Control`](#add_grid_control), [`Clear_Controls`](#clear_controls), [`Draw_Combat_Screen`](#draw_combat_screen), [`Get_Input`](#get_input), [`Mark_Time`](#mark_time), [`Move_Vortex`](#move_vortex), [`Screen_To_Combat_Square_X`](#screen_to_combat_square_x), [`Screen_To_Combat_Square_Y`](#screen_to_combat_square_y), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor), [`Show_Back_Page`](#show_back_page), [`Wait_Ticks_After_Mark`](#wait_ticks_after_mark).  
-  Called by [`FUN_AFA31`](#fun_afa31).
-- <a id="fun_afa31"></a>**`FUN_AFA31`**: Loads sound 7 into spell_sound when sound_effects is 1, then moves each vortexes record 3 times with Move_Vortex to a random valid neighbouring tile (not back next to f_04/f_06 within 50 tries) and calls FUN_AF8BF.  
-  `void far FUN_AFA31(void)`  
+  Called by [`Move_Vortexes`](#move_vortexes).
+- <a id="move_vortexes"></a>**`Move_Vortexes`**: At the start of a combat turn moves each Magic Vortex 3 squares, each to a random square next to it that is not by the one it just left, then lets the human player move their own one more.  
+  `void far Move_Vortexes(void)`  
   WIZARDS.EXE 0xAFA31  
-  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`FUN_AF8BF`](#fun_af8bf), [`Mark_Space`](#mark_space), [`Move_Vortex`](#move_vortex), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
+  Calls [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Move_Vortex`](#move_vortex), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Player_Move_Vortex`](#player_move_vortex), [`Roll_Die`](#roll_die), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_6C5C7`](#fun_6c5c7).
 - <a id="move_vortex"></a>**`Move_Vortex`**: Moves Magic Vortex vortex one square to (x, y): 5 damage to each unit there without Magic Immunity or Righteousness, a Lightning Bolt on a 1 in 3 to each unit next to it, and 5 to collateral_damage inside the city.  
   `void far Move_Vortex(int vortex, int x, int y)`  
   WIZARDS.EXE 0xAFBDC  
   Calls [`Apply_Battle_Unit_Damage`](#apply_battle_unit_damage), [`Draw_Combat_Screen`](#draw_combat_screen), [`Play_Music_Or_Sound`](#play_music_or_sound), [`Roll_Die`](#roll_die), [`Roll_Spell_Damage`](#roll_spell_damage), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
-  Called by [`FUN_AF8BF`](#fun_af8bf), [`FUN_AFA31`](#fun_afa31).
+  Called by [`Move_Vortexes`](#move_vortexes), [`Player_Move_Vortex`](#player_move_vortex).
 - <a id="cast_call_chaos"></a>**`Cast_Call_Chaos`**: Casts Call Chaos for caster (a battle unit or 20 + the wizard): a random effect on each unit of the caster's foes in play, each with its animation, starting a random 0-4 frames late, the effects dealt halfway through; animate 0 deals them unseen.  
   `int far Cast_Call_Chaos(int caster, int animate)`  
   WIZARDS.EXE 0xAFE51  
@@ -9358,11 +9358,11 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="screen_to_combat_square_x"></a>**`Screen_To_Combat_Square_X`**: Gives the x of the combat square at screen position (screen_x, screen_y).  
   `int far Screen_To_Combat_Square_X(int screen_x, int screen_y)`  
   WIZARDS.EXE 0xDB9DC  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
+  Called by [`FUN_6B110`](#fun_6b110), [`Player_Move_Vortex`](#player_move_vortex), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
 - <a id="screen_to_combat_square_y"></a>**`Screen_To_Combat_Square_Y`**: Gives the y of the combat square at screen position (screen_x, screen_y).  
   `int far Screen_To_Combat_Square_Y(int screen_x, int screen_y)`  
   WIZARDS.EXE 0xDBA05  
-  Called by [`FUN_6B110`](#fun_6b110), [`FUN_AF8BF`](#fun_af8bf), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
+  Called by [`FUN_6B110`](#fun_6b110), [`Player_Move_Vortex`](#player_move_vortex), [`Select_Combat_Spell_Target`](#select_combat_spell_target), [`Set_Combat_Move_Cursor`](#set_combat_move_cursor), [`Set_Spell_Target_Cursor`](#set_spell_target_cursor), [`Set_Vortex_Move_Cursor`](#set_vortex_move_cursor).
 - <a id="screen_to_combat_x_and_offset"></a>**`Screen_To_Combat_X_And_Offset`**: Gives the x of the combat square at screen position (screen_x, screen_y) and, in *sub_x, how many sixteenths of the square along x the position lies into it.  
   `void far Screen_To_Combat_X_And_Offset(int screen_x, int screen_y, int *x, int *sub_x)`  
   WIZARDS.EXE 0xDBA32  
