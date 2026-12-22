@@ -354,7 +354,7 @@ int far FUN_49009(int p1, int p2, int p3)
             Explore_Scouting_Range(p1, p2, p3, va);
             map_focus_x = city_list[city1].x;
             map_focus_y = city_list[city1].y;
-            FUN_46F75(v8, &map_view_x, &map_view_y, &p3);
+            Advance_To_Next_Unit(v8, &map_view_x, &map_view_y, &p3);
             result = 1;
             Update_Visible_Squares();
         }

@@ -90,7 +90,7 @@ int far FUN_4F4F0(void)
                 if (count > 0) {
                     Order_Road_Building(count, units, road_dest_x, road_dest_y);
                     Continue_Group_Move(human_player, units[0], road_dest_x, road_dest_y, &map_view_x, &map_view_y, map_plane);
-                    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+                    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 }
             }
             cur_screen = 5;

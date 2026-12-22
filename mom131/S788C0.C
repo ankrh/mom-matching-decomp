@@ -8,7 +8,7 @@ void far FUN_788C0(void)
     combat_y = -1;
     Update_Visible_Squares();
     FUN_485E0(human_player);
-    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
     Update_Visible_Squares();
 }
 

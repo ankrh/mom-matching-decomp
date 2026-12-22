@@ -325,7 +325,7 @@ void far FUN_42F20(void)
             Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 1, 0, 0);
-            FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+            Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();
@@ -340,12 +340,12 @@ void far FUN_42F20(void)
                 FUN_47FD1();
                 FUN_485E0(human_player);
                 Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
-                FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+                Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 break;
             case 2:
                 Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 8, 0, 0);
-                FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+                Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 Restore_Main_Screen();
                 if (all_units_moved == 1) {
                     redraw = 1;
@@ -359,7 +359,7 @@ void far FUN_42F20(void)
                 if (FUN_77BA1() == 1) {
                     FUN_485E0(human_player);
                     Select_Group_At_Square(human_player, &map_view_x, &map_view_y, map_plane, wx, wy);
-                    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+                    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                     Restore_Main_Screen();
                     redraw = 1;
                 }
@@ -371,7 +371,7 @@ void far FUN_42F20(void)
             Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 4, 0, 0);
-            FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+            Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
                 redraw = 1;
@@ -383,7 +383,7 @@ void far FUN_42F20(void)
             Play_Click_Sound();
             Start_Group_Blink();
             Set_Group_Order(human_player, &map_view_x, &map_view_y, &map_plane, 5, 0, 0);
-            FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+            Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
             Restore_Main_Screen();
             if (all_units_moved == 1) {
                 Set_Unit_Draw_Priorities();

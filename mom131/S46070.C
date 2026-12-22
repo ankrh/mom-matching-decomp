@@ -121,7 +121,7 @@ void far FUN_46209(void)
     if (wizard_records[human_player].casting_cost_left <= 0 && wizard_records[human_player].casting_spell > 0)
         FUN_B29D4(human_player);
     all_units_moved = 0;
-    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
     Start_Group_Blink();
 }
 

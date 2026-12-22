@@ -848,7 +848,7 @@
   "Toggle_Group_Unit": {"WIZARDS.EXE": "0x46890"},
   "FUN_46AAC": {"WIZARDS.EXE": "0x46AAC"},
   "Continue_Group_Move": {"WIZARDS.EXE": "0x46C43"},
-  "FUN_46F75": {"WIZARDS.EXE": "0x46F75"},
+  "Advance_To_Next_Unit": {"WIZARDS.EXE": "0x46F75"},
   "Select_Next_Unit": {"WIZARDS.EXE": "0x4716D"},
   "Update_Special_Action": {"WIZARDS.EXE": "0x473EA"},
   "List_Selected_Group_Units": {"WIZARDS.EXE": "0x47441"},

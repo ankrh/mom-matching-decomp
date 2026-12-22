@@ -967,7 +967,7 @@ int far Near_Swap(char *, char *, int);
 int far Toggle_Group_Unit(int);
 int far FUN_46AAC(int, int, int, int *, int *, int *);
 int far Continue_Group_Move(int, int, int, int, int *, int *, int);
-void far FUN_46F75(int, int *, int *, int *);
+void far Advance_To_Next_Unit(int, int *, int *, int *);
 int far Select_Next_Unit(int, int *);
 void far Update_Special_Action(void);
 void far List_Selected_Group_Units(int *, int *);

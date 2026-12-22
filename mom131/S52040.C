@@ -183,7 +183,7 @@ void far FUN_5219F(int x, int y, int a, int b, int c, int d, int mode, int unit)
                 result = FUN_6A7C0(unit_view_unit, shown_ability_enchantments[i], text_buf);
                 if (result == 1) {
                     done = -1;
-                    FUN_46F75(human_player, &map_view_x, &map_view_y, &map_plane);
+                    Advance_To_Next_Unit(human_player, &map_view_x, &map_view_y, &map_plane);
                 } else {
                     Disable_Redraw_Routine();
                     Set_Redraw_Routine(Draw_Unit_View_Screen, 1);
