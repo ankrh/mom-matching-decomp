@@ -2,11 +2,12 @@
 
 Made by `tools/matching/overview_dos.py` from the comments in the source that begin `BUG:` or `LATENT BUG:`: change those, not this file. A bug shows in the game; a latent bug is wrong code that nothing the game does sets off.
 
-## Bugs (70)
+## Bugs (71)
 
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: restores all three settings, though only the given ones were saved; the game gives the music drivers no DMA channel and most of them no IRQ, so after a wrong setting the retry runs with a stray DMA channel (and IRQ) from the stack
 - [`Init_Sound_Drivers`](ROUTINES.md#init_sound_drivers) in `S23F10.C`: as for the music driver; digi drivers 6 and 7 get an IRQ and DMA channel but no I/O port, so the retry probes a stray port from the stack
 - [`Select_Group_Of_Unit`](ROUTINES.md#select_group_of_unit) in `S44E70.C`: every caller (FUN_AB9F0, FUN_ABC11, FUN_AC5A0, FUN_B29D4) calls it with no unit, after setting map_focus_x, map_focus_y and map_plane to the newly summoned unit's or hero's square, so unit is a stray word of the caller's stack and the group selected is that of whatever unit it indexes, not the new one.
+- [`Change_Planes`](ROUTINES.md#change_planes) in `S451E0.C`: *plane was turned above and nothing since has turned it back, so this is never true: when the units cannot change planes, the view turns but their group is not dropped and stays selected on the plane no longer shown.
 - [`Redraw_Map_Around_Square`](ROUTINES.md#redraw_map_around_square) in `S4D7A0.C`: the map's rows run to 39, but a block reaching row 38 or 39 loses its last row here, and one starting on row 38 is then moved up to row 37 without moving it on screen: with the map view at the bottom of the map, round a unit moving on row 39 rows 37 and 38 are drawn a row too low, over rows 38 and 39.
 - [`Scroll_Unit_Abilities`](ROUTINES.md#scroll_unit_abilities) in `S52040.C`: a list of 16, 24, 32 or 40 abilities wraps from its first page to an empty page past its last; the hero's wrap above steps back for this case
 - [`Load_Magic_Screen`](ROUTINES.md#load_magic_screen) in `S54860.C`: room for only 96 active enchantments, though five wizards of 24 each can hold more; past 96, List_Active_Enchantments writes the spells over the owners and the owners over the controls.

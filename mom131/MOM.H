@@ -551,7 +551,7 @@ void far Disband_Unit(int);
 void far Apply_Nature_Awareness(void);
 void far FUN_45B1A(void);
 int far Explore_Scouting_Range(int, int, int, int);
-void far FUN_45BD4(int, int *, int *, int *);
+void far Change_Planes(int, int *, int *, int *);
 int far Check_Planar_Travel(int, int);
 void far List_Units_On_Plane_At(int, int, int, int *, int *);
 void far Get_Selected_Move_Types(int *);

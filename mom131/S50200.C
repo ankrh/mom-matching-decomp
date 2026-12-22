@@ -91,7 +91,7 @@ int far FUN_50200(int kind, int *p2, int *p3, int *p4, int *p5, int *p6, char *s
         }
         if (input == plane_control) {
             Play_Click_Sound();
-            FUN_45BD4(human_player, &map_view_x, &map_view_y, &map_plane);
+            Change_Planes(human_player, &map_view_x, &map_view_y, &map_plane);
             Reset_Map_Draw();
             Build_Main_Screen_Minimap();
             Disable_Redraw_Routine();

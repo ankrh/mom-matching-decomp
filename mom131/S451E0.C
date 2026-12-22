@@ -319,27 +319,29 @@ int far Explore_Scouting_Range(int x, int y, int plane, int range)
     }
 }
 
-/* Changes planes, handles selected units and planar seal restrictions, and refreshes the map. */
-void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
+/* The Plane button: turns the map view to the other plane, *plane, taking player's selected units
+   along if they can change planes; the view stays if they cannot cross at their square, or if
+   Planar Seal is in effect and they could cross or stand on a Tower. */
+void far Change_Planes(int player, int *view_x, int *view_y, int *plane)
 {
-    int old, i, unit, status, x, y, result, choice, found;
+    int old_plane, i, unit, can_change, x, y, range, travel, on_tower;
     path_shown = 0;
-    old = *p4;
-    *p4 = (*p4 + 1) % 2;
-    status = 0;
+    old_plane = *plane;
+    *plane = (*plane + 1) % 2;
+    can_change = 0;    /* 1 if the selected units can change planes, 99 if Planar Seal stops them */
     if (all_units_moved == 0 && num_cur_group_units > 0) {
-        status = Selected_Units_Can_Change_Planes();
-        if (status == 1 && Planar_Seal_In_Effect() == 1) {
+        can_change = Selected_Units_Can_Change_Planes();
+        if (can_change == 1 && Planar_Seal_In_Effect() == 1) {
             Show_Warning("Planar Seal prevents your units from changing planes.");
-            *p4 = old;
-            status = 99;
+            *plane = old_plane;
+            can_change = 99;
         }
     }
-    if (status == 1) {
-        choice = Check_Planar_Travel(cur_group_units[0].unit, *p4);
-        switch (choice) {
+    if (can_change == 1) {
+        travel = Check_Planar_Travel(cur_group_units[0].unit, *plane);
+        switch (travel) {
         case -2:
-            *p4 = old;
+            *plane = old_plane;
             Show_Warning("The selected units cannot Planar Travel at this location.");
             Reset_Map_Draw();
             break;
@@ -347,43 +349,46 @@ void far FUN_45BD4(int p1, int * p2, int * p3, int * p4)
             for (i = 0; i < num_cur_group_units; i++) {
                 if (cur_group_units[i].selected == 1) {
                     unit = cur_group_units[i].unit;
-                    unit_list[unit].plane = *p4;
+                    unit_list[unit].plane = *plane;
                 }
             }
             unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
-            Select_Group_At_Square(p1, p2, p3, *p4, x, y);
-            result = Group_Scouting_Range(p1, x, y, *p4);
-            Explore_Scouting_Range(x, y, *p4, result);
-            Make_Contacts_In_Scouting_Range(p1, x, y, *p4, result);
+            Select_Group_At_Square(player, view_x, view_y, *plane, x, y);
+            range = Group_Scouting_Range(player, x, y, *plane);
+            Explore_Scouting_Range(x, y, *plane, range);
+            Make_Contacts_In_Scouting_Range(player, x, y, *plane, range);
             Update_Visible_Squares();
             Reset_Map_Draw();
             break;
         }
-    } else if (status != 99) {
-        if (*p4 == old) {
-            *p4 = (*p4 + 1) % 2;
+    } else if (can_change != 99) {
+        /* BUG: *plane was turned above and nothing since has turned it back, so this is never
+           true: when the units cannot change planes, the view turns but their group is not
+           dropped and stays selected on the plane no longer shown. */
+        if (*plane == old_plane) {
+            *plane = (*plane + 1) % 2;
             num_cur_group_units = 0;
         }
         if (num_cur_group_units > 0 && Planar_Seal_In_Effect() == 1) {
-            found = 0;
+            on_tower = 0;
             unit = cur_group_units[0].unit;
             x = unit_list[unit].x;
             y = unit_list[unit].y;
-            for (i = 0; i < 6 && found == 0; i++) {
+            for (i = 0; i < 6 && on_tower == 0; i++) {
                 if (tower_sites[i].x == x && tower_sites[i].y == y)
-                    found = 1;
+                    on_tower = 1;
             }
-            if (found == 1) {
-                *p4 = old;
+            if (on_tower == 1) {
+                *plane = old_plane;
                 Show_Warning("Planar Seal prevents your units from changing planes.");
             }
         }
     }
     Set_Unit_Draw_Priorities();
     Clear_Group_Draw_Priority();
-    Fill_Map_View_Squares(*p2, *p3, *p4);
+    Fill_Map_View_Squares(*view_x, *view_y, *plane);
 }
 
 /* Whether the selected units of lead_unit's group may Planar Travel to its square on plane: -1 if
