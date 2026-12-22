@@ -526,6 +526,8 @@ void far FUN_395EF(void)
     spell_data = (struct Spell_Data far *)Segment_To_Far_Pointer(FUN_082A0("SPELLDAT", 0, 0, 0xD7, 0x24));
 }
 
+/* Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them
+   with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown. */
 void far FUN_M066EE(void)
 {
     Load_LBX_Records_To_Buffer("hlpentry", 25, (char *)help_regions, 0, 4, 10);

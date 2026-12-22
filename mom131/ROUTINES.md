@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1451 of 2221 routines are named, 2059 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1451 of 2221 routines are named, 2060 described.
 
 ## Files
 
@@ -10347,7 +10347,7 @@ FUN_M05E3F reads CONFIG.MOM and runs the main menu until quit, dispatching its c
   MAGIC.EXE 0x6694  
   Calls [`FUN_082A0`](#fun_082a0), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).
 - [`FUN_395EF`](#fun_395ef): compiled here too, from the same code as in `S38AB0.C`.
-- <a id="fun_m066ee"></a>**`FUN_M066EE`**: (no description yet)  
+- <a id="fun_m066ee"></a>**`FUN_M066EE`**: Loads 4 help entries (records 0..3 of "hlpentry" entry 25) into help_regions and registers them with Set_Help_Regions; nothing calls it, so the screen they belong to is unknown.  
   `void far FUN_M066EE(void)`  
   MAGIC.EXE 0x66EE  
   Calls [`Load_LBX_Records_To_Buffer`](#load_lbx_records_to_buffer), [`Set_Help_Regions`](#set_help_regions).
