@@ -687,7 +687,7 @@ extern struct Mouse_Region new_game_mouse_region[];
 void far FUN_54860(void);
 void far FUN_54EF3(void);
 void far FUN_55E9C(void);
-void far FUN_56155(void);
+void far List_Active_Enchantments(void);
 void far FUN_561EE(void);
 void far FUN_56437(int, int);
 void far FUN_56668(void);

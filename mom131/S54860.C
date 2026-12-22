@@ -5,7 +5,7 @@
  * FUN_55E9C sets up the magic screen's controls: the three power sliders, the OK/alchemy buttons,
  *   the staff, wizard-portrait and spell-list click areas (two columns of up to 18 when 10 or more),
  *   and the "More..." area more_control (-1000 unless show_more is 1).
- * FUN_56155 builds the list of active enchantment spells and their owners.
+ * List_Active_Enchantments lists every wizard's active enchantments and their owners for the magic screen.
  * FUN_561EE allocates the magic screen's buffers and loads its MAGIC.LBX images and LILWIZ portraits.
  * FUN_56437 runs the alchemy panel at (x, y): loads its MAGIC images, halves the rate unless f_64 is 1,
  *   loops until cancel/Esc or OK (which converts alchemy_amount gold<->power by alchemy_gold_to_mana), toggling direction.
@@ -99,7 +99,7 @@ void far FUN_54860(void)
     Disable_Redraw_Routine();
     Set_Redraw_Routine(FUN_54EF3, 1);
     first_shown_enchantment = 0;
-    FUN_56155();
+    List_Active_Enchantments();
     show_more = 0;
     if (num_active_enchantments > 18) show_more = 1;
     summoning_circle_city = Find_Summoning_Circle_City(human_player);
@@ -159,7 +159,7 @@ void far FUN_54860(void)
                     if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 7) FUN_6DA79();
                     if (spell_data[active_enchantment_spells[i + first_shown_enchantment]].f_20.w == 6) time_stop_player = 0;
                     first_shown_enchantment = 0;
-                    FUN_56155();
+                    List_Active_Enchantments();
                     show_more = 0;
                     if (num_active_enchantments > 18) show_more = 1;
                 }
@@ -179,7 +179,7 @@ void far FUN_54860(void)
             FUN_56437(0x50, 0x3c);
             Set_Redraw_Routine(FUN_54EF3, 1);
             FUN_561EE();
-            FUN_56155();
+            List_Active_Enchantments();
             redraw = 1;
             if (mana_income + wizard_records[0].mana > wizard_records[0].skill)
                 casting_limit = wizard_records[0].skill;
@@ -205,7 +205,7 @@ void far FUN_54860(void)
                 y2 = y1 + 0x1e;
                 FUN_56D20(opponent_wizards[i], x1, y1, x2, y2);
                 FUN_561EE();
-                FUN_56155();
+                List_Active_Enchantments();
                 Set_Redraw_Routine(FUN_54EF3, 1);
                 Clear_Help_Regions();
                 FUN_7B2EC();
@@ -580,20 +580,23 @@ void far FUN_55E9C(void)
     if (show_more == 1) more_control = Add_Click_Area(0x11e, 0xa3, 0x133, 0xa9, "RVL" + 3, -1);
 }
 
-void far FUN_56155(void)
+/* Lists every wizard's active (global) enchantments for the magic screen: each one's spell in
+   active_enchantment_spells, its wizard in active_enchantment_owners, the count in num_active_enchantments. */
+void far List_Active_Enchantments(void)
 {
-    register int i, j;
+    register int enchantment, spell;
     int player;
-    unsigned char *spells;
+    unsigned char *enchantments;
 
     num_active_enchantments = 0;
     for (player = 0; player < 6; player++) {
-        spells = (unsigned char *)wizard_records[player].enchantments;
-        for (i = 0; i < 24; i++) {
-            if ((int)spells[i] > 0) {
-                for (j = 0; j < 215; j++) {
-                    if (spell_data[j].f_20.w == i && spell_data[j].type == 9) {
-                        active_enchantment_spells[num_active_enchantments] = j;
+        enchantments = (unsigned char *)wizard_records[player].enchantments;
+        for (enchantment = 0; enchantment < 24; enchantment++) {
+            if ((int)enchantments[enchantment] > 0) {  /* the original's bytes need the (int) */
+                /* the enchantment spell (type 9) whose f_20 is this enchantment's index */
+                for (spell = 0; spell < 215; spell++) {
+                    if (spell_data[spell].f_20.w == enchantment && spell_data[spell].type == 9) {
+                        active_enchantment_spells[num_active_enchantments] = spell;
                         break;
                     }
                 }

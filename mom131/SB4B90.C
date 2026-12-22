@@ -388,7 +388,7 @@ void far FUN_B57C8(int arg)
     for (j = 0; j < 0x90; j++) {
         active_enchantment_spells[j] = -1;
     }
-    FUN_56155();
+    List_Active_Enchantments();
     for (j = 0; j < num_active_enchantments; j++) {
         num_wizard_enchantments[active_enchantment_owners[j]]++;
     }
