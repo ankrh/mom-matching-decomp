@@ -1,11 +1,11 @@
 /*
  * FUN_44E70: draws the listed units and advances a cyclic counter when the display is active.
  * FUN_44F1A: resets input by calling Set_Mouse_Regions(1, &standard_mouse_regions[0]).
- * FUN_44F2E: returns without doing anything.
- * FUN_44F33: resets g_C044 to zero.
+ * FUN_44F2E: does nothing (called by FUN_46AAC while g_C044 is 0).
+ * FUN_44F33: clears g_C044; nothing calls it.
  * FUN_44F3E: periodically checks the music track and updates it when it changes.
- * FUN_44F71: at turn index min(game_turn - 1, 0x11F) (at least 0) takes the highest and lowest wizard_records f_362 entry of players 1..num_players-1 and returns 99 if player human_player's is within a tenth of the highest, 101 if within a tenth of a nonzero lowest (taking precedence), else 100.
- * FUN_45064: calls FUN_24A57; when background_music is 1, also stores FUN_44F71's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via FUN_2467B.
+ * Pick_Background_Music_Track: picks the MUSIC.LBX background track from the human player's last Historian score against the AI wizards' highest and lowest: 99 within a tenth of the highest, 101 within a tenth of a nonzero lowest (taking precedence), else 100.
+ * FUN_45064: calls FUN_24A57; when background_music is 1, also stores Pick_Background_Music_Track's track in background_music_track and plays that "MUSIC" entry (loaded into music_buf) via FUN_2467B.
  * FUN_450AA: selects a location from unit_list, refreshes state and displays it.
  * FUN_45130: selects the current player's stored location, refreshes state and displays it.
  */
@@ -36,10 +36,12 @@ void far FUN_44F1A(void)
     Set_Mouse_Regions(1, &standard_mouse_regions[0]);
 }
 
+/* Does nothing; FUN_46AAC calls it while g_C044 is 0. */
 void far FUN_44F2E(void)
 {
 }
 
+/* Clears g_C044; nothing calls it. */
 void far FUN_44F33(void)
 {
     g_C044 = 0;
@@ -50,7 +52,7 @@ void far FUN_44F3E(void)
     int track;
     if (music_check_turns > 3) {
         music_check_turns = 0;
-        track = FUN_44F71();
+        track = Pick_Background_Music_Track();
         if (track != background_music_track)
             FUN_45064();
     } else {
@@ -58,32 +60,35 @@ void far FUN_44F3E(void)
     }
 }
 
-int far FUN_44F71(void)
+/* The MUSIC.LBX background track for the human player's last Historian score against the
+   AI wizards': 99 within a tenth of the highest, 101 within a tenth of a nonzero lowest
+   (taking precedence), else 100. */
+int far Pick_Background_Music_Track(void)
 {
-    int result, max;
-    int i, min, turn;
-    result = 100;
+    int track, highest;
+    int i, lowest, turn;
+    track = 100;
     if (game_turn < 0x120)
         turn = game_turn - 1;
     else
-        turn = 0x11F;
+        turn = 0x11F;   /* the last entry of historian[] */
     if (turn < 0)
         turn = 0;
-    max = 0;
-    min = 0xFF;
+    highest = 0;
+    lowest = 0xFF;
     for (i = 1; i < num_players; i++) {
-        if ((unsigned char)wizard_records[i].historian[turn] > max)
-            max = (unsigned char)wizard_records[i].historian[turn];
-        if ((unsigned char)wizard_records[i].historian[turn] < min)
-            min = (unsigned char)wizard_records[i].historian[turn];
+        if ((unsigned char)wizard_records[i].historian[turn] > highest)
+            highest = (unsigned char)wizard_records[i].historian[turn];
+        if ((unsigned char)wizard_records[i].historian[turn] < lowest)
+            lowest = (unsigned char)wizard_records[i].historian[turn];
     }
-    if (min == 0xFF)
-        min = 0;
-    if ((unsigned char)wizard_records[human_player].historian[turn] + max / 10 >= max)
-        result = 99;
-    if (min > 0 && (unsigned char)wizard_records[human_player].historian[turn] - min / 10 <= min)
-        result = 101;
-    return result;
+    if (lowest == 0xFF)
+        lowest = 0;
+    if ((unsigned char)wizard_records[human_player].historian[turn] + highest / 10 >= highest)
+        track = 99;
+    if (lowest > 0 && (unsigned char)wizard_records[human_player].historian[turn] - lowest / 10 <= lowest)
+        track = 101;
+    return track;
 }
 
 void far FUN_45064(void)
@@ -92,7 +97,7 @@ void far FUN_45064(void)
     int track;
     if (background_music == 1) {
         FUN_24A57();
-        track = FUN_44F71();
+        track = Pick_Background_Music_Track();
         background_music_track = track;
         pic = FUN_08266("MUSIC", track, music_buf);
         FUN_2467B(pic);

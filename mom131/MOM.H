@@ -938,7 +938,7 @@ void far FUN_44F1A(void);
 void far FUN_44F2E(void);
 void far FUN_44F33(void);
 void far FUN_44F3E(void);
-int far FUN_44F71(void);
+int far Pick_Background_Music_Track(void);
 void far FUN_45064(void);
 void far FUN_450AA();
 void far FUN_45130(void);
