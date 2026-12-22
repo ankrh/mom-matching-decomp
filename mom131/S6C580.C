@@ -1,9 +1,9 @@
 #include "MOM.H"
 
-/* Sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit. */
+/* Sets unit's f_0E to Load_Figure_Picture_Set of its type record's f_05 and the unit. */
 void far FUN_6C580(int unit)
 {
-    battle_units[unit].figure_pictures_idx = FUN_F2D72(unit_list[battle_units[unit].unit_idx].unit_type, unit);
+    battle_units[unit].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[battle_units[unit].unit_idx].unit_type, unit);
 }
 
 /*

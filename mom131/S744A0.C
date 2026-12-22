@@ -17,7 +17,7 @@
    FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units;
    else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9.
    FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to
-   FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
+   Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54.
    FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane),
    sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count.
    Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it.
@@ -629,7 +629,7 @@ void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int
 
     Load_Battle_Unit(unit_idx, &battle_units[battle_unit_idx]);
     r = Get_Free_Figure_Pictures_Idx();
-    battle_units[battle_unit_idx].figure_pictures_idx = FUN_F2D72(unit_list[unit_idx].unit_type, r);
+    battle_units[battle_unit_idx].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[unit_idx].unit_type, r);
     battle_units[battle_unit_idx].owner = player_idx;
     battle_units[battle_unit_idx].x = x;
     battle_units[battle_unit_idx].y = y;
@@ -656,7 +656,7 @@ int far FUN_75D93(int count, int *units)
             attacker_floating_island = 1;
             battle_units[num_battle_units].status = 3;
         }
-        battle_units[num_battle_units].figure_pictures_idx = FUN_F2D72(unit_list[units[i]].unit_type, i);
+        battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[units[i]].unit_type, i);
         battle_units[num_battle_units].owner = combat_attacker;
         if (battle_units[num_battle_units].owner != human_player) {
             unit_list[battle_units[num_battle_units].unit_idx].order = 0;
@@ -677,7 +677,7 @@ int far FUN_75D93(int count, int *units)
                 defender_floating_island = 1;
                 battle_units[num_battle_units].status = 3;
             }
-            battle_units[num_battle_units].figure_pictures_idx = FUN_F2D72(unit_list[i].unit_type, num_battle_units);
+            battle_units[num_battle_units].figure_pictures_idx = Load_Figure_Picture_Set(unit_list[i].unit_type, num_battle_units);
             battle_units[num_battle_units].owner = combat_defender;
             n++;
             num_battle_units++;

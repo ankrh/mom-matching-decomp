@@ -993,7 +993,7 @@ void far Clear_Combat_Draw_List(void)
 void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int player, int realm, int frame)
 {
     int handle;
-    int far *pictures;  /* the set's eight pictures, one by facing, as FUN_F2D72 loaded them */
+    int far *pictures;  /* the set's eight pictures, one by facing, as Load_Figure_Picture_Set loaded them */
     register int offset; /* paragraphs into the mapped pages: idx * 0x38, + half a page if idx is odd */
 
     if ((figure_pictures_idx & 1) == 0) {
@@ -1002,7 +1002,7 @@ void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int 
         offset = 0x200;
     }
     offset += figure_pictures_idx * 0x38;
-    /* the space emptied, its first block is again the one FUN_F2D72 loaded the pictures into */
+    /* the space emptied, its first block is again the one Load_Figure_Picture_Set loaded the pictures into */
     Reset_Figure_EMM_Space(figure_pictures_idx);
     handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
     pictures = Segment_To_Far_Pointer(handle);

@@ -127,7 +127,7 @@ void far FUN_D89F0(int x, int y, int plane)
         city_walls_style = 1;
     saved = Get_Random_Seed();
     Set_Random_Seed((long)x * y * (plane + 5) + 10039);
-    FUN_F2710(e, plane);
+    Load_Combat_Terrain_Pictures(e, plane);
     if (skip_combat_map_build == 0)
         Build_Combat_Map(a, b, c, d, e, f, g, attacker_floating_island, defender_floating_island, j, n, flags);
     num_vortexes = 0;

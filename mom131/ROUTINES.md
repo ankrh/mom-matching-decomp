@@ -1,6 +1,6 @@
 # Routines of Master of Magic (mom131)
 
-Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1895 of 2221 routines are named, 2160 described.
+Made by `tools/matching/overview_dos.py` from the source: change the comments in the source, not this file. 1898 of 2221 routines are named, 2160 described.
 
 ## Files
 
@@ -155,7 +155,7 @@ Made by `tools/matching/overview_dos.py` from the source: change the comments in
 - [`SEBF00.C`](#sebf00c): 4 routines, 2 named
 - [`SEC810.C`](#sec810c): 41 routines, 37 named
 - [`SEDF90.C`](#sedf90c): 38 routines, 38 named
-- [`SF2710.C`](#sf2710c): 6 routines, 3 named
+- [`SF2710.C`](#sf2710c): 6 routines, 6 named
 - [`SF2EF0.C`](#sf2ef0c): 8 routines, 6 named
 - [`M05A00.C`](#m05a00c): 9 routines, 6 named
 - [`M2EFF0.C`](#m2eff0c): 2 routines, 2 named
@@ -5575,10 +5575,10 @@ The computer wizards' side of diplomacy with the human: the proposals, threats a
 
 ## S6C580.C
 
-- <a id="fun_6c580"></a>**`FUN_6C580`**: Sets unit's f_0E to FUN_F2D72 of its type record's f_05 and the unit.  
+- <a id="fun_6c580"></a>**`FUN_6C580`**: Sets unit's f_0E to Load_Figure_Picture_Set of its type record's f_05 and the unit.  
   `void far FUN_6C580(int unit)`  
   WIZARDS.EXE 0x6C580  
-  Calls [`FUN_F2D72`](#fun_f2d72).
+  Calls [`Load_Figure_Picture_Set`](#load_figure_picture_set).
 - <a id="fun_6c5c7"></a>**`FUN_6C5C7`**: Starts a combat turn: sets turn globals, runs per-side spell effects, then for each live unit resets f_07/f_54/f_56, applies status effects (f_33, f_22 flags, owner swap on Roll_Die(4) == 3) and calls Heal_Battle_Unit for units with flag 0x40 or f_1C 0x2000.  
   `void far FUN_6C5C7(void)`  
   WIZARDS.EXE 0x6C5C7  
@@ -5913,7 +5913,7 @@ Cut_Group_Path walks a group's move path, stopping where its moves run out, at l
 
 ## S744A0.C
 
-Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to FUN_F2D72(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. FUN_764C5(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
+Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its own (Healing, Fire Ball, Doombolt or Web Spell, Summon Demons or Caster); else 0. Side_With_Greater_Leadership(): the side with the greater Leadership bonus, combat_attacker or (also on a tie) combat_defender. FUN_7464F(idx): unless idx is human_side, calls FUN_831CB(idx + 20, combat_x, combat_y, combat_plane); then if Check_Combat_End() is -1, calls List_Combat_Enchantment_Icons and FUN_8972C(idx). FUN_74699(): resets mouse_battle_unit, active_tile_shown, mouse_tile_shown, combat_turn_started, calls Set_Mouse_Regions(1, &standard_mouse_regions[0]) and FUN_7464F(computer_side) if computer_side_moved is 0; if Check_Combat_End() is -1, calls FUN_6C5C7, FUN_7464F for combat_defender (setting computer_side_moved) and human_side. Find_Owned_City_At(x, y, plane, owner): the city_list index of owner's city at (x, y) on plane; else -1. Move_Unit_If_Room(x, y, plane, unit, num_units): moves the unit to (x, y) on plane and returns 1 if num_units there leave room (under 9); else 0. Get_Ranged_Attack_Cursor(attacker, target): the cursor for aiming at the target: 4 (ranged attack) if the attacker has a rock, missile or magical ranged attack and sees the target (True Sight, or attacker_sees_invisible for an invisible one), else 3. Add_Combat_Enchantment_Controls(): for up to 4 attacker_enchantment_icons / defender_enchantment_icons pairs from first_attacker_enchantment_icon / first_defender_enchantment_icon, stores Add_Picture_Area(x + i * 17, 0xB3, pair[0], "", pair[1]) in attacker_enchantment_controls / defender_enchantment_controls (x 0xF7 if combat_attacker / combat_defender is human_player, else 8). Get_Move_Kind(idx): how battle unit idx moves in combat: 2 flying, 5 swimming, 4 sailing (unless it has Forester or Mountaineer), else 1 walking. FUN_75BE4(player, unit, x, y): if num_battle_units < 36, adds battle unit num_battle_units with FUN_75C69 and increments num_battle_units; else reuses the first battle unit with f_34 > 0 whose unit's f_02 is 9. FUN_75C69(idx, player, unit, x, y): fills battle unit idx from unit with Load_Battle_Unit, sets its f_0E to Load_Figure_Picture_Set(unit's f_05, Get_Free_Figure_Pictures_Idx()), its f_35 to player, f_44/f_48 to x, f_46/f_4A to y, and zeroes f_4C-f_54. FUN_75D93(count, units): builds the battle units from combat_attacker's units and combat_defender's at (combat_x, combat_y, combat_plane), sets combat_opponent/human_side/computer_side, zeroes f_44-f_62, calls Deploy_Battle_Units for both sides; returns combat_defender's unit count. Battle_Unit_Has_Flying_Movement(idx): 1 if battle unit idx's movement flags say it flies and neither Web nor Black Sleep holds it. Battle_Unit_Is_Flying(idx, unused): 1 if battle unit idx flies (Wind Walking, Flight, its type's or its own movement flags) and neither Web nor Black Sleep holds it. Attacker_Can_Reach_Target(attacker, target): 1 unless the target flies and the attacker neither flies nor has a ranged attack. FUN_764C5(arg): calls Play_Music_Or_Sound(silent_sound) if sound_effects is 1, then returns Load_Battle_Unit_Move_Sound(arg) bracketed by Mark_Space(world_data_space) and Undo_Space_To_Mark(world_data_space). List_Combat_Enchantment_Icons(): lists the combat enchantments in effect (combat_wide_enchantments) as icon and help-entry pairs in attacker_enchantment_icons (even entries) and defender_enchantment_icons (odd entries), with their counts.
 
 - <a id="list_combat_enchantment_icons"></a>**`List_Combat_Enchantment_Icons`**: Lists the combat enchantments in effect as icon and help-entry pairs: the attacker's (even combat_wide_enchantments entries) and the defender's (odd ones), for the combat screen.  
   `void far List_Combat_Enchantment_Icons(void)`  
@@ -5980,12 +5980,12 @@ Battle_Unit_Can_Cast_Spells(idx): 1 if battle unit idx can cast spells of its ow
 - <a id="fun_75c69"></a>**`FUN_75C69`**: (no description yet)  
   `void far FUN_75C69(int battle_unit_idx, int player_idx, int unit_idx, int x, int y)`  
   WIZARDS.EXE 0x75C69  
-  Calls [`FUN_F2D72`](#fun_f2d72), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Battle_Unit`](#load_battle_unit).  
+  Calls [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Battle_Unit`](#load_battle_unit), [`Load_Figure_Picture_Set`](#load_figure_picture_set).  
   Called by [`FUN_75BE4`](#fun_75be4).
 - <a id="fun_75d93"></a>**`FUN_75D93`**: (no description yet)  
   `int far FUN_75D93(int count, int *units)`  
   WIZARDS.EXE 0x75D93  
-  Calls [`Deploy_Battle_Units`](#deploy_battle_units), [`FUN_F2D72`](#fun_f2d72), [`Load_Battle_Unit`](#load_battle_unit).  
+  Calls [`Deploy_Battle_Units`](#deploy_battle_units), [`Load_Battle_Unit`](#load_battle_unit), [`Load_Figure_Picture_Set`](#load_figure_picture_set).  
   Called by [`FUN_6B110`](#fun_6b110).
 - <a id="battle_unit_has_flying_movement"></a>**`Battle_Unit_Has_Flying_Movement`**: 1 if the battle unit's movement flags say it flies and neither Web nor Black Sleep holds it; else 0.  
   `int far Battle_Unit_Has_Flying_Movement(int battle_unit_idx)`  
@@ -7775,12 +7775,12 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
 - <a id="fun_ab04d"></a>**`FUN_AB04D`**: Brings back a fallen unit of the side (f_34 > 0 but not 6, f_0B < 15, unit_list f_02 not 9), picked through FUN_CF89D for side 0 or the first one otherwise, at a random free square for side != 0, resetting its state and placing it with FUN_AF380 spell 0x89.  
   `void far FUN_AB04D(int side, int c, int x, int y)`  
   WIZARDS.EXE 0xAB04D  
-  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`FUN_F2D72`](#fun_f2d72), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_ab474"></a>**`FUN_AB474`**: Raises a fallen unit (not 6, f_0B not 20, unit_list f_06 -1, f_02 not 9) for the side, picked through FUN_CF89D, at a random free square, resetting its state, flagging unit_list f_17 0x20 and placing it with FUN_AF380 spell 0xC3.  
   `void far FUN_AB474(int side, int c)`  
   WIZARDS.EXE 0xAB474  
-  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`FUN_F2D72`](#fun_f2d72), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
+  Calls [`Apply_Combat_Effects`](#apply_combat_effects), [`Calculate_Battle_Unit_Stats`](#calculate_battle_unit_stats), [`Copy_Shown_Page_To_Back_Page`](#copy_shown_page_to_back_page), [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Screen`](#draw_combat_screen), [`FUN_AF380`](#fun_af380), [`FUN_CF89D`](#fun_cf89d), [`Get_Free_Figure_Pictures_Idx`](#get_free_figure_pictures_idx), [`Load_Figure_Picture_Set`](#load_figure_picture_set), [`Roll_Die`](#roll_die), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page) and 1 more.  
   Called by [`FUN_81DBE`](#fun_81dbe).
 
 ## SAB9F0.C
@@ -7898,10 +7898,10 @@ FUN_A1BD0 initializes resources for the HIRE screen. Draw_Merchant_Offer draws t
   WIZARDS.EXE 0xAE597  
   Calls [`Heal_Battle_Unit`](#heal_battle_unit), [`Roll_Resist`](#roll_resist).  
   Called by [`FUN_81DBE`](#fun_81dbe).
-- <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in wall_spell_frame.  
+- <a id="fun_ae656"></a>**`FUN_AE656`**: Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls Load_Wall_Rise_Pictures(kind), sets the matching combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in wall_spell_frame.  
   `void far FUN_AE656(int spell, int arg)`  
   WIZARDS.EXE 0xAE656  
-  Calls [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`FUN_F2A2D`](#fun_f2a2d), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
+  Calls [`Draw_Combat_Screen`](#draw_combat_screen), [`Draw_Spell_Cast_Message`](#draw_spell_cast_message), [`Load_Wall_Rise_Pictures`](#load_wall_rise_pictures), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page), [`Show_Back_Page`](#show_back_page).  
   Called by [`FUN_81DBE`](#fun_81dbe).
 - <a id="fun_ae73a"></a>**`FUN_AE73A`**: Builds in message_buffer a message naming the owner (player, or the node for player 5), what, the unit's or wizard's possessive name and spell_data[item]'s text, then shows it with Show_Alt_Warning or, when auto_combat is set, for 30 frames.  
   `void far FUN_AE73A(int unit, int player, int item, char *what)`  
@@ -9251,7 +9251,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Draw_Figure_Picture_To_Bitmap(int figure_pictures_idx, int facing, int player, int realm, int frame)`  
   WIZARDS.EXE 0xD7E43  
   Calls [`Add_Enchantment_Outline`](#add_enchantment_outline), [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Draw_Picture_To_Bitmap`](#draw_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer), [`Set_Banner_Colors`](#set_banner_colors), [`Set_Picture_Frame`](#set_picture_frame).  
-  Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`FUN_F2D72`](#fun_f2d72).
+  Called by [`Draw_Active_Unit_Panel`](#draw_active_unit_panel), [`Load_Figure_Picture_Set`](#load_figure_picture_set).
 - <a id="add_combat_missiles"></a>**`Add_Combat_Missiles`**: Adds the missiles in flight to the combat draw list, each progress percent of the way from its start to its target; those of pictures 1, 4 and 5 fly in an arc, |progress - 50| / 4 pixels lower than its top halfway.  
   `void far Add_Combat_Missiles(void)`  
   WIZARDS.EXE 0xD7ED5  
@@ -9274,12 +9274,12 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
   `void far Reset_Figure_EMM_Space(int figure_pictures_idx)`  
   WIZARDS.EXE 0xD84F1  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`FUN_F2D72`](#fun_f2d72).
+  Called by [`Draw_Battle_Unit_Figure_Bitmaps`](#draw_battle_unit_figure_bitmaps), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Draw_Unit_Figures_Picture`](#draw_unit_figures_picture), [`Load_Figure_Picture_Set`](#load_figure_picture_set).
 - <a id="reset_combat_tile_emm_space"></a>**`Reset_Combat_Tile_EMM_Space`**: Maps the TILEXXX EMM pages, which hold the combat terrain tiles, and makes the 0xBFF-paragraph space there empty again: its header gets the space signature and only itself used.  
   `void far Reset_Combat_Tile_EMM_Space(void)`  
   WIZARDS.EXE 0xD858D  
   Calls [`EMM_Map_Four_Pages_Multiple`](#emm_map_four_pages_multiple), [`Far_Poke_Word`](#far_poke_word).  
-  Called by [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`FUN_F2710`](#fun_f2710).
+  Called by [`Draw_Combat_Background`](#draw_combat_background), [`Draw_Combat_Draw_List`](#draw_combat_draw_list), [`Load_Combat_Terrain_Pictures`](#load_combat_terrain_pictures).
 - <a id="fun_d85f0"></a>**`FUN_D85F0`**: Does nothing, and nothing calls it: a stub.  
   `void far FUN_D85F0(void)`  
   WIZARDS.EXE 0xD85F0
@@ -9298,7 +9298,7 @@ The game's start-up memory allocation, shared by WIZARDS.EXE and MAGIC.EXE.
 - <a id="fun_d89f0"></a>**`FUN_D89F0`**: Gathers what the city_list, wizard_fortresses, tower_sites, magic_nodes and lair_sites records at map cell (x, y, plane) set, a kind from the Square_Is_Forest..Square_Is_Tundra tests and the bit-8 mask of the 3x3 square_flags cells around it, reseeds from the cell and, unless skip_combat_map_build, calls Build_Combat_Map.  
   `void far FUN_D89F0(int x, int y, int plane)`  
   WIZARDS.EXE 0xD89F0  
-  Calls [`Build_Combat_Map`](#build_combat_map), [`Draw_Combat_Background`](#draw_combat_background), [`FUN_F2710`](#fun_f2710), [`Get_Random_Seed`](#get_random_seed), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
+  Calls [`Build_Combat_Map`](#build_combat_map), [`Draw_Combat_Background`](#draw_combat_background), [`Get_Random_Seed`](#get_random_seed), [`Load_Combat_Terrain_Pictures`](#load_combat_terrain_pictures), [`Set_Random_Seed`](#set_random_seed), [`Square_Is_Desert`](#square_is_desert), [`Square_Is_Forest`](#square_is_forest), [`Square_Is_Grasslands`](#square_is_grasslands), [`Square_Is_Hills`](#square_is_hills), [`Square_Is_Mountain`](#square_is_mountain), [`Square_Is_River`](#square_is_river), [`Square_Is_Swamp`](#square_is_swamp) and 1 more.  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_D5A00`](#fun_d5a00).
 - <a id="build_combat_map"></a>**`Build_Combat_Map`**: Builds the combat map: the site's structure, a city's houses and walls, its Wall of Fire and Wall of Darkness, then the terrain (on water, sea and any Floating Islands), roads, tiles, move costs, decorations and terrain features. site_kind: 0 open land, 1 outpost, 2 city, 3 city with fortress, 4 tower, 5-7 chaos, nature, sorcery node, 8-14 lairs; terrain_kind: 0 water, 1 grasslands, swamp or river  
   `void far Build_Combat_Map(int site_kind, int house_set, int *road_flags, int enchanted_road, int terrain_kind,`  
@@ -10248,8 +10248,8 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
 
 ## SF2710.C
 
-- <a id="fun_f2710"></a>**`FUN_F2710`**: Picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into terrain_feature_pictures (kind 0 does nothing, returns 0).  
-  `int far FUN_F2710(int kind, int alt)`  
+- <a id="load_combat_terrain_pictures"></a>**`Load_Combat_Terrain_Pictures`**: Loads the combat map's terrain pictures for the battle's terrain_kind (as Build_Combat_Map's) and plane into the TILEXXX EMM space: the 48 tiles, 5 decorations and 5 terrain features of CMBGRASS (grasslands, swamp, river, hills, forest), CMBDESRT, CMBMOUNT or CMBTUNDR, their Myrror sets ending in C.  
+  `int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)`  
   WIZARDS.EXE 0xF2710  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space).  
   Called by [`FUN_D89F0`](#fun_d89f0).
@@ -10258,8 +10258,8 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF2840  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Draw_Clipped_Picture`](#draw_clipped_picture), [`Draw_Picture`](#draw_picture), [`Reset_Combat_Tile_EMM_Space`](#reset_combat_tile_emm_space), [`Reset_Window`](#reset_window), [`Save_Back_Page_To_Page_2`](#save_back_page_to_page_2), [`Set_Draw_To_Back_Page`](#set_draw_to_back_page).  
   Called by [`FUN_6B110`](#fun_6b110), [`FUN_7AFEE`](#fun_7afee), [`FUN_831CB`](#fun_831cb), [`FUN_83F12`](#fun_83f12), [`FUN_A9746`](#fun_a9746), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474), [`FUN_AEB40`](#fun_aeb40), [`FUN_AFE51`](#fun_afe51), [`FUN_B54BD`](#fun_b54bd), [`FUN_D89F0`](#fun_d89f0), [`Save_Combat_Spell_Book_Screen`](#save_combat_spell_book_screen).
-- <a id="fun_f2a2d"></a>**`FUN_F2A2D`**: Stores kind in wall_rise_kind, fills figure_pictures[0-17] from Allocate_Next_Space_Block and loads the kind's WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into wall_rise_pictures.  
-  `void far FUN_F2A2D(int kind)`  
+- <a id="load_wall_rise_pictures"></a>**`Load_Wall_Rise_Pictures`**: Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures' 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.  
+  `void far Load_Wall_Rise_Pictures(int wall_kind)`  
   WIZARDS.EXE 0xF2A2D  
   Calls [`Allocate_Next_Space_Block`](#allocate_next_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Mark_Space`](#mark_space), [`Undo_Space_To_Mark`](#undo_space_to_mark).  
   Called by [`FUN_AE656`](#fun_ae656).
@@ -10273,8 +10273,8 @@ How the computer chooses what cities produce: a computer wizard's, a neutral cit
   WIZARDS.EXE 0xF2BC2  
   Calls [`Combat_Square_To_Screen`](#combat_square_to_screen), [`Get_Combat_Figure_Position`](#get_combat_figure_position), [`Vector_Angle`](#vector_angle).  
   Called by [`Animate_Ranged_Attack`](#animate_ranged_attack).
-- <a id="fun_f2d72"></a>**`FUN_F2D72`**: Allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the type's 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it, then returns unit.  
-  `int far FUN_F2D72(int type, int unit)`  
+- <a id="load_figure_picture_set"></a>**`Load_Figure_Picture_Set`**: Loads a unit type's eight figure pictures, one by facing, into figure picture set figure_pictures_idx's FIGUREX EMM space, from FIGURES1-9 or FIGURE10-16 (15 unit types to a file), and returns figure_pictures_idx.  
+  `int far Load_Figure_Picture_Set(int unit_type, int figure_pictures_idx)`  
   WIZARDS.EXE 0xF2D72  
   Calls [`Allocate_First_Space_Block`](#allocate_first_space_block), [`Append_LBX_Entry_To_Space`](#append_lbx_entry_to_space), [`Draw_Figure_Picture_To_Bitmap`](#draw_figure_picture_to_bitmap), [`Reset_Figure_EMM_Space`](#reset_figure_emm_space), [`Segment_To_Far_Pointer`](#segment_to_far_pointer).  
   Called by [`FUN_6C580`](#fun_6c580), [`FUN_75C69`](#fun_75c69), [`FUN_75D93`](#fun_75d93), [`FUN_AB04D`](#fun_ab04d), [`FUN_AB474`](#fun_ab474).

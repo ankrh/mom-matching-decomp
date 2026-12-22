@@ -1,34 +1,35 @@
 #include "MOM.H"
 
 /*
- * Picks a file name by kind (1-6) and alt flag, then loads its entries 0-47 into
- * combat_tile_pictures, 48-52 into terrain_decoration_pictures and 53-57 into
- * terrain_feature_pictures (kind 0 does nothing, returns 0).
+ * Loads the combat map's terrain pictures for the battle's terrain_kind (as Build_Combat_Map's) and plane
+ * into the TILEXXX EMM space: the 48 tiles, 5 decorations and 5 terrain features of CMBGRASS
+ * (grasslands, swamp, river, hills, forest), CMBDESRT, CMBMOUNT or CMBTUNDR, their Myrror sets
+ * ending in C. Water (0) loads nothing and returns 0; otherwise the original returns no value.
  */
-int far FUN_F2710(int kind, int alt)
+int far Load_Combat_Terrain_Pictures(int terrain_kind, int plane)
 {
-    int handle;
-    char name[30];
+    int handle;    /* the space's first block, set but not used */
+    char lbx_name[30];
     int i;
 
     Reset_Combat_Tile_EMM_Space();
-    if (kind == 0)
+    if (terrain_kind == 0)
         return 0;
-    if (kind == 1 || kind == 2 || kind == 6)
-        strcpy(name, alt == 0 ? "CMBGRASS" : "CMBGRASC");
-    else if (kind == 3)
-        strcpy(name, alt == 0 ? "CMBDESRT" : "CMBDESRC");
-    else if (kind == 4)
-        strcpy(name, alt == 0 ? "CMBMOUNT" : "CMBMOUNC");
-    else if (kind == 5)
-        strcpy(name, alt == 0 ? "CMBTUNDR" : "CMBTUNDC");
+    if (terrain_kind == 1 || terrain_kind == 2 || terrain_kind == 6)
+        strcpy(lbx_name, plane == 0 ? "CMBGRASS" : "CMBGRASC");
+    else if (terrain_kind == 3)
+        strcpy(lbx_name, plane == 0 ? "CMBDESRT" : "CMBDESRC");
+    else if (terrain_kind == 4)
+        strcpy(lbx_name, plane == 0 ? "CMBMOUNT" : "CMBMOUNC");
+    else if (terrain_kind == 5)
+        strcpy(lbx_name, plane == 0 ? "CMBTUNDR" : "CMBTUNDC");
     handle = Allocate_First_Space_Block(emm_page_frame, 1);
-    for (i = 0; i < 0x30; i++)
-        combat_tile_pictures[i] = Append_LBX_Entry_To_Space(name, i, emm_page_frame);
+    for (i = 0; i < 48; i++)
+        combat_tile_pictures[i] = Append_LBX_Entry_To_Space(lbx_name, i, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_decoration_pictures[i] = Append_LBX_Entry_To_Space(name, i + 0x30, emm_page_frame);
+        terrain_decoration_pictures[i] = Append_LBX_Entry_To_Space(lbx_name, 48 + i, emm_page_frame);
     for (i = 0; i < 5; i++)
-        terrain_feature_pictures[i] = Append_LBX_Entry_To_Space(name, i + 0x35, emm_page_frame);
+        terrain_feature_pictures[i] = Append_LBX_Entry_To_Space(lbx_name, 53 + i, emm_page_frame);
 }
 
 /*
@@ -107,30 +108,33 @@ void far Draw_Combat_Background(void)
 }
 
 /*
- * Stores kind in wall_rise_kind, fills figure_pictures[0-17] from Allocate_Next_Space_Block and loads the kind's
- * WALLRISE entries (0: 12 from city_walls_style*12, 1: 14 from 0x24, 2: 14 from 0x32) into
- * wall_rise_pictures.
+ * Loads into wall_rise_pictures the WALLRISE frames of the wall a combat spell raises, wall_kind
+ * (0 Wall of Stone, in the city walls' style, 1 Wall of Fire, 2 Wall of Darkness), past figure_pictures'
+ * 18 work bitmaps as Allocate_Combat_Tables_And_Icons places them, in space it then undoes to its mark.
  */
-void far FUN_F2A2D(int kind)
+void far Load_Wall_Rise_Pictures(int wall_kind)
 {
     int i;
 
-    wall_rise_kind = kind;
+    wall_rise_kind = wall_kind;
     Mark_Space(screen_space);
-    for (i = 0; i < 0x12; i++)
+    for (i = 0; i < 18; i++)
         figure_pictures[i] = Allocate_Next_Space_Block(screen_space, 0x37);
-    switch (kind) {
+    switch (wall_kind) {
     case 0:
-        for (i = 0; i < 0xC; i++)
+        for (i = 0; i < 12; i++)
             wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", city_walls_style * 12 + i, screen_space);
         break;
     case 1:
-        for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", i + 0x24, screen_space);
+        /* LATENT BUG: wall_rise_pictures holds 13, so the 14th frame goes into hit_pictures[0], where the
+           wall's 14th section reads it back; only a hit of severity 0, which is never drawn, would clash. */
+        for (i = 0; i < 14; i++)
+            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 36 + i, screen_space);
         break;
     case 2:
-        for (i = 0; i < 0xE; i++)
-            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", i + 0x32, screen_space);
+        /* LATENT BUG: as for Wall of Fire, the 14th frame goes into hit_pictures[0] */
+        for (i = 0; i < 14; i++)
+            wall_rise_pictures[i] = Append_LBX_Entry_To_Space("WALLRISE", 50 + i, screen_space);
         break;
     }
     Undo_Space_To_Mark(screen_space);
@@ -214,36 +218,38 @@ void far Start_Ranged_Attack_Missiles(int num_figures, int num_target_figures, i
 }
 
 /*
- * Allocates 2 from the heap emm_page_frame + (unit & 1) * 0x200 + unit * 0x38 and loads the type's
- * 8 figure pictures (file type / 15 + 1, entries (type % 15) * 8 on) into it, then returns unit.
+ * Loads a unit type's eight figure pictures, one by facing, into figure picture set figure_pictures_idx's
+ * FIGUREX EMM space, from FIGURES1-9 or FIGURE10-16 (15 unit types to a file), and returns
+ * figure_pictures_idx. It then draws the first facing into work_picture_buf.
  */
-int far FUN_F2D72(int type, int unit)
+int far Load_Figure_Picture_Set(int unit_type, int figure_pictures_idx)
 {
     int i;
     int handle;
-    int base;
-    int off;
-    int far *pics;
-    char num[6];
-    char name[20];
+    int first_entry;
+    int offset;    /* paragraphs into the mapped pages: idx * 0x38, + half a page if idx is odd */
+    int far *pictures;
+    char file_number[6];
+    char lbx_name[20];
 
-    Reset_Figure_EMM_Space(unit);
-    if ((unit & 1) == 0)
-        off = 0;
+    Reset_Figure_EMM_Space(figure_pictures_idx);
+    if ((figure_pictures_idx & 1) == 0)
+        offset = 0;
     else
-        off = 0x200;
-    off += unit * 0x38;
-    handle = Allocate_First_Space_Block(emm_page_frame + off, 2);
-    pics = Segment_To_Far_Pointer(handle);
-    itoa(type / 15 + 1, num, 10);
-    strcpy(name, "FIGURE");
-    if (type / 15 + 1 < 10)
-        strcat(name, "S");
-    strcat(name, num);
-    strcat(name, "");
-    base = type % 15 * 8;
+        offset = 0x200;
+    offset += figure_pictures_idx * 0x38;
+    /* the space's first block holds the table of the eight pictures */
+    handle = Allocate_First_Space_Block(emm_page_frame + offset, 2);
+    pictures = Segment_To_Far_Pointer(handle);
+    itoa(unit_type / 15 + 1, file_number, 10);
+    strcpy(lbx_name, "FIGURE");
+    if (unit_type / 15 + 1 < 10)
+        strcat(lbx_name, "S");
+    strcat(lbx_name, file_number);
+    strcat(lbx_name, "");    /* adds nothing, but the original has it */
+    first_entry = unit_type % 15 * 8;
     for (i = 0; i < 8; i++)
-        pics[i] = Append_LBX_Entry_To_Space(name, base + i, emm_page_frame + off);
-    Draw_Figure_Picture_To_Bitmap(unit, 0, 0, 0, 0);
-    return unit;
+        pictures[i] = Append_LBX_Entry_To_Space(lbx_name, first_entry + i, emm_page_frame + offset);
+    Draw_Figure_Picture_To_Bitmap(figure_pictures_idx, 0, 0, 0, 0);
+    return figure_pictures_idx;
 }

@@ -189,7 +189,7 @@ void far Apply_Life_Drain(int unit, int *damage, int caster, int strength)
 }
 
 /*
- * Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls FUN_F2A2D(kind), sets the matching
+ * Picks a kind 0/1/2 for spell 3 / 0x57 / other, calls Load_Wall_Rise_Pictures(kind), sets the matching
  * combat_map flags and plays 10 frames (8 for kind 1) of Draw_Spell_Cast_Message(arg, spell), counting in
  * wall_spell_frame.
  */
@@ -211,7 +211,7 @@ void far FUN_AE656(int spell, int arg)
     if (kind == 1) {
         frames -= 2;
     }
-    FUN_F2A2D(kind);
+    Load_Wall_Rise_Pictures(kind);
     wall_spell_animating = 1;
     switch (kind) {
     case 0:
