@@ -44,7 +44,8 @@
    FUN_M32FED runs the picks screen: loads NEWGAME.LBX images, clears player 0's specials and realm books, makes the realm-book, special-ability and OK fields, then loops until Esc (returns 3) or OK with all picks made (returns 5), toggling clicked specials within the picks left and showing an error message (pick_error) when a pick is not allowed.
    FUN_M32550 runs the Select Race screen: loads NEWGAME.LBX images, makes 9 Arcanian and 5 Myrran race fields, loops until Esc (returns -1) or a pick (Myrran only with the Myrran special, else a message) stored in starting_race, flashes the chosen race name four times and returns 7.
    FUN_M343CF runs the spell-picks screens: loads NEWGAME.LBX images, clears player 0's starting_spells spells, loads 30 help entries, then for each realm in the order 3,4,2,0,1 with more than one book copies the preset picks from default_starting_spells and loops until Esc (returns 4) or OK with all picks made, toggling clicked spells within each rarity's pick count and showing an error message (pick_error); returns 6 when done.
-   FUN_M34B4A sets up the spell-pick grid for realm spell_pick_realm: clears 30 help entries, then for each of the common_spell_picks/C40/C54 counts (indexed by player 0's book count in that realm) that is set, makes a 2x5 block of Add_Click_Area fields in new_game_controls and gives that block's 10 help entries ids realm*40 + 1/11/21 on, and registers the entries.
+   Add_Spell_Pick_Controls adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's
+   books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help.
    FUN_M34E2B draws the spell-picks screen: background, portrait, the wizard's shadowed name, the realm book icons, the OK button (pressed or greyed, setting pick_error when clicked with picks left), the shadowed picks-left count, then FUN_M32DAA's abilities list and FUN_M350DF's spell grid. */
 #include "MOM.H"
 struct Starting_Spells starting_spells[6];
@@ -1724,7 +1725,7 @@ int far FUN_M343CF(void)
         for (i = 0; i < 30; i++)
             new_game_controls[i] = -1000;
         if (wizard_records[0].spell_books[spell_pick_realm] > 1) {
-            FUN_M34B4A();
+            Add_Spell_Pick_Controls();
             done = 0;
             faded = 0;
             if (spell_pick_realm == 2) {
@@ -1885,57 +1886,66 @@ int far FUN_M343CF(void)
     return 6;
 }
 
-void far FUN_M34B4A(void)
+/* Adds the Select <realm> Spells screen's controls for spell_pick_realm: for each rarity that player 0's
+   books there give picks in, a block of 2x5 spell-name click areas (new_game_controls) and its 10 spells' help. */
+void far Add_Spell_Pick_Controls(void)
 {
-    int n, k, idx, realm, y, cnt;
-    int a[3] = { 0x1A, 0x4D, 0x80 };
-    int b[3] = { 0x25, 0x58, 0x8B };
-    register int i, j;
+    int picks_index, block, before_index, realm, top, control;
+    /* unused: the rarity headings' text and picture tops, as FUN_M350DF draws them */
+    int heading_tops[3] = { 0x1A, 0x4D, 0x80 };
+    int heading_picture_tops[3] = { 0x25, 0x58, 0x8B };
+    register int i, j; /* in a block, i is the column and j the row */
 
+    /* not realm = spell_pick_realm: the bytes need each realm set on its own */
     if (spell_pick_realm == 2) realm = 2;
     if (spell_pick_realm == 1) realm = 1;
     if (spell_pick_realm == 0) realm = 0;
     if (spell_pick_realm == 3) realm = 3;
     if (spell_pick_realm == 4) realm = 4;
-    n = wizard_records[0].spell_books[spell_pick_realm] - 1;
-    k = 0;
-    cnt = 0;
-    y = 0x27;
+    picks_index = wizard_records[0].spell_books[spell_pick_realm] - 1;
+    block = 0;
+    control = 0;
+    top = 0x27;
     for (i = 0; i < 30; i++)
         help_regions[i].help_entry = -1;
-    if (n > 0) {
-        idx = n - 1;
-        if (common_spell_picks[idx + 1] > 0 && common_spell_picks[idx + 1] < 10) {
-            for (i = 0; i < 2; i++)
+    if (picks_index > 0) {
+        /* the tables are read at before_index + 1, not picks_index, as the bytes need */
+        before_index = picks_index - 1;
+        if (common_spell_picks[before_index + 1] > 0 && common_spell_picks[before_index + 1] < 10) {
+            for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
-                    cnt++;
+                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    control++;
                 }
+            }
+            /* help entries numbered as the spells are: realm * 40 + 1 on for the commons */
             for (i = 0; i < 10; i++)
-                help_regions[i + k * 10].help_entry = realm * 40 + i + 1;
-            k++;
+                help_regions[i + block * 10].help_entry = realm * 40 + i + 1;
+            block++;
         }
-        if (uncommon_spell_picks[idx + 1] > 0) {
-            y = k * 0x33 + 0x27;
-            for (i = 0; i < 2; i++)
+        if (uncommon_spell_picks[before_index + 1] > 0) {
+            top = block * 0x33 + 0x27;
+            for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
-                    cnt++;
+                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    control++;
                 }
+            }
             for (i = 0; i < 10; i++)
-                help_regions[i + k * 10].help_entry = realm * 40 + i + 11;
-            k++;
+                help_regions[i + block * 10].help_entry = realm * 40 + i + 11;
+            block++;
         }
-        if (rare_spell_picks[idx + 1] > 0) {
-            y = k * 0x33 + 0x27;
-            for (i = 0; i < 2; i++)
+        if (rare_spell_picks[before_index + 1] > 0) {
+            top = block * 0x33 + 0x27;
+            for (i = 0; i < 2; i++) {
                 for (j = 0; j < 5; j++) {
-                    new_game_controls[cnt] = Add_Click_Area(i * 0x4A + 0xAA, y + j * 7, i * 0x4E + 0xF0, y + j * 7 + 5, wizards_exe_name + 11, -1);
-                    cnt++;
+                    new_game_controls[control] = Add_Click_Area(i * 0x4A + 0xAA, top + j * 7, i * 0x4E + 0xF0, top + j * 7 + 5, wizards_exe_name + 11, -1);
+                    control++;
                 }
+            }
             for (i = 0; i < 10; i++)
-                help_regions[i + k * 10].help_entry = realm * 40 + i + 21;
-            k++;
+                help_regions[i + block * 10].help_entry = realm * 40 + i + 21;
+            block++;
         }
     }
     Set_Help_Regions(help_regions, 30);

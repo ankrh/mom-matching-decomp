@@ -479,7 +479,7 @@ void far FUN_M32DAA(void);
 void far FUN_M35D8E(void);
 void far FUN_M35E66(void);
 void far FUN_M35E33(void);
-void far FUN_M34B4A(void);
+void far Add_Spell_Pick_Controls(void);
 void far FUN_M350DF(void);
 void far FUN_071FA(void);
 void far FUN_071F5(void);

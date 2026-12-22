@@ -4000,7 +4000,7 @@
   "FUN_M32FED": {"MAGIC.EXE": "0x32FED"},
   "FUN_M33830": {"MAGIC.EXE": "0x33830"},
   "FUN_M343CF": {"MAGIC.EXE": "0x343CF"},
-  "FUN_M34B4A": {"MAGIC.EXE": "0x34B4A"},
+  "Add_Spell_Pick_Controls": {"MAGIC.EXE": "0x34B4A"},
   "FUN_M34E2B": {"MAGIC.EXE": "0x34E2B"},
   "FUN_M350DF": {"MAGIC.EXE": "0x350DF"},
   "Set_Up_Preset_Wizard": {"MAGIC.EXE": "0x35A14"},
