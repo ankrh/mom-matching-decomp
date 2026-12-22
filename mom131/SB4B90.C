@@ -382,7 +382,7 @@ void far FUN_B57C8(int arg)
     Undo_Space_To_Mark(screen_space);
     Mark_Space(screen_space);
     selection_highlight = Append_LBX_Entry_To_Space(spellscr_lbx, 7, screen_space);
-    FUN_B1A03(arg);
+    Load_Spell_Animation(arg);
     for (i = 1; i < num_players; i++) {
         wizard_portrait_pictures[i] = Append_LBX_Entry_To_Space(lilwiz_lbx, wizard_records[i].portrait * 5 + wizard_records[i].banner, screen_space);
     }

@@ -188,8 +188,8 @@ int far FUN_A471B(int p)
         if (p == 0 || city_list[c].owner == 0 ||
             square_explored[city_list[c].plane][city_list[c].y][city_list[c].x] != 0) {
             ai_refresh_needed = 1;
-            FUN_B1D29(0x77);
-            FUN_B1A03(0x77);
+            Load_Spell_Sound(0x77);
+            Load_Spell_Animation(0x77);
             FUN_B1D9F(city_list[c].x, city_list[c].y, city_list[c].plane);
         }
         Undo_Space_To_Mark(screen_space);
@@ -358,8 +358,8 @@ int far FUN_A4EEE(int p)
             Reset_Screen_Space();
             Mark_Space(screen_space);
             ai_refresh_needed = 1;
-            FUN_B1D29(0x5D);
-            FUN_B1A03(0x5D);
+            Load_Spell_Sound(0x5D);
+            Load_Spell_Animation(0x5D);
             FUN_B1D9F(unit_list[unit].x, unit_list[unit].y, unit_list[unit].plane);
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
@@ -417,8 +417,8 @@ int far FUN_A5052(int p)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B1D29(0xBA);
-            FUN_B1A03(0xBA);
+            Load_Spell_Sound(0xBA);
+            Load_Spell_Animation(0xBA);
             FUN_B1D9F(magic_nodes[node].x, magic_nodes[node].y, magic_nodes[node].plane);
             Undo_Space_To_Mark(screen_space);
         }
@@ -494,8 +494,8 @@ int far FUN_A52C7(int p)
             Undo_Space_To_Mark(screen_space);
         }
         if (p == 0 || unit_list[x].owner == 0 || Square_Is_Visible(x, y, plane) == 0) {
-            FUN_B1D29(0x44);
-            FUN_B1A03(0x44);
+            Load_Spell_Sound(0x44);
+            Load_Spell_Animation(0x44);
             FUN_B1D9F(x, y, plane);
             FUN_B16B3();
         }
@@ -527,8 +527,8 @@ int far FUN_A5602(int p)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B1D29(0x13);
-            FUN_B1A03(0x13);
+            Load_Spell_Sound(0x13);
+            Load_Spell_Animation(0x13);
             FUN_B1D9F(x, y, plane);
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
@@ -736,7 +736,7 @@ void far FUN_A6061(int p)
     battle_units = (struct Battle_Unit far *)Segment_To_Far_Pointer(((int (far *)(int, int))Allocate_Next_Space_Block)(screen_space, 8));
     spell_animation = Append_LBX_Entry_To_Space("Specfx", 0x17, screen_space);
     portrait_frame_picture = Append_LBX_Entry_To_Space("BACKGRND", 0x12, screen_space);
-    FUN_B1D29(0x1A);
+    Load_Spell_Sound(0x1A);
     if (spell_sound != -1) Play_Music_Or_Sound(spell_sound);
     Set_Draw_To_Back_Page();
     Reset_Map_Draw();

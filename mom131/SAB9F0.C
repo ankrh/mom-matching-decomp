@@ -339,8 +339,8 @@ int far FUN_AC5A0(register int a)
             unit_list[unit_count - 1].y = wizard_records[a].summoning_circle_y;
             unit_list[unit_count - 1].plane = wizard_records[a].summoning_circle_plane;
             Make_Room_In_Group(unit_count - 1);
-            FUN_B1A03(0x85);
-            FUN_B1D29(0x85);
+            Load_Spell_Animation(0x85);
+            Load_Spell_Sound(0x85);
             FUN_B1D9F(wizard_records[a].summoning_circle_x, wizard_records[a].summoning_circle_y, wizard_records[a].summoning_circle_plane);
             unit_list[unit_count - 1].finished = 0;
             unit_list[unit_count - 1].moves = unit_list[unit_count - 1].movement;
@@ -480,7 +480,7 @@ int far FUN_ACA3D(register int a)
             Reset_Screen_Space();
             Mark_Space(screen_space);
             hdl = Append_LBX_Entry_To_Space("soundfx", 0x6A, screen_space);
-            FUN_B1D29(0x84);
+            Load_Spell_Sound(0x84);
             spell_animation = Allocate_Next_Space_Block(screen_space, 0x1E);
             h = Allocate_Next_Space_Block(screen_space, 0x1E);
             Show_Square_In_Map_View(&map_view_x, &map_view_y, x, y, z);
@@ -782,8 +782,8 @@ void far FUN_AD52E(int arg)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B1A03(0x2B);
-            FUN_B1D29(0x2B);
+            Load_Spell_Animation(0x2B);
+            Load_Spell_Sound(0x2B);
             FUN_B1D9F(x, y, z);
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
@@ -862,8 +862,8 @@ int far FUN_AD83C(register int a)
         r = AI_Pick_Unit_Spell_Target(0, &u, 0xAD, a);
     if (r == 1) {
         if (a == 0 || Square_Is_Visible(unit_list[u].x, unit_list[u].y, unit_list[u].plane) != 0) {
-            FUN_B1D29(0xAD);
-            FUN_B1A03(0xAD);
+            Load_Spell_Sound(0xAD);
+            Load_Spell_Animation(0xAD);
             FUN_B1D9F(unit_list[u].x, unit_list[u].y, unit_list[u].plane);
             FUN_B16B3();
         }

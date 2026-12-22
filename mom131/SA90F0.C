@@ -455,7 +455,7 @@ int far FUN_AA6DD(int side, int spell, int c, int d)
             return 0;
         }
         Mark_Space(screen_space);
-        big = FUN_B1A03(spell);
+        big = Load_Spell_Animation(spell);
         Load_Combat_Spell_Sound(spell);
         frames = Get_Picture_Frame_Count(spell_animation);
         if (spell_sound != -1) {
@@ -627,11 +627,11 @@ int far FUN_AAE11(int a, int b, int spell, int side, int c, int d)
         if (spell == 0x60 || spell == 0x53 || spell == 0x0D || spell == 0x68) {
             FUN_AEB40(a, b, spell, d);
         } else if (spell == 0x5B) {
-            FUN_B1A03(0x23);
+            Load_Spell_Animation(0x23);
             FUN_AF5D2(a, b, d);
         } else {
             Mark_Space(screen_space);
-            big = FUN_B1A03(spell);
+            big = Load_Spell_Animation(spell);
             Undo_Space_To_Mark(screen_space);
             if (spell == 0x0B) {
                 FUN_AEAD6(a, b, d);

@@ -174,8 +174,8 @@ int far FUN_A6BD1(int player)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B1D29(0xBB);
-            FUN_B1A03(0xBB);
+            Load_Spell_Sound(0xBB);
+            Load_Spell_Animation(0xBB);
             FUN_B1D9F(x, y, p);
             FUN_B16B3();
             Undo_Space_To_Mark(screen_space);
@@ -233,7 +233,7 @@ int far FUN_A6E16(int player)
     if (ok == 1 && player == 0) {
         Build_Remap_Table_Range(1, 4);
         Open_EMM_Animation("specfx", 0x2D);
-        FUN_B1D29(10);
+        Load_Spell_Sound(10);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }
@@ -350,8 +350,8 @@ int far FUN_A70B8(int player)
             ai_refresh_needed = 1;
             Reset_Screen_Space();
             Mark_Space(screen_space);
-            FUN_B1D29(0xF);
-            FUN_B1A03(0xF);
+            Load_Spell_Sound(0xF);
+            Load_Spell_Animation(0xF);
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
                 Redraw_Main_Screen();
@@ -516,8 +516,8 @@ int far FUN_A7607(int player)
         if (player == 0 || stop == 1 || square_explored[p][y][x] != 0) {
             ai_refresh_needed = 1;
             Reset_Screen_Space();
-            FUN_B1D29(0x62);
-            FUN_B1A03(0x62);
+            Load_Spell_Sound(0x62);
+            Load_Spell_Animation(0x62);
             FUN_B1D9F(x, y, p);
         }
         Change_Square_To_Volcano(x, y, p, player);
@@ -577,8 +577,8 @@ int far FUN_A7AA2(int player)
     }
     if (ok == 1) {
         if (player == 0 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
-            FUN_B1D29(0x12);
-            FUN_B1A03(0x12);
+            Load_Spell_Sound(0x12);
+            Load_Spell_Animation(0x12);
             FUN_B1D9F(x, y, p);
         }
         if ((square_terrain_specials[p][y][x] & 0xF) == 6) {
@@ -692,8 +692,8 @@ int far FUN_A8017(int player)
     }
     if (ok == 1) {
         if (player == 0 || stop == 1 || (enemy_spells == 1 && wizard_records[0].enchantments[22] > 0 && square_explored[p][y][x] != 0)) {
-            FUN_B1D29(0x55);
-            FUN_B1A03(0x55);
+            Load_Spell_Sound(0x55);
+            Load_Spell_Animation(0x55);
             for (i = 0; i < 2; i++) {
                 Set_Draw_To_Back_Page();
                 Redraw_Main_Screen();
@@ -765,8 +765,8 @@ int far FUN_A8518(int player)
     }
     if (ok == 1) {
         if (player == 0 || Square_Is_Visible(unit_list[city].x, unit_list[city].y, unit_list[city].plane)) {
-            FUN_B1D29(0x2F);
-            FUN_B1A03(0x2F);
+            Load_Spell_Sound(0x2F);
+            Load_Spell_Animation(0x2F);
             FUN_B1D9F(unit_list[city].x, unit_list[city].y, unit_list[city].plane);
         }
         unit_list[city].x = wizard_records[player].summoning_circle_x;
@@ -819,7 +819,7 @@ int far FUN_A8690(int player)
             map_plane = p;
             Mark_Time();
             Wait_Ticks_After_Mark(3);
-            FUN_B1D29(0x37);
+            Load_Spell_Sound(0x37);
             Build_Remap_Table_Range(1, 4);
             Open_EMM_Animation("specfx", 0x2E);
             for (i = 0; i < 22; i++) {

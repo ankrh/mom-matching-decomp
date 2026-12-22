@@ -471,30 +471,31 @@ int far FUN_B16E5(int caster, int target, int spell, char *name)
 }
 
 /*
- * Loads into spell_music with Load_LBX_Entry_Into_Space picture `base` of "MUSIC", offset by spell `spell`'s f_17
- * (3: +3, 2: +1, 1: +5, 4: +2, 0: +4, otherwise +0).
+ * Loads the music of spell's realm from MUSIC.LBX into spell_music. The realms' pieces lie in
+ * alphabetical order (Arcane, Chaos, Death, Life, Nature, Sorcery) from first_entry: 0 for most
+ * spells, 6 for a city curse.
  */
-void far FUN_B1904(int spell, int base)
+void far Load_Spell_Music(int spell, int first_entry)
 {
-    if (spell_data[spell].realm == 3)
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 3, music_buf);
-    else if (spell_data[spell].realm == 2)
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 1, music_buf);
-    else if (spell_data[spell].realm == 1)
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 5, music_buf);
-    else if (spell_data[spell].realm == 4)
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 2, music_buf);
-    else if (spell_data[spell].realm == 0)
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base + 4, music_buf);
-    else
-        spell_music = Load_LBX_Entry_Into_Space("MUSIC", base, music_buf);
+    if (spell_data[spell].realm == 3)           /* Life */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 3, music_buf);
+    else if (spell_data[spell].realm == 2)      /* Chaos */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 1, music_buf);
+    else if (spell_data[spell].realm == 1)      /* Sorcery */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 5, music_buf);
+    else if (spell_data[spell].realm == 4)      /* Death */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 2, music_buf);
+    else if (spell_data[spell].realm == 0)      /* Nature */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry + 4, music_buf);
+    else                                        /* Arcane */
+        spell_music = Load_LBX_Entry_Into_Space("MUSIC", first_entry, music_buf);
 }
 
 /*
- * Loads into spell_animation with Append_LBX_Entry_To_Space the animation for spell `spell` (a fixed picture per
- * spell, else one chosen by its f_15 and f_17) and returns 1 when it is big.
+ * Loads spell's animation into spell_animation from CMBTFX.LBX or SPECFX.LBX: a set one for many
+ * spells, else the summoning one or its realm's. Returns 1 when it is a large animation, drawn further up and left.
  */
-int far FUN_B1A03(int spell)
+int far Load_Spell_Animation(int spell)
 {
     int big;
 
@@ -560,11 +561,9 @@ int far FUN_B1A03(int spell)
     return big;
 }
 
-/*
- * When sound_effects is 1, loads into spell_sound with Append_LBX_Entry_To_Space spell `spell`'s f_1E picture
- * (from "SOUNDFX", or from "NEWSOUND" via abs when negative); otherwise sets it to -1.
- */
-void far FUN_B1D29(int spell)
+/* Loads spell's sound (SOUNDFX, or NEWSOUND for a negative entry) into spell_sound when Sound
+   Effects are on, else sets spell_sound to -1 (none); the overland copy of Load_Combat_Spell_Sound. */
+void far Load_Spell_Sound(int spell)
 {
     if (sound_effects == 1) {
         if (spell_data[spell].sound > -1)

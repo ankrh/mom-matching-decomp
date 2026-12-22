@@ -66,7 +66,7 @@ void far FUN_AE126(int player)
         counts[i] = 0;
     }
     Mark_Space(screen_space);
-    big = FUN_B1A03(0xB6);
+    big = Load_Spell_Animation(0xB6);
     for (i = 0; i < num_battle_units; i++) {
         flags = unit_list[battle_units[i].unit_idx].enchantments | battle_units[i].combat_enchantments | battle_units[i].item_enchantments;
         if (battle_units[i].owner == player) continue;
@@ -130,7 +130,7 @@ void far FUN_AE3E9(int player)
         out[unit] = 0;
     }
     Mark_Space(screen_space);
-    FUN_B1A03(0x23);
+    Load_Spell_Animation(0x23);
     Load_Combat_Spell_Sound(0x5B);
     count = Roll_Die(3) + 2;
     tries = 0;
@@ -431,7 +431,7 @@ void far FUN_AEB40(int x, int y, int spell, int arg)
     Draw_Spell_Cast_Message(arg, spell);
     Save_Back_Page_To_Page_2();
     Mark_Space(screen_space);
-    FUN_B1A03(spell);
+    Load_Spell_Animation(spell);
     if (spell_sound != -1) {
         Play_Music_Or_Sound(spell_sound);
     }
@@ -662,7 +662,7 @@ void far FUN_AF380(int unit, int x, int y, int a, int b)
     sx -= 13;
     sy -= 27;
     Mark_Space(screen_space);
-    FUN_B1A03(0x5A);
+    Load_Spell_Animation(0x5A);
     tile_spell_animation = spell_animation;
     tile_spell_animating = 1;
     Mark_Space(world_data_space);

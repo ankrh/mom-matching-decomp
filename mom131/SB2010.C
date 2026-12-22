@@ -317,8 +317,8 @@ int far FUN_B29D4(int p)
                         (Square_Is_Visible(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane) && enemy_spells == 1)) {
                         ai_refresh_needed = 1;
                         Reset_Screen_Space();
-                        FUN_B1A03(id);
-                        FUN_B1D29(id);
+                        Load_Spell_Animation(id);
+                        Load_Spell_Sound(id);
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
@@ -453,8 +453,8 @@ int far FUN_B29D4(int p)
                 if (ok == 1) {
                     if (p == 0) {
                         Reset_Screen_Space();
-                        FUN_B1D29(id);
-                        FUN_B1A03(id);
+                        Load_Spell_Sound(id);
+                        Load_Spell_Animation(id);
                         FUN_B1D9F(unit_list[v1].x, unit_list[v1].y, unit_list[v1].plane);
                         FUN_B16B3();
                     }
@@ -755,8 +755,8 @@ int far FUN_B29D4(int p)
                     }
                     if (flag == 1) {
                         ai_refresh_needed = 1;
-                        FUN_B1D29(id);
-                        FUN_B1A03(id);
+                        Load_Spell_Sound(id);
+                        Load_Spell_Animation(id);
                         FUN_B1D9F(v1, v2, v3);
                         FUN_B16B3();
                         Undo_Space_To_Mark(screen_space);

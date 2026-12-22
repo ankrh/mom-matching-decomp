@@ -269,7 +269,7 @@ int far FUN_B7148(int a, int b, int c)
     } else {
         n = 0;
     }
-    FUN_B1904(b, n);
+    Load_Spell_Music(b, n);
     if (background_music == 1) {
         Play_Music_Or_Sound(spell_music);
     }
@@ -326,7 +326,7 @@ int far FUN_B7148(int a, int b, int c)
         Save_Back_Page_To_Page_2();
         Show_Back_Page();
         if (b == 0x1a) {
-            FUN_B1D29(b);
+            Load_Spell_Sound(b);
             Set_Draw_To_Back_Page();
             Draw_City_Spell_View();
             Save_Back_Page_To_Page_2();
@@ -356,7 +356,7 @@ int far FUN_B7148(int a, int b, int c)
 }
 
 /*
- * Shows that screen for city a (FUN_B1D29(b) first unless b is 0x1A), sets a click area per
+ * Shows that screen for city a (Load_Spell_Sound(b) first unless b is 0x1A), sets a click area per
  * city_view_areas entry into city_view_area_controls and redraws it with g_CA2C =
  * Get_Hovered_Control() for up to 250 frames or until a key.
  */
@@ -372,7 +372,7 @@ void far FUN_B73AF(int a, int b, int c)
     g_CA50 = a;
     if (b != 0x1a) {
         Reset_Space(screen_space);
-        FUN_B1D29(b);
+        Load_Spell_Sound(b);
     }
     g_CA52 = 0;
     screen_transition = 3;
@@ -845,8 +845,8 @@ int far FUN_B8101(int a)
         px = x + (target - 1) % 2 * 0x4d + 0xa;
         py = y + (target - 1) / 2 * 0x3d + 0x15;
         Reset_Space(screen_space);
-        FUN_B1A03(a);
-        FUN_B1D29(a);
+        Load_Spell_Animation(a);
+        Load_Spell_Sound(a);
         if (spell_sound != -1) {
             Play_Music_Or_Sound(spell_sound);
         }
