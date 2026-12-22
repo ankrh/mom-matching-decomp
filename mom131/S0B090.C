@@ -123,7 +123,7 @@ int far FUN_0B2C4(int a, int b, int p3, int p4, int p5)
     if (p2 < clip_top) p2 = clip_top;
     if (p3 > clip_right) p3 = clip_right;
     if (p4 > clip_bottom) p4 = clip_bottom;
-    FUN_0B9E0(p1, p2, p3, p4, p5);
+    VGA_Fill_Rectangle(p1, p2, p3, p4, p5);
 }
 
 int far FUN_0B340(int a, int b, int color)
@@ -133,7 +133,7 @@ int far FUN_0B340(int a, int b, int color)
     if (x > clip_right) return 0;
     if (y < clip_top) return 0;
     if (y > clip_bottom) return 0;
-    FUN_0BAE4(x, y, color);
+    VGA_Draw_Pixel(x, y, color);
 }
 
 void far FUN_0B37E(int p1, int p2, int p3, int p4, int p5)
@@ -233,19 +233,19 @@ void far FUN_0B3CF(int x1, int y1, int x2, int y2, int mode, int color, int patt
     }
     if (!clipped) {
         if (mode == 0)
-            FUN_0BB1E(x1, y1, x2, y2, color);
+            VGA_Draw_Line(x1, y1, x2, y2, color);
         else
-            FUN_0BC27(x1, y1, x2, y2, (char *)pattern, len, (phase + skip) % len);
+            VGA_Draw_Pattern_Line(x1, y1, x2, y2, (char *)pattern, len, (phase + skip) % len);
     }
 }
 
 void far FUN_0B695(int a, int b, int c, int d, int e, int f)
 {
     register int x = a, y = b;
-    FUN_0BB1E(x, y, c, y, e);
-    FUN_0BB1E(x, y, x, d, e);
-    FUN_0BB1E(x + 1, d, c, d, f);
-    FUN_0BB1E(c, y + 1, c, d, f);
+    VGA_Draw_Line(x, y, c, y, e);
+    VGA_Draw_Line(x, y, x, d, e);
+    VGA_Draw_Line(x + 1, d, c, d, f);
+    VGA_Draw_Line(c, y + 1, c, d, f);
 }
 
 void far FUN_0B6F6(int a, int b, int width, int height, int color)
@@ -253,10 +253,10 @@ void far FUN_0B6F6(int a, int b, int width, int height, int color)
     register int x = a, y = b;
     int right = x + width - 1;
     int bottom = y + height - 1;
-    FUN_0BB1E(x, y, right, y, color);
-    FUN_0BB1E(x, y, x, bottom, color);
-    FUN_0BB1E(x + 1, bottom, right, bottom, color);
-    FUN_0BB1E(right, y + 1, right, bottom, color);
+    VGA_Draw_Line(x, y, right, y, color);
+    VGA_Draw_Line(x, y, x, bottom, color);
+    VGA_Draw_Line(x + 1, bottom, right, bottom, color);
+    VGA_Draw_Line(right, y + 1, right, bottom, color);
 }
 
 void far FUN_0B76E(int a, int b, int width, int height, int color)
@@ -273,18 +273,18 @@ void far FUN_0B76E(int a, int b, int width, int height, int color)
 void far FUN_0B7E2(int a, int b, int c, int d, int e, int f, int g, int h)
 {
     register int x = a, y = b;
-    FUN_0BB1E(x, y, c, y, e);
-    FUN_0BB1E(x, y, x, d, e);
-    FUN_0BB1E(x + 1, d, c, d, g);
-    FUN_0BB1E(c, y + 1, c, d, g);
+    VGA_Draw_Line(x, y, c, y, e);
+    VGA_Draw_Line(x, y, x, d, e);
+    VGA_Draw_Line(x + 1, d, c, d, g);
+    VGA_Draw_Line(c, y + 1, c, d, g);
     x++;
     y++;
     c--;
     d--;
-    FUN_0BB1E(x, y, c, y, f);
-    FUN_0BB1E(x, y, x, d, f);
-    FUN_0BB1E(x + 1, d, c, d, h);
-    FUN_0BB1E(c, y + 1, c, d, h);
+    VGA_Draw_Line(x, y, c, y, f);
+    VGA_Draw_Line(x, y, x, d, f);
+    VGA_Draw_Line(x + 1, d, c, d, h);
+    VGA_Draw_Line(c, y + 1, c, d, h);
 }
 
 void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, int h)
@@ -292,7 +292,7 @@ void far FUN_0B89D(int a, int b, int c, int d, int mode, int e, int f, int g, in
     register int x = a, y = b;
     switch (mode) {
     case 0: break;
-    case 1: FUN_0B9E0(x,y,c,d,e); break;
+    case 1: VGA_Fill_Rectangle(x,y,c,d,e); break;
     case 3: FUN_0BEC6(x,y,c,d,0); break;
     case 15: FUN_0BEC6(x,y,c,d,e); break;
     case 5: FUN_0C2F0(x,y,c,d,e,f,g,h); break;

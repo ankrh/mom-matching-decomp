@@ -140,7 +140,7 @@ void far FUN_A0248(void)
 
     cur = FUN_1A2DA();
     FUN_13913(0, 0, load_screen_background);
-    FUN_0B9E0(0x109, 0xAF, 0x132, 0xBD, 0);
+    VGA_Fill_Rectangle(0x109, 0xAF, 0x132, 0xBD, 0);
     ((void (far *)(int, int, int))FUN_0C54E)(2, 2, 0x2D);
     n = 0;
     for (i = 0; i < 3; i++) {

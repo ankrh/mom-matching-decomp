@@ -200,14 +200,14 @@ void far FUN_4DB9D(int p1, int p2, int p3, int p4)
     y -= 5;
     x = p1 + x;
     y = p2 + y;
-    FUN_0BB1E(x - 1, y - 1, x + 1, y - 1, color);
-    FUN_0BB1E(x - 1, y - 1, x - 1, y + 1, color);
-    FUN_0BB1E(x + 10, y - 1, x + 12, y - 1, color);
-    FUN_0BB1E(x + 12, y - 1, x + 12, y + 1, color);
-    FUN_0BB1E(x - 1, y + 10, x - 1, y + 8, color);
-    FUN_0BB1E(x - 1, y + 10, x + 1, y + 10, color);
-    FUN_0BB1E(x + 12, y + 10, x + 12, y + 8, color);
-    FUN_0BB1E(x + 12, y + 10, x + 10, y + 10, color);
+    VGA_Draw_Line(x - 1, y - 1, x + 1, y - 1, color);
+    VGA_Draw_Line(x - 1, y - 1, x - 1, y + 1, color);
+    VGA_Draw_Line(x + 10, y - 1, x + 12, y - 1, color);
+    VGA_Draw_Line(x + 12, y - 1, x + 12, y + 1, color);
+    VGA_Draw_Line(x - 1, y + 10, x - 1, y + 8, color);
+    VGA_Draw_Line(x - 1, y + 10, x + 1, y + 10, color);
+    VGA_Draw_Line(x + 12, y + 10, x + 12, y + 8, color);
+    VGA_Draw_Line(x + 12, y + 10, x + 10, y + 10, color);
 }
 
 void far FUN_4DCE7(int p1, int p2, int plane)

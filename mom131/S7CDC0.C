@@ -23,7 +23,7 @@ void far FUN_7CDC0(void)
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_1278A();
     i = FUN_08266("HALOFAM", 0, screen_space);
@@ -97,7 +97,7 @@ void far FUN_7CDC0(void)
     FUN_0F3BB(0, 223);
     FUN_0F29D();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_0F818();
     FUN_181FC(1, &standard_mouse_regions[0]);
@@ -256,8 +256,8 @@ void far FUN_7D1A1(void)
     FUN_0B89D(47, 190, 47, 197, 3);
     FUN_0B89D(48, 197, 251, 197, 15, 1);
     FUN_0B89D(251, 190, 251, 196, 15, 1);
-    FUN_0B9E0(48, 190, 250, 196, 0);
-    FUN_0B9E0(49, 191, value + 49, 195, 77);
+    VGA_Fill_Rectangle(48, 190, 250, 196, 0);
+    VGA_Fill_Rectangle(49, 191, value + 49, 195, 77);
     final_score = total;
 }
 

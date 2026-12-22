@@ -45,7 +45,7 @@ void far FUN_M48E70(void)
             key = FUN_1FC38();
             if (key == esc_field || key == esc_hotkey) skip = 1;
             FUN_1278A();
-            if (frame == 0) FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+            if (frame == 0) VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_15C35();
             if (scene == 2 && frame > 6) {
                 FUN_0C6BD(0, colors);

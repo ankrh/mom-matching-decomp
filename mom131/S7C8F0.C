@@ -16,7 +16,7 @@ void far FUN_7C8F0(void)
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_1278A();
     picture = FUN_08266("HALOFAM", 0, screen_space);
@@ -54,7 +54,7 @@ void far FUN_7C8F0(void)
     FUN_0F3BB(0, 223);
     FUN_0F29D();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_225C1();
     FUN_0F818();
     FUN_181FC(1, &standard_mouse_regions[0]);

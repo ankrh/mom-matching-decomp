@@ -27,13 +27,13 @@ _DATA   SEGMENT WORD PUBLIC 'DATA'
         EXTRN   _left_plane_masks:WORD                    ; map-mask bits of planes n to 3: a span's left byte
         EXTRN   _right_plane_masks:WORD                    ; map-mask bits of planes 0 to n: a span's right byte
         EXTRN   _plane_masks:WORD                    ; map-mask bit of plane n
-        EXTRN   _color_cycle:WORD                    ; the colour cycle FUN_0BD49 builds, 64 bytes
+        EXTRN   _color_cycle:WORD                    ; the colour cycle Build_Color_Cycle builds, 64 bytes
         EXTRN   _random_table:WORD                    ; 256 random bytes: dither offsets, noise masks
 _DATA   ENDS
 
 S0B9C0_TEXT SEGMENT WORD PUBLIC 'CODE'
         ASSUME  CS:S0B9C0_TEXT, DS:DGROUP
-        PUBLIC  _FUN_0B9E0, _FUN_0BAE4, _FUN_0BB1E, _FUN_0BC27, _FUN_0BD49
+        PUBLIC  _VGA_Fill_Rectangle, _VGA_Draw_Pixel, _VGA_Draw_Line, _VGA_Draw_Pattern_Line, _Build_Color_Cycle
         PUBLIC  _FUN_0BD80, _FUN_0BE8D, _FUN_0BEC6, _FUN_0C0C3, _FUN_0C2F0
         PUBLIC  _FUN_0C3DA
 
@@ -68,11 +68,11 @@ arg_y1          EQU     <[bp+8]>                ; top y; a line's first y
 arg_x2          EQU     <[bp+0Ah]>              ; right x; a line's last x
 arg_y2          EQU     <[bp+0Ch]>              ; bottom y; a line's last y
 
-; Stack slots of FUN_0B9E0
+; Stack slots of VGA_Fill_Rectangle
 fr_colour       EQU     <[bp+0Eh]>              ; the colour, its low byte
 fr_rows         EQU     <[bp-4]>                ; rows of the rectangle
 
-; void far FUN_0B9E0(int x1, int y1, int x2, int y2, int colour)
+; void far VGA_Fill_Rectangle(int x1, int y1, int x2, int y2, int colour)
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]), both
 ; included, on the page that draw_page_seg points at with colour [bp+0Eh] (low byte). It goes a byte
@@ -82,7 +82,7 @@ fr_rows         EQU     <[bp-4]>                ; rows of the rectangle
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves DS, DI, SI
 ; and ES. Leaves the sequencer's index at SC_MAP_MASK. [bp-4] holds the rows; [bp-2] is unused.
-_FUN_0B9E0 PROC FAR
+_VGA_Fill_Rectangle PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 4
@@ -237,21 +237,21 @@ L0BADC:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0B9E0 ENDP
+_VGA_Fill_Rectangle ENDP
 
-; Stack slots of FUN_0BAE4
+; Stack slots of VGA_Draw_Pixel
 px_x            EQU     <[bp+6]>                ; x of the pixel
 px_y            EQU     <[bp+8]>                ; y of the pixel
 px_colour       EQU     <[bp+0Ah]>              ; its colour, the low byte
 
-; void far FUN_0BAE4(int x, int y, int colour)
+; void far VGA_Draw_Pixel(int x, int y, int colour)
 ;
 ; Sets pixel (x [bp+6], y [bp+8]) of the page that draw_page_seg points at to colour [bp+0Ah] (low
 ; byte).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX and DX; saves DI and ES.
 ; Leaves the sequencer's index at SC_MAP_MASK and the pixel's plane selected.
-_FUN_0BAE4 PROC FAR
+_VGA_Draw_Pixel PROC FAR
         push    bp
         mov     bp, sp
         push    di
@@ -290,20 +290,20 @@ _FUN_0BAE4 PROC FAR
         pop     di
         pop     bp
         ret
-_FUN_0BAE4 ENDP
+_VGA_Draw_Pixel ENDP
 
-; Stack slots of FUN_0BB1E and FUN_0BC27 (and arg_x1 to arg_y2)
+; Stack slots of VGA_Draw_Line and VGA_Draw_Pattern_Line (and arg_x1 to arg_y2)
 ln_ystep        EQU     <[bp-2]>                ; y step per pixel, 8.8 fixed point
 ln_count        EQU     <[bp-4]>                ; pixels left to draw
 ln_xstep        EQU     <[bp-6]>                ; x step per pixel, 8.8 fixed point
 ln_rowstep      EQU     <[bp-8]>                ; segment step a row down (or up)
-ln_colour       EQU     <[bp+0Eh]>              ; FUN_0BB1E: the colour, its low byte
-lp_pattern      EQU     <[bp+0Eh]>              ; FUN_0BC27: near pointer to the pattern's colours
-lp_len          EQU     <[bp+10h]>              ; FUN_0BC27: colours in the pattern
-lp_phase        EQU     <[bp+12h]>              ; FUN_0BC27: the pattern's colour at the first pixel
-lp_end          EQU     <[bp-0Ch]>              ; FUN_0BC27: offset just past the pattern
+ln_colour       EQU     <[bp+0Eh]>              ; VGA_Draw_Line: the colour, its low byte
+lp_pattern      EQU     <[bp+0Eh]>              ; VGA_Draw_Pattern_Line: near pointer to the pattern's colours
+lp_len          EQU     <[bp+10h]>              ; VGA_Draw_Pattern_Line: colours in the pattern
+lp_phase        EQU     <[bp+12h]>              ; VGA_Draw_Pattern_Line: the pattern's colour at the first pixel
+lp_end          EQU     <[bp-0Ch]>              ; VGA_Draw_Pattern_Line: offset just past the pattern
 
-; void far FUN_0BB1E(int x1, int y1, int x2, int y2, int colour)
+; void far VGA_Draw_Line(int x1, int y1, int x2, int y2, int colour)
 ;
 ; Draws a line of colour [bp+0Eh] (low byte) from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah],
 ; y2 [bp+0Ch]), both ends included, on the page that draw_page_seg points at. It swaps the ends in its
@@ -314,7 +314,7 @@ lp_end          EQU     <[bp-0Ch]>              ; FUN_0BC27: offset just past th
 ; Returns nothing. Changes AX, BX, CX and DX; saves ES, DS, SI and DI. Leaves the sequencer's
 ; index at SC_MAP_MASK. Locals: [bp-2] y step, [bp-4] pixels left, [bp-6] x step, [bp-8] the
 ; row's segment step; [bp-0Ah] is unused.
-_FUN_0BB1E PROC FAR
+_VGA_Draw_Line PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 0Ah
@@ -461,20 +461,20 @@ L0BC17:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0BB1E ENDP
+_VGA_Draw_Line ENDP
 
-; void far FUN_0BC27(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
+; void far VGA_Draw_Pattern_Line(int x1, int y1, int x2, int y2, char *pattern, int len, int phase)
 ;
-; FUN_0BB1E with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah],
+; VGA_Draw_Line with a pattern: draws the line from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah],
 ; y2 [bp+0Ch]) on the page that draw_page_seg points at in the len [bp+10h] colours at DS:pattern
 ; [bp+0Eh], a colour a pixel, from colour phase [bp+12h] (below len) on, back to the first after
 ; the last. A colour 0 leaves its pixel as it is. When x2 < x1 the ends are swapped, so that
 ; the pattern starts at (x2, y2).
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, BX, CX and DX; saves ES, DS, SI
-; and DI. Leaves the sequencer's index at SC_MAP_MASK. Locals as FUN_0BB1E's, and [bp-0Ch] the
+; and DI. Leaves the sequencer's index at SC_MAP_MASK. Locals as VGA_Draw_Line's, and [bp-0Ch] the
 ; pattern's end; [bp-0Ah] is unused.
-_FUN_0BC27 PROC FAR
+_VGA_Draw_Pattern_Line PROC FAR
         push    bp
         mov     bp, sp
         sub     sp, 0Ch
@@ -638,17 +638,17 @@ L0BD39:
         mov     sp, bp
         pop     bp
         ret
-_FUN_0BC27 ENDP
+_VGA_Draw_Pattern_Line ENDP
 
-; FUN_0BD49 (far; arguments in DX and BX)
+; Build_Color_Cycle (far; DX = the run's colours or first colour, BX = colours in the run)
 ;
-; Game logic. Builds in color_cycle the colour cycle that FUN_0BD80 and FUN_0C2F0 draw: 2 * BX
+; Builds in color_cycle the colour cycle that FUN_0BD80 and FUN_0C2F0 draw: 2 * BX
 ; bytes, a run of BX colours and then the same run backwards. A DX of 100h or more is the near
 ; offset in DS of the run's colours; a DX below 100h makes the run the colours DX, DX + 1, ...,
 ; DX + BX - 1. BX must be 1 to 32, since color_cycle holds 64 bytes, and DS must be DGROUP.
 ;
 ; Returns nothing. Assumes the direction flag clear. Changes AX, CX, SI and DI; saves ES.
-_FUN_0BD49 PROC FAR
+_Build_Color_Cycle PROC FAR
         push    es
         mov     ax, ds
         mov     es, ax
@@ -683,10 +683,10 @@ L0BD76:
         loop    L0BD76
         pop     es
         ret
-_FUN_0BD49 ENDP
+_Build_Color_Cycle ENDP
 
 ; Stack slots of FUN_0BD80 and FUN_0C2F0 (and arg_x1 to arg_y2)
-cy_colours      EQU     <[bp+0Eh]>              ; FUN_0BD49's DX: the run's colours or first colour
+cy_colours      EQU     <[bp+0Eh]>              ; Build_Color_Cycle's DX: the run's colours or first colour
 cy_count        EQU     <[bp+10h]>              ; colours in the run
 cy_scale        EQU     <[bp+12h]>              ; how fast the cycle moves on across the rectangle
 cy_seed         EQU     <[bp+14h]>              ; first byte of random_table read, the low byte
@@ -707,7 +707,7 @@ cy_len_v        EQU     <[bp-16h]>              ; FUN_0C2F0: entries in the cycl
 ;
 ; Fills the rectangle from (x1 [bp+6], y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that
 ; draw_page_seg points at with diagonal bands of a colour cycle, dithered (mode 7 of FUN_0B89D).
-; FUN_0BD49 builds the cycle in color_cycle from colours [bp+0Eh] and count [bp+10h]: 2 * count
+; Build_Color_Cycle builds the cycle in color_cycle from colours [bp+0Eh] and count [bp+10h]: 2 * count
 ; entries. A pixel's position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] / 2
 ; entries across the width and as much down the height, plus twice a byte of the random table
 ; random_table, read in turn from byte seed [bp+14h] (low byte) on. Its whole part, masked to 0-3Fh
@@ -736,7 +736,7 @@ _FUN_0BD80 PROC FAR
         ; Build the cycle in color_cycle
         mov     bx, word ptr cy_count
         mov     dx, word ptr cy_colours
-        call    _FUN_0BD49
+        call    _Build_Color_Cycle
 
         ; Point the sequencer's index at the map mask
         mov     dx, SC_INDEX
@@ -1472,7 +1472,7 @@ _FUN_0C0C3 ENDP
 ;
 ; FUN_0BD80 with vertical bands (mode 5 of FUN_0B89D): fills the rectangle from (x1 [bp+6],
 ; y1 [bp+8]) to (x2 [bp+0Ah], y2 [bp+0Ch]) on the page that draw_page_seg points at with the colour
-; cycle that FUN_0BD49 builds in color_cycle from colours [bp+0Eh] and count [bp+10h]. A pixel's
+; cycle that Build_Color_Cycle builds in color_cycle from colours [bp+0Eh] and count [bp+10h]. A pixel's
 ; position in it, in 8.8 fixed point, moves on by count * scale [bp+12h] entries across the
 ; width and not at all down a column, plus twice a byte of the random table random_table, read in turn
 ; from byte seed [bp+14h] (low byte) on. Its whole part, masked to 0-3Fh and then reduced below
@@ -1501,7 +1501,7 @@ _FUN_0C2F0 PROC FAR
         ; Build the cycle in color_cycle
         mov     bx, word ptr cy_count
         mov     dx, word ptr cy_colours
-        call    _FUN_0BD49
+        call    _Build_Color_Cycle
 
         ; Point the sequencer's index at the map mask
         mov     dx, SC_INDEX

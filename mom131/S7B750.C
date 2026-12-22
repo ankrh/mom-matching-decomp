@@ -419,10 +419,10 @@ void far FUN_7C326(void)
     x2 = 0x13E;
     y2 = 0x2B;
     FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
-    FUN_0BB1E(x1, y1, x1, y2, 0xE6);
-    FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
-    FUN_0BB1E(x2, y1, x2, y2, 0xED);
-    FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
+    VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
+    VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
+    VGA_Draw_Line(x2, y1, x2, y2, 0xED);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
     buf[0] = 0xB6;
     buf[1] = 0xB1;
     FUN_0C6BD(0, buf);
@@ -467,7 +467,7 @@ void far FUN_7C326(void)
     FUN_13913(x1 + 11, y1 + 22, combat_stat_icons[n]);
     FUN_0CC63(x1 + 3, y1 + 32, "Hits");
     FUN_0B89D(x1 + 19, y1 + 34, x1 + 38, y1 + 34, 3);
-    FUN_0BB1E(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
+    VGA_Draw_Line(x1 + 19, y1 + 35, x1 + 38, y1 + 35, 1);
     FUN_77729(mouse_battle_unit, x1 + 19, y1 + 34);
     v1 = battle_units[mouse_battle_unit].defense;
     FUN_0CA4C(x1 + 48, y1 + 10, v1);

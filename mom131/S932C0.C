@@ -172,7 +172,7 @@ void far FUN_939B3(void)
 
 void far FUN_93A17(void)
 {
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
 
 void far FUN_93A35(void)
@@ -752,7 +752,7 @@ void far FUN_9545B(int mode)
     if (wizard_records[0].spell_status[(spell - 1) / 40][(spell - 1) % 40] == 2) {
         if (m == 1) {
             FUN_1278A();
-            FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
             FUN_127E3();
             FUN_06E70();
@@ -762,7 +762,7 @@ void far FUN_9545B(int mode)
         if (m == 1) {
             FUN_06E38();
             FUN_1278A();
-            FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
             FUN_225C1();
             FUN_127E3();
             FUN_0F19E(0, -1);

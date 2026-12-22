@@ -613,7 +613,7 @@ void far FUN_D0967(void)
     if (notice_style == 2)
         FUN_13913(message_box_x - 23, message_box_y - 19, notice_realm_pictures[notice_realm]);
     Reset_Window();
-    FUN_0B9E0(message_box_x + width + off + 12, message_box_y, message_box_x + width + off + 0x3E, message_box_y + 0x37, 0);
+    VGA_Fill_Rectangle(message_box_x + width + off + 12, message_box_y, message_box_x + width + off + 0x3E, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
         FUN_13913(message_box_x + width + off + 12, message_box_y, notice_side_pictures[notice_style]);
     else
@@ -753,7 +753,7 @@ void far FUN_D0EFB(void)
     FUN_13A01(message_box_x, message_box_y, notice_box_pictures[notice_style]);
     FUN_13913(message_box_x + notice_realm_picture_x[notice_realm] - 1, message_box_y + notice_realm_picture_y[notice_realm], notice_realm_pictures[notice_realm]);
     Reset_Window();
-    FUN_0B9E0(x + 2, message_box_y, x + 0x2F, message_box_y + 0x37, 0);
+    VGA_Fill_Rectangle(x + 2, message_box_y, x + 0x2F, message_box_y + 0x37, 0);
     if (notice_alt_side == 0)
         FUN_13913(x + 1, message_box_y, notice_side_pictures[notice_style]);
     else
@@ -928,29 +928,29 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                 t4 = (s - a) * (f - b) / (e - a) + b;
                 t8 = (s - a) * (h - d) / (e - a) + d;
                 t6 = (g - c) * (s - a) / (e - a) + c;
-                FUN_0BC27(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, t6, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         } else if (c > g) {
             for (s = c - 2; s > g; s -= 2) {
                 t4 = (s - c) * (f - b) / (g - c) + b;
                 t8 = (s - c) * (h - d) / (g - c) + d;
                 t2 = (e - a) * (s - c) / (g - c) + a;
-                FUN_0BC27(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t2, t8, s, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t2, t4, t2, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t8, s, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         } else {
             for (te = b; te < f; te += 2) {
                 t2 = (te - b) * (e - a) / (f - b) + a;
                 t6 = (te - b) * (g - c) / (f - b) + c;
                 t8 = (h - d) * (te - b) / (f - b) + d;
-                FUN_0BC27(t2, te, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t6, te, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, te, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t6, te, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         }
     } else if (d > h) {
@@ -959,29 +959,29 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                 t4 = (s - a) * (f - b) / (e - a) + b;
                 t8 = (s - a) * (h - d) / (e - a) + d;
                 t6 = (g - c) * (s - a) / (e - a) + c;
-                FUN_0BC27(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t8, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         } else if (c > g) {
             for (s = c - 2; s > g; s -= 2) {
                 t4 = (s - a) * (f - b) / (e - a) + b;
                 t8 = (s - a) * (h - d) / (e - a) + d;
                 t2 = (e - a) * (s - c) / (g - c) + a;
-                FUN_0BC27(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t2, t4, s, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t4, t2, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t4, s, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t4, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         } else {
             for (te = d - 2; te > h; te -= 2) {
                 t2 = (te - d) * (e - a) / (h - d) + a;
                 t6 = (te - d) * (g - c) / (h - d) + c;
                 t4 = (f - b) * (te - d) / (h - d) + b;
-                FUN_0BC27(t2, t4, t2, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t6, t4, t6, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, t4, t2, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t6, t4, t6, te, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t2, te, t6, te, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         }
     } else {
@@ -990,18 +990,18 @@ void far FUN_D1558(int a, int b, int c, int d, int e, int f, int g, int h,
                 t4 = (s - a) * (f - b) / (e - a) + b;
                 t8 = (s - a) * (h - d) / (e - a) + d;
                 t6 = (g - c) * (s - a) / (e - a) + c;
-                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, s, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         } else {
             for (s = c - 2; s > g; s -= 2) {
                 t4 = (s - c) * (f - b) / (g - c) + b;
                 t8 = (s - c) * (h - d) / (g - c) + d;
                 t6 = (g - c) * (s - c) / (g - c) + c;
-                FUN_0BC27(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
-                FUN_0BC27(t6, t4, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t4, t6, t4, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(s, t8, t6, t8, colors[2][FUN_0FFA8(4) - 1], 12, 0);
+                VGA_Draw_Pattern_Line(t6, t4, t6, t8, colors[0][FUN_0FFA8(4) - 1], 12, 0);
             }
         }
     }

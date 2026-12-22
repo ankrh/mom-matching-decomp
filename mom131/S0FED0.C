@@ -7,7 +7,7 @@
  * FUN_0FEDE(): sounds the BIOS teletype bell on page 0.
  * FUN_0FEEA(): waits for a BIOS keyboard keystroke and returns it.
  * FUN_0FEF3(): calls Mark_Time, then Wait_Ticks_After_Mark with 30.
- * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with FUN_0B9E0(0, 0, 0x13F, 0xC7, 0).
+ * FUN_0FF07(): calls FUN_12778 and FUN_1278A, after each filling the full 320x200 screen with VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0).
  * FUN_0FF48(seed): sets the random number generator state to seed.
  * FUN_0FF59(): returns the random number generator state.
  * FUN_0FF7D(): seeds random_seed from the BIOS timer tick count.
@@ -78,16 +78,16 @@ void far FUN_0FEF3(void)
 
 /*
  * FUN_0FF07: game logic. Clears both screen pages to colour 0: points drawing at the shown page
- * (FUN_12778) and fills the whole 320x200 screen (FUN_0B9E0), then the same for the back page
+ * (FUN_12778) and fills the whole 320x200 screen (VGA_Fill_Rectangle), then the same for the back page
  * (FUN_1278A), where drawing is left pointing. No arguments. Returns nothing. Changes AX, BX, CX,
  * DX, ES (C convention).
  */
 void far FUN_0FF07(void)
 {
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
 }
 
 /*
@@ -860,7 +860,7 @@ int far FUN_104D9(char *title, char *s1, char *s2, char *s3, int r0, int r1, int
             return r3;
         }
         FUN_1278A();
-        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         FUN_0B7E2(5, 5, 0x13B, 0xC7, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         FUN_0B7E2(0x64, 0x5A, 0xDC, 0x6E, dialog_box_color, dialog_box_color, dialog_box_color, dialog_box_color);
         FUN_0DE88(dialog_font, dialog_color_set);

@@ -229,9 +229,9 @@ void far FUN_M30516(void)
     if (settings_screen_state != 3) {
         fade_in_pending = 1;
         FUN_06E38();
-        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         FUN_12778();
-        FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
         FUN_1278A();
         FUN_0F19E(1, -1);
     }
@@ -321,10 +321,10 @@ void far FUN_M308FC(void)
     x = 0x2B;
     y = 0xAB;
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_13913(0, 0, screen_background);
-    FUN_0B9E0(0x2A, 0xAA, 0x7B, 0xB8, 0);
-    FUN_0B9E0(0xAB, 0xAA, 0x10F, 0xB8, 0);
+    VGA_Fill_Rectangle(0x2A, 0xAA, 0x7B, 0xB8, 0);
+    VGA_Fill_Rectangle(0xAB, 0xAA, 0x10F, 0xB8, 0);
     for (i = 0; i < num_saved_games; i++) {
         FUN_13913(x, saved_game_slots[i] * 15 + 0x2F, save_slot_box);
         if (saved_game_slots[i] == last_selection) {
@@ -370,9 +370,9 @@ int far FUN_M30B4E(void)
     fade_in_pending = 1;
     if (fade_in_pending != 0)
         FUN_06E38();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_0F19E(0, -1);
     screen_background = FUN_08266("NEWGAME.LBX", 0, screen_space);
@@ -401,9 +401,9 @@ int far FUN_M30B4E(void)
     FUN_181FC(1, new_game_mouse_region);
     FUN_1E9D3();
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     new_game_ok_control = FUN_1DB79(0xFC, 0xB3, wizards_exe_name + 11, new_game_ok_button, wizards_exe_name + 11, -1);
     quit_control = FUN_1DB79(0xAB, 0xB3, wizards_exe_name + 11, back_button, "\x1b", -1);
     difficulty_setting_control = FUN_1DCC9(0xFA, 0x26, 0x13B, 0x36, wizards_exe_name + 11, -1);
@@ -478,12 +478,12 @@ void far FUN_M30F7E(void)
     char opponents[4][8] = { "One", "Two", "Three", "Four" };
 
     FUN_13913(0, 0, screen_background);
-    FUN_0B9E0(0xFA, 0x26, 0x13B, 0x36, 0);
-    FUN_0B9E0(0xFA, 0x41, 0x13B, 0x52, 0);
-    FUN_0B9E0(0xFA, 0x5C, 0x13B, 0x6B, 0);
-    FUN_0B9E0(0xFA, 0x77, 0x13B, 0x86, 0);
-    FUN_0B9E0(0xFB, 0xB2, 0x13B, 0xC1, 0);
-    FUN_0B9E0(0xAA, 0xB2, 0xEA, 0xC1, 0);
+    VGA_Fill_Rectangle(0xFA, 0x26, 0x13B, 0x36, 0);
+    VGA_Fill_Rectangle(0xFA, 0x41, 0x13B, 0x52, 0);
+    VGA_Fill_Rectangle(0xFA, 0x5C, 0x13B, 0x6B, 0);
+    VGA_Fill_Rectangle(0xFA, 0x77, 0x13B, 0x86, 0);
+    VGA_Fill_Rectangle(0xFB, 0xB2, 0x13B, 0xC1, 0);
+    VGA_Fill_Rectangle(0xAA, 0xB2, 0xEA, 0xC1, 0);
     FUN_13913(0xA5, 0, new_game_panel);
     menu_selection = FUN_1A2DA();
     FUN_0DE88(3, 15);
@@ -644,22 +644,22 @@ void far FUN_M31741(void)
         FUN_0CA11(0xF2, 1, "Select Wizard");
     else
         FUN_0CA11(0xF2, 1, "Select Picture");
-    FUN_0B9E0(0xA8, 0x1B, 0xED, 0x2A, 0);
-    FUN_0B9E0(0xA8, 0x30, 0xED, 0x40, 0);
-    FUN_0B9E0(0xA8, 0x46, 0xED, 0x56, 0);
-    FUN_0B9E0(0xA8, 0x5C, 0xED, 0x6C, 0);
-    FUN_0B9E0(0xA8, 0x72, 0xED, 0x82, 0);
-    FUN_0B9E0(0xA8, 0x88, 0xED, 0x98, 0);
-    FUN_0B9E0(0xA8, 0x9E, 0xED, 0xAE, 0);
-    FUN_0B9E0(0xF4, 0x1A, 0x139, 0x2A, 0);
-    FUN_0B9E0(0xF4, 0x30, 0x139, 0x40, 0);
-    FUN_0B9E0(0xF4, 0x46, 0x139, 0x56, 0);
-    FUN_0B9E0(0xF4, 0x5C, 0x139, 0x6C, 0);
-    FUN_0B9E0(0xF4, 0x72, 0x139, 0x82, 0);
-    FUN_0B9E0(0xF4, 0x88, 0x139, 0x98, 0);
-    FUN_0B9E0(0xF4, 0x9E, 0x139, 0xAE, 0);
+    VGA_Fill_Rectangle(0xA8, 0x1B, 0xED, 0x2A, 0);
+    VGA_Fill_Rectangle(0xA8, 0x30, 0xED, 0x40, 0);
+    VGA_Fill_Rectangle(0xA8, 0x46, 0xED, 0x56, 0);
+    VGA_Fill_Rectangle(0xA8, 0x5C, 0xED, 0x6C, 0);
+    VGA_Fill_Rectangle(0xA8, 0x72, 0xED, 0x82, 0);
+    VGA_Fill_Rectangle(0xA8, 0x88, 0xED, 0x98, 0);
+    VGA_Fill_Rectangle(0xA8, 0x9E, 0xED, 0xAE, 0);
+    VGA_Fill_Rectangle(0xF4, 0x1A, 0x139, 0x2A, 0);
+    VGA_Fill_Rectangle(0xF4, 0x30, 0x139, 0x40, 0);
+    VGA_Fill_Rectangle(0xF4, 0x46, 0x139, 0x56, 0);
+    VGA_Fill_Rectangle(0xF4, 0x5C, 0x139, 0x6C, 0);
+    VGA_Fill_Rectangle(0xF4, 0x72, 0x139, 0x82, 0);
+    VGA_Fill_Rectangle(0xF4, 0x88, 0x139, 0x98, 0);
+    VGA_Fill_Rectangle(0xF4, 0x9E, 0x139, 0xAE, 0);
     if (wizard_screen_mode == 8 && setup_difficulty > 0)
-        FUN_0B9E0(0xF4, 0xB4, 0x139, 0xC4, 0);
+        VGA_Fill_Rectangle(0xF4, 0xB4, 0x139, 0xC4, 0);
     if (shown_wizard < 14)
         FUN_13913(0x18, 0x0A, wizard_portraits[shown_wizard]);
     FUN_0DE88(3, 15);
@@ -1425,7 +1425,7 @@ void far FUN_M33830(void)
     x = 0x24;
     FUN_13913(0, 0, screen_background);
     FUN_13913(0x18, 10, wizard_portraits[wizard_records[0].portrait]);
-    FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     count = 0;
     for (i = 0; i < 18; i++)
         if (abilities[i] == 1)
@@ -1952,7 +1952,7 @@ void far FUN_M34E2B(void)
     FUN_13913(0, 0, screen_background);
     FUN_13913(0xB5, 0x12, new_game_panel);
     FUN_13913(0xC4, 0xB4, magic_setting_button);
-    FUN_0B9E0(0xFB, 0xB5, 0x11A, 0xC4, 0);
+    VGA_Fill_Rectangle(0xFB, 0xB5, 0x11A, 0xC4, 0);
     FUN_0DE88(4, 15);
     FUN_0C6BD(4, hi);
     FUN_0CA11(0x4E, 0x78, wizard_records[0].name);

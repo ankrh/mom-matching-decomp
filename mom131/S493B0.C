@@ -266,7 +266,7 @@ void far FUN_49C64(int x, int y, int unit)
             color = 0xD3;
         else
             color = 0xCA;
-        FUN_0BB1E(x + 5, y + 0x13, x + len + 5, y + 0x13, color);
+        VGA_Draw_Line(x + 5, y + 0x13, x + len + 5, y + 0x13, color);
     }
     if (unit_list[unit].level > 0) {
         if (unit_list[unit].level > 6) {

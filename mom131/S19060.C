@@ -1927,7 +1927,7 @@ void far FUN_1CC21(int n, char *text)
     FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
     h = FUN_0EF1D() - 1;
     if (control_table[i].f_1A != 0) {
-        FUN_0B9E0(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                   control_table[i].f_1A);
     }
     ch[1] = 0;
@@ -1943,12 +1943,12 @@ void far FUN_1CC21(int n, char *text)
             j = cursor_blink_count;
             y = control_table[i].y1 + h;
             for (k = 0; j > 0; k++, j--) {
-                FUN_0BB1E(x, y - j + 1, x + cw + 1, y - j + 1, cur[k]);
+                VGA_Draw_Line(x, y - j + 1, x + cw + 1, y - j + 1, cur[k]);
             }
         } else if (cursor_blink_count != 0) {
             j = h - (cursor_blink_count - h);
             for (k = 0; j > 0; k++, j--) {
-                FUN_0BB1E(x, control_table[i].y1 + j - 1, x + cw + 1, control_table[i].y1 + j - 1,
+                VGA_Draw_Line(x, control_table[i].y1 + j - 1, x + cw + 1, control_table[i].y1 + j - 1,
                           cur[h - k - 1]);
             }
         }
@@ -1968,7 +1968,7 @@ void far FUN_1CC21(int n, char *text)
         }
         y = control_table[i].y1 + h;
         if (cursor_shown != 0) {
-            FUN_0BB1E(x, y + 1, x + cw + 1, y + 1, cur[0]);
+            VGA_Draw_Line(x, y + 1, x + cw + 1, y + 1, cur[0]);
         }
         break;
     default:
@@ -3171,7 +3171,7 @@ void far FUN_1FCFF(void)
                 if (highlighted_control != i) {
                     FUN_0DE88(control_table[i].font, control_table[i].color_set, control_table[i].color_set_2);
                     if (control_table[i].f_1A != 0) {
-                        FUN_0B9E0(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
                     }
                     if (control_table[i].f_1C == 0) {
@@ -3223,7 +3223,7 @@ void far FUN_1FCFF(void)
                         goto plain;
                     }
                     if (control_table[i].f_1A != 0) {
-                        FUN_0B9E0(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
                     }
                     FUN_0CC63(control_table[i].x1 + 10, control_table[i].y1, (char *)control_table[i].f_16);
@@ -3244,7 +3244,7 @@ void far FUN_1FCFF(void)
                     }
                     FUN_0D04E();
                     if (control_table[i].f_1A != 0) {
-                        FUN_0B9E0(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
+                        VGA_Fill_Rectangle(control_table[i].x1 - 1, control_table[i].y1, control_table[i].x2, control_table[i].y2,
                                   control_table[i].f_1A);
                     }
                     flag = 0;

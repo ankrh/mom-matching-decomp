@@ -203,8 +203,8 @@ void far FUN_5EF82(void)
                     break;
                 }
                 FUN_13913(px + 1, py - 2, image);
-                FUN_0BB1E(px + 1, py - 1, px + 1, py + 5, 197);
-                FUN_0BB1E(px + 1, py + 5, px + 9, py + 5, 246);
+                VGA_Draw_Line(px + 1, py - 1, px + 1, py + 5, 197);
+                VGA_Draw_Line(px + 1, py + 5, px + 9, py + 5, 246);
             }
             px += 20;
         }

@@ -306,7 +306,7 @@ void far FUN_52AB9(int x, int y, int mode, int unit, struct Ability_List *a, int
     u2 = unit;
     FUN_1278A();
     if (unit_view_first_draw == 1)
-        FUN_0B9E0(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
+        VGA_Fill_Rectangle(unit_view_x, unit_view_y, unit_view_x + 0x119, unit_view_y + 0xb7, 0);
     if (m == 0)
         FUN_13913(unit_view_x, unit_view_y, build_view_background_picture);
     else {

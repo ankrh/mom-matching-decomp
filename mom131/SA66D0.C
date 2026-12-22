@@ -236,7 +236,7 @@ int far FUN_A6E16(int player)
         for (i = 0; i < 22; i++) {
             Mark_Time();
             FUN_1278A();
-            FUN_0B9E0(0, 0x14, 0xF0, 0xC7, 0);
+            VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
             FUN_D24E0();
             FUN_44927();
             FUN_15C35();
@@ -777,7 +777,7 @@ int far FUN_A8690(int player)
             for (i = 0; i < 22; i++) {
                 Mark_Time();
                 FUN_1278A();
-                FUN_0B9E0(0, 0x14, 0xF0, 0xC7, 0);
+                VGA_Fill_Rectangle(0, 0x14, 0xF0, 0xC7, 0);
                 FUN_D24E0();
                 FUN_44927();
                 FUN_15C35();

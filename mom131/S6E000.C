@@ -168,7 +168,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     count = 0;
     for (i = 0; i < city_count && count < 2; i++) {
@@ -265,7 +265,7 @@ int far FUN_6E3DC(int winner, int loser)
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();
@@ -480,7 +480,7 @@ void far FUN_6EE2F(int player)
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(5, -1);
     FUN_0F818();
@@ -554,7 +554,7 @@ void far FUN_6EE2F(int player)
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();
@@ -605,7 +605,7 @@ void far FUN_6F208(int player)
     FUN_1E9D3();
     FUN_06E38();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_0F19E(6, -1);
     FUN_0F818();
@@ -651,7 +651,7 @@ void far FUN_6F208(int player)
     FUN_0F3BB(0, 0xDF);
     FUN_0F29D();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_181FC(1, &standard_mouse_regions[0]);
     FUN_45064();

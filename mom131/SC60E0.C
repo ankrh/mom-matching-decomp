@@ -107,10 +107,10 @@ void far FUN_C60EB(int player, int x, int y, int extra, int sel)
     city_backdrop_frame = (city_backdrop_frame + 1) % 12;
     city_wall_spell_frame = (city_wall_spell_frame + 1) % 4;
     FUN_0FF48(seed);
-    FUN_0BB1E(x, y, x + 0xCC, y, 0);
-    FUN_0BB1E(x, y + 0x5F, x + 0xCC, y + 0x5F, 0);
-    FUN_0BB1E(x, y, x, y + 0x5F, 0);
-    FUN_0BB1E(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
+    VGA_Draw_Line(x, y, x + 0xCC, y, 0);
+    VGA_Draw_Line(x, y + 0x5F, x + 0xCC, y + 0x5F, 0);
+    VGA_Draw_Line(x, y, x, y + 0x5F, 0);
+    VGA_Draw_Line(x + 0xCC, y, x + 0xCC, y + 0x5F, 0);
     if (new_building_percent < 100) new_building_percent += 10;
     FUN_07CF0(screen_space);
 }
@@ -1328,10 +1328,10 @@ void far FUN_CA3D8(int player, int x, int y)
     FUN_CA4E5(player, x, y);
     city_view_frame = (city_view_frame + 1) % 10;
     FUN_0FF48(seed);
-    FUN_0BB1E(x, y, x + 0x47, y, 0);
-    FUN_0BB1E(x, y + 0x41, x + 0x47, y + 0x41, 0);
-    FUN_0BB1E(x, y, x, y + 0x41, 0);
-    FUN_0BB1E(x + 0x47, y, x + 0x47, y + 0x41, 0);
+    VGA_Draw_Line(x, y, x + 0x47, y, 0);
+    VGA_Draw_Line(x, y + 0x41, x + 0x47, y + 0x41, 0);
+    VGA_Draw_Line(x, y, x, y + 0x41, 0);
+    VGA_Draw_Line(x + 0x47, y, x + 0x47, y + 0x41, 0);
 }
 
 void far FUN_CA4E5(int player, int x, int y)

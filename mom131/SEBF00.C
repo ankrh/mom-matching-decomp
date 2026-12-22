@@ -17,9 +17,9 @@ void far FUN_EBF00(void)
     load_screen_fade_in = 1;
     if (settings_screen_state != 3) {
         FUN_06E38();
-        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         FUN_12778();
-        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         FUN_1278A();
         FUN_0F19E(1, -1);
     } else if (settings_screen_state != 3) settings_screen_state = -1;
@@ -122,9 +122,9 @@ void far FUN_EBF00(void)
     if (cur_screen == 5) {
         screen_transition = 2;
         FUN_06E38();
-        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         FUN_12778();
-        FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
         FUN_1278A();
         FUN_0F19E(0, -1);
         FUN_0F3BB(0, 0xff);
@@ -145,10 +145,10 @@ void far FUN_EC474(void)
     x = 0x2b;
     y = 0xab;
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13f, 0xc7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13f, 0xc7, 0);
     FUN_13913(0, 0, load_screen_background);
-    FUN_0B9E0(0x2a, 0xaa, 0xa0, 0xb8, 0);
-    FUN_0B9E0(0xab, 0xaa, 0x10f, 0xb8, 0);
+    VGA_Fill_Rectangle(0x2a, 0xaa, 0xa0, 0xb8, 0);
+    VGA_Fill_Rectangle(0xab, 0xaa, 0x10f, 0xb8, 0);
     for (i = 0; i < num_saved_game_slots; i++)
         FUN_13913(x, saved_game_slots[i] * 15 + 0x2f, saved_game_box);
     if (selected == quit_game_control) FUN_13913(0x2c, 0xac, quit_game_button);

@@ -220,9 +220,9 @@ void far main(int argc, char **argv)
     FUN_M06694();
     FUN_395EF();
     FUN_M49B83();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_24AEF();
     music = ((int (far *)(char *, int))FUN_0824A)("music", 0x68);
@@ -321,9 +321,9 @@ int far FUN_M05FEA(void)
     fade_in_pending = 1;
     if (fade_in_pending != 0)
         FUN_06E38();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_1278A();
     FUN_0F19E(2, -1);
     FUN_A06B7();
@@ -467,7 +467,7 @@ void far FUN_M064BA(void)
 
     hit = FUN_1BDB9();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     n = FUN_13DA9(main_menu_animation);
     FUN_13D2C(main_menu_animation, 0);
     for (i = 0; i <= n; i++)

@@ -629,14 +629,14 @@ void far FUN_64C83(void)
     for (i = 0; i < 11; i++) left_relation_images[i] = FUN_08283("DIPLOMAC", i + 2, screen_space);
     for (i = 0; i < 11; i++) right_relation_images[i] = FUN_08283("DIPLOMAC", i + 13, screen_space);
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_1E9D3();
     FUN_0F818();
     FUN_225C1();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 319, 199, 0);
+    VGA_Fill_Rectangle(0, 0, 319, 199, 0);
     FUN_13913(0, 0, diplomacy_background);
     FUN_64FAD();
     FUN_127E3();

@@ -114,7 +114,7 @@ void far FUN_B8F98(void)
     FUN_06E38();
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_127E3();
     FUN_B8A10(wizard_records[0].portrait);
@@ -170,7 +170,7 @@ void far FUN_B9123(int p1)
     FUN_181FC(1, &standard_mouse_regions[1]);
     FUN_06E38();
     FUN_12778();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_127E3();
     FUN_225C1();
     FUN_0F19E(4, -1);
@@ -265,7 +265,7 @@ void far FUN_B94AC(int p1)
     FUN_06E38();
     FUN_B931A();
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_127E3();
     FUN_1278A();
@@ -306,7 +306,7 @@ void far FUN_B94AC(int p1)
     FUN_06E38();
     FUN_0F19E(0, -1);
     FUN_1278A();
-    FUN_0B9E0(0, 0, 0x13F, 0xC7, 0);
+    VGA_Fill_Rectangle(0, 0, 0x13F, 0xC7, 0);
     FUN_225C1();
     FUN_127E3();
     FUN_06E70();

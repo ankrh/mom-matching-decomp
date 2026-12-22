@@ -1,5 +1,5 @@
 /*
-   FUN_124D9: calls FUN_12446(a, b), then FUN_0B9E0 to fill the screen right of column a-1 and below row b-1 when they are nonzero.
+   FUN_124D9: calls FUN_12446(a, b), then VGA_Fill_Rectangle to fill the screen right of column a-1 and below row b-1 when they are nonzero.
    FUN_1252B: calls FUN_120EA for rows i, i+20, ... below 200, for i from 19 down to 0 (a full-width row wipe), then FUN_18906 at the point FUN_187EA, FUN_187F5 return.
    FUN_1257E: draws increasingly inset squares across the screen, then calls FUN_18906 at the current point.
    FUN_125D6: draws the four sides of a 20-by-20 square inset by the third argument.
@@ -18,10 +18,10 @@ void far FUN_124D9(int p1, int p2)
     b = p2;
     FUN_12446(a, b);
     if (a) {
-        FUN_0B9E0(0, 0, a - 1, 0xC7, 0);
+        VGA_Fill_Rectangle(0, 0, a - 1, 0xC7, 0);
     }
     if (b) {
-        FUN_0B9E0(0, 0, 0x13F, b - 1, 0);
+        VGA_Fill_Rectangle(0, 0, 0x13F, b - 1, 0);
     }
 }
 

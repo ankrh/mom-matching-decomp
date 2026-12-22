@@ -363,8 +363,8 @@ void far FUN_B57C8(int arg)
     Set_Window(0, y + (num_players - 2) * 0x2E + 0x38, 0x13F, 0xC7);
     FUN_13A01(x, y + (num_players - 2) * 0x2E - 0x8A, g_CA30);
     if (y > 0) {
-        FUN_0BB1E(x, y - 1, x + 0xD0, y - 1, 1);
-        FUN_0BB1E(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
+        VGA_Draw_Line(x, y - 1, x + 0xD0, y - 1, 1);
+        VGA_Draw_Line(x, y + (num_players - 2) * 0x2E + 0x3E, x + 0xD0,
                   y + (num_players - 2) * 0x2E + 0x3E, 1);
     }
     FUN_1291A();

@@ -181,7 +181,7 @@ void far FUN_D2525(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
  * marking an animated tile, and whose second the picture's index in those 64K (terrain_picture_idx, + frame
  * terrain_frame if animated). It maps the four pages into the page frame (EMM_Map_Four_Pages_Multiple) and draws the
  * picture at segment emm_page_frame + index * 24 (FUN_152D2). Unless redraw_all_squares asks for every square, it
- * skips tiles that do not animate. An unexplored square is filled with colour 0 (FUN_0B9E0).
+ * skips tiles that do not animate. An unexplored square is filled with colour 0 (VGA_Fill_Rectangle).
  * With the debug flag debug_landmasses set it also prints each square's square_landmass value and its x.
  * Arguments: scr_x [bp+6], scr_y [bp+8], w [bp+10], h [bp+12], x0 [bp+14], y0 [bp+16],
  * plane [bp+18]. Returns nothing. Its inline assembly uses AX and BX.
@@ -243,7 +243,7 @@ void far FUN_D266B(int scr_x, int scr_y, int w, int h, int x0, int y0, int plane
                     EMM_Map_Four_Pages_Multiple(flags, terrain_ems_handle);
                 FUN_152D2(sx, sy, tseg);
             } else {
-                FUN_0B9E0(sx, sy, sx + 0x13, sy + 0x11, 0);
+                VGA_Fill_Rectangle(sx, sy, sx + 0x13, sy + 0x11, 0);
             }
             if (debug_landmasses != 0) {
                 FUN_CD58D();

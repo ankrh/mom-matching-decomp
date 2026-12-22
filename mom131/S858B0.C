@@ -11,8 +11,8 @@
    FUN_87BAA: cycles a unit's f_18 bits 0x1800 (0x800 cleared, 0x1000 becomes 0x800, otherwise 0x800 toggled), calls FUN_97B30 for its side, picks a random empty square (x = 14 - FUN_0FFA8(3) if its side is combat_attacker, else FUN_0FFA8(3) + 7; y = FUN_0FFA8(3) + 8), and places it there (FUN_75BE4, FUN_AF380).
    FUN_87D2D: returns 0 when combat_map's f_1556 is 1, the unit has none of f_16 bits 8/0x10/0x80 nor f_1C bit 0x800, FUN_9EFE3 is 1 for the other unit and 0 for this one, and the other's square is not (8,12) and passes FUN_9F046; otherwise 1.
    FUN_87E1D: picks a side from combat_wide_enchantments's f_1A/f_1B (combat_defender, combat_attacker, or both as 0x29A); for each of that side's units with f_34 0, lowers f_40 by 5 (to at least 0), and if f_02 / 10 is 3, counts f_03 down and clears f_02 to -1 and f_01 to 0 when f_03 reaches 0 and f_40 < 3; then takes 5 off the side's wizard_records f_25C (or off both sides' when it is 0x29A), not going below 0.
-   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (FUN_0BB1E), and draws message_buffer inside it (FUN_0E3D1).
-   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, FUN_0BB1E, FUN_0CA11).
+   FUN_88041: sets up drawing state (colors 0xB6/0xB1), measures message_buffer with FUN_0ED06/FUN_0ECA8, draws a box centred at the top of the screen sized to it (FUN_0B89D) with a two-tone border (VGA_Draw_Line), and draws message_buffer inside it (FUN_0E3D1).
+   FUN_88174: builds a caption in message_buffer from a caster's name (a wizard's wizard_records f_01 for 20 and up, else its hero name from wizard_records f_76 or its unit type's name from unit_types) and the spell's name (Far_String_Copy), then draws it in a two-tone bordered box centred at the top of the screen (FUN_0B89D, VGA_Draw_Line, FUN_0CA11).
    FUN_883E4: marks the f_0E slots (0..17) used by combat units with f_34 0 and returns the first free one (no return value if all 18 are taken).
    FUN_88470: counts combat units with f_34 0 on sides combat_attacker and combat_defender into two tallies (a combat_attacker unit with f_56 2, or a combat_defender unit with f_56 other than 2, counts for combat_attacker; the rest for combat_defender), and returns combat_defender if combat_defender's tally is 0, else combat_attacker if combat_attacker's is 0, else -1.
  */
@@ -968,10 +968,10 @@ void far FUN_88041(void)
     y1 = 5;
     y2 = height + 8;
     FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
-    FUN_0BB1E(x1, y1, x1, y2, 0xE6);
-    FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
-    FUN_0BB1E(x2, y1, x2, y2, 0xED);
-    FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
+    VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
+    VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
+    VGA_Draw_Line(x2, y1, x2, y2, 0xED);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
     FUN_0E3D1(x1 + 6, 8, 0x96, message_buffer, 2);
 }
 
@@ -1013,10 +1013,10 @@ void far FUN_88174(int unit, int spell)
     y1 = 5;
     y2 = 0xF;
     FUN_0B89D(x1, y1, x2, y2, 0xF, 8);
-    FUN_0BB1E(x1, y1, x1, y2, 0xE6);
-    FUN_0BB1E(x1, y1, x2 - 1, y1, 0xE6);
-    FUN_0BB1E(x2, y1, x2, y2, 0xED);
-    FUN_0BB1E(x1 + 1, y2, x2, y2, 0xED);
+    VGA_Draw_Line(x1, y1, x1, y2, 0xE6);
+    VGA_Draw_Line(x1, y1, x2 - 1, y1, 0xE6);
+    VGA_Draw_Line(x2, y1, x2, y2, 0xED);
+    VGA_Draw_Line(x1 + 1, y2, x2, y2, 0xED);
     FUN_0CA11(0xA0, 8, message_buffer);
 }
 

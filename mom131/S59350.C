@@ -246,7 +246,7 @@ void far FUN_59AA4(void)
     strcat(text_buf,space); strcat(text_buf,text_part_buf);
     FUN_0C54E(2,15,0,0); FUN_0C62F(0xfe);
     FUN_0C9DC(309,11,text_buf);
-    FUN_0BB1E(16,183,303,183,180);
+    VGA_Draw_Line(16,183,303,183,180);
     FUN_0B89D(16,184,303,184,3);
     first=0; start=0;
     if(year>23) { first=year-23; start=11-month; }
@@ -258,7 +258,7 @@ void far FUN_59AA4(void)
     for(i=0;i<limit;i++) {
         if(turn%12==0) {
             x=(turn/12)*12+16; y=182;
-            FUN_0BB1E(x,y,x,y+2,180);
+            VGA_Draw_Line(x,y,x,y+2,180);
             if((first+turn/12)%5==0)
                 FUN_0C96B((turn/12)*12+10,186,first+turn/12+1400);
         }
@@ -300,7 +300,7 @@ void far FUN_5A027(int player, int end, int start)
         y = 181 - (unsigned char)wizard_records[player].historian[i];
         if (y < 22) y = 22;
         if (i > start) {
-            FUN_0BB1E(oldx, oldy, x, y, colors[wizard_records[player].banner]);
+            VGA_Draw_Line(oldx, oldy, x, y, colors[wizard_records[player].banner]);
             oldx = x;
             oldy = y;
         } else {
@@ -414,7 +414,7 @@ void far FUN_5A213(void)
                 y = astrologer_screen_y + x + row * 7;
                 FUN_0CC63(astrologer_screen_x + 0xe, y, wizard_records[i].name);
                 FUN_0B89D(astrologer_screen_x + 0x40, y + 2, astrologer_screen_x + vals[j] + 0x41, y + 3, 3);
-                FUN_0B9E0(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
+                VGA_Fill_Rectangle(astrologer_screen_x + 0x40, y + 1, astrologer_screen_x + vals[j] + 0x40, y + 2,
                           colors[wizard_records[i].banner]);
                 x += 0x31;
             }
@@ -595,7 +595,7 @@ void far FUN_5A906(int plane)
             && square_explored[magic_nodes[i].plane][magic_nodes[i].y][magic_nodes[i].x] != 0) {
             x = cartographer_map_x + magic_nodes[i].x * 4 + 2;
             y = cartographer_map_y + magic_nodes[i].y * 4 + 1;
-            FUN_0BAE4(x, y, 7);
+            VGA_Draw_Pixel(x, y, 7);
         }
     }
     for (i = 0; i < 0x66; i++) {
@@ -603,14 +603,14 @@ void far FUN_5A906(int plane)
             && square_explored[lair_sites[i].plane][lair_sites[i].y][lair_sites[i].x] != 0) {
             x = cartographer_map_x + lair_sites[i].x * 4 + 2;
             y = cartographer_map_y + lair_sites[i].y * 4 + 1;
-            FUN_0BAE4(x, y, 7);
+            VGA_Draw_Pixel(x, y, 7);
         }
     }
     for (i = 0; i < 6; i++) {
         if (square_explored[plane][tower_sites[i].y][tower_sites[i].x] != 0) {
             x = cartographer_map_x + tower_sites[i].x * 4 + 2;
             y = cartographer_map_y + tower_sites[i].y * 4 + 1;
-            FUN_0BAE4(x, y, 0x8c);
+            VGA_Draw_Pixel(x, y, 0x8c);
         }
     }
     for (i = 0; i < unit_count; i++) {
@@ -620,12 +620,12 @@ void far FUN_5A906(int plane)
             y = cartographer_map_y + unit_list[i].y * 4 + 1;
             if (unit_list[i].owner != -1) {
                 if (unit_list[i].owner == human_player)
-                    FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
+                    VGA_Draw_Pixel(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 else {
                     if (unit_list[i].owner == 5)
                         continue;
                     if (FUN_51E69(i) != 1)
-                        FUN_0BAE4(x, y, colors[wizard_records[unit_list[i].owner].banner]);
+                        VGA_Draw_Pixel(x, y, colors[wizard_records[unit_list[i].owner].banner]);
                 }
             }
         }
@@ -636,11 +636,11 @@ void far FUN_5A906(int plane)
             && square_explored[city_list[i].plane][city_list[i].y][city_list[i].x] != 0) {
             x = cartographer_map_x + city_list[i].x * 4;
             y = cartographer_map_y + city_list[i].y * 4;
-            FUN_0B9E0(x + 1, y + 1, x + 3, y + 3, 1);
+            VGA_Fill_Rectangle(x + 1, y + 1, x + 3, y + 3, 1);
             if (city_list[i].owner != 5)
-                FUN_0B9E0(x, y, x + 2, y + 2, colors[wizard_records[city_list[i].owner].banner]);
+                VGA_Fill_Rectangle(x, y, x + 2, y + 2, colors[wizard_records[city_list[i].owner].banner]);
             else {
-                FUN_0B9E0(x, y, x + 2, y + 2, 0x10);
+                VGA_Fill_Rectangle(x, y, x + 2, y + 2, 0x10);
                 n = 1;
             }
         }

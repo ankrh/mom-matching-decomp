@@ -15,7 +15,7 @@
    FUN_774FB: for each of the num_battle_units units with f_34 == 0, resets f_60, runs the FUN_7B9EA/
               FUN_7C12F/FUN_7BFC0/FUN_7BE3B updates and passes its f_44..f_58 to FUN_D79CA f_0D
               times (once if its unit_list f_05 equals spell_data[111].f_20.w), then to FUN_D7D7F.
-   FUN_77729: draws a damage bar for unit `unit` at (x, y) with FUN_0BB1E, its length the
+   FUN_77729: draws a damage bar for unit `unit` at (x, y) with VGA_Draw_Line, its length the
               lost share of f_10 * f_13 (f_13 - f_0D figures, plus f_39) in twentieths, its
               color by length.
  */
@@ -436,7 +436,7 @@ void far FUN_77729(int unit, int x, int y)
         } else {
             color = 0xCA;
         }
-        FUN_0BB1E(x, y, x + len, y, color);
+        VGA_Draw_Line(x, y, x + len, y, color);
     }
 }
 
