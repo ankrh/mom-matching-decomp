@@ -1,14 +1,14 @@
 /* * FUN_I06559: loads entries 34, 35, and 36 of special2.LBX into globals.
    * FUN_I06594: allocates buffers and loads item power data and spell screen resources.
-   * FUN_I06E5D: constructs an item name from its type and selected powers.
+   * Make_Item_Name: makes the edited item's name ("+2 Sword of Flight") from its type, picture and chosen powers.
    * Calculate_Item_Cost: returns the edited item's cost in mana from its type and chosen powers.
    * List_Embeddable_Spells: lists the spells that may be embedded in an item.
    * FUN_I07364: creates item editor controls and lays out the available powers.
-   * FUN_I07E0F: builds an item record from the selected type and powers.
-   * FUN_I08202: loads an item record into the editor's selected powers and cost.
+   * Store_Edited_Item: writes the editor's item (name, type, picture, cost, chosen powers) back into item_data[cur_item].
+   * Load_Edited_Item: loads item_data[cur_item] into the editor: type, picture, name, chosen powers and cost.
    * List_Item_Powers: lists the item powers the edited item's type allows in three columns and returns their count.
    * FUN_I08BCC: loads an item record and copies it into an available slot.
-   * FUN_I08C29: copies an item into the first available slot and returns its index.
+   * Add_Item: copies an item into the first unused item_data record and returns its index, -1 if none.
    * FUN_I08C8D: selects an unused random item within power and cost limits.
    * Delete_Item: deletes an item, marking its record unused with a cost of 0.
    * FUN_I08D36: plays the sound resource held in itemmake_button_click_sound.
@@ -251,8 +251,8 @@ void far main(void)
     DOS_Read_File(item_data, 0x38, 0xfa, handle);
     DOS_Close_File(handle);
     for (cur_item = 0; cur_item < 250; cur_item++) {
-        FUN_I08202();
-        FUN_I07E0F();
+        Load_Edited_Item();
+        Store_Edited_Item();
     }
     FUN_I0765C();
     handle = DOS_Open_File("ITEMDATA.LBX", "r+");
@@ -407,69 +407,75 @@ void far FUN_I0676A(void)
     Step_Item_Glow();
 }
 
-char *far FUN_I06E5D(int type)
+/* Makes the edited item's name from its type and chosen powers, as "+2 Sword of Flight" or
+   "Staff of Fireball x3"; picture tells a Misc item's kind. Returns its own stack buffer, which
+   the caller copies at once. */
+char *far Make_Item_Name(int picture)
 {
-    int category, value, powers[4], found;
-    char number[10];
-    char *types[16];
-    char result[30];
-    char *names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E, "Speed", "Protection"};
-    char temp[20];
+    int item_type, value, powers[4], has_bonus;   /* value: first the type bit, then the highest power */
+    char num_text[10];
+    char *type_names[16];
+    char name[30];
+    char *group_names[7] = {"Strength", "Accuracy", "Defense", "Wizardry", item_picture_ranges + 0x6E, "Speed", "Protection"};   /* the 5th is "Power", the tail of "Infernal Power" */
+    char spell_name[20];
     register int i;
-    types[0] = "Amulet"; types[1] = "Ring"; types[2] = "Cloak";
-    types[3] = "Gauntlet"; types[4] = "Helm"; types[5] = "Orb";
-    types[6] = "Sword"; types[7] = "Mace"; types[8] = "Axe";
-    types[9] = "Bow"; types[10] = "Staff"; types[11] = "Wand";
-    types[12] = "Misc"; types[13] = "Shield"; types[14] = "Chain Mail";
-    types[15] = "Plate Mail";
+    type_names[0] = "Amulet"; type_names[1] = "Ring"; type_names[2] = "Cloak";
+    type_names[3] = "Gauntlet"; type_names[4] = "Helm"; type_names[5] = "Orb";
+    type_names[6] = "Sword"; type_names[7] = "Mace"; type_names[8] = "Axe";
+    type_names[9] = "Bow"; type_names[10] = "Staff"; type_names[11] = "Wand";
+    type_names[12] = "Misc"; type_names[13] = "Shield"; type_names[14] = "Chain Mail";
+    type_names[15] = "Plate Mail";
     value = itemmake_item_type_bit;
-    category = 0;
-    while (value > 1) { category++; value = value >> 1; }
+    item_type = 0;
+    while (value > 1) { item_type++; value = value >> 1; }
     for (i = 0; i < 4; i++) powers[i] = chosen_powers[i];
-    found = 0;
+    has_bonus = 0;
+    /* a weapon's Attack bonus (powers 0-5) or an armor's Defense bonus (6-11) leads: "+n " */
     for (i = 0; i < 4; i++) {
-        if (powers[i] > -1 && powers[i] < 6 && category < 6) {
-            strcpy(result, "+");
-            itoa(powers[i] + 1, number, 10);
-            strcat(result, number);
-            strcat(result, " ");
-            strcat(result, types[category + 6]);
-            powers[i] = -2; found = 1; break;
+        if (powers[i] > -1 && powers[i] < 6 && item_type < 6) {
+            strcpy(name, "+");
+            itoa(powers[i] + 1, num_text, 10);
+            strcat(name, num_text);
+            strcat(name, " ");
+            strcat(name, type_names[item_type + 6]);
+            powers[i] = -2; has_bonus = 1; break;
         }
     }
     for (i = 0; i < 4; i++) {
-        if (powers[i] > 5 && powers[i] < 12 && category > 6) {
-            strcpy(result, "+");
-            itoa(powers[i] - 5, number, 10);
-            strcat(result, number);
-            strcat(result, " ");
-            strcat(result, types[category + 6]);
-            powers[i] = -2; found = 1; break;
+        if (powers[i] > 5 && powers[i] < 12 && item_type > 6) {
+            strcpy(name, "+");
+            itoa(powers[i] - 5, num_text, 10);
+            strcat(name, num_text);
+            strcat(name, " ");
+            strcat(name, type_names[item_type + 6]);
+            powers[i] = -2; has_bonus = 1; break;
         }
     }
-    if (found != 1) {
-        if (category == 6) strcpy(result, types[(type - 39) / 2]);
-        else strcpy(result, types[category + 6]);
+    if (has_bonus != 1) {
+        if (item_type == 6) strcpy(name, type_names[(picture - 39) / 2]);
+        else strcpy(name, type_names[item_type + 6]);
     }
+    /* the highest other power gives "of ...": a bonus its group's word, 65 the embedded spell */
     value = -1;
     for (i = 0; i < 4; i++) if (powers[i] > value) value = powers[i];
     if (value > -1) {
-        strcat(result, " of ");
+        strcat(name, " of ");
         if (value >= 33) {
             if (value == 65) {
-                Far_String_Copy(temp, 0, &spelldat_records[item_data[cur_item].spell]);
-                strcat(result, temp);
-                if (strlen(result) < 25) {
-                    strcat(result, " x");
-                    itoa(item_data[cur_item].charges, number, 10);
-                    strcat(result, number);
+                Far_String_Copy(spell_name, 0, &spelldat_records[item_data[cur_item].spell]);
+                strcat(name, spell_name);
+                if (strlen(name) < 25) {
+                    strcat(name, " x");
+                    itoa(item_data[cur_item].charges, num_text, 10);
+                    strcat(name, num_text);
                 }
-            } else strcat(result, item_power_records[value].name);
-        } else strcat(result, names[item_power_records[value].group]);
+            } else strcat(name, item_power_records[value].name);
+        } else strcat(name, group_names[item_power_records[value].group]);
     }
-    if (found == 1 && strlen(result) > 26)
-        for (i = 0; i < 3; i++) Near_Delete_Record(0, result, 1, 30);
-    return result;
+    /* too long for the name field: drop the "+n " */
+    if (has_bonus == 1 && strlen(name) > 26)
+        for (i = 0; i < 3; i++) Near_Delete_Record(0, name, 1, 30);
+    return name;
 }
 
 /* Returns the edited item's cost in mana: its type's base cost plus each chosen power's, an
@@ -574,7 +580,7 @@ int far FUN_I0765C(void)
     edited = 1;
     for (value = 0; value < 68; value++) listed_power_selected[value] = 0;
     List_Item_Powers();
-    FUN_I08202();
+    Load_Edited_Item();
     value = itemmake_item_type_bit;
     category = 0;
     while (value > 1) { category++; value = value >> 1; }
@@ -588,11 +594,11 @@ int far FUN_I0765C(void)
         if (input == done_button) done = 1;
         if (input == prev_item_button && cur_item > 0) {
             cur_item--;
-            FUN_I08202();
+            Load_Edited_Item();
         }
         if (input == next_item_button && cur_item < 249) {
             cur_item++;
-            FUN_I08202();
+            Load_Edited_Item();
         }
         for (i = 0; column_lengths[0] + column_lengths[1] + 12 > i; i++) {
             if (column_lengths[0] + column_lengths[1] <= i) offset = third_column_scroll; else offset = 0;
@@ -652,7 +658,7 @@ int far FUN_I0765C(void)
                     }
                 }
                 toggled = 0;
-                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
             }
         }
@@ -688,7 +694,7 @@ int far FUN_I0765C(void)
                         chosen_powers[j] -= 100;
                     }
                 }
-                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+                if (edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
                 item_cost = Calculate_Item_Cost();
                 break;
             }
@@ -700,16 +706,16 @@ int far FUN_I0765C(void)
             item_picture--;
             if (ranges.r[category].first > item_picture)
                 item_picture = item_picture + ranges.r[category].count;
-            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
         if (input == next_picture_button) {
             item_picture++;
             if (ranges.r[category].first + ranges.r[category].count == item_picture)
                 item_picture = ranges.r[category].first;
-            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, FUN_I06E5D(item_picture), 0);
+            if (itemmake_item_type_bit == 64 && edited == 0) ((void (far *)(char *, char *, int))strcpy)(item_name, Make_Item_Name(item_picture), 0);
         }
         FUN_I07364();
-        FUN_I07E0F();
+        Store_Edited_Item();
         if (done == 0) {
             Set_Draw_To_Back_Page();
             FUN_I0676A();
@@ -721,20 +727,23 @@ int far FUN_I0765C(void)
     return item_cost;
 }
 
-void far FUN_I07E0F(void)
+/* Writes the editor's item back into its item_data record: name, picture, type and slot, cost,
+   the bonuses and other chosen powers, spell books needed and whether it is an artifact. */
+void far Store_Edited_Item(void)
 {
-    int category, saved, charges;
+    int item_type, spell, charges;
     register int i;
-    saved = item_data[cur_item].spell;
+    spell = item_data[cur_item].spell;
     charges = item_data[cur_item].charges;
-    Far_Clear(&item_data[cur_item], 0x38);
-    item_data[cur_item].spell = saved;
+    Far_Clear(&item_data[cur_item], sizeof(struct Item_Data));
+    item_data[cur_item].spell = spell;
     item_data[cur_item].charges = charges;
     Far_String_Copy(&item_data[cur_item], item_name, 0);
     i = itemmake_item_type_bit;
-    category = 0;
-    while (i > 1) { category++; i = i >> 1; }
+    item_type = 0;
+    while (i > 1) { item_type++; i = i >> 1; }
     for (i = 0; i < 5; i++) item_data[cur_item].required_spell_books[i] = 0;
+    /* required_spell_books is indexed here by power, not by realm */
     for (i = 0; i < 4; i++) {
         if (chosen_powers[i] > 33 && item_data[cur_item].required_spell_books[i] < item_power_records[chosen_powers[i]].spell_books)
             item_data[cur_item].required_spell_books[i] = item_power_records[chosen_powers[i]].spell_books;
@@ -742,9 +751,9 @@ void far FUN_I07E0F(void)
             item_data[cur_item].artifact = 1;
     }
     item_data[cur_item].picture = item_picture;
-    item_data[cur_item].type = category;
+    item_data[cur_item].type = item_type;
     item_data[cur_item].cost = item_cost;
-    switch (category) {
+    switch (item_type) {
     case 0: case 1: case 2: item_data[cur_item].slot = 1; break;
     case 3: item_data[cur_item].slot = 2; break;
     case 4: case 5: item_data[cur_item].slot = 4; break;
@@ -765,9 +774,11 @@ void far FUN_I07E0F(void)
     }
 }
 
-void far FUN_I08202(void)
+/* Loads item_data[cur_item] into the editor: its type, picture and name, its bonuses and powers
+   as chosen_powers, the listed powers marked chosen, and its cost. */
+void far Load_Edited_Item(void)
 {
-    int i, j;
+    int listed, j;
     register int count, k;
     for (k = 0; k < 4; k++) chosen_powers[k] = -2;
     for (k = 0; k < 68; k++) listed_power_selected[k] = 0;
@@ -788,9 +799,9 @@ void far FUN_I08202(void)
     num_chosen_powers = count;
     for (k = count; k < 4; k++) chosen_powers[k] = -2;
     List_Item_Powers();
-    for (i = 0; i < column_lengths[0] + column_lengths[1] + column_lengths[2]; i++)
+    for (listed = 0; listed < column_lengths[0] + column_lengths[1] + column_lengths[2]; listed++)
         for (j = 0; j < 4; j++)
-            if (listed_powers[i] == chosen_powers[j]) listed_power_selected[i] = 1;
+            if (listed_powers[listed] == chosen_powers[j]) listed_power_selected[listed] = 1;
     item_cost = Calculate_Item_Cost();
 }
 
@@ -958,21 +969,23 @@ void far FUN_I08BCC(int n)
     itemmake_premade_items_used[i] = 1;
     FUN_08C3F("Itemdata.LBX", 0, record, i, 1, 0x38);
     Far_Copy(&item_data[0x84], record, 0x38);
-    FUN_I08C29(0x84);
+    Add_Item(0x84);
     return;
 }
 
-int far FUN_I08C29(int n)
+/* Copies item item_idx into the first unused item_data record of 0-132 (132 itself being the
+   scratch record FUN_I08BCC fills); returns the new item's index, or -1 if none is free. */
+int far Add_Item(int item_idx)
 {
-    int i, result = -1;
+    int i, new_item = -1;
     for (i = 0; i < 0x85; i++) {
         if (item_data[i].cost <= 0) {
-            Far_Copy(&item_data[i], &item_data[n], 0x38);
-            result = i;
+            Far_Copy(&item_data[i], &item_data[item_idx], sizeof(struct Item_Data));
+            new_item = i;
             break;
         }
     }
-    return result;
+    return new_item;
 }
 
 int far FUN_I08C8D(int unused, int *limits, int cost)
